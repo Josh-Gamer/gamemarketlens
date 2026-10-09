@@ -22,6 +22,7 @@ from game_market_intel.api.bff_direct_research_models import (
 from game_market_intel.api.bff_initial_report_language import (
     publish_with_initial_language,
 )
+from game_market_intel.api.bff_product_runtime import product_request_context
 from game_market_intel.api.bff_report_continuation_models import (
     MAX_CONTROL_BYTES,
     MAX_SUBMIT_BYTES,
@@ -62,7 +63,13 @@ from game_market_intel.api.report_regeneration import (
     regeneration_intent_data,
 )
 from game_market_intel.authentication.business_session import bind_session
+from game_market_intel.authentication.current_session import (
+    SafeAuthenticatedSessionContext,
+)
 from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
+from game_market_intel.research_reports.joint_contract import JointDescriptor
+from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
 )
@@ -127,6 +134,10 @@ async def _execute(
         return await _execute_owned(
             runtime, value, route, capability, selected, parent_id
         )
+    except common.RejectedRequest as error:
+        return safe_research_error(
+            error.status, "forbidden" if error.status == 403 else "invalid_request"
+        )
     except (ContinuationUnavailable, ResearchAdmissionRejected) as error:
         code: ResearchErrorCode = (
             "continuation_unavailable"
@@ -155,14 +166,87 @@ async def _execute_owned(
     selected: ContinuationRequest,
     parent_id: str | None,
 ) -> Response:
-    direct, registry = runtime.direct, runtime.registry
-    binding: RegenerationIntentBinding | None
+    direct = runtime.direct
     context = await common.await_worker(
         partial(_authorization, direct, value.metadata, business_activity=True)
     )
     if isinstance(context, Response):
         return context
     bind_session(context)
+    products = direct.history.products
+    generation = isinstance(
+        selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
+    )
+    if products is None or not generation:
+        return await _execute_authorized(
+            runtime, value, route, capability, selected, parent_id, context
+        )
+    if value.product_request_id is None:
+        raise common.RejectedRequest()
+    product_context = product_request_context(
+        context.user_id,
+        value.product_request_id,
+        f"continuation:{route}:{capability or 'direct'}",
+        selected,
+    )
+
+    async def prepare() -> tuple[ReportLanguage | None, bool]:
+        binding: RegenerationIntentBinding | None
+        if isinstance(selected, RegenerationIntentRunRequest):
+            binding = runtime.registry.describe_direct_intent(
+                context.user_id, context.session_id, selected.regeneration_intent_id
+            )
+        else:
+            assert isinstance(selected, SteamBrowserHandoffSubmitRequest)
+            assert route in ("initial", "regeneration") and capability is not None
+            binding = runtime.registry.describe_browser_submission(
+                context.user_id,
+                context.session_id,
+                route,
+                capability,
+                SteamBrowserSubmission.from_request(selected),
+            )
+        descriptor = binding.regeneration_descriptor if binding else None
+        joint = isinstance(descriptor, JointDescriptor)
+        language = (
+            descriptor.report_language
+            if isinstance(descriptor, JointDescriptor)
+            else None
+        )
+        return language, joint and direct.history.strategy is not None
+
+    response = await products.execute(
+        product_context,
+        language=None,
+        strategy_enabled=False,
+        prepare=prepare,
+        operation=partial(
+            _execute_authorized,
+            runtime,
+            value,
+            route,
+            capability,
+            selected,
+            parent_id,
+            context,
+        ),
+    )
+    completed = await completion_authorization(direct, value.metadata, context)
+    return completed if isinstance(completed, Response) else response
+
+
+async def _execute_authorized(
+    runtime: BffReportContinuationRuntime,
+    value: _Input,
+    route: ContinuationRoute,
+    capability: RegenerationBrowserCapability | None,
+    selected: ContinuationRequest,
+    parent_id: str | None,
+    context: SafeAuthenticatedSessionContext,
+    product: ProductStart | None = None,
+) -> Response:
+    direct, registry = runtime.direct, runtime.registry
+    binding: RegenerationIntentBinding | None
     gate = direct.controlled_research
     browser_family = {
         "steam_store_profile": "steam_browser",
@@ -330,7 +414,7 @@ async def _execute_owned(
                 )
             )
             return await publish_with_initial_language(
-                direct, value.metadata, context, prepared, parent
+                direct, value.metadata, context, prepared, parent, product=product
             )
         finally:
             # A consumed/claimed flow never becomes available after any failure,

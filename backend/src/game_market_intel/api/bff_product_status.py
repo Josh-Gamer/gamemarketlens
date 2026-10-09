@@ -1,0 +1,122 @@
+"""Owner- and session-bound product status; no dispatch, cleanup or fee writes."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from fastapi import Request
+from starlette.responses import Response
+
+from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_product_runtime import product_status_response
+from game_market_intel.authentication.business_session import bind_session
+from game_market_intel.authentication.current_session import (
+    CurrentSessionResolution,
+    SafeAuthenticatedSessionContext,
+)
+from game_market_intel.authentication.mutation_guard import http_origin_matches
+from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+
+PRODUCT_STATUS_PATH = "/api/v1/research-products/{request_id}"
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ProductStatusInput:
+    request_id: UUID
+    session_cookie: str | None
+    correlation_id: UUID
+
+
+def metadata(request: Request, runtime: BffDirectResearchRuntime) -> ProductStatusInput:
+    headers, fields = common.raw_headers(request)
+    raw_id = request.path_params.get("request_id")
+    try:
+        identity = UUID(raw_id) if isinstance(raw_id, str) else UUID(int=0)
+        if not identity.int or str(identity) != raw_id:
+            raise ValueError
+    except ValueError:
+        raise common.RejectedRequest() from None
+    path = "/api/v1/research-products/" + str(identity)
+    scope = request.scope
+    origin = runtime.history.authentication.session.expected_origin
+    host = headers.get(b"host")
+    if (
+        request.method != "GET"
+        or scope.get("scheme") != "https"
+        or scope.get("query_string", b"")
+        or scope.get("root_path", "")
+        or scope.get("path") != path
+        or scope.get("raw_path", path.encode()) != path.encode()
+        or b"content-type" in headers
+        or common.content_length(headers, maximum=0) not in (None, 0)
+        or host is None
+        or not http_origin_matches(
+            origin, origin="https://" + host, referer=None, sec_fetch_site="same-origin"
+        )
+    ):
+        raise common.RejectedRequest()
+    if not http_origin_matches(
+        origin,
+        origin=headers.get(b"origin"),
+        referer=headers.get(b"referer"),
+        sec_fetch_site=headers.get(b"sec-fetch-site"),
+    ):
+        raise common.RejectedRequest(403)
+    cookies = common.cookie_values(
+        fields,
+        str(scope.get("http_version", "1.1")),
+        names=(common.SESSION_COOKIE_NAME, common.TRANSACTION_COOKIE_NAME),
+    )
+    return ProductStatusInput(
+        identity,
+        cookies.get(common.SESSION_COOKIE_NAME),
+        runtime.history.authentication.session.correlation_id(),
+    )
+
+
+def read_status(
+    runtime: BffDirectResearchRuntime, value: ProductStatusInput
+) -> Response:
+    from game_market_intel.api.bff_report_history_http import _failure
+    from game_market_intel.api.bff_research_http_common import safe_research_error
+
+    session = runtime.history.authentication.session
+
+    def authorize() -> SafeAuthenticatedSessionContext | Response:
+        resolution = session.current_session.resolve(
+            value.session_cookie,
+            correlation_id=value.correlation_id,
+            business_activity=False,
+        )
+        if type(resolution) is not CurrentSessionResolution:
+            raise ValueError("Product status authentication is unavailable.")
+        if resolution.outcome != "authenticated":
+            return _failure(resolution.outcome, resolution.cookie_disposition)
+        context = resolution.context
+        if type(context) is not SafeAuthenticatedSessionContext:
+            raise ValueError("Product status authentication is unavailable.")
+        bind_session(context)
+        return context
+
+    before = authorize()
+    if isinstance(before, Response):
+        return before
+    products = runtime.history.products
+    if products is None:
+        return safe_research_error(503, "service_unavailable")
+    attempt = products.requests.read(before.user_id, value.request_id)
+    after = authorize()
+    if isinstance(after, Response):
+        return after
+    if (
+        before.user_id != after.user_id
+        or before.session_id != after.session_id
+        or before.credential_digest != after.credential_digest
+        or before.policy_version != after.policy_version
+    ):
+        return safe_research_error(401, "authentication_required", clear=True)
+    if attempt is None:
+        raise PersistenceNotFoundError()
+    return product_status_response(attempt)

@@ -367,6 +367,46 @@ class OwnedReportContinuationRegistry:
             )
             return issue
 
+    def describe_direct_intent(
+        self, owner: UUID, session: UUID, intent_id: str
+    ) -> RegenerationIntentBinding:
+        """Inspect frozen planning inputs without consuming one-use authority."""
+        with self._lock:
+            self._access()
+            self._identity(owner, session)
+            for record in self._records:
+                if (
+                    record.owner == owner
+                    and record.session == session
+                    and record.purpose == "regeneration"
+                    and record.opaque_id == intent_id
+                    and record.state == "intent"
+                    and record.binding is not None
+                    and record.binding.execution_kind == "direct"
+                    and record.binding.browser_capability is None
+                    and record.intent is not None
+                ):
+                    return record.binding
+            raise ContinuationUnavailable()
+
+    def describe_browser_submission(
+        self,
+        owner: UUID,
+        session: UUID,
+        purpose: ContinuationPurpose,
+        capability: RegenerationBrowserCapability,
+        submission: SteamBrowserSubmission,
+    ) -> RegenerationIntentBinding | None:
+        """Plan only; claim_submission still validates and consumes the token."""
+        with self._lock:
+            self._access()
+            record = self._find(
+                owner, session, purpose, capability, submission.pairing_id, "pairing"
+            )
+            if record.composite != submission.composite or record.handoff is None:
+                raise ContinuationUnavailable()
+            return record.binding
+
     def claim_intent(
         self,
         owner: UUID,

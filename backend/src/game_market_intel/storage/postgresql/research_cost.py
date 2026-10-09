@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 from uuid import UUID, uuid4
 
@@ -30,16 +30,36 @@ from game_market_intel.research_reports.cost_policy import (
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionFactory,
     ModelExecutionRecorder,
+    ModelRequestBinding,
 )
 from game_market_intel.research_reports.model_queue import ModelQueue
+from game_market_intel.research_reports.product_execution import (
+    ProductExecutionContext,
+    current_product_execution,
+)
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
+)
+from game_market_intel.storage.postgresql.model_execution import (
+    PostgresqlModelExecutionRepository,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
+)
+from game_market_intel.storage.postgresql.product_request_registration import (
+    bind_product_operation,
+    confirm_product_registration,
+    register_product_request,
 )
 
 
 class CostUnitOfWork(Protocol):
     @property
+    def daily_products(self) -> PostgresqlDailyProductRepository: ...
+    @property
     def research_cost(self) -> PostgresqlResearchCostRepository: ...
+    @property
+    def model_executions(self) -> PostgresqlModelExecutionRepository: ...
     def __enter__(self) -> CostUnitOfWork: ...
     def __exit__(self, *args: Any) -> Literal[False]: ...
     def commit(self) -> None: ...
@@ -124,6 +144,18 @@ class ResearchCostOperation:
     context: ControlledResearchExecution | None = None
     authorization: BusinessSessionAuthorization | None = None
     execution: ModelExecutionRecorder | None = None
+    product: ProductExecutionContext | None = field(default=None, kw_only=True)
+
+    def __post_init__(self) -> None:
+        current = current_product_execution(self.owner)
+        product = self.product if self.product is not None else current
+        if product is not None and (
+            product.owner_user_id != self.owner
+            or self.execution is None
+            or (current is not None and current != product)
+        ):
+            raise ResearchCostUnavailable()
+        object.__setattr__(self, "product", product)
 
 
 class ResearchCostAdmission:
@@ -188,14 +220,23 @@ class ResearchCostAdmission:
         # Authorization is checked again under the cost transaction's locks.
         if type(owner) is not UUID or type(model) is not str:
             raise ResearchCostUnavailable()
+        if (
+            current_product_execution(owner) is not None
+            and self._execution_factory is None
+        ):
+            raise ResearchCostUnavailable()
         operation = uuid4()
         joint = self._controlled.config.joint if self._controlled is not None else None
         if joint is not None and joint.one_root is not None:
             operation = joint.one_root.operation_id
+        product = bind_product_operation(
+            self._uow_factory, owner, "research", operation
+        )
         if self._queue is not None:
             self._queue.acquire(owner, "research", operation)
         try:
             with self._uow_factory(owner) as uow:
+                uow.daily_products.lock_execution(required=product is not None)
                 if self._availability:
                     uow.research_cost.check_availability()
                 policy = uow.research_cost.policy()
@@ -227,6 +268,8 @@ class ResearchCostAdmission:
                     "policy": policy.model_dump(mode="json"),
                 }:
                     raise ResearchCostUnavailable()
+                if product is not None:
+                    uow.daily_products.operation(product, "research", operation)
                 uow.commit()
         except (SessionAuthorizationRequired, ResearchCostUnavailable):
             if self._queue is not None:
@@ -253,7 +296,12 @@ class ResearchCostAdmission:
         *,
         stage: CostStage | None = None,
         amount: int | None = None,
+        registration: ModelRequestBinding | None = None,
     ) -> None:
+        if registration is not None and (
+            action != "dispatch" or stage != registration.stage
+        ):
+            raise ResearchCostUnavailable()
         if self._controlled is not None and (
             self._context is None
             or operation.context is not self._context
@@ -271,6 +319,9 @@ class ResearchCostAdmission:
                 completion_scope(action in {"settle", "close"}),
                 self._uow_factory(operation.owner) as uow,
             ):
+                uow.daily_products.lock_execution(
+                    required=operation.product is not None
+                )
                 if action == "dispatch" and self._controlled is not None:
                     self._controlled.check(
                         operation.context, operation.owner, operation.policy
@@ -284,8 +335,22 @@ class ResearchCostAdmission:
                 )
                 if result != {"outcome": expected}:
                     raise ResearchCostUnavailable()
+                if registration is not None:
+                    register_product_request(uow, operation, "research", registration)
+                if action == "settle" and operation.product is not None:
+                    if stage is None or amount is None:
+                        raise ResearchCostUnavailable()
+                    uow.daily_products.settle_bound(
+                        operation.product,
+                        "research",
+                        operation.operation_id,
+                        stage,
+                        amount,
+                    )
                 commit_attempted = True
                 uow.commit()
+            if registration is not None:
+                confirm_product_registration(operation, registration)
         except Exception:
             if commit_attempted:
                 raise ResearchCostUncertain() from None
@@ -295,6 +360,23 @@ class ResearchCostAdmission:
         try:
             operation.policy.check_execution()
             self._command(operation, "dispatch", "authorized", stage=stage)
+        except (ResearchCostUnavailable, ResearchCostUncertain):
+            raise
+        except Exception:
+            raise ResearchCostUnavailable() from None
+
+    def dispatch_product(
+        self, operation: ResearchCostOperation, binding: ModelRequestBinding
+    ) -> None:
+        try:
+            operation.policy.check_execution()
+            self._command(
+                operation,
+                "dispatch",
+                "authorized",
+                stage=binding.stage,
+                registration=binding,
+            )
         except (ResearchCostUnavailable, ResearchCostUncertain):
             raise
         except Exception:

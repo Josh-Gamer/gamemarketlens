@@ -1,4 +1,6 @@
 import Alert from "./components/ui/alert";
+import { AccountTime } from "./AccountPresentation";
+import { PRODUCT_ADMISSION_TITLES } from "./researchProductAdmission";
 import { RequestReference } from "./components/RequestReference";
 import { UNCERTAIN_REPORT } from "./transportDiagnostics";
 
@@ -43,9 +45,12 @@ export function EnvelopeMessages({
           role="none"
           severity="error"
         >
-          <strong className={alertStyles.category}><UiText text={item.category} /></strong>
+          <strong className={alertStyles.category}><UiText text={PRODUCT_ADMISSION_TITLES[item.category] ?? item.category} /></strong>
           <span className={alertStyles.message}><UiText text={item.message} /></span>
           {item.field ? <code>{item.field}</code> : null}
+          {item.resets_at && <span className={alertStyles.message}>
+            <UiText text="Daily allowance resets at:" /> <AccountTime value={item.resets_at} />
+          </span>}
           {item.check_library && <span className={alertStyles.message}><UiText text={UNCERTAIN_REPORT} /></span>}
           <RequestReference id={item.request_id} />
         </Alert>

@@ -397,6 +397,7 @@ type ResearchErrorCode = Literal[
     "research_risk_budget",
     "research_execution_paused",
     "research_attempt_uncertain",
+    "research_product_unavailable",
     "search_recovery_required",
     "report_capacity_full",
     "itad_identity_mismatch",
@@ -415,6 +416,7 @@ type ResearchErrorCode = Literal[
     "opencritic_response_invalid",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
+    "research_product_unavailable": "This research request is unavailable.",
     "opencritic_identity_mismatch": "The selected OpenCritic game identity conflicts.",
     "opencritic_unavailable": "Professional critic evidence is unavailable.",
     "opencritic_permission": "OpenCritic did not authorize this request.",

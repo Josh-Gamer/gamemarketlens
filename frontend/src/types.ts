@@ -8,7 +8,10 @@ export interface ApiError {
   message: string;
   field: string | null;
   request_id?: string;
+  resets_at?: string;
   check_library?: boolean;
+  /** Transient notice owned by this exact tab-local product request. */
+  recovery_request_id?: string;
 }
 
 export interface ApiEnvelope<T> {

@@ -21,6 +21,12 @@ Search a game, explicitly confirm its identity and available source bindings, th
 
 A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
+The SC21 [product coordinator](docs/project/daily-product-admission.md) binds
+required stages to one request and counts complete success only after validation,
+saving and reopening. Interrupted browser requests recover through read-only
+status checks; partial saved results remain explicit. Schema adoption is separate
+from this implemented capability.
+
 A saved private joint report supports English, Simplified Chinese and Traditional
 Chinese versions of the same research. Generate saves the original, then the server
 runs its initially selected language through independent queue and cost admission.

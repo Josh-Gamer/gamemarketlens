@@ -57,6 +57,7 @@ def test_entry_orders_session_begin_then_gateway(
     session, maker, factory = _dependencies()
     events: list[str] = []
     session.begin.side_effect = lambda: events.append("begin")
+    session.execute.side_effect = lambda statement: events.append(str(statement))
 
     class GatewayProbe:
         def __init__(
@@ -79,7 +80,13 @@ def test_entry_orders_session_begin_then_gateway(
     unit = PostgresqlAuthPersistenceUnitOfWork(factory)
     with unit:
         events.append("exposed")
-    assert events == ["begin", "gateway", "exposed"]
+    assert events == [
+        "begin",
+        "SET LOCAL statement_timeout = '5s'",
+        "SET LOCAL lock_timeout = '1s'",
+        "gateway",
+        "exposed",
+    ]
     maker.assert_called_once_with()
     session.rollback.assert_called_once_with()
     session.close.assert_called_once_with()

@@ -1,0 +1,126 @@
+"""Protected continuation replay succeeds after one-use registry state is gone."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from game_market_intel.api.bff_product_runtime import (
+    BffProductRuntime,
+    product_request_context,
+)
+from game_market_intel.api.bff_report_continuation_http import CONTINUATION_OPERATIONS
+from game_market_intel.api.bff_report_continuation_models import (
+    ContinuationRoute,
+    continuation_request,
+)
+from game_market_intel.services.owned_product_completion import (
+    OwnedProductCompletionService,
+)
+from game_market_intel.services.owned_product_request import OwnedProductRequestService
+from game_market_intel.services.report_regeneration_intents import (
+    RegenerationBrowserCapability,
+)
+
+if TYPE_CHECKING:
+    from test_bff_auth_api import ProtocolTransport
+    from test_bff_direct_research_runtime import SyntheticModel, SyntheticSources
+    from test_bff_report_continuation_api import (
+        ContinuationMemory,
+        continuation_client,
+    )
+    from test_bff_report_continuation_models import payload
+    from test_bff_report_history_api import SAME_ORIGIN, secure, signed_in
+    from test_bff_report_history_api import key as key
+    from test_daily_product_usage import attempt
+else:
+    from tests.integration.test_bff_auth_api import ProtocolTransport
+    from tests.integration.test_bff_report_continuation_api import (
+        ContinuationMemory,
+        continuation_client,
+    )
+    from tests.integration.test_bff_report_history_api import (
+        SAME_ORIGIN,
+        secure,
+        signed_in,
+    )
+    from tests.integration.test_bff_report_history_api import key as key
+    from tests.unit.test_bff_direct_research_runtime import (
+        SyntheticModel,
+        SyntheticSources,
+    )
+    from tests.unit.test_bff_report_continuation_models import payload
+    from tests.unit.test_daily_product_usage import attempt
+
+
+@pytest.mark.parametrize(
+    ("index", "route", "capability"),
+    [
+        (0, "initial", "steam_store_profile"),
+        (1, "initial", "player_feedback"),
+        (3, "run", None),
+        (4, "regeneration", "steam_store_profile"),
+        (5, "regeneration", "player_feedback"),
+    ],
+)
+def test_replay_does_not_consume_expired_authority_or_dispatch(
+    key: rsa.RSAPrivateKey,
+    index: int,
+    route: ContinuationRoute,
+    capability: RegenerationBrowserCapability | None,
+) -> None:
+    async def run() -> None:
+        memory = ContinuationMemory()
+        sources, model = SyntheticSources(), SyntheticModel()
+        provider = ProtocolTransport(key, memory)
+        async with continuation_client(memory, provider, sources, model) as client:
+            owner, csrf = await signed_in(client, provider)
+            assert memory.direct is not None and memory.continuation is not None
+            assert memory.continuation.registry._records == []
+            requests = MagicMock(spec=OwnedProductRequestService)
+            completion = MagicMock(spec=OwnedProductCompletionService)
+            object.__setattr__(
+                memory.direct.history,
+                "products",
+                BffProductRuntime(requests, completion),
+            )
+            product = attempt(owner=owner)
+            body = payload(route, "submit")
+            parsed = continuation_request(json.dumps(body).encode(), route)
+            context = product_request_context(
+                owner,
+                product.attempt_id,
+                f"continuation:{route}:{capability or 'direct'}",
+                parsed,
+            )
+            product = product.model_copy(
+                update={"request_sha256": context.request_sha256}
+            )
+            requests.read.return_value = product
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            path = CONTINUATION_OPERATIONS[index][1]
+            missing = await client.post(path, headers=headers, json=body)
+            assert missing.status_code == 400
+            requests.read.assert_not_called()
+            response = await client.post(
+                path,
+                headers={**headers, "Idempotency-Key": str(product.attempt_id)},
+                json=body,
+            )
+            assert response.status_code == 202, response.text
+            assert response.json()["data"]["operation"] == "research_product_status"
+            assert response.json()["data"]["request_id"] == str(product.attempt_id)
+            secure(response)
+            requests.read.assert_called_once_with(owner, product.attempt_id)
+            requests.begin.assert_not_called()
+            requests.close_unfinished.assert_not_called()
+            completion.finish.assert_not_called()
+            assert memory.continuation.registry._records == []
+            assert not sources.calls and not model.calls and not memory.publications
+
+    asyncio.run(run())

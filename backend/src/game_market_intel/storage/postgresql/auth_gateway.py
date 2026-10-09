@@ -924,7 +924,10 @@ class PostgresqlAuthPersistenceGateway:
             revocation_intent_command,
         )
 
-        return revocation_intent_command(self._session, command)
+        try:
+            return revocation_intent_command(self._session, command)
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
 
     def _one(
         self,
@@ -1190,7 +1193,10 @@ class PostgresqlAuthPersistenceGateway:
                 resolve_research_session,
             )
 
-            result = resolve_research_session(self._session, request)
+            try:
+                result = resolve_research_session(self._session, request)
+            except SQLAlchemyError as error:
+                raise translate_postgresql_error(error) from None
             if result is not None:
                 return result
         return self._one(

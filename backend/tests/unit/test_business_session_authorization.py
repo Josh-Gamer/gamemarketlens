@@ -73,6 +73,11 @@ def test_dispatch_preserves_frozen_proof_and_distinguishes_uncertain(
     class Unit:
         def __init__(self) -> None:
             self.research_cost = self
+            self.daily_products = self
+
+        def lock_execution(self, *, required: bool) -> None:
+            assert not required
+            assert current_authorization() is proof
 
         def __enter__(self) -> Unit:
             assert current_authorization() is proof

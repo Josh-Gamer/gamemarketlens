@@ -40,6 +40,9 @@ from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedApplicationSessionRepository,
     PostgresqlAuthenticatedExternalIdentityRepository,
 )
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
+)
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
 )
@@ -365,6 +368,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def daily_products(self) -> PostgresqlDailyProductRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlDailyProductRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
     def model_queue(self) -> PostgresqlModelQueueRepository:
         self._assert_repository_active()
         assert self._session is not None
@@ -454,6 +465,10 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._terminal_outcome = None
         try:
             session.begin()
+            # Bound each authenticated database statement and lock wait.
+            # Operation-specific repositories keep their explicit bounded limits.
+            session.execute(text("SET LOCAL statement_timeout = '5s'"))
+            session.execute(text("SET LOCAL lock_timeout = '1s'"))
             set_transaction_local_owner_context(session, self._owner_user_id)
             bind_transaction_authorization(session, self._owner_user_id)
         except PersistenceError as error:
@@ -628,6 +643,9 @@ class PostgresqlAuthPersistenceUnitOfWork:
         self._terminal_outcome = None
         try:
             session.begin()
+            # Login/session mutations must not wait indefinitely on another owner.
+            session.execute(text("SET LOCAL statement_timeout = '5s'"))
+            session.execute(text("SET LOCAL lock_timeout = '1s'"))
         except SQLAlchemyError as error:
             self._close_after_entry_failure(
                 session,
@@ -758,6 +776,8 @@ class PostgresqlPreAuthPersistenceUnitOfWork:
         try:
             session.begin()
             session.execute(text("SET TRANSACTION READ ONLY"))
+            session.execute(text("SET LOCAL statement_timeout = '5s'"))
+            session.execute(text("SET LOCAL lock_timeout = '1s'"))
         except SQLAlchemyError as error:
             self._close_after_entry_failure(
                 session,

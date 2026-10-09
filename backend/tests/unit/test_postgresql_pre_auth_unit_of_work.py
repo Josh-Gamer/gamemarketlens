@@ -84,7 +84,14 @@ def test_entry_orders_one_session_begin_read_only_then_resolver(
         events.append("exposed")
         assert isinstance(unit_of_work._resolver, ResolverProbe)
 
-    assert events == ["begin", "SET TRANSACTION READ ONLY", "resolver", "exposed"]
+    assert events == [
+        "begin",
+        "SET TRANSACTION READ ONLY",
+        "SET LOCAL statement_timeout = '5s'",
+        "SET LOCAL lock_timeout = '1s'",
+        "resolver",
+        "exposed",
+    ]
     maker.assert_called_once_with()
     session.rollback.assert_called_once_with()
     session.close.assert_called_once_with()

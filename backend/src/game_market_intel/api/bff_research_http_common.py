@@ -9,6 +9,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import Any, cast
+from uuid import UUID
 
 from fastapi import Request
 from starlette.requests import ClientDisconnect
@@ -68,6 +69,7 @@ MAX_JSON_NODES = 4096
 class _Input:
     metadata: SessionMutationRequestMetadata
     content_length: int | None
+    product_request_id: UUID | None = None
 
 
 def _metadata(
@@ -124,7 +126,16 @@ def _metadata(
     )
     if not session.mutation_guard.preflight_metadata(metadata):
         raise common.RejectedRequest(403)
-    return _Input(metadata, length)
+    raw_id = headers.get(b"idempotency-key")
+    product_id = None
+    if raw_id is not None:
+        try:
+            product_id = UUID(raw_id)
+            if not product_id.int or str(product_id) != raw_id:
+                raise ValueError
+        except ValueError:
+            raise common.RejectedRequest() from None
+    return _Input(metadata, length, product_id)
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

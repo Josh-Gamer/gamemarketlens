@@ -14,6 +14,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     BffDirectResearchRuntime,
     PreparedDirectReport,
 )
+from game_market_intel.api.bff_initial_strategy import execute_initial_strategy
 from game_market_intel.api.bff_report_languages import LanguageSelection
 from game_market_intel.api.bff_report_translation import _translation
 from game_market_intel.api.bff_research_http_common import (
@@ -26,6 +27,7 @@ from game_market_intel.authentication.current_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
+from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportSummary
 
 
@@ -35,17 +37,37 @@ async def publish_with_initial_language(
     context: SafeAuthenticatedSessionContext,
     prepared: PreparedDirectReport,
     parent: OwnedAutomaticReportSummary | None = None,
+    *,
+    product: ProductStart | None = None,
 ) -> Response:
     # Generation has already exited its paid execution. Translation obtains its
     # own FIFO admission/reservation; it neither nests nor retains a model slot.
     published = await common.await_worker(
         partial(_publish, runtime, context, prepared, parent)
     )
+    if published.status_code != 200:
+        return published
+    if product is not None and product.strategy_plan is not None:
+        await common.await_worker(
+            partial(
+                execute_initial_strategy,
+                runtime.history,
+                product,
+                prepared.result.run_metadata.report_id,
+            )
+        )
     if (
-        published.status_code != 200
-        or not isinstance(prepared.result, JointResult)
+        not isinstance(prepared.result, JointResult)
         or prepared.result.json_export.descriptor.report_language is None
     ):
+        if product is not None:
+            if runtime.history.products is None:
+                raise RuntimeError("Product completion is unavailable.")
+            await common.await_worker(
+                partial(
+                    runtime.history.products.completion.finish, product.context, None
+                )
+            )
         return published
     selected = prepared.result.json_export.descriptor.report_language
     translation = runtime.history.translation
@@ -86,6 +108,15 @@ async def publish_with_initial_language(
     completed = await completion_authorization(runtime, metadata, context)
     if isinstance(completed, Response):
         return completed
-    # Preserve a valid original on language failure. The language GET exposes
-    # saved/failed/unknown/missing state without another model call.
+    if product is not None:
+        if runtime.history.products is None:
+            raise RuntimeError("Product completion is unavailable.")
+        await common.await_worker(
+            partial(
+                runtime.history.products.completion.finish, product.context, selected
+            )
+        )
+    # A failed required stage leaves the original available; the SC21 completion
+    # validator refuses success and the product owner records partial completion.
+    # SC20 retains its existing saved-original response and language read status.
     return published

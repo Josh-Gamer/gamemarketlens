@@ -23,8 +23,14 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
-from game_market_intel.research_reports.model_execution import ModelExecutionFactory
+from game_market_intel.research_reports.model_execution import (
+    ModelExecutionFactory,
+    ModelRequestBinding,
+)
 from game_market_intel.research_reports.model_queue import ModelQueue
+from game_market_intel.research_reports.product_execution import (
+    current_product_execution,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import fingerprint
@@ -40,6 +46,17 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyReceipt,
     StrategyStage,
 )
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
+)
+from game_market_intel.storage.postgresql.model_execution import (
+    PostgresqlModelExecutionRepository,
+)
+from game_market_intel.storage.postgresql.product_request_registration import (
+    bind_product_operation,
+    confirm_product_registration,
+    register_product_request,
+)
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from game_market_intel.storage.report_history_ports import (
@@ -49,7 +66,11 @@ from game_market_intel.storage.report_history_ports import (
 
 class StrategyUnitOfWork(Protocol):
     @property
+    def daily_products(self) -> PostgresqlDailyProductRepository: ...
+    @property
     def automatic_reports(self) -> AuthenticatedAutomaticReportRepository: ...
+    @property
+    def model_executions(self) -> PostgresqlModelExecutionRepository: ...
     @property
     def strategy(self) -> PostgresqlStrategyRepository: ...
     def __enter__(self) -> StrategyUnitOfWork: ...
@@ -91,7 +112,15 @@ class _Execution:
         stage: StrategyStage | None = None,
         amount: int | None = None,
         payload: bytes | None = None,
+        registration: ModelRequestBinding | None = None,
     ) -> StrategyReceipt:
+        if registration is not None and (
+            action != "dispatch"
+            or registration.stage == "translation"
+            or stage
+            != ("synthesis" if registration.stage == "extraction" else "review")
+        ):
+            raise ResearchCostUnavailable()
         operation = self.operation
         commit_attempted = False
         try:
@@ -100,6 +129,9 @@ class _Execution:
                 completion_scope(action in {"settle", "fail"}),
                 self.factory(operation.owner) as uow,
             ):
+                uow.daily_products.lock_execution(
+                    required=operation.product is not None
+                )
                 receipt = uow.strategy.command(
                     self.report_id,
                     operation.operation_id,
@@ -112,8 +144,29 @@ class _Execution:
                 )
                 if receipt is None:
                     raise ResearchCostUnavailable()
+                if registration is not None:
+                    state = (
+                        receipt.synthesis_state
+                        if stage == "synthesis"
+                        else receipt.review_state
+                    )
+                    if state != "dispatched":
+                        raise ResearchCostUnavailable()
+                    register_product_request(uow, operation, "strategy", registration)
+                if action == "settle" and operation.product is not None:
+                    if stage is None or amount is None:
+                        raise ResearchCostUnavailable()
+                    uow.daily_products.settle_bound(
+                        operation.product,
+                        "strategy",
+                        operation.operation_id,
+                        "extraction" if stage == "synthesis" else "synthesis",
+                        amount,
+                    )
                 commit_attempted = True
                 uow.commit()
+            if registration is not None:
+                confirm_product_registration(operation, registration)
             if action in {"complete", "fail"} and operation.execution is not None:
                 operation.execution.finish()
             return receipt
@@ -130,6 +183,14 @@ class _Execution:
         state = receipt.synthesis_state if role == "synthesis" else receipt.review_state
         if state != "dispatched":
             raise ResearchCostUnavailable()
+
+    def dispatch_product(
+        self, operation: ResearchCostOperation, binding: ModelRequestBinding
+    ) -> None:
+        if operation is not self.operation or binding.stage == "translation":
+            raise ResearchCostUnavailable()
+        role: StrategyStage = "synthesis" if binding.stage == "extraction" else "review"
+        self.command("dispatch", stage=role, registration=binding)
 
     def settle(
         self, operation: ResearchCostOperation, stage: CostStage, amount: int
@@ -206,6 +267,7 @@ class OwnedStrategyService:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        expected_plan_sha256: str | None = None,
     ) -> StrategyView:
         proof = current_authorization()
         if (
@@ -213,6 +275,11 @@ class OwnedStrategyService:
             or proof.owner != owner
             or request.selections[0].report_id != report_id
             or cancelled()
+        ):
+            raise ResearchCostUnavailable()
+        if (
+            current_product_execution(owner) is not None
+            and self._execution_factory is None
         ):
             raise ResearchCostUnavailable()
         started = time.monotonic()
@@ -223,14 +290,19 @@ class OwnedStrategyService:
             else None
         )
         binding = fingerprint([str(owner), request.model_dump(mode="json")])
+        product = bind_product_operation(self._factory, owner, "strategy", run_id)
         if self._queue is not None:
             self._queue.acquire(owner, "strategy", run_id, cancelled=cancelled)
         commit_attempted = False
         try:
             # Admission is checked again after leaving the durable queue.
             with self._factory(owner) as uow:
+                uow.daily_products.lock_execution(required=product is not None)
                 plan = uow.strategy.plan()
-                if plan is None:
+                if plan is None or (
+                    expected_plan_sha256 is not None
+                    and plan.sha256 != expected_plan_sha256
+                ):
                     raise ResearchCostUnavailable()
                 plan.require_current(owner, self._clock())
                 originals = {
@@ -259,6 +331,8 @@ class OwnedStrategyService:
                 )
                 if receipt is None or receipt.state != "reserved":
                     raise ResearchCostUnavailable()
+                if product is not None:
+                    uow.daily_products.operation(product, "strategy", run_id)
                 commit_attempted = True
                 uow.commit()
         except Exception:

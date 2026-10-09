@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v20-auto-recovery":
+    if revision == "gml-security-v21-daily-product":
+        from game_market_intel.storage.postgresql.daily_product_catalog import (
+            daily_product_snapshot,
+        )
+
+        return daily_product_snapshot(connection)
+    elif revision == "gml-security-v20-auto-recovery":
         from game_market_intel.storage.postgresql.automatic_recovery_catalog import (
             automatic_recovery_snapshot,
         )
@@ -338,7 +344,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v20-auto-recovery":
+    if revision == "gml-security-v21-daily-product":
+        from game_market_intel.storage.postgresql.daily_product_catalog import (
+            admit_daily_product_catalog,
+        )
+
+        admit_daily_product_catalog(connection)
+        return
+    elif revision == "gml-security-v20-auto-recovery":
         from game_market_intel.storage.postgresql.automatic_recovery_catalog import (
             admit_automatic_recovery,
         )

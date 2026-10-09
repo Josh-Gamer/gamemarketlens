@@ -15,6 +15,11 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_product_extension import (
+    execute_extension,
+    extension_request_id,
+)
+from game_market_intel.api.bff_product_runtime import product_request_context
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.request_diagnostics import diagnostic_result_failure
@@ -134,6 +139,9 @@ def _strategy(
     report_id: str,
     execution: ExecuteStrategy | None,
     cancelled: threading.Event,
+    *,
+    product_request_id: UUID | None = None,
+    expected_plan_sha256: str | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -184,6 +192,36 @@ def _strategy(
         if execution is not None:
             if strategy is None or cancelled.is_set():
                 return safe_report_error(503, "service_unavailable")
+            if product_request_id is not None:
+                if runtime.products is None:
+                    raise RuntimeError("Product coordination is unavailable.")
+                product = product_request_context(
+                    context.user_id,
+                    product_request_id,
+                    f"strategy:{report_id}",
+                    execution,
+                )
+                return execute_extension(
+                    runtime.products,
+                    product,
+                    report_id,
+                    "strategy",
+                    None,
+                    lambda start: _strategy(
+                        runtime,
+                        metadata,
+                        report_id,
+                        execution,
+                        cancelled,
+                        expected_plan_sha256=(
+                            start.strategy_plan.sha256
+                            if start.strategy_plan is not None
+                            else None
+                        ),
+                    ),
+                    context,
+                    lambda: authorize(False),
+                )
             try:
                 view = strategy.execute(
                     context.user_id,
@@ -191,6 +229,7 @@ def _strategy(
                     execution.request,
                     prior=execution.prior_attempt,
                     cancelled=cancelled.is_set,
+                    expected_plan_sha256=expected_plan_sha256,
                 )
             except StrategyExecutionFailed as error:
                 diagnostic_result_failure(error)
@@ -256,6 +295,11 @@ async def strategy_request(
     *,
     execute: bool,
 ) -> Response:
+    product_id = (
+        extension_request_id(request, required=runtime.products is not None)
+        if execute
+        else None
+    )
     execution = await read_body(request, length) if execute else None
     if not execute:
         await common.bounded_body(request, length, mutation=False)
@@ -263,7 +307,15 @@ async def strategy_request(
     dispatched, token = begin_dispatch_scope()
     task = asyncio.create_task(
         common.await_worker(
-            partial(_strategy, runtime, metadata, report_id, execution, cancelled)
+            partial(
+                _strategy,
+                runtime,
+                metadata,
+                report_id,
+                execution,
+                cancelled,
+                product_request_id=product_id,
+            )
         )
     )
 

@@ -54,7 +54,14 @@ from tools.verification.strategy_fixtures import originals, request_for
 from tools.verification.strategy_wire import Wire
 
 
-def prepare(resources):
+def prepare(
+    resources,
+    *,
+    root_cost=None,
+    cost_configure=configure_synthetic_cost,
+    source_request_limit=10,
+    source_byte_limit=1048576,
+):
     admin, runtime, _, _, _, _, owners = resources
     owner = owners[0]
     now = datetime.now(UTC)
@@ -104,22 +111,34 @@ def prepare(resources):
                             overage_exposure=False,
                             use_versions={stream: "synthetic:strategy"},
                         ),
-                        request_limit=10,
-                        byte_limit=1048576,
+                        request_limit=source_request_limit,
+                        byte_limit=source_byte_limit,
                     )
                     for stream in ("igdb", "itad")
                 ],
             }
         )
     )
+    selected_root = root_cost if root_cost is not None else cost
+    if root_cost is not None and not root_cost.synthetic:
+        value = root_cost.model_dump()
+        value.update(
+            version="strategic-core-gpt6-v2"
+            if root_cost.bound_method == "responses-max-input-v1"
+            else "strategic-core-gpt6-v1",
+            extraction_output=16384,
+            synthesis_output=8192,
+            request_bytes=1048576,
+        )
+        cost = ResearchCostPolicy.model_validate(value)
     with Session(runtime.operator_engine) as session:
-        configure_synthetic_cost(
-            session, cost, limit=1000000, concurrent=2, enabled=False
+        cost_configure(
+            session, selected_root, limit=1000000, concurrent=2, enabled=False
         )
         for account in owners:
-            configure_synthetic_cost(
+            cost_configure(
                 session,
-                cost,
+                selected_root,
                 limit=1000000,
                 concurrent=2,
                 enabled=False,
@@ -169,7 +188,7 @@ def prepare(resources):
                 display=True,
                 export=True,
                 storage=True,
-                synthetic=True,
+                synthetic=cost.synthetic,
                 expires_at=now + timedelta(hours=1),
             )
             for stream in ("igdb", "itad")

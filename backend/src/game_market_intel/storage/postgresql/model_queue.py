@@ -17,6 +17,12 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.model_execution import ExecutionKind
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
+from game_market_intel.research_reports.product_execution import (
+    current_product_execution,
+)
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
+)
 
 
 class PostgresqlModelQueueRepository:
@@ -40,6 +46,8 @@ class PostgresqlModelQueueRepository:
 
 class QueueUnitOfWork(Protocol):
     @property
+    def daily_products(self) -> PostgresqlDailyProductRepository: ...
+    @property
     def model_queue(self) -> PostgresqlModelQueueRepository: ...
     def __enter__(self) -> QueueUnitOfWork: ...
     def __exit__(self, *args: Any) -> Literal[False]: ...
@@ -62,7 +70,15 @@ class PostgresqlModelQueue:
         self, owner: UUID, kind: ExecutionKind, operation: UUID, action: str
     ) -> str:
         with self._factory(owner) as uow:
+            product = current_product_execution(owner)
+            uow.daily_products.lock_execution(required=product is not None)
             result = uow.model_queue.command(kind, operation, action)
+            if (
+                product is not None
+                and action in {"enter", "claim"}
+                and result in {"ready", "waiting"}
+            ):
+                uow.daily_products.operation(product, kind, operation)
             uow.commit()
         if action in {"enter", "cancel"}:
             try:

@@ -1,0 +1,622 @@
+"""Owner-serialized daily product journal inside the authenticated unit of work.
+
+No method commits, calls a provider, changes a global fee receipt or grants an
+execution slot. The enclosing cost/publication transaction owns commit. A
+savepoint keeps the attempt, daily totals and append-only receipt together even
+if a caller catches an error. Wire dispatch and verified publication must use
+their respective methods; reservation alone never counts as a paid attempt.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
+from game_market_intel.daily_product_usage import (
+    DailyProductLimits,
+    DailyUsage,
+    DailyWindow,
+    ProductAttempt,
+    ProductExecutionBinding,
+    ProductKind,
+    ProductRefusal,
+    ProductStage,
+    StageCharge,
+    VerifiedOriginalLanguage,
+    VerifiedProductResult,
+)
+from game_market_intel.product_policy import AccountProductPolicy
+from game_market_intel.research_reports.cost_policy import (
+    CostStage,
+    ResearchCostPolicy,
+)
+from game_market_intel.research_reports.model_abandonment import ModelRequestAbandonment
+from game_market_intel.research_reports.model_execution import (
+    ExecutionKind,
+    ModelRequestBinding,
+)
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.storage.persistence_errors import (
+    PersistenceConflictError,
+    PersistenceNotFoundError,
+    PersistenceUnavailableError,
+    PersistenceValidationError,
+)
+from game_market_intel.storage.postgresql.daily_product_catalog import (
+    admit_daily_product_catalog,
+)
+from game_market_intel.storage.postgresql.error_translation import (
+    translate_postgresql_error,
+)
+from game_market_intel.storage.postgresql.password_authorization import (
+    require_transaction_authorization,
+)
+from game_market_intel.storage.postgresql.product_policy import (
+    validated_product_policy,
+)
+
+_COUNTERS = (
+    "successful_reports",
+    "reserved_reports",
+    "paid_attempts",
+    "reserved_attempts",
+    "spent_units",
+    "held_units",
+)
+_READ = text(
+    "SELECT day, revision, state FROM gmi.daily_product_attempts "
+    "WHERE owner_user_id=:owner AND attempt_id=:attempt"
+)
+_READ_DAY = text(
+    "SELECT usage FROM gmi.daily_product_days WHERE owner_user_id=:owner AND day=:day"
+)
+_READ_POLICY = text(
+    "SELECT p.limits FROM gmi.daily_product_control c "
+    "LEFT JOIN gmi.daily_product_policies p ON p.version=c.active_version "
+    "WHERE c.singleton=1"
+)
+_EXEMPT_VERSION = "designated-personal-exemption-v1"
+
+
+class DailyProductNotConfigured(PersistenceUnavailableError):
+    message = "Daily product policy is not configured."
+
+
+class DailyProductRefused(RuntimeError):
+    def __init__(self, reason: ProductRefusal, resets_at: datetime) -> None:
+        self.reason = reason
+        self.resets_at = resets_at
+        super().__init__("Daily product allowance is unavailable.")
+
+
+@dataclass(frozen=True, slots=True)
+class DailyProductSnapshot:
+    usage: DailyUsage
+    limits: DailyProductLimits | None
+    exempt: bool
+
+
+@dataclass(frozen=True, slots=True)
+class DailyProductReservation:
+    attempt: ProductAttempt
+    replayed: bool
+
+
+type JournalAction = Literal[
+    "reserve",
+    "claim",
+    "dispatch",
+    "settle",
+    "fence",
+    "complete",
+    "reconcile",
+    "late",
+    "abandon",
+    "publish",
+    "native_language",
+]
+
+
+class PostgresqlDailyProductRepository:
+    def __init__(
+        self, session: Session, owner_user_id: UUID, assert_active: Callable[[], None]
+    ) -> None:
+        if type(owner_user_id) is not UUID or not owner_user_id.int:
+            raise PersistenceValidationError()
+        self._session = session
+        self._owner = owner_user_id
+        self._assert_active = assert_active
+
+    def __repr__(self) -> str:
+        return "PostgresqlDailyProductRepository()"
+
+    @contextmanager
+    def _locked(
+        self,
+        *,
+        maintenance: bool = False,
+        fence_attempt: UUID | None = None,
+        cost_lock: bool = False,
+    ) -> Iterator[None]:
+        self._assert_active()
+        try:
+            with self._session.begin_nested():
+                admit_daily_product_catalog(self._session.connection())
+                if cost_lock or maintenance or fence_attempt is not None:
+                    self._lock_execution()
+                require_transaction_authorization(self._session, self._owner)
+                if fence_attempt is not None:
+                    self._session.scalar(
+                        text(
+                            "SELECT gmi.synchronize_closed_daily_product("
+                            ":owner,:attempt)"
+                        ),
+                        {"owner": self._owner, "attempt": fence_attempt},
+                    )
+                if maintenance is True:
+                    self._session.scalar(
+                        text("SELECT gmi.maintain_owned_daily_products(:owner)"),
+                        {"owner": self._owner},
+                    )
+                if (
+                    self._session.scalar(
+                        text("SELECT gmi.lock_automatic_report_owner(:owner)"),
+                        {"owner": self._owner},
+                    )
+                    is not True
+                ):
+                    raise PersistenceUnavailableError()
+                yield
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def _now(self) -> datetime:
+        value = self._session.scalar(text("SELECT clock_timestamp()"))
+        if type(value) is not datetime or value.utcoffset() is None:
+            raise PersistenceValidationError()
+        return value.astimezone(UTC)
+
+    def _policy(self) -> tuple[AccountProductPolicy, DailyProductLimits | None]:
+        account = validated_product_policy(
+            self._session.scalar(
+                text("SELECT gmi.read_public_product_policy(:owner)"),
+                {"owner": self._owner},
+            ),
+            self._owner,
+        )
+        row = self._session.execute(_READ_POLICY).one_or_none()
+        if row is None:
+            raise PersistenceValidationError()
+        raw = row[0]
+        if raw is None:
+            return account, None
+        try:
+            limits = DailyProductLimits.model_validate(raw)
+        except ValueError:
+            raise PersistenceValidationError() from None
+        return account, limits
+
+    def _read(self, attempt_id: UUID) -> tuple[ProductAttempt, int] | None:
+        if type(attempt_id) is not UUID or not attempt_id.int:
+            raise PersistenceValidationError()
+        row = self._session.execute(
+            _READ, {"owner": self._owner, "attempt": attempt_id}
+        ).one_or_none()
+        if row is None:
+            return None
+        day, revision, raw = row
+        try:
+            value = ProductAttempt.model_validate_json(json.dumps(raw))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+        if (
+            value.owner_user_id != self._owner
+            or value.attempt_id != attempt_id
+            or value.window.day != day
+            or type(revision) is not int
+            or revision < 1
+        ):
+            raise PersistenceValidationError()
+        return value, revision
+
+    def _day(self, window: DailyWindow, *, required: bool = False) -> DailyUsage:
+        raw = self._session.scalar(_READ_DAY, {"owner": self._owner, "day": window.day})
+        if raw is None:
+            if required:
+                raise PersistenceValidationError()
+            return DailyUsage.from_attempts(self._owner, window, ())
+        try:
+            usage = DailyUsage.model_validate_json(json.dumps(raw))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+        if usage.owner_user_id != self._owner or usage.window != window:
+            raise PersistenceValidationError()
+        return usage
+
+    def snapshot(self) -> DailyProductSnapshot:
+        """Read only; a new UTC day needs neither a reset job nor a write."""
+        with self._locked():
+            account, limits = self._policy()
+            return DailyProductSnapshot(
+                self._day(DailyWindow.containing(self._now())),
+                limits,
+                account.designated_test_account,
+            )
+
+    def read(self, attempt_id: UUID) -> ProductAttempt | None:
+        with self._locked():
+            existing = self._read(attempt_id)
+            return existing[0] if existing is not None else None
+
+    def reserve(
+        self,
+        attempt_id: UUID,
+        request_sha256: str,
+        kind: ProductKind,
+        stages: tuple[StageCharge, ...],
+    ) -> DailyProductReservation:
+        """The server supplies the complete bound plan and request digest.
+
+        Replaying the same ID returns its original day/state even after midnight
+        or a policy change. A different scope or plan with that ID is a conflict.
+        It never authorizes the caller to dispatch an already dispatched stage.
+        """
+        with self._locked(maintenance=True):
+            prior = self._read(attempt_id)
+            if prior is not None:
+                existing = prior[0]
+                if (
+                    existing.request_sha256 != request_sha256
+                    or existing.kind != kind
+                    or tuple(
+                        (s.stage, s.reserved_units, s.cost_policy)
+                        for s in existing.stages
+                    )
+                    != tuple((s.stage, s.reserved_units, s.cost_policy) for s in stages)
+                    or any(s.state != "planned" for s in stages)
+                ):
+                    raise PersistenceConflictError()
+                return DailyProductReservation(existing, True)
+            account, limits = self._policy()
+            if limits is None and not account.designated_test_account:
+                raise DailyProductNotConfigured()
+            now = self._now()
+            value = ProductAttempt(
+                owner_user_id=self._owner,
+                attempt_id=attempt_id,
+                request_sha256=request_sha256,
+                policy_version=limits.version if limits else _EXEMPT_VERSION,
+                kind=kind,
+                window=DailyWindow.containing(now),
+                created_at=now,
+                stages=stages,
+            )
+            if any(s.state != "planned" for s in stages):
+                raise PersistenceValidationError()
+            usage = self._day(value.window)
+            if limits is not None:
+                refusal = usage.refusal(account, limits, value)
+                if refusal is not None:
+                    raise DailyProductRefused(refusal, value.window.resets_at)
+            self._save(None, value, 0, usage, "reserve", now)
+            return DailyProductReservation(value, False)
+
+    def _change(
+        self,
+        attempt_id: UUID,
+        action: JournalAction,
+        transition: Callable[[ProductAttempt, datetime], ProductAttempt],
+    ) -> ProductAttempt:
+        with self._locked(
+            cost_lock=True, fence_attempt=attempt_id if action == "fence" else None
+        ):
+            existing = self._read(attempt_id)
+            if existing is None:
+                raise PersistenceNotFoundError()
+            before, revision = existing
+            now = self._now()
+            after = transition(before, now)
+            if after != before:
+                usage = self._day(before.window, required=True)
+                recorded_action: JournalAction = (
+                    "late"
+                    if action == "dispatch" and before.closed_at is not None
+                    else action
+                )
+                self._save(before, after, revision, usage, recorded_action, now)
+            if action == "fence":
+                self._session.scalar(
+                    text(
+                        "SELECT gmi.synchronize_closed_daily_product(:owner,:attempt)"
+                    ),
+                    {"owner": self._owner, "attempt": attempt_id},
+                )
+                synchronized = self._read(attempt_id)
+                if synchronized is None:
+                    raise PersistenceNotFoundError()
+                after = synchronized[0]
+            return after
+
+    def _product_change(
+        self,
+        context: ProductExecutionContext,
+        action: JournalAction,
+        transition: Callable[[ProductAttempt, datetime], ProductAttempt],
+    ) -> ProductAttempt:
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+
+        def bound(value: ProductAttempt, now: datetime) -> ProductAttempt:
+            if value.request_sha256 != context.request_sha256:
+                raise PersistenceConflictError()
+            return transition(value, now)
+
+        return self._change(context.attempt_id, action, bound)
+
+    def _lock_execution(self) -> None:
+        self._session.execute(text("SET LOCAL statement_timeout='5s'"))
+        self._session.execute(text("SET LOCAL lock_timeout='1s'"))
+        if (
+            self._session.scalar(
+                text("SELECT gmi.lock_daily_product_execution(:owner)"),
+                {"owner": self._owner},
+            )
+            is not True
+        ):
+            raise SessionAuthorizationRequired()
+
+    def lock_execution(self, *, required: bool = True) -> None:
+        """Order SC21 model transactions, including older non-product callers.
+
+        An already admitted predecessor schema keeps its original behavior;
+        product-aware callers always require the complete SC21 contract.
+        Pure saved reads never call this method.
+        """
+        self._assert_active()
+        try:
+            with self._session.begin_nested():
+                if not required:
+                    from game_market_intel.storage.postgresql.security_contract import (
+                        latest_security_profile,
+                    )
+
+                    if latest_security_profile(self._session.connection()) != (
+                        "gml-security-v21-daily-product"
+                    ):
+                        return
+                admit_daily_product_catalog(self._session.connection())
+                self._lock_execution()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def operation(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        operation_id: UUID,
+        *,
+        bind: bool = False,
+    ) -> None:
+        """Internal scheduling gate, with shared fee then owner lock ordering."""
+        self._assert_active()
+        if context.owner_user_id != self._owner or type(operation_id) is not UUID:
+            raise PersistenceValidationError()
+        try:
+            with self._session.begin_nested():
+                admit_daily_product_catalog(self._session.connection())
+                self._lock_execution()
+                accepted = self._session.scalar(
+                    text(
+                        "SELECT gmi.daily_product_operation("
+                        ":owner,:attempt,:request,:kind,:operation,:bind)"
+                    ),
+                    {
+                        "owner": self._owner,
+                        "attempt": context.attempt_id,
+                        "request": context.request_sha256,
+                        "kind": kind,
+                        "operation": operation_id,
+                        "bind": bind,
+                    },
+                )
+                if accepted is not True:
+                    raise PersistenceConflictError()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def claim_bound(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        binding: ModelRequestBinding,
+        policy: ResearchCostPolicy,
+    ) -> ProductAttempt:
+        """Require the exact frozen stage budget before a fresh model claim."""
+        policy.check_execution()
+        if binding.model != policy.model:
+            raise PersistenceValidationError()
+        execution = ProductExecutionBinding(kind=kind, request=binding)
+
+        def claim(value: ProductAttempt, now: datetime) -> ProductAttempt:
+            stage = next(s for s in value.stages if s.stage == execution.stage)
+            if stage.cost_policy != policy:
+                raise PersistenceConflictError()
+            return value.claim_bound(execution, now)
+
+        return self._product_change(context, "claim", claim)
+
+    def confirm_invocation(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        binding: ModelRequestBinding,
+    ) -> ProductAttempt:
+        """Observation only, never a dispatch permit or model call."""
+        execution = ProductExecutionBinding(kind=kind, request=binding)
+        return self._product_change(
+            context, "dispatch", lambda a, now: a.confirm_invocation(execution, now)
+        )
+
+    def abandon_before_invocation(
+        self,
+        context: ProductExecutionContext,
+        receipt: ModelRequestAbandonment,
+    ) -> ProductAttempt:
+        """Same transaction as the exact fee release and worker fence."""
+        return self._product_change(
+            context,
+            "abandon",
+            lambda a, now: a.abandon_before_invocation(receipt, now),
+        )
+
+    def settle_bound(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        operation_id: UUID,
+        stage: CostStage,
+        units: int,
+    ) -> ProductAttempt:
+        """Commit with the corresponding verified global cost settlement."""
+        return self._product_change(
+            context,
+            "settle",
+            lambda a, now: a.settle_bound(kind, operation_id, stage, units, now),
+        )
+
+    def dispatch(self, attempt_id: UUID, stage: ProductStage) -> ProductAttempt:
+        """Pure-journal fixture; runtime separately claims and confirms invocation."""
+        return self._change(
+            attempt_id, "dispatch", lambda a, now: a.dispatch(stage, now)
+        )
+
+    def settle(
+        self, attempt_id: UUID, stage: ProductStage, units: int
+    ) -> ProductAttempt:
+        return self._change(
+            attempt_id, "settle", lambda a, now: a.settle(stage, units, now)
+        )
+
+    def fail_after_fencing(self, attempt_id: UUID) -> ProductAttempt:
+        """Caller fences its model worker in this same enclosing transaction."""
+        return self._change(
+            attempt_id, "fence", lambda a, now: a.fail_after_fencing(now)
+        )
+
+    def bind_original(
+        self, context: ProductExecutionContext, report_id: str, content_sha256: str
+    ) -> ProductAttempt:
+        """Enclosing publication transaction must save the exact same original."""
+        return self._product_change(
+            context,
+            "publish",
+            lambda value, now: value.bind_original(report_id, content_sha256, now),
+        )
+
+    def accept_original_language(
+        self, context: ProductExecutionContext, evidence: VerifiedOriginalLanguage
+    ) -> ProductAttempt:
+        """Only after validating a captured saved original, never from the wire."""
+
+        def accept(value: ProductAttempt, now: datetime) -> ProductAttempt:
+            value.require_live(now)
+            if evidence.verified_at > now:
+                raise PersistenceValidationError()
+            return value.accept_original_language(evidence)
+
+        return self._product_change(context, "native_language", accept)
+
+    def complete(self, result: VerifiedProductResult) -> ProductAttempt:
+        """Only the saved-content adapter may construct this internal receipt."""
+        if result.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        return self._change(
+            result.attempt_id, "complete", lambda a, now: a.complete(result, now)
+        )
+
+    def reconcile(
+        self, attempt_id: UUID, stage: ProductStage, units: int
+    ) -> ProductAttempt:
+        return self._change(
+            attempt_id, "reconcile", lambda a, now: a.reconcile(stage, units, now)
+        )
+
+    def _save(
+        self,
+        before: ProductAttempt | None,
+        after: ProductAttempt,
+        revision: int,
+        usage: DailyUsage,
+        action: JournalAction,
+        now: datetime,
+    ) -> None:
+        old = DailyUsage.from_attempts(
+            self._owner, after.window, (before,) if before else ()
+        )
+        new = DailyUsage.from_attempts(self._owner, after.window, (after,))
+        updated = DailyUsage.model_validate(
+            {
+                **usage.model_dump(),
+                **{
+                    key: getattr(usage, key) - getattr(old, key) + getattr(new, key)
+                    for key in _COUNTERS
+                },
+            }
+        )
+        params = {
+            "owner": self._owner,
+            "attempt": after.attempt_id,
+            "day": after.window.day,
+            "prior": revision,
+            "revision": revision + 1,
+            "state": after.model_dump_json(),
+            "usage": updated.model_dump_json(),
+            "now": now,
+            "action": action,
+        }
+        self._session.execute(
+            text(
+                "INSERT INTO gmi.daily_product_days(owner_user_id,day,usage) "
+                "VALUES(:owner,:day,CAST(:usage AS jsonb)) "
+                "ON CONFLICT(owner_user_id,day) DO UPDATE SET usage=EXCLUDED.usage"
+            ),
+            params,
+        )
+        if before is None:
+            statement = (
+                "INSERT INTO gmi.daily_product_attempts("
+                "owner_user_id,attempt_id,day,revision,state,created_at,updated_at) "
+                "VALUES(:owner,:attempt,:day,:revision,"
+                "CAST(:state AS jsonb),:now,:now) "
+                "RETURNING revision"
+            )
+        else:
+            statement = (
+                "UPDATE gmi.daily_product_attempts SET revision=:revision,"
+                "state=CAST(:state AS jsonb),updated_at=:now "
+                "WHERE owner_user_id=:owner AND attempt_id=:attempt "
+                "AND revision=:prior RETURNING revision"
+            )
+        if self._session.scalar(text(statement), params) != revision + 1:
+            raise PersistenceConflictError()
+        self._session.execute(
+            text(
+                "INSERT INTO gmi.daily_product_events("
+                "owner_user_id,attempt_id,revision,action,state,occurred_at) "
+                "VALUES(:owner,:attempt,:revision,:action,"
+                "CAST(:state AS jsonb),:now)"
+            ),
+            params,
+        )

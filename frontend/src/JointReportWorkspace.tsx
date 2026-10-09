@@ -12,7 +12,7 @@ import { SessionConfirmation } from "./SessionConfirmation";
 import { JointReportResult } from "./JointReportResult";
 import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { NativeSourcePanel } from "./NativeSourcePanel";
-import { EnvelopeMessages } from "./EnvelopeMessages";
+import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
 import { ResearchCapacityNotice } from "./ResearchCapacityNotice";
 import { ReportLanguageChoice } from "./components/ReportLanguageChoice";

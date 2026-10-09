@@ -36,6 +36,7 @@ from game_market_intel.api.bff_initial_report_language import (
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
+from game_market_intel.api.bff_product_runtime import product_request_context
 from game_market_intel.api.bff_purchase_models import PurchaseReviewRequest
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
@@ -65,6 +66,9 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
 )
+from game_market_intel.authentication.current_session import (
+    SafeAuthenticatedSessionContext,
+)
 from game_market_intel.identity.game_match_models import (
     MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES,
     GameIdentityMatchResolveData,
@@ -92,6 +96,7 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelectionUnsupported,
 )
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
+from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
 )
@@ -268,6 +273,49 @@ async def _operation(
     if isinstance(context, Response):
         return context
     bind_session(context)
+    products = runtime.history.products
+    control = operation in {"search", "prepare_trial"} or (
+        isinstance(request, AvailableReportRequest)
+        and request.steam_supplement is not None
+        and request.steam_supplement.handoff.handoff_stage != "submit"
+    )
+    if products is None or control:
+        return await _authorized_operation(runtime, value, operation, request, context)
+    if value.product_request_id is None:
+        raise common.RejectedRequest()
+    family = operation
+    language = None
+    if isinstance(request, AvailableReportRequest):
+        family, _ = available_report_target(
+            request,
+            runtime.controlled_research.config if runtime.controlled_research else None,
+        )
+        language = request.report_language
+    product_context = product_request_context(
+        context.user_id, value.product_request_id, operation, request
+    )
+    response = await products.execute(
+        product_context,
+        language=language,
+        strategy_enabled=(
+            family == "joint_game_evidence" and runtime.history.strategy is not None
+        ),
+        operation=partial(
+            _authorized_operation, runtime, value, operation, request, context
+        ),
+    )
+    current = await completion_authorization(runtime, value.metadata, context)
+    return current if isinstance(current, Response) else response
+
+
+async def _authorized_operation(
+    runtime: BffDirectResearchRuntime,
+    value: _Input,
+    operation: ResearchOperation,
+    request: ResearchRequest,
+    context: SafeAuthenticatedSessionContext,
+    product: ProductStart | None = None,
+) -> Response:
     using_available = operation == "available"
     supplement_action = None
     steam_access_decision = None
@@ -474,7 +522,7 @@ async def _operation(
                     headers=dict(common.SECURITY_HEADERS),
                 )
             return await publish_with_initial_language(
-                runtime, value.metadata, context, prepared
+                runtime, value.metadata, context, prepared, product=product
             )
         except Exception as error:
             return _service_failure(error, operation=operation)
@@ -680,4 +728,34 @@ def build_direct_research_router(
             borrow_runtime=borrow_runtime,
         )
     )
+    from game_market_intel.api.bff_product_status import (
+        PRODUCT_STATUS_PATH,
+        read_status,
+    )
+    from game_market_intel.api.bff_product_status import (
+        metadata as product_metadata,
+    )
+    from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+
+    @router.get(PRODUCT_STATUS_PATH, response_model=None)
+    async def product_status(request: Request) -> Response:
+        try:
+            async with borrow_runtime() as runtime:
+                if (
+                    type(runtime) is not BffDirectResearchRuntime
+                    or runtime.history.config.expected_origin != expected_origin
+                ):
+                    return safe_research_error(503, "service_unavailable")
+                runtime.require_available()
+                value = product_metadata(request, runtime)
+                return await common.await_worker(partial(read_status, runtime, value))
+        except common.RejectedRequest as error:
+            return safe_research_error(
+                error.status, "forbidden" if error.status == 403 else "invalid_request"
+            )
+        except PersistenceNotFoundError:
+            return safe_research_error(404, "research_product_unavailable")
+        except Exception as error:
+            return _service_failure(error)
+
     return router

@@ -74,9 +74,80 @@ const cases = [
   { create: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData, path: "igdb-steam-store-player-feedback/user-page",
     run: (w: ReturnType<typeof createReportWorkflow>) => w.submitSteamPlayerFeedbackBrowserPageHandoff(selectedIgdbSteamResearchObject, pairing, page) }
 ];
-afterEach(() => { act(() => { accounts.forEach((account) => account.dispose()); }); accounts.length = 0; vi.restoreAllMocks(); vi.useRealTimers(); });
+afterEach(() => {
+  act(() => { accounts.forEach((account) => account.dispose()); }); accounts.length = 0;
+  // Each fixture owns a separate browser lifetime; production recovery keeps only opaque IDs.
+  sessionStorage.removeItem("gml.product-requests.v1");
+  vi.restoreAllMocks(); vi.useRealTimers();
+});
 
 describe("shared report workflow using the actual bounded BFF transport", () => {
+  it("preserves a definite daily refusal and its reset without starting recovery reads", async () => {
+    const reset = "2026-10-09T00:00:00Z";
+    const { workflow, fetcher } = await ready(async () => json(null, [
+      { code: "research_daily_reports", resets_at: reset }
+    ], 429));
+    const result = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(result.data).toBeNull();
+    expect(result.errors).toEqual([expect.objectContaining({
+      category: "research_daily_reports", resets_at: reset,
+      message: "Today's report allowance is fully used or reserved. This request did not start. Saved reports and PDFs remain available."
+    })]);
+    expect(result.errors[0].check_library).not.toBe(true);
+    expect(workflow.products.snapshot()).toEqual([]);
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/v1/research-products/"))).toHaveLength(0);
+  });
+  it("binds only the uncertain paid response to its exact product recovery", async () => {
+    const { workflow, fetcher } = await ready(async () => { throw new TypeError("Offline test interruption"); });
+    let requestId = "";
+    fetcher.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        requestId = new Headers(init.headers).get("Idempotency-Key") ?? "";
+        throw new TypeError("Offline test interruption");
+      }
+      expect(path).toBe("/api/v1/research-products/" + requestId);
+      return json(null, [{ code: "service_unavailable" }], 503);
+    });
+    const reply = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(reply.errors[0]).toMatchObject({ category: "network_unavailable",
+      recovery_request_id: requestId, check_library: true });
+    await waitFor(() => expect(workflow.products.snapshot()[0]?.phase).toBe("unavailable"));
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products/" + requestId)).toHaveLength(1);
+  });
+  it("binds one POST then recovers the same product using only GETs", async () => {
+    const pending = deferred<Response>(), { workflow, fetcher } = await ready(() => pending.promise);
+    let requestId = "", complete = false;
+    fetcher.mockImplementation((path: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        requestId = new Headers(init.headers).get("Idempotency-Key") ?? "";
+        return pending.promise;
+      }
+      expect(path).toBe("/api/v1/research-products/" + requestId);
+      return Promise.resolve(json({ operation: "research_product_status", request_id: requestId,
+        state: complete ? "completed" : "running", report_id: complete ? "report-0123456789ab" : null,
+        created_at: "2026-10-08T12:00:00Z", closed_at: complete ? "2026-10-08T12:10:00Z" : null,
+        stages: [{ stage: "extraction", state: complete ? "complete" : "output_received" },
+          { stage: "synthesis", state: complete ? "complete" : "running" }] }, [], complete ? 200 : 202));
+    });
+    const first = workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    const duplicate = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(duplicate.errors[0]).toMatchObject({ category: "research_product_pending",
+      recovery_request_id: requestId,
+      message: "This request has already been submitted. Its existing status will be checked; no duplicate was started." });
+    pending.resolve(json(null, [{ code: "service_unavailable" }], 503));
+    await first;
+    await waitFor(() => expect(workflow.products.snapshot()[0]?.status?.state).toBe("running"));
+    complete = true; await workflow.products.refresh(requestId);
+    expect(workflow.products.snapshot()[0]).toMatchObject({ phase: "finished",
+      status: { state: "completed", report_id: "report-0123456789ab" } });
+    const again = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(again.errors[0]).toMatchObject({ category: "research_product_completed",
+      message: "Request completed. Saved results are available." });
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products/" + requestId)).toHaveLength(2);
+  });
   it.each(CAPTURE_STATUSES.flatMap((status) => ["result first", "check first"].map((order) => ({ status, order }))))(
     "releases the original generation once with $status, $order", async ({ status, order }) => {
       const report = deferred<Response>(), fresh = deferred<Response>(), held = deferred<void>();
@@ -151,6 +222,9 @@ describe("shared report workflow using the actual bounded BFF transport", () => 
     expect(reply.data).not.toHaveProperty("history_capture");
     expect(fetcher.mock.calls[1][0]).toBe("/api/v1/research-reports/" + path);
     expect(fetcher.mock.calls[1][1].headers["X-GMI-CSRF"]).toBe(active.csrf_token);
+    const headers = new Headers(fetcher.mock.calls[1][1].headers);
+    expect(headers.get("Idempotency-Key")).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(headers.get("Idempotency-Key")).not.toBe(headers.get("X-GML-Request-ID"));
     expect(JSON.parse(fetcher.mock.calls[1][1].body)).not.toHaveProperty("owner");
     if (path.endsWith("/user-page")) expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
       handoff_stage: "submit", pairing_id: pairing.pairingId, pairing_token: pairing.pairingToken, page_html: page.pageHtml

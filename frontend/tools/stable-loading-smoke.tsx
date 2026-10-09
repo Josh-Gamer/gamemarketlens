@@ -12,6 +12,7 @@ import { BffTransport, requireCurrent, type BffOperation, type BffReply, type Re
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import type { ReportLanguageSelection } from "../src/reportLanguageSelection";
 import { jointDetail } from "../src/test/jointFixture";
+import { syntheticProductStatus } from "../src/test/researchProductStatusFixture";
 import { completedLanguage, languageOriginal } from "../src/test/reportLanguageVersionsFixture";
 import { createGameIdentityMatchResolveData } from "../src/test/gameIdentityMatchFixture";
 import { JOINT_STREAMS } from "../src/jointReport";
@@ -28,6 +29,8 @@ const sessionTime = Date.now();
 let sessionMode = "active", generation = 1, empty = false;
 let strategyMode = "closed";
 let imageMode = "image_not_saved";
+// Product state is synthetic server state; the real coordinator owns its UUID journal.
+let productMode = "running";
 function savedStrategy() {
   const data = structuredClone(strategyReceipt.data) as StrategyData;
   data.report_id = id; data.original_sha256 = saved.artifacts.json.sha256;
@@ -64,7 +67,8 @@ async function hold(operation: string) {
 }
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
-    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection } = {}): Promise<BffReply<T>> {
+    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection;
+      productRequestId?: string } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     const result = await hold(operation);
     requireCurrent(permit, options.signal);
@@ -104,12 +108,29 @@ class FixtureTransport extends BffTransport {
         binding_exclusions: [{ stream: "opencritic", reason: "identity_conflict" }, { stream: "itad", reason: "provider_permission" }],
         verified_at: new Date(now).toISOString(), expires_at: new Date(now + 3600000).toISOString(),
         trial_ends_at: null, private_access: true, fresh_source_requests: 4, report_generated: false };
+    } else if (operation === "productStatus") {
+      if (!options.id) throw new Error("Missing synthetic product reference");
+      data = syntheticProductStatus(options.id, id, productMode, sessionTime);
     } else if (operation === "available" || operation === "translateReport") {
+      if (!options.productRequestId) throw new Error("Missing product idempotency key");
+      record("productPost:" + options.productRequestId);
+      if (["research_daily_reports", "research_daily_attempts", "research_daily_risk",
+        "research_daily_policy_unavailable"].includes(productMode)) {
+        const resets_at = productMode === "research_daily_policy_unavailable" ? null :
+          new Date(sessionTime + 3600000).toISOString();
+        return { ok: false, failure: { code: productMode, status: resets_at ? 429 : 503,
+          outcomeUncertain: false, admission: { code: productMode, resets_at } } };
+      }
       return { ok: false, failure: { code: "network_unavailable", status: null, outcomeUncertain: true } };
-    } else throw new Error("Unsupported offline operation: " + operation);
+    } else throw new Error("Unsupported offline fixture operation: " + operation);
     const envelope = { data, warnings: [], errors: [] };
-    if (!guard(envelope) || envelope.data === null) throw new Error("Synthetic envelope rejected: " + operation);
-    return { ok: true, data: envelope.data, warnings: [] };
+    try {
+      if (!guard(envelope) || envelope.data === null) throw new Error("Synthetic envelope rejected: " + operation);
+      return { ok: true, data: envelope.data, warnings: [] };
+    } catch (error) {
+      record("fixtureRejected:" + operation);
+      throw error;
+    }
   }
   override async presentation(...args: Parameters<BffTransport["presentation"]>): ReturnType<BffTransport["presentation"]> {
     requireCurrent(args[1], args[2]);
@@ -137,11 +158,11 @@ class FixtureTransport extends BffTransport {
 const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));
 function Controls() {
   const state = useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); },
-    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, strategyMode, imageMode, pending: !!release, calls }));
+    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, strategyMode, imageMode, productMode, pending: !!release, calls }));
   return <details><summary>Offline fixture · controls</summary><div>
     <p>Synthetic data and transport. No live account, provider or model. Real product components.</p>
     <label>Hold next operation <select value={heldOperation} onChange={e => { heldOperation = e.target.value; notify(); }}>
-      <option value="">None</option>{["session", "reports", "detail", "reportStrategy", "reportTranslation", "translateReport", "search", "prepareTrial", "available", "sessions", "pdf", "artwork"].map(item =>
+      <option value="">None</option>{["session", "reports", "detail", "reportStrategy", "reportTranslation", "translateReport", "search", "prepareTrial", "available", "productStatus", "sessions", "pdf", "artwork"].map(item =>
         <option key={item}>{item}</option>)}</select></label>
     <label>Held response <select value={outcome} onChange={e => { outcome = e.target.value; notify(); }}>
       {["success", "network", "timeout", "service", "invalid", "forbidden"].map(item => <option key={item}>{item}</option>)}</select></label>
@@ -150,7 +171,11 @@ function Controls() {
       {["closed", "not_requested", "completed", "running"].map(item => <option key={item}>{item}</option>)}</select></label>
     <label>Saved image fixture <select value={imageMode} onChange={e => { imageMode = e.target.value; notify(); }}>
       {["available", "image_not_saved", "report_not_found", "image_read_unavailable", "image_expired", "image_denied", "image_changed", "decode", "short_display"].map(item => <option key={item}>{item}</option>)}</select></label>
-    <button onClick={() => void account.check()}>Check same account</button>
+    <label>Product request fixture <select value={productMode} onChange={e => { productMode = e.target.value; notify(); }}>
+      {["running", "completed", "partial", "failed", "research_daily_reports", "research_daily_attempts",
+        "research_daily_risk", "research_daily_policy_unavailable"].map(item => <option key={item}>{item}</option>)}
+    </select></label>
+    <button onClick={() => void account.check()}>Recheck same account</button>
     <button onClick={() => { sessionMode = "anonymous"; void account.check(); notify(); }}>Anonymous account</button>
     <button onClick={() => { sessionMode = "active"; void account.check(); notify(); }}>Restore synthetic account</button>
     <button onClick={() => { generation++; void account.check(); notify(); }}>Switch synthetic identity</button>

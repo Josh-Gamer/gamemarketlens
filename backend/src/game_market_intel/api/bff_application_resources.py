@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from time import monotonic
 from typing import cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from openai import DefaultHttpxClient, OpenAI
@@ -346,6 +346,7 @@ class BffApplicationResources:
         self._strategy_schema = self._model_recovery_schema = False
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
+        self._daily_product_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -407,6 +408,7 @@ class BffApplicationResources:
                     "gml-security-v18-finite-risk",
                     "gml-security-v19-cost-input",
                     "gml-security-v20-auto-recovery",
+                    "gml-security-v21-daily-product",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -414,9 +416,14 @@ class BffApplicationResources:
                             "gml-security-v18-finite-risk",
                             "gml-security-v19-cost-input",
                             "gml-security-v20-auto-recovery",
+                            "gml-security-v21-daily-product",
                         }
-                        self._automatic_recovery_schema = (
-                            admitted_profile == "gml-security-v20-auto-recovery"
+                        self._automatic_recovery_schema = admitted_profile in {
+                            "gml-security-v20-auto-recovery",
+                            "gml-security-v21-daily-product",
+                        }
+                        self._daily_product_schema = (
+                            admitted_profile == "gml-security-v21-daily-product"
                         )
                     if category == "authenticated":
                         self._model_execution_schema = True
@@ -872,6 +879,31 @@ class BffApplicationResources:
                     ),
                     strategy_client,
                 )
+            products = None
+            if self._daily_product_schema:
+                from game_market_intel.api.bff_product_runtime import BffProductRuntime
+                from game_market_intel.services.owned_product_completion import (
+                    OwnedProductCompletionService,
+                )
+                from game_market_intel.services.owned_product_request import (
+                    OwnedProductRequestService,
+                )
+
+                def product_uow(
+                    owner: UUID,
+                ) -> PostgresqlAuthenticatedPersistenceUnitOfWork:
+                    return PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner, revalidate=revalidate
+                    )
+
+                products = BffProductRuntime(
+                    OwnedProductRequestService(
+                        product_uow, clock=self._factories.utc_clock
+                    ),
+                    OwnedProductCompletionService(
+                        product_uow, clock=self._factories.utc_clock
+                    ),
+                )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
                 token_codec=ApplicationSessionTokenCodec(config.session_keys),
@@ -904,6 +936,7 @@ class BffApplicationResources:
                 saved_visual=visual,
                 translation=translation,
                 strategy=strategy,
+                products=products,
                 transport=transport,
             )
             owned.own(runtime.aclose)
@@ -941,6 +974,7 @@ class BffApplicationResources:
             self._strategy_schema = self._model_recovery_schema = False
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
+            self._daily_product_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

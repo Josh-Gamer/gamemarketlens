@@ -7,7 +7,10 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
+from game_market_intel.research_reports.cost_policy import (
+    ResearchCostPolicy,
+    ResearchCostUncertain,
+)
 from game_market_intel.research_reports.cost_provider import (
     CostBoundOpenAIClient,
     ProviderResponseMetadata,
@@ -31,10 +34,19 @@ class Recorder:
         self.bindings: list[ModelRequestBinding] = []
         self.observations: list[ModelExecutionObservation] = []
 
-    def register(self, binding: ModelRequestBinding) -> None:
+    def register(
+        self, binding: ModelRequestBinding, policy: ResearchCostPolicy | None = None
+    ) -> None:
+        assert policy is not None and binding.model == policy.model
         self.bindings.append(binding)
         if self.fault == "register":
             raise ResearchCostUncertain()
+
+    def invoked(self, binding: ModelRequestBinding) -> None:
+        assert binding in self.bindings
+
+    def abandon_before_invocation(self, binding: ModelRequestBinding) -> None:
+        raise AssertionError("This fixture reached create; abandonment is forbidden.")
 
     def observe(self, observation: ModelExecutionObservation) -> None:
         self.observations.append(observation)

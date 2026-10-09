@@ -15,6 +15,7 @@ from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationRuntime,
     build_bff_authentication_runtime,
 )
+from game_market_intel.api.bff_product_runtime import BffProductRuntime
 from game_market_intel.api.bff_report_translation_runtime import (
     BffReportTranslationRuntime,
 )
@@ -59,6 +60,7 @@ class BffReportHistoryRuntime:
     reports: OwnedAutomaticReportHistoryService
     translation: BffReportTranslationRuntime | None
     strategy: BffStrategyRuntime | None
+    products: BffProductRuntime | None
     pdf: PdfEngine
     web_presentation: WebPresentation | None
     saved_visual: (
@@ -85,6 +87,10 @@ class BffReportHistoryRuntime:
             or (
                 self.strategy is not None
                 and type(self.strategy) is not BffStrategyRuntime
+            )
+            or (
+                self.products is not None
+                and type(self.products) is not BffProductRuntime
             )
             or (
                 self.web_presentation is not None
@@ -130,6 +136,7 @@ async def build_report_history_bff_runtime(
     web_presentation: WebPresentation | None = None,
     translation: BffReportTranslationRuntime | None = None,
     strategy: BffStrategyRuntime | None = None,
+    products: BffProductRuntime | None = None,
     saved_visual: (
         visual_module.SavedVisualDelivery
         | private_saved_visual.PrivateSavedVisualDelivery
@@ -183,6 +190,7 @@ async def build_report_history_bff_runtime(
             ("pdf", PdfEngine(presentation_assets)),
             ("translation", translation),
             ("strategy", strategy),
+            ("products", products),
             ("web_presentation", web_presentation),
             ("saved_visual", saved_visual),
             ("pdf_clock", clock),

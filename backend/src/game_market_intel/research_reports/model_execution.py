@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from typing import Literal, Protocol
+from typing import Literal, Protocol, runtime_checkable
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,7 +17,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
 )
-from game_market_intel.research_reports.cost_policy import CostStage
+from game_market_intel.research_reports.cost_policy import (
+    CostStage,
+    ResearchCostPolicy,
+)
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 
 type ExecutionKind = Literal["research", "translation", "strategy"]
@@ -50,9 +53,18 @@ class ModelExecutionObservation(BaseModel):
 
 
 class ModelExecutionRecorder(Protocol):
-    def register(self, binding: ModelRequestBinding) -> None: ...
+    def register(
+        self, binding: ModelRequestBinding, policy: ResearchCostPolicy | None = None
+    ) -> None: ...
+    def invoked(self, binding: ModelRequestBinding) -> None: ...
+    def abandon_before_invocation(self, binding: ModelRequestBinding) -> None: ...
     def observe(self, observation: ModelExecutionObservation) -> None: ...
     def finish(self) -> None: ...
+
+
+@runtime_checkable
+class ProductModelExecutionRecorder(ModelExecutionRecorder, Protocol):
+    def registration_committed(self, binding: ModelRequestBinding) -> None: ...
 
 
 type ModelExecutionFactory = Callable[

@@ -34,7 +34,7 @@ import type {
   SelectedWikidataAutomaticReportResearchObject,
   SelectedIgdbWikidataAutomaticReportResearchObject
 } from "./automaticResearchReport";
-import { EnvelopeMessages } from "./EnvelopeMessages";
+import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
 import type { GameResearchDiagnosticsSnapshot } from "./gameResearchDiagnostics";
 import {
   buildSelectedGameIdentity,

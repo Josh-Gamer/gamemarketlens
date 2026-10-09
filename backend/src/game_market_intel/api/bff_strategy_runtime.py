@@ -25,6 +25,7 @@ class BffStrategyRuntime:
         *,
         prior: UUID | None,
         cancelled: Callable[[], bool],
+        expected_plan_sha256: str | None = None,
     ) -> StrategyView:
         if cancelled() or self.service.available_plan(owner) is None:
             raise RuntimeError("Strategic execution is unavailable.")
@@ -41,6 +42,7 @@ class BffStrategyRuntime:
                 prior=prior,
                 cancelled=cancelled,
                 on_response=diagnostic_provider_response,
+                expected_plan_sha256=expected_plan_sha256,
             )
         finally:
             close()

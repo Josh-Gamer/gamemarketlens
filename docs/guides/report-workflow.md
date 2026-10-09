@@ -26,6 +26,25 @@ treated as safe refresh failures. Loading, language, research and PDF messages k
 their own meanings. A timeout is not proof that dispatched work stopped, and no
 status display automatically retries research or translation.
 
+On the admitted SC21 product-coordinator profile, interrupted requests retain an
+opaque request reference in this browser tab. Reload and **Retry status read**
+only read that request; they do not repeat generation. Automatic status reads
+pause after a failure or a finite observation budget. A completed request links
+to its saved result; a partial request identifies missing required stages and
+opens the available saved report. A verified status clears the same request's
+earlier connection or pending notice; unresolved and unrelated failures remain
+visible. Dismissing a terminal notice only clears this tab's notice. A new
+explicit research submission after reload is a new request.
+
+Full success requires the enabled research, strategic review and language stages
+to validate, save and reopen. A saved original alone does not mean full success.
+Daily report, attempt and cost refusals explain which rule applies and display
+the server's reset time with a timezone. Unconfigured admission has no invented
+reset time. Existing reports, Evidence and PDFs remain independently readable.
+Long-term account exemptions do not remove shared capacity or platform budgets.
+[Product coordination evidence](../project/daily-product-admission.md) and the
+runtime baseline distinguish implementation from hosted schema adoption.
+
 Saved-image recovery only rereads the current owner's existing, version-bound
 bytes. It cannot fetch replacement images, reset a claim or extend display
 permission. Valid images can remain during ordinary same-account checking;

@@ -241,6 +241,11 @@ def test_authenticated_enter_orders_begin_context_then_facades(
     session, factory, authenticated_factory = _authenticated_dependencies()
     events: list[str] = []
     session.begin.side_effect = lambda: events.append("begin")
+    session.execute.side_effect = lambda statement, *args: (
+        events.append(str(statement))
+        if str(statement).startswith("SET LOCAL")
+        else None
+    )
 
     def set_context(context_session: Session, context_owner: UUID) -> None:
         assert context_session is session
@@ -274,7 +279,13 @@ def test_authenticated_enter_orders_begin_context_then_facades(
         assert sessions._active_guard == unit_of_work._assert_repository_active
         assert not hasattr(sessions, "_repository")
 
-    assert events == ["begin", "context", "facades_accessible"]
+    assert events == [
+        "begin",
+        "SET LOCAL statement_timeout = '5s'",
+        "SET LOCAL lock_timeout = '1s'",
+        "context",
+        "facades_accessible",
+    ]
     factory.assert_called_once_with()
     session.rollback.assert_called_once_with()
     session.close.assert_called_once_with()

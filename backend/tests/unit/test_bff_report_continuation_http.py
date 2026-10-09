@@ -126,8 +126,8 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
         )
     for research, continuation, count in (
         (False, False, 21),
-        (True, False, 31),
-        (True, True, 37),
+        (True, False, 32),
+        (True, True, 38),
     ):
         app = create_report_bff_app(
             config(),
@@ -139,6 +139,10 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
         assert set(paths["/api/v1/reports/{report_id}/pdf"]) == {"post"}
         assert set(paths["/api/v1/reports/{report_id}/presentation"]) == {"post"}
         assert set(paths["/api/v1/reports/{report_id}/strategy"]) == {"get", "post"}
+        status = paths.get("/api/v1/research-products/{request_id}")
+        assert (set(status) if status is not None else None) == (
+            {"get"} if research else None
+        )
         assert sum(len(methods) for methods in paths.values()) == count
         available = paths.get("/api/v1/research-reports/available-sources")
         assert (set(available) if available is not None else None) == (

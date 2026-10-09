@@ -1,0 +1,464 @@
+# Daily product admission, recovery and lock ordering
+
+Role: implementation evidence and current candidate acceptance record.
+Observed: 2026-10-08. This record does not change the adopted runtime baseline,
+grant production authority or establish complete product acceptance.
+
+## Authority and delivery boundary
+
+The active candidate is r1dp0052 / SC21. Production remains the separately
+adopted SC20 described in [production adoption](cost-recovery-production-adoption.md).
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and the GitHub
+connector agreed on dab928d7f8552b6bdfbed0b62bf94c2240a7d54e during this audit.
+
+The approved slice includes durable request idempotency, necessary stages,
+validated saved results and owner-safe reopening. The bounded native and browser
+product gates are evidenced below; hosted adoption remains separate. Passing
+journal or lock tests alone cannot replace complete product acceptance.
+
+After this slice passes offline/native migration checks, applicable browser
+acceptance, fixed-version Git delivery and actual CI, it proceeds directly to
+production adoption. It does not wait for the administration centre or all A–D.
+Before delivery, verify SC20/SC21 compatibility, Render automatic deployment
+ordering and a concrete failure-recovery procedure. Present the exact adoption
+checklist; execute only within applicable independent production authority.
+Credential reuse alone does not authorize migration. Independently read back
+after adoption and run affected-path acceptance.
+
+Preserve the completed original-account recovery and attempt11 three-account
+generation/save/reopen baseline. Do not default to another three paid reports.
+The USD7 Render plan, two execution slots, public closure, old unknown fees,
+account/data exit, recovery and Release responsibilities remain.
+
+## Candidate implementation
+
+The versioned policy and owner-scoped daily journal distinguish reserved
+products, dispatched paid attempts, successful complete reports, held money
+and verified spending. Designated long-term accounts retain their personal
+product-limit exemption; shared provider, queue, concurrency and platform cost
+protections remain. Unapproved public thresholds are not activated.
+
+A product binds immutable research, strategy and translation operation IDs
+before queue or fee admission. Stage dispatch and request registration commit
+atomically before a model invocation permit. Missing acknowledgement is not
+proof of zero cost. Proven non-invocation, expiry, worker fencing, late response
+evidence and verified late fees have separate atomic/idempotent transitions.
+Old failed work cannot resume publication or release a slot twice.
+
+The coordinator counts success only after every required enabled stage,
+validation, saving and reopening. A saved original alone is partial completion.
+Read-only state recovery never creates a new paid task; the bounded evidence
+below distinguishes implemented behavior from completed deployment acceptance.
+
+## Lock audit and confirmed corrections
+
+The audit inspected 125 composed SQL functions, their guard/trigger calls and
+Python thread/async lock sites. Static inspection is not universal deadlock
+proof or a production contention measurement.
+
+| Finding | Reproduction | Correction |
+| --- | --- | --- |
+| Fee/control versus owner/session order | Real PostgreSQL deadlock in the earlier daily-close/recovery probe; later six-case matrix holds configuration or fee row while exercising availability, queue cancellation and model transaction entry | Policy lock → cost-configuration advisory lock → shared fee row → owner row before dependent task/report rows. Existing authorization and completion checks still run |
+| Translation completion versus saved report inspection | Actual completion held report before waiting on owner; competing report NOWAIT returned 55P03 | Take owner before report, including completion paths that legitimately omit fresh-auth checks |
+| Discovery versus report publication | Actual discovery held shared trial before owner; publication-style trial FOR SHARE NOWAIT returned 55P03 | Owner before shared trial for discovery, manifest and source commands; membership configuration follows the compatible order. Source operations do not join the global model-fee lock |
+| Unbounded ordinary/auth/pre-auth database waits | Entry paths lacked SQL/lock limits; real blocking probes verify bounded failure and subsequent recovery | Transaction-local 5s statement / 1s lock defaults, retaining explicit operation-specific limits and pre-auth READ ONLY |
+| Raw successor-session SQL failure | Native auth touch timed out correctly but escaped as SQLAlchemy OperationalError | Touch and revocation-intent gateway paths translate SQL failures to the safe persistence error, without retry or private SQL exposure |
+
+The lock helper grants no permission. Original owner/session checks, exact
+operation binding, fee/risk checks, RLS, ACLs and operator-only controls remain.
+Read-only inspection avoids the shared fee lock. Canonical saved reads complete
+while another model transaction waits for the fee/configuration lock.
+
+Session rotation/revocation retains user → session-set advisory → session row,
+with stable ordering for multiple sessions. Background model recovery releases
+its condition before database/network work; database transactions end before
+response GET. Cleanup uses bounded queries and SKIP LOCKED. PDF render admission
+is nonblocking and bounded. Provider/source async leases and identity guards
+retain cancellation/finally release. No additional lock cycle was confirmed
+in these inspected paths. Synchronous observation logging and bounded image
+preparation can still serialize work; neither was measured as a deadlock.
+
+A per-statement deadline is not an end-to-end transaction or provider deadline.
+Connection-pool waits have their own existing bound. This work does not claim
+that network failures or every possible lock interleaving are eliminated.
+
+## Local evidence and retained failures
+
+All native runs used task-labelled, loopback-only PostgreSQL 18.6 with restricted
+synthetic principals and guarded offline execution. No production SQL, provider,
+model or real-account request occurred. Stopped task containers and logs are
+retained outside Git.
+
+- Earlier lock-native02 passed the first order matrix and rollback/recovery.
+- secondary-native01 failed with the translation inversion (55P03).
+- secondary-native02 failed because the new source probe preceded its trial
+  fixture; the probe was moved after the existing strategy/source fixture.
+- secondary-native03 passed translation ordering and failed with the independent
+  source inversion (55P03).
+- secondary-native04 passed all native cases after source/model entry ordering.
+- secondary-native05 passed with ordinary authenticated default wait bounds.
+- secondary-native06 exposed raw successor-session timeout propagation; it is
+  retained as failed, not reclassified as an accepted run.
+- secondary-native07 passed with auth/pre-auth deadlines and safe error mapping:
+  all order probes, unchanged-state rollback, subsequent successful reads,
+  restricted migration/rollback/catalog admission, policy/journal accounting,
+  no-invocation release, expiry, late-response/fee handling and original custody.
+- Focused application tests passed 250. The later auth/UoW/gateway selection
+  passed 101 (overlaps the first selection; not 351 distinct tests).
+- Ruff passed the 39 tracked and 38 new Python files then present; the later
+  seven auth/verifier files separately passed format and lint.
+- Focused mypy passed 24 inputs, then the five auth/error inputs. The first
+  focused invocation lacked two integration fixture modules; the second named
+  their wrong directory. Both failed invocations are retained. Correct input
+  paths resolved the selection issue without weakening typing.
+- Earlier pytest-locks01 had 204 passes and 15 harness failures; correcting the
+  fake daily repository yielded 18/18 focused queue passes. The failed original
+  run is not relabelled as passed.
+
+The frozen successor catalog is
+b85b58b30659e294f47834a757ba1e056dc819f618df8446ca07d9dd7c73cb31.
+The earlier 91c9f0fe catalog covered the lock fixes. Subsequent candidate changes
+add saved-original/native-language journal events and immutable receipts.
+The final change from 7db511 to b85b58 modifies only the immutable-attempt guard:
+closed products cannot attach new original or native-language receipts.
+Signatures/ACLs, policies, indexes, tables and triggers remain unchanged in that
+last comparison. Verified late-fee accounting remains allowed.
+
+The later saved-catalog02 migration/rollback passed. Saved-native03 failed in a
+new probe because SQLAlchemy treated a JSON literal as a bind parameter; that
+failure is retained. Replacing it with jsonb_build_object allowed saved-native04
+to pass the full isolated verifier, including concurrent request admission,
+atomic original publication/binding, completion/reopening, closed-state receipt
+rejection, fencing, expiry, late evidence/fees and all lock probes.
+
+The initial protected direct-generation coordinator now freezes enabled stages,
+replays existing requests without dispatch, records partial completion and
+exposes an owner-only read-only status route. Focused existing application,
+direct HTTP and initial-language regressions passed 265 tests. A later focused
+selection passed 16 tests (overlaps the earlier selection), including request
+closure, runtime ownership and protected HTTP replay/cross-account rejection.
+Strict mypy passed 18 selected inputs; Ruff and format passed 15 affected inputs.
+Intermediate type/import/format failures and their corrected runs are retained.
+These results do not establish full multi-stage HTTP execution or browser
+acceptance.
+
+Continuation integration now checks the owned durable request before inspecting
+or consuming a transient regeneration intent or browser pairing. First execution
+uses the frozen parent's language and eligible strategic plan; replay neither
+dispatches work nor renews transient authority. The continuation selection had
+123 passes and one stale route-count assertion after the new status GET was
+added. The exact count and GET-only contract were updated; the affected 10 tests
+then passed. Five additional protected HTTP cases passed for direct regeneration
+and initial/regeneration store/review supplements after registry state is absent.
+Selected strict typing passed 14 inputs; the affected format and lint gates
+passed. This does not yet prove a new full five-stage HTTP product.
+
+Startup01 failed because the harness forced a research runtime in closed mode,
+which the real app deliberately omits. Startup02 corrected that configuration
+and passed against fresh restricted PostgreSQL: the same candidate assembled
+history, research and continuation resources on SC20, after rollback to SC20,
+and after migration to SC21. SC20 had no product coordinator; SC21 did.
+Resources closed cleanly; no public policy was activated, no product/recovery job
+was created and no provider request ran. Both containers are stopped and retained.
+This is native resource/catalog compatibility evidence, not actual Render
+deployment, paid execution, joint-trial product completion or browser acceptance.
+
+## Protected five-stage execution checkpoint — October 8
+
+The fresh native PostgreSQL verifier in
+`backend/tools/verification/daily_product_pipeline.py` now exercises the
+protected API, actual restricted storage and the adopted cost-policy branch
+with fictional source/model transports and the offline socket guard. Pipeline09
+exited 0: extraction, root synthesis, strategic synthesis, independent review and
+zh-CN presentation all executed, saved and reopened. A second request injected
+an unsupported number into language output; the original and validated strategy
+remained readable, translation was rejected after fee settlement, and the
+product remained partial without a complete-report success. Both requests
+replayed without new source/model calls, journal events or fee changes;
+cross-owner report, strategy, artifact and status reads returned 404. All
+execution slots, queue entries and held fees were clear. Separate NOWAIT probes
+acquired accounting locks during every synthetic model call.
+
+This is product coordination/persistence evidence, not model-quality evaluation,
+browser acceptance, production usage or adoption. Synthetic token usage and
+99700 usd_nano per request must not be presented as expected real report costs.
+Per-case receipts are retained even if a later case fails.
+
+Earlier pipeline01–08 failures remain evidence: incompatible fixture policies;
+an injected high-level transport inconsistent with the real startup guard;
+unconfigured ordinary-account admission; a mismatched private source-use
+version; and request/byte limits exhausted before the second case reached its
+injected failure. Corrections were confined to the isolated fixture setup.
+The two-case fixture now explicitly permits 20 source requests and 2 MiB per
+provider; shared helper defaults and production limits remain unchanged.
+An auxiliary read used a nonexistent source column and failed without writes.
+The earlier format failure and two overlong-line lint failures are retained.
+
+Review also found that the new stage-status projection equated settled fees with
+validated output. It now reports `output_received` until the product result is
+verified; a proven native-language stage retains its explicit completion proof.
+A focused selection of runtime, protected request and continuation tests passed
+15 cases, including settled-but-unverified output, complete results and replay.
+Strict typing passed three selected inputs; six affected files passed lint and
+format after the two literal line-wrap corrections. The shared strategy helper's
+default invocation also passed its existing fresh native save/reopen, duplicate,
+invalid, unknown and isolation verifier. Both successful containers are stopped
+and retained. This checkpoint did not cover standalone paid-entry coordination
+or browser reconnect; the later extension checkpoint below narrows that gap.
+No new complete local-suite pass is claimed.
+
+## Standalone product execution checkpoint — October 8
+
+Standalone translation and strategic analysis now reserve and bind their own
+idempotent product requests to an immutable, owned original report. Existing
+requests replay status only. Snapshot validation runs outside accounting locks;
+the fresh locked transaction compares the snapshot before admission. Saved
+language revisions and strategy receipts determine completion. Session and owner
+authorization is checked again before releasing either a new result or replay.
+
+The fresh native `extensions01` verifier passed the two existing five-stage
+root cases plus a saved zh-TW extension (one synthetic model request) and strategy
+revision (two). The intentionally invalid root language remains partial and
+retains its expected 503/PersistenceConflict diagnostic. Extension replays
+created no source/model dispatch or fee event. Saved versions reopened; original
+bytes and daily successful-report count stayed unchanged; cross-owner status
+was denied. A second PostgreSQL connection acquired the accounting and product
+locks during every synthetic model invocation. Fees are fixture values, not
+real model-cost or language-quality evidence. The exact owned container was
+stopped and retained.
+
+Focused extension/runtime/request/continuation tests passed 40 cases. Strict
+typing passed eight selected inputs; lint and formatting passed ten affected
+files. Earlier type attempts failed on stage tuple typing/test imports and an
+Any-return assertion; a later lint attempt failed on import ordering and line
+lengths. Literal scoped fixes passed the subsequent checks; all failed logs
+remain in the external task record. No real provider or production operation
+was performed. Browser reconnect and the remaining gates below are still open.
+
+## Browser request recovery and refusal checkpoint — October 8
+
+Protected root, continuation, translation and analysis submissions now send one
+product UUID separately from the diagnostic request ID. Duplicate submissions
+within the current account epoch join the same request. Reload restores at most
+eight opaque UUIDs from tab-scoped session storage and performs only owner-bound
+GETs. No account, CSRF token, input, fingerprint, report or response is persisted
+there. The cache limit is not an account quota; storage failure is explained and
+does not weaken server admission. In-memory input deduplication does not survive
+a reload: an explicitly submitted new research request is distinct from reading
+the restored request. Reload and reconnect themselves never submit new work.
+
+Status reads are serial, have transport deadlines, pause on failure and stop
+automatic polling after 60 observations. The local pause does not cancel server
+work or classify its fees. Manual retry reads the original request only. A hard
+account boundary clears private in-memory results. Soft session checks retain
+the reference, and late results require current authorization. Completed and
+partial records link to saved reports; dismissing a terminal notice restores
+focus and removes only local state. These notices introduce no PDF prerequisite.
+
+Atomic pre-dispatch daily refusals now return a closed error code and the
+server-calculated UTC reset instant. Root and extension paths retain completion
+authorization. Only that validated refusal clears its browser recovery reference;
+generic 429/503, malformed responses and network failures remain unknown. The
+interface distinguishes report, attempt and cost allowances from unconfigured
+policy, displays the observed reset with a timezone, and preserves saved-report
+and PDF access. English, Simplified and Traditional Chinese copy is present.
+Unapproved public threshold values remain unconfigured.
+
+Focused backend admission/runtime/extension/request/continuation regression
+passed 38 cases; selected strict typing passed four inputs. Final four-file
+format/lint checks passed after literal corrections of one production and one
+test line. The failed format/lint attempts remain retained. Frontend admission,
+status, recovery, UI and language tests passed 72; workflow and four App route
+owners passed 67. Frontend typecheck passed. These are focused local results,
+not material CI or browser acceptance.
+
+The earlier new recovery UI fixture misrouted capacity GETs and failed six
+assertions in its 135-case selection. A route-specific fixture correction retained
+all assertions; the owning UI selection passed seven, and the associated
+workflow/capacity/language selection passed 76. No failed result is relabelled.
+Exact logs and changed-file hashes remain in the external task checkpoint.
+
+## Continuation, browser and formal export checkpoint — October 8
+
+Native continuation03 passed the protected five-stage child after consuming its
+owned intent. Replaying that same request after intent consumption read status
+without dispatch, fee changes or another child. Parent bytes, lineage, inherited
+zh-CN, saved analysis/language, reopening and cross-owner denial were verified.
+The expanded fictional fixture permits 30 source requests per provider; the
+2 MiB ceiling, shared defaults and production allowances are unchanged.
+
+Continuation01 failed when the old verifier's immediate NOWAIT probe encountered
+a research_cost_control row lock during strategy review. PostgreSQL recorded
+55P03; the holder and duration were not captured. Continuation02 passed with
+additional synthetic-only diagnostics, but that alone did not resolve the probe.
+The verifier now uses canonical policy/advisory/fee/owner ordering with 1s lock
+and 2s statement deadlines. Deliberately retained configuration and fee locks
+both fail with 55P03, while released locks pass. Continuation03 passed these
+negative controls and every model-call probe. This is bounded lock availability,
+not proof of zero momentary contention or a new production deadlock finding.
+
+Offline IAB acceptance exercised duplicate submit, reload GET-only recovery,
+timeout and explicit read-only retry, partial saved-report reopening, and
+terminal dismissal. Keyboard retry initially lost focus when its button vanished;
+the stable status container now retains it, and dismissal restores the page
+heading. The focused recovery/request selection passed 20 tests; typecheck passed.
+EN320, CN390 and TW640 CSS-pixel views retained readable notices without document
+overflow. Four closed daily refusals showed specific explanations; reset times
+used the server instant and timezone, while unconfigured policy had no reset.
+The request log showed one POST per explicit refusal test and no automatic
+repost/status loop after refusal. Console warning/error capture was empty.
+Native PNG signatures, dimensions, chunk inventory and hashes were recorded.
+A clipped TW capture is retained as invalid evidence; a corrected native capture
+and original JPEG are separate files. CSS-width acceptance is not Chrome200%.
+The user confirmed this same Chrome page at 200%. The subsequent October 9
+checks below complete affected English, Simplified and Traditional acceptance
+under that user-established zoom. The initial stale-fixture failure is retained
+and diagnosed below.
+
+Continuation04 reached PDF export but failed because the fixture had not saved
+an English reader version. No export bypass was added. Continuation05 adds the
+English version through the protected synthetic translation path and passes:
+two root outcomes, two translation revisions, strategy revision, five-stage child,
+replay/isolation, lock negative controls and four actual protected PDF exports.
+EN/CN/TW root PDFs and CN child each contain 18 pages, exact saved strategy hashes,
+searchable text and source links. Independent link inspection resolved all
+155/169 internal targets and 23 source URLs per file. Export and cross-owner
+404 checks left source/model calls and ledger counters unchanged. All72 pages
+were rendered with Poppler; selected complete cover, strategy, Evidence and
+provenance pages were visually inspected. PDF layout code is unchanged; this
+checks newly coordinated saved outputs, not live model or translation quality.
+The earlier missing-version failure remains retained. Exact successful bytes,
+SHA-256 values and request/report bindings are in product-pipeline.json.
+
+The five latest labelled native containers were stopped and retained. Final
+selected Python lint/format checks passed; the initial probe formatting failure,
+pre-execution launcher parser error and exact-edit precondition stops remain in
+the task logs. No real provider, production SQL or new account was used.
+
+## Chrome fixture failure diagnosis — October 9
+
+The first 200% attempt failed locally because the loaded browser fixture used
+strategy_synthesis / strategy_review, while the product wire contract requires
+strategic_synthesis / strategic_review. Own-task tool records place tab creation
+at October 8 21:22:28Z, the literal fixture correction at 21:25:35Z, and its first
+recorded reload at October 9 01:43:44Z. The fixture server explicitly disables
+HMR. The open tab retained the malformed stage names after the file edit.
+The original exception stack was not captured; preserved UI/request evidence,
+this edit/load sequence and an exact invalid-stage negative control establish
+the failure path. No production database, provider or model was involved.
+
+The browser now uses a typed synthetic status builder inside the existing
+TypeScript check scope. Its four states pass the real envelope/GET transport,
+while the original wrong names remain rejected. The focused owner passes 37
+cases and frontend typecheck passes. The fixture logs envelope rejection by
+operation without storing private responses. Production validation is unchanged.
+After an explicit reload of the same user-confirmed 200% tab, the final fixture
+passed duplicate submission, held timeout, read-only retry and a running-to-
+completed change during the held read: one POST, two status reads, correct saved
+link and stable keyboard focus. Terminal dismissal returns focus to the research
+heading. These checks resolve this fixture defect, not all remaining acceptance.
+
+The original mouse attempt was obscured by expanded fixture controls and issued
+zero POSTs; controls were collapsed before keyboard acceptance. The initial
+timeline extractor formatted parsed timestamps as locale strings and emitted no
+events; that file is retained as invalid evidence. Typed UTC comparison produced
+the usable timeline02. Exact logs, PNG and hashes remain task-local. No dependency
+repair, Git delivery or new production acceptance is claimed.
+
+## Request-bound notices and final Chrome acceptance — October 9
+
+A recovered request exposed a second presentation defect: the recovery panel
+updated but the generation area retained its first pending/network notice.
+Transient messages now carry the tab-local product UUID, separate from the
+diagnostic request ID and never accepted as wire error metadata. Only a verified
+status for that exact request supersedes its transient message. Failed status
+reads retain it; unrelated requests, ordinary reads and definite daily refusals
+remain visible. Completion/dismissal and account invalidation cannot resurrect
+the old notice. Presentation changes perform no dispatch or status read.
+
+The new notice cases plus product-request/workflow owners passed 77 tests;
+frontend typecheck passed. Cases include running/completed/partial/failed,
+unresolved reads, distinct requests, unchanged Evidence/admission errors and
+late rendering after dismissal. The actual BFF workflow verifies the UUID binding
+and one POST with subsequent GET only.
+
+The same user-confirmed Chrome200% tab was explicitly reloaded after the edits.
+English duplicate submission, held status timeout, explicit retry and completion
+used one product POST and two status reads. Retry focus stayed on the stable
+status container; old generation alerts disappeared after the verified result.
+Dismissal returned focus to the research heading and did not revive the alert.
+Simplified Chinese daily refusal showed its full specific explanation and
+localized timezone/reset. Traditional Chinese partial completion retained its
+required-stage limitation and saved-report link; keyboard reopening and existing
+language/Evidence reads exposed 36 retained synthetic facts without another POST.
+Each language retained viewport768 / document760 CSS pixels with no horizontal
+overflow. These dimensions support layout only; the user's same-tab confirmation
+owns the 200% claim.
+
+The final request log has three explicit synthetic POSTs: English recovery,
+one definite daily refusal, and Traditional partial completion. No fixture guard
+rejection occurred. PNGs and product-notice-browser04.json preserve actual UI,
+request counts and console observation. No live generation, native browser
+download or replacement of the earlier formal vector-PDF evidence is claimed.
+
+## Deployment sequence and recovery boundaries
+
+Read-only Render observation at 2026-10-08T21:56Z confirmed After CI Checks Pass,
+the repository's build/start commands, empty Pre-Deploy, /health/ready and the
+five exact ignored documentation paths. The live build was ce21dcbce36ec60008d3f58c2cd8241220379777,
+deploy dep-db3musgm7kps73fb2vh0. Native comparison to pushed main dab928d7 found
+only six documentation files changed, with no intervening executable difference.
+No setting, secret or production state was changed. The first navigation wait
+timed out, then the same tab loaded successfully; it was not a deployment error.
+The candidate's post-CI deployed SHA/readiness must still be observed. Sequence:
+
+1. Finish the product and browser gates, then deliver the fixed candidate through
+   native Git and its actual required material CI. Let the compatible candidate
+   deploy against SC20; verify the live SHA and readiness before any migration.
+2. Prepare the exact production checklist with current restore-point evidence,
+   expected SC20/catalog identity, operation/queue inventory and authorization.
+   Preserve the current account admission and cost configuration for readback.
+3. Within the independently authorized window, close new research admission,
+   drain/fence owned execution under its existing rules and stop the service.
+   Install the pinned r1dp0052 migration atomically, without activating pending
+   public thresholds or changing budget/concurrency limits.
+4. Independently read back SC21/catalog/privileges and retained fees, accounts and
+   reports; restart the same candidate and restore only the prior allowed
+   admission after the affected-path checks pass.
+
+A migration failure before commit rolls back and retains SC20 with the same
+compatible code. A failed post-commit readback keeps research closed: do not
+blindly downgrade the database or deploy an SC20-only binary over SC21. Diagnose
+and repair forward within authority, or use an explicitly reviewed restore plan.
+No schema fallback, permission weakening or auto-retry is authorized by this
+sequence. Concrete IDs, SHA, hashes and acceptance commands belong in the final
+adoption checklist once the remaining gates pass.
+
+Native verifier:
+[SC21 verifier](../../backend/tools/verification/daily_product_pg.py).
+It includes the fee/auth, completion, source and login/pre-auth contention
+probes. Logs and exact file hashes are retained in the task-owned checkpoint.
+
+## Open acceptance
+
+Remaining gates: final version freeze, material CI, Git delivery, observation
+of the candidate's post-CI Render deployment and independently authorized
+production adoption. The read-only deployment-order preflight is recorded above.
+Protected root/child/extension execution, saved reopening and formal exports have
+the bounded native evidence above; Chrome200% and CSS-width checks retain
+separate evidence. No new native browser download or real-account PDF export
+is claimed.
+
+Complete offline suites and cross-platform strict typing remain actual-material
+CI-owned; no new complete local-suite pass is claimed. Existing template/layout
+and unrelated production baselines remain reusable only within their verified
+scope. A–D and the persistent Goal remain incomplete; E and broader real adoption
+retain independent authority.
+
+Documentation review covered AGENTS, handoff, README, architecture and workflow
+owners plus positioning, sample classification and the relocated legacy sample.
+README, the maintained architecture/workflow guides and this primary record are
+affected. Compatibility links, positioning, legacy examples and existing source
+limits remain accurate without changes. Handoff/ledger correction awaits actual
+material delivery; no commit, push, PR, tag, Release or production change is
+claimed by this checkpoint.

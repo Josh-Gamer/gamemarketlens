@@ -18,7 +18,7 @@ import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
-import { EnvelopeMessages } from "./EnvelopeMessages";
+import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
 import { LazyWorkspaceBoundary } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
 import {

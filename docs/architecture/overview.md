@@ -95,6 +95,25 @@ six-hour idle reconciliation. Migration preserves old rows and starts disabled;
 operator enablement and production response reads need separate adoption.
 Recovery does not recreate or publish failed reports.
 
+SC21 adds [product-level coordination](../project/daily-product-admission.md).
+One owner-bound request freezes its required stages, immutable source/report
+bindings and operation identities before dispatch. Root and same-scope child
+research include enabled strategic synthesis/review before language presentation;
+standalone translation and analysis use the same journal. Verified saved output
+and reopening, rather than fee settlement alone, determine full success.
+Proven non-invocation, expired execution, late usage and partial publication have
+separate idempotent transitions. Personal daily policy remains separate from
+shared FIFO/execution and platform liabilities; public thresholds need explicit
+configuration and long-term members retain their exemption.
+
+Model accounting acquires policy/configuration, shared fee and owner locks in
+that order. Source operations take owner before shared trial; saved reads avoid
+the shared fee lock. Ordinary/auth/pre-auth transactions have bounded database
+waits. Source/model/PDF work occurs outside those accounting locks. Browser
+reconnection reads the same durable request and never automatically resubmits.
+SC20 retains its previous path in the compatible binary; SC21 capabilities begin
+only after explicit schema adoption. Startup neither migrates nor enables them.
+
 ## Interface preferences
 
 React language and appearance providers own public presentation preferences only.

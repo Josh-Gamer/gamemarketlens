@@ -2,6 +2,8 @@ import type { ApplicationProfile } from "./applicationProfile";
 import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
+import { productRequestId, productStatusEnvelope, type ResearchProductStatus } from "./researchProductStatus";
+import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
 import { languageQuery, type ReportLanguageSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
@@ -24,8 +26,13 @@ export interface BffFailure {
   status: number | null;
   outcomeUncertain: boolean;
   diagnostic?: TransportDiagnostic;
+  product?: ResearchProductStatus;
+  /** Tab-local binding for presentation recovery; never accepted from the wire. */
+  recoveryRequestId?: string;
+  admission?: ProductAdmissionRefusal;
 }
-export type BffReply<T> = { ok: true; data: T; warnings: BffWarning[] } |
+export type BffReply<T> = { ok: true; data: T; warnings: BffWarning[];
+  productState?: { requestId: string; state: ResearchProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
 export const staleRequest = () => new DOMException("Request is no longer current.", "AbortError");
 export function requireCurrent(permit: RequestPermit, signal?: AbortSignal): void {
@@ -59,6 +66,7 @@ const specs = {
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
+  productStatus: ["GET", "/api/v1/research-products/", SMALL, 0, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
@@ -82,6 +90,9 @@ const specs = {
   regenerateFeedbackBrowser: ["POST", RESEARCH + "regeneration-intents/igdb-steam-store-player-feedback/user-page", REPORT, 262_144, false]
 } as const;
 export type BffOperation = keyof typeof specs;
+const PAID_OPERATIONS = new Set<BffOperation>(["igdb", "itad", "available", "wikidata", "combined",
+  "steam", "feedback", "steamBrowser", "feedbackBrowser", "runIntent", "regenerateSteamBrowser",
+  "regenerateFeedbackBrowser", "translateReport", "executeStrategy"]);
 export interface ArtifactBinding { reportId: string; kind: "markdown" | "json"; downloadPath: string; byteCount: number; sha256: string }
 
 function operationPath(operation: BffOperation, id?: string, selection?: ReportLanguageSelection): string {
@@ -95,8 +106,10 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     if (!isReportCursor(id)) throw new Error("Invalid report cursor.");
     return base + id;
   }
-  if (operation === "revokeOther") {
-    if (!uuid(id)) throw new Error("Invalid session identifier.");
+  if (operation === "revokeOther" || operation === "productStatus") {
+    if (!(operation === "productStatus" ? productRequestId(id) : uuid(id))) {
+      throw new Error("Invalid request identifier.");
+    }
     return base + id;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
@@ -202,7 +215,10 @@ async function exchange<T>(
     trace.phase = "session_recheck";
     if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
-    if (!result.ok) return { ...result, failure: { ...result.failure, diagnostic: trace.record("server_response") } };
+    // A validated idempotent replay is a product outcome, not a transport failure.
+    if (!result.ok && !result.failure.product) {
+      return { ...result, failure: { ...result.failure, diagnostic: trace.record("server_response") } };
+    }
     return result;
   } catch (error) {
     requireInFlight(permit, signal ?? undefined);
@@ -232,15 +248,21 @@ export class BffTransport {
   }
 
   async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
-    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection } = {}): Promise<BffReply<T>> {
+    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection;
+      productRequestId?: string } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     this.#verifyOrigin();
     const [method, , maxResponse, maxRequest, preSession] = specs[operation];
     const path = operationPath(operation, options.id, options.selection);
     const mutation = method !== "GET";
+    const productId = options.productRequestId;
+    if (productId !== undefined && (!productRequestId(productId) || !PAID_OPERATIONS.has(operation))) {
+      throw new Error("Invalid product request binding.");
+    }
     if (mutation && !preSession && !csrfToken(permit.csrf)) throw new Error("A current session is required.");
     if (!mutation && options.body !== undefined) throw new Error("GET body is forbidden.");
     const headers: Record<string, string> = { Accept: "application/json" };
+    if (productId !== undefined) headers["Idempotency-Key"] = productId;
     const init: RequestInit = { method, headers, credentials: "same-origin", redirect: "error", cache: "no-store", signal: options.signal };
     if (mutation) {
       const body = JSON.stringify(options.body ?? {});
@@ -261,8 +283,29 @@ export class BffTransport {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
           const value = decodeProjection(bytes);
+          const admission = productId === undefined ? null : productAdmissionRefusal(value, response.status);
+          if (admission) return { ok: false, failure: { code: admission.code,
+            status: response.status, outcomeUncertain: false, admission } };
+          if (productId !== undefined && productStatusEnvelope(productId)(value) && value.data !== null) {
+            const status = value.data;
+            if (response.status !== (status.state === "running" ? 202 : 200) || value.errors.length !== 0) {
+              throw new Error("Invalid product replay status.");
+            }
+            return { ok: false, failure: { code: "research_product_" + status.state,
+              status: response.status, outcomeUncertain: status.state === "running", product: status } };
+          }
           if (!guard(value)) throw new Error("Invalid response projection.");
-          if (response.status === 200 && value.data !== null && value.errors.length === 0) {
+          const statusRead = operation === "productStatus" && productStatusEnvelope(options.id!)(value) &&
+            value.data !== null && response.status === (value.data.state === "running" ? 202 : 200);
+          if (operation === "productStatus" && value.data !== null && !statusRead) throw new Error("Invalid product status.");
+          if ((response.status === 200 || statusRead) && value.data !== null && value.errors.length === 0) {
+            const requestId = response.headers.get("X-GML-Product-Request");
+            const state = response.headers.get("X-GML-Product-State");
+            if (productId !== undefined && (requestId !== null || state !== null)) {
+              if (requestId !== productId || (state !== "running" && state !== "completed" &&
+                state !== "partial" && state !== "failed")) throw new Error("Invalid product receipt.");
+              return { ok: true, data: value.data, warnings: value.warnings, productState: { requestId, state } };
+            }
             return { ok: true, data: value.data, warnings: value.warnings };
           }
           if (response.status < 400 || value.data !== null || value.errors.length !== 1) throw new Error("Invalid response status.");

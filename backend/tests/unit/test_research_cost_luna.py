@@ -306,6 +306,10 @@ def test_old_receipt_roundtrip_settlement_and_close_survive_execution_ban() -> N
 
         def __init__(self) -> None:
             self.research_cost = self
+            self.daily_products = self
+
+        def lock_execution(self, *, required: bool) -> None:
+            assert not required
 
         def __enter__(self) -> Uow:
             return self

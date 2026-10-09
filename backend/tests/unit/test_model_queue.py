@@ -31,6 +31,7 @@ class Harness:
         self.actions: list[str] = []
         self.now = 0.0
         self.open = False
+        self.locked = False
         self.commits = 0
         self.fail_commit = False
 
@@ -38,6 +39,7 @@ class Harness:
     def factory(self, owner: UUID) -> Iterator[Harness]:
         assert not self.open
         self.open = True
+        self.locked = False
         try:
             yield self
         finally:
@@ -47,8 +49,16 @@ class Harness:
     def model_queue(self) -> Harness:
         return self
 
+    @property
+    def daily_products(self) -> Harness:
+        return self
+
+    def lock_execution(self, *, required: bool) -> None:
+        assert self.open and not required
+        self.locked = True
+
     def command(self, kind: str, operation: UUID, action: str) -> str:
-        assert self.open
+        assert self.open and self.locked
         self.actions.append(action)
         return "cancelled" if action == "cancel" else next(self.results)
 

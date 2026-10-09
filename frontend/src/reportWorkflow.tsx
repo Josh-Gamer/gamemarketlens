@@ -35,6 +35,9 @@ import {
 } from "./automaticResearchReport";
 import { isGameIdentityMatchResolveData, type GameIdentityMatchResolveRequest } from "./gameIdentityMatches";
 import { requireCurrent, staleRequest, type BffOperation, type BffReply } from "./bffTransport";
+import { createProductRequests } from "./researchProductRequests";
+import { PRODUCT_REQUEST_MESSAGES, productStatusEnvelope } from "./researchProductStatus";
+import { PRODUCT_ADMISSION_MESSAGES } from "./researchProductAdmission";
 import { generationGuard, researchEnvelopeGuard, RESEARCH_ERROR_MESSAGES,
   envelopeGuard, HISTORY_ERRORS, keys, bffReportPageGuard, isBffReportCapacity, bffReportDetailGuard,
   bffRegenerationIntentGuard, bffReportDeletedGuard,
@@ -71,8 +74,13 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
       : RESEARCH_ERROR_MESSAGES[code][0]
     : code === "report_capacity_unavailable"
       ? "Saved report capacity could not be confirmed. Refresh saved reports before creating a report."
-      : TRANSPORT_MESSAGES[code] ?? "The current response could not be confirmed. No automatic retry was made.";
+      : PRODUCT_ADMISSION_MESSAGES[code] ?? PRODUCT_REQUEST_MESSAGES[code] ?? TRANSPORT_MESSAGES[code] ??
+        "The current response could not be confirmed. No automatic retry was made.";
   return { data: null, warnings: [], errors: [{ category: code, message, field: null,
+    ...(reply.failure.recoveryRequestId && (PRODUCT_REQUEST_MESSAGES[code] ||
+      TRANSPORT_MESSAGES[code] && reply.failure.outcomeUncertain)
+      ? { recovery_request_id: reply.failure.recoveryRequestId } : {}),
+    ...(reply.failure.admission?.resets_at ? { resets_at: reply.failure.admission.resets_at } : {}),
     ...(reply.failure.diagnostic ? { request_id: reply.failure.diagnostic.requestId } : {}),
     ...(TRANSPORT_MESSAGES[code] && reply.failure.outcomeUncertain ? { check_library: true } : {}) }] };
 }
@@ -146,9 +154,12 @@ export function createReportWorkflow(account: AccountSession | null) {
   };
   const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null, limit: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
+  const products = createProductRequests(
+    id => request("productStatus", productStatusEnvelope(id), undefined, undefined, id), current, inFlight);
+  account?.cleanupOnInvalidation(products.clear);
   const translations = createReportLanguageStore(
-    (operation, guard, body, id, selection) => request(operation, guard, body, undefined, id, selection),
-    current, inFlight);
+    (operation, guard, body, id, selection) => request(operation, guard, body, undefined, id, selection,
+      operation === "translateReport"), current, inFlight);
   account?.cleanupOnInvalidation(translations.clear);
   async function listReports(signal?: AbortSignal, passiveCapacity = false, after?: string): Promise<WorkflowReply<ReportHistoryList>> {
     if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
@@ -197,7 +208,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (capacity.status === "idle") refreshCapacity(true);
   }
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown,
-    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection): Promise<BffReply<T>> {
+    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid = false): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
     const createsReport = ["available", "igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
@@ -215,7 +226,12 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (signal?.aborted) abort();
     const unregister = account.cleanupOnInvalidation(abort);
     try {
-      const result = await account.transport.request(operation, guard, permit, { body, signal: controller.signal, id, selection });
+      const options = { body, signal: controller.signal, id, selection };
+      const transport = account.transport;
+      const result = await (paid
+        ? products.execute(JSON.stringify([operation, id, selection, body]), productRequestId =>
+          transport.request(operation, guard, permit, { ...options, productRequestId }))
+        : transport.request(operation, guard, permit, options));
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
@@ -233,7 +249,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   async function generate<T extends SelectedReportCore>(
     operation: BffOperation, guard: Guard<T>, body: unknown, signal?: AbortSignal
   ): Promise<WorkflowReply<T>> {
-    const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal);
+    const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal, undefined, undefined, true);
     if (!reply.ok) return present(reply);
     if (reply.data.history_capture.status === "saved" || reply.warnings.some((item) => item.code === "report_capacity_full")) {
       invalidateCapacity(); refreshCapacity(true);
@@ -258,7 +274,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     const generated = generationGuard(reportGuard);
     const guard = (value: unknown): value is JointInsufficient | JointSteamAccessRequired | { result: JointRunData; history_capture: HistoryCapture } =>
       isJointInsufficient(value) || (!supplement && isJointSteamAccessRequired(value, selected, steamAppId)) || generated(value);
-    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal);
+    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal, undefined, undefined, true);
     if (!reply.ok) return present(reply);
     if ("status" in reply.data) return { data: reply.data, warnings: [], errors: [] };
     if (reply.data.history_capture.status !== "saved") return { data: null, warnings: [], errors: [
@@ -297,7 +313,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   const regenerationPairingBody = (pairing: regeneration.ReportRegenerationBrowserPublicPairing, token: string) =>
     ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
   return {
-    kind, current, inFlight, canGenerate, capacityStore, ensureCapacity, refreshCapacity, translations,
+    kind, current, inFlight, canGenerate, capacityStore, products, ensureCapacity, refreshCapacity, translations,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
     createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal) => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
@@ -333,7 +349,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       present(await request("reportStrategy", envelopeGuard(strategyGuard(id), HISTORY_ERRORS), undefined, signal, id)),
     executeStrategy: async (id: string, input: StrategyRequest, prior: string | null, signal?: AbortSignal) =>
       present(await request("executeStrategy", envelopeGuard(strategyGuard(id), HISTORY_ERRORS),
-        { request: input, prior_attempt: prior }, signal, id)),
+        { request: input, prior_attempt: prior }, signal, id, undefined, true)),
     readReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDetail>> => {
       if (!account) return mapReply(await localHistory.readAutomaticReportHistory(id, signal),
         (value) => ({ kind: "local", value, summary: localReportSummary(value.history) }));

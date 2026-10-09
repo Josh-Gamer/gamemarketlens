@@ -186,6 +186,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v18-finite-risk",
         "gml-security-v19-cost-input",
         "gml-security-v20-auto-recovery",
+        "gml-security-v21-daily-product",
         "gml-security-v15-model-execution",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (

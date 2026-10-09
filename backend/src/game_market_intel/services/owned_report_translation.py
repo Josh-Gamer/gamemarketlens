@@ -26,10 +26,16 @@ from game_market_intel.research_reports.cost_provider import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import translate_joint_report
-from game_market_intel.research_reports.model_execution import ModelExecutionFactory
+from game_market_intel.research_reports.model_execution import (
+    ModelExecutionFactory,
+    ModelRequestBinding,
+)
 from game_market_intel.research_reports.model_queue import ModelQueue
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
+)
+from game_market_intel.research_reports.product_execution import (
+    current_product_execution,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.report_language import (
@@ -46,6 +52,17 @@ from game_market_intel.research_reports.translation_revision import (
     TranslationMode,
     TranslationRevision,
 )
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
+)
+from game_market_intel.storage.postgresql.model_execution import (
+    PostgresqlModelExecutionRepository,
+)
+from game_market_intel.storage.postgresql.product_request_registration import (
+    bind_product_operation,
+    confirm_product_registration,
+    register_product_request,
+)
 from game_market_intel.storage.postgresql.report_translation import (
     PostgresqlReportTranslationRepository,
     TranslationAction,
@@ -58,7 +75,11 @@ from game_market_intel.storage.report_history_ports import (
 
 class TranslationUnitOfWork(Protocol):
     @property
+    def daily_products(self) -> PostgresqlDailyProductRepository: ...
+    @property
     def automatic_reports(self) -> AuthenticatedAutomaticReportRepository: ...
+    @property
+    def model_executions(self) -> PostgresqlModelExecutionRepository: ...
     @property
     def report_translation(self) -> PostgresqlReportTranslationRepository: ...
     def __enter__(self) -> TranslationUnitOfWork: ...
@@ -105,7 +126,12 @@ class _Execution:
         *,
         amount: int | None = None,
         payload: bytes | None = None,
+        registration: ModelRequestBinding | None = None,
     ) -> TranslationAttempt:
+        if registration is not None and (
+            action != "dispatch" or registration.stage != "translation"
+        ):
+            raise ResearchCostUnavailable()
         operation = self.operation
         commit_attempted = False
         try:
@@ -114,6 +140,9 @@ class _Execution:
                 completion_scope(action in {"settle", "fail"}),
                 self.factory(operation.owner) as uow,
             ):
+                uow.daily_products.lock_execution(
+                    required=operation.product is not None
+                )
                 result = uow.report_translation.command(
                     self.binding.report_id,
                     operation.operation_id,
@@ -126,8 +155,26 @@ class _Execution:
                 )
                 if result is None:
                     raise ResearchCostUnavailable()
+                if registration is not None:
+                    if result.receipt.progress != "dispatched":
+                        raise ResearchCostUnavailable()
+                    register_product_request(
+                        uow, operation, "translation", registration
+                    )
+                if action == "settle" and operation.product is not None:
+                    if amount is None:
+                        raise ResearchCostUnavailable()
+                    uow.daily_products.settle_bound(
+                        operation.product,
+                        "translation",
+                        operation.operation_id,
+                        "translation",
+                        amount,
+                    )
                 commit_attempted = True
                 uow.commit()
+            if registration is not None:
+                confirm_product_registration(operation, registration)
             if action in {"complete", "fail"} and operation.execution is not None:
                 operation.execution.finish()
             return result.receipt
@@ -142,6 +189,13 @@ class _Execution:
         receipt = self.command("dispatch")
         if receipt.progress != "dispatched":
             raise ResearchCostUnavailable()
+
+    def dispatch_product(
+        self, operation: ResearchCostOperation, binding: ModelRequestBinding
+    ) -> None:
+        if operation is not self.operation or binding.stage != "translation":
+            raise ResearchCostUnavailable()
+        self.command("dispatch", registration=binding)
 
     def settle(
         self, operation: ResearchCostOperation, stage: CostStage, amount: int
@@ -339,11 +393,19 @@ class OwnedReportTranslationService:
                 initial.report, language
             ):
                 return initial
+        if (
+            current_product_execution(owner) is not None
+            and self._execution_factory is None
+        ):
+            raise ResearchCostUnavailable()
         attempt_id = self._new_id()
         recorder = (
             self._execution_factory(attempt_id, owner, proof)
             if self._execution_factory is not None
             else None
+        )
+        product = bind_product_operation(
+            self._factory, owner, "translation", attempt_id
         )
         if self._queue is not None:
             self._queue.acquire(owner, "translation", attempt_id, cancelled=cancelled)
@@ -351,6 +413,7 @@ class OwnedReportTranslationService:
         try:
             # Admission is checked again after leaving the durable queue.
             with self._factory(owner) as uow:
+                uow.daily_products.lock_execution(required=product is not None)
                 canonical = uow.automatic_reports.read_active(
                     report_id
                 ).report_json_bytes
@@ -396,6 +459,8 @@ class OwnedReportTranslationService:
                 )
                 if stored is None or stored.receipt.progress != "reserved":
                     raise ResearchCostUnavailable()
+                if product is not None:
+                    uow.daily_products.operation(product, "translation", attempt_id)
                 commit_attempted = True
                 uow.commit()
         except Exception:

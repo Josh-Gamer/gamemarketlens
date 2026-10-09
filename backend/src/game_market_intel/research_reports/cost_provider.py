@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Literal, Protocol, cast
+from typing import Any, Literal, Protocol, cast, runtime_checkable
 
 from openai import APIStatusError, APITimeoutError, OpenAI
 from openai import __version__ as SDK_VERSION
@@ -140,6 +140,13 @@ class ModelCostAdmission(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class ProductCostAdmission(Protocol):
+    def dispatch_product(
+        self, operation: ResearchCostOperation, binding: ModelRequestBinding
+    ) -> None: ...
+
+
 class CostBoundOpenAIClient:
     """Fixed research permits and an optional translation, without owned retries.
 
@@ -260,7 +267,6 @@ class CostBoundOpenAIClient:
         policy.check_request(stage, request)
         if self._deadline - time.monotonic() <= MODEL_POLL_SECONDS:
             raise ResearchCostUnavailable()
-        self._admission.dispatch(self._operation, stage)
         binding = ModelRequestBinding(
             operation_id=operation.operation_id,
             stage=stage,
@@ -268,10 +274,19 @@ class CostBoundOpenAIClient:
             request_sha256=request_sha256,
         )
         execution = operation.execution
-        if execution is not None:
-            execution.register(binding)
-        # Both dispatch and execution registration must commit before the POST.
+        if operation.product is not None:
+            if not isinstance(self._admission, ProductCostAdmission):
+                raise ResearchCostUnavailable()
+            self._admission.dispatch_product(operation, binding)
+        else:
+            self._admission.dispatch(operation, stage)
+            if execution is not None:
+                execution.register(binding, policy)
+        # A product's fee dispatch and request claim share one commit before POST.
         if self._deadline <= time.monotonic():
+            if execution is not None:
+                execution.abandon_before_invocation(binding)
+                raise ResearchCostUnavailable()
             raise ModelResponseWaitExpired()
         mark_model_dispatched()
         provider_request_id: str | None = None
@@ -296,7 +311,8 @@ class CostBoundOpenAIClient:
             if execution is not None:
                 evidence = bound_observation(binding, raw, response_id=response_id)
                 if evidence is None:
-                    execution_evidence = "unverified"
+                    if execution_evidence != "failed":
+                        execution_evidence = "unverified"
                 elif evidence.status != observed_status:
                     # At most one write per observed state; no receipt-write retry.
                     observed_status = evidence.status
@@ -359,25 +375,38 @@ class CostBoundOpenAIClient:
 
         raw: object = None
         try:
-            if isinstance(self._client, SyncAPIClient):
-                # SDK model construction can coerce bool/string/float counters.
-                # Validate original JSON before any SDK/Pydantic conversion.
-                wire = cast(OpenAI, self._client).responses.with_raw_response.create(
-                    **request,
-                    timeout=min(30.0, max(0.1, self._deadline - time.monotonic())),
-                    extra_headers={"X-Client-Request-Id": client_request_id},
-                )
-                provider_request_id = wire.http_response.headers.get("x-request-id")
-                raw = wire.http_response.json()
-            else:
-                response = cast(_CreateResponses, self._client.responses).create(
-                    **request
-                )
-                raw = (
-                    response.model_dump(mode="python")
-                    if isinstance(response, BaseModel)
-                    else response
-                )
+            try:
+                if isinstance(self._client, SyncAPIClient):
+                    # Read original JSON, before SDK coercion of usage counters.
+                    wire = cast(
+                        OpenAI, self._client
+                    ).responses.with_raw_response.create(
+                        **request,
+                        timeout=min(30.0, max(0.1, self._deadline - time.monotonic())),
+                        extra_headers={"X-Client-Request-Id": client_request_id},
+                    )
+                    provider_request_id = wire.http_response.headers.get("x-request-id")
+                    raw = wire.http_response.json()
+                else:
+                    response = cast(_CreateResponses, self._client.responses).create(
+                        **request
+                    )
+                    raw = (
+                        response.model_dump(mode="python")
+                        if isinstance(response, BaseModel)
+                        else response
+                    )
+            finally:
+                if execution is not None:
+                    try:
+                        # Only after create was invoked. Registration/deadline
+                        # failures above never count as an actual invocation.
+                        # This proves neither provider receipt nor billed usage.
+                        execution.invoked(binding)
+                    except Exception:
+                        # Keep the claim/risk. A bound response or verified cost
+                        # can establish invocation in its own atomic transaction.
+                        execution_evidence = "failed"
             # One creation, then bounded GETs of that same stored response. A GET
             # failure never causes another creation or a zero-cost settlement.
             response_id = _provider_id(

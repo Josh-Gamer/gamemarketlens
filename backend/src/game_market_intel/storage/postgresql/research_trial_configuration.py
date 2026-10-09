@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v20-auto-recovery":
+        if profile == "gml-security-v21-daily-product":
+            from game_market_intel.storage.postgresql import daily_product_catalog
+
+            daily_product_catalog.admit_daily_product_catalog(connection)
+        elif profile == "gml-security-v20-auto-recovery":
             from game_market_intel.storage.postgresql import automatic_recovery_catalog
 
             automatic_recovery_catalog.admit_automatic_recovery(connection)

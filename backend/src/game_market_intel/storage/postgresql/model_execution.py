@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from uuid import UUID
 
@@ -9,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.model_abandonment import ModelRequestAbandonment
 from game_market_intel.research_reports.model_execution import (
     ExecutionKind,
     ModelExecutionObservation,
@@ -54,6 +56,29 @@ class PostgresqlModelExecutionRepository:
         ).scalar_one()
         if value is not True:
             raise ResearchCostUnavailable()
+
+    def abandon_before_invocation(
+        self, kind: ExecutionKind, binding: ModelRequestBinding
+    ) -> ModelRequestAbandonment:
+        """Internal pre-create attestation; caller commits with its daily journal."""
+        self._bound()
+        raw = self._session.scalar(
+            text(
+                "SELECT gmi.abandon_model_request(:owner,:kind,:operation,:stage,"
+                "CAST(:binding AS jsonb))"
+            ),
+            {
+                "owner": self._owner,
+                "kind": kind,
+                "operation": binding.operation_id,
+                "stage": binding.stage,
+                "binding": binding.model_dump_json(),
+            },
+        )
+        receipt = ModelRequestAbandonment.model_validate_json(json.dumps(raw))
+        if receipt.kind != kind or receipt.binding != binding:
+            raise ResearchCostUnavailable()
+        return receipt
 
     def finish(self, kind: ExecutionKind, operation: UUID) -> bool:
         self._bound()

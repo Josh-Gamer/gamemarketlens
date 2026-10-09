@@ -189,7 +189,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       active={privateActive} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"
     >
-      <CapacityEntry managing={libraryManagement} onManage={() => {
+      <CapacityEntry active={privateActive} managing={libraryManagement} onManage={() => {
         if (location.pathname === "/library") setManagingReports(value => !value);
         else openRecentReports();
       }} />

@@ -13,6 +13,12 @@ from fastapi import Request
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_product_extension import (
+    TranslationProductInput,
+    execute_extension,
+    extension_request_id,
+)
+from game_market_intel.api.bff_product_runtime import product_request_context
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_report_languages import (
@@ -83,6 +89,7 @@ def _translation(
     selection: LanguageSelection | None = None,
     mode: TranslationMode | None = None,
     initial_context: SafeAuthenticatedSessionContext | None = None,
+    product_request_id: UUID | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -148,6 +155,40 @@ def _translation(
             )
 
         view = read(context.user_id)
+        if action == "execute" and product_request_id is not None:
+            if runtime.products is None:
+                raise RuntimeError("Product coordination is unavailable.")
+            selected = selection.language if selection else None
+            command = TranslationProductInput(
+                report_id=report_id,
+                language=selected,
+                mode=mode,
+                prior_attempt=prior_attempt,
+                revision=selection.revision if selection else None,
+                before=selection.before if selection else None,
+            )
+            product = product_request_context(
+                context.user_id, product_request_id, "translation", command
+            )
+            return execute_extension(
+                runtime.products,
+                product,
+                report_id,
+                "translation",
+                selected or view.report.descriptor.report_language or "en",
+                lambda _: _translation(
+                    runtime,
+                    metadata,
+                    report_id,
+                    action,
+                    prior_attempt,
+                    cancelled,
+                    selection,
+                    mode,
+                ),
+                context,
+                lambda: authorize(False),
+            )
         # Generation owns only the first attempt. A replay never retries an
         # existing failure, pending attempt, unknown charge or saved version.
         initial_exists = initial_context is not None and (
@@ -240,6 +281,11 @@ async def translation_request(
     selection: LanguageSelection | None = None,
     mode: TranslationMode | None = None,
 ) -> Response:
+    product_id = (
+        extension_request_id(request, required=runtime.products is not None)
+        if execute
+        else None
+    )
     cancelled = threading.Event()
     dispatched, token = begin_dispatch_scope()
     task = asyncio.create_task(
@@ -254,6 +300,7 @@ async def translation_request(
                 cancelled,
                 selection,
                 mode,
+                product_request_id=product_id,
             )
         )
     )

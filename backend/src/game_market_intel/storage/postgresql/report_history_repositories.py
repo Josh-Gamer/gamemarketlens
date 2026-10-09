@@ -16,6 +16,9 @@ from game_market_intel.product_policy import SAVED_REPORT_CAPACITY, AccountProdu
 from game_market_intel.research_reports.joint_report import (
     JointOperationMetadata,
 )
+from game_market_intel.research_reports.product_execution import (
+    current_product_execution,
+)
 from game_market_intel.research_reports.report_history_validation import (
     PROJECTION_COLUMNS,
     RETENTION_METADATA,
@@ -32,6 +35,9 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,
     PersistenceValidationError,
+)
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
 )
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
@@ -481,7 +487,19 @@ class PostgresqlAutomaticReportRepository:
         if type(prepared) is not PreparedAutomaticReportPublication:
             raise PersistenceValidationError()
         require_report_id(prepared.report_id)
+        product = current_product_execution(self._owner_user_id)
+        journal = (
+            PostgresqlDailyProductRepository(
+                self._session, self._owner_user_id, self._assert_active
+            )
+            if product is not None
+            else None
+        )
         try:
+            # Product publication later updates fee-related accounting. Take
+            # global then owner before any report/authorization row lock.
+            if journal is not None:
+                journal.lock_execution()
             self._lock_owner()
             policy = self._product_policy()
             targets = self._snapshots(report_id=prepared.report_id)
@@ -494,6 +512,10 @@ class PostgresqlAutomaticReportRepository:
                 if not publication_matches(prepared, detail):
                     raise PersistenceConflictError()
                 self._active_count(policy)
+                if journal is not None and product is not None:
+                    journal.bind_original(
+                        product, prepared.report_id, prepared.json_sha256
+                    )
                 return OwnedAutomaticReportPublicationResult(
                     "replayed", detail.report, None
                 )
@@ -561,6 +583,8 @@ class PostgresqlAutomaticReportRepository:
                 )
             if not publication_matches(prepared, saved):
                 raise AutomaticReportIntegrityError()
+            if journal is not None and product is not None:
+                journal.bind_original(product, prepared.report_id, prepared.json_sha256)
             return OwnedAutomaticReportPublicationResult("created", saved.report, None)
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None

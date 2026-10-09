@@ -31,7 +31,13 @@ def read_account_product_policy(session: Session, owner: UUID) -> AccountProduct
         # Older schemas have no designated accounts. They keep all product limits.
         return AccountProductPolicy(owner, False)
     admit_test_account_catalog(session.connection())
-    raw = session.scalar(_READ, {"owner": owner})
+    return validated_product_policy(session.scalar(_READ, {"owner": owner}), owner)
+
+
+def validated_product_policy(raw: object, owner: UUID) -> AccountProductPolicy:
+    """Validate a server SQL receipt after its caller admits the exact catalog."""
+    if type(owner) is not UUID or not owner.int:
+        raise PersistenceValidationError()
     if (
         type(raw) is not dict
         or set(raw)
