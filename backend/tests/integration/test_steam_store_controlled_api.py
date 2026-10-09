@@ -101,6 +101,9 @@ def test_direct_browser_roots_and_children(
     async def run() -> None:
         async with store_client(key, monkeypatch) as values:
             client, memory, sources, model, owner, headers, _, _, probe, state = values
+            entry_now = [100.0]
+            assert memory.direct is not None
+            memory.direct.admission._clock = lambda: entry_now[0]
             request = fixtures.selected_request("steam")
             begin = dict(request, handoff_stage="begin")
             assert (
@@ -149,6 +152,8 @@ def test_direct_browser_roots_and_children(
                 memory.saved[(owner, direct_child)].report.parent_report_id
                 == direct_parent
             )
+            # Separate direct and browser phases without advancing pairing TTLs.
+            entry_now[0] += 60.0
             state["case"] = "age"
             calls = len(model.calls)
             gated = await client.post(
@@ -175,6 +180,8 @@ def test_direct_browser_roots_and_children(
             assert (
                 await client.post(base.STORE, headers=headers, json=submit)
             ).status_code == 409
+            # Old-pairing rejection and the valid child share a fresh entry window.
+            entry_now[0] += 60.0
             intent = await client.post(
                 base.CREATE.replace("{report_id}", parent), headers=headers, json={}
             )

@@ -62,6 +62,9 @@ def test_two_sessions_compete_and_losing_intent_cannot_spend_later(
         memory, parent, grant = await seed(key, monkeypatch)
         async with boot(memory, key, monkeypatch, grant) as values:
             client, owner, gate, fixture, model, probe, app, provider = values
+            entry_now = [100.0]
+            assert memory.direct is not None
+            memory.direct.admission._clock = lambda: entry_now[0]
             root = parent.report.report_id
             first = await intent(client, root)
             headers = await second_session(app, provider)
@@ -90,8 +93,9 @@ def test_two_sessions_compete_and_losing_intent_cannot_spend_later(
             assert probe.calls.count("reserve") == 1 and len(model.requests) == 2
             assert len(fixture.requests) == 3 and len(memory.saved) == 2
             assert memory.saved[(owner, root)] == parent and not gate._parents
-            # The generation throttle has released; the shared consumed permission
-            # still rejects the other session's valid, previously issued intent.
+            # Let only the entry-rate window expire, not the intent/session clocks.
+            # The consumed permission must still reject both issued intents.
+            entry_now[0] += 60.0
             for body, selected_headers in (
                 (first, dict(client.headers)),
                 (second, headers),

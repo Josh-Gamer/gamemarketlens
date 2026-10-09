@@ -188,6 +188,9 @@ def test_full_continuations_consume_only_existing_claim_and_allow_cancel(
         async with continuation_client(memory, provider, sources, model) as client:
             owner, csrf = await signed_in(client, provider)
             headers = dict(SAME_ORIGIN, **{"X-GMI-CSRF": csrf})
+            entry_now = [100.0]
+            assert memory.direct is not None
+            memory.direct.admission._clock = lambda: entry_now[0]
             family: DirectFamily = (
                 "feedback" if mode.startswith("feedback") else "steam"
             )
@@ -234,6 +237,8 @@ def test_full_continuations_consume_only_existing_claim_and_allow_cancel(
                         }
                     }
                     body.update(handoff_stage="cancel", cancel_reason="user_cancelled")
+            # Capacity and consumed-claim checks start after setup entry debits expire.
+            entry_now[0] += 60.0
             fill(memory, owner)
             before = business(memory, sources, model)
             result = await client.post(path, headers=headers, json=body)

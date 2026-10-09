@@ -2,8 +2,10 @@
 
 Role: implementation and bounded acceptance record. October9,2026 UTC.
 Candidate from pushed main744af24616aad6639201461faa4bf417cfd800ef.
-Local focused and bounded browser gates passed below; material Git/CI and hosted
-adoption are pending. This does not complete the existing Phase6G A–D Goal.
+Local focused and bounded browser gates passed below. Material4c85ebf6 was
+fast-forwarded and pushed; its full CI failed on six legacy scenario timings.
+The bounded correction and remaining delivery gates are recorded below.
+Hosted adoption is pending. This does not complete the existing Phase6G A–D Goal.
 
 ## Scope and rationale
 
@@ -101,6 +103,33 @@ migration/PDF export/live provider/paid generation are NOT RUN for this slice.
 
 ## Preserved failures and corrections
 
+Material4c85ebf6 CI37997524979/job114047250121 failed: six failures,
+12425 passes and two existing skips in334.80s. Both full strict typing targets,
+Ruff and format passed; frontend/extension/build/CLI steps were skipped by the
+backend failure, NOT PASSED. This failure blocks hosted adoption.
+
+The six failures were the two submit variants in test_bff_report_capacity_api,
+two-session consumed-intent replay in test_itad_saved_parent_lifecycle,
+independent roots/children in test_metadata_research_api, and the direct/browser
+root/child scenarios in test_steam_store_controlled_api and
+test_steam_feedback_controlled_api. Each observed429/account-rate instead of its
+intended publication or capacity/age/replay result after more than three accepted
+entries in one synthetic minute. The correction gives only these scenarios a
+test-owned entrance clock, advancing60s between setup/direct/browser/child phases.
+Session, receipt, pairing TTL and controlled-cost clocks remain unchanged.
+All original security, publication, downloaded-byte, lineage and exact source/
+model/reserve/settle counts remain. No production limit or test assertion was
+relaxed; the separate burst/exact-boundary tests still enforce three starts.
+
+Focused correction acceptance passed84 tests in11.17s across the five affected
+integration files and the new fairness core/HTTP tests. Ruff/format and focused
+strict mypy passed on all five changed files. The first focused mypy invocation
+lacked src/unit/integration import roots and returned23 import-resolution errors;
+command-local MYPYPATH corrected resolution without dependency/config changes.
+Focused follow-imports=silent is not the complete src/tests typing gate.
+Final UI bytes are unchanged; their prior acceptance is reused. Full corrected
+material CI remains required, rather than rerunning the failed revision unchanged.
+
 The first focused pytest run had14 failures:12 expected the old shared429 but
 received the correct account-busy409; two legacy security scenarios made more
 than three rapid new entries and reached the new account rate before their
@@ -175,10 +204,12 @@ External local JPEG evidence (not committed), SHA256:
 The earlier preview007f21cf5dba55fc345c23cde21d408cb3d2e5c0604a6e0ea7edd361cac4329c
 remains preview-only. Evidence custody is local ephemeral acceptance material.
 
-No material commit, push, CI pass or hosted adoption is claimed yet.
-Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub connector
-agreed on744af246 before implementation. Direct fast-forward delivery is selected;
-reverify before delivery and retain failure stops. No PR/tag/Release applies.
+Material4c85ebf6 was fast-forwarded/pushed and independently read back through
+native fetch/FETCH_HEAD/main/origin/main/direct remote and the GitHub connector.
+The failed CI above prevents an adoption claim. The correction requires its own
+material commit and full CI. Initial implementation authority was744af246.
+Direct fast-forward delivery continues with fresh authority checks and failure
+stops. The handoff owns final post-push status. No PR/tag/Release applies.
 
 SC23 remains compatible because this slice adds no schema/function/configuration
 dependency. Existing Render CI-gated automatic deploy can update the application

@@ -73,6 +73,9 @@ def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
             client, memory, sources, model, owner, headers, gate, _, probe, state = (
                 values
             )
+            entry_now = [100.0]
+            assert memory.direct is not None
+            memory.direct.admission._clock = lambda: entry_now[0]
             request = fixtures.selected_request("feedback")
 
             async def post(path: str, body: dict[str, Any]) -> httpx.Response:
@@ -126,6 +129,8 @@ def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
             await saved(await post(base.RUN, intent_body), root)
             assert (await post(base.RUN, intent_body)).status_code == 409
 
+            # Advance only entry admission; the pairing-expiry exercise stays exact.
+            entry_now[0] += 60.0
             state["case"] = "age"
             model_before = len(model.calls)
             age = await post(base.PATHS["feedback"], request)
@@ -153,6 +158,8 @@ def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
             browser_root = await saved(await post(base.FEEDBACK, body))
             assert state["arrivals"] == arrivals
             assert (await post(base.FEEDBACK, body)).status_code == 409
+            # Test consumed/old pairings beyond the prior entry-rate window as well.
+            entry_now[0] += 60.0
             intent = await post(base.CREATE.replace("{report_id}", browser_root), {})
             assert intent.status_code == 200, intent.text
             paired2 = await post(

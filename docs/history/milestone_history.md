@@ -11,8 +11,11 @@ and five continuation replay paths retain idempotence; denied repeats consume
 no shared debit. Focused backend/static/typing and frontend71 tests passed;
 three-language desktop,18 reflow cells, keyboard/theme/no-repeat browser checks
 passed with author-approved homepage zoom baseline reuse. Prior pytest/Ruff/
-fixture/capture failures remain explicit. Material Git/CI and hosted adoption
-are pending. SC23/max2/USD7 and all fee/source/security guards remain unchanged.
+fixture/capture failures remain explicit. Material4c85ebf6 was pushed, but full
+CI37997524979 failed six legacy scenario timings (12425 passed/two skips);
+downstream gates did not run. Entry-clock-only corrections passed84 focused tests;
+corrected full CI and hosted adoption remain pending. SC23/max2/USD7 and all
+fee/source/security guards remain unchanged.
 No migration, new paid run, tag or Release applies; the existing Goal continues.
 
 ## October9 UTC — Retention card and homepage note layout

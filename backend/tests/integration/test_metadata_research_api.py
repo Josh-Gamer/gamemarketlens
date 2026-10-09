@@ -171,6 +171,9 @@ def test_two_families_have_independent_parent_receipts_and_deleted_parent_stays_
     async def run() -> None:
         async with metadata_client(key, monkeypatch) as values:
             client, memory, _, model, owner, headers, _, _, _ = values
+            entry_now = [100.0]
+            assert memory.direct is not None
+            memory.direct.admission._clock = lambda: entry_now[0]
             captures = []
             for family in ("wikidata", "combined"):
                 response = await client.post(
@@ -180,6 +183,8 @@ def test_two_families_have_independent_parent_receipts_and_deleted_parent_stays_
                 )
                 assert response.status_code == 200, response.text
                 captures.append(response.json()["data"]["history_capture"])
+            # Child publication is a later entry window; receipt clocks are unchanged.
+            entry_now[0] += 60.0
             for capture in captures:
                 intent = await client.post(
                     base.CREATE.replace("{report_id}", capture["report_id"]),
