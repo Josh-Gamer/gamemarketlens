@@ -4,7 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October9's separately authorized [SC21 adoption](daily-product-admission.md#october9-bounded-production-adoption)
+October9's separately authorized [queue-budget adoption](model-queue-deadline.md#october9-bounded-production-adoption)
+advanced SC21/r1dp0052 to r4qw0053 / gml-security-v22-queue-budget.
+The08:56:21.068009Z commit and independent08:57:10.731551Z catalog/ACL readback
+preserved all prior fee/configuration fingerprints, idle counters and inactive
+public policy. Render resumed de614097 (docs-only successor to fully tested
+328aa916) as dep-db4ap0rncjis73cd9cmg, Live08:59 UTC after1m36s.
+Original admission was restored and independently read at09:00:12.000500Z:
+max2, spent324099545 and held531144000 usd_nano unchanged. The controller
+exited0; no provider/model generation or unknown-fee release occurred.
+The durable queue now waits at most330 seconds with the unchanged execution,
+session, fee, cancellation and remaining-plan protections. This supersedes only
+the previous SC21/unadopted-SC22 status. Existing-report browser readback awaits
+renewed login at this checkpoint; the earlier SC21 readback is retained separately.
+USD7, public closure, source/custody limits and the remaining Goal persist.
+
+Earlier on October9, separately authorized [SC21 adoption](daily-product-admission.md#october9-bounded-production-adoption)
 advanced SC20/r1ar0051 to r1dp0052 / gml-security-v21-daily-product.
 The migration committed at04:11:52.581473Z; independent04:12:47.408991Z
 readback verified the exact catalog/ACL, inactive public policy, empty new

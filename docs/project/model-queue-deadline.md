@@ -1,8 +1,8 @@
 # Finite model queue and remaining execution budget
 
-Implementation and acceptance record, October9 2026. The handoff owns later Git,
-CI and deployment facts. Recorded production remains SC21/r1dp0052; no SC22
-adoption or new paid generation is claimed.
+Implementation and acceptance record, October9 2026. The handoff owns later Git
+and CI facts. The separately authorized adoption below advanced production to
+SC22/r4qw0053; no new paid generation is claimed.
 This is priority one of the existing Goal, following
 [queued cancellation](execution-wait-budget.md). Source scheduling, account-fair
 entry, login/Auth0 and the separately requested idle60-minute work follow.
@@ -20,9 +20,10 @@ product-stage budget guard, frontend tracked-product response observation.
 Local acceptance owns focused Python/TypeScript, restricted PostgreSQL
 migration/rollback/runtime, and affected browser behavior. Actual material CI
 owns complete backend, dual typing, guarded CLI and frontend suite/build.
-Complete local suites are NOT RERUN - CI-owned. Delivery, actual material CI
-and separate production adoption remain pending; local browser acceptance is
-recorded below. The two entry-file status correction owns later delivery facts.
+Complete local suites are NOT RERUN - CI-owned. At the preparation checkpoint,
+delivery, actual material CI and separate production adoption were pending.
+Local browser acceptance is recorded below; the adoption section and two
+entry-file status correction own the later production and delivery facts.
 
 ## Candidate behavior
 
@@ -167,9 +168,57 @@ file-not-found; they made no changes. This is a fake-clock boundary check,
 not a real30-minute latency run or a change to Vitest timeout/retry settings.
 The corrected material still requires actual applicable CI before adoption.
 
+## October9 bounded production adoption
+
+The user explicitly approved one maximum30-minute SC21-to-SC22 window.
+At08:49 UTC, native HEAD/main/origin/main/FETCH_HEAD/direct remote and GitHub
+connector agreed on de6140974a2834adbfa2c4763cd26281660ed215. It contains only
+the two status-file changes after material328aa916. Full material
+CI37905538392 and docs statusCI37906807963 were successful. Render independently
+showed material328aa916 Live; Neon showed the production branch's seven-day
+PITR history, earliest October2 04:50 EDT. No restore point was created.
+
+The pinned, rehearsed controller reused the previously authorized in-memory
+operator and migration credentials, without displaying or persisting them.
+The fixed worktree's Setup/editable Python authority passed. Its exact source
+hashes, clean native identity, deadline, TLS/role/database and phase order were
+checked before database access. No dependency or configuration change occurred.
+
+| UTC observation | Verified action |
+| --- | --- |
+|08:54:12.510162|Read-only SC21 catalog/revision, image capability, ACL, inactive public policy and idle execution/queue passed; max2/active0.|
+|08:54:46.485425|Original research admission temporarily closed in its bounded transaction.|
+|08:55|Render visibly became Suspended; the exact UI observation is retained externally.|
+|08:56:21.068009|Only r4qw0053 committed atomically.|
+|08:57:10.731551|Independent migration/operator connections verified SC22/catalog9197718c…ed249, all prior fee/configuration fingerprints unchanged and public policy inactive.|
+|08:59|Render resumed as dep-db4ap0rncjis73cd9cmg at de614097, Live after1m36s; same0.5CPU/512MiB plan.|
+|09:00:12.000500|Original admission restored and independently read back; max2, spent324099545 and held531144000 usd_nano unchanged.|
+
+The controller completed all five phases, exited0 and disposed its connections;
+its production write window was closed early. Existing unknown fees were neither
+settled nor released. No report, translation, strategy, external source or image
+acquisition was initiated. The durable queue now has the finite330-second wait;
+two-slot/FIFO/session/cancellation/remaining-plan/fee guards remain in force.
+This adoption does not decide the later product30-minute/idle60 timing review.
+
+The live Library route rendered normally and correctly required renewed login
+after the prior session expired. Saved-report/Evidence/artwork/PDF-control
+readback remains pending user login at this checkpoint; the earlier readback is
+not relabeled as SC22 acceptance. An Auth0 auto-navigation made one redundant
+login-button locator expire; fresh DOM identified the expected password page.
+A supplementary JPEG capture timed out after15 seconds; the successful Render
+DOM and database receipts remain evidence, but no screenshot pass is claimed.
+The external gml-sc22-adoption-cdba59da01834cc688041521606cd743 directory retains
+the bounded phase receipts and service observations, without credentials or
+report bodies.
+
+This supersedes only the SC21/unadopted-SC22 status in earlier checkpoints.
+The complete CI failures, unknown fees, remaining Goal, USD7, source protection,
+public closure and session policy retain their separate scope.
+
 ## Compatible deployment and recovery
 
-The deployed code must independently admit the actual SC21 baseline and target SC22
+The deployed code independently admits the previous SC21 baseline and adopted SC22
 catalogs. SC20 is retained history, not a permanent compatibility requirement or
 adoption task; removing old runtime branches is outside this slice. While SQL
 remains SC21 its ticket still expires after60 seconds; Python cannot extend it.
