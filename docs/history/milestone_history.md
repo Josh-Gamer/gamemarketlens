@@ -5,18 +5,21 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
 ## October9 UTC — Generation entrance account fairness
 
-[Primary record](../project/generation-entry-fairness.md): one active entrance
-and three accepted starts per60s per owner, before shared10 protection. Root
-and five continuation replay paths retain idempotence; denied repeats consume
-no shared debit. Focused backend/static/typing and frontend71 tests passed;
-three-language desktop,18 reflow cells, keyboard/theme/no-repeat browser checks
-passed with author-approved homepage zoom baseline reuse. Prior pytest/Ruff/
-fixture/capture failures remain explicit. Material4c85ebf6 was pushed, but full
-CI37997524979 failed six legacy scenario timings (12425 passed/two skips);
-downstream gates did not run. Entry-clock-only corrections passed84 focused tests;
-corrected full CI and hosted adoption remain pending. SC23/max2/USD7 and all
-fee/source/security guards remain unchanged.
-No migration, new paid run, tag or Release applies; the existing Goal continues.
+[Primary record](../project/generation-entry-fairness.md): material4c85ebf6 and
+entry-clock-only test correctionac16cbbd are FF-pushed. One active entrance and
+three accepted starts per60s per owner precede shared10; root/five continuation
+replay paths retain idempotence. Local84 backend/71 frontend and multilingual
+desktop/18 reflow/keyboard/theme checks passed with author-approved homepage
+zoom reuse. Original failures, including CI37997524979's six legacy timing
+cases and unrun downstream gates, remain preserved. Corrected pushCI37998917848
+passed its backend scope; exact-ac16cbbd fullCI37998978758 passed12431 backend/
+two skips,1428 frontend,162 extension and every applicable typing/static/build/
+offline gate. Render Auto-Deploy dep-db4mtnavcj2c73ba8jfg was Live22:46:53Z.
+Hosted signed-out guard and actual public bundle readback passed, not a new
+authenticated generation test. One Render TLS protocol read error cleared on
+ordinary reload. SC23/max2/USD7 and fee/source/security guards remain unchanged.
+No migration/config change, new paid run, PR/tag/Release; continue login/Auth0
+and the existing Goal. Full A–D completion is not claimed.
 
 ## October9 UTC — Retention card and homepage note layout
 

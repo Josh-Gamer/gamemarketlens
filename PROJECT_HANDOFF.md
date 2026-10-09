@@ -7,19 +7,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
-implements one active entry and three accepted new starts per rolling minute
-per owner, before the unchanged shared ten-start limit. SC21 replay remains
-before the gate; accepted failed starts count, blocked repeats do not. Focused
-backend/typing/static gates and frontend71 tests passed. Both refusal messages
-passed three-language desktop and18 reflow cells, keyboard/theme/no-repeat checks;
-the author explicitly approved reuse of homepage100%/200% confirmation.
-Material4c85ebf6 is pushed; CI37997524979 failed six legacy scenario timings
-(12425 passed/two skips); downstream frontend/build gates did not run. The
-bounded entry-clock-only correction passed84 focused tests; full corrected CI
-and hosted adoption remain pending. Original failures are retained in the primary
-record. SC23/max2/USD7 and fee/source protection remain; no migration or paid
-generation applies. After this slice,
-continue login notice/Auth0/reset, then the existing Goal; A–D is not complete.
+is FF-pushed in material4c85ebf6 and test correctionac16cbbd. One active entry
+and three accepted starts per rolling60s per owner precede unchanged shared10;
+SC21 replay precedes the gate. Accepted failures count; denied repeats do not.
+Local84 corrected backend and71 frontend tests passed. Three-language desktop,
+18 reflow cells, keyboard/theme/no-repeat acceptance retain the author's explicit
+reuse of homepage100%/200% confirmation; no fresh200% observation is claimed.
+Original CI37997524979 failed six compressed legacy scenarios (12425 passed/two
+skips), with downstream gates unrun. Entry-clock-only corrections preserve all
+security assertions. Push CI37998917848 passed its backend scope; exact-ac16cbbd
+[full CI37998978758](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37998978758)
+passed12431 backend/two existing skips,1428 frontend,162 extension,997-file dual
+typing, static/build/production-loader and zero-provider offline CLI gates.
+Render automatically deployed ac16cbbd as dep-db4mtnavcj2c73ba8jfg,
+Live22:46:53Z. Hosted research session guard and actual index-Bluq28dY.js readback
+passed; both new codes/copy are present. The browser was signed out, so this
+is not authenticated hosted generation acceptance; no paid run was added.
+A transient Render ERR_SSL_PROTOCOL_ERROR cleared on one ordinary reload.
+SC23/max2/USD7 and fee/source/security protection remain; no migration/config
+change applies. Continue login notice/Auth0/reset and the existing Goal;
+A–D is not complete.
 
 October9: [retention/homepage layout](docs/project/retention-concept-layout.md)
 is delivered in material c7f06402 by native fast-forward/push.
