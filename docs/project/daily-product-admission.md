@@ -439,9 +439,32 @@ Native verifier:
 It includes the fee/auth, completion, source and login/pre-auth contention
 probes. Logs and exact file hashes are retained in the task-owned checkpoint.
 
+## Material CI failure and dependency baseline
+
+Material 5d0ebba25688de4a25a16b130f9a48121991a77c was FF-pushed with fresh native
+and connector agreement. GMI CI run37873691266/job113637243647 failed on
+2026-10-09: the clean resolver installed Pydantic2.14.0/core2.50.0, while the
+local native/product/browser baseline used Pydantic2.13.5/core2.46.5. Mypy1.20.2
+was identical. The new TypeForm signatures rejected six dynamically constructed
+field annotations and two discriminated adapters (ten errors across three
+unchanged files). Ruff passed; remaining typing/runtime/frontend/extension gates
+were skipped, NOT PASSED. No production migration followed this failure.
+
+The scoped correction pins Pydantic2.13.5 in the authoritative manifest, retaining
+its exact core dependency and the accepted schema/serialization baseline instead
+of silently adopting a new minor during delivery. This is a compatibility pin,
+not a claim of Pydantic2.14 support or a complete dependency lock/security audit.
+No assertions or type gates were weakened; no local install or Setup/configuration
+change was performed. Current-worktree authority and pip check passed; the three
+failing inputs pass focused Linux typing, and118 selection/choice/continuation
+regressions pass on the retained version. The complete corrected material CI must
+include the original still-unrun frontend and extension gates via the existing
+full workflow_dispatch path; a backend-only push gate alone is insufficient.
+The three-workspace dependency maintenance remains separate and incomplete.
+
 ## Open acceptance
 
-Remaining gates: final version freeze, material CI, Git delivery, observation
+Remaining gates: corrected material CI, final Git status correction, observation
 of the candidate's post-CI Render deployment and independently authorized
 production adoption. The read-only deployment-order preflight is recorded above.
 Protected root/child/extension execution, saved reopening and formal exports have

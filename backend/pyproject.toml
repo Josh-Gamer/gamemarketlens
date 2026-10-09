@@ -18,7 +18,8 @@ dependencies = [
     "openai==2.54.0",
     "psycopg[binary]>=3.3.4,<3.4",
     "PyJWT>=2.13.0,<3",
-    "pydantic>=2.10,<3",
+    # Match the SC20/SC21 native acceptance baseline; upgrades need validation.
+    "pydantic==2.13.5",
     "pydantic-settings>=2.7,<3",
     "reportlab==5.0.1",
     "Pillow==12.3.0",
