@@ -110,16 +110,52 @@ provider calls, migrations and public registration are not part of this slice.
 
 ## Delivery and remaining work
 
-Material delivery must pass actual complete CI before this maintenance is
-accepted. The compact handoff/history correction records that result and
-actual Git authority. This record does not predeclare those future outcomes.
+Material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 was FF-pushed with fresh
+native/connector agreement. Actual CI37884559179/job113671525867 passed:
+12220 backend cases and two existing skips,959-file Linux/win32 typing,
+1262-file Ruff/format,two network-guarded offline CLI paths,1397 frontend cases
+in115 files,162 extension cases in15 files, typechecks, production builds and
+the protected loader. The complete run ended successfully on October9.
 
-The three requested existing workspaces still require their separately
-recorded exact Setup/health checks. Preserve their code and refs; an old
-checkout's own manifest remains its dependency authority. Do not claim a
-manual repair validates automatic lifecycle dispatch. Re-audit the final
-A–D commit and locks, including later chart/quality-flow dependencies, before
-the persistent Goal is complete.
+Render automatically deployed the same709cad56 as dep-db474shsrm7s738c1ev0;
+the Events page independently showed Live at04:51Z. No manual deploy or
+production configuration/SQL operation was performed for this maintenance.
+The compact handoff/history correction completes the dated delivery status.
+
+The three requested existing workspaces completed manual exact Setup and
+independent editable-authority/pip-check validation. Their six manifest hashes
+match their own schema2 completion markers and tracked Git state is clean:
+
+| Workspace | Code baseline | Installed pip / pytest / Pydantic / Vitest |
+| --- | --- | --- |
+| f83c | unchanged detached e3f430ca | 25.3 / 8.4.2 / 2.14.0 / 4.1.10 |
+| sekiro-source-binding | normal FF to709cad56 | 26.2.1 / 9.0.3 / 2.13.5 / 4.1.11 |
+| primary main | delivered709cad56 | 26.2.1 / 9.0.3 / 2.13.5 / 4.1.11 |
+
+f83c deliberately retains its historical source and dependency manifests. Its
+dependency health passed; it has NOT adopted this security patch, and its older
+tooling findings are not cleared. No existing code was replaced to make Setup
+pass. The three environments are not interchangeable.
+
+The first sekiro Setup failed during npm ci with EPERM unlinking the exact
+lightningcss.win32-x64-msvc.node module. Read-only process-module inspection
+identified the old task-owned stable-loading-smoke server, PID18684, listening
+on127.0.0.1:19785. The exact module, command and listener were checked before
+stopping that process alone. No unrelated process or production service was
+stopped. With the known file owner removed, the unchanged Setup body completed
+on the second attempt; the failed marker had correctly been invalidated.
+No permission changes, manual package deletion or cache workaround was used.
+
+Retained Setup log SHA256 values:
+
+- f83c01:9eebf0ad4c6caf821091c4461fe80feaea42b91111b210c2ffeabc33ecd39e8c.
+- primary01:bd6702997d2fd24d84d1a369749079dee8fdf2dce37b310077c49fe87f1f5fa9.
+- sekiro01 failed:d7b4642cebffca01bd8e98258e789132f29768d33449a3d3dfeafca0c9794de1.
+- sekiro02:632c8cd7ccfa5e0a23d0765312dba7c163f256bcbf8bad1f3f124c687488a32f.
+
+These manual repairs do not validate automatic lifecycle dispatch. Re-audit the
+final A–D commit and locks, including later chart/quality-flow dependencies,
+before the persistent Goal is complete.
 
 Documentation review covered AGENTS, handoff, README, architecture, positioning,
 walkthrough and the relocated legacy sample. Their product/schema/provider
