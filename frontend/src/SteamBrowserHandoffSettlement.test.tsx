@@ -213,8 +213,16 @@ describe.each(["feedback", "store"] as const)("G18F.2 %s settlement through the 
     await act(async () => { await vi.advanceTimersByTimeAsync(1001); });
     expect(signal.aborted).toBe(false);
     if (failure === "request deadline") {
-      await act(async () => { await vi.advanceTimersByTimeAsync(598998); });
+      const headers = flow.submissions()[0][1]!.headers as Record<string, string>;
+      expect(headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
+      // A dispatched tracked product survives the old ten-minute response limit.
+      await act(async () => { await vi.advanceTimersByTimeAsync(598999); });
       expect(signal.aborted).toBe(false);
+      expect(flow.submissions()).toHaveLength(1);
+      // Its server budget is thirty minutes; only final-status receipt gets grace.
+      await act(async () => { await vi.advanceTimersByTimeAsync(1229999); });
+      expect(signal.aborted).toBe(false);
+      expect(flow.settled).not.toHaveBeenCalled();
       await act(async () => { await vi.advanceTimersByTimeAsync(1); });
       expect(signal.aborted).toBe(true);
     } else {

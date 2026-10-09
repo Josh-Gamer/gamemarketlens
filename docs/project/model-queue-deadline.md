@@ -146,7 +146,26 @@ Two proposed literal edits were rejected before writing because they retained
 the complete old substring; corrected exact edits passed the readback checks.
 A helper-generation JavaScript syntax error likewise ran no shell command.
 No runtime, test timeout, worker, retry or assertion-strength change was made.
-The corrected material still requires its actual complete CI before adoption.
+Corrected material6c189da0 passed push CI37902509388/job113728102285:
+12263 backend tests,2 existing skips, complete dual typing/lint and guarded CLI.
+Frontend/extension were intentionally skipped for that backend-only push.
+The required full dispatch37902702202/job113730396422 then passed the same
+12263 backend tests in384.87 seconds, dual typing/CLI and frontend typing,
+but failed2 of1399 frontend tests in308.36 seconds. Its protected build and
+extension steps were skipped, not passed.
+
+Both failures were the feedback/store cases in SteamBrowserHandoffSettlement:
+they asserted abort at the former600000ms even though their real workspace
+now supplies a tracked product ID with1830000ms response observation. The
+correction checks the idempotency header, no abort/repost at600000ms or1830000ms
+minus1ms, and exact abort at1830000ms; terminal/no-recreation assertions remain.
+The two affected transport/settlement files passed36 tests in8.48 seconds,
+with canonical defaults and zero residual Vitest processes before invocation.
+Frontend typecheck passed. A third requested filename did not exist and was
+not collected; no three-file pass is claimed. Two mistaken read paths returned
+file-not-found; they made no changes. This is a fake-clock boundary check,
+not a real30-minute latency run or a change to Vitest timeout/retry settings.
+The corrected material still requires actual applicable CI before adoption.
 
 ## Compatible deployment and recovery
 
