@@ -33,7 +33,9 @@ dev = [
     "psutil==7.2.2",
     "httpx2>=2,<3",
     "mypy>=1.14,<2",
-    "pytest>=8.3,<9",
+    # Keep test/install tooling on the verified security fixes.
+    "pip==26.2.1",
+    "pytest==9.0.3",
     "ruff>=0.9,<1",
 ]
 

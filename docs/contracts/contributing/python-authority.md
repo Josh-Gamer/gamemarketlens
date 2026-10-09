@@ -67,12 +67,15 @@ npm test -- --run
 npm run build
 ```
 
-On Windows, Vitest 4.1.10's default worker pool, default isolation, and default
+On Windows, Vitest 4.1.11's default worker pool, default isolation, and default
 file parallelism are the current canonical full-suite execution contract. Run
 the full suite without `--maxWorkers`; the repository configures no worker cap.
-The exact A7 compatibility probe passed the focused default-parallel command
-three times and the full default-parallel suite three times, with zero timeouts,
-Worker/RPC errors, `onTaskUpdate` errors, unhandled errors, or retries.
+The [October9 security maintenance](../../project/dependency-security-repair.md)
+records the patch's focused Windows verification and separate full CI gate.
+The historical Vitest 4.1.10 A7 compatibility probe passed the focused
+default-parallel command three times and the full default-parallel suite three
+times, with zero timeouts, Worker/RPC errors, `onTaskUpdate` errors, unhandled
+errors, or retries. Those repeated runs are not new 4.1.11 acceptance.
 
 The former one-worker policy remains historical evidence from the Vitest 3
 worker/RPC architecture. The original two-worker contract was based on the

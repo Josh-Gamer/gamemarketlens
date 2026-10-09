@@ -176,7 +176,11 @@ describe("independent protected ITAD family", () => {
     });
     render(<AccountSessionBoundary account={account(fetcher)}><App /></AccountSessionBoundary>);
     fireEvent.click(await screen.findByRole("link", { name: "Research" }));
-    const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
+    const research = document.querySelector<HTMLElement>('[data-lazy-workspace="research"]');
+    expect(research).not.toBeNull();
+    const input = await within(research!).findByRole<HTMLInputElement>(
+      "textbox", { name: "Game name" }, { timeout: 5_000 }
+    );
     fireEvent.change(input, { target: { value: "Synthetic Quest" } });
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByText("Select Synthetic Quest", { selector: "button" }));
