@@ -54,9 +54,13 @@ def test_raw_partial(
             errors = []
             original = bff_direct_research_http._service_failure
 
-            def observed(error: Exception) -> Response:
+            def observed(
+                error: Exception,
+                *,
+                operation: bff_direct_research_http.ResearchOperation | None = None,
+            ) -> Response:
                 errors.append(error)
-                return original(error)
+                return original(error, operation=operation)
 
             monkeypatch.setattr(bff_direct_research_http, "_service_failure", observed)
             response = await client.post(

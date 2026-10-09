@@ -462,9 +462,38 @@ include the original still-unrun frontend and extension gates via the existing
 full workflow_dispatch path; a backend-only push gate alone is insufficient.
 The three-workspace dependency maintenance remains separate and incomplete.
 
+## Full-suite fixture integration correction
+
+After the Pydantic pin, run37874573088/job113640081345 passed both complete
+typing targets, then failed backend pytest with122 failures,12098 passes and
+two skips. The already queued full dispatch run37874625962 was not an unchanged
+retry requested after that failure. CLI, frontend and extension acceptance
+remain unpassed until a corrected full run finishes.
+
+The failures were traced to legacy fixture interfaces: the shared command probe
+and frozen-model UoW lacked daily_products.lock_execution; a metadata error
+observer rejected the new operation keyword; the disconnect worker/request
+fixtures lacked the product-request keyword, runtime field and raw header scope;
+and five route inventories omitted GET /api/v1/research-products/{request_id}.
+The corrected legacy probes explicitly reject required=True, so they cannot
+stand in for native product admission. The exact route-set assertions now include
+only the new read-only endpoint. Provider dispatch, cancellation, fee settlement,
+capture, owner/session isolation and disabled-surface assertions are retained.
+No production code, timeout, retry count, schema or security boundary changed.
+
+All20 previously failing test files pass locally (412 cases, exit0, empty stderr)
+in a fresh probed external temp root. Ruff format/check and focused Linux mypy
+pass on the nine changed test files. An initial focused typing command omitted
+src from the search path and produced253 errors, including one genuinely missing
+fixture annotation; the command-scoped MYPYPATH and annotation were corrected
+without ignoring imports or changing configuration. The first exact-edit attempt
+to insert a fixture method was rejected before writing because its context was
+too narrow; a larger count-checked literal succeeded. Full corrected suites
+remain CI-owned; earlier native SQL/browser/PDF evidence is unaffected.
+
 ## Open acceptance
 
-Remaining gates: corrected material CI, final Git status correction, observation
+Outstanding gates: corrected material CI, final Git status correction, observation
 of the candidate's post-CI Render deployment and independently authorized
 production adoption. The read-only deployment-order preflight is recorded above.
 Protected root/child/extension execution, saved reopening and formal exports have

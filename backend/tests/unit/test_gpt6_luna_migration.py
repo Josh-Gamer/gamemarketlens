@@ -70,6 +70,11 @@ def test_frozen_5_6_operation_settles_and_closes_without_new_dispatch() -> None:
 
         def __init__(self) -> None:
             self.research_cost = self
+            self.daily_products = self
+
+        def lock_execution(self, *, required: bool = True) -> None:
+            # Frozen operations predate the product journal.
+            assert required is False
 
         def __enter__(self) -> Uow:
             return self

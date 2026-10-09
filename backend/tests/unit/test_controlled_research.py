@@ -243,6 +243,7 @@ class CommandProbe:
 
     def __init__(self) -> None:
         self.research_cost: Any = self
+        self.daily_products = self
         self.calls: list[str] = []
         self.commit_unknown = False
         self.on_policy: Callable[[], None] = lambda: None
@@ -252,6 +253,11 @@ class CommandProbe:
 
     def __exit__(self, *args: Any) -> Literal[False]:
         return False
+
+    def lock_execution(self, *, required: bool = True) -> None:
+        # This legacy command probe has no product journal. Native SC20/SC21
+        # fixtures own lock behavior; never admit a product-aware call here.
+        assert required is False
 
     def authorize_source(self) -> None:
         # Only the synthetic command seam; task PG verifies session authorization.

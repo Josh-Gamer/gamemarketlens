@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from threading import Event
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -27,7 +28,8 @@ def test_owned_worker_network_loss_does_not_cancel_paid_result(
         started, observed, release = asyncio.Event(), asyncio.Event(), Event()
         cancellation: list[bool] = []
 
-        def worker(*args: Any) -> Response:
+        def worker(*args: Any, product_request_id: object = None) -> Response:
+            assert product_request_id is None
             cancelled = args[5 if surface == "translation" else 4]
             if case != "before_dispatch":
                 mark_model_dispatched()
@@ -37,6 +39,8 @@ def test_owned_worker_network_loss_does_not_cancel_paid_result(
             return Response(status_code=200)
 
         class Disconnected:
+            scope: dict[str, list[tuple[bytes, bytes]]] = {"headers": []}
+
             async def is_disconnected(self) -> bool:
                 await started.wait()
                 observed.set()
@@ -49,10 +53,11 @@ def test_owned_worker_network_loss_does_not_cancel_paid_result(
         monkeypatch.setattr(bff_strategy, "_strategy", worker)
         monkeypatch.setattr(bff_http_common, "bounded_body", bounded_body)
         request = cast(Any, Disconnected())
+        runtime = cast(Any, SimpleNamespace(products=None))
         if surface == "translation":
             call = bff_report_translation.translation_request(
                 request,
-                cast(Any, None),
+                runtime,
                 cast(Any, None),
                 "report-test",
                 execute=True,
@@ -61,7 +66,7 @@ def test_owned_worker_network_loss_does_not_cancel_paid_result(
         else:
             call = bff_strategy.strategy_request(
                 request,
-                cast(Any, None),
+                runtime,
                 cast(Any, None),
                 "report-test",
                 None,
