@@ -26,7 +26,8 @@ Original admission restored17:52:26Z: max2, spent324099545/held531144000 unchang
 The controller exited0 and the window closed17:52:49Z. First operator-password
 authentication failure and the user-supplied replacement are retained in the
 primary record. Supplementary hosted existing-report/PDF readback awaits login.
-Adoption receipt is local pending Git delivery; no new paid generation.
+Adoption receipt1e390ca2 is FF-pushed; docs-only CI37970192424 passed.
+No new paid generation; hosted reading is not marked passed before login.
 The narrow attribution review is complete; the existing Goal and later entry
 fairness, auth, idle60/product budget, administration and A–D work remain active.
 

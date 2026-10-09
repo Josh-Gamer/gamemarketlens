@@ -24,8 +24,9 @@ independent17:49:38Z catalog/ACL/source/fee readback passed. Render resumed
 window closed17:52:49Z. Initial operator-authentication failure, bounded
 diagnostics and user-supplied replacement remain in the primary record.
 Hosted saved-report/PDF readback awaits login; no new paid generation.
-Adoption receipt is local pending Git delivery. Existing native/browser/PDF
-evidence retains its scope; this sub-slice does not complete the active Goal.
+Adoption receipt1e390ca2 is FF-pushed with successful docs-only CI37970192424.
+Existing native/browser/PDF evidence retains its scope; hosted reading remains
+unpassed pending login. This sub-slice does not complete the active Goal.
 
 ## October9 UTC — Queue and remaining-plan budgets
 
