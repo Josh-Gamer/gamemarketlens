@@ -138,7 +138,9 @@ async def _execute(
         return safe_research_error(
             error.status, "forbidden" if error.status == 403 else "invalid_request"
         )
-    except (ContinuationUnavailable, ResearchAdmissionRejected) as error:
+    except ResearchAdmissionRejected as error:
+        return safe_research_error(error.status, error.reason)
+    except ContinuationUnavailable as error:
         code: ResearchErrorCode = (
             "continuation_unavailable"
             if error.status == 409
@@ -270,7 +272,9 @@ async def _execute_authorized(
     generation = isinstance(
         selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
     )
-    with direct.admission.admit("generation" if generation else "control"):
+    with direct.admission.admit(
+        "generation" if generation else "control", owner=context.user_id
+    ):
         owner, session = context.user_id, context.session_id
         if route == "create":
             assert parent_id is not None
@@ -489,7 +493,9 @@ def build_report_continuation_router(
                 )
             except ClientDisconnect:
                 return safe_research_error(400, "invalid_request")
-            except (ContinuationUnavailable, ResearchAdmissionRejected) as error:
+            except ResearchAdmissionRejected as error:
+                return safe_research_error(error.status, error.reason)
+            except ContinuationUnavailable as error:
                 code: ResearchErrorCode = (
                     "continuation_unavailable"
                     if error.status == 409

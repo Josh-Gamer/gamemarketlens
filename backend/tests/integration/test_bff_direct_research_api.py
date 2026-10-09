@@ -586,7 +586,10 @@ def test_slow_model_loop_session_history_and_cancel_settlement(
                     headers=headers,
                     json=selected_request("wikidata"),
                 )
-                assert blocked.status_code == 429
+                assert blocked.status_code == 409
+                assert blocked.json()["errors"][0]["code"] == (
+                    "research_entry_account_busy"
+                )
                 if action == "cancel":
                     task.cancel()
                     await asyncio.sleep(0)

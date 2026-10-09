@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import ExitStack
 from typing import TYPE_CHECKING, Any
+from uuid import UUID
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -168,7 +169,10 @@ def test_control_concurrency_rate_and_frozen_failure_release() -> None:
             with admission.admit("control"):
                 raise AssertionError("Fifth control entered.")
         assert error.value.status == 429
-        with admission.admit("generation"), admission.admit("search"):
+        with (
+            admission.admit("generation", owner=UUID(int=1)),
+            admission.admit("search"),
+        ):
             pass
     with pytest.raises(SteamBrowserHandoffError):
         with admission.admit("control"):

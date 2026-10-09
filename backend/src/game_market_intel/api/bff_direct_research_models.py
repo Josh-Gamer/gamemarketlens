@@ -370,6 +370,8 @@ type ResearchErrorCode = Literal[
     "authentication_required",
     "service_unavailable",
     "research_rate_limited",
+    "research_entry_account_busy",
+    "research_entry_account_rate_limited",
     "identity_queue_full",
     "identity_queue_duplicate",
     "identity_queue_expired",
@@ -529,6 +531,15 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "A new attempt may incur additional cost."
     ),
     "research_rate_limited": "The local research admission limit was reached.",
+    "research_entry_account_busy": (
+        "This account already has a report request in progress. "
+        "Check its status in the report library before starting another."
+    ),
+    "research_entry_account_rate_limited": (
+        "This account submitted three new report requests within one minute. "
+        "Wait before submitting another. This submission did not start research; "
+        "saved reports remain available."
+    ),
     "identity_queue_full": (
         "Game search and identity checks are busy. "
         "The waiting queue is full; no source request or model call was started."

@@ -195,6 +195,8 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   report_capacity_full: ["Saved reports: 5/5. Delete a saved report before creating a new one."],
   research_attempt_uncertain: ["The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],
   research_rate_limited: ["The local research admission limit was reached."],
+  research_entry_account_busy: ["This account already has a report request in progress. Check its status in the report library before starting another."],
+  research_entry_account_rate_limited: ["This account submitted three new report requests within one minute. Wait before submitting another. This submission did not start research; saved reports remain available."],
   identity_queue_full: ["Game search and identity checks are busy. The waiting queue is full; no source request or model call was started."],
   identity_queue_duplicate: ["This account already has a game search or identity check in progress. Wait for it to finish before starting another."],
   identity_queue_expired: ["The game search or identity check waited 10 seconds without a slot. No source request or model call was started; try again later."],

@@ -6,6 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
+implements one active entry and three accepted new starts per rolling minute
+per owner, before the unchanged shared ten-start limit. SC21 replay remains
+before the gate; accepted failed starts count, blocked repeats do not. Focused
+backend/typing/static gates and frontend71 tests passed. Both refusal messages
+passed three-language desktop and18 reflow cells, keyboard/theme/no-repeat checks;
+the author explicitly approved reuse of homepage100%/200% confirmation.
+Material Git/CI and hosted adoption are pending. SC23/max2/USD7 and fee/source
+protection remain; no migration or paid generation applies. After this slice,
+continue login notice/Auth0/reset, then the existing Goal; A–D is not complete.
+
 October9: [retention/homepage layout](docs/project/retention-concept-layout.md)
 is delivered in material c7f06402 by native fast-forward/push.
 Card spacing is 12px; the concise three-language homepage note is one line

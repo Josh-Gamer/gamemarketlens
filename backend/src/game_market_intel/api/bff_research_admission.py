@@ -21,6 +21,8 @@ type AdmissionReason = Literal[
     "identity_queue_full",
     "identity_queue_duplicate",
     "identity_queue_expired",
+    "research_entry_account_busy",
+    "research_entry_account_rate_limited",
 ]
 
 
@@ -42,6 +44,8 @@ class BffResearchAdmission:
         "_failed",
         "_lock",
         "_generation_slots",
+        "_generation_owners",
+        "_generation_recent",
         "_search_waiters",
         "_search_owners",
         "_source_scheduled",
@@ -58,6 +62,8 @@ class BffResearchAdmission:
             raise ValueError("Invalid source scheduling mode.")
         self._source_scheduled = source_scheduled
         self._generation_slots = 15 if scheduled else 1
+        self._generation_owners: set[UUID] = set()
+        self._generation_recent: deque[tuple[float, UUID]] = deque()
         self._search_waiters: deque[asyncio.Future[None]] = deque()
         self._search_owners: set[UUID] = set()
         if type(scheduled) is not bool or not callable(monotonic_clock):
@@ -80,9 +86,11 @@ class BffResearchAdmission:
     def __repr__(self) -> str:
         return "BffResearchAdmission()"
 
-    def admit(self, flow: ResearchFlow) -> _AdmissionLease:
-        """Immediate legacy, control and model-front-door admission."""
-        return _AdmissionLease(self, flow)
+    def admit(
+        self, flow: ResearchFlow, *, owner: UUID | None = None
+    ) -> _AdmissionLease:
+        """Immediate entry; generation requires an authenticated internal owner."""
+        return _AdmissionLease(self, flow, owner)
 
     @asynccontextmanager
     async def admit_request(
@@ -103,7 +111,7 @@ class BffResearchAdmission:
                 self._search_owners.remove(owner)
             return
         if self._generation_slots == 1 or flow != "search":
-            with self.admit(flow):
+            with self.admit(flow, owner=owner):
                 yield
             return
         # This runtime is bound to one event loop. Keep provider discovery serial;
@@ -135,9 +143,14 @@ class BffResearchAdmission:
                 if not following.done():
                     following.set_result(None)
 
-    def _acquire(self, flow: ResearchFlow) -> None:
+    def _acquire(self, flow: ResearchFlow, owner: UUID | None) -> None:
         with self._lock:
-            if self._failed or type(flow) is not str or flow not in self._buckets:
+            if (
+                self._failed
+                or type(flow) is not str
+                or flow not in self._buckets
+                or (flow == "generation" and type(owner) is not UUID)
+            ):
                 raise ResearchAdmissionRejected(503)
             try:
                 now = self._clock()
@@ -155,6 +168,21 @@ class BffResearchAdmission:
             bucket = self._buckets[flow]
             while bucket and bucket[0] <= now - 60:
                 bucket.popleft()
+            if flow == "generation":
+                # One short atomic decision, with no I/O or await under this lock.
+                # Retain only accepted starts in the same global 60-second window;
+                # at most ten owner/timestamp pairs, plus fifteen active owners.
+                while (
+                    self._generation_recent
+                    and self._generation_recent[0][0] <= now - 60
+                ):
+                    self._generation_recent.popleft()
+                if owner in self._generation_owners:
+                    raise ResearchAdmissionRejected(409, "research_entry_account_busy")
+                if sum(item[1] == owner for item in self._generation_recent) >= 3:
+                    raise ResearchAdmissionRejected(
+                        429, "research_entry_account_rate_limited"
+                    )
             rate, concurrent = {
                 "search": (30, 7 if self._source_scheduled else 1),
                 "generation": (10, self._generation_slots),
@@ -164,24 +192,33 @@ class BffResearchAdmission:
                 raise ResearchAdmissionRejected(429)
             bucket.append(now)
             self._active[flow] += 1
+            if flow == "generation":
+                assert owner is not None
+                self._generation_recent.append((now, owner))
+                self._generation_owners.add(owner)
 
-    def _release(self, flow: ResearchFlow) -> None:
+    def _release(self, flow: ResearchFlow, owner: UUID | None) -> None:
         with self._lock:
             self._active[flow] -= 1
+            if flow == "generation":
+                assert owner is not None
+                self._generation_owners.remove(owner)
 
 
 class _AdmissionLease:
     """Release a slot without mutating original frozen service exceptions."""
 
-    def __init__(self, owner: BffResearchAdmission, flow: ResearchFlow) -> None:
-        self._owner, self._flow = owner, flow
+    def __init__(
+        self, admission: BffResearchAdmission, flow: ResearchFlow, owner: UUID | None
+    ) -> None:
+        self._admission, self._flow, self._owner = admission, flow, owner
         self._used = self._entered = False
 
     def __enter__(self) -> None:
         if self._used:
             raise ResearchAdmissionRejected(503)
         self._used = True
-        self._owner._acquire(self._flow)
+        self._admission._acquire(self._flow, self._owner)
         self._entered = True
 
     def __exit__(
@@ -193,5 +230,5 @@ class _AdmissionLease:
         del kind, value, trace
         if self._entered:
             self._entered = False
-            self._owner._release(self._flow)
+            self._admission._release(self._flow, self._owner)
         return False

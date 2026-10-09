@@ -33,12 +33,12 @@ def test_three_owners_search_serially_while_model_slots_remain_available() -> No
         await asyncio.sleep(0)
         # Model admission remains bounded by its separate downstream SQL queue.
         with ExitStack() as stack:
-            for _ in range(15):
+            for index in range(15):
                 # Keep every lease active while separating rate from capacity.
                 now[0] += 61.0
-                stack.enter_context(gate.admit("generation"))
+                stack.enter_context(gate.admit("generation", owner=UUID(int=index + 1)))
             with pytest.raises(ResearchAdmissionRejected):
-                with gate.admit("generation"):
+                with gate.admit("generation", owner=UUID(int=100)):
                     pytest.fail("outer request bound must remain finite")
         release.set()
         await asyncio.gather(*tasks)

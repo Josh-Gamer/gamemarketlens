@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextlib import ExitStack
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
@@ -58,6 +59,7 @@ else:
     from tests.unit.test_daily_product_usage import attempt
 
 
+@pytest.mark.parametrize("entry_state", ["busy", "rate"])
 @pytest.mark.parametrize(
     ("index", "route", "capability"),
     [
@@ -73,6 +75,7 @@ def test_replay_does_not_consume_expired_authority_or_dispatch(
     index: int,
     route: ContinuationRoute,
     capability: RegenerationBrowserCapability | None,
+    entry_state: str,
 ) -> None:
     async def run() -> None:
         memory = ContinuationMemory()
@@ -107,11 +110,20 @@ def test_replay_does_not_consume_expired_authority_or_dispatch(
             missing = await client.post(path, headers=headers, json=body)
             assert missing.status_code == 400
             requests.read.assert_not_called()
-            response = await client.post(
-                path,
-                headers={**headers, "Idempotency-Key": str(product.attempt_id)},
-                json=body,
-            )
+            gate = memory.direct.admission
+            for _ in range(2 if entry_state == "busy" else 3):
+                with gate.admit("generation", owner=owner):
+                    pass
+            with ExitStack() as active:
+                if entry_state == "busy":
+                    active.enter_context(gate.admit("generation", owner=owner))
+                response = await client.post(
+                    path,
+                    headers={**headers, "Idempotency-Key": str(product.attempt_id)},
+                    json=body,
+                )
+                assert len(gate._buckets["generation"]) == 3
+            assert not gate._generation_owners
             assert response.status_code == 202, response.text
             assert response.json()["data"]["operation"] == "research_product_status"
             assert response.json()["data"]["request_id"] == str(product.attempt_id)

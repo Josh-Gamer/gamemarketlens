@@ -5,7 +5,9 @@ export const PRODUCT_ADMISSION_TITLES: Readonly<Record<string, string>> = {
   research_daily_reports: "Daily report allowance",
   research_daily_attempts: "Daily attempt allowance",
   research_daily_risk: "Daily cost allowance",
-  research_daily_policy_unavailable: "Research policy unavailable"
+  research_daily_policy_unavailable: "Research policy unavailable",
+  research_entry_account_busy: "Report request already active",
+  research_entry_account_rate_limited: "Please space out new report requests"
 };
 export const PRODUCT_ADMISSION_MESSAGES: Readonly<Record<string, string>> = {
   research_daily_reports: "Today's report allowance is fully used or reserved. This request did not start. Saved reports and PDFs remain available.",

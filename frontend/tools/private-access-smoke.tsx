@@ -5,10 +5,12 @@ import { GameResearchWorkspace } from "../src/GameMatchTechnicalPreviewWorkspace
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionBoundary } from "../src/AccountSessionBoundary";
 import { AppearanceProvider } from "../src/appearance/Appearance";
+import { AppearanceControl } from "../src/appearance/AppearanceControl";
 import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "../src/i18n/InterfaceLanguage";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import { RESEARCH_ERROR_MESSAGES, type BffEnvelope, type Guard } from "../src/bffWire";
 import { createGameIdentityMatchResolveData } from "../src/test/gameIdentityMatchFixture";
+import { syntheticProductStatus } from "../src/test/researchProductStatusFixture";
 import { JOINT_STREAMS } from "../src/jointReport";
 import "../src/styles/game-market-lens.css";
 import "../src/styles/workspaces.css";
@@ -23,6 +25,7 @@ function FixtureControls() {
     <label>Fixture language <select value={language} onChange={event => setLanguage(event.target.value as InterfaceLanguage)}>
       <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option>
     </select></label>
+    <AppearanceControl expanded />
     <button onClick={() => { finishVerification?.(); finishVerification = null; }}>Finish synthetic verification</button>
   </section>;
 }
@@ -56,14 +59,15 @@ class FixtureTransport extends BffTransport {
       "research_owner_risk_pending", "research_risk_capacity",
       "research_owner_risk_cooldown", "research_owner_risk_rate_limit",
       "research_risk_cooldown", "research_risk_budget",
-      "research_queue_full", "research_queue_duplicate", "research_queue_expired"
+      "research_queue_full", "research_queue_duplicate", "research_queue_expired",
+      "research_entry_account_busy", "research_entry_account_rate_limited"
     ].includes(fixtureCostCode)) {
       const envelope = { data: null, warnings: [],
         errors: [{ code: fixtureCostCode, message: RESEARCH_ERROR_MESSAGES[fixtureCostCode][0] }] };
       if (!guard(envelope)) throw new Error("Synthetic cost envelope rejected.");
       const status = ["research_owner_risk_cooldown", "research_owner_risk_rate_limit",
-        "research_risk_cooldown"].includes(fixtureCostCode) ? 429
-        : ["research_cost_recovery_required", "research_execution_busy",
+        "research_risk_cooldown", "research_entry_account_rate_limited"].includes(fixtureCostCode) ? 429
+        : ["research_cost_recovery_required", "research_execution_busy", "research_entry_account_busy",
           "research_owner_risk_pending", "research_risk_capacity", "research_risk_budget",
           "research_queue_full", "research_queue_duplicate", "research_queue_expired"].includes(fixtureCostCode) ? 409 : 503;
       return { ok: false, failure: { code: fixtureCostCode, status, outcomeUncertain: false,
@@ -74,7 +78,10 @@ class FixtureTransport extends BffTransport {
     const now = Date.now(); // Normal operations keep the synthetic account state.
     const matches = createGameIdentityMatchResolveData();
     matches.requested_language = (options.body as { language?: string })?.language ?? "en";
-    const data = operation === "session" ? { authenticated: true, csrf_token: "c1.test." + "a".repeat(43),
+    const data = operation === "productStatus" && options.id &&
+      ["research_entry_account_busy", "research_entry_account_rate_limited"].includes(fixtureCostCode ?? "")
+      ? syntheticProductStatus(options.id, "report-0123456789ab", "failed", now)
+      : operation === "session" ? { authenticated: true, csrf_token: "c1.test." + "a".repeat(43),
       session: { session_id: "00000000-0000-0000-0000-000000000001",
         created_at: new Date(now - 1000).toISOString(), last_seen_at: new Date(now).toISOString(),
         idle_expires_at: new Date(now + 300000).toISOString(), absolute_expires_at: new Date(now + 300000).toISOString() } }

@@ -3,6 +3,18 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Generation entrance account fairness
+
+[Primary record](../project/generation-entry-fairness.md): one active entrance
+and three accepted starts per60s per owner, before shared10 protection. Root
+and five continuation replay paths retain idempotence; denied repeats consume
+no shared debit. Focused backend/static/typing and frontend71 tests passed;
+three-language desktop,18 reflow cells, keyboard/theme/no-repeat browser checks
+passed with author-approved homepage zoom baseline reuse. Prior pytest/Ruff/
+fixture/capture failures remain explicit. Material Git/CI and hosted adoption
+are pending. SC23/max2/USD7 and all fee/source/security guards remain unchanged.
+No migration, new paid run, tag or Release applies; the existing Goal continues.
+
 ## October9 UTC — Retention card and homepage note layout
 
 [Primary record](../project/retention-concept-layout.md): material c7f06402

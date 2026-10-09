@@ -704,13 +704,21 @@ def test_owned_model_completion_and_shared_generation_admission(
                 await asyncio.wait_for(started.wait(), 5)
                 assert memory.active == 0 and not task.done()
                 duplicate = await client.post(path, headers=headers, json=body)
-                assert duplicate.status_code == 429
+                assert duplicate.status_code == 409
+                assert (
+                    duplicate.json()["errors"][0]["code"]
+                    == "research_entry_account_busy"
+                )
                 other_family = await client.post(
                     PATHS["wikidata"],
                     headers=headers,
                     json=selected_request("wikidata"),
                 )
-                assert other_family.status_code == 429
+                assert other_family.status_code == 409
+                assert (
+                    other_family.json()["errors"][0]["code"]
+                    == "research_entry_account_busy"
+                )
                 history = await asyncio.wait_for(
                     client.get("/api/v1/reports", headers=SAME_ORIGIN), 3
                 )
@@ -861,8 +869,15 @@ def test_browser_initial_and_same_family_child(
         async with continuation_client(memory, provider, sources, model) as client:
             owner, csrf = await signed_in(client, provider)
             headers = dict(SAME_ORIGIN, **{"X-GMI-CSRF": csrf})
+            # This scenario covers several deliberately invalid submissions as
+            # well as two valid reports, not a same-minute burst. Move only the
+            # admission clock between phases; retain every security assertion.
+            assert memory.direct is not None
+            entry_now = [100.0]
+            memory.direct.admission._clock = lambda: entry_now[0]
             response = await initial_browser(client, headers, sources, family)
             assert response.status_code == 200, response.text
+            entry_now[0] += 60.0
             data = response.json()["data"]
             assert data["history_capture"]["status"] == "saved"
             parent_id = data["history_capture"]["report_id"]
@@ -909,6 +924,7 @@ def test_browser_initial_and_same_family_child(
                 json.loads(stored.report_json_bytes)
                 == child.json()["data"]["result"]["json_export"]
             )
+            entry_now[0] += 60.0
             replay = await client.post(path, headers=headers, json=body)
             assert replay.status_code == 409 and len(memory.publications) == 2
 

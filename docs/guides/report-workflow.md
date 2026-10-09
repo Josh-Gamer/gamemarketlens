@@ -12,6 +12,16 @@ Status: current workflow guide. Hosted access is controlled; public registration
 
 ## Loading and connection states
 
+The report entrance accepts one active request per account and at most three
+new starts per rolling minute, within the unchanged shared ten-start limit.
+A busy-account or frequent-submission message applies to that account's new
+request; saved reports remain readable. Existing request status/replay does not
+start another report or consume another entrance allowance. Accepted starts
+that later fail still count for that minute. This service protection is separate
+from saved-report capacity, daily product policy and the model execution queue.
+See [entrance fairness](../project/generation-entry-fairness.md) for its bounded
+single-worker implementation and acceptance.
+
 A local loading card describes the actual operation while keeping the public
 navigation, title and footer. Short pages fill the viewport; the footer follows
 long content without covering it. Saved reports, Evidence and strategic figures

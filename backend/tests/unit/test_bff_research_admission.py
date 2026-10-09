@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from uuid import UUID
 
 import pytest
 
@@ -19,30 +20,33 @@ def test_rolling_limit_counts_failed_admissions_and_expires_exactly(
 ) -> None:
     now = [100.0]
     admission = BffResearchAdmission(lambda: now[0])
-    for _ in range(limit):
-        with pytest.raises(ValueError), admission.admit(flow):
+    for index in range(limit):
+        with (
+            pytest.raises(ValueError),
+            admission.admit(flow, owner=UUID(int=index + 1)),
+        ):
             raise ValueError("synthetic operation failure")
     with pytest.raises(ResearchAdmissionRejected) as rejected:
-        with admission.admit(flow):
+        with admission.admit(flow, owner=UUID(int=100)):
             pytest.fail("must reject without queuing")
     assert rejected.value.status == 429
     now[0] = 159.999
     with pytest.raises(ResearchAdmissionRejected):
-        with admission.admit(flow):
+        with admission.admit(flow, owner=UUID(int=100)):
             pytest.fail("window has not expired")
     now[0] = 160.0
-    with admission.admit(flow):
+    with admission.admit(flow, owner=UUID(int=100)):
         pass
     assert len(admission._buckets[flow]) == 1
 
 
-def test_slots_are_separate_release_on_failure_and_store_no_identity() -> None:
+def test_slots_are_separate_release_on_failure_and_bound_transient_identity() -> None:
     admission = BffResearchAdmission(lambda: 10.0)
     with admission.admit("search"):
-        with admission.admit("generation"):
+        with admission.admit("generation", owner=UUID(int=1)):
             for flow in ("search", "generation"):
                 with pytest.raises(ResearchAdmissionRejected) as rejected:
-                    with admission.admit(flow):
+                    with admission.admit(flow, owner=UUID(int=2)):
                         pytest.fail("active slot must reject")
                 assert rejected.value.status == 429
     assert admission._active == {"search": 0, "generation": 0, "control": 0}
@@ -50,6 +54,8 @@ def test_slots_are_separate_release_on_failure_and_store_no_identity() -> None:
         type(item) is float for bucket in admission._buckets.values() for item in bucket
     )
     assert not hasattr(admission, "__dict__")
+    assert not admission._generation_owners
+    assert list(admission._generation_recent) == [(10.0, UUID(int=1))]
 
 
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -1.0, 9.0, True, None, "10"])
