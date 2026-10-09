@@ -34,8 +34,10 @@ from game_market_intel.research_reports.original_report_language import (
 )
 from game_market_intel.research_reports.strategy_presentation import present_strategy
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+from game_market_intel.storage.report_history_snapshot import validated_originals
 
 
+@validated_originals()
 def _pdf(
     runtime: BffReportHistoryRuntime,
     metadata: SessionMutationRequestMetadata,

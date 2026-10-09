@@ -93,7 +93,11 @@ def build_joint_direct_runtime(
         "_trial": None,
         "_cost_operation": None,
         "continuations": None,
-        "admission": BffResearchAdmission(monotonic_clock, scheduled=cost.scheduled),
+        "admission": BffResearchAdmission(
+            monotonic_clock,
+            scheduled=cost.scheduled,
+            source_scheduled=source_gate is not None and source_gate.scheduled,
+        ),
         "controlled_research": controlled,
         "_observation": observation,
         "_settings": copy.deepcopy(settings),

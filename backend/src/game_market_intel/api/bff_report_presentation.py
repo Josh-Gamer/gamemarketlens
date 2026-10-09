@@ -6,7 +6,6 @@ import asyncio
 import hashlib
 import threading
 from contextlib import ExitStack
-from functools import partial
 from typing import TYPE_CHECKING
 
 from fastapi import Request
@@ -36,6 +35,7 @@ from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
+from game_market_intel.storage.report_history_snapshot import validated_originals
 
 if TYPE_CHECKING:
     from game_market_intel.api.bff_report_history_http import _Input
@@ -49,11 +49,12 @@ async def prepare_presentation(
     from game_market_intel.api.bff_report_history_http import _operation
 
     cancelled = threading.Event()
-    task = asyncio.create_task(
-        common.await_worker(
-            partial(_operation, runtime, value, "presentation", cancelled),
-        )
-    )
+
+    def render() -> Response:
+        with validated_originals():
+            return _operation(runtime, value, "presentation", cancelled)
+
+    task = asyncio.create_task(common.await_worker(render))
 
     async def observe_disconnect() -> None:
         while not task.done():

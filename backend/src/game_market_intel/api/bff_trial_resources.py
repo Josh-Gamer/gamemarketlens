@@ -30,7 +30,9 @@ def build_trial_direct_runtime(
         "_cost_operation": None,
         "continuations": None,
         "admission": BffResearchAdmission(
-            trial.monotonic, scheduled=trial.cost.scheduled
+            trial.monotonic,
+            scheduled=trial.cost.scheduled,
+            source_scheduled=trial.source_gate.scheduled,
         ),
         "controlled_research": controlled,
         "_observation": trial.observation,

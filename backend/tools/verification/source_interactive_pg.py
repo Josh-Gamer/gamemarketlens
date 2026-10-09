@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from uuid import uuid4
 
@@ -50,7 +51,7 @@ from tools.verification.source_wait_diagnostics import observe_database_waits
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output, *, browser_port=0):
+def verify(resources, output, *, browser_port=0, profile_reads=False):
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, runtime, url, roles, *_, owners = resources
     migration = pg.create_postgresql_engine(
@@ -120,7 +121,10 @@ def verify(resources, output, *, browser_port=0):
     }
 
     async def run():
-        async with diagnostic_lifespan(app), observe_process_pauses(process_pauses):
+        pauses = (
+            observe_process_pauses(process_pauses) if profile_reads else nullcontext()
+        )
+        async with diagnostic_lifespan(app), pauses:
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
             ) as client:
@@ -131,9 +135,50 @@ def verify(resources, output, *, browser_port=0):
                 await saved_reads.prepare(client, headers[0])
                 selected = []
                 for index in (0, 1):
-                    response = await client.post(
-                        PREPARE, headers=headers[index], json=body
-                    )
+                    if index == 0:
+                        fixtures.pause_preparation = True
+                        preparing = asyncio.create_task(
+                            client.post(PREPARE, headers=headers[0], json=body)
+                        )
+                        try:
+                            await asyncio.wait_for(
+                                fixtures.preparation_started.wait(), 10
+                            )
+                            tick = time.monotonic()
+                            found = await asyncio.wait_for(
+                                client.post(
+                                    SEARCH,
+                                    headers=headers[1],
+                                    json={
+                                        "game_name": "Clockwork Orchard",
+                                        "language": "en",
+                                    },
+                                ),
+                                6,
+                            )
+                            assert found.status_code == 200, found.text
+                            assert all(
+                                item["status"] == "completed"
+                                for item in found.json()["data"]["matches"][
+                                    "provider_statuses"
+                                ]
+                            )
+                            assert not preparing.done()
+                            timings.append(
+                                {
+                                    "kind": "search_during_preparation",
+                                    "start": tick,
+                                    "finish": time.monotonic(),
+                                }
+                            )
+                        finally:
+                            fixtures.preparation_release.set()
+                            response = await preparing
+                            fixtures.pause_preparation = False
+                    else:
+                        response = await client.post(
+                            PREPARE, headers=headers[index], json=body
+                        )
                     assert response.status_code == 200, response.text
                     assert not response.json()["data"]["binding_exclusions"], (
                         response.text
@@ -274,8 +319,10 @@ def verify(resources, output, *, browser_port=0):
     try:
         with (
             mock_source_sockets(fixtures),
-            observe(read_costs),
-            observe_database_waits(admin, database_waits),
+            observe(read_costs) if profile_reads else nullcontext(),
+            observe_database_waits(admin, database_waits)
+            if profile_reads
+            else nullcontext(),
         ):
             reports = asyncio.run(run())
     finally:
@@ -318,7 +365,8 @@ def verify(resources, output, *, browser_port=0):
         event for event in fixtures.events if event["turn"] == str(fixtures.slow_turn)
     ]
     assert len(slow) == 4 and slow[-1]["finish"] - slow[0]["start"] > 10
-    assert timings[0]["finish"] < slow[-1]["finish"]
+    first_search = next(timing for timing in timings if timing["kind"] == "search")
+    assert first_search["finish"] < slow[-1]["finish"]
     result = {
         "scope": "native SC23/protected ASGI/synthetic source delay and model outputs",
         "reports": reports,
@@ -329,11 +377,13 @@ def verify(resources, output, *, browser_port=0):
         "six_streams_each_report": True,
         "five_stages_each_report": True,
         "read_replay_no_new_dispatch": True,
+        "search_during_other_owner_preparation": True,
         "saved_body_evidence_artwork_pdf_during_source_wait": True,
         "zero_local_occupancy": True,
         "real_provider_calls": 0,
         "production_sql": 0,
         "resource_cap": False,
+        "profile_reads": profile_reads,
         "browser_acceptance": False,
     }
     (output / "interactive.json").write_text(
@@ -348,6 +398,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--browser-port", type=int, default=0)
+    parser.add_argument("--profile-reads", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -364,6 +415,7 @@ def main():
                 "--browser-port",
                 str(args.browser_port),
                 "--child",
+                *(["--profile-reads"] if args.profile_reads else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -377,7 +429,12 @@ def main():
         installed_offline_cli_guards(),
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
-        verify(resources, args.output, browser_port=args.browser_port)
+        verify(
+            resources,
+            args.output,
+            browser_port=args.browser_port,
+            profile_reads=args.profile_reads,
+        )
 
 
 if __name__ == "__main__":

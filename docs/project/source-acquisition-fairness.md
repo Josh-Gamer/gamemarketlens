@@ -4,15 +4,17 @@ Status: implementation in progress, October9 UTC. This is the primary evidence
 record for the approved second concurrency slice, from pushed main98629ddc.
 Protected product and SC23 migration rehearsals, bounded synthetic capacity,
 six-source interactive overlap and source UI acceptance have passed within the
-scopes below. Saved-read timing has intermittent failures retained in the final
-section; corrected-observer attempts45/46 pass unchanged thresholds in bounded
-acceptance, without a universal latency guarantee. Native translated and
-historical-original PDFs are verified
-on disk. Source/PDF desktop100% and corrected user-confirmed PDF200% acceptance
-are complete within the stated fixture scope. Material05720 CI failed and its
-scoped correction is local; corrected full CI, deployment and SC23 production
-adoption remain open. Earlier candidate sections preserve development history;
-later explicit results supersede only their named gaps.
+scopes below. Saved-read timing failures are retained and classified in the
+final sections. The bounded attribution review is complete; its demonstrated
+repeated parsing has a scoped correction and one predeclared native regression,
+without relaxing2s/10s or replaying full acceptance until it passes. Native
+translated and historical-original PDFs and source/PDF desktop100% plus
+corrected user-confirmed PDF200% acceptance retain their stated fixture scope.
+The original material and two CI corrections were FF-pushed through a3f997e5;
+backend CI684 and complete CI685 passed. Later source-entry/read corrections
+require their own material CI and SC23 adoption; current delivery/adoption state
+is owned by PROJECT_HANDOFF and its ledger receipt. Earlier candidate sections
+preserve development history; later results supersede only their named gaps.
 
 ## Authority and retained boundaries
 
@@ -1077,5 +1079,342 @@ interface. It retains the same identity, earlier-completed receipt, failed-lates
 attempt, read count and post-transaction validation assertions. Production code,
 browser layouts, native load thresholds and dependencies are unchanged.
 Complete local Linux typing passed993 files; the affected32 tests passed in1.82s,
-with Ruff and format checks passed. Complete material CI remains required before
-adoption; unchanged native and browser evidence is retained, not rerun.
+with Ruff and format checks passed. Unchanged native and browser evidence is
+retained, not rerun. Corrected material CI and adoption are recorded separately.
+
+### October9 exact SC23 adoption-helper rehearsal
+
+The reviewed external helper fixes material a3f997e502b4b52095afaf92b61efd33483fd1af
+and the migration/catalog/upgrade/manifest hashes. Its accepted phase-v2 SHA256 is
+02f7f78f3aa2460469f17728a6a02b57f202a00ef026d3d366c5190c47bf827e;
+entrypoint-v2 SHA256 is
+f7cbb89a890d8056b08e3cfa9deb50617102b8cf8fab6b6d2ef2eb858c279c80.
+Credentials enter memory over UTF-8 stdin, never arguments, files or logs.
+Initialization checks actual clean native authority, exact complete CI, compatible
+Live SHA, current PITR, direct TLS endpoint and existing operator/migration roles.
+The controller limits the whole window to30 minutes, enforces ordered one-time
+phases and stops on error; it neither retries nor restores automatically.
+
+Rehearsal01 failed before SC23 because its synthetic baseline reopened admission
+before the SC21-to-SC22 setup migration. The corrected setup preserves the existing
+close-and-drain requirement. Rehearsal02 stopped during read-only preflight:
+the operator cannot read joint_source_grants. The v2 helper separates source
+fingerprints/quiescence into the migration role's existing function-owner role;
+operator access remains unchanged. Neither failed run changed production or
+reached an SC23 migration. Their logs/containers remain retained stopped.
+
+Rehearsal03 used a fresh labelled PostgreSQL18.6 container and restricted
+principals, with no production/provider access. At16:24:31–16:24:39 UTC it passed
+phase-order/deadline/stopped-service/principal guards, close rollback,
+precommit-deadline rollback, migration rollback to independently verifiedSC22,
+SC23 commit and fresh NullPool readback. It verified source/business row hashes
+before commit, the empty new schedule and the exact SC23 catalog
+d61749f61c1de671a23d7764d7cf2bc51bb0fc326914a58a2b80d584bc9fed9c.
+Restoring admission preserved all old rows, two model slots and the synthetic
+265572000 usd_nano unknown-fee reservation byte-for-byte. No recovery worker,
+real provider or model ran. The successful container also remains stopped.
+Evidence is under the external source-fairness task's sc23-adoption directory:
+rehearsal01.log, rehearsal02.log, rehearsal03.log and rehearsal-result03.json.
+This receipt covers only isolated migration rehearsal; production has not been
+changed by this helper.
+
+### Final BFF source-entry correction
+
+Full CI685 (37957969817/job113916843418) passed a3f997e5:1319-file
+Ruff/format,993-file Linux and win32 typing,12395 backend tests/two existing
+skips, two isolated formal CLI paths,1411 frontend and162 extension tests,
+both production builds and the protected loader gate. Its frontend/extension
+evidence remains applicable to the following backend-only correction.
+
+Before adoption, read-only entry review found that provider-scoped scheduling
+still sat below the BFF's whole-search/preparation serial gate and10s queue.
+A slow preparation could therefore block another owner's unrelated search.
+The SC23 runtime now selects a separate bounded front door: at most seven
+whole interactive requests, one per owner and30 admitted starts per minute.
+No extra outer queue is retained; actual provider turns still share the durable
+two-total/one-per-provider/owner-rotation bounds and original parent deadlines.
+Duplicate/full refusals consume no new global rate entry. Failure/cancellation
+releases the owner; clock faults remain fail-closed. SC22 keeps its original
+serial10s entry, and model capacity/fees/source quota SQL are unchanged.
+This is a source-entry closure, not the later generation-entry fairness slice.
+
+The four-file admission/resource regression passed with exit0; focused win32
+typing passed four files and six-file Ruff/format passed after literal wrapping
+corrections. Native attempt47 failed waiting for a synthetic Steam preparation
+pause: actual IGDB preparation uses IGDB/OpenCritic/ITAD and never traversed that
+Steam hook. Its preparation returned200 in2.338s, with no model request.
+The fixture now pauses the observed OpenCritic preparation instead, preserving
+the same6s independent-search check and source/provider limits. Attempt47's
+database is retained stopped with its original log; this is a failed fixture
+setup rather than a product search timeout. Corrected native acceptance and
+actual corrected-material CI remain required before production adoption.
+
+Attempt48 reached the real paused preparation and completed the other owner's
+search in1.451s. During two slow-source reports, searches took3.187/2.081/2.600s
+and preparation2.324s. It nevertheless FAILED the unchanged saved-read gate:
+body0.426s passed, hero2.372s and thumbnail2.486s exceeded2s (all HTTP200).
+The failure prevented final PDF/product acceptance; it is not recorded as passed.
+The container is stopped/retained with all partial diagnostics. Cache reads hit,
+with fresh authorization, original checks and release taking most image time.
+No source-queue wait was identified on these saved-image paths; individual SQL
+waits and host scheduling remain relevant, without a proven single cause.
+
+Formal timing now defaults to the same workload/assertions without monkeypatched
+per-SQL/call-stack timing, a20Hz database-lock sampler or GC/loop probes. Those
+optional diagnostics remain available via --profile-reads and retain their old
+receipts. Request/status/source timing remains enabled. Attempt49 is the one
+bounded unprofiled acceptance after this measurement separation; no2s read/10s
+PDF threshold, security check, request count, fixture delay or product assertion
+was relaxed. This change does not attribute all prior latency to instrumentation.
+The slow-report overlap assertion selects the first search by kind, so the
+new earlier preparation/search scenario cannot accidentally satisfy that check.
+
+### User-directed bounded performance attribution and threshold review
+
+Production adoption and delivery are held pending this review. Attempt49 had
+already started before the user rejected acceptance-by-repetition; it completed
+with exit0. Its body0.220/0.452/0.293s, hero1.503/1.390/1.390s, thumbnail1.318/
+1.368/1.409s and combined PDF/read interval5.913s pass the old local assertions.
+Its two five-stage products finished, all32 source turns finished, peak wire
+concurrency stayed2 and final occupancy was zero. The saved268865-byte PDF hash
+is6146fc5c3ed3f38e1da403b780c28efda92db91565535e5d28d233cd6ba903f2.
+The container is stopped/retained. This pass does not establish stability or
+resolve attempt48's cause, and no further full acceptance repetition is planned.
+
+Threshold provenance:60fd72b7's SC21 capacity record predeclared36 protected
+JSON report reads with nearest-rank P95<=2s, JSON reads during PDF<=2s and
+PDF<=10s, under an aggregate0.5CPU/512MiB Windows job excluding PostgreSQL and
+the parent driver. Source run33 carried2s into each individual body/hero/
+thumbnail read on an uncapped host. No separate derivation for saved-image
+latency or a production SLO was found. The new source verifier's PDF timer also
+covers the three concurrent read rounds, not only the PDF HTTP completion.
+Neither a sample maximum nor a mixed read/PDF wall interval should be labelled
+the original JSON P95 or pure PDF response time.
+
+One finite diagnostic matrix is predeclared: idle/off, idle/profiled,
+loaded/profiled, loaded/off. Each cell uses the identical warmed saved original,
+image cache and three concurrent body/hero/thumbnail reads repeated three times,
+plus one PDF whose HTTP duration is measured independently. Loaded cells each
+execute two six-source/five-stage synthetic products, three third-owner searches
+and one preparation; the first Steam review turn retains4x3.2s source delays.
+The application/source permissions, two model slots, source quotas, image grants,
+security checks and dependencies are fixed; no optimization is made between cells.
+The whole child is limited to600s, with100s per cell and30s per read; these are
+investigation safety stops, NOT revised product latency acceptance thresholds.
+Timing misses are recorded without aborting later measurements; correctness,
+cache/claim immutability, cross-owner denial, complete product stages and no
+extra read-triggered acquisition still assert. One bootstrap, four cells and no
+automatic repeated matrix. Preparation/style errors before execution were fixed;
+no failed matrix has been discarded. The measurement helper records a complete
+src/tools Python fingerprint before and after, source/request timings, optional
+SQL/lock/GC probes and a common1Hz process/host resource sampler. No unrelated
+process list, private inputs, credentials or production state is collected.
+Order, warmup, small sample counts, cumulative fixture ledger growth and host/VM
+scheduling limit causal claims. These local observations do not establish Render
+performance and do not replace source-isolation or security acceptance.
+
+### Bounded matrix result and decision, October9 17:00 UTC
+
+The first preparation exited1 before any measured cell: the new helper used
+data.csrf rather than the actual data.csrf_token. The exact key was corrected;
+performance-matrix-01 and its stopped labelled database remain retained.
+The one measured matrix, performance-matrix-02, completed all four cells and
+their substantive assertions, then exited1 because the helper checked model
+client closure inside the still-active application lifespan. Runtime ownership
+closes those clients when the lifespan exits. The check is now placed after
+lifespan exit, preserving its assertion. This local correction received static
+checks only; NO matrix/full-acceptance rerun was made. The original exit1 and
+missing in-run fixed_code_verified field are retained, not relabelled a pass.
+An independent post-exit fingerprint readback verified identical src/tools bytes
+without database access or workload replay.
+
+Measured src/tools fingerprint:
+8e84d5bd1d07122f01584443d06e80122c6a2636af15147ab6bc9d6e931fffc3.
+Fixed saved-original digest:
+368b95c45510e0f6b00ddd9674029a2142df4abdf69ae940e0bdae7079f4635b.
+Unmodified comparison.json digest:
+7d6940ac36bca459b947ce9e7566d6489e6c7bcb90729efc2d1cd2b50930c58f.
+The later helper shutdown-check correction is NOT part of this measured hash.
+Artifacts live under the existing external gml-source-fairness-
+2f5a2a74cd2b4092b7e43478a8a95fb1/performance-matrix-02 directory:
+comparison.json, requests.json, analysis.json, post-exit-readback.json and four
+saved PDFs. Both diagnostic databases are stopped/retained. Zero live providers,
+production SQL, dependency changes, CPU-cap changes or model purchases occurred.
+
+Times below are seconds, median / maximum for three requests of each non-PDF
+kind; PDF is one separately timed HTTP response per cell. These are not P95
+estimates or production percentiles. Idle means no concurrent research/search;
+the same read group and PDF remain concurrent in every cell.
+
+| Cell | Body | Hero | Thumbnail | PDF HTTP |
+| --- | --- | --- | --- | --- |
+| Idle, probes off | 0.151 / 0.179 | 0.648 / 0.781 | 0.674 / 0.764 | 2.946 |
+| Idle, probes on | 0.183 / 0.208 | 0.757 / 0.847 | 0.741 / 0.890 | 3.350 |
+| Loaded, probes on | 0.317 / 0.334 | 1.153 / 1.509 | 1.128 / 1.489 | 4.931 |
+| Loaded, probes off | 0.328 / 0.413 | 0.893 / 1.266 | 0.916 / 1.154 | 4.346 |
+
+Separate findings:
+
+- Source isolation: both loaded cells finished reads/PDF before the delayed
+  Steam turn ended (13.204 /13.088s, four responses each). Each cell's53 source
+  wire events finished, peak concurrency2, per-provider peak1, final occupancy0.
+  Three independent searches completed in3.616/1.369/0.930s and
+  3.519/0.992/1.013s respectively; the two five-stage products per loaded cell
+  completed all stages and settled. Earlier attempt48 separately proved a
+  search completes while another preparation is deliberately held.
+- Read/security correctness: all40 measured responses returned200, exact saved
+  body/Evidence checks passed, all four foreign-owner image reads returned404,
+  cache/grant state and image acquisition call counts stayed unchanged, and
+  the PDFs contained images and searchable text. This is the matrix's stated
+  security scope, not a substitute for all security regression suites.
+- Absolute latency: this matrix's samples meet the old local2s/10s values.
+  Attempt48's2.372/2.486s image failures remain FAILED. Passing samples do not
+  erase them, establish timing stability, or make the matrix process exit0.
+- Resource contention: loaded/off median hero/thumbnail grew about38%/36% over
+  idle/off; body about117%, PDF about48%. The process used2.234/2.484 CPU seconds
+  in the two idle cells,14.172/15.297 in full loaded off/on cells. Those loaded
+  totals include model/source completion and must not be divided by read time.
+  During profiled reads host CPU samples reached93.4% across eight logical CPUs;
+  whole loaded-cell peaks were98.0%/93.8%. Lowest available RAM was1203MiB and
+  process private memory stayed below228MiB. Host/VM/GIL/threadpool/IO shares
+  were not separately identified, and page pressure was not measured. No other
+  heavy test suite ran; ordinary tool/read orchestration and host activity were
+  not eliminated. This is evidence of variable shared conditions, not proof
+  that every delay is external to the application.
+- Diagnostic cost: idle hero/thumbnail medians rose about17%/10%, PDF14%;
+  loaded on versus off rose about29%/23%, PDF13%. Body did not move consistently.
+  Optional SQL frame capture,20Hz lock sampling and GC/loop probes therefore
+  contaminate acceptance timing; order/host changes prevent a pure causal
+  overhead estimate. Direct frame-observer time was56ms for the idle cell and
+  at least393ms for the loaded cell, excluding uninstrumented sampling/wrapper
+  overhead. The5000-entry cap was reached after the saved-read interval, so
+  read-path counts are complete but whole-product profiler totals are truncated.
+- Repeated work: each of the12 successful profiled image reads performed10
+  connection acquisitions,62 SQL execute calls, four original snapshot reads,
+  three session-gateway calls, four password-authorization sequences and three
+  full original validations. SQL execute includes SET/context/authentication
+  commands; it does not mean62 business queries or62 TCP handshakes. Original
+  validation wall totals were33–51ms idle and39–66ms loaded; sequential SQL
+  wall totals117–210ms idle and268–472ms loaded. PDF additionally performed18
+  connection acquisitions,151 SQL calls and eight original validations.
+  Repeated decoding is a scoped optimization candidate; fresh authorization
+  and release-time unchanged/deletion/revocation checks must remain. No check
+  was removed and these nested timings must not be summed as an exclusive
+  breakdown of total response time.
+- Lock waits: in profiled read intervals, sampled blocked-query ages peaked
+  at23.290ms idle and62.383ms loaded. The source48 failure had a sampled
+  transaction-id blocker around365ms; it was not a complete2.486s explanation.
+  Query age is not exact accumulated lock-wait duration, and50ms sampling can
+  miss short waits. No deadlock/cycle or lock held throughout delayed provider
+  IO was established. GC126ms and loop-delay180ms in the loaded matrix occurred
+  after saved reads, so they do not explain those particular read latencies.
+
+Decision: do not adopt a blanket3s/5s relaxation from these small samples.
+Keep the existing2s and10s assertions unchanged in this slice. The original
+36-body-read P95<=2s remains a distinct capacity criterion. Source isolation,
+security semantics and absolute latency must have separate outcomes; a failure
+in one must neither suppress the other evidence nor be marked passed by it.
+Formal absolute timing should exclude optional intrusive probes and measure
+PDF HTTP completion independently from concurrent read-group wall time.
+For images, the evidence supports investigating request-local repeated parsing
+before proposing a new absolute budget; it does not support an arbitrary new
+numeric SLO. No assertion has been downgraded to a warning or deleted here.
+
+This bounded attribution is complete with the stated uncertainty. Delivery and
+SC23 adoption remain held: the retained performance failure disposition,
+corrected-helper execution status and corrected-material CI must be handled
+explicitly, not closed by another unchanged full acceptance until it passes.
+The next implementation is confined to demonstrated read-path costs and
+measurement semantics, preserving fresh authorization, original integrity,
+ownership and no-new-acquisition rules.
+
+### Scoped follow-up after bounded attribution
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and connector agree
+on a3f997e502b4b52095afaf92b61efd33483fd1af. The only runtime change added here
+reuses canonical original validation within one image/PDF request worker, for
+at most one exact original snapshot. Full typed row/artifact/owner equality is
+required. Changed/failed validation invalidates the witness; scope exit clears
+it even from copied contexts, and another worker cannot reuse it. Every fresh
+database read, session/CSRF/source/owner authorization, transaction close,
+release-time snapshot check, cancellation and image grant check remains.
+This removes repeated parsing, not security checks, connections or SQL. It
+introduces no schema/configuration/credentials/dependencies or durable cache.
+
+Local regression is predeclared for test_request_original_validation,
+test_report_read_snapshot, test_private_image_witness and test_saved_image_read,
+with focused four-file Ruff/format and typing. Cases cover exact reuse after
+independent read/rollback/close, changed owner/metadata/artifact/types, denial,
+rollback/close failures, exception/scope cleanup, copied contexts and threads.
+After these pass, one focused native loaded-read scenario will check actual
+HTTP wiring and one-parse-per-image/PDF counts, old2s/10s targets, exact saved
+content, no new image acquisition, foreign denial and full load completion.
+It will not repeat the four-cell attribution matrix or the full source suite.
+Failures remain classified without unchanged retries. Corrected-material CI
+owns full suites. UI layout and SQL migration bytes remain unchanged, so their
+valid evidence is reused.
+
+### Corrected-read regression and failure disposition, October9
+
+The predeclared four-file local suite passed55 tests in4.16s. Four-file
+Ruff/format and focused mypy passed. Initial style findings and five test-only
+mypy import-export errors were corrected without ignores or relaxed assertions;
+the affected12 tests then passed in0.61s. No full backend suite or attribution
+matrix was replayed. The complete applicable backend suite remains owned by
+the new material CI, not by these focused results.
+
+Exactly one corrected-runtime native scenario ran and exited0:
+request-validation-native-01. It used the same fixture/load definition as the
+loaded diagnostic cell: two five-stage six-source products, three searches and
+one preparation for another owner, and three concurrent body/hero/thumbnail
+rounds plus one PDF. Four3.2s synthetic Steam-review responses hold that source
+turn. The optional SQL/lock/GC profiler was off; a lightweight canonical-parser
+counter and the common1Hz resource sampler were on. Fixed-code verification,
+application shutdown/client closure and sampler shutdown all passed. Its
+labelled database gmi-r6-78cd59ecbff1 is stopped and retained.
+
+Source isolation and correctness passed separately: both products completed all
+five settled stages, final model occupancy was zero, all10 saved responses were
+200 with exact body/Evidence and unchanged image claims/cache, foreign-owner
+image access remained404, and no extra image acquisition occurred. Every actual
+HTTP read performed exactly one canonical original validation. Thus repeated
+image validation fell from three to one and PDF validation from eight to one;
+fresh database/authentication/close checks were retained, not counted as saved
+work. Searches finished in3.461/0.953/1.067s. Total loaded-cell time32.886s
+includes completing both products, not only saved reads.
+
+The original numeric latency assertions were unchanged and passed for this
+bounded corrected-runtime sample:
+- body:0.229/0.168/0.187s;
+- hero:0.710/0.957/0.742s;
+- thumbnail:0.744/0.897/0.751s;
+- separately timed PDF HTTP:3.532s,268867 bytes, searchable text and images.
+
+Measured src/tools hash:
+29776ecb78cd7c0869018a1c3d7b32a3eb8083ed215739be492e14ee1a823c30.
+Saved-original hash:
+3bb3da04bfc7eb99e328cec1fb4d2a21a9c050939c8ab0849f049d1b3362d334.
+comparison.json hash:
+1fbd79a249d0fbd01c7d2088f806b69a7c499c5129c3bcbe70bc789cdbddd861.
+PDF hash:
+42ef981fc384cc71a8b97410de70a9e372395a8f91f7d25da84d9cfc26362e33.
+Only the helper's explanatory module docstring was corrected after execution;
+no measured runtime or scenario semantics changed. This new bootstrap has
+different synthetic timestamps/identifiers and original digest from the matrix.
+It is a corrected-path regression, not a same-original elapsed-time A/B study
+or evidence for an exact speedup percentage.
+
+Disposition: attempt48 remains a historical absolute-timing failure with
+incomplete causal attribution; the matrix remains an exit1 diagnostic with
+its closure-check error preserved. Neither is relabelled passed. The targeted
+implementation removes proven redundant parsing and the single declared
+regression verifies its actual HTTP effect, safety and old latency bounds.
+The performance-review hold is resolved for this scoped repository correction;
+timing stability under every host condition and Render latency remain unproven.
+No numeric relaxation, security downgrade, broad refactor or unchanged
+full-acceptance retry is used to close the slice. Source-scheduling migration
+and layout bytes are unchanged; applicable earlier isolation/capacity,
+migration/rollback, native PDF, desktop100%/200% and reflow evidence remain
+limited to their recorded scope. Corrected material CI, Git delivery and SC23
+production adoption/readback still require their own evidence. No live provider,
+model, image, production SQL or paid generation was invoked by this follow-up.

@@ -54,6 +54,9 @@ class InteractiveSources(PrivateFixtures):
         self.active = {}
         self.peak = 0
         self.enabled = False
+        self.pause_preparation = False
+        self.preparation_started = asyncio.Event()
+        self.preparation_release = asyncio.Event()
 
     def transport(self, stream):
         original = super().transport(stream)
@@ -81,6 +84,13 @@ class InteractiveSources(PrivateFixtures):
             }
             self.events.append(event)
             try:
+                if (
+                    self.pause_preparation
+                    and purpose == "prepare"
+                    and stream == "opencritic"
+                ):
+                    self.preparation_started.set()
+                    await self.preparation_release.wait()
                 if self.enabled and purpose == "report" and stream == "steam_reviews":
                     if self.slow_turn is None:
                         self.slow_turn = turn

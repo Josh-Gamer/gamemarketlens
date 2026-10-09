@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from datetime import datetime
+from threading import get_ident
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -49,11 +53,53 @@ class StoredAutomaticReportSnapshot:
         return "StoredAutomaticReportSnapshot()"
 
     def validate(self) -> OwnedAutomaticReportDetail:
-        return validate_active_report(self._row, self._artifacts, self._owner)
+        scope = _validation.get()
+        reusable = scope is not None and scope.thread == get_ident()
+        if reusable:
+            assert scope is not None
+            if (
+                scope.snapshot is not None
+                and scope.detail is not None
+                and self.unchanged(scope.snapshot)
+            ):
+                return scope.detail
+            # A changed or failed validation cannot leave an older witness usable.
+            scope.snapshot, scope.detail = None, None
+        detail = validate_active_report(self._row, self._artifacts, self._owner)
+        if reusable:
+            assert scope is not None
+            scope.snapshot, scope.detail = self, detail
+        return detail
 
     def unchanged(self, other: StoredAutomaticReportSnapshot) -> bool:
+        """Compare all captured fields and their types, not only artifact hashes."""
         return (
             type(other) is StoredAutomaticReportSnapshot
             and self._identity == other._identity
             and self._owner == other._owner
         )
+
+
+class _ValidationScope:
+    def __init__(self) -> None:
+        self.thread: int | None = get_ident()
+        self.snapshot: StoredAutomaticReportSnapshot | None = None
+        self.detail: OwnedAutomaticReportDetail | None = None
+
+
+_validation: ContextVar[_ValidationScope | None] = ContextVar(
+    "request_original_validation", default=None
+)
+
+
+@contextmanager
+def validated_originals() -> Iterator[None]:
+    """Reuse at most one exact original on one request worker, never authority."""
+    scope = _ValidationScope()
+    token = _validation.set(scope)
+    try:
+        yield
+    finally:
+        # Invalidate even a copied context before releasing this scope.
+        scope.thread, scope.snapshot, scope.detail = None, None, None
+        _validation.reset(token)

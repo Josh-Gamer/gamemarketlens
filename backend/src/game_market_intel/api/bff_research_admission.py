@@ -44,11 +44,19 @@ class BffResearchAdmission:
         "_generation_slots",
         "_search_waiters",
         "_search_owners",
+        "_source_scheduled",
     )
 
     def __init__(
-        self, monotonic_clock: Callable[[], float], *, scheduled: bool = False
+        self,
+        monotonic_clock: Callable[[], float],
+        *,
+        scheduled: bool = False,
+        source_scheduled: bool = False,
     ) -> None:
+        if type(source_scheduled) is not bool:
+            raise ValueError("Invalid source scheduling mode.")
+        self._source_scheduled = source_scheduled
         self._generation_slots = 15 if scheduled else 1
         self._search_waiters: deque[asyncio.Future[None]] = deque()
         self._search_owners: set[UUID] = set()
@@ -80,7 +88,21 @@ class BffResearchAdmission:
     async def admit_request(
         self, flow: ResearchFlow, owner: UUID
     ) -> AsyncIterator[None]:
-        if flow != "search" or self._generation_slots == 1:
+        if flow == "search" and self._source_scheduled:
+            # SC23 already schedules each provider. Bound whole requests without
+            # holding a second serial queue across unrelated provider waits.
+            if owner in self._search_owners:
+                raise ResearchAdmissionRejected(409, "identity_queue_duplicate")
+            if len(self._search_owners) >= 7:
+                raise ResearchAdmissionRejected(429, "identity_queue_full")
+            self._search_owners.add(owner)
+            try:
+                with self.admit(flow):
+                    yield
+            finally:
+                self._search_owners.remove(owner)
+            return
+        if self._generation_slots == 1 or flow != "search":
             with self.admit(flow):
                 yield
             return
@@ -134,7 +156,7 @@ class BffResearchAdmission:
             while bucket and bucket[0] <= now - 60:
                 bucket.popleft()
             rate, concurrent = {
-                "search": (30, 1),
+                "search": (30, 7 if self._source_scheduled else 1),
                 "generation": (10, self._generation_slots),
                 "control": (60, 4),
             }[flow]

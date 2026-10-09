@@ -128,10 +128,13 @@ class SavedReads:
                 assert proof["cache_reused"] and not proof["consumed"]
                 assert not proof["requests"]
 
+        async def read_pdf():
+            started = time.monotonic()
+            response = await client.post(self.path + "/pdf", headers=headers, json={})
+            return response, time.monotonic() - started
+
         tick = time.monotonic()
-        pdf_task = asyncio.create_task(
-            client.post(self.path + "/pdf", headers=headers, json={})
-        )
+        pdf_task = asyncio.create_task(read_pdf())
         try:
             for _ in range(3):
                 await asyncio.gather(
@@ -140,17 +143,24 @@ class SavedReads:
                     read("/presentation?read=saved&view=thumbnail", "post"),
                 )
         finally:
-            pdf = await pdf_task
+            pdf, pdf_elapsed = await pdf_task
         elapsed = time.monotonic() - tick
         assert pdf.status_code == 200, pdf.text[:300]
-        assert elapsed < 10, elapsed
+        assert pdf_elapsed < 10, pdf_elapsed
+        assert elapsed < 10, elapsed  # Retain the independent whole-read-group bound.
         proof = receipt(pdf)
         assert proof["cache_reused"] and not proof["consumed"] and not proof["requests"]
         assert len(proof["images"]) == 3
         reader = PdfReader(io.BytesIO(pdf.content))
         assert reader.pages and reader.pages[0].images
         assert reader.pages[0].extract_text()
-        self.timings.append({"kind": "pdf", "seconds": elapsed})
+        self.timings.append(
+            {
+                "kind": "pdf",
+                "seconds": pdf_elapsed,
+                "combined_read_seconds": elapsed,
+            }
+        )
         (self.output / "saved-during-slow-source.pdf").write_bytes(pdf.content)
         foreign = await client.post(
             self.path + "/presentation?read=saved", headers=other_headers, json={}
