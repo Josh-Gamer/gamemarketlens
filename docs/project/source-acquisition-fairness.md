@@ -1061,4 +1061,21 @@ stall's cause. The confirmed excess reads, unnecessarily held no-strategy query,
 synchronous fixture DB observation and source-line profiling costs are corrected.
 Other host/Python/database contributions to the earlier transient latency remain
 unattributed. No production latency, deadlock absence or continuous-load SLA is
-inferred. Corrected complete material CI, deployment and SC23 adoption remain open.
+inferred. Complete corrected CI, deployment and SC23 adoption are still pending.
+
+### Corrected material CI typing follow-up
+
+The pushed correction cd7013f1 completed Ruff/format but both push CI682
+(37956764021) and already-scheduled full CI683 (37956959288) failed at
+tests/unit/test_report_extension_snapshot.py:178: comparison-overlap between
+SavedStrategy | None and the SimpleNamespace test substitute. CI used mypy1.20.2;
+the earlier local typing result does not supersede this actual failure.
+Backend tests, formal CLI, frontend and extension were NOT RUN in those jobs.
+
+The test now uses a SavedStrategy-typed mock constrained to a real saved fixture's
+interface. It retains the same identity, earlier-completed receipt, failed-latest
+attempt, read count and post-transaction validation assertions. Production code,
+browser layouts, native load thresholds and dependencies are unchanged.
+Complete local Linux typing passed993 files; the affected32 tests passed in1.82s,
+with Ruff and format checks passed. Complete material CI remains required before
+adoption; unchanged native and browser evidence is retained, not rerun.

@@ -14,6 +14,7 @@ import pytest
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.translation_attempt import TranslationAttempt
 from game_market_intel.services.owned_report_translation import (
     OwnedReportTranslationService,
@@ -159,10 +160,11 @@ def test_existing_strategy_attempt_never_skips_saved_payload(original: bytes) ->
     # A failed latest attempt does not remove an earlier completed artifact.
     latest, receipt = MagicMock(state="failed"), MagicMock(state="completed")
     payload = MagicMock(reports=(report,))
-    saved = SimpleNamespace(
+    saved: SavedStrategy = MagicMock(
+        spec_set=strategy_fixture()[0],
         artifact=SimpleNamespace(
             bundle=SimpleNamespace(scope=SimpleNamespace(subjects=[]))
-        )
+        ),
     )
 
     def validate(*_args: object) -> Any:
