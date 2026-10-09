@@ -25,11 +25,27 @@ readback passed. Render resumed46583d41 as dep-db4iijei0phs73cq92pg, Live17:51Z.
 Original admission restored17:52:26Z: max2, spent324099545/held531144000 unchanged.
 The controller exited0 and the window closed17:52:49Z. First operator-password
 authentication failure and the user-supplied replacement are retained in the
-primary record. Supplementary hosted existing-report/PDF readback awaits login.
-Adoption receipt1e390ca2 is FF-pushed; docs-only CI37970192424 passed.
-No new paid generation; hosted reading is not marked passed before login.
-The narrow attribution review is complete; the existing Goal and later entry
-fairness, auth, idle60/product budget, administration and A–D work remain active.
+primary record. Adoption receipt1e390ca2 is FF-pushed; docs-only CI37970192424 passed.
+The author deleted the old reports and explicitly approved one replacement.
+[Steam-choice recovery and hosted follow-up](docs/project/steam-choice-request-recovery.md)
+material10f41e34 is FF-pushed. Full CI37981814804/job113993949240 passed:
+12411 backend/two existing skips,995-file dual typing,1421 frontend/162 extension,
+lint, guarded CLI, protected loader and builds. Local140 focused tests passed
+after one retained new-fixture correction; no full local rerun was claimed.
+Final English/Simplified/Traditional100%/200% and320/390/640CSSpx checks passed;
+the rejected methodology-intro trial is fully reverted. Render auto-deployed
+10f41e34 as dep-db4kctgae00c73ehcsj0, Live after CI at19:55Z. Subsequent Chrome
+readback reopened the same English report,44facts,1920x1080artwork and PDF control.
+The one-report follow-up also passed an actual35-page vector PDF download and
+all-page review. Strategy was unavailable/not_requested, not live-passed.
+SC23/max2/USD7 are unchanged; this UI correction needs no migration.
+One native HTTPS fetch failed with TLS EOF; allowlisted diagnosis found unset
+proxy/SSH variables, no Git proxy configuration and a virtual DNS answer.
+The exact failing endpoint was not reported. Validated command-scoped Git recovery
+restored native/direct/connector agreement; failed fetch is excluded as evidence.
+No persistent Windows/Git/Clash/DNS/Environment change or provider authority.
+The existing Goal now continues with account-fair entry, then auth, idle60/product
+budget, administration and A–D; this sub-slice does not complete the Goal.
 
 October9: the [queue and remaining-plan budgets](docs/project/model-queue-deadline.md)
 are FF-pushed through328aa916 on codex/model-queue-deadline. Actual full

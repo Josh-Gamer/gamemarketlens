@@ -23,10 +23,24 @@ independent17:49:38Z catalog/ACL/source/fee readback passed. Render resumed
 17:52:26Z, max2/spent324099545/held531144000 unchanged; controller exit0 and
 window closed17:52:49Z. Initial operator-authentication failure, bounded
 diagnostics and user-supplied replacement remain in the primary record.
-Hosted saved-report/PDF readback awaits login; no new paid generation.
 Adoption receipt1e390ca2 is FF-pushed with successful docs-only CI37970192424.
-Existing native/browser/PDF evidence retains its scope; hosted reading remains
-unpassed pending login. This sub-slice does not complete the active Goal.
+The author subsequently confirmed deleting all old reports and authorized one
+replacement; its hosted follow-up below closes the saved-report/PDF reading gap.
+Earlier native/browser/PDF evidence and failed checks retain their dated scope.
+
+## October9 UTC — Steam-choice recovery and short-copy layout
+
+[Primary record](../project/steam-choice-request-recovery.md):10f41e34 FF-pushed;
+full CI37981814804/job113993949240 passed12411 backend/two existing skips,
+995-file dual typing,1421 frontend/162 extension, guarded CLI and builds.
+Final three-language100%/200%,320/390/640CSSpx, keyboard and16/24px spacing passed;
+methodology intro remains original. Auto-deploy dep-db4kctgae00c73ehcsj0 was
+Live19:55Z; subsequent same-report readback passed44facts/artwork/PDF control.
+One explicitly approved new report and actual35-page vector PDF were accepted;
+strategy unavailable/not_requested is accurate, not live strategic acceptance.
+Local fixture/capture failures and one TLS fetch EOF remain recorded; validated
+command-scoped Git recovery restored authority without persistent changes.
+SC23/two slots/USD7 remain. Account-fair entry and the rest of the Goal continue.
 
 ## October9 UTC — Queue and remaining-plan budgets
 
