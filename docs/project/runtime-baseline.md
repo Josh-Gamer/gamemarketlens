@@ -4,7 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October9's separately authorized [queue-budget adoption](model-queue-deadline.md#october9-bounded-production-adoption)
+October9's authorized [source-scheduling adoption](source-acquisition-fairness.md#october9-bounded-sc23-production-adoption)
+advanced SC22/r4qw0053 to r6ss0054 / gml-security-v23-source-schedule.
+The17:48:29.913354Z atomic commit and17:49:38.469560Z independent catalog/ACL
+readback preserved old source/business hashes and fees, with the new schedule
+empty and public policy inactive. Compatible46583d41 (status-only successor to
+tested a80ad49b) resumed as dep-db4iijei0phs73cq92pg and was observed Live at
+17:51:42Z. Original admission restored17:52:26.354280Z; independent readback
+confirmed max2, spent324099545/held531144000 usd_nano unchanged.
+The controller exited0 and its write window closed17:52:49Z. No paid generation,
+source/image acquisition, unknown-fee release, plan or quota change was requested.
+The primary record retains the initial operator-authentication failure, bounded
+diagnostics and user-supplied credential replacement. Supplementary hosted saved
+report/PDF reading awaits login. This supersedes only prior SC22/current-schema
+and unadopted-SC23 status; local timing limits are not hosted performance claims.
+
+Earlier on October9, the separately authorized [queue-budget adoption](model-queue-deadline.md#october9-bounded-production-adoption)
 advanced SC21/r1dp0052 to r4qw0053 / gml-security-v22-queue-budget.
 The08:56:21.068009Z commit and independent08:57:10.731551Z catalog/ACL readback
 preserved all prior fee/configuration fingerprints, idle counters and inactive

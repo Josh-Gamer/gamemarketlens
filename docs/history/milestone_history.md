@@ -17,9 +17,15 @@ loaded regression, all10 reads validating once, unchanged2s/10s and no new
 image acquisition. No repeated full acceptance or numeric relaxation.
 Chrome independently observed a80ad49b Live as dep-db4i8btg1s2s73a95j4g,
 after CI, at 2026-10-09 17:29:55 UTC; the existing0.5CPU/512MiB plan remains.
-SC23 migration/readback remains open; no production SQL or paid generation
-in this correction. Existing native/browser/PDF evidence retains its scope.
-Only the bounded investigation and repository correction close; Goal active.
+The subsequent authorized SC23/r6ss0054 migration committed17:48:29Z;
+independent17:49:38Z catalog/ACL/source/fee readback passed. Render resumed
+46583d41 as dep-db4iijei0phs73cq92pg, Live17:51Z. Original admission restored
+17:52:26Z, max2/spent324099545/held531144000 unchanged; controller exit0 and
+window closed17:52:49Z. Initial operator-authentication failure, bounded
+diagnostics and user-supplied replacement remain in the primary record.
+Hosted saved-report/PDF readback awaits login; no new paid generation.
+Adoption receipt is local pending Git delivery. Existing native/browser/PDF
+evidence retains its scope; this sub-slice does not complete the active Goal.
 
 ## October9 UTC — Queue and remaining-plan budgets
 

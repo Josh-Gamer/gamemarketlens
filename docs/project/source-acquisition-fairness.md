@@ -1,7 +1,8 @@
 # Shared source scheduling and slow-provider isolation
 
-Status: implementation in progress, October9 UTC. This is the primary evidence
-record for the approved second concurrency slice, from pushed main98629ddc.
+Status: implemented and SC23 adopted, October9 UTC; supplementary hosted
+saved-report/PDF readback awaits login. This primary evidence record covers
+the approved second concurrency slice, from pushed main98629ddc.
 Protected product and SC23 migration rehearsals, bounded synthetic capacity,
 six-source interactive overlap and source UI acceptance have passed within the
 scopes below. Saved-read timing failures are retained and classified in the
@@ -11,14 +12,14 @@ without relaxing2s/10s or replaying full acceptance until it passes. Native
 translated and historical-original PDFs and source/PDF desktop100% plus
 corrected user-confirmed PDF200% acceptance retain their stated fixture scope.
 The original material and two CI corrections were FF-pushed through a3f997e5;
-backend CI684 and complete CI685 passed. Later source-entry/read corrections
-require their own material CI and SC23 adoption; current delivery/adoption state
-is owned by PROJECT_HANDOFF and its ledger receipt. Earlier candidate sections
+backend CI684 and complete CI685 passed. Source-entry/read materiala80ad49b
+passed its applicable CI686 and was followed by SC23 production adoption below.
+PROJECT_HANDOFF and the ledger own current Git and supplementary readback state. Earlier candidate sections
 preserve development history; later results supersede only their named gaps.
 
 ## Authority and retained boundaries
 
-SC22/r4qw0053 is adopted. Its queue330/remaining-plan/cancellation guards,
+SC23/r6ss0054 is adopted below. The predecessor SC22 queue330/remaining-plan/cancellation guards,
 two model slots, USD7 plan, old unknown fees, closed public registration,
 source permission/use/retention/request/byte caps and session rules remain.
 SC22 existing-report Chrome readback is complete in the
@@ -32,7 +33,7 @@ This supersedes repeated per-migration approval requests in earlier slice notes;
 concrete scope, compatibility, test/Git/CI gates, recovery and failure stops still
 apply. Credential reuse remains authorized. Other production configuration,
 external collection/model/image calls and scope expansion retain their distinct
-authority boundaries. No SC23 production operation has run.
+authority boundaries. The bounded SC23 production receipt below now applies.
 
 ## Confirmed predecessor coupling
 
@@ -1416,5 +1417,77 @@ full-acceptance retry is used to close the slice. Source-scheduling migration
 and layout bytes are unchanged; applicable earlier isolation/capacity,
 migration/rollback, native PDF, desktop100%/200% and reflow evidence remain
 limited to their recorded scope. Corrected material CI, Git delivery and SC23
-production adoption/readback still require their own evidence. No live provider,
-model, image, production SQL or paid generation was invoked by this follow-up.
+production adoption/readback were outside that corrected-read follow-up. Its
+operations invoked no live provider, model, image, production SQL or paid generation.
+
+### October9 bounded SC23 production adoption
+
+Current applicable authority is the user's standing authorization for necessary
+database migrations and existing-account login, with previously approved
+credential reuse. Native fetch/FETCH_HEAD/local main/origin/main/direct remote
+and GitHub connector agreed on46583d413c348e24ea868ed45b4ea28dfa45a6f2.
+Materiala80ad49b had actual CI37965712155 acceptance as recorded in the handoff;
+the only successor changes were the two status documents. Render independently
+showed a80ad49b Live before adoption. At17:34 UTC the Neon production restore UI
+showed its existing seven-day history window and an October2 earliest point.
+No restore, snapshot creation, plan change or backup purchase was performed.
+
+The accepted phase-v2 bytes and SQL hashes from rehearsal03 were unchanged.
+Entrypoint-v3 changed only the material pin to a80ad49b; SHA256
+90dee0b66f4862c9bafbea79ea6f77a70c293863007b8870dcb766041f732c46.
+Its syntax/import, clean native authority and fixed-hash checks passed without
+database IO. This did not repeat the unchanged rehearsal or performance matrix.
+
+The first production controller stopped in preflight with OperationalError
+and exited1, before any close/migrate/restore or Render action. Its original
+error classification was insufficient to identify the cause. A bounded
+read-only connection/SELECT diagnostic connected as migration, then failed
+while connecting as operator; a final operator-only connection probe returned
+the redacted driver reason, password authentication failed. Neither diagnostic
+wrote business data, ran a migration or retried automatically. The first
+classifier's unknown result remains retained, not retroactively called a
+specific SQL or lock failure. Five offline sanitizer cases verified the final
+probe; no password, connection URL or raw error was written into evidence. The user supplied a different
+operator URL through a dedicated hidden-input console into process memory.
+Migration credentials were reused; no role/password/permission was changed.
+The failed controller and both diagnostics all exited1 before the new window.
+
+A new29-minute window began17:45:18.713Z with that replacement. The unchanged
+ordered controller passed the following distinct gates:
+
+| Gate | Observed UTC | Result |
+| --- | --- | --- |
+| SC22 preflight | 17:46:17.352524 | Exact catalog/ACL, idle source/model work, max2/active0, inactive public policy |
+| Close admission | 17:46:49.573925 | Only original enabled flag changed; prior ledger/settings preserved |
+| Independent Render suspend | 17:47:38.270 | Service visibly Suspended before DDL |
+| Atomic migration commit | 17:48:29.913354 | r4qw0053 to r6ss0054 / SC23 |
+| Fresh-connection readback | 17:49:38.469560 | Catalog/ACL, empty new source schedule, old source/business hashes and fees preserved |
+| Compatible Render Live | 17:51:42.457 | dep-db4iijei0phs73cq92pg, resumed46583d41, duration1m45s |
+| Restore original admission | 17:52:26.354280 | Independent readback max2, spent324099545/held531144000 usd_nano |
+
+The read-back source catalog was
+d61749f61c1de671a23d7764d7cf2bc51bb0fc326914a58a2b80d584bc9fed9c.
+The controller exited0 and the write window closed17:52:49.910Z, well before
+its18:14:18.713Z deadline. There was no new report, model generation, source
+acquisition, image acquisition, concurrency/fee-cap increase or unknown-fee
+release. The existing authorized finite recovery mechanism remains in place.
+
+External receipts remain under the task's sc23-adoption evidence directory.
+production-attempt01.json hash:
+4eb600fbf158f814c6c5ce8c1269b5145890c7584c2baab2edb8860603b0a68b.
+production-connection-diagnosis01.json hash:
+61ae2aba3a8c75bd757030bc4815eb320eb4294b039821eb93683971f63714c7.
+production-attempt02.json hash:
+ac5f8303729ec3a4f17825517f6d77598e4d99e6f85b3efc62674ce1bb96a0b4.
+The suspended/Live screenshots are actual JPEG1521x688, signature/decoder
+verified; the initially assumed PNG suffix was corrected without conversion.
+Live screenshot SHA256:
+8a98e022c1f6c87d33da8cb512748d70f07f1cc842698de897f7742327a05158.
+
+SC23 source scheduling is now adopted. This supersedes only prior statements
+that this slice's migration had not run. The separate local latency failures,
+bounded Render-performance uncertainty, closed public policy, unknown costs,
+two model slots, USD7 plan and all remaining Goal responsibilities persist.
+Hosted existing-report/PDF readback is pending main-account login; the new
+Chrome page has no saved-password autofill. No paid generation will be used
+to satisfy that read-only gate.

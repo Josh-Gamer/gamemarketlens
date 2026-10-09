@@ -20,7 +20,13 @@ latency relaxation or Render performance claim. Native/migration/rollback,
 multilingual PDFs,100%/200% and reflow retain their recorded fixture scope.
 Chrome independently observed a80ad49b Live as dep-db4i8btg1s2s73a95j4g,
 after CI, at 2026-10-09 17:29:55 UTC; the existing0.5CPU/512MiB plan remains.
-SC23 production migration/readback remain open; production continuesSC22.
+SC23/r6ss0054 committed17:48:29Z; independent17:49:38Z catalog/ACL/source/fee
+readback passed. Render resumed46583d41 as dep-db4iijei0phs73cq92pg, Live17:51Z.
+Original admission restored17:52:26Z: max2, spent324099545/held531144000 unchanged.
+The controller exited0 and the window closed17:52:49Z. First operator-password
+authentication failure and the user-supplied replacement are retained in the
+primary record. Supplementary hosted existing-report/PDF readback awaits login.
+Adoption receipt is local pending Git delivery; no new paid generation.
 The narrow attribution review is complete; the existing Goal and later entry
 fairness, auth, idle60/product budget, administration and A–D work remain active.
 
