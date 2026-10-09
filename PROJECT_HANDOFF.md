@@ -6,28 +6,30 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [SC21 admission and bounded sustained capacity](docs/project/queue-fairness-capacity.md)
-material60fd72b7 and test-typing correction b58fee9edfc2568d4f06d247983fc76bbdab596d
-are FF-pushed with fresh native/connector agreement. Same-transaction catalog
-proof avoids repeated global-lock work; a single bounded wait handles verified
-sub-100ms private-window clock lead without changing receipt timestamps.
-Restricted native SC21,0.5 CPU/512 MiB,3 waves/9 products/45 synthetic responses
-passed full stages, idempotency, saving/reopening, ownership and PDF while queued.
-Waves44.26/51.25/45.28s; read P95 0.481s; max PDF5.004s; peak commit322.961MiB;
-idle growth26.582MiB; final active/held/waiting/ready all zero. This is a synthetic
-local capacity bound, not hosted capacity or real-model latency acceptance.
-Six earlier mixed-stage FIFO permutations and the original three-account baseline remain.
-Actual CI37891978934/job113694709407 passed12239 backend/two existing skips,
-963-file Linux/win32 typing,1269-file Ruff/format and two guarded CLI paths.
-The earlier CI37891461067 typing failure remains in the primary record.
-Frontend/extension and unchanged multilingual/formal-PDF/real200% layout gates
-were not rerun. SC20 compatibility and SC21 catalogs remain; no migration/config change.
-Render automatic dep-db48dkbbc2fs73bgcsd0 showed b58fee9e Live06:18Z,
-still0.5c-512mb. Post-deploy Chrome readback06:22Z passed the existing Library,
-English Sekiro/14 sections/44 retained Evidence facts/decoded1920x1080 artwork
-and enabled PDF control. No new generation/download; layout evidence was reused.
-Next approved priority: runtime queue/execution/session/cancellation budgets,
-source scheduling and account-fair generation entry; runtime60s is still present.
+October9: [queued cancellation and strategy deadlines](docs/project/execution-wait-budget.md)
+material9a984df9d4e95c50d698cb49c8c2b801d1fbf3ee is FF-pushed with native/connector
+agreement. Queued root cancellation signals and drains its worker, including
+racing reservation cleanup. Strategy execution starts after queue admission and
+its provider wait shares the plan deadline; unknown fees remain protected.
+Actual CI37895110557/job113704591870 passed12252 backend/two existing skips,
+965-file Linux/win32 typing,1271-file Ruff/format and two guarded offline CLI
+paths. Focused72 regressions passed. Unchanged frontend/extension/layout gates
+were not rerun. SC20/SC21 SQL and max2 are unchanged; no production migration.
+Render automatic dep-db48ulavcj2c73cv8n0g showed9a984df Live06:54Z at0.5c-512mb.
+Supplementary private report readback is pending renewed login: the existing
+Chrome session expired and the password was not auto-filled. No new generation,
+download or paid acceptance was attempted. This does not pass the new readback.
+The same Goal next completes versioned queue deadlines (runtime/SQL still60s),
+source scheduling and account-fair entry, then login-intent local semantics,
+Auth0 brand/email copy and reset-success return. All six remain short of A–D.
+
+[SC21 sustained local capacity](docs/project/queue-fairness-capacity.md)
+material60fd72b7/b58fee9e remains accepted by CI37891978934 and the restricted
+0.5 CPU/512 MiB three-wave/nine-product/45-response test: full stages, idempotency,
+saving/reopening and concurrent read/PDF; final held/active/waiting/ready zero.
+Its06:22Z Chrome Library/English Sekiro/44 Evidence/artwork/PDF-control readback
+remains the last completed private observation. Retained native/CI failures and
+the original three-account baseline remain; no hosted sustained-capacity claim.
 
 [Dependency security and workspace repair](docs/project/dependency-security-repair.md)
 material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 remains delivered. Complete

@@ -2,6 +2,22 @@
 
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
+
+## October9 UTC — Queued cancellation and strategy deadlines
+
+[Primary record](../project/execution-wait-budget.md):9a984df9 is FF-pushed;
+CI37895110557/job113704591870 passed12252 backend/two existing skips,
+965-file dual typing,1271-file Ruff/format and two guarded CLI paths.
+Focused72 passed. Queue cancellation signals/drains racing reservations;
+strategy/provider share the post-admission execution deadline. Render automatic
+dep-db48ulavcj2c73cv8n0g showed Live06:54Z, same0.5c-512mb/SC21/max2.
+No migration/config/provider call; unchanged UI/PDF/200% evidence reused.
+Supplementary private readback awaits renewed login; its expired session and
+absent autofill are not a pass. An intermediate login button disappeared through
+automatic navigation; fresh DOM identified the Auth0 email/password steps.
+Runtime/SQL60s, source scheduling, entry fairness and the three later auth fixes
+remain open. Earlier failures stay in the primary record; Goal remains active.
+
 Historical approvals and execution windows cannot be inherited.
 
 ## October9 UTC — SC21 sustained local capacity and admission repair
