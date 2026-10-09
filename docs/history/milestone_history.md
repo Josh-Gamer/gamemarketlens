@@ -2,6 +2,22 @@
 
 Status: dated, bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October9 UTC — Dependency security and three-workspace repair
+
+[Primary record](../project/dependency-security-repair.md): material709cad56
+patches source-map-js/Vitest and dev pip/pytest with unchanged managed Setup.
+Both npm audits and57 exact-version Python advisory checks reported zero known
+findings; applicability and bootstrap limits remain explicit. Full material
+CI37884559179/job113671525867 passed12220 backend/two existing skips,1397 frontend,
+162 extension, dual typing, guarded CLI, builds and loader. Auto-deploy
+dep-db474shsrm7s738c1ev0 showed709cad56 Live04:51Z. Manual Setup/authority checks
+passed in primary, sekiro and historical f83c; f83c retains its old manifests and
+is NOT security-patched. Failed initial test and sekiro module-lock Setup remain.
+Receipt26bdd38b was FF-pushed with native/connector agreement; docs-only
+CI37885958183/job113675902971 passed. Compact status correction completes this
+slice; no new production SQL/calls, paid generation, PR/tag/Release or Goal closure.
+Final-commit dependency audit and remaining fairness/admin/A–D work persist.
+
 ## October9 UTC — SC21 production adoption
 
 [Primary receipt](../project/daily-product-admission.md#october9-bounded-production-adoption):

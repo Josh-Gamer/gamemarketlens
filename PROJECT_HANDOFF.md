@@ -6,34 +6,39 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: separately authorized [SC21 production adoption](docs/project/daily-product-admission.md#october9-bounded-production-adoption)
-completed from verified main24c7e34. Atomic r1dp0052 committed04:11:52Z;
-independent04:12:47Z readback verified catalog/ACL, empty product journal,
-inactive public policy and unchanged prior fees/settings. Render resumed
-24c7e34 (docs-only successor of material07dbccf) as dep-db46jsks728c739oiktg:
-startup04:14:59Z and subsequent Live health gate passed. Original admission
-was restored04:16:55Z with max2, spent324099545 and held531144000 usd_nano;
-the write window closed04:17:15Z. Old unknown costs, authorized finite
-recovery and USD7 remain. gmltest3's prior risk was not cleared.
+October9: [dependency security and workspace repair](docs/project/dependency-security-repair.md)
+material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 is delivered. Complete
+CI37884559179/job113671525867 passed12220 backend/two existing skips,
+959-file dual typing,1262-file Ruff/format,two guarded CLI paths,1397 frontend/
+115 files,162 extension/15 files, builds and protected loader. Render automatic
+dep-db474shsrm7s738c1ev0 independently showed709cad56 Live at04:51Z.
+Both npm audits and57 installed public Python advisory checks reported zero
+known findings in the repaired current environment; coverage is dated/bounded.
+Receipt26bdd38b3fda14826281056f507bfe62f57fd0d9 was FF-pushed with fresh
+native/connector agreement; docs-only CI37885958183/job113675902971 passed.
 
-At04:19:27Z Chrome readback passed existing Library capacity, Sekiro English,
-14 sections,44/44 Evidence facts, saved artwork and the enabled PDF control.
-The user restored an expired login. No new generation, translation, strategy,
-PDF download or three-account repeat occurred. Initial Git/stdin failure and
-subsequent uninitialized launcher cleanup remain in the primary record.
+All three requested directories completed manual exact Setup, editable-authority,
+manifest-marker and pip-check validation. Primary and sekiro adopted the fixed
+versions; f83c deliberately retains detached e3f430ca and its old manifests.
+f83c is healthy for that checkout, NOT security-patched. The first sekiro Setup
+failed on a module held by an exact task-owned local server; verified removal
+of that owner allowed unchanged Setup to pass. Original failed test/Setup
+evidence remains. No automatic Setup/Cleanup or new UI/PDF acceptance is claimed.
 
-Evidence ad58d40fe5459639312f0cfd4b2c2523d42cbb51 was FF-pushed with fresh
-native/connector agreement; CI37883573420/job113668473144 passed documentation
-classification and the required-step gate. Runtime suites were intentionally
-skipped for this receipt. Material07dbccf retains complete CI37878370471,
-restricted SC20/SC21/rollback, lock/idempotency/five-stage saved-product,
-synthetic three-language/vector-PDF and real200% evidence within its scope.
+The separately authorized [SC21 adoption](docs/project/daily-product-admission.md#october9-bounded-production-adoption)
+remains complete: atomic r1dp0052 at04:11:52Z, independent catalog/ACL/fee
+readback04:12:47Z, original admission restored04:16:55Z, window closed04:17:15Z.
+Max2, spent324099545/held531144000 usd_nano, old unknown risks and USD7 remain.
+Existing Chrome Library/English/14 sections/44-fact Evidence/artwork/PDF-control
+readback passed04:19:27Z. No new generation or download. Its material07dbccf,
+SC20/SC21/rollback, lock/idempotency, synthetic three-language/vector-PDF and
+real200% baselines retain their bounded evidence; production receipt ad58d40f
+and compact status114ea0f1 both passed applicable documentation CI.
 
-This supersedes only the earlier pending SC21 adoption/schema status. Public
-parameters, remaining fairness/capacity, administration, unified A–D, quality
-comparison and three-workspace dependency/security work remain open. Goal
-active; E separate. This compact handoff/history correction completes the
-production receipt delivery; no PR, tag or Release is created.
+This supersedes only pending SC21 adoption and three-workspace repair status.
+Public parameters, remaining fairness/capacity, administration, unified A–D,
+quality comparison and final-commit security re-audit remain. Goal active;
+E separate. Compact status correction completes this slice; no PR/tag/Release.
 
 Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is
 implemented and accepted on codex/saved-image-read-recovery from46191de6.
