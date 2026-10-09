@@ -6,25 +6,33 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October8: [SC20 production adoption](docs/project/cost-recovery-production-adoption.md)
-completed from verified ce21dcbc: atomic SC18→SC20, separately calibrated policy,
-enabled bounded recovery and independent10:24:06Z catalog/fee/image readback.
-Render resumed ce21dcbc as dep-db3musgm7kps73fb2vh0, Live10:26:30Z; prior
-admission restored10:27:37Z. Final10:32:45Z readback: active0/max2, unchanged
-spent324099545/held531144000 usd_nano, two full-risk provisions, zero GET checks.
-Original gmltest3's265572000 hold remains. Existing Library/English Sekiro/
-44-fact Evidence/artwork/PDF control read successfully; no generation or export.
-Both failed diagnostic attempts remain in the primary record; corrected observer
-and separately approved readonly retry passed. Production windows closed10:33:22Z;
-the explicitly approved finite recovery continues. USD7/public closure unchanged.
-Evidence518bab56004986004592b806afacd2e94be91f7c was FF-pushed from
-codex/cost-recovery-adoption with native/connector agreement. CI37764980238/
-job113270298824 passed docs classification and required-step gate; runtime suites
-were intentionally skipped, with no new business acceptance. This compact
-handoff/history correction completes the same delivery slice. No PR/tag/Release.
-Next: original-account FIFO/capacity evidence, public parameters, then admin/
-unified A–D/final dependency audit. Three npm advisories observed at resume are
-unassessed and retained for that audit. Goal active and incomplete; E separate.
+October9: [daily product admission and lock recovery](docs/project/daily-product-admission.md)
+is delivered through material5d0ebba and scoped corrections ending at
+07dbccf0912982eded80fdaff8dea7464da5f132 on codex/daily-product-admission.
+Fresh native/connector main agreed. CI37878370471/job113652067221 passed
+12220 backend tests/two existing skips,959-file Linux/win32 typing,1262-file
+Ruff/format,two guarded CLI paths,1397 frontend/115 files,162 extension/15 files,
+both builds and protected loader. Pydantic drift and legacy fixture failures
+remain in the primary record; no assertions or runner budgets were weakened.
+Duplicate manual run37878461536 was canceled while queued, not accepted.
+Restricted SC20/rollback/SC21 startup, lock/fee/idempotency/five-stage saved
+product paths, synthetic EN/CN/TW/reflow/keyboard/user-confirmed Chrome200%
+and formal vector-PDF evidence retain their documented scope. The bounded
+production controller also passed restricted-role rollback/readback rehearsal.
+Render Auto-Deploy dep-db45vi142hec73c78an0 deployed07dbccf0: startup
+03:32:04.003114Z and Live03:32:06Z. Browser direct /health/ready was blocked by
+the local client, NOT PASSED; Render Live/startup evidence is independent.
+No production migration or new paid generation occurred. The adopted database
+baseline remains [SC20](docs/project/cost-recovery-production-adoption.md);
+its dated old fees/unknown provisions, authorized bounded recovery, max2 and
+USD7 constraints are preserved, not newly remeasured. SC21 adoption is next,
+after one concrete independent production authorization; credential reuse
+remains valid. Public policy stays inactive. Completed gmltest3/attempt11 and
+saved-reading baselines remain; only affected regressions are due. Public
+parameters, remaining fairness/capacity, admin/unified A–D and three-workspace
+dependency repair/security audit remain open. Goal active; E separate.
+This compact handoff/history correction completes the repository slice.
+No PR/tag/Release is created.
 
 Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is
 implemented and accepted on codex/saved-image-read-recovery from46191de6.

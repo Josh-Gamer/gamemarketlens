@@ -2,6 +2,28 @@
 
 Status: dated, bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October9 UTC — Daily product, recovery and lock delivery
+
+[Primary record](../project/daily-product-admission.md): durable request replay,
+necessary-stage completion, saved reopening, no-call/unknown/late recovery and
+canonical SQL lock order; SC20/SC21 compatibility and restricted migration
+rehearsals passed. Synthetic multilingual/reflow/keyboard/real200% and formal
+vector-PDF evidence keep their bounded scope. Material5d0ebba plus compatibility
+and fixture corrections ended at07dbccf0912982eded80fdaff8dea7464da5f132,
+FF-pushed with native/connector agreement. Complete CI37878370471/
+job113652067221 passed12220 backend/two existing skips,959-file dual typing,
+1262-file Ruff/format,two guarded CLI paths,1397 frontend/115 files,162 extension/
+15 files, builds and loader. Earlier Pydantic/fixture failures remain; duplicate
+manual37878461536 was canceled before job execution, not passed. Render automatic
+dep-db45vi142hec73c78an0 deployed07dbccf0, startup03:32:04.003114Z/Live03:32:06Z.
+Direct browser health access was client-blocked and is unverified. Production
+SC21 adoption still requires its concrete independent authorization; SC20,
+old unknown fees, max2/USD7 and original-account baselines remain. No new
+generation, production SQL, dependency installation, PR, tag or Release.
+Compact handoff/history delivery finishes this repository slice, not the Goal.
+Public parameters, remaining fairness/capacity, admin/unified A–D and final
+three-workspace dependency/security work remain; E stays separate.
+
 ## October8 UTC — SC20 production cost/recovery adoption
 
 [Primary record](../project/cost-recovery-production-adoption.md): approved retry
