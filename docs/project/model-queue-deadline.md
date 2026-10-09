@@ -1,7 +1,8 @@
 # Finite model queue and remaining execution budget
 
-Status: uncommitted implementation candidate, October9 2026. Current production
-remains SC21/r1dp0052; no SC22 adoption or new paid generation is claimed.
+Implementation and acceptance record, October9 2026. The handoff owns later Git,
+CI and deployment facts. Recorded production remains SC21/r1dp0052; no SC22
+adoption or new paid generation is claimed.
 This is priority one of the existing Goal, following
 [queued cancellation](execution-wait-budget.md). Source scheduling, account-fair
 entry, login/Auth0 and the separately requested idle60-minute work follow.
@@ -131,9 +132,25 @@ Evidence locator used button instead of its tab accessibility role; fresh DOM
 inspection corrected that local locator before the successful read. This closes
 the prior slice's pending readback only; it is not SC22 acceptance.
 
+## Material CI correction
+
+Material92b813e6 was fast-forward pushed. CI37901250151/job113724088980 passed
+complete formatting/lint and dual typing, then failed10 migration-graph tests:
+their expected head/count/linear chain still describedr1dp0052/52 revisions.
+The other12253 backend tests passed with2 existing skips. CLI, frontend and
+extension steps were skipped after this failure, not passed. The correction
+adds the exactr4qw0053 successor and53rd revision while retaining predecessor
+hashes, base, linearity, branch/merge and immutable-history assertions.
+Focused acceptance of all10 affected files passed63 tests in3.09 seconds.
+Two proposed literal edits were rejected before writing because they retained
+the complete old substring; corrected exact edits passed the readback checks.
+A helper-generation JavaScript syntax error likewise ran no shell command.
+No runtime, test timeout, worker, retry or assertion-strength change was made.
+The corrected material still requires its actual complete CI before adoption.
+
 ## Compatible deployment and recovery
 
-Code first must independently admit the actual SC21 baseline and target SC22
+The deployed code must independently admit the actual SC21 baseline and target SC22
 catalogs. SC20 is retained history, not a permanent compatibility requirement or
 adoption task; removing old runtime branches is outside this slice. While SQL
 remains SC21 its ticket still expires after60 seconds; Python cannot extend it.
