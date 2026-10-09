@@ -6,33 +6,34 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [daily product admission and lock recovery](docs/project/daily-product-admission.md)
-is delivered through material5d0ebba and scoped corrections ending at
-07dbccf0912982eded80fdaff8dea7464da5f132 on codex/daily-product-admission.
-Fresh native/connector main agreed. CI37878370471/job113652067221 passed
-12220 backend tests/two existing skips,959-file Linux/win32 typing,1262-file
-Ruff/format,two guarded CLI paths,1397 frontend/115 files,162 extension/15 files,
-both builds and protected loader. Pydantic drift and legacy fixture failures
-remain in the primary record; no assertions or runner budgets were weakened.
-Duplicate manual run37878461536 was canceled while queued, not accepted.
-Restricted SC20/rollback/SC21 startup, lock/fee/idempotency/five-stage saved
-product paths, synthetic EN/CN/TW/reflow/keyboard/user-confirmed Chrome200%
-and formal vector-PDF evidence retain their documented scope. The bounded
-production controller also passed restricted-role rollback/readback rehearsal.
-Render Auto-Deploy dep-db45vi142hec73c78an0 deployed07dbccf0: startup
-03:32:04.003114Z and Live03:32:06Z. Browser direct /health/ready was blocked by
-the local client, NOT PASSED; Render Live/startup evidence is independent.
-No production migration or new paid generation occurred. The adopted database
-baseline remains [SC20](docs/project/cost-recovery-production-adoption.md);
-its dated old fees/unknown provisions, authorized bounded recovery, max2 and
-USD7 constraints are preserved, not newly remeasured. SC21 adoption is next,
-after one concrete independent production authorization; credential reuse
-remains valid. Public policy stays inactive. Completed gmltest3/attempt11 and
-saved-reading baselines remain; only affected regressions are due. Public
-parameters, remaining fairness/capacity, admin/unified A–D and three-workspace
-dependency repair/security audit remain open. Goal active; E separate.
-This compact handoff/history correction completes the repository slice.
-No PR/tag/Release is created.
+October9: separately authorized [SC21 production adoption](docs/project/daily-product-admission.md#october9-bounded-production-adoption)
+completed from verified main24c7e34. Atomic r1dp0052 committed04:11:52Z;
+independent04:12:47Z readback verified catalog/ACL, empty product journal,
+inactive public policy and unchanged prior fees/settings. Render resumed
+24c7e34 (docs-only successor of material07dbccf) as dep-db46jsks728c739oiktg:
+startup04:14:59Z and subsequent Live health gate passed. Original admission
+was restored04:16:55Z with max2, spent324099545 and held531144000 usd_nano;
+the write window closed04:17:15Z. Old unknown costs, authorized finite
+recovery and USD7 remain. gmltest3's prior risk was not cleared.
+
+At04:19:27Z Chrome readback passed existing Library capacity, Sekiro English,
+14 sections,44/44 Evidence facts, saved artwork and the enabled PDF control.
+The user restored an expired login. No new generation, translation, strategy,
+PDF download or three-account repeat occurred. Initial Git/stdin failure and
+subsequent uninitialized launcher cleanup remain in the primary record.
+
+Evidence ad58d40fe5459639312f0cfd4b2c2523d42cbb51 was FF-pushed with fresh
+native/connector agreement; CI37883573420/job113668473144 passed documentation
+classification and the required-step gate. Runtime suites were intentionally
+skipped for this receipt. Material07dbccf retains complete CI37878370471,
+restricted SC20/SC21/rollback, lock/idempotency/five-stage saved-product,
+synthetic three-language/vector-PDF and real200% evidence within its scope.
+
+This supersedes only the earlier pending SC21 adoption/schema status. Public
+parameters, remaining fairness/capacity, administration, unified A–D, quality
+comparison and three-workspace dependency/security work remain open. Goal
+active; E separate. This compact handoff/history correction completes the
+production receipt delivery; no PR, tag or Release is created.
 
 Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is
 implemented and accepted on codex/saved-image-read-recovery from46191de6.

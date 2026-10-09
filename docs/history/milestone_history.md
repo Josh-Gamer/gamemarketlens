@@ -2,6 +2,21 @@
 
 Status: dated, bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October9 UTC — SC21 production adoption
+
+[Primary receipt](../project/daily-product-admission.md#october9-bounded-production-adoption):
+authorized atomic r1dp0052/SC21 commit04:11:52Z, independent catalog/ACL/fee
+readback04:12:47Z, Render24c7e34 resumed as dep-db46jsks728c739oiktg and Live,
+original admission restored04:16:55Z. Max2, spent324099545/held531144000,
+old unknown risks and USD7 remain; public policy inactive. Write window closed
+04:17:15Z. Existing Chrome Library/English/44-fact Evidence/artwork/PDF-control
+readback passed04:19:27Z after login restoration; no new generation or download.
+Failed local initialization/launcher attempts are retained, with no database
+phase replay. Evidence ad58d40fe5459639312f0cfd4b2c2523d42cbb51 was FF-pushed
+with native/connector agreement; docs-only CI37883573420/job113668473144 passed.
+Runtime suites were skipped for the receipt, not newly passed. Compact status
+correction completes this slice; remaining Goal, E and independent gates persist.
+
 ## October9 UTC — Daily product, recovery and lock delivery
 
 [Primary record](../project/daily-product-admission.md): durable request replay,
