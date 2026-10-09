@@ -2,7 +2,27 @@
 
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
-Historical approvals/windows cannot be inherited.
+Historical approvals and execution windows cannot be inherited.
+
+## October9 UTC — SC21 sustained local capacity and admission repair
+
+[Primary record](../project/queue-fairness-capacity.md): material60fd72b7 plus
+typing correction b58fee9e are FF-pushed with native/connector agreement.
+Restricted0.5 CPU/512 MiB SC21 verification passed3 waves/9 complete saved and
+reopened products/45 synthetic responses, idempotency and concurrent reads/PDF;
+peak commit322.961MiB, read P95 0.481s, final held/active/waiting/ready zero.
+Actual CI37891978934/job113694709407 passed12239 backend/two existing skips,
+963-file dual typing,1269-file Ruff/format and two guarded CLI paths.
+Original native and CI typing failures remain; unchanged frontend/extension,
+multilingual/vector-PDF layout and real200% gates were not rerun.
+Render automatic dep-db48dkbbc2fs73bgcsd0 showed b58fee9e Live06:18Z. Existing
+Chrome Library/English Sekiro/14 sections/44 Evidence/artwork/PDF-control
+readback passed after restored login; an initial Evidence button locator
+missed its tab role, then the observed tab succeeded. No new generation/download.
+SC20/SC21 compatibility, max2, USD7 and original three-account baseline remain;
+no migration/config change or hosted sustained-capacity claim.
+Compact two-file correction finishes this delivery; Goal remains active.
+Next: runtime60s/full execution budget, source scheduling and owner-fair entry.
 
 ## October9 UTC — SC21 mixed-stage queue fairness
 

@@ -6,16 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [SC21 queue fairness](docs/project/queue-fairness-capacity.md)
-material8491f42f8ae41a3728170011e9493d2fe7b89b27 is FF-pushed with fresh
-native/connector agreement. Six native mixed research/translation/strategy
-permutations passed eligible FIFO, duplicate/ownership rejection, concurrent
-claims, immutable reads, permit expiry and zero residual fees/occupancy.
-Focused61 cases passed; actual CI37886668685/job113678089370 passed12220 backend/
-two existing skips,959-file dual typing,1263-file Ruff/format and two guarded CLI
-paths. Frontend/extension were scope-skipped, not newly accepted. No runtime,
-schema or UI behavior changed; hosted Live709cad56 was last observed.
-Bounded sustained capacity is next; the original three-account baseline remains.
+October9: [SC21 admission and bounded sustained capacity](docs/project/queue-fairness-capacity.md)
+material60fd72b7 and test-typing correction b58fee9edfc2568d4f06d247983fc76bbdab596d
+are FF-pushed with fresh native/connector agreement. Same-transaction catalog
+proof avoids repeated global-lock work; a single bounded wait handles verified
+sub-100ms private-window clock lead without changing receipt timestamps.
+Restricted native SC21,0.5 CPU/512 MiB,3 waves/9 products/45 synthetic responses
+passed full stages, idempotency, saving/reopening, ownership and PDF while queued.
+Waves44.26/51.25/45.28s; read P95 0.481s; max PDF5.004s; peak commit322.961MiB;
+idle growth26.582MiB; final active/held/waiting/ready all zero. This is a synthetic
+local capacity bound, not hosted capacity or real-model latency acceptance.
+Six earlier mixed-stage FIFO permutations and the original three-account baseline remain.
+Actual CI37891978934/job113694709407 passed12239 backend/two existing skips,
+963-file Linux/win32 typing,1269-file Ruff/format and two guarded CLI paths.
+The earlier CI37891461067 typing failure remains in the primary record.
+Frontend/extension and unchanged multilingual/formal-PDF/real200% layout gates
+were not rerun. SC20 compatibility and SC21 catalogs remain; no migration/config change.
+Render automatic dep-db48dkbbc2fs73bgcsd0 showed b58fee9e Live06:18Z,
+still0.5c-512mb. Post-deploy Chrome readback06:22Z passed the existing Library,
+English Sekiro/14 sections/44 retained Evidence facts/decoded1920x1080 artwork
+and enabled PDF control. No new generation/download; layout evidence was reused.
+Next approved priority: runtime queue/execution/session/cancellation budgets,
+source scheduling and account-fair generation entry; runtime60s is still present.
 
 [Dependency security and workspace repair](docs/project/dependency-security-repair.md)
 material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 remains delivered. Complete
@@ -46,10 +58,10 @@ SC20/SC21/rollback, lock/idempotency, synthetic three-language/vector-PDF and
 real200% baselines retain their bounded evidence; production receipt ad58d40f
 and compact status114ea0f1 both passed applicable documentation CI.
 
-This supersedes pending SC21 adoption, three-workspace repair and finite
-queue-fairness evidence only. Public parameters, sustained capacity,
-administration, unified A–D, quality comparison and final-commit security
-re-audit remain. Goal active;
+This supersedes pending SC21 adoption, workspace repair, finite fairness and
+the bounded local sustained-capacity run only. Runtime scheduling refinements,
+hosted sustained capacity, public parameters, administration, unified A–D,
+quality comparison and final-commit security re-audit remain. Goal active;
 E separate. Compact status correction completes this slice; no PR/tag/Release.
 
 Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is
