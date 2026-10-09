@@ -6,7 +6,25 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [queue and remaining-plan budgets](docs/project/model-queue-deadline.md)
+October9: [source scheduling and bounded read attribution](docs/project/source-acquisition-fairness.md)
+material a80ad49b5933783cc45e7191f948168311ddd5d6 is FF-pushed on
+codex/source-acquisition-fairness. Actual CI37965712155/job113939414046 passed:
+12411 backend/two existing skips,995-file dual typing,1322-file Ruff/format and
+two guarded CLI paths. Unchanged frontend/extension reuse full CI37957969817;
+their gates were omitted by this backend-only CI classification, not rerun.
+The four-cell performance investigation and prior failures remain distinct from
+the single corrected-runtime regression:55 focused tests, exact parsing once per
+image/PDF, unchanged2s/10s, retained authorization, zero extra image collection.
+Source isolation, correctness and latency have separate evidence; no blanket
+latency relaxation or Render performance claim. Native/migration/rollback,
+multilingual PDFs,100%/200% and reflow retain their recorded fixture scope.
+Chrome independently observed a80ad49b Live as dep-db4i8btg1s2s73a95j4g,
+after CI, at 2026-10-09 17:29:55 UTC; the existing0.5CPU/512MiB plan remains.
+SC23 production migration/readback remain open; production continuesSC22.
+The narrow attribution review is complete; the existing Goal and later entry
+fairness, auth, idle60/product budget, administration and A–D work remain active.
+
+October9: the [queue and remaining-plan budgets](docs/project/model-queue-deadline.md)
 are FF-pushed through328aa916 on codex/model-queue-deadline. Actual full
 CI37905538392/job113737977187 passed:12263 backend/two existing skips,
 968-file dual typing,1277-file Ruff/format, two guarded CLI paths,

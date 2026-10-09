@@ -3,6 +3,24 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Source scheduling and bounded read attribution
+
+[Primary record](../project/source-acquisition-fairness.md): a80ad49b FF-pushed;
+CI37965712155/job113939414046 passed12411 backend/two existing skips,
+995-file dual typing,1322-file Ruff/format and two guarded CLI paths.
+Unchanged frontend/extension evidence remains CI37957969817; this backend CI
+did not rerun them. A fixed four-cell matrix separated source isolation,
+security, absolute timing, diagnostics, repeated work and sampled lock waits.
+Its shutdown-check failure and earlier2.372/2.486s misses remain recorded.
+Scoped exact-original reuse passed55 focused tests and one declared native
+loaded regression, all10 reads validating once, unchanged2s/10s and no new
+image acquisition. No repeated full acceptance or numeric relaxation.
+Chrome independently observed a80ad49b Live as dep-db4i8btg1s2s73a95j4g,
+after CI, at 2026-10-09 17:29:55 UTC; the existing0.5CPU/512MiB plan remains.
+SC23 migration/readback remains open; no production SQL or paid generation
+in this correction. Existing native/browser/PDF evidence retains its scope.
+Only the bounded investigation and repository correction close; Goal active.
+
 ## October9 UTC — Queue and remaining-plan budgets
 
 [Primary record](../project/model-queue-deadline.md): material328aa916 FF-pushed
