@@ -201,16 +201,29 @@ acquisition was initiated. The durable queue now has the finite330-second wait;
 two-slot/FIFO/session/cancellation/remaining-plan/fee guards remain in force.
 This adoption does not decide the later product30-minute/idle60 timing review.
 
-The live Library route rendered normally and correctly required renewed login
-after the prior session expired. Saved-report/Evidence/artwork/PDF-control
-readback remains pending user login at this checkpoint; the earlier readback is
-not relabeled as SC22 acceptance. An Auth0 auto-navigation made one redundant
-login-button locator expire; fresh DOM identified the expected password page.
-A supplementary JPEG capture timed out after15 seconds; the successful Render
-DOM and database receipts remain evidence, but no screenshot pass is claimed.
+The live Library initially required renewed login after the prior session
+expired. After the user completed login, Chrome readback09:11:34.709Z passed:
+three Library entries; existing English Sekiro with14 chapters and44 retained
+Evidence facts; decoded1920x1080 saved artwork; enabled PDF control and no
+local alert. No new generation, translation, acquisition or PDF download was
+requested. This closes the pending SC22 readback; it is separate from the
+earlier cancellation-slice evidence and does not claim new layout/200% or
+three-language PDF acceptance.
+
+Incidental automation failures remain: Auth0 auto-navigation made a redundant
+login locator expire, and an Evidence button locator did not match the actual
+tab role; fresh DOM and the correct tab succeeded. Initial background JPEG
+capture timed out after15 seconds. Bringing the existing Render tab forward
+allowed a later JPEG capture, persisted and visually inspected; its SHA256 is
+0055d50076d361a85ab425a31c85ec312de1527f74f14533676f4ea9aae5893d.
 The external gml-sc22-adoption-cdba59da01834cc688041521606cd743 directory retains
-the bounded phase receipts and service observations, without credentials or
-report bodies.
+bounded phase/service observations and the minimal saved-readback receipt,
+without credentials or report bodies. Production writes were not reopened.
+
+This supplementary record changes documentation only. Runtime tests and the
+already completed migration are not rerun;328aa916 full CI remains the material
+acceptance. Only the primary record and compact handoff/history need updates;
+reviewed public guides, runtime baseline and contracts retain their bounds.
 
 This supersedes only the SC21/unadopted-SC22 status in earlier checkpoints.
 The complete CI failures, unknown fees, remaining Goal, USD7, source protection,
