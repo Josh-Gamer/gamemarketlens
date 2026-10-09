@@ -4,6 +4,15 @@ The protected surface composes existing AuthDB/SessionSvc/BFF/React owners. OIDC
 
 [Runtime baseline](../project/runtime-baseline.md) owns adopted V2/required-check/application limits and current error semantics, including the r5ri0026 authorized empty revocation-intent read. Historical V1/default-off compatibility remains tested; it is not today's observed policy. A sensitive confirmation does not automatically invalidate the ordinary session. Expiry/revocation prevents new source/model/publication work while lawful settlement of already incurred usage remains bounded.
 
+Optional session-confirmation reads have their own local error and explicit
+read-only retry. A successful login check does not erase a failed confirmation
+read. SC24's forward repair classifies ended records as empty after current
+owner/session validation; a live pending binding conflict remains forbidden.
+[Read recovery evidence and adoption gates](../project/session-confirmation-read-recovery.md)
+separate isolated verification from production adoption. Finite diagnostic labels
+distinguish HTTP, authorization and stored-confirmation rejection without logging
+credentials or private request contents.
+
 [Typed password observations](../project/r5-new-account-password-observation.md) distinguish a valid timestamp, a qualified absent property and unavailable/contradicted state. With the additive schema explicitly adopted, the trusted first-binding handoff commits its minimal binding before independent checking, then issues a session only after durable completion, separate confirmation and the final issuance commit. No GET creates an owner or research allowance; numeric history and Action signals prevent fallback to absence. Prior-schema numeric behavior remains supported. Production adoption and real first entry require their own bounded acceptance.
 
 [Custom-domain issuer migration](../project/auth0-account-domain-migration.md) is an

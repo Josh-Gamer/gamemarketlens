@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v23-source-schedule":
+        if profile == "gml-security-v24-session-intent":
+            from game_market_intel.storage.postgresql import session_intent_read_catalog
+
+            session_intent_read_catalog.admit_session_intent_catalog(connection)
+        elif profile == "gml-security-v23-source-schedule":
             from game_market_intel.storage.postgresql import source_schedule_catalog
 
             source_schedule_catalog.admit_source_schedule_catalog(connection)

@@ -5,6 +5,7 @@ import App from "../src/App";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionProvider } from "../src/AccountSessionBoundary";
 import { AppearanceProvider } from "../src/appearance/Appearance";
+import { InterfaceLanguageProvider } from "../src/i18n/InterfaceLanguage";
 import { BffTransport, requireCurrent, staleRequest, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard, PendingSessionRevocation } from "../src/bffWire";
 import "../src/styles/game-market-lens.css";
@@ -12,7 +13,9 @@ import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
-let mode: "active" | "expired" | "unavailable" = "expired";
+const confirmationFixture = new URLSearchParams(location.search).get("confirmation") === "read";
+let mode: "active" | "expired" | "unavailable" = confirmationFixture ? "active" : "expired";
+let readFailure: 0 | 401 | 403 | 429 | 503 = confirmationFixture ? 403 : 0;
 let generation = 1;
 let v2 = true;
 let recent = false;
@@ -40,13 +43,19 @@ function intentData(body: unknown) {
     expires_at: "2026-09-22T00:10:00Z", recent_authentication: recent
   };
   if (command.action === "cancel") pending = null;
-  return { outcome: pending ? "pending" : "cancelled", intent: pending };
+  return { outcome: pending ? "pending" : command.action === "read" ? "empty" : "cancelled", intent: pending };
 }
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
     options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
-    calls.push(operation); notify();
+    const action = operation === "sessionRevocationIntent" ? (options.body as { action?: string })?.action : null;
+    calls.push(operation + (action ? ":" + action : "")); notify();
+    if (operation === "sessionRevocationIntent" && action === "read" && readFailure) {
+      return { ok: false, failure: { status: readFailure, outcomeUncertain: false,
+        code: readFailure === 401 ? "authentication_required" : readFailure === 403 ? "forbidden"
+          : readFailure === 429 ? "rate_limited" : "service_unavailable" } };
+    }
     if (operation === "signIn" || operation === "signUp" || mode === "unavailable") {
       return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
     }
@@ -89,7 +98,7 @@ const account = new AccountSession(new FixtureTransport({
 }));
 function Controls() {
   useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); },
-    () => calls.join(",") + mode + v2 + recent + mutationFailure);
+    () => calls.join(",") + mode + v2 + recent + mutationFailure + readFailure);
   return <section aria-label="Synthetic acceptance controls" style={{ overflowWrap: "anywhere" }}>
     <h2>R5 local synthetic fixture</h2>
     <p>Actual account components; injected transport. No Auth0, model, source, database or TLS acceptance.</p>
@@ -110,10 +119,17 @@ function Controls() {
       <option value={409}>409 recent authentication required</option><option value={403}>403 unavailable action</option>
       <option value={503}>503 uncertain mutation</option>
     </select></label>
+    <label>Next synthetic confirmation read <select aria-label="Next synthetic confirmation read"
+      value={readFailure} onChange={event => { readFailure = Number(event.target.value) as typeof readFailure; notify(); }}>
+      <option value={0}>200 empty</option><option value={401}>401 invalid session</option>
+      <option value={403}>403 security refusal</option><option value={429}>429 rate limited</option>
+      <option value={503}>503 unavailable</option>
+    </select></label>
+    <button onClick={() => void account.check()}>Check same synthetic session</button>
     <output aria-label="Synthetic request log">{calls.join(", ")}</output>
   </section>;
 }
 createRoot(document.getElementById("fixture")!).render(<Controls />);
-createRoot(document.getElementById("root")!).render(<AppearanceProvider>
+createRoot(document.getElementById("root")!).render(<AppearanceProvider><InterfaceLanguageProvider>
   <AccountSessionProvider account={account}><App /></AccountSessionProvider>
-</AppearanceProvider>);
+</InterfaceLanguageProvider></AppearanceProvider>);

@@ -1731,5 +1731,15 @@
   "Today's report allowance is fully used or reserved. This request did not start. Saved reports and PDFs remain available.": "今日報告額度已用完或已被執行中的請求預占。本次請求未啟動，已儲存的報告和 PDF 仍可使用。",
   "Today's attempt allowance is fully used or reserved. This request did not start. Saved reports and PDFs remain available.": "今日嘗試額度已用完或已被執行中的請求預占。本次請求未啟動，已儲存的報告和 PDF 仍可使用。",
   "The daily cost allowance cannot cover this request. This request did not start. Earlier unconfirmed charges remain recorded; saved reports and PDFs remain available.": "今日費用額度不足以涵蓋本次請求，因此未啟動。先前待核實的費用仍保留紀錄，已儲存的報告和 PDF 仍可使用。",
-  "This account's daily research policy is not configured. This request did not start. Ask the site operator to configure it; saved reports and PDFs remain available.": "此帳號的每日研究准入尚未設定，本次請求未啟動。請聯絡網站管理員設定；已儲存的報告和 PDF 仍可使用。"
+  "This account's daily research policy is not configured. This request did not start. Ask the site operator to configure it; saved reports and PDFs remain available.": "此帳號的每日研究准入尚未設定，本次請求未啟動。請聯絡網站管理員設定；已儲存的報告和 PDF 仍可使用。",
+  "A security check rejected the read of pending session confirmations. No session action was performed.": "待確認登入工作階段操作的讀取未通過安全檢查，未執行任何工作階段操作。",
+  "Pending session confirmations could not be read because too many requests were made. Wait before retrying.": "請求過於頻繁，暫時無法讀取待確認的登入工作階段操作。請稍後重試。",
+  "The service for reading pending session confirmations is temporarily unavailable.": "待確認登入工作階段操作的讀取服務暫時無法使用。",
+  "Reading pending session confirmations timed out.": "讀取待確認的登入工作階段操作時逾時。",
+  "A network connection failed while reading pending session confirmations.": "讀取待確認的登入工作階段操作時，網路連線失敗。",
+  "The response for pending session confirmations could not be verified.": "無法驗證待確認登入工作階段操作的讀取回應。",
+  "Pending session confirmation": "待確認的登入工作階段操作",
+  "Retry only reads confirmation status. It does not sign out any login or start research.": "重試只讀取確認狀態，不會登出任何登入工作階段或啟動研究。",
+  "Reading confirmation status…": "正在讀取確認狀態…",
+  "Retry confirmation check": "重試讀取確認狀態"
 }

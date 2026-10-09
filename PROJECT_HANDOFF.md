@@ -6,6 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October9: [session confirmation read recovery](docs/project/session-confirmation-read-recovery.md)
+is implemented on codex/session-intent-read-recovery from verified31eb62a6.
+SC24/r5ir0055 repairs ended optional reads after current-session validation;
+live binding/security refusals remain. Separate local reasons and explicit read
+retry preserve login/private work. Finite safe diagnostic stages aid attribution;
+the reported production403 root cause is not yet proven. Focused backend333/290,
+new catalog6, frontend65/final10, typing/static and isolated PostgreSQL18.6
+SC23/SC24 startup, rollback, catalog and data-preservation gates passed.
+Three-language light/dark18 reflow cells and focus/recovery passed; homepage
+zoom confirmations are reused by author instruction, not newly observed200%.
+Full CI/Git and production adoption remain unrun; existing SC23 is unchanged.
+Hosted readback awaits the author's password entry. Deploy compatible code first,
+then follow the concrete migration/recovery checklist. No paid generation/reset.
+Continue Auth0/reset/idle60 and the existing Goal after this slice; A–D remains open.
+
 October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
 is FF-pushed in material4c85ebf6 and test correctionac16cbbd. One active entry
 and three accepted starts per rolling60s per owner precede unchanged shared10;

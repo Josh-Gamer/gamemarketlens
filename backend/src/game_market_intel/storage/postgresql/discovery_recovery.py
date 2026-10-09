@@ -75,12 +75,17 @@ def _access(connection: Connection) -> Iterator[None]:
             "r1dp0052",
             "r4qw0053",
             "r6ss0054",
+            "r5ir0055",
             "r4me0045",
         }:
             raise ValueError("Discovery recovery schema is incompatible.")
         # The frozen catalog includes the marker definition. The migration
         # principal can inspect it but deliberately cannot execute that function.
-        if revision == "r6ss0054":
+        if revision == "r5ir0055":
+            from game_market_intel.storage.postgresql import session_intent_read_catalog
+
+            session_intent_read_catalog.admit_session_intent_catalog(connection)
+        elif revision == "r6ss0054":
             from game_market_intel.storage.postgresql import source_schedule_catalog
 
             source_schedule_catalog.admit_source_schedule_catalog(connection)

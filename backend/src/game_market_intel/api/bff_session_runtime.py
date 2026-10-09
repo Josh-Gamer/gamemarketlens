@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
+from game_market_intel.api.request_diagnostics import diagnostic_session_confirmation
 from game_market_intel.authentication.account_display import current_account_email
 from game_market_intel.authentication.csrf import (
     CsrfHmacKeyring,
@@ -136,6 +137,7 @@ class BffSessionRuntime:
             auth_uow_factory=auth_uow_factory,
             uuid_factory=uuid_factory,
             enabled=research_session_v2,
+            observe_read=diagnostic_session_confirmation,
         )
         object.__setattr__(self, "research_session_v2", research_session_v2)
         object.__setattr__(self, "revocation_intents", intents)

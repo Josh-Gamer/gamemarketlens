@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    source_schedule = revision == "gml-security-v23-source-schedule"
+    session_intent = revision == "gml-security-v24-session-intent"
+    source_schedule = session_intent or revision == "gml-security-v23-source-schedule"
     queue_budget = source_schedule or revision == "gml-security-v22-queue-budget"
     daily_product = queue_budget or revision == "gml-security-v21-daily-product"
     automatic_recovery = daily_product or revision == "gml-security-v20-auto-recovery"
@@ -603,6 +604,10 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "source_schedule": next(iter(result.values()))}
         expected = source_schedule_catalog.SOURCE_SCHEDULE_SHA256
+        if session_intent:
+            from game_market_intel.storage.postgresql import session_intent_read_catalog
+
+            expected = session_intent_read_catalog.SESSION_INTENT_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -730,6 +735,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
         "gml-security-v23-source-schedule",
+        "gml-security-v24-session-intent",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

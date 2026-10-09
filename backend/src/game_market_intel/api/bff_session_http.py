@@ -35,6 +35,7 @@ from game_market_intel.api.bff_session_runtime import (
     BffSessionRuntime,
     canonical_origin,
 )
+from game_market_intel.api.request_diagnostics import diagnostic_session_confirmation
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -516,6 +517,11 @@ def build_bff_session_router(
                         response.headers["X-GMI-R3-Owner"] = str(context.user_id)
                     return response
             except _RejectedRequest as error:
+                if operation == "revocation_intent":
+                    diagnostic_session_confirmation(
+                        "http_boundary",
+                        "forbidden" if error.status == 403 else "invalid_request",
+                    )
                 return safe_error_response(
                     error.status,
                     "forbidden" if error.status == 403 else "invalid_request",

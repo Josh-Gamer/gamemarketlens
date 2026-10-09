@@ -346,6 +346,13 @@ implementation from completed browser and hosted acceptance.
 
 Ordinary background checks may temporarily hide private content while retaining same-epoch layout. Hard invalidation clears private state. Sign in and Retry are explicit; failed authentication does not replay a research operation. Sensitive confirmation can preserve the ordinary session while requiring fresh purpose-bound authentication. The [runtime baseline](../project/runtime-baseline.md) owns adopted timing and error facts.
 
+If an optional pending-session-confirmation read fails, its local notice explains
+a security rejection, rate limit, service failure, timeout, connection failure or
+unverifiable response. **Retry confirmation check** only rereads that status.
+It does not end a login or start research. Successful recovery removes the notice;
+a successful ordinary login check alone does not hide the unresolved read error.
+A real expired or revoked login still follows the normal sign-in flow.
+
 ## Model execution messages
 
 Saved-report capacity is separate from model execution occupancy. A busy task

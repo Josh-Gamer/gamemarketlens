@@ -34,8 +34,8 @@ The [source scheduler](docs/project/source-acquisition-fairness.md) separates
 provider lifecycles across accounts, with at most two source turns and one per
 provider. A slow source does not occupy the whole search/report entry. Waiting
 is finite and preserves enough time for the provider operation; busy or expired
-sources have distinct explanations. This capability activates only with SC23;
-compatible SC22 deployment retains the preceding source gate.
+sources have distinct explanations. This capability activates with SC23 or a
+compatible admitted successor; SC22 deployment retains the preceding source gate.
 
 A saved private joint report supports English, Simplified Chinese and Traditional
 Chinese versions of the same research. Generate saves the original, then the server

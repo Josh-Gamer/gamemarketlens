@@ -1,5 +1,6 @@
 """An explicit empty intent read is successful; security refusals stay refusals."""
 
+import json
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
@@ -16,6 +17,7 @@ else:
 
 from game_market_intel.api.bff_session_http import _intent_response
 from game_market_intel.api.bff_session_runtime import BffSessionRuntime
+from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.authentication.session_revocation_intent import (
     RevocationIntentCommand,
     RevocationIntentResult,
@@ -67,7 +69,8 @@ def test_forbidden_is_not_reclassified_as_empty() -> None:
 
 
 @pytest.mark.parametrize(
-    "failure", [None, "csrf_missing", "csrf_wrong", "origin", "session"]
+    "failure",
+    [None, "csrf_missing", "csrf_wrong", "origin", "session", "stored_binding"],
 )
 def test_automatic_read_preserves_real_http_and_mutation_guards(
     monkeypatch: pytest.MonkeyPatch, failure: str | None
@@ -85,13 +88,18 @@ def test_automatic_read_preserves_real_http_and_mutation_guards(
         gateway: object, command: RevocationIntentCommand
     ) -> RevocationIntentResult:
         commands.append(command)
-        return RevocationIntentResult("empty")
+        return RevocationIntentResult(
+            "forbidden" if failure == "stored_binding" else "empty"
+        )
 
     monkeypatch.setattr(sessions._Memory, "runtime", runtime)
     monkeypatch.setattr(sessions._Uow, "session_revocation_intent", read, raising=False)
     memory = sessions._Memory()
     token = memory.seed(sessions.OWNER_A, 42)
-    with TestClient(memory.app(), base_url=sessions.ORIGIN) as client:
+    receipts: list[str] = []
+    with TestClient(
+        RequestDiagnostics(memory.app(), receipts.append), base_url=sessions.ORIGIN
+    ) as client:
         csrf = sessions._csrf(client, token)
         headers = sessions._headers(token, csrf)
         if failure == "csrf_missing":
@@ -113,5 +121,28 @@ def test_automatic_read_preserves_real_http_and_mutation_guards(
         assert len(commands) == 1 and commands[0].action == "read"
     else:
         assert response.status_code == (401 if failure == "session" else 403)
-        assert commands == []
+        assert len(commands) == (1 if failure == "stored_binding" else 0)
+    checks = [
+        json.loads(line)
+        for line in receipts
+        if json.loads(line)["event"] == "session_confirmation_check"
+    ]
+    assert len(checks) == 1
+    expected_stage = (
+        "stored_confirmation"
+        if failure in {None, "stored_binding"}
+        else "http_boundary"
+        if failure in {"csrf_missing", "origin"}
+        else "authorization"
+    )
+    assert checks[0]["check_stage"] == expected_stage
+    assert checks[0]["outcome"] == (
+        "empty"
+        if failure is None
+        else "authentication_required"
+        if failure == "session"
+        else "forbidden"
+    )
+    assert checks[0]["operation"] == "session_confirmation"
+    assert all(token not in line and csrf not in line for line in receipts)
     assert all(row.projection.revoked_at is None for row in memory.rows.values())

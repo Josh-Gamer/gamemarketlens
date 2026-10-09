@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v23-source-schedule":
+    if revision in {
+        "gml-security-v23-source-schedule",
+        "gml-security-v24-session-intent",
+    }:
         from game_market_intel.storage.postgresql.source_schedule_catalog import (
             source_schedule_snapshot,
         )
@@ -353,7 +356,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v23-source-schedule":
+    if revision == "gml-security-v24-session-intent":
+        from game_market_intel.storage.postgresql.session_intent_read_catalog import (
+            admit_session_intent_catalog,
+        )
+
+        admit_session_intent_catalog(connection)
+        return
+    elif revision == "gml-security-v23-source-schedule":
         from game_market_intel.storage.postgresql.source_schedule_catalog import (
             admit_source_schedule_catalog,
         )

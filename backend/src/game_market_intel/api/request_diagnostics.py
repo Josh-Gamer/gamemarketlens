@@ -147,8 +147,31 @@ def diagnostic_capacity_read() -> Iterator[None]:
             )
 
 
+def diagnostic_session_confirmation(stage: str, outcome: str) -> None:
+    """Finite read/refusal labels; no cookie, identity, intent or error content."""
+    if type(stage) is not str or stage not in {
+        "http_boundary",
+        "authorization",
+        "stored_confirmation",
+        "execution",
+    }:
+        return
+    if type(outcome) is not str or outcome not in {
+        "pending",
+        "empty",
+        "forbidden",
+        "authentication_required",
+        "unavailable",
+        "invalid_request",
+    }:
+        return
+    trace = _current.get()
+    if trace is not None:
+        trace.emit("session_confirmation_check", check_stage=stage, outcome=outcome)
+
+
 def diagnostic_stage(phase: str) -> None:
-    """Advance the finite HTTP operation phase."""
+    """Advance a validated, finite HTTP operation phase."""
     if phase not in _PHASES:
         raise ValueError("Invalid diagnostic stage.")
     trace = _current.get()
@@ -399,6 +422,7 @@ def _operation(path: str) -> str:
         "/api/v1/game-identities/trial/presentation": "preparation_presentation",
         "/api/v1/reports": "report_list",
         "/api/v1/session": "session",
+        "/api/v1/sessions/revocation-intent": "session_confirmation",
     }
     if path in fixed:
         return fixed[path]

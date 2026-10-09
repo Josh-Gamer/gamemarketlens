@@ -3,6 +3,18 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Optional session-confirmation read recovery
+
+[Primary record](../project/session-confirmation-read-recovery.md): local SC24
+ended-read repair, strict SC23/SC24 compatibility, scoped frontend failure/retry
+and finite diagnostics implemented. Focused regression/typing/static, isolated
+migration/startup/rollback/data preservation and three-language light/dark18-cell
+browser checks passed, with explicitly reused homepage zoom confirmation.
+Original failures and historical403 root-cause uncertainty remain recorded.
+Full CI/Git, hosted authenticated readback and production adoption are unrun;
+SC23/two slots/USD7 and all fee/source/security guards remain. No paid generation,
+password reset or external message; existing Goal/Auth0/idle60 work remains open.
+
 ## October9 UTC — Generation entrance account fairness
 
 [Primary record](../project/generation-entry-fairness.md): material4c85ebf6 and

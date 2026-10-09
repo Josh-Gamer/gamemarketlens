@@ -15,6 +15,7 @@ export interface AccountSnapshot {
   sessionPolicy: AuthenticatedSession["session_policy"] | null;
   revocationEnabled: boolean;
   revocationIntent: PendingSessionRevocation | null;
+  revocationReadFailure: "forbidden" | "rate_limited" | "unavailable" | "timeout" | "network" | "invalid_response" | null;
   busy: boolean;
   note: string;
 }
@@ -24,7 +25,7 @@ export type AccountOperation = "rotate" | "logout" | "revokeOther" | "revokeAll"
 export class AccountSession {
   #snapshot: AccountSnapshot = { status: "checking", epoch: 0, observation: 0, session: null,
     accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
-    busy: false, note: "Checking your session." };
+    revocationReadFailure: null, busy: false, note: "Checking your session." };
   #authenticated: AuthenticatedSession | null = null;
   #listeners = new Set<() => void>();
   #cleanups = new Set<() => void>();
@@ -57,7 +58,8 @@ export class AccountSession {
   #advance(note: string, status: AccountStatus = "checking"): number {
     this.#authenticated = null;
     this.#snapshot = Object.freeze({ ...this.#snapshot, epoch: this.#snapshot.epoch + 1, session: null,
-      accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null, status, note });
+      accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
+      revocationReadFailure: null, status, note });
     const cleanups = Array.from(this.#cleanups);
     this.#cleanups.clear();
     for (const cleanup of cleanups) {
@@ -190,24 +192,32 @@ export class AccountSession {
     if (action === "cancel" && !item) return;
     const revision = ++this.#controlRevision;
     const permit = this.#controlPermit(this.#snapshot.epoch, this.#authenticated.csrf_token);
-    this.#publish({ busy: true });
+    this.#publish({ busy: true, ...(action === "read" ? {} : { revocationReadFailure: null }) });
     try {
       const body = action === "read" ? { action } : action === "cancel" && item
         ? { action, intent_id: item.intent_id, purpose: item.purpose, target_session_id: item.target_session_id }
         : { action, purpose, target_session_id: target ?? null };
       const reply = await this.transport.request("sessionRevocationIntent", envelopeGuard(isSessionRevocationData, SESSION_ERRORS), permit, { body });
       requireCurrent(permit);
-      if (reply.ok) this.#publish({ revocationIntent: reply.data.intent,
-        note: reply.data.intent ? "Review the exact session action before confirming."
-          : reply.data.outcome === "empty" ? "" : "Session action cancelled." });
+      if (reply.ok) this.#publish({ revocationIntent: reply.data.intent, revocationReadFailure: null,
+        ...(action === "read" ? {} : { note: reply.data.intent
+          ? "Review the exact session action before confirming." : "Session action cancelled." }) });
       else if (reply.failure.status === 401) this.#denyAccess(401);
+      else if (action === "read") this.#publish({ revocationIntent: null,
+        revocationReadFailure: reply.failure.status === 403 ? "forbidden"
+          : reply.failure.status === 429 ? "rate_limited"
+            : reply.failure.code === "response_timeout" ? "timeout"
+              : reply.failure.code === "network_unavailable" ? "network"
+                : reply.failure.status === 503 ? "unavailable" : "invalid_response" });
       else this.#publish({ revocationIntent: null,
         note: reply.failure.status === 403 ? "This action is not available."
           : reply.failure.status === 429 ? "Too many requests. Try again later."
             : reply.failure.status === 503 ? "The service is temporarily unavailable. The session action was not confirmed."
               : "The session action could not be confirmed. It will not be retried automatically." });
     } catch {
-      if (permit.current()) this.#publish({ revocationIntent: null, note: "The session action could not be confirmed." });
+      if (permit.current()) this.#publish({ revocationIntent: null,
+        ...(action === "read" ? { revocationReadFailure: "unavailable" as const }
+          : { note: "The session action could not be confirmed." }) });
     } finally {
       if (revision === this.#controlRevision && !this.#disposed) {
         this.#publish({ busy: false });

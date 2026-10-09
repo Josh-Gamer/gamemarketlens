@@ -435,9 +435,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     if profile in PRODUCT_EXECUTION_CONTRACTS:
                         admit_product_execution_catalog(connection)
                         product_execution_profile = profile
-                        source_schedule_profile = (
-                            profile == "gml-security-v23-source-schedule"
-                        )
+                        source_schedule_profile = profile in {
+                            "gml-security-v23-source-schedule",
+                            "gml-security-v24-session-intent",
+                        }
                         daily_product_profile = automatic_recovery_profile = True
                         cost_input_profile = finite_risk_profile = True
                         execution_profile = risk_profile = queue_profile = True

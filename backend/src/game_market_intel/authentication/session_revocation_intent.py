@@ -217,6 +217,7 @@ class SessionRevocationIntentService:
         auth_uow_factory: Callable[[], AuthPersistenceUnitOfWork],
         uuid_factory: Callable[[], UUID],
         enabled: bool,
+        observe_read: Callable[[str, str], None] | None = None,
     ) -> None:
         if type(enabled) is not bool:
             raise ValueError("Invalid revocation intent configuration.")
@@ -224,6 +225,14 @@ class SessionRevocationIntentService:
         self._factory = auth_uow_factory
         self._uuid = uuid_factory
         self._enabled = enabled
+        self._observe_read = observe_read
+
+    def _observe(self, stage: str, outcome: str) -> None:
+        try:
+            if self._observe_read is not None:
+                self._observe_read(stage, outcome)
+        except Exception:
+            pass  # Observation cannot change authorization or replay a request.
 
     def _authorize(
         self,
@@ -291,10 +300,16 @@ class SessionRevocationIntentService:
                 purpose,
                 target_session_id,
             )
-            return (
-                value if isinstance(value, RevocationIntentResult) else self._run(value)
-            )
+            if isinstance(value, RevocationIntentResult):
+                result, stage = value, "authorization"
+            else:
+                result, stage = self._run(value), "stored_confirmation"
+            if action == "read":
+                self._observe(stage, result.outcome)
+            return result
         except Exception:
+            if action == "read":
+                self._observe("execution", "unavailable")
             # This endpoint never performs the revocation. An uncertain create/cancel
             # is still not retried; the next explicit read can inspect current state.
             return RevocationIntentResult("unavailable")

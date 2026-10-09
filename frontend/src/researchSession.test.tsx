@@ -38,7 +38,9 @@ describe("R5 purpose-bound recent authentication", () => {
     const account = await setup(fetcher);
     render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(account.snapshot().note).toBe(""));
+    await waitFor(() => expect(account.snapshot().busy).toBe(false));
+    expect(account.snapshot().note).toBe("Current session confirmed.");
+    expect(account.snapshot().revocationReadFailure).toBeNull();
     expect(account.snapshot().status).toBe("authenticated");
     expect(account.snapshot().revocationIntent).toBeNull();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -52,7 +54,10 @@ describe("R5 purpose-bound recent authentication", () => {
       .mockResolvedValueOnce(failure(403, "forbidden"));
     const account = await setup(fetcher);
     render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
-    await waitFor(() => expect(account.snapshot().note).toBe("This action is not available."));
+    await waitFor(() => expect(account.snapshot().revocationReadFailure).toBe("forbidden"));
+    expect(account.snapshot().note).toBe("Current session confirmed.");
+    expect(screen.getByRole("region", { name: "Pending session confirmation" })).toHaveTextContent("security check rejected");
+    expect(screen.getByRole("button", { name: "Retry confirmation check" })).toBeEnabled();
     expect(account.snapshot().revocationIntent).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

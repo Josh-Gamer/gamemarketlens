@@ -6,6 +6,7 @@ import styles from "./AccountSessionBoundary.module.css";
 import { AccountTime, accountActions } from "./AccountPresentation";
 import { accountNotice } from "./accountNotices";
 import { UiText } from "./i18n/InterfaceLanguage";
+import { SessionConfirmationReadNotice } from "./SessionConfirmationReadNotice";
 
 /** A returned authentication only restores confirmation; it never submits a mutation. */
 export function SessionRevocationDialog({ account, restoreFocus }: {
@@ -23,6 +24,7 @@ export function SessionRevocationDialog({ account, restoreFocus }: {
   const item = state.status === "authenticated" ? state.revocationIntent : null;
   const cancel = () => { if (!account.snapshot().busy) void account.revocationIntent("cancel"); };
   return <>
+    <SessionConfirmationReadNotice account={account} state={state} />
     {state.revocationEnabled && state.status === "authenticated" && state.note &&
       state.note !== "Current session confirmed." ? <p role="status" aria-live="polite"><UiText text={accountNotice(state.note)} /></p> : null}
     <Dialog open={Boolean(item)} onClose={cancel} disableRestoreFocus

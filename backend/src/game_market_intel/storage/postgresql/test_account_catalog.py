@@ -40,6 +40,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
         )
     ).scalar_one()
     if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v24-session-intent'::text"
+    ):
+        from game_market_intel.storage.postgresql.session_intent_read_catalog import (
+            admit_session_intent_catalog,
+        )
+
+        admit_session_intent_catalog(connection)
+        return
+    elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v23-source-schedule'::text"
     ):
         from game_market_intel.storage.postgresql.source_schedule_catalog import (

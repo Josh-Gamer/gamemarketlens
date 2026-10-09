@@ -88,6 +88,7 @@ def transition_research_session_policy(
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
         "gml-security-v23-source-schedule",
+        "gml-security-v24-session-intent",
         "gml-security-v15-model-execution",
     } or (
         (

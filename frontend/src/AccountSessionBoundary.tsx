@@ -135,7 +135,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
     ? "We couldn't confirm your login status. This doesn't mean your login has expired."
     : accountNotice(state.note);
   const quiet = statusOnly && ((state.status === "checking" && !retrying) ||
-    (authenticated && ordinaryConfirmation) || (state.status === "anonymous" &&
+    (authenticated && ordinaryConfirmation && !state.revocationReadFailure) || (state.status === "anonymous" &&
       (!state.note || state.note === "Sign in to continue.")));
   return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-account-controls={!statusOnly} data-session-display={display} data-session-quiet={quiet}>
     <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
