@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
 from uuid import UUID
@@ -235,3 +236,57 @@ def test_failure_never_replays_or_erases_known_usage(fault: str) -> None:
     )
     assert ledger.states["synthesis"] == "reserved"
     assert client.failure is not None
+
+
+@pytest.mark.parametrize("remaining", [None, 90.0, 300.0])
+def test_provider_wait_respects_strategy_deadline_without_replay(
+    monkeypatch: pytest.MonkeyPatch, remaining: float | None
+) -> None:
+    from game_market_intel.research_reports.cost_provider import (
+        ModelResponseWaitExpired,
+    )
+
+    clock = [1000.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(
+        time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds)
+    )
+    ledger, policy = Ledger(), plan()
+    transport = Transport(ledger)
+    creates: list[dict[str, Any]] = []
+    reads: list[str] = []
+    pending = {"id": "resp_strategy_wait", "status": "in_progress", "store": True}
+
+    def create(**request: Any) -> dict[str, Any]:
+        creates.append(request)
+        return pending
+
+    def retrieve(identifier: str) -> dict[str, Any]:
+        reads.append(identifier)
+        return pending
+
+    monkeypatch.setattr(transport, "create", create)
+    monkeypatch.setattr(transport, "retrieve", retrieve, raising=False)
+    client = StrategyCostClient(
+        cast(OpenAIClient, transport),
+        ledger,
+        ResearchCostOperation(UUID(int=152), OWNER, policy.cost),
+        policy,
+        check=lambda: None,
+        execution_deadline=1000.0 + remaining if remaining is not None else None,
+    )
+    with pytest.raises(ProviderExecutionError):
+        generate_strategy(
+            bundle(),
+            client=client,
+            model="synthetic-model",
+            run_id=UUID(int=152),
+            clock=lambda: NOW,
+            check=lambda: None,
+        )
+    bound = min(120.0, remaining if remaining is not None else 120.0)
+    assert 1000.0 + bound - 2 <= clock[0] <= 1000.0 + bound
+    assert len(creates) == 1 and reads and set(reads) == {"resp_strategy_wait"}
+    assert isinstance(client.failure, ModelResponseWaitExpired)
+    assert ledger.spent == 0
+    assert ledger.states == {"extraction": "dispatched", "synthesis": "reserved"}

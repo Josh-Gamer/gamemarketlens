@@ -216,9 +216,15 @@ class ResearchCostAdmission:
         except Exception:
             raise ResearchCostUnavailable() from None
 
-    def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
+    def reserve(
+        self,
+        owner: UUID,
+        model: str,
+        *,
+        cancelled: Callable[[], bool] = lambda: False,
+    ) -> ResearchCostOperation:
         # Authorization is checked again under the cost transaction's locks.
-        if type(owner) is not UUID or type(model) is not str:
+        if type(owner) is not UUID or type(model) is not str or cancelled():
             raise ResearchCostUnavailable()
         if (
             current_product_execution(owner) is not None
@@ -233,8 +239,10 @@ class ResearchCostAdmission:
             self._uow_factory, owner, "research", operation
         )
         if self._queue is not None:
-            self._queue.acquire(owner, "research", operation)
+            self._queue.acquire(owner, "research", operation, cancelled=cancelled)
         try:
+            if cancelled():
+                raise ResearchCostUnavailable()
             with self._uow_factory(owner) as uow:
                 uow.daily_products.lock_execution(required=product is not None)
                 if self._availability:

@@ -7,6 +7,7 @@ import copy
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from threading import Event
 from types import TracebackType
 from typing import Literal, cast
 from uuid import UUID
@@ -712,14 +713,18 @@ class _PaidResearchExecution:
         if runtime.controlled_research is not None:
             runtime.controlled_research.consume_source_attempt(self.owner)
 
-        # Retain the receipt inside the worker even if cancellation arrives while
-        # reserve commits. No provider may start before this await returns.
+        # Stop a queued reservation on disconnect, but drain a racing commit and
+        # retain its receipt so cleanup releases only the undispatched reservation.
+        cancelled = Event()
+
         def reserve() -> None:
             assert self.owner is not None
-            self.operation = admission.reserve(self.owner, model)
+            self.operation = admission.reserve(
+                self.owner, model, cancelled=cancelled.is_set
+            )
 
         try:
-            await await_worker(reserve)
+            await await_worker(reserve, on_cancel=cancelled.set)
             assert self.operation is not None
             client = CostBoundOpenAIClient(
                 runtime._client,

@@ -7,6 +7,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from math import inf, isfinite
 from typing import Any, Literal, Protocol, cast, runtime_checkable
 
 from openai import APIStatusError, APITimeoutError, OpenAI
@@ -163,6 +164,7 @@ class CostBoundOpenAIClient:
         *,
         on_settlement: Callable[[CostStage, dict[str, Any], int], None] | None = None,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        execution_deadline: float | None = None,
     ) -> None:
         self._on_settlement, self._on_response = on_settlement, on_response
         operation.policy.check_execution()
@@ -181,7 +183,15 @@ class CostBoundOpenAIClient:
         self.failure: (
             ResearchCostUnavailable | ResearchCostUncertain | JointResultInvalid | None
         ) = None
-        self._deadline = time.monotonic() + MODEL_OPERATION_SECONDS
+        now = time.monotonic()
+        if execution_deadline is not None and (
+            not isfinite(execution_deadline) or execution_deadline <= now
+        ):
+            raise ResearchCostUnavailable()
+        self._deadline = min(
+            now + MODEL_OPERATION_SECONDS,
+            execution_deadline if execution_deadline is not None else inf,
+        )
 
     @property
     def responses(self) -> CostBoundOpenAIClient:

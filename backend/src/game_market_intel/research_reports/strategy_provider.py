@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 
 from pydantic import BaseModel
@@ -44,12 +45,22 @@ class StrategyCostClient(CostBoundOpenAIClient):
         *,
         check: Callable[[], None],
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        execution_deadline: float | None = None,
     ) -> None:
         if operation.owner != plan.owner_user_id or operation.policy != plan.cost:
             raise ResearchCostUnavailable()
         self.plan, self._check = plan, check
         self._next_role = 0
-        super().__init__(client, admission, operation, on_response=on_response)
+        deadline = time.monotonic() + plan.deadline_seconds
+        super().__init__(
+            client,
+            admission,
+            operation,
+            on_response=on_response,
+            execution_deadline=min(deadline, execution_deadline)
+            if execution_deadline is not None
+            else deadline,
+        )
 
     def _stage(self, text_format: type[BaseModel]) -> CostStage:
         if text_format is StrategySynthesisContent:

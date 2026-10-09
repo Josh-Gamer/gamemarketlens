@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from threading import Lock
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
@@ -39,7 +40,15 @@ class SyntheticCostAdmission(ResearchCostAdmission):
             raise ResearchCostUnavailable()
         self.source_authorizations.append(owner)
 
-    def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
+    def reserve(
+        self,
+        owner: UUID,
+        model: str,
+        *,
+        cancelled: Callable[[], bool] = lambda: False,
+    ) -> ResearchCostOperation:
+        if cancelled():
+            raise ResearchCostUnavailable()
         with self.lock:
             risk = sum(self.policy.reserve(stage) for stage in self.policy.stages)
             if (

@@ -213,7 +213,10 @@ def replacement_cookie(
 
 
 async def await_owned[T](
-    operation: Callable[[], Awaitable[T]], *, check_cancelled: bool = True
+    operation: Callable[[], Awaitable[T]],
+    *,
+    check_cancelled: bool = True,
+    on_cancel: Callable[[], None] | None = None,
 ) -> T:
     # Cancellation before dispatch creates no work. Shutdown always drains close.
     if check_cancelled:
@@ -227,14 +230,19 @@ async def await_owned[T](
         except asyncio.CancelledError:
             if task.cancelled():
                 raise
+            if not cancelled and on_cancel is not None:
+                on_cancel()
             cancelled = True
     if cancelled:
         raise asyncio.CancelledError()
     return result
 
 
-async def await_worker[T](operation: Callable[[], T]) -> T:
-    return await await_owned(lambda: run_in_threadpool(operation))
+async def await_worker[T](
+    operation: Callable[[], T], *, on_cancel: Callable[[], None] | None = None
+) -> T:
+    # Signal cooperative cancellation, then keep owning the worker until it closes.
+    return await await_owned(lambda: run_in_threadpool(operation), on_cancel=on_cancel)
 
 
 class BffWorkerExecutor:

@@ -282,7 +282,6 @@ class OwnedStrategyService:
             and self._execution_factory is None
         ):
             raise ResearchCostUnavailable()
-        started = time.monotonic()
         run_id = self._new_id()
         recorder = (
             self._execution_factory(run_id, owner, proof)
@@ -349,6 +348,9 @@ class OwnedStrategyService:
             execution=recorder,
         )
         execution = _Execution(self._factory, report_id, binding, plan, operation)
+        # Queueing and admission do not consume the plan's execution allowance.
+        # Current plan/session/cancellation guards remain checked at every stage.
+        started = time.monotonic()
 
         def check() -> None:
             plan.require_current(owner, self._clock())
@@ -362,7 +364,13 @@ class OwnedStrategyService:
         try:
             check()
             bounded = StrategyCostClient(
-                client, execution, operation, plan, check=check, on_response=on_response
+                client,
+                execution,
+                operation,
+                plan,
+                check=check,
+                on_response=on_response,
+                execution_deadline=started + plan.deadline_seconds,
             )
             saved = generate_strategy(
                 bundle,
