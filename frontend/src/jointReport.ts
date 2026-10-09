@@ -32,7 +32,7 @@ export interface JointBinding {
   game_type: string; edition: "base_game" | "selected_edition"; platform: string; region: string;
 }
 export const BINDING_EXCLUSION_REASONS = ["identity_conflict", "binding_unverified", "provider_permission",
-  "provider_quota", "timeout", "upstream_unavailable", "invalid_upstream_response", "no_data",
+  "provider_quota", "source_queue_busy", "source_wait_expired", "timeout", "upstream_unavailable", "invalid_upstream_response", "no_data",
   "transient_rate_limit", "not_configured"] as const;
 export interface BindingExclusion { stream: JointStream; reason: typeof BINDING_EXCLUSION_REASONS[number] }
 export interface SteamEdition {
@@ -204,6 +204,9 @@ function outcomesValid(rows: JointOutcome[]): boolean {
   return same(rows.map((o) => o.stream), JOINT_STREAMS) && rows.every((o) =>
     o.observed_response_count <= o.authorized_dispatch_count && o.authorized_dispatch_count <= o.attempt_count &&
     o.attempt_count <= requests[o.stream] && (o.disposition === "acquired") === (o.coverage !== null) &&
+    (!["source_queue_busy", "source_wait_expired"].includes(o.reason) ||
+      o.disposition === "excluded" && o.attempt_at === null && o.started_at === null &&
+      o.attempt_count === 0 && o.authorized_dispatch_count === 0 && o.observed_response_count === 0) &&
     (o.disposition === "excluded" ? o.attempt_count === 0 ||
       ["identity_conflict", "binding_unverified"].includes(o.reason) && o.requested && o.attempt_at !== null :
       o.requested && o.attempt_at !== null) &&

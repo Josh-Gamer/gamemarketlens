@@ -70,6 +70,7 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveData,
     WikidataIdentityResolveRequest,
 )
+from game_market_intel.services.source_budgets import SEARCH_SCOPE_SECONDS
 from game_market_intel.sources.wikidata_igdb_links import IgdbPair
 
 QueryBranch = Literal[
@@ -193,7 +194,9 @@ class GameIdentityMatchService:
         *,
         igdb_only: bool = False,
         wikidata_alias_service: WikidataIdentityService | None = None,
+        source_deadline: float | None = None,
     ) -> None:
+        self._source_deadline = source_deadline
         self._identity_service = identity_service
         self._wikidata_identity_service = wikidata_identity_service
         self._wikidata_alias_service = wikidata_alias_service
@@ -218,7 +221,15 @@ class GameIdentityMatchService:
         self, request: GameIdentityMatchResolveRequest
     ) -> GameIdentityMatchServiceResult:
         igdb_request, wikidata_request = request.provider_requests()
-        deadline = asyncio.get_running_loop().time() + AGGREGATE_OVERALL_TIMEOUT_SECONDS
+        now = asyncio.get_running_loop().time()
+        # Only the scheduled BFF supplies a parent deadline. Provider HTTP caps
+        # remain unchanged; queue waiting cannot reset this request's clock.
+        budget = (
+            AGGREGATE_OVERALL_TIMEOUT_SECONDS
+            if self._source_deadline is None
+            else min(SEARCH_SCOPE_SECONDS, max(0.0, self._source_deadline - now))
+        )
+        deadline = now + budget
         tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {}
         if not self._igdb_only:
             tasks["wikidata"] = asyncio.create_task(
@@ -245,10 +256,7 @@ class GameIdentityMatchService:
         )
         pending: set[asyncio.Task[_ProviderAttempt]] = set()
         try:
-            _, pending = await asyncio.wait(
-                set(tasks.values()),
-                timeout=AGGREGATE_OVERALL_TIMEOUT_SECONDS,
-            )
+            _, pending = await asyncio.wait(set(tasks.values()), timeout=budget)
             if pending:
                 for task in pending:
                     task.cancel()
@@ -563,6 +571,14 @@ def _provider_error_message(
         "identity_input": f"{label} rejected the bounded identity request.",
         "identity_configuration": f"{label} identity lookup is unavailable.",
         "identity_busy": f"{label} already has an active identity request.",
+        "identity_source_queue_busy": (
+            f"{label} source queue could not accept this lookup. "
+            "No request was sent for this step."
+        ),
+        "identity_source_wait_expired": (
+            f"{label} source waiting ended before this lookup could safely start. "
+            "No request was sent for this step."
+        ),
         "identity_authentication": (
             f"{label} authentication could not be completed safely."
         ),

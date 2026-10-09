@@ -278,9 +278,11 @@ export class BffTransport {
       // Tracked products include root, strategy and language under their server
       // 30-minute boundary. The extra 30 seconds only receives the final status;
       // it never extends execution, session authorization or a provider lease.
+      // Search/prepare receive the bounded 120/300-second source result plus
+      // 15 seconds for delivery. This does not renew source or session deadlines.
       // Ordinary reads retain their existing independent response limits.
       const deadline = productId !== undefined ? 1_830_000 :
-        operation === "search" || operation === "prepareTrial" ? 45_000 :
+        operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "reportStrategy" ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {

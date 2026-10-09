@@ -34,14 +34,16 @@ class FixtureTransport extends BffTransport {
     document.getElementById("fixture-calls")!.textContent = calls.join(" / ");
     const identityCode = new URLSearchParams(location.search).get("identity");
     if (operation === "search" && identityCode && [
-      "identity_queue_full", "identity_queue_duplicate", "identity_queue_expired"
+      "identity_queue_full", "identity_queue_duplicate", "identity_queue_expired",
+      "source_queue_busy", "source_wait_expired"
     ].includes(identityCode)) {
       const message = RESEARCH_ERROR_MESSAGES[identityCode][0];
       if (!guard({ data: null, warnings: [], errors: [{ code: identityCode, message }] })) {
         throw new Error("Synthetic identity envelope rejected.");
       }
       return { ok: false, failure: { code: identityCode,
-        status: identityCode === "identity_queue_duplicate" ? 409 : 429, outcomeUncertain: false } };
+        status: identityCode === "identity_queue_duplicate" ? 409
+          : identityCode === "source_wait_expired" ? 503 : 429, outcomeUncertain: false } };
     }
     if (operation === "prepareTrial") {
       await new Promise<void>(resolve => { finishVerification = resolve; });
@@ -83,8 +85,11 @@ class FixtureTransport extends BffTransport {
       : operation === "prepareTrial" ? { operation: "joint_game_identity_manifest",
         selection: { igdb_id: 101, selected_title: "Synthetic Lantern", research_object_revision: 17 },
         requested_streams: [...JOINT_STREAMS], bound_streams: ["igdb", "wikidata", "steam_store", "steam_reviews"],
-        binding_exclusions: [{ stream: "opencritic", reason: "identity_conflict" },
-          { stream: "itad", reason: "provider_permission" }],
+        binding_exclusions: new URLSearchParams(location.search).get("sources") === "waiting"
+          ? [{ stream: "opencritic", reason: "source_queue_busy" },
+            { stream: "itad", reason: "source_wait_expired" }]
+          : [{ stream: "opencritic", reason: "identity_conflict" },
+            { stream: "itad", reason: "provider_permission" }],
         verified_at: new Date(now).toISOString(), expires_at: new Date(now + 3600000).toISOString(),
         trial_ends_at: null, private_access: true, fresh_source_requests: 4, report_generated: false,
         steam_candidate: { title: "Synthetic Lantern", source_url: "https://www.igdb.com/games/synthetic-lantern",

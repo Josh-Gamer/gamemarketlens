@@ -12,9 +12,9 @@
 .gml-preparation-scope h4 { margin: 0; font-size: 1.1rem; }
 .gml-preparation-scope p { font-size: .88rem; color: var(--gml-muted); }
 .gml-preparation-scope ul { padding: 0; margin: 0; list-style: none; }
-.gml-preparation-scope li { display: flex; justify-content: space-between; gap: .8rem; padding-block: .6rem; border-bottom: 1px solid var(--gml-line); font-size: .85rem; }
+.gml-preparation-scope li { display: grid; grid-template-columns: minmax(8em, max-content) minmax(0, 1fr); gap: .8rem; padding-block: .6rem; border-bottom: 1px solid var(--gml-line); font-size: .85rem; }
 .gml-preparation-scope li:last-child { border: 0; }
-.gml-preparation-scope li > span:last-child { display: inline-flex; align-items: center; gap: .4rem; color: var(--gml-cyan-deep); }
+.gml-preparation-scope li > span:last-child { display: inline-flex; min-width: 0; align-items: center; justify-content: flex-end; text-align: end; gap: .4rem; color: var(--gml-cyan-deep); }
 .gml-preparation-run { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.5rem; }
 .gml-preparation-run p { font-size: .85rem; max-width: 65ch; }
 .gml-preparation-output { display: flex; align-items: center; gap: .5rem; font-weight: 650; }

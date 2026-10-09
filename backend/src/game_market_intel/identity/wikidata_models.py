@@ -30,6 +30,8 @@ MAX_DESCRIPTION_BYTES = 2_000
 WikidataIdentityErrorCategory = Literal[
     "identity_input",
     "identity_busy",
+    "identity_source_queue_busy",
+    "identity_source_wait_expired",
     "identity_timeout",
     "identity_rate_limited",
     "identity_upstream",

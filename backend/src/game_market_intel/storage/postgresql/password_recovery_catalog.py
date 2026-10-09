@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision in {
+    if revision == "gml-security-v23-source-schedule":
+        from game_market_intel.storage.postgresql.source_schedule_catalog import (
+            source_schedule_snapshot,
+        )
+
+        return source_schedule_snapshot(connection)
+    elif revision in {
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
     }:
@@ -347,7 +353,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v22-queue-budget":
+    if revision == "gml-security-v23-source-schedule":
+        from game_market_intel.storage.postgresql.source_schedule_catalog import (
+            admit_source_schedule_catalog,
+        )
+
+        admit_source_schedule_catalog(connection)
+        return
+    elif revision == "gml-security-v22-queue-budget":
         from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
             admit_queue_budget_catalog,
         )

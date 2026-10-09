@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
 from uuid import UUID
 
 from game_market_intel.daily_product_usage import (
@@ -65,10 +64,8 @@ class OwnedProductCompletionService:
     def __init__(
         self,
         factory: Callable[[UUID], PostgresqlAuthenticatedPersistenceUnitOfWork],
-        *,
-        clock: Callable[[], datetime],
     ) -> None:
-        self._factory, self._clock = factory, clock
+        self._factory = factory
 
     @staticmethod
     def _capture(
@@ -146,6 +143,7 @@ class OwnedProductCompletionService:
             raise PersistenceValidationError()
         canonical = detail.report_json_bytes
         native = None
+        needs_native = False
         exported = (
             JointReportExport.model_validate_json(canonical)
             if detail.report.report_family == "joint_game_evidence"
@@ -166,10 +164,9 @@ class OwnedProductCompletionService:
                 if not original_has_language(exported, language):
                     raise PersistenceConflictError()
                 stage = next(s for s in attempt.stages if s.stage == "language")
-                native = stage.native_language or VerifiedOriginalLanguage(
-                    original=original, language=language, verified_at=self._clock()
-                )
-                if native.language != language:
+                native = stage.native_language
+                needs_native = native is None
+                if native is not None and native.language != language:
                     raise PersistenceValidationError()
         if captured.strategy is not None:
             payload, receipt = captured.strategy
@@ -201,6 +198,13 @@ class OwnedProductCompletionService:
             if attempt.result is not None:
                 uow.rollback()
                 return attempt
+            # Saved evidence and journal closure share the database clock.
+            verified_at = uow.daily_products.saved_verification_time()
+            if needs_native:
+                assert language is not None
+                native = VerifiedOriginalLanguage(
+                    original=original, language=language, verified_at=verified_at
+                )
             if native is not None:
                 uow.daily_products.accept_original_language(context, native)
             result = VerifiedProductResult(
@@ -208,7 +212,7 @@ class OwnedProductCompletionService:
                 attempt_id=context.attempt_id,
                 report_id=original.report_id,
                 content_sha256=original.content_sha256,
-                verified_at=self._clock(),
+                verified_at=verified_at,
             )
             complete = uow.daily_products.complete(result)
             uow.commit()

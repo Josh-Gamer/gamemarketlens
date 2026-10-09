@@ -24,6 +24,7 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
@@ -156,6 +157,7 @@ def prepare_scope(
         clock=lambda: policy.NOW,
         monotonic=lambda: 0,
         observation=None,
+        source_gate=SourceAcquisitionGate(),
     )
     runtime = cast(BffTrialResearch, value)
     value.identity = lambda owner, **kwargs: BffTrialResearch.identity(

@@ -153,8 +153,8 @@ def test_only_bounded_metadata_read_after_readonly_transaction(
     assert all(sql.startswith("SELECT ") for sql in statements[2:])
     assert all("FROM gmi." not in sql for sql in statements)
     assert "LIMIT 3" in statements[4]
-    # SC20 plus eight SC21 tables, including receipts and operation links.
-    assert "LIMIT 73" in statements[6]
+    # SC21 adds eight tables; SC23 adds three source tables. Keep one sentinel.
+    assert "LIMIT 76" in statements[6]
     assert "LIMIT 371" in statements[8]
     assert "LIMIT 63" in statements[9]  # This fixture is the base security profile.
 

@@ -74,7 +74,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 NEW = "https://login.synthetic-gmi.example.invalid/"
 
 
-def gateway_for(resources, issuer, *, absent_first=True):
+def gateway_for(resources, issuer, *, absent_first=True, wire_sink=None):
     admin, _, _, _, _, checker, owners = resources
     cfg = replace(MANAGEMENT, issuer=issuer, tenant_issuer=ISSUER)
     reset = (
@@ -118,6 +118,9 @@ def gateway_for(resources, issuer, *, absent_first=True):
                 ),
             },
         )
+
+    if wire_sink is not None:
+        wire_sink(respond)
 
     class TaskClient(ManagementPasswordClient):
         async def observe(self, *args, **kwargs):

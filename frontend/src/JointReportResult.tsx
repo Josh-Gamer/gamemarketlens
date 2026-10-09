@@ -48,19 +48,23 @@ export function JointReportResult(props: JointReportResultProps) {
   const selection: ReportLanguageSelection | undefined = entry?.data?.report ? {
     language, ...(entry.data.selected_revision ? { revision: entry.data.selected_revision } : {})
   } : undefined;
+  const originalPdf = available && !original.descriptor.report_language &&
+    entry?.data?.availability === "not_generated" && entry.data.state === "not_requested" &&
+    !entry.busy && !entry.failure && !store.unconfirmed(original);
   const notice = available ? <UiLanguageScope language={uiLanguage}>
     <ReportLanguagePanel original={original} store={store} enabled={interactive} idPrefix={props.idPrefix ?? "joint"} />
   </UiLanguageScope> : undefined;
   return <UiLanguageScope language={entry?.data?.report ? language : original.descriptor.report_language}>
     {available && routed && <ReportLanguageRoute original={original} store={store} enabled={interactive} />}
     <JointReportBody {...props} value={value} originalValue={original}
-      translationNotice={notice} pdfSelection={selection} pdfReady={!available || !!selection} />
+      translationNotice={notice} pdfSelection={selection} originalPdf={originalPdf}
+      pdfReady={!available || !!selection || originalPdf} />
   </UiLanguageScope>;
 }
-function JointReportBody({ value, originalValue = value, translationNotice, pdfSelection, pdfReady = true,
+function JointReportBody({ value, originalValue = value, translationNotice, pdfSelection, pdfReady = true, originalPdf = false,
   saved, capture, enabled = true, idPrefix = "joint", before }:
   JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode;
-    pdfSelection?: ReportLanguageSelection; pdfReady?: boolean }) {
+    pdfSelection?: ReportLanguageSelection; pdfReady?: boolean; originalPdf?: boolean }) {
   const t = useUiCopy();
   const [tab, setTab] = useState("report");
   const [factId, setFactId] = useState<string | null>(null);
@@ -133,7 +137,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
       <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
         strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed)}
-        onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={" Download PDF"} /></Button></div>
+        onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={originalPdf ? "Download original PDF" : " Download PDF"} /></Button></div>
       <p className="gml-report-download-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}

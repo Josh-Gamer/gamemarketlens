@@ -242,8 +242,14 @@ values linked in Game profile. Source-listed platforms do not independently
 verify release availability. [The PDF record](../project/reader-facing-research-pdf.md)
 separates v6 acceptance from the required v7 original/native checks.
 
-The server checks current ownership/session before rendering and again before
-returning the file. The private response uses no-store. Wait while preparation is
+For an older original without a recorded report language or a saved language
+version, the primary action is **Download original PDF** after automatic saved
+state validation. It preserves original content and any saved strategic analysis;
+it does not invent a translation or require a separate confirmation step. A
+failed status read keeps export blocked with the affected area's read-only retry.
+
+The server checks ownership/session before rendering and again before returning
+the file. The private response uses no-store. Wait while preparation is
 in progress; a busy/limit failure requires an explicit later attempt. Logging out
 cancels pending work and clears undelivered browser objects. Files already saved
 to your device remain there. The UI says download requested; check the browser's

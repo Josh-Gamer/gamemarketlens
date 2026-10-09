@@ -81,6 +81,9 @@ from game_market_intel.storage.postgresql.session_families import (
     AuthPostgresqlSessionFactory,
     PreAuthPostgresqlSessionFactory,
 )
+from game_market_intel.storage.postgresql.source_queue import (
+    PostgresqlSourceQueueRepository,
+)
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from game_market_intel.storage.pre_auth import PreAuthResolver
 
@@ -380,6 +383,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlModelQueueRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def source_queue(self) -> PostgresqlSourceQueueRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlSourceQueueRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

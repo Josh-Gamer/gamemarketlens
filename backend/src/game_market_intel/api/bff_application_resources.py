@@ -89,6 +89,7 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 from game_market_intel.services.joint_steam_supplement import (
     JointSteamSupplementRegistry,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.igdb_critic_identity import IgdbCriticGameProfileAdapter
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
@@ -347,6 +348,8 @@ class BffApplicationResources:
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
+        self._source_schedule_schema = False
+        self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -410,6 +413,7 @@ class BffApplicationResources:
                     "gml-security-v20-auto-recovery",
                     "gml-security-v21-daily-product",
                     "gml-security-v22-queue-budget",
+                    "gml-security-v23-source-schedule",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -419,16 +423,22 @@ class BffApplicationResources:
                             "gml-security-v20-auto-recovery",
                             "gml-security-v21-daily-product",
                             "gml-security-v22-queue-budget",
+                            "gml-security-v23-source-schedule",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
                             "gml-security-v21-daily-product",
                             "gml-security-v22-queue-budget",
+                            "gml-security-v23-source-schedule",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
                             "gml-security-v22-queue-budget",
+                            "gml-security-v23-source-schedule",
                         }
+                        self._source_schedule_schema = (
+                            admitted_profile == "gml-security-v23-source-schedule"
+                        )
                     if category == "authenticated":
                         self._model_execution_schema = True
                     admitted_profile = "gml-security-v14-model-recovery"
@@ -629,6 +639,25 @@ class BffApplicationResources:
             )
 
             automatic_recovery: AutomaticModelRecovery | None = None
+            if self._source_schedule_schema:
+                from game_market_intel.api.bff_http_common import BffWorkerExecutor
+                from game_market_intel.services.durable_source_scheduler import (
+                    DurableSourceScheduler,
+                )
+                from game_market_intel.storage.postgresql.source_queue import (
+                    PostgresqlSourceQueue,
+                )
+
+                source_queue = PostgresqlSourceQueue(
+                    lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner, revalidate=revalidate
+                    ),
+                )
+                self._source_gate = SourceAcquisitionGate(
+                    scheduler=DurableSourceScheduler(
+                        source_queue.command, BffWorkerExecutor()
+                    )
+                )
 
             def recovery_changed() -> None:
                 if automatic_recovery is not None:
@@ -904,9 +933,7 @@ class BffApplicationResources:
                     OwnedProductRequestService(
                         product_uow, clock=self._factories.utc_clock
                     ),
-                    OwnedProductCompletionService(
-                        product_uow, clock=self._factories.utc_clock
-                    ),
+                    OwnedProductCompletionService(product_uow),
                 )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
@@ -979,6 +1006,8 @@ class BffApplicationResources:
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
             self._daily_product_schema = False
+            self._source_schedule_schema = False
+            self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False
@@ -1068,6 +1097,7 @@ class BffApplicationResources:
                         ),
                         artwork=self._prepared_visual,
                         discovery_alias_enabled=self._discovery_alias_schema,
+                        source_gate=self._source_gate,
                     ),
                     self._controlled,
                 )
@@ -1126,6 +1156,7 @@ class BffApplicationResources:
                     utc_clock=factories.utc_clock,
                     monotonic_clock=factories.monotonic_clock,
                     observation=observation,
+                    source_gate=self._source_gate,
                 )
                 owned.own(direct.aclose)
                 if observation is not None:

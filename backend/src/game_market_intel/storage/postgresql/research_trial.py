@@ -34,6 +34,7 @@ from game_market_intel.storage.postgresql.joint_registry import Provider
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
 )
+from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 
 
 class TrialPermissions(Closed):
@@ -58,6 +59,8 @@ class PostgresqlResearchTrialRepository:
         values: dict[str, Any],
     ) -> dict[str, Any]:
         self._active()
+        if kind == "discovery" and action == "permit":
+            bind_source_turn(self._session, self._owner)
         sql = {
             "window": "SELECT gmi.research_trial_window(:owner,:trial,:action)",
             "manifest": "SELECT gmi.research_trial_manifest("

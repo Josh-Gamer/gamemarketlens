@@ -19,6 +19,7 @@ from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
     TrialSelection,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 
 if TYPE_CHECKING:
     import test_research_trial_policy as fixtures
@@ -86,6 +87,7 @@ def test_prepare_retains_error_and_emits_only_finite_context(
                 prepare=prepare,
             ),
             identity=identity,
+            source_gate=SourceAcquisitionGate(),
             clock=lambda: fixtures.NOW,
             resources=object(),
             observation=BffResearchObservation(receipts.append),

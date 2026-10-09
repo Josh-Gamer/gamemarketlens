@@ -34,13 +34,13 @@ from tools.verification.daily_product_pipeline_wire import ProductWire
 from tools.verification.opencritic_pg_flow import GENERATE
 from tools.verification.private_research_http import diagnostic_lifespan
 from tools.verification.r6_browser_contract import ORIGIN
-from tools.verification.research_trial_http import PREPARE
+from tools.verification.research_trial_http import PREPARE, SEARCH
 
 WAVES = 3
 RESPONSE_DELAY = 1.0
 
 
-def prepare_capacity(resources, output):
+def prepare_capacity(resources, output, *, source_schedule=False):
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, _, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -49,6 +49,11 @@ def prepare_capacity(resources, output):
     try:
         with migration.connect() as connection:
             install(connection)
+        if source_schedule:
+            with migration.connect() as connection:
+                pg._run_alembic(connection, "upgrade", "r4qw0053")
+            with migration.connect() as connection:
+                pg._run_alembic(connection, "upgrade", "r6ss0054")
     finally:
         migration.dispose()
 
@@ -74,11 +79,13 @@ def prepare_capacity(resources, output):
                 with lock:
                     occupancy["active"] -= 1
 
-    prepared = prepare(resources, capacity_wire=CapacityWire)
+    prepared = prepare(
+        resources, capacity_wire=CapacityWire, discovery_wikidata=source_schedule
+    )
     return prepared, release, calls, occupancy
 
 
-def verify(resources, output, prepared):
+def verify(resources, output, prepared, *, source_schedule=False):
     admin, _, _, _, _, _, owners = resources
     (app, headers, fixtures, observations, clients, _), release, calls, occupancy = (
         prepared
@@ -152,6 +159,18 @@ def verify(resources, output, prepared):
                     auth = await client.get("/api/v1/session", headers=item)
                     assert auth.status_code == 200, auth.text
                     item["X-GMI-CSRF"] = auth.json()["data"]["csrf_token"]
+                    if source_schedule:
+                        found = await client.post(
+                            SEARCH,
+                            headers=item,
+                            json={"game_name": "Clockwork Orchard", "language": "en"},
+                        )
+                        assert found.status_code == 200, found.text
+                        statuses = found.json()["data"]["matches"]["provider_statuses"]
+                        assert any(
+                            row["provider"] == "igdb" and row["status"] == "completed"
+                            for row in statuses
+                        ), statuses
                     selected = await client.post(
                         PREPARE,
                         headers=item,
@@ -399,12 +418,30 @@ def verify(resources, output, prepared):
     assert len(calls) == len(set(calls)) == WAVES * 3 * 5
     assert occupancy == {"active": 0, "peak": 2}
     assert counters()[0] == sum(wave["product_spent_units"] for wave in waves)
+    source_turns = []
     with admin.connect() as connection:
         assert connection.scalar(text("SELECT gmi.security_contract_version()")) == (
-            "gml-security-v21-daily-product"
+            "gml-security-v23-source-schedule"
+            if source_schedule
+            else "gml-security-v21-daily-product"
         )
+        if source_schedule:
+            source_turns = connection.execute(
+                text(
+                    "SELECT purpose,state,count(*) FROM gmi.source_turns "
+                    "GROUP BY purpose,state ORDER BY purpose,state"
+                )
+            ).all()
+            assert all(row.state == "finished" for row in source_turns)
+            assert {row.purpose for row in source_turns} == {
+                "search",
+                "prepare",
+                "report",
+            }
     result = {
         "waves": waves,
+        "source_schedule": source_schedule,
+        "source_turns": [list(row) for row in source_turns],
         "users": 3,
         "completed_products": 9,
         "synthetic_model_calls": len(calls),

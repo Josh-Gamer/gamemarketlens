@@ -15,8 +15,11 @@ max2, spent324099545 and held531144000 usd_nano unchanged. The controller
 exited0; no provider/model generation or unknown-fee release occurred.
 The durable queue now waits at most330 seconds with the unchanged execution,
 session, fee, cancellation and remaining-plan protections. This supersedes only
-the previous SC21/unadopted-SC22 status. Existing-report browser readback awaits
-renewed login at this checkpoint; the earlier SC21 readback is retained separately.
+the previous SC21/unadopted-SC22 status. Supplementary Chrome readback at
+09:11:34Z subsequently passed: three Library entries, the existing English Sekiro
+report with14 chapters/44 Evidence facts, decoded artwork and enabled PDF control.
+Receipt44a5c227 and status98629ddc preserve that observation; no new generation or
+download ran. The earlier SC21 readback remains separate.
 USD7, public closure, source/custody limits and the remaining Goal persist.
 
 Earlier on October9, separately authorized [SC21 adoption](daily-product-admission.md#october9-bounded-production-adoption)

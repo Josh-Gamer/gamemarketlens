@@ -35,7 +35,11 @@ if TYPE_CHECKING:
 
 
 async def review_purchase(
-    runtime: BffTrialResearch, owner: UUID, request: PurchaseReviewRequest
+    runtime: BffTrialResearch,
+    owner: UUID,
+    request: PurchaseReviewRequest,
+    *,
+    source_deadline: float | None = None,
 ) -> PurchaseReview | JointIdentityData:
     runtime.require_owner(owner)
     window = await await_worker(partial(runtime.admission.window, owner))
@@ -57,6 +61,8 @@ async def review_purchase(
         owner,
         "steam",
         isolate_provider_failures=True,
+        source_gate=runtime.source_gate,
+        source_deadline=source_deadline,
         transport=runtime.resources.transport_factory("steam_store")
         if runtime.resources.transport_factory
         else None,

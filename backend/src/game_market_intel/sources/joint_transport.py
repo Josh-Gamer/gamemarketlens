@@ -6,7 +6,8 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from uuid import UUID
+from typing import cast
+from uuid import UUID, uuid5
 
 import httpx
 
@@ -20,6 +21,11 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.services.joint_execution import JointExecution
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_scheduler import (
+    SourceProvider,
+    SourceWaitRejected,
+)
 from game_market_intel.sources.joint_request_boundary import request_boundary
 from game_market_intel.storage.postgresql.joint_sources import (
     JointRun,
@@ -50,6 +56,7 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         provider_lock: asyncio.Lock,
         *,
         execution: JointExecution,
+        source_gate: SourceAcquisitionGate | None = None,
         isolate_provider_failures: bool = False,
         wikidata_entity_response_bytes: int = 524288,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -58,6 +65,11 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         self._isolate_provider_failures = isolate_provider_failures
         self._wikidata_entity_response_bytes = wikidata_entity_response_bytes
         self._execution = execution
+        self._source_gate = source_gate
+        self._source_request = uuid5(run.run_id, stream)
+        self._provider = cast(
+            SourceProvider, "steam" if stream.startswith("steam_") else stream
+        )
         self._admission, self._run, self._grant = admission, run, grant
         self._stream, self._scope = stream, scope
         self._lock, self._clock = provider_lock, clock
@@ -74,6 +86,18 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
             self._closed = True
             await self._inner.aclose()
 
+    def _require_dispatch(self) -> None:
+        gate = self._source_gate
+        if gate is not None:
+            try:
+                gate.require_dispatch(
+                    self._run.owner, self._provider, requests=(self._source_request,)
+                )
+            except SourceWaitRejected as error:
+                # A missing/expired/wrong turn after entry is a hard fence,
+                # never an ordinary queue refusal or proof of zero earlier use.
+                raise JointStop("internal_contract") from error
+
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         try:
             key, maximum = request_boundary(
@@ -89,6 +113,7 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
             if self.receipt.failure is not None and key != "revoke":
                 raise self.receipt.failure
             async with self._lock:
+                self._require_dispatch()
                 self.receipt.attempts += 1
                 self.receipt.first_attempt = self.receipt.first_attempt or self._clock()
                 permit, remaining = await self._execution.run(
@@ -104,6 +129,7 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                 self.receipt.dispatches += 1
                 # A confirmed occupation is never refunded after this point.
                 try:
+                    self._require_dispatch()
                     response = await self._inner.handle_async_request(request)
                 except BaseException:
                     await self._execution.run(

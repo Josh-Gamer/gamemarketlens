@@ -7,7 +7,7 @@ import { BffTransport } from "./bffTransport";
 import { JointReportResult } from "./JointReportResult";
 import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { jointDetail, jointFixture } from "./test/jointFixture";
-import { completedLanguage, languageRevision } from "./test/reportLanguageVersionsFixture";
+import { completedLanguage, languageRevision, pendingLanguage } from "./test/reportLanguageVersionsFixture";
 import { strategyGuard, type StrategyData } from "./strategyWire";
 import type { ReportLanguage } from "./reportLanguage";
 import receipt from "./test/strategy-http.json";
@@ -35,10 +35,12 @@ function strategy(present: boolean, closed = false): StrategyData {
 
 async function mount(options: {
   present?: boolean; closed?: boolean; capture?: boolean; language?: ReportLanguage;
+  legacy?: boolean; languageRead?: () => Promise<Response>;
   read?: () => Promise<Response>;
 } = {}) {
   const language = options.language ?? "en", data = strategy(options.present ?? false, options.closed);
   const value = structuredClone(original); value.descriptor.report_language = language;
+  if (options.legacy) delete value.descriptor.report_language;
   const detail = jointDetail(value), translated = completedLanguage(language);
   const expectedHash = data.analysis?.analysis_sha256 ?? "none";
   const pdfBytes = new TextEncoder().encode("%PDF-1.7 synthetic transport boundary");
@@ -57,13 +59,13 @@ async function mount(options: {
     if (path === "/api/v1/reports/" + id) return Promise.resolve(json(detail));
     if (path === "/api/v1/reports") return Promise.resolve(json(historyPage([detail])));
     if (path === "/api/v1/reports?view=capacity") return Promise.resolve(json({ active_count: 1, retention: testRetention }));
-    if (path.endsWith("/presentation")) return Promise.resolve(new Response(JSON.stringify({
+    if (path === "/api/v1/reports/" + id + "/presentation?read=saved") return Promise.resolve(new Response(JSON.stringify({
       data: null, warnings: [], errors: [{ code: "report_not_found" }]
     }), { status: 404, headers: { "Content-Type": "application/json" } }));
-    if (path === "/api/v1/reports/" + id + "/translation?language=" + language)
-      return Promise.resolve(json({ ...translated,
+    if (path === "/api/v1/reports/" + id + "/translation?language=" + (options.legacy ? "en" : language))
+      return options.languageRead ? options.languageRead() : Promise.resolve(json(options.legacy ? pendingLanguage("en") : { ...translated,
         report: { ...value, reader_language: language, presentation: translated.report!.presentation } }));
-    expect(path).toBe("/api/v1/reports/" + id + "/pdf?language=" + language + "&revision=" + languageRevision(1));
+    expect(path).toBe("/api/v1/reports/" + id + "/pdf" + (options.legacy ? "" : "?language=" + language + "&revision=" + languageRevision(1)));
     expect(init?.headers).toMatchObject({ "X-GML-Strategy-SHA256": expectedHash });
     return Promise.resolve(new Response(pdfBytes, { headers: {
       "Content-Type": "application/pdf", "Content-Length": String(pdfBytes.length),
@@ -124,6 +126,40 @@ it.each([true, false])("exports a historical report with no analysis; capability
   await waitFor(() => expect(click).toHaveBeenCalledOnce());
   expect(fetcher.mock.calls.filter(([p]) => String(p).includes("/pdf?"))).toHaveLength(1);
   expect(fetcher.mock.calls.filter(([p]) => String(p).endsWith("/strategy"))).toHaveLength(1);
+});
+
+it.each((["en", "zh-CN", "zh-TW"] as const).flatMap(language =>
+  [false, true].map(present => ({ language, present }))))(
+  "exports untagged legacy original in $language, preserving analysis=$present", async ({ language, present }) => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:legacy") });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+    const { pdf, fetcher } = await mount({ legacy: true, language, present });
+    await waitFor(() => expect(pdf).toBeEnabled());
+    expect(pdf).toHaveTextContent(language === "en" ? "Download original PDF" :
+      language === "zh-CN" ? "下载原文 PDF" : "下載原文 PDF");
+    fireEvent.click(pdf);
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    const writes = fetcher.mock.calls.filter(([, init]) => init?.method === "POST");
+    expect(writes.map(([path]) => String(path))).toEqual([
+      "/api/v1/reports/" + id + "/presentation?read=saved", "/api/v1/reports/" + id + "/pdf"
+    ]);
+    expect(fetcher.mock.calls.filter(([p]) => String(p).endsWith("/strategy"))).toHaveLength(1);
+  });
+
+it("does not use legacy fallback while language status is unreadable", async () => {
+  let finish!: (response: Response) => void;
+  const pending = new Promise<Response>(resolve => { finish = resolve; });
+  const { pdf, fetcher } = await mount({ legacy: true, languageRead: () => pending });
+  await waitFor(() => expect(fetcher.mock.calls.some(([p]) => String(p).includes("/translation?"))).toBe(true));
+  expect(pdf).toBeDisabled();
+  await act(async () => {
+    finish(new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "service_unavailable" }] }),
+      { status: 503, headers: { "Content-Type": "application/json" } }));
+    await pending;
+  });
+  expect(pdf).toBeDisabled();
+  expect(fetcher.mock.calls.some(([p]) => String(p).includes("/pdf"))).toBe(false);
 });
 
 it.each(["network", "malformed"] as const)("shows %s failure in export, report and Evidence; retry is read-only and disappears", async kind => {

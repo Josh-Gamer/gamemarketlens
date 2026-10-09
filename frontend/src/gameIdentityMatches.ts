@@ -248,6 +248,7 @@ const CAPABILITY_KEYS = [
 ] as const;
 const ERROR_CATEGORIES = new Set([
   "identity_input", "identity_configuration", "identity_busy",
+  "identity_source_queue_busy", "identity_source_wait_expired",
   "identity_authentication", "identity_timeout", "identity_rate_limited",
   "identity_upstream", "identity_response_invalid", "identity_cleanup_uncertain"
 ]);

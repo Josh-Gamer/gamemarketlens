@@ -130,6 +130,7 @@ from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportService,
     WikidataGameProfileSource,
 )
+from game_market_intel.services.source_budgets import PREPARATION_SCOPE_SECONDS
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffCoordinator,
 )
@@ -273,10 +274,11 @@ class BffDirectResearchRuntime:
         trial = self._trial
         if trial is None:
             raise ResearchCostUnavailable()
+        operation = partial(self._prepare_trial_owned, owner, request)
         return await await_owned(
-            lambda: trial.source_gate.identity(
-                lambda: self._prepare_trial_owned(owner, request)
-            )
+            operation
+            if trial.source_gate.scheduled
+            else lambda: trial.source_gate.identity(operation)
         )
 
     async def _prepare_trial_owned(
@@ -290,15 +292,31 @@ class BffDirectResearchRuntime:
         ),
     ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
         assert self._trial is not None
+        # One deadline for the original preparation, including every subsequent
+        # provider/edition step. Disconnects drain this same owned operation.
+        source_deadline = (
+            asyncio.get_running_loop().time() + PREPARATION_SCOPE_SECONDS
+            if self._trial.source_gate.scheduled
+            else None
+        )
         if isinstance(request, NativeBindingRequest):
             from game_market_intel.api.bff_native_binding import review_native_binding
 
-            return await review_native_binding(self._trial, owner, request)
+            return await review_native_binding(
+                self._trial, owner, request, source_deadline=source_deadline
+            )
         if isinstance(request, PurchaseReviewRequest):
             from game_market_intel.api.bff_purchase_review import review_purchase
 
-            return await review_purchase(self._trial, owner, request)
-        return await self._trial.prepare(owner, request)
+            return await review_purchase(
+                self._trial, owner, request, source_deadline=source_deadline
+            )
+        prepare = (
+            partial(self._trial.prepare, source_deadline=source_deadline)
+            if source_deadline is not None
+            else self._trial.prepare
+        )
+        return await prepare(owner, request)
 
     def paid(
         self,

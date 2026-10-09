@@ -188,6 +188,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
+        "gml-security-v23-source-schedule",
         "gml-security-v15-model-execution",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (

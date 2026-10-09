@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
@@ -15,6 +15,7 @@ from game_market_intel.api.bff_bundle_edition_identity import (
 )
 from game_market_intel.api.bff_bundle_identity import SingleGameBundleAdapter
 from game_market_intel.api.bff_http_common import await_owned, await_worker
+from game_market_intel.api.bff_identity_session import IdentityDiscoverySession
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_joint_identity import (
     JointIdentityData,
@@ -90,6 +91,8 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_budgets import SEARCH_SCOPE_SECONDS
+from game_market_intel.services.source_scheduler import SourcePurpose
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
@@ -130,10 +133,14 @@ class BffTrialResearch:
         ):
             raise JointStop("identity_admission")
 
-    @asynccontextmanager
-    async def identity(
-        self, owner: UUID, *, adapter: IgdbIdentityAdapter | None = None
-    ) -> AsyncIterator[tuple[IdentityResolverService, TrialIdentityTransport]]:
+    def identity(
+        self,
+        owner: UUID,
+        *,
+        adapter: IgdbIdentityAdapter | None = None,
+        source_deadline: float | None = None,
+        source_purpose: SourcePurpose = "prepare",
+    ) -> IdentityDiscoverySession:
         self.require_owner(owner)
         transport = TrialIdentityTransport(
             self.admission,
@@ -141,28 +148,29 @@ class BffTrialResearch:
             self.identity_transport,
             isolate_provider_failures=self.configuration.version
             == "private-research-v2",
+            source_gate=self.source_gate,
         )
-        await transport.begin()
-        try:
-            yield (
-                IdentityResolverService(
-                    transport,
-                    self.keys.igdb() if self.keys.configured("igdb") else None,
-                    adapter=adapter,
-                    projection_error_observer=(
-                        self.observation.identity_projection_rejected
-                        if self.observation is not None
-                        else None
-                    ),
-                    clock=self.monotonic,
-                    utc_clock=lambda: self.clock().timestamp(),
-                ),
+        return IdentityDiscoverySession(
+            transport,
+            IdentityResolverService(
                 transport,
-            )
-            if transport.failure is not None:
-                raise transport.failure
-        finally:
-            await transport.close()
+                self.keys.igdb() if self.keys.configured("igdb") else None,
+                adapter=adapter,
+                projection_error_observer=(
+                    self.observation.identity_projection_rejected
+                    if self.observation is not None
+                    else None
+                ),
+                clock=self.monotonic,
+                utc_clock=lambda: self.clock().timestamp(),
+                source_scope=partial(
+                    transport.source_scope,
+                    "igdb",
+                    deadline=source_deadline,
+                    purpose=source_purpose,
+                ),
+            ),
+        )
 
     async def search(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
@@ -170,23 +178,43 @@ class BffTrialResearch:
         # Once admitted, a browser disconnect must not abandon token issuance
         # or durable completion. Drain the existing bounded operation; discard
         # its result on cancellation. Provider timeouts and uncertainty still fail.
+        operation = partial(self._search_owned, owner, request)
         return await await_owned(
-            lambda: self.source_gate.identity(
-                lambda: self._search_owned(owner, request)
-            )
+            operation
+            if self.source_gate.scheduled
+            else lambda: self.source_gate.identity(operation)
         )
 
     async def _search_owned(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
     ) -> TrialSearchData:
         self.require_owner(owner)
+        scheduled = self.source_gate.scheduled
+        source_deadline = (
+            asyncio.get_running_loop().time() + SEARCH_SCOPE_SECONDS
+            if scheduled
+            else None
+        )
         window = await await_worker(partial(self.admission.window, owner, start=True))
         window.require_configuration(self.configuration)
-        async with self.identity(owner) as (resolver, transport):
+        identity = (
+            self.identity(
+                owner, source_deadline=source_deadline, source_purpose="search"
+            )
+            if scheduled
+            else self.identity(owner)
+        )
+        async with identity as (resolver, transport):
             found = await GameIdentityMatchService(
                 resolver,
                 WikidataIdentityService(
-                    TrialWikidataIdentityClient(transport, self.wikidata_identity)
+                    TrialWikidataIdentityClient(transport, self.wikidata_identity),
+                    source_scope=partial(
+                        transport.source_scope,
+                        "wikidata",
+                        deadline=source_deadline,
+                        purpose="search",
+                    ),
                 ),
                 igdb_only=not window.private_access,
                 wikidata_alias_service=(
@@ -195,11 +223,19 @@ class BffTrialResearch:
                             transport,
                             self.wikidata_identity,
                             search_stage="wikidata:alias_search",
-                        )
+                        ),
+                        source_scope=partial(
+                            transport.source_scope,
+                            "wikidata",
+                            deadline=source_deadline,
+                            purpose="search",
+                            step="alias",
+                        ),
                     )
                     if self.discovery_alias_enabled and window.private_access
                     else None
                 ),
+                source_deadline=source_deadline,
             ).resolve(request)
         permissions = (
             await await_worker(partial(self.admission.permissions, owner))
@@ -215,12 +251,23 @@ class BffTrialResearch:
         )
 
     async def prepare(
-        self, owner: UUID, selected: TrialSelection | NeutralTrialSelection
+        self,
+        owner: UUID,
+        selected: TrialSelection | NeutralTrialSelection,
+        *,
+        source_deadline: float | None = None,
     ) -> JointIdentityData:
         if isinstance(selected, NeutralTrialSelection):
             from game_market_intel.api.bff_neutral_identity import prepare_neutral
 
-            return await prepare_neutral(self, owner, selected)
+            return await prepare_neutral(
+                self, owner, selected, source_deadline=source_deadline
+            )
+        prepare_identity = (
+            partial(self.identity, source_deadline=source_deadline)
+            if self.source_gate.scheduled
+            else self.identity
+        )
         phase = "admission"
         try:
             self.require_owner(owner)
@@ -232,9 +279,9 @@ class BffTrialResearch:
                 SelectedProductIdentityAdapter() if window.private_access else None
             )
             identity_context = (
-                self.identity(owner, adapter=selected_adapter)
+                prepare_identity(owner, adapter=selected_adapter)
                 if selected_adapter is not None
-                else self.identity(owner)
+                else prepare_identity(owner)
             )
             async with identity_context as (resolver, transport):
                 found = await resolver.resolve(
@@ -260,7 +307,7 @@ class BffTrialResearch:
                         if self.observation is not None
                         else None,
                     )
-                    async with self.identity(owner, adapter=base_adapter) as (
+                    async with prepare_identity(owner, adapter=base_adapter) as (
                         members,
                         member_transport,
                     ):
@@ -288,7 +335,7 @@ class BffTrialResearch:
                     bundle_adapter = SingleGameBundleAdapter(
                         selected.igdb_id, int(steam_id)
                     )
-                    async with self.identity(owner, adapter=bundle_adapter) as (
+                    async with prepare_identity(owner, adapter=bundle_adapter) as (
                         members,
                         member_transport,
                     ):
@@ -326,7 +373,7 @@ class BffTrialResearch:
                     edition_adapter = SingleGameBundleAdapter(
                         related.source_game_id, int(edition_steam)
                     )
-                    async with self.identity(owner, adapter=edition_adapter) as (
+                    async with prepare_identity(owner, adapter=edition_adapter) as (
                         editions,
                         edition_transport,
                     ):
@@ -349,6 +396,8 @@ class BffTrialResearch:
                             edition_reason = edition_transport.provider_failures.get(
                                 "igdb"
                             ) or {
+                                "identity_source_queue_busy": "source_queue_busy",
+                                "identity_source_wait_expired": "source_wait_expired",
                                 "identity_authentication": "provider_permission",
                                 "identity_configuration": "not_configured",
                                 "identity_timeout": "timeout",
@@ -404,7 +453,7 @@ class BffTrialResearch:
             if qid is not None and not any(e.stream == "wikidata" for e in exclusions):
                 if not window.private_access:
                     raise JointStop("identity_admission")
-                async with self.identity(owner) as (_, wiki_transport):
+                async with prepare_identity(owner) as (_, wiki_transport):
                     try:
                         wiki = await selected_wikidata_binding(
                             wiki_transport,
@@ -412,6 +461,7 @@ class BffTrialResearch:
                             scope,
                             qid,
                             auxiliary_conflicts=window.private_access,
+                            source_deadline=source_deadline,
                             discover_critic=window.private_access
                             and "opencritic" in permissions.providers
                             and "opencritic" in self.resources.configured_streams,
@@ -444,6 +494,8 @@ class BffTrialResearch:
                 self.observation,
                 auxiliary_conflicts=window.private_access,
                 verified_bindings=wiki,
+                source_gate=self.source_gate,
+                source_deadline=source_deadline,
             )
             # A successful independent binding supersedes an enrichment failure;
             # failed alternatives yield one source-local exclusion, never duplicates.

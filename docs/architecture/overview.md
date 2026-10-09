@@ -69,10 +69,16 @@ automatic POST; a failure preserves the root and never silently retries. This is
 request-owner continuation, not process-restart recovery. See the
 [initial-language record](../project/server-owned-report-language.md).
 Scheduled root factories pass the durable queue flag through the bounded HTTP
-admission layer. Search/identity has a separate short FIFO; a trial-owned source
-acquisition gate settles source permits before releasing its lease for model
-execution. Source uncertainty guards remain enforced. See the bounded
-[concurrency evidence](../project/research-concurrency-acceptance.md).
+admission layer. SC22 retains the separate identity FIFO and whole-acquisition
+gate. SC23's [source scheduler](../project/source-acquisition-fairness.md) instead
+coordinates search, preparation and report provider lifecycles in short database
+transactions. It rotates eligible owners, admits at most two total/one per
+provider, and leaves blocked providers outside total execution capacity. Twelve
+waiting turns and six occupied turns per owner are finite safeguards. Each turn
+requires its parent's remaining service budget; provider HTTP waits hold no
+scheduling transaction. Source permits, byte/request accounting, late-worker
+fencing and uncertain-provider quarantine remain independent of model fees.
+The SC22 binary path remains available before the explicit SC23 migration.
 These layers require explicit schema and operator adoption; implementation does not
 change production capacity. See
 [recovery evidence](../project/model-cost-recovery.md) and

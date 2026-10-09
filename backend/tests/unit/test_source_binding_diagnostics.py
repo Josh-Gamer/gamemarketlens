@@ -30,6 +30,7 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.failure_diagnostics import (
     source_failure_location,
     source_failure_trace,
@@ -275,6 +276,7 @@ def test_preparation_attempts_own_critic_even_with_steam(
                 ),
             ),
             identity=context,
+            source_gate=SourceAcquisitionGate(),
             wikidata_identity=object(),
             clock=lambda: policy.NOW,
             resources=SimpleNamespace(configured_streams=("opencritic",)),

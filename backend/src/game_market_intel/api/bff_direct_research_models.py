@@ -377,6 +377,8 @@ type ResearchErrorCode = Literal[
     "source_identity_mismatch",
     "selection_not_supported",
     "source_timeout",
+    "source_queue_busy",
+    "source_wait_expired",
     "source_rate_limited",
     "source_unavailable",
     "research_busy",
@@ -441,6 +443,14 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
     "forbidden": "The research request was not authorized.",
     "authentication_required": "An active application session is required.",
     "service_unavailable": "The research service is unavailable.",
+    "source_queue_busy": (
+        "A source lookup could not enter the bounded queue. "
+        "This step sent no request. Other sources may still be available."
+    ),
+    "source_wait_expired": (
+        "A source lookup could not start within the remaining time. "
+        "This step sent no request. Other sources may still be available."
+    ),
     "search_recovery_required": (
         "A source request did not finish safely. Game search requires operator "
         "recovery; repeated searches will not resolve this. Share the diagnostic "

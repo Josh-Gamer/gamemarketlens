@@ -28,7 +28,14 @@ status checks; partial saved results remain explicit. Schema adoption is separat
 from this implemented capability. The [queue budget successor](docs/project/model-queue-deadline.md)
 uses a finite 330-second wait and checks the complete remaining plan before stage
 admission. It preserves two execution slots, cancellation, fee protection and
-session deadlines. The durable longer wait requires separate SC22 adoption.
+session deadlines. The adopted runtime baseline records its SC22 activation.
+
+The [source scheduler](docs/project/source-acquisition-fairness.md) separates
+provider lifecycles across accounts, with at most two source turns and one per
+provider. A slow source does not occupy the whole search/report entry. Waiting
+is finite and preserves enough time for the provider operation; busy or expired
+sources have distinct explanations. This capability activates only with SC23;
+compatible SC22 deployment retains the preceding source gate.
 
 A saved private joint report supports English, Simplified Chinese and Traditional
 Chinese versions of the same research. Generate saves the original, then the server

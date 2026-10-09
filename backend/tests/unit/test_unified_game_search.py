@@ -31,6 +31,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataHttpResponse,
 )
 from game_market_intel.research_reports.trial_policy import TrialSelection, trial_scope
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 
 if TYPE_CHECKING:
     import test_game_identity as igdb
@@ -311,6 +312,7 @@ def test_private_identity_emits_only_projection_stage_and_still_revokes() -> Non
             monotonic=time.monotonic,
             clock=lambda: trial.NOW,
             observation=BffResearchObservation(receipts.append),
+            source_gate=SourceAcquisitionGate(),
         ),
     )
 

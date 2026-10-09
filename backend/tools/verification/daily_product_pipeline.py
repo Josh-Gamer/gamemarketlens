@@ -54,7 +54,7 @@ STAGES = [
 ]
 
 
-def verify(resources, output, *, queue_budget=False):
+def verify(resources, output, *, queue_budget=False, source_schedule=False):
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, _, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -63,9 +63,12 @@ def verify(resources, output, *, queue_budget=False):
     try:
         with migration.connect() as connection:
             install(connection)
-        if queue_budget:
+        if queue_budget or source_schedule:
             with migration.connect() as connection:
                 pg._run_alembic(connection, "upgrade", "r4qw0053")
+        if source_schedule:
+            with migration.connect() as connection:
+                pg._run_alembic(connection, "upgrade", "r6ss0054")
     finally:
         migration.dispose()
     app, headers, fixtures, observations, clients, faults = prepare(resources)
@@ -97,6 +100,14 @@ def verify(resources, output, *, queue_budget=False):
 
     async def run():
         async with diagnostic_lifespan(app):
+            if source_schedule:
+                with admin.connect() as connection:
+                    assert (
+                        connection.scalar(
+                            text("SELECT gmi.security_contract_version()")
+                        )
+                        == "gml-security-v23-source-schedule"
+                    )
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
             ) as client:
@@ -231,9 +242,22 @@ def verify(resources, output, *, queue_budget=False):
     with mock_source_sockets(fixtures):
         cases, extensions, continuation, exports = asyncio.run(run())
     assert all(client.closed for client in clients)
+    source_turns = []
+    if source_schedule:
+        with admin.connect() as connection:
+            source_turns = connection.execute(
+                text(
+                    "SELECT purpose,state,count(*) FROM gmi.source_turns "
+                    "GROUP BY purpose,state ORDER BY purpose,state"
+                )
+            ).all()
+        assert source_turns and all(row.state == "finished" for row in source_turns)
+        assert {row.purpose for row in source_turns} == {"prepare", "report"}
     result = dict(
         scope="fresh native PostgreSQL + protected ASGI + synthetic source/model IO",
-        queue_budget=queue_budget,
+        queue_budget=queue_budget or source_schedule,
+        source_schedule=source_schedule,
+        source_turns=[list(row) for row in source_turns],
         cases=cases,
         extensions=extensions,
         continuation=continuation,
@@ -257,6 +281,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--queue-budget", action="store_true")
+    parser.add_argument("--source-schedule", action="store_true")
     args = parser.parse_args()
     if not args.child:
         completed = subprocess.run(
@@ -272,6 +297,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--queue-budget"] if args.queue_budget else []),
+                *(["--source-schedule"] if args.source_schedule else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -284,7 +310,12 @@ def main():
         installed_offline_cli_guards(),
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
-        verify(resources, args.output, queue_budget=args.queue_budget)
+        verify(
+            resources,
+            args.output,
+            queue_budget=args.queue_budget,
+            source_schedule=args.source_schedule,
+        )
 
 
 if __name__ == "__main__":

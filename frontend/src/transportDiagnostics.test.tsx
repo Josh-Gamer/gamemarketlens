@@ -27,7 +27,7 @@ it.each(["network", "body", "headers", "contract", "timeout"] as const)("disting
   });
   vi.stubGlobal("fetch", fetcher);
   const pending = transport.request("prepareTrial", guard, permit, { body: { selected_title: PRIVATE } });
-  if (failure === "timeout") await vi.advanceTimersByTimeAsync(45_000);
+  if (failure === "timeout") await vi.advanceTimersByTimeAsync(315_000);
   const reply = await pending;
   expect(reply.ok).toBe(false);
   if (reply.ok) throw new Error("Expected a diagnostic.");
@@ -39,7 +39,7 @@ it.each(["network", "body", "headers", "contract", "timeout"] as const)("disting
   expect(diagnostic.phase).toBe(({ network: "waiting_headers", body: "reading_body", headers: "checking_headers", contract: "validating_response", timeout: "waiting_headers" })[failure]);
   expect(Object.keys(diagnostic).sort()).toEqual(["check", "deadlineMs", "elapsedMs", "httpStatus", "operation", "phase", "reason", "requestId"]);
   expect(diagnostic.operation).toBe("prepareTrial");
-  expect(diagnostic.deadlineMs).toBe(45_000);
+  expect(diagnostic.deadlineMs).toBe(315_000);
   expect(log).toHaveBeenCalledExactlyOnceWith("gml_transport_failure", JSON.stringify(diagnostic));
   expect(JSON.stringify(log.mock.calls)).not.toContain(PRIVATE);
   expect(fetcher).toHaveBeenCalledTimes(1);

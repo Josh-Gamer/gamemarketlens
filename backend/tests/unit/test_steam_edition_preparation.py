@@ -21,6 +21,7 @@ from game_market_intel.research_reports.trial_policy import (
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from tools.verification.metadata_research_sources import MetadataTransport
 
 if TYPE_CHECKING:
@@ -133,6 +134,7 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
         clock=lambda: policy.NOW,
         monotonic=lambda: 0,
         observation=None,
+        source_gate=SourceAcquisitionGate(),
     )
     runtime = cast(BffTrialResearch, value)
     value.identity = lambda owner, **kwargs: BffTrialResearch.identity(

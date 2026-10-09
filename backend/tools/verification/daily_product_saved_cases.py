@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Barrier
+from unittest.mock import patch
 from uuid import uuid4
 
-from sqlalchemy import event
+from sqlalchemy import event, text
 
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.daily_product_usage import VerifiedProductResult
 from game_market_intel.research_reports.model_execution import ModelRequestBinding
 from game_market_intel.research_reports.product_execution import (
     ProductExecutionContext,
@@ -29,6 +31,9 @@ from game_market_intel.services.owned_report_history import (
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceError,
+)
+from game_market_intel.storage.postgresql.daily_product import (
+    PostgresqlDailyProductRepository,
 )
 from tests.unit.report_history_test_support import make_request
 from tools.verification.native_identity_pg import snapshot_data
@@ -82,7 +87,7 @@ def verify(resources, proof, owner, factory, admission, policy, output):
     history = OwnedAutomaticReportHistoryService(
         factory, clock=lambda: datetime.now(UTC)
     )
-    completion = OwnedProductCompletionService(factory, clock=lambda: datetime.now(UTC))
+    completion = OwnedProductCompletionService(factory)
     request = make_request("report-" + uuid4().hex[:12])
     prepared = prepare_automatic_report_publication(request)
     injected = []
@@ -135,9 +140,34 @@ def verify(resources, proof, owner, factory, admission, policy, output):
     finally:
         event.remove(runtime.authenticated_engine, "before_cursor_execute", fault)
     assert injected and snapshot_data(admin) == before
-    with authorization_scope(proof):
+    with admin.connect() as c:
+        journal_time = c.scalar(text("SELECT clock_timestamp()"))
+    # Freeze only the repository clock after saved publication. Validation takes
+    # place later on the host, deterministically reproducing an ahead host clock.
+    with (
+        authorization_scope(proof),
+        patch.object(
+            PostgresqlDailyProductRepository, "_now", return_value=journal_time
+        ),
+    ):
+        future = VerifiedProductResult(
+            owner_user_id=owner,
+            attempt_id=context.attempt_id,
+            report_id=prepared.report_id,
+            content_sha256=detail.json_sha256,
+            verified_at=journal_time + timedelta(microseconds=1),
+        )
+        with factory(owner) as u:
+            try:
+                u.daily_products.complete(future)
+            except ValueError:
+                u.rollback()
+            else:
+                raise AssertionError("A future completion receipt was accepted.")
+        assert snapshot_data(admin) == before
         complete = completion.finish(context, None)
         assert complete.successful_report and complete.result is not None
+        assert complete.result.verified_at == complete.closed_at == journal_time
         with factory(owner) as u:
             after = u.daily_products.snapshot().usage
             assert after.successful_reports == 1
@@ -160,6 +190,8 @@ def verify(resources, proof, owner, factory, admission, policy, output):
         "duplicate_publication_has_no_new_journal_or_fee": True,
         "completion_failure_does_not_count_success": True,
         "completion_requires_owned_validated_reopen": True,
+        "ahead_host_clock_does_not_reject_validated_result": True,
+        "future_receipt_still_refused_without_writes": True,
         "completed_replay_has_no_write": True,
         "production_sql": 0,
         "provider_calls": 0,

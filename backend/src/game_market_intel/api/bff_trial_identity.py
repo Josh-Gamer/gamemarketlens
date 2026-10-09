@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, nullcontext
 from functools import partial
-from uuid import UUID, uuid4
+from typing import Literal
+from uuid import UUID, uuid4, uuid5
 
 from game_market_intel.api.bff_http_common import await_worker
+from game_market_intel.api.bff_source_scope import IdentitySourceScope
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -22,6 +25,8 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataTransportUpstreamError,
 )
 from game_market_intel.research_reports.joint_contract import JointStop, OutcomeReason
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_scheduler import SourcePurpose, SourceWork
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
 
 _CAPS: dict[str, int] = {
@@ -45,17 +50,47 @@ class TrialIdentityTransport:
         transport: IdentityTransport,
         *,
         isolate_provider_failures: bool = False,
+        source_gate: SourceAcquisitionGate | None = None,
     ) -> None:
         self.admission, self.owner, self.transport = admission, owner, transport
         self.operation = uuid4()
         self.isolate_provider_failures = isolate_provider_failures
         self.provider_failures: dict[str, OutcomeReason] = {}
+        self.source_gate = source_gate
         self._request_lock = asyncio.Lock()
+        self._provider_locks = {"igdb": asyncio.Lock(), "wikidata": asyncio.Lock()}
         self.failed = False
         self.token_possible = False
         self.revoked = False
         self.requests = 0
         self.failure: JointStop | SessionAuthorizationRequired | None = None
+
+    def source_scope(
+        self,
+        provider: Literal["igdb", "wikidata"],
+        *,
+        deadline: float | None,
+        purpose: SourcePurpose = "prepare",
+        step: str = "primary",
+    ) -> AbstractAsyncContextManager[None]:
+        gate = self.source_gate
+        if gate is None or not gate.scheduled:
+            return nullcontext()
+        if deadline is None:
+            raise RuntimeError("Scheduled discovery requires the parent deadline.")
+        return IdentitySourceScope(
+            gate,
+            SourceWork(
+                self.owner,
+                uuid5(self.operation, provider + ":" + step),
+                provider,
+                purpose,
+                deadline,
+                24.0 if provider == "igdb" else 16.0,
+                operation=self.operation,
+                step=step,
+            ),
+        )
 
     async def begin(self) -> None:
         result = await await_worker(
@@ -84,10 +119,32 @@ class TrialIdentityTransport:
         stage: str,
         call: Callable[[], Awaitable[Response]],
     ) -> Response:
-        # Both search tasks share one durable operation. No two HTTP requests
-        # can hold outstanding permits in it, even across providers.
-        async with self._request_lock:
+        # Legacy catalogs allow only one outstanding discovery permit. The
+        # scheduled catalog keeps same-provider exclusion without serializing
+        # independent providers inside one logical search.
+        provider: Literal["igdb", "wikidata"] = (
+            "wikidata" if stage.startswith("wikidata:") else "igdb"
+        )
+        gate = self.source_gate
+        scheduled = gate is not None and gate.scheduled
+        lock = self._provider_locks[provider] if scheduled else self._request_lock
+        async with lock:
+            self._require_dispatch(stage)
             return await self._perform(stage, call)
+
+    def _require_dispatch(self, stage: str) -> None:
+        if self.source_gate is not None:
+            provider: Literal["igdb", "wikidata"] = (
+                "wikidata" if stage.startswith("wikidata:") else "igdb"
+            )
+            self.source_gate.require_dispatch(
+                self.owner,
+                provider,
+                requests=tuple(
+                    uuid5(self.operation, provider + ":" + step)
+                    for step in ("primary", "alias")
+                ),
+            )
 
     async def _perform[Response: (IdentityHttpResponse, WikidataHttpResponse)](
         self,
@@ -116,9 +173,10 @@ class TrialIdentityTransport:
             elif result.get("outcome") != "permitted":
                 raise JointStop("internal_contract")
             self.requests += 1
-            if stage == "token":
-                self.token_possible = True
             try:
+                self._require_dispatch(stage)
+                if stage == "token":
+                    self.token_possible = True
                 response = await call()
             except BaseException:
                 # Credential-free Wikidata failures consume the full reserved

@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ResearchPreparation } from "./components/ResearchPreparation";
+import { InterfaceLanguageProvider, formatUi } from "./i18n/InterfaceLanguage";
+import { sourceFailureLabel } from "./presentation/sourceFailure";
 import { isJointIdentity, isJointReport, JOINT_STREAMS, type JointIdentity } from "./jointReport";
 import { jointFixture } from "./test/jointFixture";
 import child from "./test/joint-child.json";
@@ -20,7 +22,35 @@ it("shows distinct preparation exclusions while generation remains available", (
   expect(screen.getByText("Source unavailable: provider access denied")).toBeVisible();
   expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
 });
-it("rejects invented, duplicated, main-game and simultaneously bound exclusions", () => {
+it.each(["en", "zh-CN", "zh-TW"] as const)("explains unstarted sources locally in %s and keeps preparation usable", language => {
+  const value: JointIdentity = { ...identity, binding_exclusions: [
+    { stream: "wikidata", reason: "source_queue_busy" },
+    { stream: "itad", reason: "source_wait_expired" },
+  ] };
+  expect(isJointIdentity(value)).toBe(true);
+  render(<InterfaceLanguageProvider initialLanguage={language}>
+    <ResearchPreparation identity={value} pending={false}><button>Generate report</button></ResearchPreparation>
+  </InterfaceLanguageProvider>);
+  for (const reason of ["source_queue_busy", "source_wait_expired"]) {
+    const label = sourceFailureLabel(reason);
+    expect(screen.getByText(formatUi(label, language))).toBeVisible();
+    if (language !== "en") expect(formatUi(label, language)).not.toBe(label);
+  }
+  expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+});
+it.each(["source_queue_busy", "source_wait_expired"])("retains %s but rejects fabricated attempts when reopening", reason => {
+  const value = jointFixture(child);
+  const rejected = value.outcomes.find(o => o.stream === "wikidata")!;
+  Object.assign(rejected, { disposition: "excluded", reason, attempt_at: null, started_at: null, ended_at: null,
+    attempt_count: 0, authorized_dispatch_count: 0, observed_response_count: 0 });
+  expect(isJointReport(value)).toBe(true);
+  rejected.started_at = "2026-09-30T00:00:00Z";
+  expect(isJointReport(value)).toBe(false);
+  rejected.started_at = null;
+  rejected.attempt_count = 1;
+  expect(isJointReport(value)).toBe(false);
+});
+it("rejects fabricated, duplicated, main-game and simultaneously bound exclusions", () => {
   for (const binding_exclusions of [
     [{ stream: "igdb", reason: "identity_conflict" }],
     [{ stream: "wikidata", reason: "invented" }],

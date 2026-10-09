@@ -42,7 +42,7 @@ from tools.verification.research_trial_profiles import verify as profiles
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-async def startup(resources, *, daily):
+async def startup(resources, *, daily, source_schedule=False):
     _, _, url, roles, receiver, checker, _ = resources
     values = configured_values(url, roles, receiver, checker)
     values.update(
@@ -81,6 +81,8 @@ async def startup(resources, *, daily):
         history.require_available()
         assert (history.products is not None) is daily
         assert application._automatic_recovery_schema
+        assert application._source_schedule_schema is source_schedule
+        assert application._source_gate.scheduled is source_schedule
         assert application._model_execution_schema and application._model_queue_schema
         assert history.strategy is not None and history.translation is not None
         async with application.research(history) as research:
@@ -92,6 +94,8 @@ async def startup(resources, *, daily):
     assert not outbound
     assert not application._entered and application._history is None
     assert application._direct is None and not application._daily_product_schema
+    assert not application._source_schedule_schema
+    assert not application._source_gate.scheduled
 
 
 def verify(resources, output):

@@ -78,6 +78,8 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceError,
     GameIdentityMatchServiceResult,
 )
+from game_market_intel.identity.service import IdentityServiceError
+from game_market_intel.identity.wikidata import WikidataIdentityServiceError
 from game_market_intel.research_reports.joint_access import (
     JointSteamAccessRequired,
     SteamAccessDecision,
@@ -120,6 +122,7 @@ from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportError,
     SelectedWikidataResearchReportRequest,
 )
+from game_market_intel.services.source_scheduler import SourceWaitRejected
 from game_market_intel.services.steam_browser_handoff import SteamBrowserHandoffError
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
 from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
@@ -539,6 +542,15 @@ def _service_failure(
     from game_market_intel.sources.itad_prices import ItadSourceError
     from game_market_intel.sources.opencritic_critic import OpenCriticSourceError
 
+    if isinstance(error, SourceWaitRejected):
+        source_reason = error.outcome_reason
+        if source_reason is not None:
+            return safe_research_error(503, source_reason)
+    if isinstance(error, (IdentityServiceError, WikidataIdentityServiceError)):
+        if error.category == "identity_source_queue_busy":
+            return safe_research_error(503, "source_queue_busy")
+        if error.category == "identity_source_wait_expired":
+            return safe_research_error(503, "source_wait_expired")
     if isinstance(error, TrialSelectionUnsupported):
         return safe_research_error(409, "selection_not_supported")
     if isinstance(error, JointResultInvalid):

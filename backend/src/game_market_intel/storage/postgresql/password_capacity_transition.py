@@ -52,6 +52,7 @@ def expand_password_revalidation(
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
+        "gml-security-v23-source-schedule",
         "gml-security-v15-model-execution",
     }:
         raise ValueError("Public-test capacity migration is required.")

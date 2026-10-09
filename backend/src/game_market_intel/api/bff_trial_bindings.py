@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+from contextlib import AbstractAsyncContextManager
 from functools import partial
 from typing import Any, Literal
 from uuid import UUID, uuid4
@@ -32,6 +34,8 @@ from game_market_intel.services.joint_game_evidence import (
     JointCollectorResources,
     ordinary_source_failure,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_scheduler import SourceWaitRejected, SourceWork
 from game_market_intel.sources.itad_prices import ItadPriceSource, ItadSourceError
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticCriticSource,
@@ -56,7 +60,12 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         *,
         isolate_provider_failures: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
+        source_gate: SourceAcquisitionGate | None = None,
+        source_deadline: float | None = None,
     ) -> None:
+        self.source_gate, self.source_deadline = source_gate, source_deadline
+        self._source_scope: AbstractAsyncContextManager[None] | None = None
+        self._begun = False
         self.isolate_provider_failures = isolate_provider_failures
         self.admission, self.owner, self.provider = admission, owner, provider
         self.inner = transport or httpx.AsyncHTTPTransport(retries=0)
@@ -75,11 +84,46 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         )
 
     async def begin(self) -> None:
+        if self._begun:
+            raise RuntimeError("A binding lifecycle cannot be entered twice.")
+        self._begun = True
+        gate = self.source_gate
+        admitted = False
         try:
+            # The durable queue validates this logical parent. Creating it grants
+            # no provider permit and sends no HTTP; waiting remains unstarted.
             if await self.command("begin") != {"outcome": "admitted"}:
                 raise JointStop("internal_contract")
+            admitted = True
+            if gate is not None and gate.scheduled:
+                if self.source_deadline is None:
+                    raise RuntimeError(
+                        "Scheduled preparation needs its parent deadline."
+                    )
+                scope = gate.provider(
+                    SourceWork(
+                        self.owner,
+                        self.operation,
+                        self.provider,
+                        "prepare",
+                        self.source_deadline,
+                        14.0 if self.provider == "steam" else 22.0,
+                        operation=self.operation,
+                    )
+                )
+                await scope.__aenter__()
+                self._source_scope = scope
         except BaseException:
-            await self.inner.aclose()
+            try:
+                if admitted and await self.command("close", failed=False) != {
+                    "outcome": "completed"
+                }:
+                    raise JointStop("dispatch_unknown")
+            finally:
+                try:
+                    await self.inner.aclose()
+                finally:
+                    await self._close_source_scope()
             raise
 
     async def aclose(self) -> None:
@@ -93,7 +137,21 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
             }:
                 raise JointStop("dispatch_unknown")
         finally:
-            await self.inner.aclose()
+            try:
+                await self.inner.aclose()
+            finally:
+                await self._close_source_scope()
+
+    async def _close_source_scope(self) -> None:
+        scope, self._source_scope = self._source_scope, None
+        if scope is not None:
+            await scope.__aexit__(*sys.exc_info())
+
+    def _require_dispatch(self) -> None:
+        if self.source_gate is not None:
+            self.source_gate.require_dispatch(
+                self.owner, self.provider, requests=(self.operation,)
+            )
 
     def boundary(self, request: httpx.Request) -> tuple[str, int]:
         url = request.url
@@ -146,6 +204,7 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
             if self.failure is not None:
                 raise self.failure
             key, maximum = self.boundary(request)
+            self._require_dispatch()
             request.headers["Accept-Encoding"] = "identity"
             permit = uuid4()
             receipt = await self.command(
@@ -155,6 +214,9 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 raise JointStop("internal_contract")
             self.requests += 1
             try:
+                # A permit commit may await storage; recheck the local turn
+                # immediately before dispatch. Durable fencing is additional.
+                self._require_dispatch()
                 response = await self.inner.handle_async_request(request)
             except BaseException:
                 self.failed = not self.isolate_provider_failures
@@ -249,6 +311,8 @@ async def discover_bindings(
     *,
     auxiliary_conflicts: bool = False,
     verified_bindings: tuple[JointBinding, ...] = (),
+    source_gate: SourceAcquisitionGate | None = None,
+    source_deadline: float | None = None,
 ) -> tuple[
     tuple[JointBinding, ...], int, tuple[BindingExclusion, ...], JointBinding | None
 ]:
@@ -346,13 +410,17 @@ async def discover_bindings(
             owner,
             provider,
             isolate_provider_failures=auxiliary_conflicts,
+            source_gate=source_gate,
+            source_deadline=source_deadline,
             transport=resources.transport_factory(provider)
             if resources.transport_factory
             else None,
         )
-        await transport.begin()
+        begun = False
         try:
             try:
+                await transport.begin()
+                begun = True
                 if provider == "opencritic" and resources.critic_key is not None:
                     critic = await OpenCriticCriticSource(
                         resources.critic_key(),
@@ -443,6 +511,7 @@ async def discover_bindings(
                 JointStop,
                 TimeoutError,
                 httpx.TransportError,
+                SourceWaitRejected,
             ) as error:
                 if transport.failure is not None and not isinstance(
                     transport.failure, JointMissing
@@ -473,5 +542,6 @@ async def discover_bindings(
             raise
         finally:
             count += transport.requests
-            await transport.close_owned()
+            if begun:
+                await transport.close_owned()
     return tuple(bindings), count, tuple(exclusions), catalog_binding

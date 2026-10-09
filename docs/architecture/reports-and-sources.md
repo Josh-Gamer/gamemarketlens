@@ -18,6 +18,15 @@ and live limits. No extra model stage or automatic retry is introduced.
 
 Durable joint manifest/grants/runs/permits live under [joint_registry.py](../../backend/src/game_market_intel/storage/postgresql/joint_registry.py) and [joint_sources.py](../../backend/src/game_market_intel/storage/postgresql/joint_sources.py). Occupation precedes dispatch; unknown commit cannot authorize a retry. Source use/quota and model money remain independent. A process restart does not renew a durable grant. Legacy process-local limits retain their narrower contracts.
 
+SC23 schedules the actual discovery, preparation and joint collector paths using
+one provider lifecycle per source turn. Waiting is capped by both a ninety-second
+ceiling and the original parent deadline minus its full service allowance;
+search/preparation share aggregate120s/300s limits across their steps. Ordinary
+busy/expired outcomes retain distinct exclusions, while uncertain dispatch keeps
+its prior accounting and provider quarantine. [Implementation and exact synthetic
+acceptance](../project/source-acquisition-fairness.md) do not grant live collection
+or production adoption.
+
 The private native-source profile adds exact Wikidata/Steam canonical selections
 without encoding their IDs as IGDB IDs. Every collector retains its own provider
 ID. Complete statement-local Wikidata IGDB numeric-ID/URL pairs can distinguish

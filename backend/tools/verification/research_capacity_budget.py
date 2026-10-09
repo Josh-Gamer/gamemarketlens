@@ -46,10 +46,17 @@ def child(args):
             )
 
             assert args.active_limit == 2
-            prepared_product = prepare_capacity(resources, args.output)
+            prepared_product = prepare_capacity(
+                resources, args.output, source_schedule=args.source_schedule
+            )
             print('{"capacity_ready_for_limits":true}', flush=True)
             assert sys.stdin.readline().strip() == "limits-applied"
-            product_capacity(resources, args.output, prepared_product)
+            product_capacity(
+                resources,
+                args.output,
+                prepared_product,
+                source_schedule=args.source_schedule,
+            )
             print('{"capacity_finished":true}', flush=True)
             assert sys.stdin.readline().strip() == "metrics-read"
             return
@@ -99,7 +106,10 @@ def main():
     parser.add_argument("--active-limit", type=int, choices=(1, 2), required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--product", action="store_true")
+    parser.add_argument("--source-schedule", action="store_true")
     args = parser.parse_args()
+    if args.source_schedule and not args.product:
+        parser.error("Source scheduling requires the full product workload.")
     if args.product and args.active_limit != 2:
         parser.error("The SC21 product case preserves the adopted two-slot limit.")
     if args.child:
@@ -123,6 +133,8 @@ def main():
     ]
     if args.product:
         command.append("--product")
+    if args.source_schedule:
+        command.append("--source-schedule")
     job = Job()
     with (args.output / "child.log").open("w", encoding="utf-8") as log:
         process = subprocess.Popen(

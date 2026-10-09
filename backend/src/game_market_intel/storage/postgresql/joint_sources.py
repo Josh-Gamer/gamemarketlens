@@ -19,6 +19,7 @@ from game_market_intel.storage.postgresql.joint_registry import (
     JointRegistryRead,
     read_joint_registry,
 )
+from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 
 
 def authorize_joint_publication(
@@ -64,6 +65,8 @@ class PostgresqlJointSourceRepository:
 
     def command(self, values: dict[str, Any]) -> dict[str, Any]:
         self._active()
+        if values.get("action") in {"source", "permit"}:
+            bind_source_turn(self._session, self._owner)
         result = self._session.execute(
             text(
                 "SELECT gmi.joint_source_command(:owner,:run,:action,:manifest,:scope,"

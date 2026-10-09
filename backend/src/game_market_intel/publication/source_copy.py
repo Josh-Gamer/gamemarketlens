@@ -89,6 +89,16 @@ REASON_COPY: dict[OutcomeReason, tuple[str, str, str]] = {
         "已达到来源服务额度",
         "已達到來源服務額度",
     ),
+    "source_queue_busy": (
+        "Source not started: queue admission refused",
+        "来源尚未开始：本地队列暂未准入",
+        "來源尚未開始：本機佇列暫未准入",
+    ),
+    "source_wait_expired": (
+        "Source not started: waiting deadline reached",
+        "来源尚未开始：等待期限已到",
+        "來源尚未開始：等候期限已到",
+    ),
 }
 
 

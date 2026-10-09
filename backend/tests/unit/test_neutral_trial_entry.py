@@ -41,6 +41,7 @@ from game_market_intel.research_reports.trial_policy import (
     ResearchTrialWindow,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
 )
@@ -210,6 +211,7 @@ def runtime(
             ),
             admission=admission,
             identity=identity,
+            source_gate=SourceAcquisitionGate(),
             wikidata_identity=wiki,
             resources=resources,
             clock=lambda: fixtures.NOW,

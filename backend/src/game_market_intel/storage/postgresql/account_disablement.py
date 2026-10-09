@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    queue_budget = revision == "gml-security-v22-queue-budget"
+    source_schedule = revision == "gml-security-v23-source-schedule"
+    queue_budget = source_schedule or revision == "gml-security-v22-queue-budget"
     daily_product = queue_budget or revision == "gml-security-v21-daily-product"
     automatic_recovery = daily_product or revision == "gml-security-v20-auto-recovery"
     cost_input = automatic_recovery or revision == "gml-security-v19-cost-input"
@@ -585,6 +586,23 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             from game_market_intel.storage.postgresql import model_queue_budget_catalog
 
             expected = model_queue_budget_catalog.QUEUE_BUDGET_SHA256
+    if source_schedule:
+        from game_market_intel.storage.postgresql import source_schedule_catalog
+
+        query = source_schedule_catalog.CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": list(source_schedule_catalog.TABLES),
+                "functions": list(source_schedule_catalog.FUNCTIONS),
+            },
+        ).fetchone()
+        if result is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "source_schedule": next(iter(result.values()))}
+        expected = source_schedule_catalog.SOURCE_SCHEDULE_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -711,6 +729,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
         "gml-security-v22-queue-budget",
+        "gml-security-v23-source-schedule",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

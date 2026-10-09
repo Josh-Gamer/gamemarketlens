@@ -84,13 +84,21 @@ async def wiki_bindings(
     owner: UUID,
     selected: NeutralTrialSelection,
     permissions: TrialPermissions,
+    *,
+    source_deadline: float | None = None,
 ) -> tuple[list[JointBinding], list[BindingExclusion], int]:
     qid = selected.canonical_source_id
-    async with runtime.identity(owner) as (_, transport):
-        async with asyncio.timeout(8):
-            response = await TrialWikidataIdentityClient(
-                transport, runtime.wikidata_identity
-            ).get_match_entities((qid,), selected.language, timeout_seconds=8)
+    prepare_identity = (
+        partial(runtime.identity, source_deadline=source_deadline)
+        if runtime.source_gate.scheduled
+        else runtime.identity
+    )
+    async with prepare_identity(owner) as (_, transport):
+        async with transport.source_scope("wikidata", deadline=source_deadline):
+            async with asyncio.timeout(8):
+                response = await TrialWikidataIdentityClient(
+                    transport, runtime.wikidata_identity
+                ).get_match_entities((qid,), selected.language, timeout_seconds=8)
     payload = _json_payload(
         response,
         MATCH_ENRICHMENT_RESPONSE_BYTES,
@@ -179,7 +187,7 @@ async def wiki_bindings(
         exclusions.append(BindingExclusion(stream="igdb", reason="identity_conflict"))
     elif identity is not None and admitted(runtime, permissions, "igdb"):
         try:
-            async with runtime.identity(owner) as (resolver, igdb_transport):
+            async with prepare_identity(owner) as (resolver, igdb_transport):
                 found = await resolver.resolve(
                     IgdbIdIdentityRequest(mode="igdb_id", igdb_id=int(identity))
                 )
@@ -257,6 +265,8 @@ async def wiki_bindings(
                 error.reason
                 if isinstance(error, JointMissing)
                 else {
+                    "identity_source_queue_busy": "source_queue_busy",
+                    "identity_source_wait_expired": "source_wait_expired",
                     "identity_timeout": "timeout",
                     "identity_rate_limited": "transient_rate_limit",
                     "identity_authentication": "provider_permission",
@@ -271,7 +281,11 @@ async def wiki_bindings(
 
 
 async def steam_bindings(
-    runtime: BffTrialResearch, owner: UUID, selected: NeutralTrialSelection
+    runtime: BffTrialResearch,
+    owner: UUID,
+    selected: NeutralTrialSelection,
+    *,
+    source_deadline: float | None = None,
 ) -> tuple[list[JointBinding], list[BindingExclusion], int]:
     app_id = selected.canonical_source_id
     resources = runtime.resources
@@ -280,6 +294,8 @@ async def steam_bindings(
         owner,
         "steam",
         isolate_provider_failures=True,
+        source_gate=runtime.source_gate,
+        source_deadline=source_deadline,
         transport=resources.transport_factory("steam_store")
         if resources.transport_factory
         else None,
@@ -317,7 +333,11 @@ async def steam_bindings(
 
 
 async def prepare_neutral(
-    runtime: BffTrialResearch, owner: UUID, selected: NeutralTrialSelection
+    runtime: BffTrialResearch,
+    owner: UUID,
+    selected: NeutralTrialSelection,
+    *,
+    source_deadline: float | None = None,
 ) -> JointIdentityData:
     runtime.require_owner(owner)
     window = await await_worker(partial(runtime.admission.window, owner))
@@ -335,11 +355,13 @@ async def prepare_neutral(
         raise JointStop("identity_admission")
     if canonical == "wikidata":
         bindings, exclusions, requests = await wiki_bindings(
-            runtime, owner, selected, permissions
+            runtime, owner, selected, permissions, source_deadline=source_deadline
         )
         url = f"https://www.wikidata.org/wiki/{selected.canonical_source_id}"
     else:
-        bindings, exclusions, requests = await steam_bindings(runtime, owner, selected)
+        bindings, exclusions, requests = await steam_bindings(
+            runtime, owner, selected, source_deadline=source_deadline
+        )
         url = f"https://store.steampowered.com/app/{selected.canonical_source_id}/"
     revision = await await_worker(partial(runtime.admission.revision, owner))
     original = ResearchObjectInput(
@@ -372,6 +394,8 @@ async def prepare_neutral(
         runtime.resources,
         runtime.observation,
         auxiliary_conflicts=True,
+        source_gate=runtime.source_gate,
+        source_deadline=source_deadline,
     )
     scope = JointScope.model_validate(
         {

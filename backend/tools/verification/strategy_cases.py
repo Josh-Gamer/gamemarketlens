@@ -61,6 +61,8 @@ def prepare(
     cost_configure=configure_synthetic_cost,
     source_request_limit=10,
     source_byte_limit=1048576,
+    discovery_wikidata=False,
+    source_streams=None,
 ):
     admin, runtime, _, _, _, _, owners = resources
     owner = owners[0]
@@ -82,6 +84,14 @@ def prepare(
         service_tier="default",
         source_policy="existing-free-sources-v1",
     )
+    streams = source_streams or (
+        ("igdb", "wikidata", "itad") if discovery_wikidata else ("igdb", "itad")
+    )
+    providers = tuple(
+        dict.fromkeys(
+            "steam" if stream.startswith("steam_") else stream for stream in streams
+        )
+    )
     document = NativeArmDocument.model_validate_json(
         json.dumps(
             {
@@ -97,24 +107,35 @@ def prepare(
                         display=True,
                         export=True,
                     )
-                    for stream in ("igdb", "itad")
+                    for stream in streams
                 ],
                 "sources": [
                     dict(
-                        provider=stream,
-                        account_reference="synthetic:" + stream,
+                        provider=provider,
+                        account_reference="not_applicable"
+                        if provider in {"wikidata", "steam"}
+                        else "synthetic:" + provider,
                         permission_snapshot=dict(
-                            entitlement="free_allowance",
-                            plan="synthetic:free",
+                            entitlement="public_no_account"
+                            if provider in {"wikidata", "steam"}
+                            else "free_allowance",
+                            plan="not_applicable"
+                            if provider in {"wikidata", "steam"}
+                            else "synthetic:free",
                             approval_reference="synthetic:strategy",
                             incremental_spend_ceiling=0,
                             overage_exposure=False,
-                            use_versions={stream: "synthetic:strategy"},
+                            use_versions={
+                                stream: "synthetic:strategy"
+                                for stream in streams
+                                if ("steam" if stream.startswith("steam_") else stream)
+                                == provider
+                            },
                         ),
                         request_limit=source_request_limit,
                         byte_limit=source_byte_limit,
                     )
-                    for stream in ("igdb", "itad")
+                    for provider in providers
                 ],
             }
         )
@@ -191,7 +212,7 @@ def prepare(
                 synthetic=cost.synthetic,
                 expires_at=now + timedelta(hours=1),
             )
-            for stream in ("igdb", "itad")
+            for stream in (source_streams or ("igdb", "itad"))
         ),
     )
     with runtime.operator_engine.begin() as c:

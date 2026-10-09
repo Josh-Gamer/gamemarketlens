@@ -7,6 +7,7 @@ import json
 import threading
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass, field
 from typing import Any, Literal, NoReturn
 
@@ -122,7 +123,9 @@ class IdentityResolverService:
         clock: Callable[[], float] = time.monotonic,
         utc_clock: Callable[[], float] = time.time,
         projection_error_observer: Callable[[str], None] | None = None,
+        source_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None,
     ) -> None:
+        self._source_scope = source_scope or nullcontext
         self._transport = transport
         self._credentials = credentials
         self._adapter = adapter or IgdbIdentityAdapter()
@@ -159,7 +162,10 @@ class IdentityResolverService:
                     ),
                     503,
                 )
-            return await self._resolve_with_credentials(request, self._credentials)
+            # Queue outside the provider's existing operation clock; the scope
+            # retains ownership through token revocation and cancellation cleanup.
+            async with self._source_scope():
+                return await self._resolve_with_credentials(request, self._credentials)
         finally:
             self._active_guard.release()
 

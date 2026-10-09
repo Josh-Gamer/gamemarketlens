@@ -192,6 +192,11 @@ class PostgresqlDailyProductRepository:
             raise PersistenceValidationError()
         return value.astimezone(UTC)
 
+    def saved_verification_time(self) -> datetime:
+        """Date validated saved evidence with the same clock as its journal."""
+        with self._locked():
+            return self._now()
+
     def _policy(self) -> tuple[AccountProductPolicy, DailyProductLimits | None]:
         account = validated_product_policy(
             self._session.scalar(
@@ -399,6 +404,7 @@ class PostgresqlDailyProductRepository:
                     if latest_security_profile(self._session.connection()) not in {
                         "gml-security-v21-daily-product",
                         "gml-security-v22-queue-budget",
+                        "gml-security-v23-source-schedule",
                     }:
                         return
                 admit_product_transaction(self._session)

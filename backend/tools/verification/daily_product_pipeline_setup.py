@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import sys
 import traceback
 from contextlib import contextmanager
 from dataclasses import replace
 from unittest.mock import patch
 
 import httpx
-from sqlalchemy import text
+from sqlalchemy import event, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from game_market_intel.api.bff_application_config import (
@@ -47,12 +49,43 @@ def mock_source_sockets(fixtures):
             "api.igdb.com": "igdb",
             "id.twitch.tv": "igdb",
             "api.isthereanydeal.com": "itad",
+            "opencritic-api.p.rapidapi.com": "opencritic",
+            "www.wikidata.org": "wikidata",
+            "store.steampowered.com": (
+                "steam_reviews"
+                if request.url.path.startswith("/appreviews/")
+                else "steam_store"
+            ),
         }.get(request.url.host)
         assert provider is not None, "Unrequested fixture host."
         return await fixtures.transport(provider).handle_async_request(request)
 
     # Full exceptions here contain only this fresh fictional fixture's data.
     # Keep the app's safe HTTP response unchanged.
+    from game_market_intel.api import bff_report_history_http
+
+    saved_error = bff_report_history_http.safe_report_error
+
+    def report_error(*args, **kwargs):
+        error = sys.exception()
+        if error is not None:
+            traceback.print_exception(error)
+        return saved_error(*args, **kwargs)
+
+    def database_error(context):
+        error = context.original_exception
+        print(
+            json.dumps(
+                {
+                    "synthetic_database_failure": type(error).__name__,
+                    "sqlstate": getattr(error, "sqlstate", None),
+                    "message": str(error),
+                }
+            ),
+            flush=True,
+        )
+
+    event.listen(Engine, "handle_error", database_error)
     with (
         patch(
             "httpx.AsyncHTTPTransport",
@@ -70,8 +103,12 @@ def mock_source_sockets(fixtures):
             "game_market_intel.api.bff_strategy.diagnostic_result_failure",
             side_effect=traceback.print_exception,
         ),
+        patch.object(bff_report_history_http, "safe_report_error", report_error),
     ):
-        yield
+        try:
+            yield
+        finally:
+            event.remove(Engine, "handle_error", database_error)
 
 
 def configure_local_cost(
@@ -107,7 +144,17 @@ def configure_local_cost(
     )
 
 
-def prepare(resources, *, capacity_wire=None):
+def prepare(
+    resources,
+    *,
+    capacity_wire=None,
+    discovery_wikidata=False,
+    source_streams=None,
+    source_fixture=None,
+    wikidata_fixture=None,
+    visual_fixture=None,
+    browser_revalidation=False,
+):
     admin, runtime, url, roles, receiver, checker, owners = resources
     active_owners = owners if capacity_wire is not None else owners[:2]
     root = calibrated_cost_policy()
@@ -120,6 +167,8 @@ def prepare(resources, *, capacity_wire=None):
         # Cumulative occupations retain request maxima, not actual response bytes.
         # Ninety requests at the largest preparation cap (512 KiB) are finite.
         source_byte_limit=90 * 524_288 if capacity_wire is not None else 2_097_152,
+        discovery_wikidata=discovery_wikidata,
+        source_streams=source_streams,
     )
     value = root.model_dump()
     value.update(version=root.version + ".translation-v1", translation_output=32768)
@@ -191,9 +240,20 @@ def prepare(resources, *, capacity_wire=None):
             ),
         }
     )
+    if source_streams and "opencritic" in source_streams:
+        values["GMI_BFF_OPENCRITIC_API_KEY"] = "synthetic-critic-key"
+    if visual_fixture is not None:
+        values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
+        values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
     config = load_bff_application_configuration(values)
     assert config is not None
-    gateway = gateway_for(resources, NEW, absent_first=False)
+    management_wires = []
+    gateway = gateway_for(
+        resources,
+        NEW,
+        absent_first=False,
+        wire_sink=management_wires.append if browser_revalidation else None,
+    )
     headers = []
     for index, owner in enumerate(active_owners):
         token = ApplicationSessionTokenCodec(config.session_keys).issue()
@@ -237,7 +297,9 @@ def prepare(resources, *, capacity_wire=None):
                 "Cookie": "__Host-gmi_session=" + token.wire_token,
             }
         )
-    fixtures, wiki, observations, clients = PrivateFixtures(), PrivateWikidata(), [], []
+    fixtures = source_fixture if source_fixture is not None else PrivateFixtures()
+    wiki = wikidata_fixture if wikidata_fixture is not None else PrivateWikidata()
+    observations, clients = [], []
     faults = [""]
 
     def model(_settings):
@@ -251,13 +313,19 @@ def prepare(resources, *, capacity_wire=None):
 
     factories = replace(
         closed_factories(),
-        management_transport=lambda: httpx.MockTransport(deny),
+        # A long browser hold may outlast the ten-minute password observation.
+        # Reuse the exact finite fictional profiles used at issuance, not live IO.
+        management_transport=lambda: httpx.MockTransport(
+            management_wires[0] if browser_revalidation else deny
+        ),
         igdb_transport=lambda: HttpxIgdbIdentityTransport(
             transport=fixtures.transport("igdb")
         ),
         wikidata_identity=lambda: wiki,
         joint_transport=None,
-        private_visual_transport=lambda: httpx.MockTransport(deny),
+        private_visual_transport=lambda: httpx.MockTransport(
+            visual_fixture.wire if visual_fixture is not None else deny
+        ),
         # Exercise the adopted policy branch using fictional transports only.
         joint_synthetic=False,
         model_client=model,

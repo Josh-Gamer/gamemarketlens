@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
-from typing import Literal
-from uuid import UUID
+from typing import Literal, cast
+from uuid import UUID, uuid5
 
 import httpx
 from pydantic import SecretStr
@@ -65,6 +66,11 @@ from game_market_intel.services.research_report_execution import (
 from game_market_intel.services.source_acquisition import (
     SourceAcquisitionGate,
     SourceAcquisitionLease,
+)
+from game_market_intel.services.source_scheduler import (
+    SourceProvider,
+    SourceWaitRejected,
+    SourceWork,
 )
 from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
 from game_market_intel.sources.igdb_edition_profile import EditionBoundIgdbProfile
@@ -267,6 +273,11 @@ def ordinary_source_failure(
 ) -> OutcomeReason:
     if isinstance(error, JointMissing):
         return error.reason
+    if isinstance(error, SourceWaitRejected):
+        reason = error.outcome_reason
+        if reason is not None:
+            return reason
+        raise JointStop("internal_contract") from error
     if isinstance(error, (TimeoutError, httpx.TimeoutException)):
         return "timeout"
     if isinstance(error, httpx.TransportError) and provider_failures:
@@ -464,7 +475,7 @@ class JointGameEvidenceService:
         source_lease: SourceAcquisitionLease | None = None
         try:
             async with asyncio.timeout(EXECUTION_SECONDS):
-                if self._source_gate is not None:
+                if self._source_gate is not None and not self._source_gate.scheduled:
                     source_lease = await self._source_gate.acquire()
                 admitted = await execution.run(
                     lambda: self._admission.command(run, "admit"),
@@ -533,6 +544,35 @@ class JointGameEvidenceService:
             )
         }
 
+        @asynccontextmanager
+        async def source_slot(stream: Stream) -> AsyncIterator[None]:
+            gate = self._source_gate
+            if gate is None or not gate.scheduled:
+                async with streams:
+                    yield
+                return
+            loop = asyncio.get_running_loop()
+            provider = cast(
+                SourceProvider, "steam" if stream.startswith("steam_") else stream
+            )
+            work = SourceWork(
+                owner=run.owner,
+                request=uuid5(run.run_id, stream),
+                provider=provider,
+                purpose="report",
+                deadline=min(
+                    acquisition_deadline,
+                    loop.time() + (execution.deadline - self._clock()).total_seconds(),
+                ),
+                service_seconds=STREAM_SECONDS[stream] + 4.0,
+                operation=run.run_id,
+                step=stream,
+            )
+            # Wait without holding another provider, a stream semaphore or SQL
+            # transaction. The turn includes source admission and owned cleanup.
+            async with gate.provider(work):
+                yield
+
         async def collect(
             stream: Stream,
         ) -> tuple[SourceOutcome, JointCollected | None]:
@@ -569,7 +609,7 @@ class JointGameEvidenceService:
                     manifest=manifest.manifest_id,
                 ), None
             assert grant is not None and use is not None
-            async with streams:
+            async with source_slot(stream):
                 execution.check()
                 try:
                     source_admission = await execution.run(
@@ -616,6 +656,7 @@ class JointGameEvidenceService:
                     scope,
                     provider_locks[provider],
                     execution=execution,
+                    source_gate=self._source_gate,
                     isolate_provider_failures=self._auxiliary_conflicts,
                     wikidata_entity_response_bytes=wiki_bytes,
                     transport=underlying,
@@ -798,6 +839,16 @@ class JointGameEvidenceService:
         ) -> tuple[SourceOutcome, JointCollected | None]:
             try:
                 return await collect(stream)
+            except SourceWaitRejected as error:
+                reason = ordinary_source_failure(error)
+                if self._source_failure is not None:
+                    self._source_failure(stream, "admission", reason, error)
+                return _outcome(
+                    stream,
+                    reason,
+                    requested=stream in scope.requested_streams,
+                    manifest=manifest.manifest_id,
+                ), None
             except JointStop as error:
                 execution.stop()
                 if self._source_stop is not None:

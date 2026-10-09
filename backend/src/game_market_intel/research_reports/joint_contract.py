@@ -225,6 +225,8 @@ class BindingExclusion(Closed):
         "binding_unverified",
         "provider_permission",
         "provider_quota",
+        "source_queue_busy",
+        "source_wait_expired",
         "timeout",
         "upstream_unavailable",
         "invalid_upstream_response",
@@ -512,6 +514,8 @@ OutcomeReason = Literal[
     "binding_absent",
     "use_not_admitted",
     "not_configured",
+    "source_queue_busy",
+    "source_wait_expired",
     "timeout",
     "upstream_unavailable",
     "invalid_upstream_response",
@@ -590,6 +594,15 @@ class SourceOutcome(Closed):
         ):
             if stamp is not None:
                 utc(stamp)
+        if self.reason in {"source_queue_busy", "source_wait_expired"} and (
+            self.disposition != "excluded"
+            or self.attempt_at is not None
+            or self.started_at is not None
+            or self.authorized_dispatch_count
+            or self.observed_response_count
+            or self.attempt_count
+        ):
+            raise ValueError("Unstarted source waiting cannot imply a dispatch.")
         rejected_identity = self.reason in {"identity_conflict", "binding_unverified"}
         if rejected_identity and (
             self.disposition != "excluded"

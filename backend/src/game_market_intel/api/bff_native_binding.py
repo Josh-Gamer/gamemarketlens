@@ -46,7 +46,11 @@ if TYPE_CHECKING:
 
 
 async def review_native_binding(
-    runtime: BffTrialResearch, owner: UUID, request: NativeBindingRequest
+    runtime: BffTrialResearch,
+    owner: UUID,
+    request: NativeBindingRequest,
+    *,
+    source_deadline: float | None = None,
 ) -> NativeBindingReview | JointIdentityData:
     runtime.require_owner(owner)
     window = await await_worker(partial(runtime.admission.window, owner))
@@ -73,6 +77,8 @@ async def review_native_binding(
         owner,
         "steam" if request.provider == "steam_store" else request.provider,
         isolate_provider_failures=True,
+        source_gate=runtime.source_gate,
+        source_deadline=source_deadline,
         transport=resources.transport_factory(request.provider)
         if resources.transport_factory
         else None,
@@ -217,6 +223,8 @@ async def review_native_binding(
             runtime.observation,
             auxiliary_conflicts=True,
             verified_bindings=revised.bindings,
+            source_gate=runtime.source_gate,
+            source_deadline=source_deadline,
         )
         failed = {e.stream: e for e in (*revised.binding_exclusions, *exclusions)}
         for item in added:

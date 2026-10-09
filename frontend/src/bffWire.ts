@@ -176,6 +176,8 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   forbidden: ["The research request was not authorized."],
   authentication_required: ["An active application session is required."],
   service_unavailable: ["The research service is unavailable."],
+  source_queue_busy: ["A source lookup could not enter the bounded queue. This step sent no request. Other sources may still be available."],
+  source_wait_expired: ["A source lookup could not start within the remaining time. This step sent no request. Other sources may still be available."],
   search_recovery_required: ["A source request did not finish safely. Game search requires operator recovery; repeated searches will not resolve this. Share the diagnostic ID with the site operator."],
   research_cost_unavailable: ["The service could not verify the model execution allowance. Share the diagnostic ID with the site operator. Do not repeatedly submit this request."],
   research_cost_recovery_required: ["A previous model task has unconfirmed usage and is holding the execution slot. The site operator must reconcile it before research can resume. Repeated clicks will not clear it. Share the diagnostic ID."],

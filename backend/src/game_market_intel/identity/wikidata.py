@@ -9,6 +9,7 @@ import re
 import threading
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import UTC, datetime
@@ -621,7 +622,9 @@ class WikidataIdentityService:
         client: WikidataIdentityClient,
         *,
         clock: Callable[[], float] = time.monotonic,
+        source_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None,
     ) -> None:
+        self._source_scope = source_scope or nullcontext
         self._client = client
         self._clock = clock
         self._active_guard = threading.Lock()
@@ -734,7 +737,8 @@ class WikidataIdentityService:
                 409,
             )
         try:
-            return await self._resolve(request, include_match_enrichment=False)
+            async with self._source_scope():
+                return await self._resolve(request, include_match_enrichment=False)
         finally:
             self._active_guard.release()
 
@@ -751,7 +755,8 @@ class WikidataIdentityService:
                 409,
             )
         try:
-            return await self._resolve(request, include_match_enrichment=True)
+            async with self._source_scope():
+                return await self._resolve(request, include_match_enrichment=True)
         finally:
             self._active_guard.release()
 

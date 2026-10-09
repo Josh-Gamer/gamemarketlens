@@ -40,6 +40,7 @@ async def selected_wikidata_binding(
     *,
     auxiliary_conflicts: bool = False,
     discover_critic: bool = False,
+    source_deadline: float | None = None,
 ) -> tuple[JointBinding, ...]:
     try:
         return await _selected_wikidata_binding(
@@ -49,6 +50,7 @@ async def selected_wikidata_binding(
             qid,
             auxiliary_conflicts=auxiliary_conflicts,
             discover_critic=discover_critic,
+            source_deadline=source_deadline,
         )
     except (
         WikidataIdentityServiceError,
@@ -67,6 +69,8 @@ async def selected_wikidata_binding(
                 reason = "invalid_upstream_response"
             elif isinstance(error, WikidataIdentityServiceError):
                 categories: dict[str, OutcomeReason] = {
+                    "identity_source_queue_busy": "source_queue_busy",
+                    "identity_source_wait_expired": "source_wait_expired",
                     "identity_timeout": "timeout",
                     "identity_rate_limited": "transient_rate_limit",
                     "identity_response_invalid": "invalid_upstream_response",
@@ -85,6 +89,7 @@ async def _selected_wikidata_binding(
     *,
     auxiliary_conflicts: bool = False,
     discover_critic: bool = False,
+    source_deadline: float | None = None,
 ) -> tuple[JointBinding, ...]:
     if qid is None:
         return ()
@@ -98,10 +103,11 @@ async def _selected_wikidata_binding(
         ):
             return ()
     # Client-supplied QIDs are hints only. Never promote a name match into a binding.
-    async with asyncio.timeout(8):
-        response = await TrialWikidataIdentityClient(
-            transport, client
-        ).get_match_entities((qid,), scope.locale, timeout_seconds=8)
+    async with transport.source_scope("wikidata", deadline=source_deadline):
+        async with asyncio.timeout(8):
+            response = await TrialWikidataIdentityClient(
+                transport, client
+            ).get_match_entities((qid,), scope.locale, timeout_seconds=8)
     payload = _json_payload(
         response,
         MATCH_ENRICHMENT_RESPONSE_BYTES,

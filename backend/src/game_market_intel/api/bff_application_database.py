@@ -367,7 +367,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 73"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 76"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -404,6 +404,14 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             execution_profile = risk_profile = queue_profile = False
             daily_product_profile = automatic_recovery_profile = False
             product_execution_profile = ""
+            source_schedule_profile = False
+            from game_market_intel.storage.postgresql.source_schedule_catalog import (
+                FUNCTIONS as SOURCE_FUNCTIONS,
+            )
+            from game_market_intel.storage.postgresql.source_schedule_schema import (
+                TABLES as SOURCE_TABLES,
+            )
+
             cost_input_profile = finite_risk_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
@@ -427,6 +435,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     if profile in PRODUCT_EXECUTION_CONTRACTS:
                         admit_product_execution_catalog(connection)
                         product_execution_profile = profile
+                        source_schedule_profile = (
+                            profile == "gml-security-v23-source-schedule"
+                        )
                         daily_product_profile = automatic_recovery_profile = True
                         cost_input_profile = finite_risk_profile = True
                         execution_profile = risk_profile = queue_profile = True
@@ -625,6 +636,18 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] not in DAILY_PRODUCT_TABLES]
+            source_rows = [row for row in tables if row[0] in SOURCE_TABLES]
+            if bool(source_rows) != source_schedule_profile:
+                raise BffDatabaseAdmissionError()
+            if source_rows:
+                if len(source_rows) != len(SOURCE_TABLES) or any(
+                    tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                    or row[5]
+                    or row[6]
+                    for row in source_rows
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] not in SOURCE_TABLES]
             strategy_tables = {*STRATEGY_TABLES, "strategy_recoveries"}
             strategy_rows = [row for row in tables if row[0] in strategy_tables]
             if strategy_rows:
@@ -974,7 +997,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "592"
+                        "613"
+                        if source_rows
+                        else "592"
                         if daily_rows
                         else "553"
                         if automatic_rows
@@ -1051,6 +1076,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (set(MODEL_QUEUE_TABLES) if queue_rows else set())
                 | (set(AUTOMATIC_RECOVERY_TABLES) if automatic_rows else set())
                 | (set(DAILY_PRODUCT_TABLES) if daily_rows else set())
+                | (set(SOURCE_TABLES) if source_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -1071,7 +1097,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "126"
+                        "130"
+                        if source_schedule_profile
+                        else "126"
                         if daily_product_profile
                         else "116"
                         if automatic_recovery_profile
@@ -1174,6 +1202,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     for row in functions
                     if row[0] != saved_image_read_catalog.FUNCTION
                 ]
+            source_functions = [row for row in functions if row[0] in SOURCE_FUNCTIONS]
+            if bool(source_functions) != source_schedule_profile:
+                raise BffDatabaseAdmissionError()
+            if source_functions:
+                if len(source_functions) != len(SOURCE_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in source_functions:
+                    permitted = (
+                        category == "authenticated" and row[0] == "source_turn_command"
+                    )
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [row for row in functions if row[0] not in SOURCE_FUNCTIONS]
             daily_functions = [
                 row for row in functions if row[0] in DAILY_PRODUCT_FUNCTIONS
             ]

@@ -19,6 +19,7 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
@@ -110,6 +111,7 @@ def test_prepare_retains_only_accounted_verified_native_title(case: str) -> None
                 transport_factory=fixture.transport,
             ),
             observation=None,
+            source_gate=SourceAcquisitionGate(),
         ),
     )
     result = asyncio.run(
