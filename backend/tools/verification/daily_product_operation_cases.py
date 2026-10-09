@@ -28,9 +28,18 @@ def verify(resources, proofs, output):
     admin, runtime, *_, owners = resources
     owner, proof = owners[2], proofs[2]
     passed = []
+    admission_clock = None
+
+    class SyntheticClockUnitOfWork(PostgresqlAuthenticatedPersistenceUnitOfWork):
+        @property
+        def daily_products(self):
+            repository = super().daily_products
+            if admission_clock is not None:
+                repository._now = lambda: admission_clock
+            return repository
 
     def factory(target):
-        return PostgresqlAuthenticatedPersistenceUnitOfWork(
+        return SyntheticClockUnitOfWork(
             runtime.factories.authenticated, owner_user_id=target
         )
 
@@ -71,10 +80,12 @@ def verify(resources, proofs, output):
         context = ProductExecutionContext(owner, uuid4(), uuid4().hex * 2)
         operation = uuid4()
         start = datetime.now(UTC) - PRODUCT_LEASE + timedelta(seconds=12)
+        # Simulate valid admission at creation, then resume the wall clock for
+        # actual SQL expiry/cleanup. Never weaken the remaining-budget guard.
+        admission_clock = start
         baseline = counters()
         with authorization_scope(proof), factory(owner) as u:
             repository = u.daily_products
-            repository._now = lambda: start
             reserved = repository.reserve(
                 context.attempt_id, context.request_sha256, "report", plan
             ).attempt
@@ -132,6 +143,7 @@ def verify(resources, proofs, output):
                     ),
                     {"o": operation},
                 )
+        admission_clock = None
         remaining = (reserved.expires_at - datetime.now(UTC)).total_seconds()
         assert 0 < remaining <= 12, "Binding fixture must finish inside its lease."
         sleep(remaining + 0.05)

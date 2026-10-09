@@ -96,6 +96,7 @@ def install(connection: Connection) -> None:
         "gml-security-v19-cost-input",
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
+        "gml-security-v22-queue-budget",
     }:
         raise ValueError("Saved image reading requires an admitted private profile.")
     admit_password_catalog(connection, revision=profile)

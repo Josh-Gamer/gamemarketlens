@@ -1,0 +1,176 @@
+# Finite model queue and remaining execution budget
+
+Status: uncommitted implementation candidate, October9 2026. Current production
+remains SC21/r1dp0052; no SC22 adoption or new paid generation is claimed.
+This is priority one of the existing Goal, following
+[queued cancellation](execution-wait-budget.md). Source scheduling, account-fair
+entry, login/Auth0 and the separately requested idle60-minute work follow.
+
+## Scope and verification ownership
+
+Base authority is9a682e932f1f27fb492b14c85c67266ee4305ee8, verified through fresh
+native fetch, HEAD/main/origin/main/FETCH_HEAD/direct remote and connector.
+The exact prepared dependency-security-repair worktree keeps its Setup marker,
+editable Python and sibling Node trees. No dependency installation/configuration
+or private credential use belongs to this slice.
+
+Changed owners: PostgreSQL queue/admission/profile catalogs and migration,
+product-stage budget guard, frontend tracked-product response observation.
+Local acceptance owns focused Python/TypeScript, restricted PostgreSQL
+migration/rollback/runtime, and affected browser behavior. Actual material CI
+owns complete backend, dual typing, guarded CLI and frontend suite/build.
+Complete local suites are NOT RERUN - CI-owned. Delivery, actual material CI
+and separate production adoption remain pending; local browser acceptance is
+recorded below. The two entry-file status correction owns later delivery facts.
+
+## Candidate behavior
+
+SC22/r4qw0053 changes the durable waiting ticket from60 to330 seconds. The
+application uses the same finite bound, two-second claims, no open transaction
+while sleeping, one entry and no automatic requeue. Cancellation and a late claim
+at/after the deadline cannot return execution permission. FIFO, queue capacity12,
+ready lease15, execution lease300, two execution slots and all risk/fee/session
+guards remain unchanged. Longer queues may still expire; this is not a promise
+that every queued request will execute.
+
+A protected product checks its remaining exact plan at binding, successful queue
+entry/claim and before fee reservation, under the existing shared-fee then owner
+lock order. It refuses dispatch without time for the current operation, remaining
+required operations, their later queue waits and publication/close margins.
+A failed check rolls back the binding. No waiting fee reservation is created;
+remote unknowns still retain their actual risk.
+
+The current candidate caps are root270 seconds (including its source phase),
+strategy120 and translation270, plus30 seconds of completion work per operation.
+Three330-second queue waits plus these caps/margins sum to1740 seconds. This is
+boundary arithmetic, not a measured production latency distribution or the final
+product30-minute decision. The later user-requested slow-response/recovery slice
+must independently audit the whole pipeline, including session60 and actual
+affected stage boundaries. New6/8/10 or B/C/D plans require fresh calibration.
+
+Tracked product responses remain observable for1830 seconds (server product
+lifetime plus30-second receiving grace); ordinary reads and untracked execution
+retain their existing limits. This does not extend server execution, sessions,
+leases or model polling, and cannot submit a replacement request.
+
+## Evidence and retained failures
+
+Focused queue/budget/catalog selection passed165 Python tests across9 files;
+the final11 budget tests also passed after an assertion type-narrowing correction.
+Focused22-file mypy and frontend typecheck passed. Canonical focused Vitest
+passed77 tests in5 files with default workers/isolation and no retries.
+Ruff/format passed27 changed Python files plus the later operation-clock fixture.
+The80-second predecessor, late claims, cancellation, session/absolute deadlines
+and exact remaining-plan boundaries are explicitly offline simulations.
+
+Fresh PostgreSQL18.6 cluster4f4145d9e0b4 passed restricted SC21/SC22 startup,
+migration rollback, frozen catalog, exact queue-body comparison and retained
+rows. Two held root operations kept a third owner waiting at synthetic age80s;
+closing one allowed its reservation, with active count still2. Ready cancellation,
+late claim rejection and insufficient-product-budget rollback preserved counters.
+No production SQL or external provider/model request ran.
+
+The SC22 protected ASGI pipeline on fresh clusterc8e0dceae755 passed five-stage
+completion/save/reopen, intentional-language-failure partial preservation,
+translation/strategy extensions, child lineage, duplicate replay and cross-owner
+rejection. Its four formal protected exports passed bindings and searchable text:
+root English/Simplified/Traditional and Simplified child,18 pages each.
+PDF sizes194126/272733/283130/273236 bytes; artifacts and full hashes remain in
+the external gml-queue-pipeline-c8e0dceae755 evidence directory. These are actual
+synthetic exports, not new72-page visual-layout acceptance.
+SC21 operation/lock compatibility on fresh cluster34481039adf6 passed bound,
+queued and reserved worker-loss atomic cleanup, no replay, shared-before-owner
+lock ordering, timeout rollback/recovery and auth/preauth locks. Its fixture
+simulates valid admission at creation, then resumes the wall clock for SQL expiry;
+it does not bypass the new budget guard or alter production clocks.
+
+Offline in-app browser acceptance through actual App components recorded exactly
+one product POST5ad1fb74-268b-46d4-87f3-1e429b00c91a. A synthetic network failure
+became read-only running status; navigation to Library recovered a partial result
+and opened report-4f50cb9e081a with14 sections. The retained request log contains
+only status/detail/analysis/language/artwork reads after that one POST.
+The fixture overrides transport; actual1830-second transport boundaries are
+covered by fake-timer tests, not claimed as a30-minute wall-clock browser run.
+No layout, copy or export rendering changes require renewed200%/reflow/PDF layout
+acceptance; prior unchanged-byte evidence is reused, not relabeled as new passes.
+
+Catalog preparation on a fresh task PostgreSQL18.6 passed migration rollback,
+data preservation and exact queue-body comparison. The frozen successor digest
+is9197718cb8e4927d434be7f6a1cebf8dc1357922f1fcd0578df644d561ced249.
+The first runtime invocation also passed restricted SC21 and SC22 application,
+password and operator startup, then failed because the new fixture omitted its
+synthetic fee configuration; the operator correctly refused an absent control.
+The correction installs the finite synthetic policy through the existing
+restricted operator interface. A second invocation passed the two-slot/third-owner,
+80-second ticket, cancellation and unchanged-fee assertions but failed the
+insufficient-budget assertion: the fixture modified one transient repository
+object and invoked another. The correction retains and invokes the same object.
+Neither failed runtime invocation is a pass; the corrected fresh-cluster result
+is separately recorded above. Initial mypy found one literal-union narrowing
+error in the new test; an explicit two-value assertion preserves its coverage.
+A too-narrow mypy command then omitted source owners and produced13 untyped-import
+errors; the complete focused22-file selection passed without ignores or stubs.
+
+The local Vite fixture initially warned that entry dependency scanning failed,
+then optimized its actual imports. Reload after that optimization rendered the
+fixture without console errors. No dependency/config repair was performed.
+One redundant hold-selector action and one saved-link-as-button locator failed;
+fresh DOM corrected these tool locators. A pointer selection produced no change;
+keyboard activation verified selection, generation and navigation successfully.
+Initial new-file lint/format and an overlong SQL literal were corrected without
+changing assertions. Several read-only rg commands used unsupported Windows
+wildcards; corrected searches use directory/glob arguments. No dependency,
+assertion, retry or worker policy was weakened.
+
+At07:09:10 UTC, after the user's renewed login, supplementary read-only acceptance
+of the previously deployed9a984df succeeded: three saved Library entries, existing
+English Sekiro/14 sections, decoded1920x1080 artwork, no alert, enabled PDF
+control, and44/44 retained Evidence facts. PDF was not downloaded and no new
+research/model/source/image-generation action was performed. The first attempted
+Evidence locator used button instead of its tab accessibility role; fresh DOM
+inspection corrected that local locator before the successful read. This closes
+the prior slice's pending readback only; it is not SC22 acceptance.
+
+## Compatible deployment and recovery
+
+Code first must independently admit the actual SC21 baseline and target SC22
+catalogs. SC20 is retained history, not a permanent compatibility requirement or
+adoption task; removing old runtime branches is outside this slice. While SQL
+remains SC21 its ticket still expires after60 seconds; Python cannot extend it.
+Only a separately authorized, quiescent production adoption activates SC22.
+Migration requires disabled admission, no active execution and no live queue;
+its transaction has bounded lock/statement timeouts and preserves all rows.
+A precommit failure rolls back to SC21. After SC22 commits, recovery uses a
+compatible binary or reviewed forward migration, never an old incompatible
+binary or destructive schema downgrade. CI-gated Render deployment precedes
+production SQL. No production window, wider concurrency or service upgrade is
+implied. The concrete bounded adoption checklist is:
+
+1. Reconcile pushed material SHA, green actual CI and Render Live at that SHA.
+   Independently confirm current productionSC21/r1dp0052 and its frozen catalog,
+   available recovery point, exact role grants, admission/risk/fee counters and
+   zero active or waiting/ready/running/recovering queue rows.
+2. With one explicit production window, retain original admission settings, close
+   research admission and stop the existing service. Do not change slots, prices,
+   session policy, old fees or recovery enablement.
+3. Existing migration principal applies onlyr4qw0053 in one bounded transaction.
+   Verify the expectedSC22 catalog digest, marker, revision and exact intended
+   function delta before commit. Any failed precondition/timeout rolls back and
+   stops; restore service/admission only against a verified compatible state.
+4. An independent connection reads backSC22, grants, balances, risk/old fee rows,
+   data counts and zero execution/queue residue. Restore the same compatible
+   service and original admission settings; do not roll code back to anSC21-only
+   binary after commit.
+5. Read-only health, session, existing Library/report/Evidence/artwork/PDF paths
+   verify compatibility. No new research, model, source or image acquisition;
+   reuse the completed three-account baseline. Any additional real generation
+   requires its own scope and budget.
+
+Documentation review: README and maintained architecture gain only the versioned
+budget/adoption contract; handoff and ledger own this slice's delivery state.
+AGENTS, architecture/positioning/walkthrough compatibility entries and their
+unaffected guides retain their scope. The old docs/sample_report.md was moved to
+docs/guides/legacy/sample_report.md; that preserved synthetic sample is unchanged.
+No source family, public access, retention, export layout or Release changes.
+Task-only evidence directories and stopped disposable databases may be retained;
+no recursive deletion is required.

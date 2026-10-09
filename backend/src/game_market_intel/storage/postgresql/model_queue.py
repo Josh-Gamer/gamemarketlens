@@ -15,6 +15,10 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.execution_wait_budget import (
+    QUEUE_POLL_SECONDS,
+    QUEUE_WAIT_SECONDS,
+)
 from game_market_intel.research_reports.model_execution import ExecutionKind
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
 from game_market_intel.research_reports.product_execution import (
@@ -99,14 +103,14 @@ class PostgresqlModelQueue:
     ) -> None:
         started = self._clock()
         try:
-            for attempt in range(31):
-                if cancelled() or self._clock() - started >= 60:
+            for attempt in range(QUEUE_WAIT_SECONDS // QUEUE_POLL_SECONDS + 1):
+                if cancelled() or self._clock() - started >= QUEUE_WAIT_SECONDS:
                     raise ModelQueueUnavailable("queue_expired")
                 result = self._command(
                     owner, kind, operation, "enter" if attempt == 0 else "claim"
                 )
                 if result == "ready":
-                    if cancelled():
+                    if cancelled() or self._clock() - started >= QUEUE_WAIT_SECONDS:
                         raise ModelQueueUnavailable("queue_expired")
                     return
                 if result == "authentication_required":
@@ -132,7 +136,10 @@ class PostgresqlModelQueue:
                     raise failures[result]
                 if result != "waiting":
                     raise ResearchCostUnavailable()
-                self._wait(2)
+                remaining = QUEUE_WAIT_SECONDS - (self._clock() - started)
+                if remaining <= 0:
+                    raise ModelQueueUnavailable("queue_expired")
+                self._wait(min(QUEUE_POLL_SECONDS, remaining))
             raise ModelQueueUnavailable("queue_expired")
         except BaseException as error:
             if not (

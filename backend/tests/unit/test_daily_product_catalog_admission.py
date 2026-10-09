@@ -12,7 +12,7 @@ from game_market_intel.storage.postgresql.daily_product_admission import (
 
 TARGET = (
     "game_market_intel.storage.postgresql.daily_product_admission."
-    "admit_daily_product_catalog"
+    "admit_product_execution_catalog"
 )
 
 

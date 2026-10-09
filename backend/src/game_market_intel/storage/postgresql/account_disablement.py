@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    daily_product = revision == "gml-security-v21-daily-product"
+    queue_budget = revision == "gml-security-v22-queue-budget"
+    daily_product = queue_budget or revision == "gml-security-v21-daily-product"
     automatic_recovery = daily_product or revision == "gml-security-v20-auto-recovery"
     cost_input = automatic_recovery or revision == "gml-security-v19-cost-input"
     finite_risk = cost_input or revision == "gml-security-v18-finite-risk"
@@ -580,6 +581,10 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             "all_triggers": next(iter(all_triggers.values())),
         }
         expected = daily_product_catalog.DAILY_PRODUCT_SHA256
+        if queue_budget:
+            from game_market_intel.storage.postgresql import model_queue_budget_catalog
+
+            expected = model_queue_budget_catalog.QUEUE_BUDGET_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -705,6 +710,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v19-cost-input",
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
+        "gml-security-v22-queue-budget",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

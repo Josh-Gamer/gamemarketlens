@@ -25,7 +25,10 @@ The SC21 [product coordinator](docs/project/daily-product-admission.md) binds
 required stages to one request and counts complete success only after validation,
 saving and reopening. Interrupted browser requests recover through read-only
 status checks; partial saved results remain explicit. Schema adoption is separate
-from this implemented capability.
+from this implemented capability. The [queue budget successor](docs/project/model-queue-deadline.md)
+uses a finite 330-second wait and checks the complete remaining plan before stage
+admission. It preserves two execution slots, cancellation, fee protection and
+session deadlines. The durable longer wait requires separate SC22 adoption.
 
 A saved private joint report supports English, Simplified Chinese and Traditional
 Chinese versions of the same research. Generate saves the original, then the server

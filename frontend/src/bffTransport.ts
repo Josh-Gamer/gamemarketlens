@@ -275,8 +275,12 @@ export class BffTransport {
       init.body = body;
     }
     try {
-      // Identity can wait 10 seconds before its unchanged bounded source work.
-      const deadline = operation === "search" || operation === "prepareTrial" ? 45_000 :
+      // Tracked products include root, strategy and language under their server
+      // 30-minute boundary. The extra 30 seconds only receives the final status;
+      // it never extends execution, session authorization or a provider lease.
+      // Ordinary reads retain their existing independent response limits.
+      const deadline = productId !== undefined ? 1_830_000 :
+        operation === "search" || operation === "prepareTrial" ? 45_000 :
         operation === "reportStrategy" ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {

@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v21-daily-product":
+        if profile == "gml-security-v22-queue-budget":
+            from game_market_intel.storage.postgresql import model_queue_budget_catalog
+
+            model_queue_budget_catalog.admit_queue_budget_catalog(connection)
+        elif profile == "gml-security-v21-daily-product":
             from game_market_intel.storage.postgresql import daily_product_catalog
 
             daily_product_catalog.admit_daily_product_catalog(connection)

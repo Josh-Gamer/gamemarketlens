@@ -6,29 +6,35 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [queued cancellation and strategy deadlines](docs/project/execution-wait-budget.md)
-material9a984df9d4e95c50d698cb49c8c2b801d1fbf3ee is FF-pushed with native/connector
-agreement. Queued root cancellation signals and drains its worker, including
-racing reservation cleanup. Strategy execution starts after queue admission and
-its provider wait shares the plan deadline; unknown fees remain protected.
-Actual CI37895110557/job113704591870 passed12252 backend/two existing skips,
-965-file Linux/win32 typing,1271-file Ruff/format and two guarded offline CLI
-paths. Focused72 regressions passed. Unchanged frontend/extension/layout gates
-were not rerun. SC20/SC21 SQL and max2 are unchanged; no production migration.
-Render automatic dep-db48ulavcj2c73cv8n0g showed9a984df Live06:54Z at0.5c-512mb.
-Supplementary private report readback is pending renewed login: the existing
-Chrome session expired and the password was not auto-filled. No new generation,
-download or paid acceptance was attempted. This does not pass the new readback.
-The same Goal next completes versioned queue deadlines (runtime/SQL still60s),
-source scheduling and account-fair entry, then login-intent local semantics,
-Auth0 brand/email copy and reset-success return. All six remain short of A–D.
+October9: [queue and remaining-plan budgets](docs/project/model-queue-deadline.md)
+are prepared on codex/model-queue-deadline from verified9a682e93. SC22/r4qw0053
+versions the durable wait60→330s; the remaining-plan guard includes later queue,
+execution and completion work without changing two slots, fees or session policy.
+Focused165 Python tests, final11 budget regressions,22-file mypy, frontend typing
+and77 Vitest tests passed. Fresh native SC21/SC22 catalog/rollback/queue,
+SC22 protected five-stage save/reopen/partial/child and four18-page vector exports
+passed. SC21 worker-loss cleanup/lock recovery and offline browser one-POST
+running→partial→saved report also passed. Complete suites are CI-owned, not rerun
+locally. Retained failures, simulation limits and concrete adoption checklist
+are in the primary record. Material Git/actual CI/deployment/adoption are pending.
+Production remains recorded SC21; do not assume candidate330s is active.
+
+The preceding cancellation fix9a984df remains CI/deployed as recorded in
+[its primary record](docs/project/execution-wait-budget.md). Supplementary
+Chrome readback07:09:10Z now passed after user login: three Library entries,
+existing English Sekiro/14 chapters/44 Evidence facts, decoded artwork and
+enabled PDF control. No generation or download. This closes its pending readback.
+
+Continue the same Goal: source scheduling and account-fair entry, then login
+notice/Auth0 brand/email/reset return, then idle60 and independent slow-response/
+product30-minute assessment. None of these sub-slices completes A–D or the Goal.
 
 [SC21 sustained local capacity](docs/project/queue-fairness-capacity.md)
 material60fd72b7/b58fee9e remains accepted by CI37891978934 and the restricted
 0.5 CPU/512 MiB three-wave/nine-product/45-response test: full stages, idempotency,
 saving/reopening and concurrent read/PDF; final held/active/waiting/ready zero.
-Its06:22Z Chrome Library/English Sekiro/44 Evidence/artwork/PDF-control readback
-remains the last completed private observation. Retained native/CI failures and
+Its earlier06:22Z Chrome Library/English Sekiro/44 Evidence/artwork/PDF-control
+readback remains accepted in its dated scope. Retained native/CI failures and
 the original three-account baseline remain; no hosted sustained-capacity claim.
 
 [Dependency security and workspace repair](docs/project/dependency-security-repair.md)

@@ -3,6 +3,19 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Queue and remaining-plan budgets
+
+[Primary record](../project/model-queue-deadline.md): SC22/r4qw0053 candidate
+wait330s, complete remaining-plan admission and tracked product observation;
+max2, fee/unknown-risk and session limits preserved. Focused165 Python/final11,
+22-file typing, frontend typing/77 tests passed. Fresh SC21/22 migration/rollback,
+queue, protected five-stage/save/reopen/partial/child/four vector exports and
+SC21 worker-loss/locks passed; offline browser kept one POST while reading status
+and reopening saved partial output. Simulations are not real-model latency.
+Material delivery/CI/deployment/production adoption pending at this entry.
+The prior cancellation slice's user-assisted07:09:10Z existing-report readback
+is now complete, with no new paid generation. Goal remains active.
+
 ## October9 UTC — Queued cancellation and strategy deadlines
 
 [Primary record](../project/execution-wait-budget.md):9a984df9 is FF-pushed;

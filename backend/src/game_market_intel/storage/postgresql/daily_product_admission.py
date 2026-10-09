@@ -10,8 +10,8 @@ from __future__ import annotations
 from sqlalchemy import event
 from sqlalchemy.orm import Session, SessionTransaction
 
-from game_market_intel.storage.postgresql.daily_product_catalog import (
-    admit_daily_product_catalog,
+from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
+    admit_product_execution_catalog,
 )
 
 _KEY = "gml_daily_product_catalog_transaction"
@@ -40,7 +40,7 @@ def admit_product_transaction(session: Session) -> None:
         raise ValueError("Product catalog requires an active transaction.")
     if session.info.get(_KEY) is transaction:
         return
-    admit_daily_product_catalog(connection)
+    admit_product_execution_catalog(connection)
     if not session.info.get(_HOOK):
         event.listen(session, "after_soft_rollback", _invalidate)
         session.info[_HOOK] = True

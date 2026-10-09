@@ -117,6 +117,8 @@ def verify(
             ),
             flush=True,
         )
+        if catalog_only:
+            return proofs, originals
         if not catalog_only:
             from tools.verification.research_trial_profiles import verify as profiles
 

@@ -54,7 +54,7 @@ STAGES = [
 ]
 
 
-def verify(resources, output):
+def verify(resources, output, *, queue_budget=False):
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, _, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -63,6 +63,9 @@ def verify(resources, output):
     try:
         with migration.connect() as connection:
             install(connection)
+        if queue_budget:
+            with migration.connect() as connection:
+                pg._run_alembic(connection, "upgrade", "r4qw0053")
     finally:
         migration.dispose()
     app, headers, fixtures, observations, clients, faults = prepare(resources)
@@ -230,6 +233,7 @@ def verify(resources, output):
     assert all(client.closed for client in clients)
     result = dict(
         scope="fresh native PostgreSQL + protected ASGI + synthetic source/model IO",
+        queue_budget=queue_budget,
         cases=cases,
         extensions=extensions,
         continuation=continuation,
@@ -252,6 +256,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
+    parser.add_argument("--queue-budget", action="store_true")
     args = parser.parse_args()
     if not args.child:
         completed = subprocess.run(
@@ -266,6 +271,7 @@ def main():
                 "--output",
                 str(args.output),
                 "--child",
+                *(["--queue-budget"] if args.queue_budget else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -278,7 +284,7 @@ def main():
         installed_offline_cli_guards(),
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
-        verify(resources, args.output)
+        verify(resources, args.output, queue_budget=args.queue_budget)
 
 
 if __name__ == "__main__":

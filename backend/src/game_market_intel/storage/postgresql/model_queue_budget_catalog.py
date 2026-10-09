@@ -1,0 +1,41 @@
+"""Frozen SC22 queue budget; SC20/SC21 predecessors remain independently admitted."""
+
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.daily_product_catalog import (
+    DAILY_PRODUCT_CONTRACT,
+    admit_daily_product_catalog,
+    daily_product_snapshot,
+)
+from game_market_intel.storage.postgresql.private_visual_schedule import admit
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    catalog_fingerprint,
+)
+from game_market_intel.storage.postgresql.security_contract import (
+    latest_security_profile,
+)
+
+QUEUE_BUDGET_CONTRACT = "gml-security-v22-queue-budget"
+PRODUCT_EXECUTION_CONTRACTS = frozenset({DAILY_PRODUCT_CONTRACT, QUEUE_BUDGET_CONTRACT})
+# Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
+QUEUE_BUDGET_SHA256 = "9197718cb8e4927d434be7f6a1cebf8dc1357922f1fcd0578df644d561ced249"
+
+
+def admit_queue_budget_catalog(connection: Connection) -> None:
+    if (
+        not QUEUE_BUDGET_SHA256
+        or catalog_fingerprint(daily_product_snapshot(connection))
+        != QUEUE_BUDGET_SHA256
+    ):
+        raise ValueError("Queue budget catalog is incompatible.")
+    admit(connection)
+
+
+def admit_product_execution_catalog(connection: Connection) -> None:
+    profile = latest_security_profile(connection)
+    if profile == DAILY_PRODUCT_CONTRACT:
+        admit_daily_product_catalog(connection)
+    elif profile == QUEUE_BUDGET_CONTRACT:
+        admit_queue_budget_catalog(connection)
+    else:
+        raise ValueError("Product execution catalog is incompatible.")

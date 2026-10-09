@@ -34,10 +34,6 @@ from game_market_intel.storage.postgresql.cost_input_schema import (
     FUNCTIONS as COST_INPUT_FUNCTIONS,
 )
 from game_market_intel.storage.postgresql.daily_product_catalog import (
-    DAILY_PRODUCT_CONTRACT,
-    admit_daily_product_catalog,
-)
-from game_market_intel.storage.postgresql.daily_product_catalog import (
     FUNCTIONS as DAILY_PRODUCT_FUNCTIONS,
 )
 from game_market_intel.storage.postgresql.daily_product_catalog import (
@@ -69,6 +65,10 @@ from game_market_intel.storage.postgresql.model_execution_schema import (
 )
 from game_market_intel.storage.postgresql.model_execution_schema import (
     TABLES as MODEL_EXECUTION_TABLES,
+)
+from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
+    PRODUCT_EXECUTION_CONTRACTS,
+    admit_product_execution_catalog,
 )
 from game_market_intel.storage.postgresql.model_queue_catalog import (
     MODEL_QUEUE_SECURITY_CONTRACT,
@@ -403,6 +403,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             private_rows = any(row[0] == "private_research_members" for row in tables)
             execution_profile = risk_profile = queue_profile = False
             daily_product_profile = automatic_recovery_profile = False
+            product_execution_profile = ""
             cost_input_profile = finite_risk_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
@@ -423,8 +424,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == DAILY_PRODUCT_CONTRACT:
-                        admit_daily_product_catalog(connection)
+                    if profile in PRODUCT_EXECUTION_CONTRACTS:
+                        admit_product_execution_catalog(connection)
+                        product_execution_profile = profile
                         daily_product_profile = automatic_recovery_profile = True
                         cost_input_profile = finite_risk_profile = True
                         execution_profile = risk_profile = queue_profile = True
@@ -749,7 +751,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 admitted_profile = security_profile(connection, revision)
                 if queue_profile:
                     expected_queue = (
-                        DAILY_PRODUCT_CONTRACT
+                        product_execution_profile
                         if daily_product_profile
                         else AUTOMATIC_RECOVERY_CONTRACT
                         if automatic_recovery_profile
@@ -1534,7 +1536,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
             return (
-                DAILY_PRODUCT_CONTRACT
+                product_execution_profile
                 if daily_product_profile
                 else AUTOMATIC_RECOVERY_CONTRACT
                 if automatic_recovery_profile

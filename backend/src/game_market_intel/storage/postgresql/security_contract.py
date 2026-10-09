@@ -49,6 +49,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v19-cost-input",
         "gml-security-v20-auto-recovery",
         "gml-security-v21-daily-product",
+        "gml-security-v22-queue-budget",
         "gml-security-v15-model-execution",
     }
 )

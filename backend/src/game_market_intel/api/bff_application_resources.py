@@ -409,6 +409,7 @@ class BffApplicationResources:
                     "gml-security-v19-cost-input",
                     "gml-security-v20-auto-recovery",
                     "gml-security-v21-daily-product",
+                    "gml-security-v22-queue-budget",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -417,14 +418,17 @@ class BffApplicationResources:
                             "gml-security-v19-cost-input",
                             "gml-security-v20-auto-recovery",
                             "gml-security-v21-daily-product",
+                            "gml-security-v22-queue-budget",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
                             "gml-security-v21-daily-product",
+                            "gml-security-v22-queue-budget",
                         }
-                        self._daily_product_schema = (
-                            admitted_profile == "gml-security-v21-daily-product"
-                        )
+                        self._daily_product_schema = admitted_profile in {
+                            "gml-security-v21-daily-product",
+                            "gml-security-v22-queue-budget",
+                        }
                     if category == "authenticated":
                         self._model_execution_schema = True
                     admitted_profile = "gml-security-v14-model-recovery"

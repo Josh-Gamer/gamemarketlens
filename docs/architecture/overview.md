@@ -106,6 +106,15 @@ separate idempotent transitions. Personal daily policy remains separate from
 shared FIFO/execution and platform liabilities; public thresholds need explicit
 configuration and long-term members retain their exemption.
 
+The SC22 [queue-budget successor](../project/model-queue-deadline.md) sets a finite
+330-second waiting lease and checks the current plan's remaining execution,
+later queues and publication margins before dispatch. The application admits
+SC21 and SC22 independently; the longer durable wait begins only after its
+separate database adoption. Execution leases, two slots, fee liability and
+session deadlines are unchanged. Tracked browser requests observe the product's
+30-minute boundary plus a30-second response grace without resubmission.
+Future workflow or session changes require their own timing assessment.
+
 Model accounting acquires policy/configuration, shared fee and owner locks in
 that order. Source operations take owner before shared trial; saved reads avoid
 the shared fee lock. Ordinary/auth/pre-auth transactions have bounded database

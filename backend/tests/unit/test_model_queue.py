@@ -88,11 +88,11 @@ def test_waiting_releases_connection_and_claims_without_new_submission() -> None
 
 
 def test_local_deadline_cancels_without_replaying_enter() -> None:
-    fixture = Harness(["waiting"] * 31)
+    fixture = Harness(["waiting"] * 166)
     with pytest.raises(ModelQueueUnavailable) as caught:
         fixture.queue().acquire(uuid4(), "research", uuid4())
     assert caught.value.reason == "queue_expired"
-    assert fixture.now == 60 and fixture.actions.count("enter") == 1
+    assert fixture.now == 330 and fixture.actions.count("enter") == 1
     assert fixture.actions[-1] == "cancel" and not fixture.open
 
 

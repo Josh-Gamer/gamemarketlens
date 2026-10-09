@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
+    current_authorization,
 )
 from game_market_intel.daily_product_usage import (
     DailyProductLimits,
@@ -41,6 +42,9 @@ from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
+)
+from game_market_intel.research_reports.execution_wait_budget import (
+    require_product_execution_budget,
 )
 from game_market_intel.research_reports.model_abandonment import ModelRequestAbandonment
 from game_market_intel.research_reports.model_execution import (
@@ -392,9 +396,10 @@ class PostgresqlDailyProductRepository:
                         latest_security_profile,
                     )
 
-                    if latest_security_profile(self._session.connection()) != (
-                        "gml-security-v21-daily-product"
-                    ):
+                    if latest_security_profile(self._session.connection()) not in {
+                        "gml-security-v21-daily-product",
+                        "gml-security-v22-queue-budget",
+                    }:
                         return
                 admit_product_transaction(self._session)
                 self._lock_execution()
@@ -433,6 +438,15 @@ class PostgresqlDailyProductRepository:
                 )
                 if accepted is not True:
                     raise PersistenceConflictError()
+                retained = self._read(context.attempt_id)
+                if (
+                    retained is None
+                    or retained[0].request_sha256 != context.request_sha256
+                ):
+                    raise PersistenceConflictError()
+                require_product_execution_budget(
+                    retained[0], kind, self._now(), current_authorization()
+                )
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
