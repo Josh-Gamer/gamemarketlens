@@ -7,14 +7,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October9: [retention/homepage layout](docs/project/retention-concept-layout.md)
-is locally verified on codex/retention-concept-spacing from actual6df2d55f.
-Card spacing is12px; the shortened three-language homepage note fits one line
-on the tested desktop, aligns with the right illustration edge and stays
-left-aligned on small screens. Three-language100%/200%
-and320/390/640CSSpx checks passed, with recorded preparation/capture exclusions.
-Local38tests/typing passed; final material CI, FF push and hosted adoption
-are not yet claimed. SC23/max2/USD7 are unchanged; no migration or real call.
-After this approved UI follow-up, continue entrance fairness and the existing Goal.
+is delivered in material c7f06402 by native fast-forward/push.
+Card spacing is 12px; the concise three-language homepage note is one line
+on the tested desktop, right-aligned with the illustration, and left-aligned
+on small screens. Final local 38 tests/typing, three-language 100%/200%
+and 320/390/640 CSSpx acceptance passed; recorded exclusions remain.
+[Actual CI 37992412034](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37992412034)
+passed: backend 12411 passed/2 skipped, frontend 1421, extension 162, both
+strict typing targets and applicable build/static/offline gates.
+Render auto-deploy dep-db4louek1f9s7386sdcg became Live at 21:29:51 UTC.
+Hosted homepage and retention-card readback passed (12px gap, full copy,
+no overflow). SC23/max2/USD7 are unchanged; no migration or generation.
+Continue entrance fairness and the existing Goal; A–D is not complete.
 
 October9: [research search clarity](docs/project/research-search-clarity.md)
 material0a3a782e is FF-pushed on codex/research-search-clarity. Full actual

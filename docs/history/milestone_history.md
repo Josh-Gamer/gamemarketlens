@@ -5,13 +5,17 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
 ## October9 UTC — Retention card and homepage note layout
 
-[Primary record](../project/retention-concept-layout.md): approved scoped spacing,
-short-copy wrapping, approved concise disclaimer and desktop right alignment;
-mobile retains left alignment.
-Local38tests/typing and final three-language100%/200%/320/390/640CSSpx checks
-passed. Preparation/capture exclusions remain recorded. Actual material CI,
-FF push and hosted adoption are not yet claimed. No schema, provider, fee,
-concurrency or hosting change; the existing Goal continues.
+[Primary record](../project/retention-concept-layout.md): material c7f06402
+was fast-forwarded/pushed; local 38 tests/typing and final three-language
+100%/200%/320/390/640 CSSpx checks passed. Preparation/capture exclusions remain.
+[Full CI 37992412034](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37992412034)
+passed (backend 12411/2 skipped; frontend 1421; extension 162; applicable
+typing/static/build/offline gates). Render automatic deployment
+dep-db4louek1f9s7386sdcg was Live at 21:29:51 UTC; hosted homepage/card
+readback passed. Intermittent connector/browser reads recovered; an optional
+heading-key scroll failed, while the independent geometry read succeeded.
+No schema, provider, fee, concurrency or hosting change; continue entrance
+fairness and the existing Goal. No tag or Release specification applies.
 
 ## October9 UTC — Search form clarity
 
