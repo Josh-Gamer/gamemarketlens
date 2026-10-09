@@ -5,16 +5,16 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
 ## October9 UTC — Queue and remaining-plan budgets
 
-[Primary record](../project/model-queue-deadline.md): SC22/r4qw0053 candidate
-wait330s, complete remaining-plan admission and tracked product observation;
-max2, fee/unknown-risk and session limits preserved. Focused165 Python/final11,
-22-file typing, frontend typing/77 tests passed. Fresh SC21/22 migration/rollback,
-queue, protected five-stage/save/reopen/partial/child/four vector exports and
-SC21 worker-loss/locks passed; offline browser kept one POST while reading status
-and reopening saved partial output. Simulations are not real-model latency.
-Material delivery/CI/deployment/production adoption pending at this entry.
-The prior cancellation slice's user-assisted07:09:10Z existing-report readback
-is now complete, with no new paid generation. Goal remains active.
+[Primary record](../project/model-queue-deadline.md): material328aa916 FF-pushed
+after two retained CI assertion corrections. Full CI37905538392/job113737977187
+passed12263 backend/two existing skips, dual typing/lint, guarded CLI,
+1399 frontend/162 extension tests and both production builds. Focused local and
+SC21/22 migration/queue/full-product/save/reopen/partial/PDF/browser evidence
+remain in the record. Render Auto-Deploy dep-db4ah6psrm7s738f9jgg is Live at
+328aa916, displayed08:42 UTC. SC21 remains the recorded production schema;
+SC22/r4qw0053 finite330s waiting requires the separately authorized adoption.
+Max2, unknown fees, USD7 and session deadlines remain. Prior07:09:10Z saved-report
+readback closed the cancellation slice. No new paid generation; Goal stays active.
 
 ## October9 UTC — Queued cancellation and strategy deadlines
 

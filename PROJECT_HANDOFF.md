@@ -7,17 +7,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October9: [queue and remaining-plan budgets](docs/project/model-queue-deadline.md)
-are prepared on codex/model-queue-deadline from verified9a682e93. SC22/r4qw0053
-versions the durable wait60→330s; the remaining-plan guard includes later queue,
-execution and completion work without changing two slots, fees or session policy.
-Focused165 Python tests, final11 budget regressions,22-file mypy, frontend typing
-and77 Vitest tests passed. Fresh native SC21/SC22 catalog/rollback/queue,
-SC22 protected five-stage save/reopen/partial/child and four18-page vector exports
-passed. SC21 worker-loss cleanup/lock recovery and offline browser one-POST
-running→partial→saved report also passed. Complete suites are CI-owned, not rerun
-locally. Retained failures, simulation limits and concrete adoption checklist
-are in the primary record. Material Git/actual CI/deployment/adoption are pending.
-Production remains recorded SC21; do not assume candidate330s is active.
+are FF-pushed through328aa916 on codex/model-queue-deadline. Actual full
+CI37905538392/job113737977187 passed:12263 backend/two existing skips,
+968-file dual typing,1277-file Ruff/format, two guarded CLI paths,
+1399 frontend and162 extension tests, protected bundle and extension builds.
+Earlier migration/transport assertion failures and their corrections remain
+in the primary record; corrected local settlement/transport36 tests passed.
+Fresh SC21/22 migration/rollback/queue, protected five-stage save/reopen/partial/
+child/four vector PDFs, SC21 worker-loss/locks and one-POST browser recovery
+evidence remain valid. No real-model latency or renewed layout pass is claimed.
+Render Auto-Deploy dep-db4ah6psrm7s738f9jgg became Live at328aa916,
+displayed08:42 UTC,1m37s. It supports the still-recorded SC21 database.
+The rehearsed SC21→SC22/r4qw0053 adoption checklist is ready for a separate
+production window; no SQL adoption has run, so durable330s is not yet active.
+Two slots, fees/unknown risk, USD7 and current session policy remain preserved.
 
 The preceding cancellation fix9a984df remains CI/deployed as recorded in
 [its primary record](docs/project/execution-wait-budget.md). Supplementary
