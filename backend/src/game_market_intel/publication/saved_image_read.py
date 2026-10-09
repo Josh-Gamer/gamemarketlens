@@ -80,8 +80,9 @@ class SavedImageRead:
         digest: str,
         game: int,
         use: VisualUse,
+        clear_read: Callable[[], None] = lambda: None,
     ) -> None:
-        self._read, self._clock = read, clock
+        self._read, self._clock, self._clear_read = read, clock, clear_read
         self._owner, self._report, self._digest, self._game = (
             owner,
             report,
@@ -148,5 +149,5 @@ class SavedImageRead:
         )
 
     def close(self) -> None:
-        self.bundle = AssetBundle()
-        self.configuration = None
+        self.bundle, self.configuration = AssetBundle(), None
+        self._clear_read()

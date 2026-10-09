@@ -3,12 +3,16 @@
 Status: implementation in progress, October9 UTC. This is the primary evidence
 record for the approved second concurrency slice, from pushed main98629ddc.
 Protected product and SC23 migration rehearsals, bounded synthetic capacity,
-six-source interactive overlap, saved-read load and source UI acceptance pass
-within the scopes below. Native translated and historical-original PDFs are
-verified on disk. Source/PDF desktop100% and corrected user-confirmed PDF200%
-acceptance are complete within the stated fixture scope. Final material Git/CI,
-deployment and SC23 production adoption remain open. Earlier candidate sections preserve
-development history; later explicit results supersede only their named gaps.
+six-source interactive overlap and source UI acceptance have passed within the
+scopes below. Saved-read timing has intermittent failures retained in the final
+section; corrected-observer attempts45/46 pass unchanged thresholds in bounded
+acceptance, without a universal latency guarantee. Native translated and
+historical-original PDFs are verified
+on disk. Source/PDF desktop100% and corrected user-confirmed PDF200% acceptance
+are complete within the stated fixture scope. Material05720 CI failed and its
+scoped correction is local; corrected full CI, deployment and SC23 production
+adoption remain open. Earlier candidate sections preserve development history;
+later explicit results supersede only their named gaps.
 
 ## Authority and retained boundaries
 
@@ -897,4 +901,164 @@ execution timestamps must be filled from independent observations, never guessed
    transaction/independent readback, restored settings, read-only acceptance and
    any unexecuted scope separately. No production completion claim until then.
 
-Final material Git/CI, deployment and SC23 production adoption remain open.
+## October9 material CI correction and saved-image latency investigation
+
+Material05720a9b6f0251093d62c601bc3fd2aca1d04bd9 was FF-pushed.
+CI37946763368/job113874922077 failed:11 failures,12362 passed and two
+existing skips in408.97s. Formatting/lint and complete Linux/win32 typing
+passed; CLI/frontend/extension steps did not execute after the backend failure.
+Ten failures were exact migration-head/count expectations still fixed toSC22;
+the remaining architecture assertion found storage importing services.
+The correction addsSC23/54 revisions while preserving historical hashes and
+every linear-edge assertion, and moves shared source values/context into
+source_scheduling.py. Storage now consumes neutral values; existing scheduler
+imports remain compatible. No runtime deadline, permission or quota is relaxed.
+
+Local affected14-module pytest completed exit0, covering the eleven previously
+failing modules and local/durable/source-gate cases. Four changed production
+modules passed focused win32 typing;14 changed files passed Ruff/format.
+The first supplementary interpreter probe used an incorrect distribution name
+and stopped atPackageNotFoundError; the actual pyproject distribution name
+then passed exact interpreter/editable/current-root/site isolation checks.
+No dependencies or environment settings were changed. Intermediate Ruff import/
+line-layout failures were corrected by exact edits, not automatic reformatting.
+
+Native attempt36 used a fresh labelled PostgreSQL18.6 container and unchanged
+source/read thresholds. Search completed in2.250/2.869/2.178s and preparation
+in2.435s. Saved body/Evidence reads completed in0.298/0.511/0.309s, but the
+third saved hero/thumbnail reads took2.115/2.175s, exceeding the asserted2s
+bound although both returned200. This is a failed performance gate, not a
+source identity failure or a passing whole-product run. Original logs and
+saved-read-attempts.json are retained under the task's source-pg-36 evidence.
+Its isolated container is stopped and retained. No production SQL or provider/
+model request occurred. Before another acceptance attempt, the native verifier
+now attaches the existing content-free request/visual timing observer, capped
+at5000 records and written on failure as well as success. Thresholds, workload,
+assertions, worker limits and retries are unchanged. Cause remains under
+investigation; a later successful run alone will not erase this failure.
+
+Render still showedde614097 Live before correction; production remainsSC22.
+A new full workflow_dispatch is required after the correction, because a
+backend-only push would not supply the unexecuted frontend/extension acceptance.
+Deployment and migration remain blocked until these required gates pass.
+
+Attempts37 and39 also exceeded the unchanged2s image target:3.329/3.350s and
+3.491/3.527s respectively. Attempt38 passed the original workload, including
+both complete five-stage products and zero final occupancy, but that incidental
+pass does not resolve the intermittent failure. All four isolated containers
+are retained stopped. These runs are offline synthetic measurements, not
+production capacity or a confirmed production root cause.
+
+Attempt38's component measurements exposed duplicate original reads within
+each saved-image request. The correction retains a fully validated immutable
+snapshot only inside that request; each read still opens a fresh authenticated
+transaction, compares all original fields/owner/artifacts, and checks current
+image permission. Denial, failure, close or new load discards the witness.
+No connection, cross-request content cache or authority is retained.
+The image/snapshot/cache unit selection passed45 tests; the new witness plus
+protected image HTTP selection passed35 (overlapping) tests. Three production
+modules passed win32 typing. A first focused test typing invocation reported
+three unavailable sibling test-module imports and two new test typing errors;
+the latter were corrected. Complete CI typing remains required.
+
+Attempt39 proves this reduction alone does not close the timing failure.
+Its two image requests used one original capture each; decode took75/91ms,
+selection27/30ms, but preparation began after1057/2278ms and one database
+execute took1129ms. Diagnostics now also record slow caller locations and
+connection timing, plus bounded lock metadata in the isolated database.
+They retain no SQL parameters, query text, report bodies or credentials.
+Attempt40 passed both five-stage products/30 completed source turns and zero
+final occupancy. Body/Evidence reads took0.194/0.254/0.337s; saved hero/thumbnail
+pairs took0.868/0.884,1.082/1.225 and1.773/1.791s. Its849 lock samples included
+37 waits, maximum141ms; maximum observed connection acquisition was133ms.
+It does not establish stability or explain every earlier delay.
+
+The subsequent capture correction combines the initial original/cache capture
+in one fresh authenticated transaction, rolls back and closes before full
+detached validation, and retains the independent final authorized recheck.
+Its affected68-test selection passed, with two further rollback/close-failure
+cases subsequently added and passed. Attempt41 still FAILED: third-round
+body/Evidence3.962s, hero5.310s, thumbnail5.338s. Earlier reads were within2s.
+The515 database samples recorded31 waits, maximum779ms, with no observer error;
+this is not evidence of a deadlock. All these containers are retained stopped.
+
+Slow caller evidence revealed synchronous verifier-owned source-turn SELECTs
+executing directly inside the ASGI event loop: two measured calls took1109.896ms
+and858.576ms. This observer contaminated the concurrency measurement; it is not
+a confirmed production defect or a complete explanation for all delay.
+The same query now runs through asyncio.to_thread, closes its connection and
+still validates owner/provider/running state before the synthetic response.
+Five dedicated tests prove the loop continues while that query blocks and
+wrong owner/provider/state/database errors cannot dispatch a response.
+Together with the14 image witness cases,19 tests passed in2.92s. Targeted Ruff
+and format checks passed. Attempt42 FAILED: first hero2.860s although body0.210s
+and thumbnail1.116s passed. Its837 samples included22 wait records, maximum
+957ms. The fixture correction alone does not resolve the product timing gate.
+
+Attempt43 passed both five-stage products/30 turns/zero occupancy. Body reads
+were0.248/0.460/0.211s; hero1.159/1.309/1.017s; thumbnail0.879/1.362/1.040s;
+PDF5.108s/268861 bytes. Its857 samples recorded36 wait sets, maximum369ms;
+SQL/component diagnostics reached their5000-record cap. This incidental pass
+is retained separately from stability. PID/caller correlation showed a PDF
+strategy metadata read holding the owner fence while querying for an artifact
+after inspection had already confirmed no strategy attempt existed.
+
+The service now skips that necessarily empty artifact query only after an
+authorized no-attempt result. The artifact foreign key and read query's attempt
+join make a saved artifact without an attempt impossible. Explicit absent run
+IDs still reject; a failed latest attempt still reads and validates any earlier
+saved result. The related51-test selection passed in5.05s; changed production
+file typing and Ruff/format passed. An earlier whole-test-module import in the
+new observer test caused canonical typing to load duplicate test modules; the
+minimal typed observer was extracted instead. Complete win32 src/tests typing
+then passed993 files. Earlier incorrect focused import-path invocations remain
+failed diagnostics, not CI acceptance.
+
+Attempt44 FAILED: second body2.472s, hero4.838s, thumbnail4.937s (all200).
+The first round passed0.239/1.044/0.884s. The request log shows PDF returned200
+at8.043s, but the aborted gate did not validate its final PDF artifact. Some
+SQL calls on distinct owner connections stalled together for about565ms;
+this cannot be attributed solely to the previously observed owner lock.
+The lock sampler and application observer do not yet distinguish Python/host
+pauses from all database waits. Attempts42–44 containers are stopped/retained,
+along with logs and partial evidence. No deadlock or production cause is claimed.
+
+Before another bounded diagnostic attempt, reduce the observer's per-call
+stack work and separately measure event-loop/garbage-collection pauses. A local
+5000-call metadata-only microbenchmark measured extract_stack225.178ms versus
+frame traversal11.557ms; it does not explain all observed seconds of delay.
+No threshold, workload, worker count, provider protection or retry rule changed.
+
+The corrected metadata-only observer records operation time separately from its
+own work; its5000 captured observations in attempt45 cost365.594ms total and
+0.343ms maximum each. A separate5000-query in-memory SQLite comparison measured
+239.075ms without observer,427.774ms with source-line stacks and193.139ms with
+metadata stacks. This local microbenchmark confirms avoidable observer work,
+not a complete explanation of earlier multi-second pauses. The new bounded
+process observer restores its GC callback and stops its task even on exceptions;
+a synthetic222.520ms loop-block probe verified detection and cleanup. It never
+changes GC settings, limits, worker behavior or runtime protection.
+
+Attempt45 PASS: both complete five-stage products,30 finished source turns,
+peak two provider requests and zero final occupancy. Body0.249/0.204/0.172s;
+hero0.879/0.817/0.801s; thumbnail0.827/0.776/0.743s; PDF3.749s/268863 bytes,
+SHA256 a9aa95cd2a595ff079fdf9214d9a6c2b659528724aa445068e548d1c6656d1f7.
+Search4.604/1.968/0.713s and preparation2.404s completed during slow sources.
+One168ms generation2 GC pause coincided with a195ms loop delay after saved reads.
+
+One explicit same-version stability follow-up, attempt46, also PASS: both
+five-stage products,30 turns, peak two and zero final occupancy. Body0.246/0.453/
+0.353s; hero0.932/1.324/1.071s; thumbnail0.809/1.205/1.111s;
+PDF4.630s/268872 bytes, SHA256
+ aebb8672435755a89cbdb7dd0c560d53e60c4f93f54e316b52169e0b8621a24f.
+One127ms GC pause coincided with a200ms loop delay. Both runs preserve exact
+body/Evidence, saved-image claims and cross-owner denial, with no new image,
+source or model dispatch from reads/replay. Both containers are stopped/retained.
+
+This closes the current corrected native acceptance with its measured scope;
+it does not relabel attempts36/37/39/41/42/44 as passed or prove every historical
+stall's cause. The confirmed excess reads, unnecessarily held no-strategy query,
+synchronous fixture DB observation and source-line profiling costs are corrected.
+Other host/Python/database contributions to the earlier transient latency remain
+unattributed. No production latency, deadlock absence or continuous-load SLA is
+inferred. Corrected complete material CI, deployment and SC23 adoption remain open.

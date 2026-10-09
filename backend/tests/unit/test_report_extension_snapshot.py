@@ -133,6 +133,52 @@ def test_no_extension_reader_validates_before_close(
         value.__exit__.assert_called_once()
 
 
+@pytest.mark.parametrize("explicit_run", [False, True])
+def test_no_strategy_attempt_closes_without_redundant_payload_query(
+    original: bytes, explicit_run: bool
+) -> None:
+    value = unit(original)
+    report = json.loads(original)["report"]["report_id"]
+    service = OwnedStrategyService(MagicMock(return_value=value))
+    if explicit_run:
+        with pytest.raises(ResearchCostUnavailable):
+            service.read(OWNER, report, run_id=UUID(int=999))
+    else:
+        view = service.read(OWNER, report)
+        assert view.original == original and view.saved is None
+        assert view.saved_receipt is None and view.latest_attempt is None
+    value.strategy.command.assert_called_once_with(report, None, "inspect")
+    value.strategy.read_snapshot.assert_not_called()
+    value.rollback.assert_called_once()
+    value.__exit__.assert_called_once()
+
+
+def test_existing_strategy_attempt_never_skips_saved_payload(original: bytes) -> None:
+    value = unit(original)
+    report = json.loads(original)["report"]["report_id"]
+    # A failed latest attempt does not remove an earlier completed artifact.
+    latest, receipt = MagicMock(state="failed"), MagicMock(state="completed")
+    payload = MagicMock(reports=(report,))
+    saved = SimpleNamespace(
+        artifact=SimpleNamespace(
+            bundle=SimpleNamespace(scope=SimpleNamespace(subjects=[]))
+        )
+    )
+
+    def validate(*_args: object) -> Any:
+        value.rollback.assert_called_once()
+        value.__exit__.assert_called_once()
+        return saved
+
+    payload.validate.side_effect = validate
+    value.strategy.command.return_value = latest
+    value.strategy.read_snapshot.return_value = (payload, receipt)
+    view = OwnedStrategyService(MagicMock(return_value=value)).read(OWNER, report)
+    value.strategy.read_snapshot.assert_called_once_with(report, None)
+    assert view.saved is saved and view.saved_receipt is receipt
+    assert view.latest_attempt is latest
+
+
 @pytest.mark.parametrize("cleanup", ["rollback", "__exit__"])
 @pytest.mark.parametrize(
     "reader", ["read", "initial", "language", "revisions", "strategy"]

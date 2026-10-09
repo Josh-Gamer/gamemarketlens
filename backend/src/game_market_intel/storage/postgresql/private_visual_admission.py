@@ -21,6 +21,9 @@ from game_market_intel.storage.postgresql.unit_of_work import (
 )
 from game_market_intel.storage.postgresql.visual_admission import SavedVisualAdmission
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
+from game_market_intel.storage.report_history_snapshot import (
+    StoredAutomaticReportSnapshot,
+)
 
 
 class PrivateVisualAdmission(SavedVisualAdmission):
@@ -55,38 +58,61 @@ class PrivateVisualAdmission(SavedVisualAdmission):
             return None
         return load_visual_configuration({VISUAL_KEY: json.dumps(document)})
 
-    def read_saved(
+    def saved_reader(
         self,
         owner: UUID,
         report: str,
         digest: str,
         game: int,
         use: VisualUse,
-        *,
-        check: bool = False,
-    ) -> SavedImageSnapshot:
-        snapshot, original = self._original(owner, report)
-        value = JointReportExport.model_validate_json(original.report_json_bytes)
-        if (
-            hashlib.sha256(original.report_json_bytes).hexdigest() != digest
-            or bound_visual_game_id(value) != game
-        ):
-            return SavedImageSnapshot("changed")
-        with self._factory(owner) as transaction:
-            transaction.bound_saved_visual_queries()
-            current = transaction.automatic_reports.read_active_snapshot(report)
-            if not snapshot.unchanged(current):
-                return SavedImageSnapshot("changed")
-            result = transaction.read_saved_image(
-                self.trial,
-                report,
-                digest,
-                game,
-                use,
-                check,
-            )
-            transaction.rollback()
-        return SavedImageSnapshot.parse(result, check=check)
+    ) -> tuple[Callable[[bool], SavedImageSnapshot], Callable[[], None]]:
+        # One request only. No connection or authority is retained. Every read
+        # reauthorizes and compares all freshly captured original fields.
+        captured: StoredAutomaticReportSnapshot | None = None
+
+        def clear() -> None:
+            nonlocal captured
+            captured = None
+
+        def read(check: bool) -> SavedImageSnapshot:
+            nonlocal captured
+            if not check:
+                clear()
+            snapshot = captured
+            try:
+                with self._factory(owner) as transaction:
+                    transaction.bound_saved_visual_queries()
+                    current = transaction.automatic_reports.read_active_snapshot(report)
+                    if snapshot is not None and not snapshot.unchanged(current):
+                        clear()
+                        return SavedImageSnapshot("changed")
+                    result = transaction.read_saved_image(
+                        self.trial, report, digest, game, use, check
+                    )
+                    transaction.rollback()
+                if snapshot is None:
+                    # Capture original and permitted cache in one short transaction.
+                    # Validate detached bytes only after rollback and clean close;
+                    # neither the raw cache nor a partial witness is released.
+                    original = current.validate()
+                    value = JointReportExport.model_validate_json(
+                        original.report_json_bytes
+                    )
+                    if (
+                        hashlib.sha256(original.report_json_bytes).hexdigest() != digest
+                        or bound_visual_game_id(value) != game
+                    ):
+                        clear()
+                        return SavedImageSnapshot("changed")
+                    snapshot = current
+                parsed = SavedImageSnapshot.parse(result, check=check)
+                captured = snapshot if parsed.state == "available" else None
+                return parsed
+            except BaseException:
+                clear()
+                raise
+
+        return read, clear
 
     def _matches(
         self,

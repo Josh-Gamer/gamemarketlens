@@ -10,11 +10,8 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
-from contextvars import ContextVar, Token
-from dataclasses import dataclass
-from time import monotonic
+from contextvars import Token
 from types import TracebackType
-from typing import Literal
 from uuid import UUID
 
 from game_market_intel.authentication.business_session import (
@@ -30,36 +27,15 @@ from game_market_intel.services.source_scheduler import (
     SourceWaitRejected,
     SourceWork,
 )
+from game_market_intel.source_scheduling import SOURCE_TURN as _CURRENT
+from game_market_intel.source_scheduling import SourceDispatch as _Dispatch
+from game_market_intel.source_scheduling import SourceTurnResult as SourceTurnResult
+from game_market_intel.source_scheduling import TurnAction as TurnAction
+from game_market_intel.source_scheduling import (
+    current_source_turn as current_source_turn,
+)
 
-type TurnAction = Literal["enter", "claim", "finish", "cancel"]
 POLL_SECONDS = 1.0
-
-
-@dataclass(frozen=True)
-class SourceTurnResult:
-    outcome: str
-    remaining_ms: int | None = None
-
-
-@dataclass
-class _Dispatch:
-    work: SourceWork
-    task: asyncio.Task[object]
-    deadline: float
-    active: bool = True
-
-
-_CURRENT: ContextVar[_Dispatch | None] = ContextVar("durable_source_turn", default=None)
-
-
-def current_source_turn(owner: UUID) -> UUID | None:
-    """An inherited worker context ceases to authorize after its scope closes."""
-    value = _CURRENT.get()
-    if value is None:
-        return None
-    if not value.active or value.work.owner != owner or monotonic() >= value.deadline:
-        raise SourceWaitRejected("source_turn_inactive")
-    return value.work.request
 
 
 class DurableSourceScheduler:

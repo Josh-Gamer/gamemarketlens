@@ -100,21 +100,16 @@ class PrivateSavedVisualDelivery:
     ) -> SavedImageRead:
         if self.closed.is_set():
             raise ValueError("Saved image reader is closed.")
+        read, clear = self.admission.saved_reader(user, report, digest, game, use)
         return SavedImageRead(
-            lambda check: self.admission.read_saved(
-                user,
-                report,
-                digest,
-                game,
-                use,
-                check=check,
-            ),
+            read,
             self.clock,
             owner=user,
             report=report,
             digest=digest,
             game=game,
             use=use,
+            clear_read=clear,
         )
 
     def close(self) -> None:

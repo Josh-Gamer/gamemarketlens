@@ -14,12 +14,12 @@ from game_market_intel.authentication.password_revalidation_scope import (
     completion_scope,
 )
 from game_market_intel.research_reports.joint_contract import JointStop
-from game_market_intel.services.durable_source_scheduler import (
+from game_market_intel.source_scheduling import (
     SourceTurnResult,
+    SourceWork,
     TurnAction,
     current_source_turn,
 )
-from game_market_intel.services.source_scheduler import SourceWork
 
 
 def bind_source_turn(session: Session, owner: UUID) -> None:

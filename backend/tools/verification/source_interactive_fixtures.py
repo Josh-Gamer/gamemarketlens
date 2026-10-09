@@ -6,12 +6,12 @@ import asyncio
 import time
 
 import httpx
-from sqlalchemy import text
 
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.services.durable_source_scheduler import current_source_turn
 from tools.verification.metadata_research_sources import MetadataTransport
 from tools.verification.private_research_failures import PrivateFixtures
+from tools.verification.source_turn_observer import read_running_turn
 
 
 class GameWikidata(MetadataTransport):
@@ -63,17 +63,10 @@ class InteractiveSources(PrivateFixtures):
             assert proof is not None
             turn = current_source_turn(proof.owner)
             assert turn is not None
-            with self.admin.connect() as connection:
-                row = connection.execute(
-                    text(
-                        "SELECT owner_user_id,purpose,provider,state "
-                        "FROM gmi.source_turns WHERE request_id=:id"
-                    ),
-                    {"id": turn},
-                ).one()
-            owner, purpose, provider, state = row
-            assert owner == proof.owner and state == "running"
-            assert provider == ("steam" if stream.startswith("steam_") else stream)
+
+            owner = proof.owner
+            provider = "steam" if stream.startswith("steam_") else stream
+            purpose = await read_running_turn(self.admin, turn, owner, provider)
             assert provider not in self.active, self.active
             self.active[provider] = str(turn)
             self.peak = max(self.peak, len(self.active))

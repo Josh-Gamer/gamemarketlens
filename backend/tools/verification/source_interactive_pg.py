@@ -20,6 +20,7 @@ from uuid import uuid4
 import httpx
 from sqlalchemy import text
 
+from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.research_reports.joint_contract import STREAMS
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -41,7 +42,10 @@ from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.r6_browser_database import database
 from tools.verification.research_trial_http import PREPARE, SEARCH
 from tools.verification.source_interactive_fixtures import InteractiveSources
+from tools.verification.source_process_diagnostics import observe_process_pauses
+from tools.verification.source_read_diagnostics import observe
 from tools.verification.source_saved_reads import SavedReads
+from tools.verification.source_wait_diagnostics import observe_database_waits
 
 BACKEND = Path(__file__).resolve().parents[2]
 
@@ -76,6 +80,13 @@ def verify(resources, output, *, browser_port=0):
         browser_revalidation=bool(browser_port),
     )
     saved_reads = SavedReads(admin, runtime, owners[0], visual, output)
+    diagnostics, read_costs, database_waits, process_pauses = [], [], {}, {}
+
+    def diagnostic_sink(line):
+        if len(diagnostics) < 5000:
+            diagnostics.append(json.loads(line))
+
+    app.add_middleware(RequestDiagnostics, sink=diagnostic_sink)
 
     def state(identity):
         with admin.connect() as c:
@@ -109,7 +120,7 @@ def verify(resources, output, *, browser_port=0):
     }
 
     async def run():
-        async with diagnostic_lifespan(app):
+        async with diagnostic_lifespan(app), observe_process_pauses(process_pauses):
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
             ) as client:
@@ -261,9 +272,25 @@ def verify(resources, output, *, browser_port=0):
                 return reports
 
     try:
-        with mock_source_sockets(fixtures):
+        with (
+            mock_source_sockets(fixtures),
+            observe(read_costs),
+            observe_database_waits(admin, database_waits),
+        ):
             reports = asyncio.run(run())
     finally:
+        (output / "process-pauses.json").write_text(
+            json.dumps(process_pauses, indent=2) + "\n", encoding="utf-8"
+        )
+        (output / "database-waits.json").write_text(
+            json.dumps(database_waits, indent=2, default=str) + "\n", encoding="utf-8"
+        )
+        (output / "read-component-timings.json").write_text(
+            json.dumps(read_costs, indent=2) + "\n", encoding="utf-8"
+        )
+        (output / "request-timings.json").write_text(
+            json.dumps(diagnostics, indent=2) + "\n", encoding="utf-8"
+        )
         (output / "source-wire-events.json").write_text(
             json.dumps(fixtures.events, indent=2) + "\n", encoding="utf-8"
         )

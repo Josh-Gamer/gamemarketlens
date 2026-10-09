@@ -7,90 +7,27 @@ for authorization, quotas, dispatch identity and uncertain remote outcomes.
 from __future__ import annotations
 
 import asyncio
-import math
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Literal, get_args
 from uuid import UUID
 
 from game_market_intel.services.source_budgets import SOURCE_WAIT_SECONDS
+from game_market_intel.source_scheduling import PURPOSES
+from game_market_intel.source_scheduling import SourceProvider as SourceProvider
+from game_market_intel.source_scheduling import SourcePurpose as SourcePurpose
+from game_market_intel.source_scheduling import SourceWaitReason as SourceWaitReason
+from game_market_intel.source_scheduling import SourceWaitRejected as SourceWaitRejected
+from game_market_intel.source_scheduling import SourceWork as SourceWork
 
-type SourceProvider = Literal["igdb", "wikidata", "steam", "opencritic", "itad"]
-type SourcePurpose = Literal["search", "prepare", "report"]
-type SourceWaitReason = Literal[
-    "source_queue_full",
-    "source_queue_duplicate",
-    "source_owner_queue_full",
-    "source_wait_expired",
-    "source_budget_insufficient",
-    "source_nested_acquisition",
-    "source_turn_inactive",
-]
-
-PROVIDERS = get_args(SourceProvider.__value__)
-PURPOSES = get_args(SourcePurpose.__value__)
 MAX_ACTIVE = 2
 MAX_WAITING = 12
 MAX_OWNER_TURNS = 6
-MAX_SERVICE_SECONDS = 44.0
 WAIT_SECONDS: dict[SourcePurpose, float] = {
     purpose: SOURCE_WAIT_SECONDS for purpose in PURPOSES
 }
-
-
-class SourceWaitRejected(Exception):
-    """A local pre-dispatch rejection, never proof about an earlier remote call."""
-
-    def __init__(self, reason: SourceWaitReason) -> None:
-        self.reason = reason
-        super().__init__(reason)
-
-    @property
-    def outcome_reason(
-        self,
-    ) -> Literal["source_queue_busy", "source_wait_expired"] | None:
-        """Project only ordinary pre-dispatch congestion, never a broken fence."""
-        if self.reason in {"source_wait_expired", "source_budget_insufficient"}:
-            return "source_wait_expired"
-        if self.reason in {
-            "source_queue_full",
-            "source_owner_queue_full",
-            "source_queue_duplicate",
-        }:
-            return "source_queue_busy"
-        return None
-
-
-@dataclass(frozen=True)
-class SourceWork:
-    owner: UUID
-    request: UUID
-    provider: SourceProvider
-    purpose: SourcePurpose
-    deadline: float
-    service_seconds: float
-    operation: UUID | None = None
-    step: str = "primary"
-
-    def validate(self) -> None:
-        if (
-            type(self.owner) is not UUID
-            or type(self.request) is not UUID
-            or self.owner.int == 0
-            or self.request.int == 0
-            or self.provider not in PROVIDERS
-            or self.purpose not in PURPOSES
-            or type(self.deadline) not in (int, float)
-            or not math.isfinite(self.deadline)
-            or self.deadline <= 0
-            or type(self.service_seconds) not in (int, float)
-            or not math.isfinite(self.service_seconds)
-            or not 0 < self.service_seconds <= MAX_SERVICE_SECONDS
-        ):
-            raise ValueError("Invalid source scheduling scope.")
 
 
 @dataclass(eq=False)
