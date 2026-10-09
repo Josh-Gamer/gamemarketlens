@@ -5,15 +5,16 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
 ## October9 UTC — Optional session-confirmation read recovery
 
-[Primary record](../project/session-confirmation-read-recovery.md): local SC24
-ended-read repair, strict SC23/SC24 compatibility, scoped frontend failure/retry
-and finite diagnostics implemented. Focused regression/typing/static, isolated
-migration/startup/rollback/data preservation and three-language light/dark18-cell
-browser checks passed, with explicitly reused homepage zoom confirmation.
-Original failures and historical403 root-cause uncertainty remain recorded.
-Full CI/Git, hosted authenticated readback and production adoption are unrun;
-SC23/two slots/USD7 and all fee/source/security guards remain. No paid generation,
-password reset or external message; existing Goal/Auth0/idle60 work remains open.
+[Primary record](../project/session-confirmation-read-recovery.md): material3fb1d369
+is FF-pushed. Ended-read repair, strict SC23/SC24 compatibility, local failure/retry
+and finite diagnostics retain real security guards. Focused/native/browser
+acceptance passed within its recorded scope, with explicit homepage zoom reuse.
+Full CI38005515218/job114073276015 passed12438 backend/two existing skips,
+1438 frontend,162 extension,1000-file dual typing and applicable static/build/CLI.
+Render Auto-Deploy dep-db4nsbc9v7es738du05g became Live23:53:34Z on SC23.
+Hosted authenticated readback and SC24 adoption remain unrun; historical403 cause
+is unproven. Original failures are retained. Two slots/USD7 and fee/source guards
+remain unchanged. No paid generation/reset; Auth0/idle60 and the Goal remain open.
 
 ## October9 UTC — Generation entrance account fairness
 

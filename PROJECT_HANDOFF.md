@@ -7,19 +7,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October9: [session confirmation read recovery](docs/project/session-confirmation-read-recovery.md)
-is implemented on codex/session-intent-read-recovery from verified31eb62a6.
+material3fb1d369 is FF-pushed on codex/session-intent-read-recovery.
 SC24/r5ir0055 repairs ended optional reads after current-session validation;
-live binding/security refusals remain. Separate local reasons and explicit read
-retry preserve login/private work. Finite safe diagnostic stages aid attribution;
-the reported production403 root cause is not yet proven. Focused backend333/290,
-new catalog6, frontend65/final10, typing/static and isolated PostgreSQL18.6
-SC23/SC24 startup, rollback, catalog and data-preservation gates passed.
-Three-language light/dark18 reflow cells and focus/recovery passed; homepage
-zoom confirmations are reused by author instruction, not newly observed200%.
-Full CI/Git and production adoption remain unrun; existing SC23 is unchanged.
-Hosted readback awaits the author's password entry. Deploy compatible code first,
-then follow the concrete migration/recovery checklist. No paid generation/reset.
-Continue Auth0/reset/idle60 and the existing Goal after this slice; A–D remains open.
+live binding/security refusals remain. Local reasons/read-only retry and finite
+diagnostic stages preserve login/private work; historical403 causality is unproven.
+Focused regression and isolated PostgreSQL18.6 SC23/SC24 startup, rollback,
+catalog/data-preservation gates passed. Three-language light/dark18-cell reflow
+and focus/recovery passed; homepage zoom confirmation is explicitly reused.
+[Full CI38005515218](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38005515218)
+passed12438 backend/two existing skips,1438 frontend,162 extension,1000-file dual
+typing, static/build/loader and zero-provider offline CLI.
+Render auto-deployed3fb1d369 as dep-db4nsbc9v7es738du05g; startup completed23:53:31Z,
+service Live23:53:34Z on existing SC23. SC24 production adoption and authenticated
+hosted readback remain unrun; the password page awaits author input.
+The migration/recovery checklist retains two slots/USD7 and existing guards.
+No paid generation/reset. Auth0/reset/idle60 and the existing A–D Goal remain open.
 
 October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
 is FF-pushed in material4c85ebf6 and test correctionac16cbbd. One active entry
