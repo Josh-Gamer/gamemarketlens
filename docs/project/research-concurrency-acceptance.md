@@ -1,11 +1,14 @@
 # Phase 6G — Protected research concurrency acceptance
 
-Status: implementation and bounded October6–7, 2026 evidence. Local acceptance
-passed; attempt04 saved two of three reports. Hosted three-account generation
-remains NOT ACCEPTED. The handoff owns
-material Git/CI/deployment status. This is the primary record for the user-approved
-capacity test and its search/root-admission repairs, based on actual pushed
-main c12898bb9aa4258ea43624f2a775d99e91b029f6. A–D and B remain paused.
+Status: historical implementation and bounded October6–7, 2026 evidence.
+At attempt04, local acceptance passed and two of three hosted reports saved;
+that attempt was NOT ACCEPTED. The later October7 attempt11 three-account
+generation/save/reopen baseline and subsequent read repairs supersede that
+pending status; see [runtime baseline](runtime-baseline.md) and current handoff.
+This record retains the earlier search/root-admission repairs and failures from
+main c12898bb9aa4258ea43624f2a775d99e91b029f6. The Goal is active.
+[SC21 fairness](queue-fairness-capacity.md) extends the queue evidence; sustained
+hosted capacity remains a separate open scope, not a reversal of attempt11.
 
 ## Shared queue and the defects corrected
 

@@ -7,8 +7,10 @@ finite unknown-risk/money bounds, resumed service and protected read/PDF checks.
 Real provider load, ongoing capacity and wider recovery acceptance remain open.
 The handoff owns actual material CI and Git delivery status.
 This is the primary record for the user's prioritized cost/concurrency follow-up.
-The A–D Goal and B remain paused. Starting authority is main4c2aecf, after the
-inherited Sekiro repair and observed successful automatic deployment.
+At this record's starting checkpoint, A–D and B were paused for recovery.
+The current Goal has resumed; [SC21 fairness](queue-fairness-capacity.md) and the
+current handoff own the later scope. Starting authority here was main4c2aecf,
+after the inherited Sekiro repair and successful automatic deployment.
 
 ## Scope and invariant
 
