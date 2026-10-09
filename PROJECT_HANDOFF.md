@@ -16,11 +16,15 @@ in the primary record; corrected local settlement/transport36 tests passed.
 Fresh SC21/22 migration/rollback/queue, protected five-stage save/reopen/partial/
 child/four vector PDFs, SC21 worker-loss/locks and one-POST browser recovery
 evidence remain valid. No real-model latency or renewed layout pass is claimed.
-Render Auto-Deploy dep-db4ah6psrm7s738f9jgg became Live at328aa916,
-displayed08:42 UTC,1m37s. It supports the still-recorded SC21 database.
-The rehearsed SC21→SC22/r4qw0053 adoption checklist is ready for a separate
-production window; no SQL adoption has run, so durable330s is not yet active.
-Two slots, fees/unknown risk, USD7 and current session policy remain preserved.
+The separately authorized SC21→SC22/r4qw0053 migration committed08:56:21Z;
+independent08:57:10Z catalog/ACL/fee readback passed. Render resumed de614097
+as dep-db4ap0rncjis73cd9cmg, Live08:59 UTC. Original admission was restored and
+read back09:00:12Z: max2, spent324099545/held531144000 usd_nano unchanged.
+Finite330s durable waiting is now active; unknown fees, USD7 and session policy
+remain preserved. Five-phase controller exited0, write window closed09:00:44Z,
+zero new provider/model work. Adoption evidence is FF-pushed at f706b189.
+Existing-report browser readback awaits user login; no SC22 reading pass is
+claimed yet. This supersedes only the preceding unadopted-SC22 status.
 
 The preceding cancellation fix9a984df remains CI/deployed as recorded in
 [its primary record](docs/project/execution-wait-budget.md). Supplementary

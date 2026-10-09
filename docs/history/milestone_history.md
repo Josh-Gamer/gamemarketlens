@@ -10,11 +10,14 @@ after two retained CI assertion corrections. Full CI37905538392/job113737977187
 passed12263 backend/two existing skips, dual typing/lint, guarded CLI,
 1399 frontend/162 extension tests and both production builds. Focused local and
 SC21/22 migration/queue/full-product/save/reopen/partial/PDF/browser evidence
-remain in the record. Render Auto-Deploy dep-db4ah6psrm7s738f9jgg is Live at
-328aa916, displayed08:42 UTC. SC21 remains the recorded production schema;
-SC22/r4qw0053 finite330s waiting requires the separately authorized adoption.
-Max2, unknown fees, USD7 and session deadlines remain. Prior07:09:10Z saved-report
-readback closed the cancellation slice. No new paid generation; Goal stays active.
+remain in the record. Separately authorized SC22/r4qw0053 committed08:56:21Z,
+independent catalog/ACL/unchanged-fee readback passed08:57:10Z; Render resumed
+de614097 as dep-db4ap0rncjis73cd9cmg, Live08:59. Original admission restored
+09:00:12Z, max2/spent324099545/held531144000 unchanged; write window closed
+09:00:44Z after controller exit0. Finite330s waiting is adopted, with no new paid
+generation or unknown-fee release. Adoption record f706b189 is FF-pushed.
+SC22 saved-report readback awaits renewed login; the earlier07:09:10Z pass
+belongs to the cancellation slice. USD7/session limits and Goal remain.
 
 ## October9 UTC — Queued cancellation and strategy deadlines
 
