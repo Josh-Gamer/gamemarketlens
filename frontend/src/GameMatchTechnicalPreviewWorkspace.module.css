@@ -55,14 +55,12 @@
   min-width: 0;
 }
 
-.form label,
-.hintGrid label {
+.form label {
   font-weight: 700;
 }
 
 .form input,
-.form select,
-.hintGrid input {
+.form select {
   background: var(--gmi-color-surface);
   border: 1px solid var(--gmi-color-border);
   border-radius: var(--gmi-radius-sm);
@@ -92,6 +90,11 @@
   overflow-wrap: anywhere;
 }
 
+.form .fieldHelper,
+.form .hints > p {
+  max-width: none;
+}
+
 .fieldError,
 .disabledReason {
   color: var(--gmi-color-error-dark);
@@ -110,19 +113,6 @@
   cursor: pointer;
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.hintGrid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 12px;
-}
-
-.hintGrid > div {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
 }
 
 .actions,
@@ -296,8 +286,7 @@
 }
 
 @media (max-width: 640px) {
-  .recordGrid,
-  .hintGrid {
+  .recordGrid {
     grid-template-columns: 1fr;
   }
 

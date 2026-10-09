@@ -334,11 +334,11 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Game name" }))
       .toHaveAttribute("aria-describedby", "game-match-name-helper");
-    const advanced = screen.getByText("Advanced search hints").parentElement as HTMLDetailsElement;
-    expect(within(advanced).getByLabelText("Platform")).toBeInTheDocument();
-    expect(within(advanced).getByLabelText("Region")).toBeInTheDocument();
-    expect(within(advanced).getByLabelText("Release or edition")).toBeInTheDocument();
-    expect(within(advanced).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByText("Advanced search hints")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Platform")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Region")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Release or edition")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(await screen.findByText(/Enter 1–120 safe Unicode characters/))

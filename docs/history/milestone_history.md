@@ -3,6 +3,16 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Search form clarity
+
+[Primary record](../project/research-search-clarity.md): author-approved removal
+of three optional search hints and correction of two premature short-copy wraps.
+Local64tests/typing and three-language100%/200%/320/390/640CSSpx acceptance passed;
+synthetic search/selection/cancellation preserved identity and source guards.
+Initial harness errors and bounded network evidence remain recorded.
+Material CI, delivery and hosted observation are not yet claimed.
+No migration, paid call, schema or fee/concurrency-policy change.
+
 ## October9 UTC — Source scheduling and bounded read attribution
 
 [Primary record](../project/source-acquisition-fairness.md): a80ad49b FF-pushed;

@@ -1163,26 +1163,6 @@ export function GameResearchWorkspace({
           </div>
         </div>
 
-        <details className={styles.hints}>
-          <summary><UiText text={"Advanced search hints"} /></summary>
-          <div className={styles.hintGrid}>
-            <div>
-              <label htmlFor="game-match-platform"><UiText text={"Platform"} /></label>
-              <input aria-describedby={inputErrors.platform ? "game-match-platform-error" : undefined} aria-invalid={Boolean(inputErrors.platform)} id="game-match-platform" onChange={updateValue("platform")} value={values.platform} />
-              {inputErrors.platform ? <p className={styles.fieldError} id="game-match-platform-error"><UiText text={inputErrors.platform} /></p> : null}
-            </div>
-            <div>
-              <label htmlFor="game-match-region"><UiText text={"Region"} /></label>
-              <input aria-describedby={inputErrors.region ? "game-match-region-error" : undefined} aria-invalid={Boolean(inputErrors.region)} id="game-match-region" onChange={updateValue("region")} value={values.region} />
-              {inputErrors.region ? <p className={styles.fieldError} id="game-match-region-error"><UiText text={inputErrors.region} /></p> : null}
-            </div>
-            <div>
-              <label htmlFor="game-match-edition"><UiText text={"Release or edition"} /></label>
-              <input aria-describedby={inputErrors.releaseOrEdition ? "game-match-edition-error" : undefined} aria-invalid={Boolean(inputErrors.releaseOrEdition)} id="game-match-edition" onChange={updateValue("releaseOrEdition")} value={values.releaseOrEdition} />
-              {inputErrors.releaseOrEdition ? <p className={styles.fieldError} id="game-match-edition-error"><UiText text={inputErrors.releaseOrEdition} /></p> : null}
-            </div>
-          </div>
-        </details>
         <div className={styles.actions}>
           <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={identityBusy} ref={resolveButton} type="submit" variant="contained"><UiText text={"Search games"} /></Button>
           {identityBusy ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={state === "verifying" ? "Cancel game verification" : "Cancel game search"} /></Button> : null}
@@ -1193,7 +1173,7 @@ export function GameResearchWorkspace({
           {onUseManualResearch ? <>
             <Typography component="p"><UiText text={"Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection."} /></Typography>
             <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button"><UiText text={"Use entered title for Manual research"} /></Button>
-          </> : <Typography component="p"><UiText text={"Try another known game name or alias, or refine the platform or edition hints. A report requires a supported match and your explicit selection."} /></Typography>}
+          </> : <Typography component="p"><UiText text={"Try the game's full name or a known alias. A report requires a supported match and your explicit selection."} /></Typography>}
         </details>
       </UiElement>
       {dynamicSelection && <NativeGameEntry sources={canonicalSources} title={values.gameName} language={interfaceLanguage}

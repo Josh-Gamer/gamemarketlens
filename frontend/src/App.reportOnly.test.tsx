@@ -142,10 +142,11 @@ describe("automatic-report default App", () => {
     render(<App />);
     await screen.findByText("Backend available");
     fireEvent.click(await screen.findByText("Can't find the right game?"));
-    expect(screen.getByText(/Try another known game name or alias, or refine the platform or edition hints/))
+    expect(screen.getByText(/Try the game's full name or a known alias/))
       .toBeVisible();
     expect(screen.queryByRole("button", { name: /Manual research/i })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Platform")).toBeInTheDocument();
-    expect(screen.getByLabelText("Release or edition")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Platform")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Region")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Release or edition")).not.toBeInTheDocument();
   });
 });

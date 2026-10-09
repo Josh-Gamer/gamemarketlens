@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October9: [research search clarity](docs/project/research-search-clarity.md) is
+locally verified on codex/research-search-clarity from actual03430ef3.
+The author approved removing the three optional advanced hint inputs after
+their ranking role was traced. Title-only search, explicit selection and
+identity/source guards remain; two short form paragraphs use available width.
+Local64tests/five files and typing passed. English/Simplified/Traditional
+100%/200% and320/390/640CSSpx, keyboard, cancellation and synthetic preparation
+passed. Initial screenshot/readback harness errors are retained in the record.
+Material CI, FF delivery and hosted adoption are not yet claimed.
+SC23/max2/USD7 remain unchanged; no migration or real generation.
+After this UI follow-up, continue entry fairness and the remaining existing Goal.
+
 October9: [source scheduling and bounded read attribution](docs/project/source-acquisition-fairness.md)
 material a80ad49b5933783cc45e7191f948168311ddd5d6 is FF-pushed on
 codex/source-acquisition-fairness. Actual CI37965712155/job113939414046 passed:
