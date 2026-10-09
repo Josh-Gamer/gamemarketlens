@@ -23,7 +23,7 @@ CATALOG = (
 OWNER = UUID(int=1)
 
 
-def test_publication_reuses_schema_proof_but_rereads_owner_policy():
+def test_publication_reuses_schema_proof_but_rereads_owner_policy() -> None:
     engine = create_engine("sqlite://")
     value = {
         "version": PUBLIC_PRODUCT_POLICY_VERSION,
@@ -57,7 +57,7 @@ def test_publication_reuses_schema_proof_but_rereads_owner_policy():
 
 
 @pytest.mark.parametrize("end", ["new", "rollback", "savepoint", "commit"])
-def test_absent_or_expired_proof_still_requires_catalog(end):
+def test_absent_or_expired_proof_still_requires_catalog(end: str) -> None:
     engine = create_engine("sqlite://")
     try:
         with (

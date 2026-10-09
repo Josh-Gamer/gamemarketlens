@@ -228,4 +228,16 @@ October9 user steering is merged into the same Goal: after this slice's gates
 and delivery, prioritize queue-wait/full-execution budgets, search/preparation
 isolation from source collection, then account fairness of shared generation
 entry limits. Two slots, USD7 and cost/source protection remain; production
-operations still require their specific authorization.
+operations retain their specific authorization boundary.
+
+Material60fd72b7 was FF-pushed, but actual CI37891461067/job113693096066
+failed strict typing with14 diagnostics confined to three new test modules;
+backend pytest and CLI did not run. Ruff/format passed. The correction adds
+explicit test parameter/return annotations and a typed window-options mapping;
+assertions, runtime and native-capacity bytes remain unchanged. A first local
+three-test-only mypy invocation could not discover the editable source package
+(no py.typed marker); including the four affected source owners resolved that
+command-scope issue. Seven-file focused typing, Ruff/format and19 affected tests
+then passed. Full dual-platform typing/backend/CLI remain actual-CI-owned.
+The earlier capacity result is reused for identical production/verifier bytes;
+this annotation-only correction does not claim a new native or hosted run.

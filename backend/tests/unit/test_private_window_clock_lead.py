@@ -1,6 +1,7 @@
 """A small clock lead may be awaited; no authorization deadline is relaxed."""
 
 from datetime import UTC, datetime, timedelta
+from typing import TypedDict
 from unittest.mock import Mock, patch
 from uuid import UUID
 
@@ -14,7 +15,20 @@ NOW = datetime(2026, 10, 9, tzinfo=UTC)
 OWNER, TRIAL = UUID(int=1), UUID(int=2)
 
 
-def window(*, lead=0.000817, private=True, closed=False, owner=OWNER):
+class WindowOptions(TypedDict, total=False):
+    lead: float
+    private: bool
+    closed: bool
+    owner: UUID
+
+
+def window(
+    *,
+    lead: float = 0.000817,
+    private: bool = True,
+    closed: bool = False,
+    owner: UUID = OWNER,
+) -> ResearchTrialWindow:
     start = NOW + timedelta(seconds=lead)
     end = start + timedelta(hours=24)
     return ResearchTrialWindow(
@@ -28,7 +42,7 @@ def window(*, lead=0.000817, private=True, closed=False, owner=OWNER):
     )
 
 
-def test_small_private_clock_lead_waits_once_without_changing_receipt():
+def test_small_private_clock_lead_waits_once_without_changing_receipt() -> None:
     receipt = window()
     clock = Mock(side_effect=[NOW, receipt.starts_at])
     wait = Mock()
@@ -58,7 +72,9 @@ def test_small_private_clock_lead_waits_once_without_changing_receipt():
         {"lead": -86400},
     ],
 )
-def test_invalid_or_expired_window_remains_rejected_without_wait(options):
+def test_invalid_or_expired_window_remains_rejected_without_wait(
+    options: WindowOptions,
+) -> None:
     receipt, wait = window(**options), Mock()
     admission = ResearchTrialAdmission(Mock(), TRIAL, clock=lambda: NOW, wait=wait)
     with patch.object(
@@ -74,7 +90,7 @@ def test_invalid_or_expired_window_remains_rejected_without_wait(options):
     wait.assert_not_called()
 
 
-def test_stalled_clock_still_rejected_after_one_wait():
+def test_stalled_clock_still_rejected_after_one_wait() -> None:
     receipt, wait = window(), Mock()
     admission = ResearchTrialAdmission(Mock(), TRIAL, clock=lambda: NOW, wait=wait)
     with patch.object(

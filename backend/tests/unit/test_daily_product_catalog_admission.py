@@ -17,7 +17,7 @@ TARGET = (
 
 
 @pytest.mark.parametrize("end", ["commit", "rollback", "close"])
-def test_new_transaction_rejects_catalog_drift(end):
+def test_new_transaction_rejects_catalog_drift(end: str) -> None:
     engine = create_engine("sqlite://")
     try:
         with Session(engine) as session, patch(TARGET) as verify:
@@ -35,7 +35,7 @@ def test_new_transaction_rejects_catalog_drift(end):
         engine.dispose()
 
 
-def test_optional_sc20_path_preserves_predecessor_gate():
+def test_optional_sc20_path_preserves_predecessor_gate() -> None:
     from uuid import UUID
 
     from game_market_intel.storage.postgresql.daily_product import (
@@ -64,7 +64,7 @@ def test_optional_sc20_path_preserves_predecessor_gate():
         engine.dispose()
 
 
-def test_nested_rollback_requires_fresh_admission():
+def test_nested_rollback_requires_fresh_admission() -> None:
     engine = create_engine("sqlite://")
     try:
         with Session(engine) as session, patch(TARGET) as verify:
@@ -80,7 +80,7 @@ def test_nested_rollback_requires_fresh_admission():
         engine.dispose()
 
 
-def test_failed_check_never_grants_admission():
+def test_failed_check_never_grants_admission() -> None:
     engine = create_engine("sqlite://")
     try:
         with (
@@ -95,7 +95,7 @@ def test_failed_check_never_grants_admission():
         engine.dispose()
 
 
-def test_independent_session_cannot_reuse_catalog_proof():
+def test_independent_session_cannot_reuse_catalog_proof() -> None:
     engine = create_engine("sqlite://")
     try:
         with (
