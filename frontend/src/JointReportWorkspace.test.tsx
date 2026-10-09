@@ -314,23 +314,29 @@ it("refuses a generation response that silently changed the requested report lan
   expect(screen.queryByRole("heading", { name: value.report.research_object.title, level: 2 })).not.toBeInTheDocument();
 });
 
-it("keeps insufficient evidence separate, reports 503, and removes private state on 401", async () => {
-  let attempt = 0;
+it("keeps insufficient evidence separate and recovers an unknown 503 without duplicate generation", async () => {
+  let attempt = 0, statusReads = 0;
   const active = session();
   const outcomes = value.outcomes.map((o) => ({ ...o, disposition: "missing", coverage: null,
     reason: "no_data", retained_count: 0 }));
-  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
     if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_signup: "disabled" }));
+    if (path.startsWith("/api/v1/research-products/")) {
+      expect(init?.method).toBe("GET");
+      statusReads++;
+      return Promise.resolve(json(null, [{ code: "service_unavailable",
+        message: "The saved request status is temporarily unavailable." }], 503));
+    }
     expect(path).toBe("/api/v1/research-reports/available-sources");
+    expect(init?.method).toBe("POST");
     attempt++;
     if (attempt === 1) return Promise.resolve(json({ operation: JOINT_OPERATION,
       status: "insufficient_evidence", outcomes, provider_call_count: 0 }));
-    return Promise.resolve(json(null, [{ code: attempt === 2 ? "service_unavailable" : "authentication_required",
-      message: attempt === 2 ? "The research service is unavailable." : "An active application session is required." }],
-    attempt === 2 ? 503 : 401));
+    return Promise.resolve(json(null, [{ code: "service_unavailable",
+      message: "The research service is unavailable." }], 503));
   }));
   mount(<JointReportWorkspace identity={identity} />);
   const generate = await screen.findByRole("button", { name: "Generate report" });
@@ -340,9 +346,33 @@ it("keeps insufficient evidence separate, reports 503, and removes private state
   expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
   fireEvent.click(generate);
   expect(await screen.findByText("The research service is unavailable.")).toBeVisible();
+  await waitFor(() => expect(statusReads).toBe(1));
+  fireEvent.click(generate);
+  expect(await screen.findByText("This request has already been submitted. Its existing status will be checked; no duplicate was started.")).toBeVisible();
+  expect(attempt).toBe(2);
+  expect(statusReads).toBe(1);
+});
+
+it("removes private state when a dispatched generation returns 401", async () => {
+  let attempts = 0;
+  const active = session();
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(active));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
+    if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_signup: "disabled" }));
+    expect(path).toBe("/api/v1/research-reports/available-sources");
+    expect(init?.method).toBe("POST");
+    attempts++;
+    return Promise.resolve(json(null, [{ code: "authentication_required",
+      message: "An active application session is required." }], 401));
+  }));
+  mount(<JointReportWorkspace identity={identity} />);
+  const generate = await screen.findByRole("button", { name: "Generate report" });
+  await waitFor(() => expect(generate).toBeEnabled());
   fireEvent.click(generate);
   expect(await screen.findByRole("button", { name: "Sign in" })).toBeEnabled();
   expect(screen.getByRole("status")).toHaveTextContent("Sign in again");
   expect(screen.queryByRole("region", { name: "Joint game research" })).not.toBeInTheDocument();
-  expect(attempt).toBe(3);
+  expect(attempts).toBe(1);
 });

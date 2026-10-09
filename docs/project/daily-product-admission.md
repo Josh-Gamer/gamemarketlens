@@ -491,11 +491,51 @@ to insert a fixture method was rejected before writing because its context was
 too narrow; a larger count-checked literal succeeded. Full corrected suites
 remain CI-owned; earlier native SQL/browser/PDF evidence is unaffected.
 
+## Frontend fixture integration and adoption rehearsal
+
+On 2026-10-09, backend-scoped run37875891481/job113644315840 passed complete
+Linux/win32 typing, Ruff,12220 backend tests (two skips) and both guarded CLI
+paths. Full dispatch run37875970724/job113646164110 also passed those gates and
+frontend typing, then failed frontend tests:1373 passed and23 failed in two
+files. Subsequent build/loader/extension steps were skipped, NOT PASSED.
+
+Twenty-two failures came from privateSelectedProduct's mocked workflow missing
+the new products store. It now supplies the actual idle store, whose unused
+read rejects explicitly. The remaining combined insufficient/503/401 test
+incorrectly required a third identical generation after an unknown503. The
+existing deduplication correctly refused that POST, so its scripted401 was never
+dispatched. The corrected tests separately prove insufficient evidence, one
+read-only recovery GET and no duplicate generation after503, and private-state
+cleanup on a genuinely dispatched401. No runtime behavior, assertion coverage,
+timeout, retry, worker, isolation or dependency changed. The five owning/recovery
+files pass59 tests locally in28.01s, with exit0 and empty stderr; frontend
+typecheck passes. The required corrected full CI remains outstanding.
+
+The exact production adoption controller was separately rehearsed against
+synthetic PostgreSQL18.6 restricted roles: preflight, close, migrate, independent
+verify and restore. The successful fifth run retained all prior rows, a synthetic
+265572000 usd_nano unknown-cost hold, two execution slots and original admission.
+Close and migration rollback probes preserved SC20; the committed candidate
+produced the expected SC21 catalog, empty product journal and inactive public
+policy. Stage order, deadline, principal, stop/restart proof, duplicate-phase and
+terminal-failure guards passed. Ten invalid URL cases and eight missing approval,
+CI, restore-point or window cases were rejected without database/provider I/O.
+
+Four failed rehearsal preparations are retained: a missing risk-control row
+needed an explicit null digest; the operator could not read Alembic metadata;
+direct execution of a contract-version helper was intentionally ungranted; and
+the rehearsal's own revision read omitted the existing schema-owner role.
+Corrections used the current authorized metadata readers and migration role;
+no production or test-role grant was widened. All five rehearsal containers were
+stopped and retained. These synthetic results neither authorize production
+writes nor prove production inventory. Candidate CI, live compatibility and
+fresh adoption preconditions remain mandatory.
+
 ## Open acceptance
 
-Outstanding gates: corrected material CI, final Git status correction, observation
-of the candidate's post-CI Render deployment and independently authorized
-production adoption. The read-only deployment-order preflight is recorded above.
+Outstanding gates: corrected full material CI, final Git status correction,
+observation of the candidate's post-CI Render deployment and independently
+authorized production adoption. The read-only deployment-order preflight is recorded above.
 Protected root/child/extension execution, saved reopening and formal exports have
 the bounded native evidence above; Chrome200% and CSS-width checks retain
 separate evidence. No new native browser download or real-account PDF export

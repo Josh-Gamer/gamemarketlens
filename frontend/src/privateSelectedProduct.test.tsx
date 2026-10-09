@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
+import { createProductRequests } from "./researchProductRequests";
 
 const workflow = vi.hoisted(() => ({
   kind: "protected", current: () => true, canGenerate: () => true,
   onInvalidation: () => () => undefined,
+  products: null as unknown as ReturnType<typeof createProductRequests>,
   resolveGameIdentityMatches: vi.fn(), prepareTrial: vi.fn()
 }));
 vi.mock("./reportWorkflow", () => ({ useReportWorkflow: () => workflow }));
@@ -42,6 +44,9 @@ async function search(kind: string, edition = false, chinese = false, steam?: st
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  workflow.products = createProductRequests(async () => {
+    throw new Error("Search scope must not read a product request.");
+  }, () => true, () => true, null);
   workflow.prepareTrial.mockResolvedValue({ data: null, warnings: [], errors: [{
     category: "selection_not_supported",
     message: "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.",
