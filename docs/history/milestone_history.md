@@ -21,7 +21,9 @@ admission restored07:03:57Z with max2/spent333353720/held531144000 usd_nano.
 Fresh hosted60m/4h login, unchanged passive-read timestamps and existing saved
 language/45 Evidence facts/artwork/PDF readiness passed. Controller exited0 and
 window closed07:07:02Z; old V2 rows/fees preserved, no new paid task or plan change.
-Receipt Git/CI remains pending. Continue protected administration and existing Goal.
+Adoption receipt ed4c83eb is FF-pushed; actual docs CI38033575957/job114159305755
+passed the Markdown scope, with runtime suites omitted rather than re-passed.
+Continue protected administration/public-account policy and the existing Goal.
 
 ## October10 UTC — Auth0 brand, reset return and native theme
 

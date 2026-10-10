@@ -25,8 +25,10 @@ restored07:03:57Z: max2, spent333353720/held531144000 usd_nano. Controller exite
 window closed07:07:02Z. Fresh login shows60m/4h with unchanged timestamps after a
 read-only check; existing saved language,45 facts,1920px artwork and PDF readiness
 passed. Old V2 rows/fees remain; no real hour-long idle test or new paid task ran.
-Adoption receipt Git/CI is next. Continue protected administration/public-account
-policy and the remaining Goal; two slots/USD7/public closure/unknown fees remain.
+Adoption receipt ed4c83eb is FF-pushed; [actual docs CI38033575957](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38033575957)
+passed its exact Markdown scope (job114159305755); runtime suites were not rerun.
+Continue protected administration/public-account policy and the remaining Goal;
+two slots/USD7/public closure/unknown fees remain.
 
 October10 UTC: [Auth0 brand/reset/theme adoption](docs/project/auth0-brand-reset-return.md)
 published the separately approved12 brand/code/return and10 native-theme fields;
