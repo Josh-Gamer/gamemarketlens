@@ -18,9 +18,15 @@ was observed Live06:24 UTC on SC24/V2. Existing login/report/translated-version
 readback passed; saved/missing language actions have16px gap, artwork is visible
 and saved-language PDF is enabled. A login-observation timeout did not repeat
 submission; subsequent authenticated readback passed. No paid task was started.
-SC25/V3 production adoption remains pending under the concrete checklist;
-existing database/credential authority remains, but policy configuration needs
-its specific approval. Two slots/USD7/unknown fees remain. Continue existing Goal.
+SC25/r5si0056 then committed06:52:02Z and V3 activated06:56:53Z under the separately
+approved configuration window; independent catalog/policy/data/fee readbacks passed.
+Render resumed8d368327 as dep-db4u560473hc7395qjtg, Live07:02:39Z. Original admission
+restored07:03:57Z: max2, spent333353720/held531144000 usd_nano. Controller exited0;
+window closed07:07:02Z. Fresh login shows60m/4h with unchanged timestamps after a
+read-only check; existing saved language,45 facts,1920px artwork and PDF readiness
+passed. Old V2 rows/fees remain; no real hour-long idle test or new paid task ran.
+Adoption receipt Git/CI is next. Continue protected administration/public-account
+policy and the remaining Goal; two slots/USD7/public closure/unknown fees remain.
 
 October10 UTC: [Auth0 brand/reset/theme adoption](docs/project/auth0-brand-reset-return.md)
 published the separately approved12 brand/code/return and10 native-theme fields;

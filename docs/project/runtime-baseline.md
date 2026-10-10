@@ -4,6 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October10 UTC's separately authorized [idle60 adoption](session-idle60-recovery.md#october10-utc-bounded-sc25-and-v3-adoption)
+advanced SC24/r5ir0055 to SC25/r5si0056 / gml-security-v25-session-idle60.
+Schema committed06:52:02Z and independent catalog/ACL/data readback passed06:55:46Z.
+V3 policy activation committed06:56:53Z and independent policy/fee readback passed
+06:58:14Z. Only Render GMI_BFF_RESEARCH_SESSION_POLICY changed to
+r5-research-idle3600-absolute14400-v3. Compatible8d368327 resumed as
+dep-db4u560473hc7395qjtg, Live07:02:39Z. Original admission was restored and read
+back07:03:57Z: max2, spent333353720/held531144000 usd_nano. The controller exited0;
+the bounded window closed07:07:02Z. Old session rows and unknown fee holds remain.
+Fresh hosted login projected60m idle/4h absolute; a completed read-only check
+left all four timestamps unchanged. Existing saved language/Evidence/artwork
+readback passed, with45 retained facts and enabled PDF. No new paid task ran.
+This supersedes only SC24/current-schema and pending SC25/V3 status. The prior
+SC24 receipt remains historical. USD7, two slots, public closure, password and
+revocation protection and product30m remain; no real one-hour idle wait was run.
+
 October10 UTC's separately authorized [session-confirmation adoption](session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
 advanced SC23/r6ss0054 to SC24/r5ir0055 / gml-security-v24-session-intent.
 The03:12:18.519360Z atomic commit and03:13:32.540322Z independent complete

@@ -15,8 +15,13 @@ dep-db4tjm6k1f9s73dr4tf0 was Live06:24 UTC; SC24/V2 login and existing-report
 readback confirmed16px language-action spacing and available saved-language PDF.
 Original failures stay retained; full-log shell archival hit Windows length206
 before execution, while connector logs and compact local CI summary remain.
-SC25/V3 migration/configuration is not adopted; no paid generation, fee release,
-slot increase or plan change. Continue the existing Goal after bounded adoption.
+The separately approved06:39:36Z–07:09:36Z window adopted SC25 at06:52:02Z and V3
+at06:56:53Z, both independently read back. Render resumed8d368327 Live07:02:39Z;
+admission restored07:03:57Z with max2/spent333353720/held531144000 usd_nano.
+Fresh hosted60m/4h login, unchanged passive-read timestamps and existing saved
+language/45 Evidence facts/artwork/PDF readiness passed. Controller exited0 and
+window closed07:07:02Z; old V2 rows/fees preserved, no new paid task or plan change.
+Receipt Git/CI remains pending. Continue protected administration and existing Goal.
 
 ## October10 UTC — Auth0 brand, reset return and native theme
 

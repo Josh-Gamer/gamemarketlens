@@ -1,8 +1,10 @@
 # Session idle60 and bounded product recovery
 
 Role: implementation and acceptance evidence for the approved existing Goal.
-Checkpoint: October10 UTC, before Git delivery or production adoption.
-The active deployed baseline remains [SC24/V2](runtime-baseline.md).
+Checkpoint: October10 UTC, SC25/V3 adopted and independently verified.
+Material60e04395 and status8d368327 passed their actual CI scopes; the bounded
+production receipt below supersedes only this record's pre-adoption SC24/V2
+status. [Runtime baseline](runtime-baseline.md) owns current adopted facts.
 This record does not authorize live model/source requests or change two-slot/USD7
 limits. Auth0/reset acceptance is retained in [its completed record](auth0-brand-reset-return.md).
 
@@ -284,5 +286,90 @@ report is part of this checklist.
    reads do not extend deadlines, existing V2 sessions keep their stored limit,
    optional confirmation reads and affected saved-report/status paths still work.
    Use existing reports only. Independently re-read schema/policy, fee and slot
-   invariants, then close the window and record actual results. Failed/unrun
-   steps remain explicit; no automatic retry or claim of production adoption.
+   invariants, then close the window and record actual results. Preserve every
+   failed or unrun step; no automatic retry or unsupported adoption claim.
+
+## October10 UTC bounded SC25 and V3 adoption
+
+The author approved the exact Render policy change alongside standing migration,
+login and credential-reuse authority. The window was06:39:36Z–07:09:36Z and closed
+early at07:07:02Z after successful write/readback and hosted checks. Fresh native
+fetch/FETCH_HEAD/main/origin/main/direct remote and connector agreed on8d368327,
+a documentation-only successor to material60e04395. Full material
+[CI38030179066](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38030179066)
+and status [CI38031289642](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38031289642)
+were successful in their respective scopes. Compatible60e04395 was Live before
+the migration; no untested runtime change was inserted.
+
+The exact seven-phase, no-retry controller was first exercised against a fresh
+cached PostgreSQL18.6 task container with restricted migration/operator roles.
+It covered wrong role/order/deadline/stopped-service guards, close and migration
+rollback, activation rollback, pre-commit expiry, complete frozen catalog/ACL
+readback, unchanged prior rows and two-policy-table-only activation. The native
+rehearsal exited0; its container is stopped and retained. Its synthetic unknown
+265572000 usd_nano hold is a rehearsal value, not the production total.
+
+Before production writes, Neon confirmed the existing seven-day PITR window
+(earliest October3 06:41Z); no snapshot, restore or plan change was made.
+Preflight06:48:43.653584Z admitted exact SC24/V2, idle execution and max2.
+Original-state digest:
+`8ae91593ee3a5ea3af0c3f86f5e69b3ea354d3d519b33ca1012300387b3d0f9d`.
+Admission closed06:49:53.960239Z; Render was visibly suspended before DDL.
+Atomic r5si0056 committed06:52:02.404142Z. Independent06:55:46.277408Z connections
+confirmed SC25/gml-security-v25-session-idle60 and the frozen catalog fingerprint
+above, unchanged prior fees/settings/data, inactive public policy and closed
+admission. The policy was still exact V2 at this point.
+
+V3 activation committed06:56:53.919091Z under request
+`15f0aac3-9484-455b-ab9b-caaa6e42d506`.
+Independent06:58:14.055844Z verification confirmed that request, exact V3, retained
+transition row1, appended row2, unchanged existing session/source/business hashes
+and unchanged fees. Render changed only GMI_BFF_RESEARCH_SESSION_POLICY from V2
+to V3; a full page reload and targeted value reveal independently read it back.
+
+Resume deployed8d368327 as dep-db4u560473hc7395qjtg. Application startup completed
+07:02:34.217773Z and Render reported Live07:02:39Z. Original admission was restored
+and independently read07:03:57.367200Z: max2, spent333353720 and held531144000
+usd_nano. No existing unknown reservation was released or falsely settled.
+The controller exited0. This does not refresh the older SC24 fee totals.
+
+Hosted follow-up used the browser's saved credential through ordinary login.
+The pre-adoption browser session had already expired; its session read returned200
+and signed-out state, rather than extending an old V2 session. A fresh V3 session
+issued07:05:10.588079Z projected idle08:05:10.588079Z and absolute11:05:08Z
+(auth_time+4h). A completed read-only session check left all four displayed
+machine-readable timestamps unchanged. No global login error remained.
+The Library showed two existing reports. Reopening report-6a3316d8d498 read its
+saved language version,45/45 retained Evidence facts and decoded1920px artwork;
+PDF was enabled. The report accurately said it had no saved strategic analysis.
+No new research, translation, strategy, source acquisition or PDF download was
+requested. Existing full PDF and three-account generation evidence is reused.
+
+Limits: old V2 stored rows/deadlines were independently preserved, but this is
+not an active-old-session hosted continuity run. No real one-hour idle wait or
+new multi-user paid generation ran; explicit-clock native recovery and earlier
+bounded slow scenarios retain their stated scope. Sparse post-navigation CDP
+events are not claimed as complete HTTP coverage; hosted deadline/read checks
+use the visible account/report state and its DOM timestamps.
+
+Preparation exclusions: Neon rendered nonbreaking indentation in a connection
+snippet; strict local URL validation rejected it before SQL. A clipboard parse
+also failed before use; the corrected DOM-derived direct URLs were validated
+and kept only in memory. Dynamic Render value revelation initially returned
+empty while loading; independent readback later succeeded. Attempts to close
+an aria-hidden stale build drawer matched no visible control and are excluded.
+One login observation timed out without repeating submission; the actual
+password page and subsequent signed-in state were observed. An Evidence
+button-role locator failed; the observed tab-role locator succeeded. The paused
+service's earlier502 is retained separately from the later200 signed-out read.
+None of these observations repeated a production mutation.
+
+Evidence is retained in the task-local gml-sc25-adoption directory, including
+rehearsal-result01.json, adoption-result.json, hosted-readback.json and
+window-closed.json; credentials were not saved. Phase-script SHA256:
+`aa9d5d15d71d26ff3ff9dcdcf2910d245b78ed1f69b0390c707d1dbea9a4f856`.
+Rehearsal-result SHA256:
+`02cc47a6094d2840e5d7355457e65a8c49754d61b61fe49d77f4f4e29257df50`.
+The production record supersedes only pending SC25/V3 adoption. Two slots,
+USD7, public closure, product30m and unknown-fee duties remain. Continue the
+protected administrator/public-account-policy slice and the remaining Goal.
