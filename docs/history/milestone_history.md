@@ -5,14 +5,18 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
 
 ## October10 UTC — Idle60, bounded recovery and status layouts
 
-[Primary evidence](../project/session-idle60-recovery.md): versioned60m/4h sessions,
-SC24/V2-to-SC25 compatibility and operator-only activation; passive reads do not
-renew idle. Retain product30m for the admitted five-stage plan and enforce a30s
-fresh-dispatch floor. Native migration/session and elapsed three-owner offline
-acceptance passed within recorded bounds; complete material CI remains pending.
-Actual100%/200% and320/390/640 checks cover idle copy, running notice and16px
-language-action spacing. Original failures are retained. SC24/V2 production,
-unknown fees, two slots and USD7 remain; no real generation or migration yet.
+[Primary evidence](../project/session-idle60-recovery.md): material60e04395 was
+FF-pushed; [full CI38030179066](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38030179066)
+passed12470 backend/two existing skips,1444 frontend,162 extension, dual typing,
+static/build and zero-provider CLI gates. Native session/migration, slow elapsed
+three-owner simulation and actual100%/200%/320/390/640 checks keep bounded scope.
+Product30m is retained with a30s fresh-dispatch floor. Render auto-deployment
+dep-db4tjm6k1f9s73dr4tf0 was Live06:24 UTC; SC24/V2 login and existing-report
+readback confirmed16px language-action spacing and available saved-language PDF.
+Original failures stay retained; full-log shell archival hit Windows length206
+before execution, while connector logs and compact local CI summary remain.
+SC25/V3 migration/configuration is not adopted; no paid generation, fee release,
+slot increase or plan change. Continue the existing Goal after bounded adoption.
 
 ## October10 UTC — Auth0 brand, reset return and native theme
 

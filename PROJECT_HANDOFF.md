@@ -7,14 +7,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October10 UTC: [idle60/recovery and status layout](docs/project/session-idle60-recovery.md)
-implements finite V3/SC25 compatibility with SC24/V2 retained until adoption.
-Native migration/startup/session checks, slow three-owner/five-stage simulation,
-focused tests and three-language actual100%/200%/320/390/640 browser checks passed
-within their recorded scopes. Product30m remains; late model dispatch now needs
-one full30s transport window. Language actions have16px top spacing, and the
-running notice uses available width. Original failures remain in the primary
-record. Material commit/actual CI and production checklist are pending; no new
-paid calls or production writes. Continue this slice, then the existing Goal.
+material60e04395 is FF-pushed from codex/session-idle60-recovery.
+[Full actual CI38030179066](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38030179066)
+passed12470 backend/two existing skips,1444 frontend,162 extension,1006-file dual
+typing,1339-file static checks, build and guarded offline CLI gates. Native
+migration/session and slow three-owner/five-stage evidence retain their exact
+scope; actual100%/200%/320/390/640 layout checks passed. Product30m remains,
+with a30s minimum fresh-dispatch window. Render auto-deploy dep-db4tjm6k1f9s73dr4tf0
+was observed Live06:24 UTC on SC24/V2. Existing login/report/translated-version
+readback passed; saved/missing language actions have16px gap, artwork is visible
+and saved-language PDF is enabled. A login-observation timeout did not repeat
+submission; subsequent authenticated readback passed. No paid task was started.
+SC25/V3 production adoption remains pending under the concrete checklist;
+existing database/credential authority remains, but policy configuration needs
+its specific approval. Two slots/USD7/unknown fees remain. Continue existing Goal.
 
 October10 UTC: [Auth0 brand/reset/theme adoption](docs/project/auth0-brand-reset-return.md)
 published the separately approved12 brand/code/return and10 native-theme fields;
