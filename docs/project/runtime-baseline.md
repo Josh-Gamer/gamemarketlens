@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October10 UTC's separately authorized [session-confirmation adoption](session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
+advanced SC23/r6ss0054 to SC24/r5ir0055 / gml-security-v24-session-intent.
+The03:12:18.519360Z atomic commit and03:13:32.540322Z independent complete
+catalog/ACL readback preserved all prior business/source/session-intent hashes,
+fees and settings. Compatible085f66ff (documentation-only successor of fully
+tested3fb1d369) resumed as dep-db4qr5h42hec73elj5ig, startup03:15:56Z and
+Live03:16:04Z. Original admission restored and independently read03:17:16.837646Z:
+max2, spent328329570/held531144000 usd_nano. The controller exited0 and the
+window closed03:17:27Z. The primary record preserves three failed windows and
+the corrected credential-input/receipt transport without retaining secrets.
+This supersedes only the previous SC23/current-schema and unadopted-SC24 status.
+Hosted authenticated follow-up awaits login; no new generation, unknown-fee
+release, public access, Auth0 setting, plan or quota change occurred. USD7,
+two slots and all source/cost/security/custody duties remain.
+
 October9's authorized [source-scheduling adoption](source-acquisition-fairness.md#october9-bounded-sc23-production-adoption)
 advanced SC22/r4qw0053 to r6ss0054 / gml-security-v23-source-schedule.
 The17:48:29.913354Z atomic commit and17:49:38.469560Z independent catalog/ACL

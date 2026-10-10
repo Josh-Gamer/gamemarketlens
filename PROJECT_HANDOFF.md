@@ -6,30 +6,31 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [session confirmation read recovery](docs/project/session-confirmation-read-recovery.md)
-material3fb1d369 is FF-pushed on codex/session-intent-read-recovery.
-SC24/r5ir0055 repairs ended optional reads after current-session validation;
-live binding/security refusals remain. Local reasons/read-only retry and finite
-diagnostic stages preserve login/private work; historical403 causality is unproven.
-Focused regression and isolated PostgreSQL18.6 SC23/SC24 startup, rollback,
-catalog/data-preservation gates passed. Three-language light/dark18-cell reflow
-and focus/recovery passed; homepage zoom confirmation is explicitly reused.
-[Full CI38005515218](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38005515218)
-passed12438 backend/two existing skips,1438 frontend,162 extension,1000-file dual
-typing, static/build/loader and zero-provider offline CLI.
-Render auto-deployed3fb1d369 as dep-db4nsbc9v7es738du05g; startup completed23:53:31Z,
-service Live23:53:34Z on existing SC23. SC24 production adoption and authenticated
-hosted readback remain unrun; the password page awaits author input.
-The migration/recovery checklist retains two slots/USD7 and existing guards.
-No paid generation/reset. Auth0/reset/idle60 and the existing A–D Goal remain open.
+October10 UTC: [session confirmation read recovery](docs/project/session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
+SC24/r5ir0055 committed03:12:18Z; independent03:13:32Z complete catalog/ACL
+and unchanged prior business/source/session-intent fingerprints passed.
+Render resumed compatible085f66ff as dep-db4qr5h42hec73elj5ig, Live03:16:04Z.
+Original admission restored03:17:16Z: max2, spent328329570/held531144000 usd_nano.
+Controller exited0; window closed03:17:27Z. Three failed windows and corrected
+input/receipt transport are retained in the primary record. No paid generation,
+fee release, Auth0 configuration, public opening, plan or quota change occurred.
+Material3fb1d369 already passed [full CI38005515218](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38005515218):
+12438 backend/two existing skips,1438 frontend,162 extension,1000-file dual typing
+and applicable static/build/CLI. Local/native/browser evidence keeps its scope.
+Receipt documentation is local pending normal Git delivery. Hosted authenticated
+confirmation/saved-report readback awaits current login; historical403 causality
+is unproven. Auth0's12-field brand/code/reset-return proposal is prepared, not
+applied. Idle60 and the existing A–D Goal remain open; two slots/USD7 persist.
 
 October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
 is FF-pushed in material4c85ebf6 and test correctionac16cbbd. One active entry
 and three accepted starts per rolling60s per owner precede unchanged shared10;
 SC21 replay precedes the gate. Accepted failures count; denied repeats do not.
 Local84 corrected backend and71 frontend tests passed. Three-language desktop,
-18 reflow cells, keyboard/theme/no-repeat acceptance retain the author's explicit
-reuse of homepage100%/200% confirmation; no fresh200% observation is claimed.
+18 reflow cells and keyboard/theme/no-repeat acceptance retain their original
+scope. October10 UTC's fresh independent fairness-tab100%/200% confirmations
+passed12 language/outcome/zoom cells; only the earlier zoom-reuse limitation is
+superseded by the [dated supplement](docs/project/generation-entry-fairness.md#october10-utc-fresh-fairness-zoom-reacceptance).
 Original CI37997524979 failed six compressed legacy scenarios (12425 passed/two
 skips), with downstream gates unrun. Entry-clock-only corrections preserve all
 security assertions. Push CI37998917848 passed its backend scope; exact-ac16cbbd

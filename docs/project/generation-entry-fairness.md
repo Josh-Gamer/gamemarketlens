@@ -226,6 +226,30 @@ changes. Their product/source/sample boundaries remain accurate. The obsolete
 docs/sample_report.md path was absent; docs/guides/legacy/sample_report.md is its
 retained owner. Final post-delivery public-authority audit remains required.
 
+## October10 UTC fresh fairness zoom reacceptance
+
+At the author's request, the unchanged fairness interface was rechecked in
+its own Chrome tab with separate explicit100% and200% menu confirmations.
+Two synthetic account-entry outcomes (busy/rate-limited), three languages and
+both actual zoom settings produced12 accepted cells. No horizontal overflow,
+clipped content or overlapping controls was observed. Keyboard focus remained
+visible, console warning/error capture was empty, and language changes did not
+repeat submissions. The prior18 small-width/theme cells remain separately scoped
+evidence;320/390/640 CSSpx checks were not rerun or relabeled as real200%.
+
+Receipt fairness-zoom-reacceptance.json SHA256:
+`3b88b5bb800cc8edd3a0df4323747d264c1254f804c4b035813d3ae1a7c56fc2`.
+Final Traditional busy200% JPEG SHA256:
+`1a48c013d15909861afa9db44890a0a6f30721dee10b5acb1a456f8688013c8f`.
+The receipt contains all12 accepted screenshot hashes and actual measurements.
+Initial200% clips showing the wrong region were excluded and replaced with
+verified native JPEG viewport captures; an unsupported capture-option attempt
+is not accepted evidence. Local fixture calls made zero production/database,
+source, image or model operations. The existing frontend/runtime bytes were
+unchanged; no suite was repeated for this browser-only follow-up.
+
+This fresh confirmation supersedes only the earlier reused-homepage zoom
+limitation for fairness, not historical failures or other feature acceptances.
 Ordinary-account admission, data exit, recovery and Release responsibilities
-remain under their existing owners. Next after delivery: login optional403/local
-message scope, Auth0 branding/reset returns, then the remaining existing Goal.
+remain under their existing owners. Auth0 branding/reset returns, idle60 and
+the remaining existing Goal are not completed by this evidence supplement.

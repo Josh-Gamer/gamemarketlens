@@ -1,7 +1,7 @@
 # Session confirmation read recovery
 
-Implementation evidence; current slice on October9, 2026. Not a production
-adoption receipt and not completion of the existing A–D Goal.
+Implementation evidence dated October9, 2026, with the separately dated
+October10 UTC production adoption receipt below. Not completion of the A–D Goal.
 
 ## Authority and scope
 
@@ -199,8 +199,89 @@ Reviewed AGENTS, handoff, docs index, README, architecture/positioning/walkthrou
 compatibility entries and their maintained owners. The retired sample path was
 resolved through the current samples guide. Provider/report/PDF/sample semantics
 are unchanged; no formal PDF rerun or paid three-account generation applies.
-The runtime baseline remains production SC23 until an actual adoption receipt.
+At initial implementation the runtime baseline was SC23; the dated receipt
+below records its later SC24 adoption.
 
-Current material CI/Git, hosted authenticated readback and SC24 production
-adoption are still unrun. The handoff and short ledger own their later status.
-Auth0 branding/reset, idle60 and the remaining Goal are not closed by this slice.
+Material3fb1d369 and its compact status085f66ff were FF-pushed. Full actual
+CI38005515218/job114073276015 passed12438 backend/two existing skips,
+1438 frontend,162 extension,1000-file dual typing and applicable static,
+build and zero-provider CLI gates. The CI-gated Render deployment was Live on
+SC23 before the separately authorized migration. No complete local suite was
+rerun for this receipt; Markdown-only follow-up omits runtime gates.
+
+## October10 UTC bounded production adoption
+
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+connector agreed on085f66ff before the clean current worktree initialized the
+controller. Neon showed the existing production branch's7-day history window;
+no restore, snapshot, purchase or retention change was performed.
+
+The fourth expressly approved window began03:08:05Z with deadline03:37:05Z.
+Read-only preflight completed03:09:34.223186Z with active0/max2, no open source,
+queue or leased-recovery work and the exact SC23 catalog. Baseline digest:
+`1e5303f5b364fd70cb753d738080d313710a384dff05a78e162361c27f12a1da`.
+Research admission closed03:10:20.818086Z. Render independently showed Suspended
+before the atomic SC23/r6ss0054 to SC24/r5ir0055 commit at03:12:18.519360Z.
+
+Independent NullPool connections completed readback03:13:32.540322Z:
+gml-security-v24-session-intent, complete frozen catalog
+`8577e8c6f36de8b082750d61e43ec3ebd1b8f6a41a7269740857b6d70ebb45f3`,
+restricted ACLs and unchanged old business/source/session-intent count/digest
+projections. Prior fee/settings rows remained intact; public policy stayed
+inactive. No report body or credential was retained.
+
+Render resumed085f66ff (documentation-only successor of tested3fb1d369) as
+dep-db4qr5h42hec73elj5ig. Startup completed03:15:56Z and Live03:16:04Z.
+Original research admission restored and independently read03:17:16.837646Z:
+max2, spent328329570 and held531144000 usd_nano. The controller exited0 and
+the window closed03:17:27Z. These are observed balances, not new settlement.
+No provider/model/source/image call, unknown-fee release, account/plan/limit
+change, public access opening or Auth0 configuration change was requested.
+
+Local sanitized adoption-attempt04.json SHA256:
+`e2d771c748647afcf6e67c7eec14e92b55135c898091a45e0a9e374e59d156c0`.
+The externally retained receipt records every phase and deployment identity.
+Existing credentials remained process-memory-only under the author's reuse
+authority; no credential or raw provider/report data enters repository evidence.
+
+### Retained failed attempts and input corrections
+
+- Attempt1 ended during read-only preflight with OperationalError. A masked
+  password had been selected before the reveal settled. No phase completed,
+  SQL write or service action occurred. Its failure is not an authentication
+  diagnosis. The input guard subsequently rejected masked values.
+- Attempt2 also stopped before a completed phase or write. The copied DOM text
+  had appended button labels to channel_binding. A credential-free offline
+  libpq reproduction confirmed invalid-option rejection before connection;
+  strict option-enum/timeout guards were added to the external launcher.
+- Attempt3's local30-second browser-tool wait reset its orchestration session.
+  The bridge then terminated with no preflight result. No close/migrate/service
+  command had been sent; database read completion is unknown. It is not a
+  successful preflight or a production database failure.
+- Credential reacquisition rejected a wrapped-line candidate with whitespace
+  indentation in the host before database use. Reading only non-whitespace
+  connection-editor text nodes produced the exact direct host/roles/TLS options.
+  No secret-bearing URL was printed or written.
+- The corrected transport mutates one stable state object, sends each phase
+  once and reads receipts in separate short calls. A35-second offline delayed
+  response passed before the fourth window; it made zero database actions.
+  Each failed production window ended and received separate human renewal.
+- A transient Render overlay had no matching close control; no additional
+  production action occurred. A JPEG screenshot command timed out. After moving
+  to the Events page and bringing that tab to the foreground, the actual Live
+  capture succeeded as JPEG,117199 bytes, SHA256
+  `aaa351d069701f90018ce0394f260345a9a38e6596553489cb86f37c8b0e7541`.
+  The timed-out attempt remains excluded as screenshot evidence.
+
+Authenticated hosted confirmation/saved-report reading remains pending the
+author's current login; the production migration and independent readback above
+are completed facts. Historical403 causality remains unproven. No new paid
+generation or password reset is included. Auth0 branding/reset and idle60 remain
+unfinished within the existing Goal.
+
+Two documentation insertions retained their full old literal inside the new
+text, so their post-write old-text-absent checks failed. Immediate complete
+readback/diff confirmed the intended text, without partial or unrelated writes.
+The affected introductions were adjusted literally; the helper now rejects
+self-containing replacements before writing. The corrected replacements passed
+their exact readback checks. No production operation was repeated.

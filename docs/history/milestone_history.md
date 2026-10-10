@@ -3,10 +3,24 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October10 UTC — SC24 production adoption and fairness zoom follow-up
+
+[SC24 receipt](../project/session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption):
+atomic03:12:18Z adoption and independent03:13:32Z catalog/ACL/data readback passed.
+Compatible085f66ff resumed as dep-db4qr5h42hec73elj5ig, Live03:16:04Z; original
+admission restored03:17:16Z, max2/spent328329570/held531144000 unchanged.
+Controller exited0/window closed03:17:27Z. Three prior failed windows remain
+recorded; no new generation, fee release, plan/limit/public/Auth0 change.
+[Fresh fairness acceptance](../project/generation-entry-fairness.md#october10-utc-fresh-fairness-zoom-reacceptance)
+passed12 independently confirmed100%/200% language/outcome cells; original
+reflow and failures remain separately scoped. Receipt documentation is local
+pending Git delivery. Hosted authenticated follow-up awaits login; Auth0's
+prepared12-field proposal is unapplied. Full A–D Goal remains open.
+
 ## October9 UTC — Optional session-confirmation read recovery
 
-[Primary record](../project/session-confirmation-read-recovery.md): material3fb1d369
-is FF-pushed. Ended-read repair, strict SC23/SC24 compatibility, local failure/retry
+Implementation in the [primary record](../project/session-confirmation-read-recovery.md):
+material3fb1d369 is FF-pushed. Ended-read repair, strict SC23/SC24 compatibility, local failure/retry
 and finite diagnostics retain real security guards. Focused/native/browser
 acceptance passed within its recorded scope, with explicit homepage zoom reuse.
 Full CI38005515218/job114073276015 passed12438 backend/two existing skips,
