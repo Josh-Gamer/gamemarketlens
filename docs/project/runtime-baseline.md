@@ -15,9 +15,22 @@ max2, spent328329570/held531144000 usd_nano. The controller exited0 and the
 window closed03:17:27Z. The primary record preserves three failed windows and
 the corrected credential-input/receipt transport without retaining secrets.
 This supersedes only the previous SC23/current-schema and unadopted-SC24 status.
-Hosted authenticated follow-up awaits login; no new generation, unknown-fee
-release, public access, Auth0 setting, plan or quota change occurred. USD7,
-two slots and all source/cost/security/custody duties remain.
+Authenticated follow-up at03:40:28Z subsequently observed session and optional
+confirmation reads returning200, no misleading global error, and the existing
+report/Evidence/artwork reopening. Historical403 causality remains unproven.
+No new generation, unknown-fee release, public opening, plan or quota change
+occurred during that follow-up. USD7, two slots and source/cost/security/custody
+duties remain.
+
+The separately approved October10 [Auth0 adoption](auth0-brand-reset-return.md)
+saved12 brand/code/reset-return fields and10 native-theme fields, independently
+read back by03:58:31Z. The normal /login route is the application and tenant
+return target; authentication settings and account identifiers are unchanged.
+The author's real English, Simplified and Traditional resets succeeded and
+returned to explicitly signed-out /login pages by04:24:31Z. Actual100%/200%
+acceptance and narrow-viewport coverage keep the language-specific limits in
+that receipt. This supersedes the prior unapplied Auth0 proposal and pending
+reset acceptance, not the earlier SC24 receipt.
 
 October9's authorized [source-scheduling adoption](source-acquisition-fairness.md#october9-bounded-sc23-production-adoption)
 advanced SC22/r4qw0053 to r6ss0054 / gml-security-v23-source-schedule.

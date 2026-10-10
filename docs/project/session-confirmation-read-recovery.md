@@ -273,11 +273,30 @@ authority; no credential or raw provider/report data enters repository evidence.
   `aaa351d069701f90018ce0394f260345a9a38e6596553489cb86f37c8b0e7541`.
   The timed-out attempt remains excluded as screenshot evidence.
 
-Authenticated hosted confirmation/saved-report reading remains pending the
-author's current login; the production migration and independent readback above
-are completed facts. Historical403 causality remains unproven. No new paid
-generation or password reset is included. Auth0 branding/reset and idle60 remain
-unfinished within the existing Goal.
+### October10 UTC authenticated read-only follow-up
+
+After the author's login reply, the retained callback tab still displayed
+Sign-in could not be completed. Its cause is unknown; no callback query was
+saved. Returning through the normal website/account sign-in entry used the
+existing Auth0 SSO and established the expected account without agent password
+or OTP entry.
+
+At03:40:28.536Z, a fresh account reload captured GET /api/v1/session200 and
+POST /api/v1/sessions/revocation-intent200 with action read, empty intent and
+zero response errors. The misleading global unavailable notice was absent.
+The existing report-65b5f3fbb6e8 reopened with14 sections, saved English,
+44 retained Evidence facts, visible artwork and an explicit no-saved-strategy
+state. No generation, translation or PDF download was initiated.
+
+This supersedes only the pending authenticated hosted readback above. It does
+not prove the original403's cause. The network event buffer did not preserve
+a complete cross-navigation window; the exact two read responses are evidence,
+not a complete-window zero-request claim. Minimal local receipt SHA256:
+48f452edeab6ff2ffaeb8e46a8ef3c965ea25d3f7529d0a28fc99165dfe40bfa.
+
+The separately approved [Auth0 brand/reset/theme adoption](auth0-brand-reset-return.md)
+owns the subsequent external changes and completed human reset/return acceptance.
+Idle60 and the rest of the existing Goal remain unfinished.
 
 Two documentation insertions retained their full old literal inside the new
 text, so their post-write old-text-absent checks failed. Immediate complete

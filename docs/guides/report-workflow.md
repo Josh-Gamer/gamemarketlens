@@ -310,8 +310,15 @@ Account visits **/login** and continues to the existing secure identity page
 with one deliberate click. Opening **/login** directly does not start a request
 until Sign in is clicked. A failed attempt requires an explicit status check
 and new action; browser Back/Forward does not replay it. The application never
-collects a password. Login-domain adoption and existing account bindings retain
+collects a password. Login-domain adoption and existing account bindings keep
 their separate migration acceptance.
+
+Use **Forgot password?** on the secure identity page to reset a password.
+Complete the email/code and new-password steps yourself. The success page's
+**Return to sign in** button opens GameMarketLens **/login**; it does not mean
+you are already signed in. Continue through the normal sign-in action.
+The [brand and reset-return record](../project/auth0-brand-reset-return.md)
+distinguishes adopted configuration, language previews and real flow acceptance.
 
 For a new account prepared by the author, complete email verification and use
 **Activate a prepared account** in **Registration, verification & account help**

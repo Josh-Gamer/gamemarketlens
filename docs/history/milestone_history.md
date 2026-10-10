@@ -1,7 +1,17 @@
 # Milestone history
 
 Status: dated and bounded historical entries, with compatibility navigation.
-The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
+The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
+
+## October10 UTC — Auth0 brand, reset return and native theme
+
+[Primary receipt](../project/auth0-brand-reset-return.md):12 brand/code/return
+and10 theme fields published/read back; three human-operated reset/return flows
+passed. Actual zoom/reflow scopes and excluded captures remain explicit.
+SC24 authenticated session/confirmation reads200 and existing report reopening
+passed; historical403 cause remains unknown. Documentation is prepared for normal
+Git delivery; runtime suites were not rerun for these Markdown changes.
+No generation, database write, plan/limit/public change; idle60 and Goal remain open.
 
 ## October10 UTC — SC24 production adoption and fairness zoom follow-up
 

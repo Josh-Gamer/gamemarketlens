@@ -6,22 +6,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October10 UTC: [session confirmation read recovery](docs/project/session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
-SC24/r5ir0055 committed03:12:18Z; independent03:13:32Z complete catalog/ACL
-and unchanged prior business/source/session-intent fingerprints passed.
-Render resumed compatible085f66ff as dep-db4qr5h42hec73elj5ig, Live03:16:04Z.
-Original admission restored03:17:16Z: max2, spent328329570/held531144000 usd_nano.
-Controller exited0; window closed03:17:27Z. Three failed windows and corrected
-input/receipt transport are retained in the primary record. No paid generation,
-fee release, Auth0 configuration, public opening, plan or quota change occurred.
-Material3fb1d369 already passed [full CI38005515218](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38005515218):
-12438 backend/two existing skips,1438 frontend,162 extension,1000-file dual typing
-and applicable static/build/CLI. Local/native/browser evidence keeps its scope.
-Receipt965ad84b is FF-pushed; [docs CI38020701203](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38020701203) passed.
-This Markdown-only check does not rerun runtime acceptance. Hosted authenticated
-confirmation/saved-report readback awaits current login; historical403 causality
-is unproven. Auth0's12-field brand/code/reset-return proposal is prepared, not
-applied. Idle60 and the existing A–D Goal remain open; two slots/USD7 persist.
+October10 UTC: [Auth0 brand/reset/theme adoption](docs/project/auth0-brand-reset-return.md)
+published the separately approved12 brand/code/return and10 native-theme fields;
+independent readback completed03:58:31Z. Human-operated English/Simplified/
+Traditional reset-success and keyboard return to explicitly signed-out /login
+passed by04:24:31Z. Simplified/Traditional actual100%/200% and English/Traditional
+320/390/640 checks keep their exact scope and excluded harness observations.
+The24px native description/button gap is retained. Receipt documentation is
+prepared on codex/auth0-brand-reset-return; Git delivery and actual docs CI remain
+to be completed. This external adoption does not require an application redeploy.
+
+[SC24/r5ir0055](docs/project/session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
+committed03:12:18Z; independent03:13:32Z catalog/ACL/data passed. Compatible
+085f66ff resumed Live03:16:04Z; original admission restored03:17:16Z with max2,
+spent328329570/held531144000 usd_nano. Controller exited0/window closed03:17:27Z.
+Its three failed windows remain recorded. Authenticated03:40:28Z follow-up
+observed session/optional confirmation200 and saved report/Evidence/artwork;
+historical403 causality stays unproven. Prior full CI38005515218 and receipt
+docs CI38020701203 retain their dated scope. No paid generation, fee release,
+public opening, plan or quota change occurred in this follow-up.
+Next: idle60, integrated slow-response/recovery acceptance and independent
+product30m decision, then the remaining existing Goal. Two slots/USD7 persist.
 
 October9: [generation entrance fairness](docs/project/generation-entry-fairness.md)
 is FF-pushed in material4c85ebf6 and test correctionac16cbbd. One active entry

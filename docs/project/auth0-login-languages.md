@@ -3,7 +3,10 @@
 Role: item29 implementation and acceptance record; current observations dated
 October5 2026. [Original scope and matrix](research-experience-backlog.md#item29--auth0-登录页三语言支持及网站语言同步)
 retains the original28 numbers and adds item29. Entry parity and image-lock
-adoption are complete; this slice does not reopen item3 or cancelled batches.
+adoption are complete; this record does not reopen item3 or cancelled batches.
+The separately dated [October10 brand/reset and native-theme receipt](auth0-brand-reset-return.md)
+owns later display-name, email-code wording, default return-route and theme
+adoptions. It does not refresh this record's October5 runtime/zoom evidence.
 
 ## Intended behavior and boundaries
 

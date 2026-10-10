@@ -25,7 +25,15 @@ Auth0 tenant origin. Installation does not perform the production cutover.
 presentation preference passed through the shared authorization adapter as
 `ui_locales`. Report-local language scopes do not control it. Unsupported or
 missing values fall back to English; OAuth state/nonce/PKCE, callback validation
-and session/account ownership remain unchanged.
+and session/account ownership are preserved.
+
+Auth0's supported application default-login URI points to the ordinary
+HTTPS /login route; the tenant default is the same fallback when there is no
+application entry. Password-reset success returns there with an explicit
+sign-in action, rather than using the OAuth callback or issuing a session.
+The [native brand/reset theme receipt](../project/auth0-brand-reset-return.md)
+records exact production fields and separate browser acceptance. Existing
+credential, connection, permission and OTP protections are unchanged.
 
 PostgreSQL capability roles, function-only principals, transaction-local ownership and forced RLS retain separation between pre-authentication, authenticated owner data and operator activities. Exact catalog/fingerprint acceptance belongs to each material record. No startup DDL, secret reading, schema downgrade or provider administration is implied by this guide.
 
