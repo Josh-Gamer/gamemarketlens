@@ -9,8 +9,9 @@ The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
 and10 theme fields published/read back; three human-operated reset/return flows
 passed. Actual zoom/reflow scopes and excluded captures remain explicit.
 SC24 authenticated session/confirmation reads200 and existing report reopening
-passed; historical403 cause remains unknown. Documentation is prepared for normal
-Git delivery; runtime suites were not rerun for these Markdown changes.
+passed; historical403 cause remains unknown. Receipt9f27aac7 is FF-pushed;
+[docs CI38024098001](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38024098001)
+passed its Markdown scope. Runtime suites were skipped, not rerun.
 No generation, database write, plan/limit/public change; idle60 and Goal remain open.
 
 ## October10 UTC — SC24 production adoption and fairness zoom follow-up

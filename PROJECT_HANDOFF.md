@@ -12,9 +12,10 @@ independent readback completed03:58:31Z. Human-operated English/Simplified/
 Traditional reset-success and keyboard return to explicitly signed-out /login
 passed by04:24:31Z. Simplified/Traditional actual100%/200% and English/Traditional
 320/390/640 checks keep their exact scope and excluded harness observations.
-The24px native description/button gap is retained. Receipt documentation is
-prepared on codex/auth0-brand-reset-return; Git delivery and actual docs CI remain
-to be completed. This external adoption does not require an application redeploy.
+The24px native description/button gap is retained. Receipt9f27aac7 is FF-pushed
+from codex/auth0-brand-reset-return; [actual docs CI38024098001](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38024098001)
+passed its Markdown scope (job114131135505). Runtime suites were skipped by that
+classification, not rerun. Auth0 adoption requires no application redeploy.
 
 [SC24/r5ir0055](docs/project/session-confirmation-read-recovery.md#october10-utc-bounded-production-adoption)
 committed03:12:18Z; independent03:13:32Z catalog/ACL/data passed. Compatible
