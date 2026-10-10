@@ -25,6 +25,8 @@ let saved: JointReportExport | null = null;
 let translated: ReportLanguageData | null = null;
 let outcome: "completed" | "failed_after_settlement" | "uncertain" = "completed";
 let finishTranslation: (() => void) | null = null;
+let pauseLanguageReads = false;
+let finishLanguageRead: (() => void) | null = null;
 const fixture = jointFixture(), now = Date.now();
 const identity: JointIdentity = {
   operation: "joint_game_identity_manifest",
@@ -95,6 +97,10 @@ class FixtureTransport extends BffTransport {
       translated = await languageOutcome(saved);
       data = translated;
     } else if (operation === "reportTranslation" && saved) {
+      if (pauseLanguageReads) {
+        await new Promise<void>(resolve => { finishLanguageRead = resolve; });
+        requireCurrent(permit, options.signal);
+      }
       const language = options.selection?.language ?? saved.descriptor.report_language!;
       data = language === translated?.language ? translated : pendingLanguage(language);
     } else throw new Error("Unimplemented synthetic request: " + operation);
@@ -127,6 +133,8 @@ function FixtureControls() {
         outcome = event.target.value as typeof outcome; setOutcome(outcome);
       }}><option value="completed">Completed</option><option value="failed_after_settlement">Known failure</option><option value="uncertain">Unknown outcome</option></select></label>
       <button onClick={() => { finishTranslation?.(); finishTranslation = null; }}>Finish synthetic translation</button>
+      <label>Pause saved language reads <input type="checkbox" onChange={event => { pauseLanguageReads = event.target.checked; }} /></label>
+      <button onClick={() => { finishLanguageRead?.(); finishLanguageRead = null; }}>Finish saved language read</button>
       <button onClick={() => setView("closed")}>Close report view</button>
       <button onClick={() => { if (saved) setView("saved"); }}>Reopen saved report</button>
     </section>

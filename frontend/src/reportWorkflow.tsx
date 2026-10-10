@@ -40,7 +40,7 @@ import { PRODUCT_REQUEST_MESSAGES, productStatusEnvelope } from "./researchProdu
 import { PRODUCT_ADMISSION_MESSAGES } from "./researchProductAdmission";
 import { generationGuard, researchEnvelopeGuard, RESEARCH_ERROR_MESSAGES,
   envelopeGuard, HISTORY_ERRORS, keys, bffReportPageGuard, isBffReportCapacity, bffReportDetailGuard,
-  bffRegenerationIntentGuard, bffReportDeletedGuard,
+  bffRegenerationIntentGuard, bffReportDeletedGuard, isResearchSessionPolicy,
   type BffEnvelope, type Guard, type HistoryCapture, type BffReportDetail, type BffReportSummary } from "./bffWire";
 import * as localHistory from "./automaticReportHistoryApi";
 import * as regeneration from "./automaticReportRegeneration";
@@ -168,7 +168,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (!current()) throw staleRequest();
     // A foreground page request is never replaced by a passive capacity response.
     const passive = passiveCapacity && after === undefined &&
-      account.snapshot().sessionPolicy === "r5-research-idle1800-absolute14400-v2";
+      isResearchSessionPolicy(account.snapshot().sessionPolicy);
     // The owner-scoped read survives a component remount. Presentation cancellation
     // is handled by each caller; an account boundary still aborts the shared request.
     if (historyPending &&

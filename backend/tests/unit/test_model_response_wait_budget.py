@@ -83,7 +83,25 @@ def test_same_response_wait_uses_elapsed_shared_budget(
     )
 
 
-def test_expired_operation_never_dispatches_a_fresh_stage(
+@pytest.mark.parametrize("remaining", [-1.0, 2.1, 29.999])
+def test_insufficient_operation_never_dispatches_a_fresh_stage(
+    monkeypatch: pytest.MonkeyPatch,
+    remaining: float,
+) -> None:
+    clock = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    model = SyntheticModel()
+    operation = model.costs.reserve(OWNER, "synthetic-model")
+    client = CostBoundOpenAIClient(model, model.costs, operation)
+    clock[0] = 270.0 - remaining
+    with pytest.raises(ResearchCostUnavailable):
+        invoke(client)
+    model.costs.close(operation)
+    assert not model.requests
+    assert model.costs.held == model.costs.spent == 0
+
+
+def test_full_transport_window_is_the_dispatch_boundary(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     clock = [0.0]
@@ -91,12 +109,36 @@ def test_expired_operation_never_dispatches_a_fresh_stage(
     model = SyntheticModel()
     operation = model.costs.reserve(OWNER, "synthetic-model")
     client = CostBoundOpenAIClient(model, model.costs, operation)
-    clock[0] = 271.0
-    with pytest.raises(ResearchCostUnavailable):
-        invoke(client)
+    clock[0] = 240.0
+    assert invoke(client) is not None
     model.costs.close(operation)
-    assert not model.requests
-    assert model.costs.held == model.costs.spent == 0
+    assert len(model.requests) == 1 and model.costs.spent == 440
+    assert model.costs.held == 0
+
+
+def test_late_synthesis_preserves_first_stage_cost_without_a_second_post(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.research_reports.synthesis import ReportFactSelectionPlan
+
+    clock = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    model = SyntheticModel()
+    operation = model.costs.reserve(OWNER, "synthetic-model")
+    client = CostBoundOpenAIClient(model, model.costs, operation)
+    assert invoke(client) is not None
+    clock[0] = 241.0
+    with pytest.raises(ResearchCostUnavailable):
+        client.parse(
+            model="synthetic-model",
+            instructions="synthetic",
+            input="synthetic late-stage input",
+            text_format=ReportFactSelectionPlan,
+            store=False,
+        )
+    model.costs.close(operation)
+    assert len(model.requests) == 1 and model.costs.spent == 440
+    assert model.costs.held == 0
 
 
 def test_slow_dispatch_registration_cannot_start_post_after_deadline(

@@ -17,6 +17,7 @@
 .gml-preparation-scope li > span:last-child { display: inline-flex; min-width: 0; align-items: center; justify-content: flex-end; text-align: end; gap: .4rem; color: var(--gml-cyan-deep); }
 .gml-preparation-run { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.5rem; }
 .gml-preparation-run p { font-size: .85rem; max-width: 65ch; }
+.gml-preparation > [role="status"] p { max-width: none; text-wrap: pretty; }
 .gml-preparation-output { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
 .gml-preparation-retention { color: var(--gml-muted); }
 .gml-preparation-action { flex: 0 1 auto; min-width: 0; }

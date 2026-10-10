@@ -242,11 +242,12 @@ class VerifiedSelfRegistrationActivationResult:
     session_policy_version: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
+        from game_market_intel.authentication.research_session_policy import POLICIES
+
         if (
             type(self.replayed) is not bool
             or type(self.password_policy_applied) is not bool
-            or self.session_policy_version
-            not in ("r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2")
+            or self.session_policy_version not in POLICIES
         ):
             raise ValueError("Activation replay state is invalid.")
         identifiers = (
@@ -385,11 +386,12 @@ class ExistingBindingSignInSessionResult:
     session_policy_version: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
+        from game_market_intel.authentication.research_session_policy import POLICIES
+
         if (
             type(self.replayed) is not bool
             or type(self.password_policy_applied) is not bool
-            or self.session_policy_version
-            not in ("r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2")
+            or self.session_policy_version not in POLICIES
         ):
             raise ValueError("Sign-in replay state is invalid.")
         identifiers = (

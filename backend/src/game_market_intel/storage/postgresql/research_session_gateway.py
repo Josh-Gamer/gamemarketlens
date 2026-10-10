@@ -8,7 +8,11 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from game_market_intel.authentication.research_session_policy import POLICIES
+from game_market_intel.authentication.research_session_policy import (
+    POLICIES,
+    RESEARCH_POLICIES,
+    V2,
+)
 from game_market_intel.authentication.session_revocation_intent import (
     IntentOutcome,
     PendingRevocationIntent,
@@ -93,7 +97,11 @@ def issued_research_session(
     result: ExistingBindingSignInSessionResult
     | VerifiedSelfRegistrationActivationResult,
     digest: bytes,
+    *,
+    expected_policy: str = V2,
 ) -> ExistingBindingSignInSessionResult | VerifiedSelfRegistrationActivationResult:
+    if expected_policy not in RESEARCH_POLICIES:
+        raise PersistenceValidationError()
     value = session.execute(
         text("SELECT gmi.research_session_basis(:owner,:session,:digest)"),
         {"owner": result.user_id, "session": result.session_id, "digest": digest},
@@ -102,7 +110,7 @@ def issued_research_session(
         type(value) is not dict
         or value.keys()
         != {"created_at", "idle_expires_at", "absolute_expires_at", "policy_version"}
-        or value["policy_version"] != "r5-research-idle1800-absolute14400-v2"
+        or value["policy_version"] != expected_policy
     ):
         raise PersistenceValidationError()
     rebound = session.execute(

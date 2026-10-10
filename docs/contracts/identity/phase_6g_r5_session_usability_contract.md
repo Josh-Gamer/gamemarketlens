@@ -1,5 +1,22 @@
 # Phase 6G — R5: Research Session Usability and Independent Revocation Contract
 
+## October10 approved idle60 successor
+
+The current Goal approves V3 `r5-research-idle3600-absolute14400-v3`: initial
+and qualifying-activity idle expiry use3600 seconds, bounded by the same immutable
+four-hour D. This supersedes only the V2 1800-second idle target for newly issued
+V3 sessions. Existing V2 sessions keep their stored policy and deadlines.
+Five-minute fresh/sensitive authentication, independent password revalidation,
+revocation, account isolation and passive-read rules below remain mandatory.
+Passive polling and credential rotation do not extend either deadline.
+
+Implementation, SC24/SC25 compatibility, separate activation and acceptance are
+tracked in [idle60/recovery](../../project/session-idle60-recovery.md).
+Approval and candidate support are not production adoption; the
+[runtime baseline](../../project/runtime-baseline.md) owns that evidence.
+The product's30-minute limit has its own budget and acceptance, independent of
+this session change. The dated V2 rules below remain the exact legacy policy.
+
 ## 2026-09-24 UTC — independent revalidation continuation
 
 The separately approved [independent revalidation implementation and adoption

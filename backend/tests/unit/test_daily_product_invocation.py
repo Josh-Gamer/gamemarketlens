@@ -112,7 +112,12 @@ def test_claim_cannot_skip_a_required_predecessor() -> None:
         attempt().claim_bound(later, NOW)
 
 
-def test_deadline_after_registration_never_records_transport_invocation() -> None:
+@pytest.mark.parametrize("remaining", [-1.0, 29.999])
+def test_deadline_after_registration_never_records_transport_invocation(
+    monkeypatch: pytest.MonkeyPatch,
+    remaining: float,
+) -> None:
+    monkeypatch.setattr("time.monotonic", lambda: 1000.0)
     model = SyntheticModel()
     original = model.costs.reserve(OWNER, "synthetic-model")
     unit = transaction()
@@ -124,7 +129,7 @@ def test_deadline_after_registration_never_records_transport_invocation() -> Non
     client = CostBoundOpenAIClient(model, research_admission(unit), operation)
 
     def expire() -> None:
-        client._deadline = 0.0
+        client._deadline = 1000.0 + remaining
 
     unit.commit.side_effect = expire
     with pytest.raises(ResearchCostUnavailable):

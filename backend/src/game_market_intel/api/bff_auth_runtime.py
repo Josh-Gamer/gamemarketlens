@@ -45,6 +45,10 @@ from game_market_intel.authentication.oidc_transaction import (
     OidcPkceSealingKeyring,
     OidcTransactionHmacKeyring,
 )
+from game_market_intel.authentication.research_session_policy import (
+    POLICIES,
+    RESEARCH_POLICIES,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -68,13 +72,9 @@ class BffAuthenticationHttpConfig:
     research_session_policy: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
-        from game_market_intel.authentication.research_session_policy import (
-            POLICIES,
-            V2,
-        )
-
         if self.research_session_policy not in POLICIES or (
-            self.research_session_policy == V2 and not self.password_candidate
+            self.research_session_policy in RESEARCH_POLICIES
+            and not self.password_candidate
         ):
             raise ValueError(_ERROR)
         try:
@@ -222,8 +222,7 @@ async def build_bff_authentication_runtime(
         clock=clock,
         uuid_factory=uuid_factory,
         expected_origin=origin,
-        research_session_v2=selected.research_session_policy
-        == "r5-research-idle1800-absolute14400-v2",
+        research_session_v2=selected.research_session_policy in RESEARCH_POLICIES,
     )
     initiation = OidcAuthorizationInitiationService(
         auth_uow_factory=auth_uow_factory,

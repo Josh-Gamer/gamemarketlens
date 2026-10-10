@@ -415,6 +415,7 @@ class BffApplicationResources:
                     "gml-security-v22-queue-budget",
                     "gml-security-v23-source-schedule",
                     "gml-security-v24-session-intent",
+                    "gml-security-v25-session-idle60",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -426,6 +427,7 @@ class BffApplicationResources:
                             "gml-security-v22-queue-budget",
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
+                            "gml-security-v25-session-idle60",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
@@ -433,16 +435,19 @@ class BffApplicationResources:
                             "gml-security-v22-queue-budget",
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
+                            "gml-security-v25-session-idle60",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
                             "gml-security-v22-queue-budget",
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
+                            "gml-security-v25-session-idle60",
                         }
                         self._source_schedule_schema = admitted_profile in {
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
+                            "gml-security-v25-session-idle60",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True

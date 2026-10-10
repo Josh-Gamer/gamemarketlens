@@ -8,7 +8,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from game_market_intel.authentication.research_session_policy import POLICIES, V1, V2
+from game_market_intel.authentication.research_session_policy import (
+    POLICIES,
+    RESEARCH_POLICIES,
+    V1,
+    idle_seconds,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
     _CurrentApplicationSessionProof,
@@ -259,10 +264,10 @@ def _validate_touch_result(
             or not checked_at < idle_expires_at <= projection.absolute_expires_at
             or idle_expires_at < projection.idle_expires_at
             or (
-                result.policy_version == V2
+                result.policy_version in RESEARCH_POLICIES
                 and idle_expires_at
                 > min(
-                    checked_at + timedelta(seconds=1800),
+                    checked_at + timedelta(seconds=idle_seconds(result.policy_version)),
                     projection.absolute_expires_at,
                 )
             )

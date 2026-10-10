@@ -276,14 +276,16 @@ def _validate_rotated_result(
     observed_at: datetime,
     expected_idle_expires_at: datetime,
 ) -> None:
-    from game_market_intel.authentication.research_session_policy import V2
+    from game_market_intel.authentication.research_session_policy import (
+        RESEARCH_POLICIES,
+    )
 
     last_seen = _utc(value.last_seen_at)
     idle = _utc(value.idle_expires_at)
     timestamps_valid = (
         observed_at <= last_seen < idle
         and context.idle_expires_at <= idle <= context.absolute_expires_at
-        if context.policy_version == V2
+        if context.policy_version in RESEARCH_POLICIES
         else last_seen == observed_at and idle == expected_idle_expires_at
     )
     if (
@@ -396,11 +398,13 @@ class CurrentSessionRotationService:
             new_digest_lock = _derive_session_digest_advisory_lock_key(
                 issued.session_digest
             )
-            from game_market_intel.authentication.research_session_policy import V2
+            from game_market_intel.authentication.research_session_policy import (
+                RESEARCH_POLICIES,
+            )
 
             expected_idle_expires_at = (
                 context.idle_expires_at
-                if context.policy_version == V2
+                if context.policy_version in RESEARCH_POLICIES
                 else min(
                     observed_at + timedelta(hours=12),
                     _utc(context.absolute_expires_at),
@@ -477,7 +481,7 @@ class CurrentSessionRotationService:
                     raise ValueError(_ROTATION_INPUT_ERROR)
                 if _is_exact_unavailable(persistence_result):
                     uow.rollback()
-                    if context.policy_version == V2:
+                    if context.policy_version in RESEARCH_POLICIES:
                         selected_result = _closed_result(
                             "invalid_session", "clear_cookie"
                         )

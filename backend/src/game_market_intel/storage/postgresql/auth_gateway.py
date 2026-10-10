@@ -899,11 +899,11 @@ class PostgresqlAuthPersistenceGateway:
         self._revalidate = revalidate
         from game_market_intel.authentication.research_session_policy import (
             POLICIES,
-            V2,
+            RESEARCH_POLICIES,
         )
 
         if research_session_policy not in POLICIES or (
-            research_session_policy == V2 and not password_candidate
+            research_session_policy in RESEARCH_POLICIES and not password_candidate
         ):
             raise PersistenceValidationError()
         self._research_session_policy = research_session_policy
@@ -918,7 +918,11 @@ class PostgresqlAuthPersistenceGateway:
         self, command: RevocationIntentCommand
     ) -> RevocationIntentResult:
         self._active_guard()
-        if self._research_session_policy != "r5-research-idle1800-absolute14400-v2":
+        from game_market_intel.authentication.research_session_policy import (
+            RESEARCH_POLICIES,
+        )
+
+        if self._research_session_policy not in RESEARCH_POLICIES:
             raise PersistenceValidationError()
         from game_market_intel.storage.postgresql.research_session_gateway import (
             revocation_intent_command,
@@ -1009,6 +1013,7 @@ class PostgresqlAuthPersistenceGateway:
                                 self._session,
                                 result,
                                 password_request.session_token_hash,
+                                expected_policy=self._research_session_policy,
                             ),
                         )
                     auth_time = password_request.verified_auth_time

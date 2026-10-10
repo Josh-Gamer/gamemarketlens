@@ -1615,6 +1615,7 @@
   "Account protection": "账户保护",
   "When to sign in again": "何时需要重新登录",
   "Your GameMarketLens login ends after 30 minutes of inactivity, or at most 4 hours after authentication.": "闲置 30 分钟后，或身份验证后最多 4 小时，你需要重新登录 GameMarketLens。",
+  "Your GameMarketLens login ends after 60 minutes of inactivity, or at most 4 hours after authentication.": "闲置 60 分钟后，或身份验证后最多 4 小时，你需要重新登录 GameMarketLens。",
   "Your GameMarketLens login uses a shorter authentication period. The displayed deadlines apply.": "此 GameMarketLens 登录使用较短的验证时限，具体以显示的时间为准。",
   "Your secure identity-provider login is separate. Signing out here does not sign out that service.": "安全登录服务的登录状态独立管理，在此退出不会退出该服务。",
   "Saved reports and downloaded files are kept when you sign out.": "退出登录会保留已保存的报告和已下载的文件。",

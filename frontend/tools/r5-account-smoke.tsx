@@ -14,7 +14,8 @@ import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
 const confirmationFixture = new URLSearchParams(location.search).get("confirmation") === "read";
-let mode: "active" | "expired" | "unavailable" = confirmationFixture ? "active" : "expired";
+const idle60 = new URLSearchParams(location.search).get("idle") === "60";
+let mode: "active" | "expired" | "unavailable" = confirmationFixture || idle60 ? "active" : "expired";
 let readFailure: 0 | 401 | 403 | 429 | 503 = confirmationFixture ? 403 : 0;
 let generation = 1;
 let v2 = true;
@@ -28,11 +29,12 @@ const calls: string[] = [];
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 const active = () => ({ authenticated: true, csrf_token: "c1.test." + String(generation).padStart(43, "0"),
-  ...(v2 ? { session_policy: "r5-research-idle1800-absolute14400-v2", revocation_intents_enabled: true } : {}),
+  ...(v2 ? { session_policy: idle60 ? "r5-research-idle3600-absolute14400-v3"
+    : "r5-research-idle1800-absolute14400-v2", revocation_intents_enabled: true } : {}),
   session: {
     session_id: "00000000-0000-4000-8000-" + String(generation).padStart(12, "0"),
     created_at: "2026-09-22T00:00:00Z", last_seen_at: "2026-09-22T00:00:00Z",
-    idle_expires_at: v2 ? "2026-09-22T00:30:00Z" : "2026-09-22T00:05:00Z",
+    idle_expires_at: v2 ? idle60 ? "2026-09-22T01:00:00Z" : "2026-09-22T00:30:00Z" : "2026-09-22T00:05:00Z",
     absolute_expires_at: v2 ? "2026-09-22T04:00:00Z" : "2026-09-22T00:05:00Z"
   } });
 function intentData(body: unknown) {
@@ -109,7 +111,7 @@ function Controls() {
       if (pending) pending = { ...pending, recent_authentication: true };
       notify(); void account.check(); }}>Complete explicit synthetic fresh sign-in</button>
     <button onClick={() => { v2 = !v2; pending = null; ++generation; mode = "active";
-      notify(); void account.check(); }}>Switch policy: {v2 ? "V2" : "V1"}</button>
+      notify(); void account.check(); }}>Switch policy: {v2 ? idle60 ? "V3" : "V2" : "V1"}</button>
     <button onClick={() => { recent = !recent; notify(); }}>Recent authentication: {String(recent)}</button>
     <button onClick={() => { otherPresent = true; pending = null; mode = "active"; mutationFailure = 0;
       ++generation; notify(); void account.check(); }}>Reset synthetic sessions</button>

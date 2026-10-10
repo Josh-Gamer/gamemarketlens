@@ -22,6 +22,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         QUEUE_BUDGET_CONTRACT,
         "gml-security-v23-source-schedule",
         "gml-security-v24-session-intent",
+        "gml-security-v25-session-idle60",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -56,5 +57,11 @@ def admit_product_execution_catalog(connection: Connection) -> None:
         )
 
         admit_session_intent_catalog(connection)
+    elif profile == "gml-security-v25-session-idle60":
+        from game_market_intel.storage.postgresql.session_idle60_catalog import (
+            admit_session_idle60_catalog,
+        )
+
+        admit_session_idle60_catalog(connection)
     else:
         raise ValueError("Product execution catalog is incompatible.")

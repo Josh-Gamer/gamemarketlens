@@ -4,7 +4,14 @@ The protected surface composes existing AuthDB/SessionSvc/BFF/React owners. OIDC
 
 [Runtime baseline](../project/runtime-baseline.md) owns adopted V2/required-check/application limits and current error semantics, including the r5ri0026 authorized empty revocation-intent read. Historical V1/default-off compatibility remains tested; it is not today's observed policy. A sensitive confirmation does not automatically invalidate the ordinary session. Expiry/revocation prevents new source/model/publication work while lawful settlement of already incurred usage remains bounded.
 
-Optional session-confirmation reads have their own local error and explicit
+The [versioned idle60 successor](../project/session-idle60-recovery.md) supports
+new60-minute idle sessions while preserving existing V2 deadlines and the
+four-hour absolute limit. Schema installation and policy activation are separate;
+passive polling cannot extend either deadline. Re-login restores the same
+owner-scoped saved product without another model call. The runtime baseline owns
+which policy is actually adopted, independently of the30-minute product budget.
+
+Optional session-confirmation reads retain their own local error and explicit
 read-only retry. A successful login check does not erase a failed confirmation
 read. SC24's forward repair classifies ended records as empty after current
 owner/session validation; a live pending binding conflict remains forbidden.

@@ -45,6 +45,9 @@ from game_market_intel.storage.postgresql.research_cost import (
 # Leave time for validation/publication; GETs never create a replacement response.
 MODEL_OPERATION_SECONDS = 270.0
 MODEL_RESPONSE_SECONDS = 240.0
+# A fresh paid POST needs one complete existing transport window. This is a
+# dispatch floor, not a model-latency promise or an extension of the shared cap.
+MODEL_DISPATCH_MINIMUM_SECONDS = 30.0
 MODEL_POLL_SECONDS = 2.0
 MODEL_MAX_POLLS = 135  # Secondary finite bound, not the normal elapsed-time cutoff.
 
@@ -275,7 +278,7 @@ class CostBoundOpenAIClient:
             "gml_request_sha256": request_sha256,
         }
         policy.check_request(stage, request)
-        if self._deadline - time.monotonic() <= MODEL_POLL_SECONDS:
+        if self._deadline - time.monotonic() < MODEL_DISPATCH_MINIMUM_SECONDS:
             raise ResearchCostUnavailable()
         binding = ModelRequestBinding(
             operation_id=operation.operation_id,
@@ -292,8 +295,9 @@ class CostBoundOpenAIClient:
             self._admission.dispatch(operation, stage)
             if execution is not None:
                 execution.register(binding, policy)
-        # A product's fee dispatch and request claim share one commit before POST.
-        if self._deadline <= time.monotonic():
+        # Recheck after the durable claim: slow registration must not reduce the
+        # fresh POST to a fraction of its ordinary transport window.
+        if self._deadline - time.monotonic() < MODEL_DISPATCH_MINIMUM_SECONDS:
             if execution is not None:
                 execution.abandon_before_invocation(binding)
                 raise ResearchCostUnavailable()

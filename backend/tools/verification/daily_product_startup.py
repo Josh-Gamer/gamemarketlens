@@ -42,7 +42,7 @@ from tools.verification.research_trial_profiles import verify as profiles
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-async def startup(resources, *, daily, source_schedule=False):
+async def startup(resources, *, daily, source_schedule=False, issuance_policy=None):
     _, _, url, roles, receiver, checker, _ = resources
     values = configured_values(url, roles, receiver, checker)
     values.update(
@@ -58,6 +58,8 @@ async def startup(resources, *, daily, source_schedule=False):
             "GMI_BFF_REPORT_MODEL": "gpt-6-luna",
         }
     )
+    if issuance_policy is not None:
+        values["GMI_BFF_RESEARCH_SESSION_POLICY"] = issuance_policy
     config = load_bff_application_configuration(values)
     assert config is not None
     outbound = []

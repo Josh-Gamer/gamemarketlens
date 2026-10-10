@@ -9,7 +9,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
-from game_market_intel.authentication.research_session_policy import POLICIES, V1, V2
+from game_market_intel.authentication.research_session_policy import (
+    POLICIES,
+    RESEARCH_POLICIES,
+    V1,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.storage.report_history_records import (
     AutomaticReportOwnerUnavailableError,
@@ -40,7 +44,7 @@ class BusinessSessionAuthorization:
 
     @property
     def admission_deadline(self) -> datetime:
-        if self.policy_version == V2 and self.idle_deadline is None:
+        if self.policy_version in RESEARCH_POLICIES and self.idle_deadline is None:
             raise SessionAuthorizationRequired()
         return min(self.deadline, self.idle_deadline or self.deadline)
 

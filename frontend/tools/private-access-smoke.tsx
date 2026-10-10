@@ -48,7 +48,8 @@ class FixtureTransport extends BffTransport {
         status: identityCode === "identity_queue_duplicate" ? 409
           : identityCode === "source_wait_expired" ? 503 : 429, outcomeUncertain: false } };
     }
-    if (operation === "prepareTrial") {
+    if (operation === "prepareTrial" || (operation === "available" &&
+      new URLSearchParams(location.search).get("progress") === "waiting")) {
       await new Promise<void>(resolve => { finishVerification = resolve; });
       requireCurrent(permit, options.signal);
     }

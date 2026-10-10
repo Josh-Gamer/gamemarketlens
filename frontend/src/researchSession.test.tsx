@@ -32,8 +32,8 @@ async function setup(fetcher: ReturnType<typeof vi.fn>) {
 afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; });
 
 describe("R5 purpose-bound recent authentication", () => {
-  it("queries once after ordinary login and renders an empty intent without error", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(json(active))
+  it.each(["r5-research-idle1800-absolute14400-v2", "r5-research-idle3600-absolute14400-v3"])("queries once after ordinary login with %s and renders an empty intent without error", async (policy) => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json({ ...active, session_policy: policy }))
       .mockResolvedValueOnce(json({ outcome: "empty", intent: null }));
     const account = await setup(fetcher);
     render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
@@ -156,13 +156,13 @@ describe("R5 purpose-bound recent authentication", () => {
     expect(restore).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls.every(([url]) => url !== "/api/v1/sessions/" + target)).toBe(true);
   });
-  it("does not coalesce an explicit history open into a passive capacity request", async () => {
+  it.each(["r5-research-idle1800-absolute14400-v2", "r5-research-idle3600-absolute14400-v3"])("does not coalesce an explicit history open into passive capacity with %s", async (policy) => {
     let resolve!: (value: Response) => void;
     const passive = new Promise<Response>((yes) => { resolve = yes; });
     const capacity = { active_count: 0, retention: {
       policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
     } };
-    const fetcher = vi.fn().mockResolvedValueOnce(json(active))
+    const fetcher = vi.fn().mockResolvedValueOnce(json({ ...active, session_policy: policy }))
       .mockReturnValueOnce(passive).mockResolvedValueOnce(json({ ...capacity, reports: [], next_cursor: null }));
     const account = await setup(fetcher), workflow = createReportWorkflow(account);
     workflow.ensureCapacity();

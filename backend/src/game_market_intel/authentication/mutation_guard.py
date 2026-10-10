@@ -558,11 +558,13 @@ class SessionMutationGuard:
             from game_market_intel.authentication.business_session import (
                 BusinessSessionAuthorization,
             )
-            from game_market_intel.authentication.research_session_policy import V2
+            from game_market_intel.authentication.research_session_policy import (
+                RESEARCH_POLICIES,
+            )
 
             original = resolution.context
             assert original is not None
-            if original.policy_version == V2:
+            if original.policy_version in RESEARCH_POLICIES:
                 # Only after same-origin and CSRF verification. The input body
                 # is already validated by the business route; no client flag.
                 refreshed = self._current_session_service._resolve_with_proof(

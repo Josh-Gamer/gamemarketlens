@@ -40,6 +40,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
         )
     ).scalar_one()
     if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v25-session-idle60'::text"
+    ):
+        from game_market_intel.storage.postgresql.session_idle60_catalog import (
+            admit_session_idle60_catalog,
+        )
+
+        admit_session_idle60_catalog(connection)
+        return
+    elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v24-session-intent'::text"
     ):
         from game_market_intel.storage.postgresql.session_intent_read_catalog import (

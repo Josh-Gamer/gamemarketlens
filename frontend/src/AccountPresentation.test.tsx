@@ -39,7 +39,7 @@ describe("readable login records", () => {
     (language, heading, details, management, empty, signedOut) => {
       const onLoad = vi.fn(), onConfirm = vi.fn(), onCheck = vi.fn();
       const view = render(<InterfaceLanguageProvider initialLanguage={language}>
-        <AccountSecurityPanel summary={summary} researchPolicy disabled={false} inventoryBusy={false}
+        <AccountSecurityPanel summary={summary} sessionPolicy="r5-research-idle1800-absolute14400-v2" disabled={false} inventoryBusy={false}
           inventoryError="" inventory={{ sessions: [{ ...summary, is_current: true,
             browser_family: "other", operating_system_family: null }] }}
           onLoad={onLoad} onConfirm={onConfirm} onCheck={onCheck} />

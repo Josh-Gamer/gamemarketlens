@@ -3,6 +3,17 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
 
+## October10 UTC — Idle60, bounded recovery and status layouts
+
+[Primary evidence](../project/session-idle60-recovery.md): versioned60m/4h sessions,
+SC24/V2-to-SC25 compatibility and operator-only activation; passive reads do not
+renew idle. Retain product30m for the admitted five-stage plan and enforce a30s
+fresh-dispatch floor. Native migration/session and elapsed three-owner offline
+acceptance passed within recorded bounds; complete material CI remains pending.
+Actual100%/200% and320/390/640 checks cover idle copy, running notice and16px
+language-action spacing. Original failures are retained. SC24/V2 production,
+unknown fees, two slots and USD7 remain; no real generation or migration yet.
+
 ## October10 UTC — Auth0 brand, reset return and native theme
 
 [Primary receipt](../project/auth0-brand-reset-return.md):12 brand/code/return

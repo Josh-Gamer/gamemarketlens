@@ -1,14 +1,14 @@
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
 import type { AccountOperation } from "./accountSession";
-import type { InventoryData, SessionSummary } from "./bffWire";
+import type { InventoryData, SessionPolicy, SessionSummary } from "./bffWire";
 import { AccountTime, AccountTimeZone, LoginBrowserDetails } from "./AccountPresentation";
 import { UiText } from "./i18n/InterfaceLanguage";
 import styles from "./AccountSessionBoundary.module.css";
 
-export function AccountSecurityPanel({ summary, researchPolicy, disabled, inventory, inventoryBusy,
+export function AccountSecurityPanel({ summary, sessionPolicy, disabled, inventory, inventoryBusy,
   inventoryError, onLoad, onConfirm, onCheck }: {
-  summary: SessionSummary; researchPolicy: boolean; disabled: boolean;
+  summary: SessionSummary; sessionPolicy: SessionPolicy | null | undefined; disabled: boolean;
   inventory: InventoryData | null; inventoryBusy: boolean; inventoryError: string;
   onLoad: () => void; onCheck: () => void;
   onConfirm: (operation: AccountOperation, target: HTMLElement, id?: string) => void;
@@ -29,7 +29,9 @@ export function AccountSecurityPanel({ summary, researchPolicy, disabled, invent
         <div><dt><UiText text="Sign-in required by" /></dt><dd><AccountTime value={summary.absolute_expires_at} /></dd></div>
       </dl>
       <p className={styles.hint}><AccountTimeZone /></p>
-      <p className={styles.hint}><UiText text={researchPolicy
+      <p className={styles.hint}><UiText text={sessionPolicy === "r5-research-idle3600-absolute14400-v3"
+        ? "Your GameMarketLens login ends after 60 minutes of inactivity, or at most 4 hours after authentication."
+        : sessionPolicy === "r5-research-idle1800-absolute14400-v2"
         ? "Your GameMarketLens login ends after 30 minutes of inactivity, or at most 4 hours after authentication."
         : "Your GameMarketLens login uses a shorter authentication period. The displayed deadlines apply."} /></p>
       <p className={styles.hint}><UiText text="Checking login status does not extend these deadlines." /></p>

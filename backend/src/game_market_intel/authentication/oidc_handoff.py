@@ -46,6 +46,9 @@ from game_market_intel.authentication.oidc_jwt import (
     _valid_raw_email,
     _valid_subject,
 )
+from game_market_intel.authentication.research_session_policy import (
+    RESEARCH_POLICIES as _RESEARCH_POLICIES,
+)
 from game_market_intel.authentication.session_client_metadata import (
     SafeBrowserClientMetadata as _SafeBrowserClientMetadata,
 )
@@ -602,7 +605,7 @@ def _validate_activation_result(
     if value.outcome != "activated":
         return _MutationValidation("malformed", None)
     session_issued_at = observed_at
-    if value.session_policy_version == "r5-research-idle1800-absolute14400-v2":
+    if value.session_policy_version in _RESEARCH_POLICIES:
         created = _result_time(value.session_created_at)
         if (
             not value.password_policy_applied
@@ -672,7 +675,7 @@ def _validate_sign_in_result(
     if value.outcome != "issued":
         return _MutationValidation("malformed", None)
     session_issued_at = observed_at
-    if value.session_policy_version == "r5-research-idle1800-absolute14400-v2":
+    if value.session_policy_version in _RESEARCH_POLICIES:
         created = _result_time(value.session_created_at)
         if (
             not value.password_policy_applied

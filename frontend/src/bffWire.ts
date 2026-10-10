@@ -53,10 +53,15 @@ export interface InventorySummary extends SessionSummary {
   operating_system_family: "windows" | "macos" | "linux" | "ios" | "android" | "other" | null;
   is_current: boolean;
 }
+export type SessionPolicy = "r5-fresh-auth-300-v1" | "r5-research-idle1800-absolute14400-v2" |
+  "r5-research-idle3600-absolute14400-v3";
+export function isResearchSessionPolicy(value: unknown): boolean {
+  return value === "r5-research-idle1800-absolute14400-v2" || value === "r5-research-idle3600-absolute14400-v3";
+}
 export type SessionData =
   | { authenticated: false; session: null; csrf_token: null }
   | { authenticated: true; session: SessionSummary; csrf_token: string;
-      session_policy?: "r5-fresh-auth-300-v1" | "r5-research-idle1800-absolute14400-v2";
+      session_policy?: SessionPolicy;
       revocation_intents_enabled?: boolean; account_email?: string | null };
 export type AuthenticatedSession = Extract<SessionData, { authenticated: true }>;
 export interface InventoryData { sessions: InventorySummary[] }
@@ -84,7 +89,7 @@ export const isSessionData: Guard<SessionData> = (value): value is SessionData =
       /^[^\s@]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u.test(value.account_email) &&
       !/[\u0000-\u001f\u007f-\u009f]/u.test(value.account_email)));
   const versioned = (keys(value, policyKeys) || withEmail) && record(value) &&
-    ["r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2"].includes(value.session_policy as string) &&
+    (value.session_policy === "r5-fresh-auth-300-v1" || isResearchSessionPolicy(value.session_policy)) &&
     typeof value.revocation_intents_enabled === "boolean";
   return (original || versioned) && record(value) &&
     (value.authenticated === false ? original && value.session === null && value.csrf_token === null :

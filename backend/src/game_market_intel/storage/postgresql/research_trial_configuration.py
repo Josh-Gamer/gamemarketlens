@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v24-session-intent":
+        if profile == "gml-security-v25-session-idle60":
+            from game_market_intel.storage.postgresql import session_idle60_catalog
+
+            session_idle60_catalog.admit_session_idle60_catalog(connection)
+        elif profile == "gml-security-v24-session-intent":
             from game_market_intel.storage.postgresql import session_intent_read_catalog
 
             session_intent_read_catalog.admit_session_intent_catalog(connection)

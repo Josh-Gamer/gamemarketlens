@@ -18,7 +18,7 @@ from game_market_intel.api.bff_application_config import (
     load_bff_application_configuration,
 )
 from game_market_intel.api.protected_app import create_protected_app
-from game_market_intel.authentication.research_session_policy import V2
+from game_market_intel.authentication.research_session_policy import V2, V3
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -154,7 +154,9 @@ def prepare(
     wikidata_fixture=None,
     visual_fixture=None,
     browser_revalidation=False,
+    session_policy=V2,
 ):
+    assert session_policy in (V2, V3)
     admin, runtime, url, roles, receiver, checker, owners = resources
     active_owners = owners if capacity_wire is not None else owners[:2]
     root = calibrated_cost_policy()
@@ -216,9 +218,22 @@ def prepare(
                 dict(o=owner, p=owned_plan.model_dump_json()),
             )
         configure_local_cost(
-            session, root, limit=10_000_000_000, concurrent=2, enabled=True
+            session,
+            root,
+            limit=10_000_000_000,
+            concurrent=2,
+            enabled=session_policy == V2,
         )
         session.commit()
+    if session_policy == V3:
+        from tools.verification.session_idle60_pg import adoption
+
+        adoption(resources)
+        with Session(runtime.operator_engine) as session:
+            configure_local_cost(
+                session, root, limit=10_000_000_000, concurrent=2, enabled=True
+            )
+            session.commit()
     values = configured_values(url, roles, receiver, checker)
     values.update(
         {
@@ -230,6 +245,7 @@ def prepare(
             "GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER": ISSUER,
             "GMI_BFF_RESEARCH_MODE": "joint_trial",
             "GMI_BFF_REPORT_MODEL": "gpt-6-luna",
+            "GMI_BFF_RESEARCH_SESSION_POLICY": session_policy,
             "GMI_BFF_ITAD_API_KEY": ITAD_KEY,
             "GMI_BFF_RESEARCH_TRIAL": json.dumps(
                 {
@@ -286,7 +302,7 @@ def prepare(
                 owner,
                 identity,
                 931 + index,
-                V2,
+                session_policy,
                 revalidate=gateway.ensure,
                 digest=token.session_digest,
             )

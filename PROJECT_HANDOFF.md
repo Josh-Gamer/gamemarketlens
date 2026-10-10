@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October10 UTC: [idle60/recovery and status layout](docs/project/session-idle60-recovery.md)
+implements finite V3/SC25 compatibility with SC24/V2 retained until adoption.
+Native migration/startup/session checks, slow three-owner/five-stage simulation,
+focused tests and three-language actual100%/200%/320/390/640 browser checks passed
+within their recorded scopes. Product30m remains; late model dispatch now needs
+one full30s transport window. Language actions have16px top spacing, and the
+running notice uses available width. Original failures remain in the primary
+record. Material commit/actual CI and production checklist are pending; no new
+paid calls or production writes. Continue this slice, then the existing Goal.
+
 October10 UTC: [Auth0 brand/reset/theme adoption](docs/project/auth0-brand-reset-return.md)
 published the separately approved12 brand/code/return and10 native-theme fields;
 independent readback completed03:58:31Z. Human-operated English/Simplified/

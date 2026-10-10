@@ -438,6 +438,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         source_schedule_profile = profile in {
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
+                            "gml-security-v25-session-idle60",
                         }
                         daily_product_profile = automatic_recovery_profile = True
                         cost_input_profile = finite_risk_profile = True

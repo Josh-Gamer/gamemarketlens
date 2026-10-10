@@ -203,7 +203,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
     <div id="account-security" hidden={!expanded && !securityOpen}>
       {(expanded || securityOpen) && summary ? <UiElement as={PrivateWorkspace} textProps={["label"]} label="Account security details">
         <AccountSecurityPanel summary={summary}
-          researchPolicy={state.sessionPolicy === "r5-research-idle1800-absolute14400-v2"}
+          sessionPolicy={state.sessionPolicy}
           disabled={!authenticated || state.busy} inventoryBusy={inventoryBusy}
           inventory={inventory?.epoch === state.epoch ? inventory.data : null} inventoryError={inventoryError}
           onLoad={() => void loadSessions()} onConfirm={openConfirmation}

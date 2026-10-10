@@ -406,6 +406,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v22-queue-budget",
                         "gml-security-v23-source-schedule",
                         "gml-security-v24-session-intent",
+                        "gml-security-v25-session-idle60",
                     }:
                         return
                 admit_product_transaction(self._session)

@@ -6,10 +6,21 @@ from datetime import UTC, datetime, timedelta
 
 V1 = "r5-fresh-auth-300-v1"
 V2 = "r5-research-idle1800-absolute14400-v2"
-POLICIES = frozenset((V1, V2))
+V3 = "r5-research-idle3600-absolute14400-v3"
+RESEARCH_POLICIES = frozenset((V2, V3))
+POLICIES = frozenset((V1, *RESEARCH_POLICIES))
 IDLE_SECONDS = 1800
 ABSOLUTE_SECONDS = 14400
 RECENT_AUTH_SECONDS = 300
+
+
+def idle_seconds(policy: str) -> int:
+    """Preserve each stored research policy; never reinterpret a predecessor."""
+    if policy == V2:
+        return IDLE_SECONDS
+    if policy == V3:
+        return 3600
+    raise ValueError("Session policy is invalid.")
 
 
 def utc(value: datetime) -> datetime:
@@ -33,12 +44,12 @@ def issuance_deadlines(
             authenticated_at + timedelta(seconds=RECENT_AUTH_SECONDS),
         )
         idle = min(issued_at + timedelta(hours=12), deadline)
-    elif policy == V2:
+    elif policy in RESEARCH_POLICIES:
         deadline = min(
             issued_at + timedelta(seconds=ABSOLUTE_SECONDS),
             authenticated_at + timedelta(seconds=ABSOLUTE_SECONDS),
         )
-        idle = min(issued_at + timedelta(seconds=IDLE_SECONDS), deadline)
+        idle = min(issued_at + timedelta(seconds=idle_seconds(policy)), deadline)
     else:
         raise ValueError("Session policy is invalid.")
     if issued_at >= idle:
@@ -47,13 +58,15 @@ def issuance_deadlines(
 
 
 def admitted_idle(
-    *, idle: datetime, deadline: datetime, activity_at: datetime
+    *, idle: datetime, deadline: datetime, activity_at: datetime, policy: str = V2
 ) -> datetime:
     """Called only for admitted business activity, using the post-lock DB time."""
     idle, deadline, activity_at = map(utc, (idle, deadline, activity_at))
     if idle > deadline or activity_at >= idle or activity_at >= deadline:
         raise ValueError("Session authentication required.")
-    return min(max(idle, activity_at + timedelta(seconds=IDLE_SECONDS)), deadline)
+    return min(
+        max(idle, activity_at + timedelta(seconds=idle_seconds(policy))), deadline
+    )
 
 
 def recently_authenticated(auth_time: int, now: datetime) -> bool:

@@ -165,6 +165,7 @@ def password_catalog_snapshot(
     if revision in {
         "gml-security-v23-source-schedule",
         "gml-security-v24-session-intent",
+        "gml-security-v25-session-idle60",
     }:
         from game_market_intel.storage.postgresql.source_schedule_catalog import (
             source_schedule_snapshot,
@@ -356,7 +357,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v24-session-intent":
+    if revision == "gml-security-v25-session-idle60":
+        from game_market_intel.storage.postgresql.session_idle60_catalog import (
+            admit_session_idle60_catalog,
+        )
+
+        admit_session_idle60_catalog(connection)
+        return
+    elif revision == "gml-security-v24-session-intent":
         from game_market_intel.storage.postgresql.session_intent_read_catalog import (
             admit_session_intent_catalog,
         )
@@ -551,14 +559,16 @@ def require_policy_configuration(
         ).scalar_one()
         from game_market_intel.authentication.research_session_policy import (
             POLICIES,
-            V2,
+            RESEARCH_POLICIES,
         )
 
         if (
             issuance_policy not in POLICIES
             or type(state) is not dict
             or state.get("version") != issuance_policy
-            or (issuance_policy == V2 and state.get("active") is not True)
+            or (
+                issuance_policy in RESEARCH_POLICIES and state.get("active") is not True
+            )
         ):
             raise ValueError("Password security policy is incompatible.")
         if state.get("active") is True:

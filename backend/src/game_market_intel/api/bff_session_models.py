@@ -64,7 +64,9 @@ class BffAnonymousData(_ClosedModel):
 
 
 type SessionPolicy = Literal[
-    "r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2"
+    "r5-fresh-auth-300-v1",
+    "r5-research-idle1800-absolute14400-v2",
+    "r5-research-idle3600-absolute14400-v3",
 ]
 
 
