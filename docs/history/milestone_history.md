@@ -13,8 +13,9 @@ Controller exited0/window closed03:17:27Z. Three prior failed windows remain
 recorded; no new generation, fee release, plan/limit/public/Auth0 change.
 [Fresh fairness acceptance](../project/generation-entry-fairness.md#october10-utc-fresh-fairness-zoom-reacceptance)
 passed12 independently confirmed100%/200% language/outcome cells; original
-reflow and failures remain separately scoped. Receipt documentation is local
-pending Git delivery. Hosted authenticated follow-up awaits login; Auth0's
+reflow and failures remain separately scoped. Receipt965ad84b is FF-pushed;
+[docs CI38020701203](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38020701203) passed its Markdown-only scope.
+Hosted authenticated follow-up awaits login; Auth0's
 prepared12-field proposal is unapplied. Full A–D Goal remains open.
 
 ## October9 UTC — Optional session-confirmation read recovery

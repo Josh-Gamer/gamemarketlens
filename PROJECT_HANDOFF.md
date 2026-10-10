@@ -17,7 +17,8 @@ fee release, Auth0 configuration, public opening, plan or quota change occurred.
 Material3fb1d369 already passed [full CI38005515218](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38005515218):
 12438 backend/two existing skips,1438 frontend,162 extension,1000-file dual typing
 and applicable static/build/CLI. Local/native/browser evidence keeps its scope.
-Receipt documentation is local pending normal Git delivery. Hosted authenticated
+Receipt965ad84b is FF-pushed; [docs CI38020701203](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38020701203) passed.
+This Markdown-only check does not rerun runtime acceptance. Hosted authenticated
 confirmation/saved-report readback awaits current login; historical403 causality
 is unproven. Auth0's12-field brand/code/reset-return proposal is prepared, not
 applied. Idle60 and the existing A–D Goal remain open; two slots/USD7 persist.
