@@ -4,7 +4,24 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October11 UTC's authorized [controlled-policy adoption](controlled-policy-activation.md#october11-production-adoption-and-independent-readback)
+October11 UTC's [ordinary-account restoration slice](account-restoration-allowance.md#october11-material-ci-and-sc28-adoption)
+advanced SC27/r6cp0058 to SC28/r4ar0059 / gml-security-v28-account-restoration.
+Compatible ffec4e1 was Live before the16:48:48Z atomic migration; independent
+catalog/ACL/prior-data readback passed16:50:32Z. Installation restored nobody.
+The subsequent B restoration transaction was refused with P0001 and rolled back;
+its exact guard is unknown. Independent16:55:22Z readback confirmed B remains
+disabled, zero restoration receipts and unchanged identity/session/fee/other-
+account fingerprints. The primary record retains the refusal and attestation-
+age inference without presenting that inference as the historical error message.
+Resumed ffec4e1/dep-db5rv9nlk1mc73b1l1b0 is Live, readiness204. Original admission
+was independently restored16:59:20Z and the bounded window then closed. Active0/
+max2, spent333353720/held531144000 usd_nano, controlled-policy revision1, daily
+UTC5/8/USD10, automatic/manual review, V3, exemptions, USD7 and public-signup
+closure remain. No B restoration, allowance increment or model/provider request
+is claimed. This supersedes only earlier current-schema SC27 status; B restoration
+and hosted ordinary-account allowance acceptance remain open.
+
+The earlier October11 UTC [controlled-policy adoption](controlled-policy-activation.md#october11-production-adoption-and-independent-readback)
 advanced SC26/r6am0057 to SC27/r6cp0058 / gml-security-v27-controlled-policy.
 Compatible fbff6bb was Live before migration. The atomic migration and independent
 catalog/ACL/protected-data readback passed; audited revision1 enabled the frozen

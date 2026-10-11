@@ -113,7 +113,7 @@ failures remain above. Final changed-file Ruff check/format passed36 files;
 focused typing passed19 source files. The passing native definition is unchanged
 by the subsequent formatting-only string concatenation.
 
-## Concrete production and hosted checklist (not yet executed)
+## Production adoption and hosted checklist
 
 - Complete applicable material CI and confirm its SC27-compatible binary Live
   before a maximum30-minute adoption window. Recheck current seven-day PITR
@@ -145,7 +145,50 @@ by the subsequent formatting-only string concatenation.
   needed, use its audited CAS interface. Never delete receipts or revive sessions.
   An unexpected result stops dependent adoption steps and remains recorded.
 
-Actual material CI, production adoption/restoration and hosted ordinary-account
-allowance acceptance remain **NOT YET PASSED**. No B production mutation,
-allowance increment or paid generation ran in this slice. After safe delivery,
-the next approved slice is bounded obsolete-runtime compatibility convergence.
+## October11 material CI and SC28 adoption
+
+Material ffec4e1cd92626cb03199ff71fb22a06740e7658 is FF-pushed. Actual
+CI38155704654/job114518138072 passed12,997 backend tests/two existing skips,
+1460-file Ruff checks, dual1088-file typing and guarded offline CLI. Unchanged
+frontend and extension were classifier-skipped, not newly tested. Whole local
+suites were NOT RERUN because material CI owns them.
+
+The exact eight-phase operator helper passed an isolated rehearsal. Its first
+rehearsal correctly refused an operator-only policy read under the migration
+principal; the corrected helper reads the same allowlisted fields through the
+existing function-owner role. No production permission was broadened.
+Compatible ffec4e1 was Live as dep-db5rnirrjlhs73b2si80 before adoption.
+The current seven-day Neon PITR interval was visibly checked; no restore was run.
+
+The16:41:14Z maximum30-minute window matched SC27, policy revision1, V3,
+active0/max2 and spent333353720/held531144000 usd_nano. Preflight passed16:42:44Z,
+original admission closed16:44:44Z, service visibly suspended, and the immutable
+prior-data baseline passed16:46:32Z. SC28/r4ar0059 committed16:48:48Z. Independent
+catalog/ACL/preserved-data checks passed16:50:32Z, with zero restoration rows.
+Schema hash is b4b6290e501d540daa26e8274462341473be4cbf42c4980f8bbca9cfe4c16235.
+
+The subsequent B restoration transaction was refused with P0001 and rolled back.
+The original helper retained only class, SQLSTATE and code locations, so its
+exact guard message is unknown. The provider observation at16:41:32.655Z reached
+its ten-minute boundary around the observed failure; stale attestation is a
+plausible cause, not a proven historical error classification. No retry occurred
+inside this adoption window. A separately rehearsed failure-readback/resumption
+path passed: at16:55:22Z B remained disabled, restoration rows remained zero,
+and all prior identity/session/fee/entitlement/other-account fingerprints matched.
+
+Compatible ffec4e1 resumed Live as dep-db5rv9nlk1mc73b1l1b0; readiness returned204.
+The Chrome health navigation was client-blocked; the independent HTTP check is
+not relabelled browser acceptance. Original admission was independently restored
+at16:59:20Z and the window then closed. Two slots, old fees, V3, daily/manual
+policy revision1, exemptions, USD7 and public-signup closure are unchanged.
+
+SC28 migration and independent readback are **PASSED**. B restoration and hosted
+administrator-to-ordinary allowance acceptance remain **NOT YET PASSED**. The
+corrected six-phase restoration-only helper passed a fresh isolated SC28
+rehearsal; it does not repeat the migration and adds allowlisted guard categories
+without exposing SQL parameters. A fresh provider observation and a renewed
+bounded recovery decision remain necessary. No allowance increment, report,
+model task or saved-response GET ran. Task-local evidence and stopped isolated
+containers are retained. After B acceptance and safe delivery, the next approved
+slice remains bounded obsolete-runtime compatibility convergence, then the
+remaining Goal; no Goal completion is claimed.
