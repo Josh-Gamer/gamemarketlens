@@ -99,12 +99,15 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     if revision in {
         "gml-security-v26-administration",
         "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
         try:
             administration_operator_catalog.admit_operator_administration_catalog(
-                connection, controlled=revision == "gml-security-v27-controlled-policy"
+                connection,
+                controlled=revision == "gml-security-v27-controlled-policy",
+                restoration=revision == "gml-security-v28-account-restoration",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -756,6 +759,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v24-session-intent",
         "gml-security-v25-session-idle60",
         "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

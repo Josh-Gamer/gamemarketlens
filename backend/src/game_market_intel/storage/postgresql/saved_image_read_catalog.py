@@ -101,6 +101,7 @@ def install(connection: Connection) -> None:
         "gml-security-v24-session-intent",
         "gml-security-v25-session-idle60",
         "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
         "gml-security-v26-administration",
     }:
         raise ValueError("Saved image reading requires an admitted private profile.")

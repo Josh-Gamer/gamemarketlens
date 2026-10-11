@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == CONTRACT:
+    if profile == "gml-security-v28-account-restoration":
+        from game_market_intel.storage.postgresql.account_restoration_catalog import (
+            admit_restoration_catalog,
+        )
+
+        admit_restoration_catalog(connection)
+    elif profile == CONTRACT:
         admit_controlled_policy_catalog(connection)
     elif profile == PREDECESSOR:
         admit_administration_catalog(connection)

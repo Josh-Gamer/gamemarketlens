@@ -71,7 +71,12 @@ Outcomes distinguish `disabled`, `repaired`, `already_disabled`, `not_found` and
 changes; a minimal operation result is still recorded. Same operation ID binds
 owner, actual principal hash, fixed action and reason. Identical requests replay
 the stored historical result; conflicting or concurrent duplicates cannot replace
-it. No account reactivation or lifecycle repair exists.
+it. This original September17 slice added no account reactivation or lifecycle
+repair. The later [SC28 ordinary-account restoration](../../project/account-restoration-allowance.md)
+supersedes only that capability absence: a separate audited operator function
+may restore a verified disabled ordinary account without reviving sessions or
+entitlements. The disablement command, history and all other constraints here
+remain unchanged; production adoption is separately evidenced.
 
 IDs, role/creation/deletion fields, identity issuer/sub/email/binding, session token
 hashes/rotation/creation/expiry, reports, artifact bytes, lineage and tombstones

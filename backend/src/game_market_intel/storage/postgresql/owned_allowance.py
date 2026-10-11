@@ -22,7 +22,11 @@ from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
 
 ADMINISTRATION_SECURITY_CONTRACT = "gml-security-v26-administration"
 ALLOWANCE_SECURITY_CONTRACTS = frozenset(
-    {ADMINISTRATION_SECURITY_CONTRACT, "gml-security-v27-controlled-policy"}
+    {
+        ADMINISTRATION_SECURITY_CONTRACT,
+        "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
+    }
 )
 
 

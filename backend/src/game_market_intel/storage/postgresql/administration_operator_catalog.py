@@ -1,6 +1,9 @@
 """Exact supported metadata adapter for the existing psycopg operator connection."""
 
+from types import ModuleType
+
 from game_market_intel.storage.postgresql import (
+    account_restoration_catalog,
     administration_catalog,
     controlled_policy_catalog,
 )
@@ -11,14 +14,20 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 
 
 def admit_operator_administration_catalog(
-    connection: Connection, *, controlled: bool = False
+    connection: Connection, *, controlled: bool = False, restoration: bool = False
 ) -> None:
-    catalog = controlled_policy_catalog if controlled else administration_catalog
-    expected = (
-        controlled_policy_catalog.CONTROLLED_POLICY_SHA256
-        if controlled
-        else administration_catalog.ADMINISTRATION_SHA256
-    )
+    catalog: ModuleType
+    if restoration and controlled:
+        raise ValueError("Administration operator revision is ambiguous.")
+    if restoration:
+        catalog = account_restoration_catalog
+        expected = account_restoration_catalog.RESTORATION_SHA256
+    elif controlled:
+        catalog = controlled_policy_catalog
+        expected = controlled_policy_catalog.CONTROLLED_POLICY_SHA256
+    else:
+        catalog = administration_catalog
+        expected = administration_catalog.ADMINISTRATION_SHA256
     relations = [
         list(row.values())
         for row in connection.execute(catalog.RELATIONS_SQL).fetchall()

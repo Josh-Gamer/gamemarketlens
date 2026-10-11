@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v27-controlled-policy":
+    if revision == "gml-security-v28-account-restoration":
+        from game_market_intel.storage.postgresql.account_restoration_catalog import (
+            restoration_snapshot,
+        )
+
+        return restoration_snapshot(connection)
+    elif revision == "gml-security-v27-controlled-policy":
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             controlled_policy_snapshot,
         )
@@ -369,7 +375,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v27-controlled-policy":
+    if revision == "gml-security-v28-account-restoration":
+        from game_market_intel.storage.postgresql.account_restoration_catalog import (
+            admit_restoration_catalog,
+        )
+
+        admit_restoration_catalog(connection)
+        return
+    elif revision == "gml-security-v27-controlled-policy":
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_controlled_policy_catalog,
         )

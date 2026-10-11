@@ -25,6 +25,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         "gml-security-v25-session-idle60",
         "gml-security-v26-administration",
         "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -68,6 +69,7 @@ def admit_product_execution_catalog(connection: Connection) -> str:
     elif profile in {
         "gml-security-v26-administration",
         "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

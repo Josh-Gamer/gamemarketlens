@@ -126,6 +126,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
         if profile in {
             "gml-security-v26-administration",
             "gml-security-v27-controlled-policy",
+            "gml-security-v28-account-restoration",
         }:
             from game_market_intel.storage.postgresql.controlled_policy_catalog import (
                 admit_administration_version,

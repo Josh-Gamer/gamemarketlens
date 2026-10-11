@@ -431,6 +431,7 @@ class BffApplicationResources:
                     "gml-security-v25-session-idle60",
                     "gml-security-v26-administration",
                     "gml-security-v27-controlled-policy",
+                    "gml-security-v28-account-restoration",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -445,6 +446,7 @@ class BffApplicationResources:
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
+                            "gml-security-v28-account-restoration",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
@@ -455,6 +457,7 @@ class BffApplicationResources:
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
+                            "gml-security-v28-account-restoration",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
@@ -464,6 +467,7 @@ class BffApplicationResources:
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
+                            "gml-security-v28-account-restoration",
                         }
                         self._source_schedule_schema = admitted_profile in {
                             "gml-security-v23-source-schedule",
@@ -471,6 +475,7 @@ class BffApplicationResources:
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
+                            "gml-security-v28-account-restoration",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True
@@ -677,6 +682,7 @@ class BffApplicationResources:
             administration_schema = len(profiles) == 1 and profiles <= {
                 "gml-security-v26-administration",
                 "gml-security-v27-controlled-policy",
+                "gml-security-v28-account-restoration",
             }
             if config.administration is not None:
                 if not administration_schema:
