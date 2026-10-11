@@ -3,6 +3,19 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — Password-check callback recovery
+
+[Primary record](../project/callback-password-recovery.md): fixed typed503 pages
+separate explicit unaccepted absent evidence from password-check dependency
+failure, with English/Simplified/Traditional copy and deliberate /login return.
+No safety predicate, SQL, session, fee or account write changes. New49 cases,
+corrected133-case handoff owner, other adjacent224 cases, static/focused typing
+and user-confirmed100%/200% plus320/390/640 reflow passed. The original stale-enum
+failure and preparation issues are retained. Complete local suites NOT RERUN -
+CI-owned. Material delivery, actual CI and auto-deployment remain pending.
+Next priority: management batch read/alert grading, then bounded compatibility
+convergence; B acceptance remains complete and the original Goal stays open.
+
 ## October11 UTC — B restored and allowance applied; password evidence gap remains
 
 [Primary record](../project/account-restoration-allowance.md): restoration and

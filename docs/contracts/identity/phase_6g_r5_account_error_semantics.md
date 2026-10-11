@@ -1,6 +1,18 @@
 # Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
 
-## Authority and bounded delivery
+## October11 bounded password-error increment
+
+The [callback password recovery record](../../project/callback-password-recovery.md)
+supersedes only this document's universal generic503/English/root-link presentation
+for verified password-check failures. The handoff adds
+PASSWORD_EVIDENCE_UNAVAILABLE and PASSWORD_VERIFICATION_UNAVAILABLE after the
+existing three outcomes, both with no credential and no destination. Typed pages
+keep503 and use fixed English/Simplified/Traditional copy with a relative /login
+action. Definite denial, invalid callbacks, generic failures and every security,
+cookie, privacy and transaction boundary below remain. Earlier dated observations
+are unchanged; this is not a database or account-policy adoption.
+
+## September25 authority and bounded delivery
 
 Approved September25,2026 from pushed main
 84e1be9b912b5c334ef89c5f8ff19f3a1b96729f,

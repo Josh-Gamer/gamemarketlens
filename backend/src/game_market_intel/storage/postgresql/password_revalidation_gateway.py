@@ -16,6 +16,7 @@ from game_market_intel.authentication.password_revalidation import (
     AbsentPasswordObservation,
     ManagementConfiguration,
     ManagementPasswordClient,
+    PasswordEvidenceUnavailable,
     PasswordRevalidationUnavailable,
 )
 from game_market_intel.authentication.password_revalidation_capacity import permit_delay
@@ -254,6 +255,14 @@ class PasswordRevalidationGateway:
                     ),
                 )
                 if accepted is not True:
+                    if (
+                        accepted is False
+                        and isinstance(observed, AbsentPasswordObservation)
+                        and monotonic() < deadline
+                    ):
+                        # Do not infer a never-reset account or a particular SQL
+                        # predicate. A false completion is not an outage either.
+                        raise PasswordEvidenceUnavailable()
                     raise PasswordRevalidationUnavailable()
                 # A separate transaction confirms the committed observation.
                 # An unknown commit never returns success.
@@ -262,7 +271,11 @@ class PasswordRevalidationGateway:
                 )
                 if confirmed is not True or monotonic() >= deadline:
                     raise PasswordRevalidationUnavailable()
-        except (asyncio.CancelledError, SessionAuthorizationRequired):
+        except (
+            asyncio.CancelledError,
+            SessionAuthorizationRequired,
+            PasswordEvidenceUnavailable,
+        ):
             raise
         except Exception:
             raise PasswordRevalidationUnavailable() from None

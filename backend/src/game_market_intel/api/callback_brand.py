@@ -3,6 +3,7 @@
 import base64
 import hashlib
 from html import escape
+from typing import Literal
 
 STYLE = (
     ":root{color-scheme:light;font:16px/1.6 system-ui,sans-serif;"
@@ -25,9 +26,19 @@ CSP = (
 )
 
 
-def callback_document(title: str, message: str) -> str:
+def callback_document(
+    title: str,
+    message: str,
+    *,
+    language: Literal["en", "zh-CN", "zh-TW"] = "en",
+    login_label: str | None = None,
+) -> str:
+    if language not in ("en", "zh-CN", "zh-TW"):
+        raise ValueError("Unsupported callback language.")
+    path = "/login" if login_label is not None else "/"
+    label = login_label if login_label is not None else "Return to GameMarketLens"
     return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)} | GameMarketLens</title><style>{STYLE}</style>"
         '</head><body><header><svg viewBox="0 0 48 48" aria-hidden="true" '
@@ -36,5 +47,5 @@ def callback_document(title: str, message: str) -> str:
         'V29H24V21H45V34L34 45H14L3 34V14Z"/>'
         "</svg><span>GameMarketLens</span></header><main>"
         f"<h1>{escape(title)}</h1><p>{escape(message)}</p>"
-        '<p><a href="/">Return to GameMarketLens</a></p></main></body></html>'
+        f'<p><a href="{path}">{escape(label)}</a></p></main></body></html>'
     )

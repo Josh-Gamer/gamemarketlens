@@ -6,52 +6,37 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October11 UTC: [B restoration and allowance](docs/project/account-restoration-allowance.md)
-passed their authorized production writes: restoration observed20:31:01Z,
-independent active-ordinary/old-session/data readback20:32:45Z, service Live and
-original admission restored20:36:10Z. Main-account management applied once and
-independently read back the October11 successful-report allowance5-to6; attempts8
-and riskUSD10 stay unchanged, expiring at the normal October12 UTC boundary.
-B's callback returned503 after753ms despite Auth0 login/exchange success. One
-fresh login after diagnostic deployment also returned503 at21:10:27Z/1104ms;
-no provider-client failure category was emitted. Read-only21:12:50Z evidence
-shows permitted but unconfirmed observation and no new session; its result saved
-before the local IPC delivery failed. Neon read-only21:21:06Z then proved B active,
-with one verified identity, but zero first-binding, password-security, receipt,
-numeric-observation or password-signal records. RLS was inactive for this reader.
-The missing first binding makes typed absence ineligible; it is not exhausted
-quota or disabled account status. Exact completion rejection was not logged, so
-this predicate proof is distinct from an observed gateway reason. After the user
-reset B's password and reported login success, independent21:24:31Z readback
-proved a real password-change receipt/security record, one confirmed numeric
-observation and one active session. No records were fabricated or protections
-bypassed. A subsequently visible fresh Chrome tab passed hosted21:27-21:28Z B
-owner notice5-to6/8/USD10 and normal session200/revocation-intent200. Management
-access returned403 while normal research report-list reading returned200. B
-restoration/allowance acceptance is now PASSED; prior browser-attachment failure
-is preserved. Generic callback503 wording remains a diagnostic limitation for a
-follow-up that must retain all password/session safeguards.
-No restoration or quota write was automatically repeated.
+October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
+is implemented on codex/password-verification-errors from reconciled main
+8d7ca9bee5626660e2d8a0035af303cb2427947c. It distinguishes explicit unaccepted
+absent evidence from password-check unavailability with fixed three-language503
+pages and /login navigation. No safety decision, SQL, privilege or configuration
+changes. New49 cases passed; adjacent356 passed/one stale exact enum expectation
+failed, then the corrected133-case owner passed. Eight-file static and nine-file
+focused typing pass. User-confirmed100%/200% plus18 language/category/reflow
+combinations at320/390/640 CSS px and keyboard/return action passed. Complete
+local gates NOT RERUN - CI-owned. Material push/actual CI/deployment remain pending.
 
-Diagnostic material1d77fca93df7383616701ca2e6ed1281ae96903e is FF-pushed from
-codex/account-b-restoration. Actual CI38174327250/job114573352644 passed13,005
-backend/two existing skips,1461-file static, dual1089-file typing and guarded
-CLI; unchanged frontend/extension were classifier-skipped. Local109 related
-cases and focused typing passed; full local suites were NOT RERUN - CI-owned.
-Auto-deploy dep-db5vjujbc2fs7396jtkg became Live21:06:28Z. It adds finite redacted
-failure categories without changing safety decisions, retries, schema or UI;
-this is diagnostic delivery, not a login-fix claim. The subsequent bounded login
-and read-only evidence are distinguished above; no callback was replayed. No paid
-report/model/source/image request or fee settlement ran; identity-provider calls
-from login are not counted as zero provider activity. Task evidence is retained
-and the isolated diagnostic database container is stopped.
+[B restoration and allowance](docs/project/account-restoration-allowance.md)
+already passed: restoration20:31Z, independent readback20:32Z, main-admin one
+October11 daily successful-report adjustment5-to6 with attempts8/riskUSD10
+unchanged. Original callback503 failures and their unknown exact SQL reason are
+retained. After the user's real password reset, independent21:24:31Z evidence
+proved trusted password history, numeric confirmation and one active session;
+hosted21:27-21:28Z owner allowance/session checks, ordinary administration403 and
+report-list200 passed. No recovery or adjustment is repeated.
+Preceding diagnostic1d77fca9 passed actual CI38174327250/job114573352644 and
+Render dep-db5vjujbc2fs7396jtkg Live21:06:28Z; that dated diagnostic receipt is
+not acceptance of the new callback pages.
 
-SC28/r4ar0059, V3, two slots, USD7, controlled policy revision1 and preserved
-unknown fees remain. This supersedes only the earlier B-disabled/zero-adjustment
-snapshot; original failures and dated SC28/controlled-policy evidence remain.
-After B acceptance and safe delivery, prioritize bounded obsolete-runtime
-compatibility convergence, preserving migration/data/session/fee-recovery/audit
-compatibility, then the remaining Goal. The whole Goal remains open.
+SC28/r4ar0059, V3, two slots, USD7, controlled policy revision1 and unknown fees
+remain. After the callback fix reaches safe delivery, prioritize management
+batch read/alert grading: observed event versions and severity, concurrent update
+preservation, per-admin audit/idempotency, unread separate from unresolved,
+timeline-only process updates and list/summary consistency. Then perform bounded
+obsolete-runtime convergence against fresh main, actual support/callers and
+rollback evidence; preserve migration/data/session/fee-recovery/audit lifecycles.
+The existing A-D Goal continues. No new paid generation is implied.
 
 Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings

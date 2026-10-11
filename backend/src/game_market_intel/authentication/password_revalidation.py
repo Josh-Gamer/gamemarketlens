@@ -38,6 +38,10 @@ class PasswordRevalidationUnavailable(RuntimeError):
         super().__init__("Password safety verification unavailable.")
 
 
+class PasswordEvidenceUnavailable(PasswordRevalidationUnavailable):
+    """A validated absent observation was explicitly not accepted; not a cause."""
+
+
 class _RejectedObservation(PasswordRevalidationUnavailable):
     """Finite diagnostic metadata; never retain provider text or field values."""
 

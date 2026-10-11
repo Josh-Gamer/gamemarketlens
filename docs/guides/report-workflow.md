@@ -317,8 +317,18 @@ Use **Forgot password?** on the secure identity page to reset a password.
 Complete the email/code and new-password steps yourself. The success page's
 **Return to sign in** button opens GameMarketLens **/login**; it does not mean
 you are already signed in. Continue through the normal sign-in action.
-The [brand and reset-return record](../project/auth0-brand-reset-return.md)
-distinguishes adopted configuration, language previews and real flow acceptance.
+The [brand/reset-return record](../project/auth0-brand-reset-return.md) distinguishes
+adopted configuration, language previews and real flow acceptance.
+
+A callback may explain that the password safety check could not finish. This
+does not mean the password is wrong or must be reset: return to login and try
+later. If a verified missing password-update record was not accepted, the page
+explains that separate condition and suggests Forgot password only if it persists;
+contact the administrator if a reset has already been completed and login still
+fails. These pages follow the browser language preference, and their **Return to
+sign in** action opens /login without replaying the failed callback. Existing
+sessions and saved reports are not erased by this error page. See
+[callback recovery](../project/callback-password-recovery.md).
 
 For a new account prepared by the author, complete email verification and use
 **Activate a prepared account** in **Registration, verification & account help**

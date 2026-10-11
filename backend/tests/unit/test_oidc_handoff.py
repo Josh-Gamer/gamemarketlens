@@ -508,16 +508,22 @@ def test_exact_surface_records_enum_and_package_boundary() -> None:
         OidcAuthenticationHandoffOutcome.SESSION_READY,
         OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
         OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE,
+        OidcAuthenticationHandoffOutcome.PASSWORD_EVIDENCE_UNAVAILABLE,
+        OidcAuthenticationHandoffOutcome.PASSWORD_VERIFICATION_UNAVAILABLE,
     )
     assert [member.name for member in OidcAuthenticationHandoffOutcome] == [
         "SESSION_READY",
         "RESTART_REQUIRED",
         "SERVICE_UNAVAILABLE",
+        "PASSWORD_EVIDENCE_UNAVAILABLE",
+        "PASSWORD_VERIFICATION_UNAVAILABLE",
     ]
     assert [member.value for member in OidcAuthenticationHandoffOutcome] == [
         "session_ready",
         "restart_required",
         "service_unavailable",
+        "password_evidence_unavailable",
+        "password_verification_unavailable",
     ]
     assert [item.name for item in fields(ApplicationSessionCredentialIntent)] == [
         "session_cookie_value",

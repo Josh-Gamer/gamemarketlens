@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import replace
@@ -51,6 +52,11 @@ from game_market_intel.api.bff_session_http import _intent_response, _intent_uui
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.callback_brand import CSP as CALLBACK_CSP
 from game_market_intel.api.callback_brand import callback_document
+from game_market_intel.api.callback_password_copy import (
+    CallbackLanguage,
+    callback_language,
+    password_failure_copy,
+)
 from game_market_intel.authentication.auth0_profile import (
     adapt_auth0_authorization_request,
 )
@@ -176,9 +182,18 @@ def safe_auth_error(
     )
 
 
-def callback_failure(status: Literal[401, 503]) -> Response:
+def callback_failure(
+    status: Literal[401, 503],
+    *,
+    password_evidence: bool | None = None,
+    language: CallbackLanguage = "en",
+) -> Response:
     """Fixed navigation only; no runtime, private values or retryable operation."""
-    if type(status) is not int or status not in (401, 503):
+    if (
+        type(status) is not int
+        or status not in (401, 503)
+        or (password_evidence is not None and status != 503)
+    ):
         raise ValueError(_ERROR)
     title, message = (
         (
@@ -197,8 +212,12 @@ def callback_failure(status: Literal[401, 503]) -> Response:
     headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
     headers["Set-Cookie"] = clear_cookie(TRANSACTION_COOKIE_NAME)
     headers["Content-Security-Policy"] = CALLBACK_CSP
+    login_label = None
+    if password_evidence is not None:
+        title, message, login_label = password_failure_copy(password_evidence, language)
+        headers["Vary"] += ", Accept-Language"
     return Response(
-        callback_document(title, message),
+        callback_document(title, message, language=language, login_label=login_label),
         status_code=status,
         media_type="text/html",
         headers=headers,
@@ -336,7 +355,9 @@ async def _initiate(
 
 
 async def _callback(
-    runtime: BffAuthenticationRuntime, request: OidcCallbackRequest
+    runtime: BffAuthenticationRuntime,
+    request: OidcCallbackRequest,
+    language: CallbackLanguage = "en",
 ) -> Response:
     with runtime.admission.admit("callback"):
         result = await runtime.callback.complete_callback(request)
@@ -372,6 +393,21 @@ async def _callback(
         completed = replace(completed)
         if completed.outcome is OidcAuthenticationHandoffOutcome.RESTART_REQUIRED:
             return callback_failure(401)
+        if completed.outcome in {
+            OidcAuthenticationHandoffOutcome.PASSWORD_EVIDENCE_UNAVAILABLE,
+            OidcAuthenticationHandoffOutcome.PASSWORD_VERIFICATION_UNAVAILABLE,
+        }:
+            logging.getLogger(__name__).warning(
+                "callback_password_check_incomplete reason=%s", completed.outcome.value
+            )
+            return callback_failure(
+                503,
+                password_evidence=(
+                    completed.outcome
+                    is OidcAuthenticationHandoffOutcome.PASSWORD_EVIDENCE_UNAVAILABLE
+                ),
+                language=language,
+            )
         credential = completed.session_credential_intent
         if (
             completed.outcome is not OidcAuthenticationHandoffOutcome.SESSION_READY
@@ -590,7 +626,8 @@ def build_bff_authentication_router(
                     )
                 except ValueError:
                     return callback_failure(401)
-                return await await_owned(lambda: _callback(runtime, value))
+                language = callback_language(headers.get(b"accept-language"))
+                return await await_owned(lambda: _callback(runtime, value, language))
         except AuthAdmissionRejected as error:
             if error.status == 503 and owned_target:
                 return callback_failure(503)

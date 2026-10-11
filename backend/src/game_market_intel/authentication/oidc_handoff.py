@@ -46,6 +46,12 @@ from game_market_intel.authentication.oidc_jwt import (
     _valid_raw_email,
     _valid_subject,
 )
+from game_market_intel.authentication.password_revalidation import (
+    PasswordEvidenceUnavailable as _PasswordEvidenceUnavailable,
+)
+from game_market_intel.authentication.password_revalidation import (
+    PasswordRevalidationUnavailable as _PasswordRevalidationUnavailable,
+)
 from game_market_intel.authentication.research_session_policy import (
     RESEARCH_POLICIES as _RESEARCH_POLICIES,
 )
@@ -141,6 +147,8 @@ class OidcAuthenticationHandoffOutcome(_Enum):
     SESSION_READY = "session_ready"
     RESTART_REQUIRED = "restart_required"
     SERVICE_UNAVAILABLE = "service_unavailable"
+    PASSWORD_EVIDENCE_UNAVAILABLE = "password_evidence_unavailable"
+    PASSWORD_VERIFICATION_UNAVAILABLE = "password_verification_unavailable"
 
 
 @_dataclass(frozen=True, slots=True, repr=False)
@@ -199,6 +207,8 @@ class OidcAuthenticationHandoffResult:
             in {
                 OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
                 OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE,
+                OidcAuthenticationHandoffOutcome.PASSWORD_EVIDENCE_UNAVAILABLE,
+                OidcAuthenticationHandoffOutcome.PASSWORD_VERIFICATION_UNAVAILABLE,
             }
             and self.session_credential_intent is None
             and self.return_destination is None
@@ -249,6 +259,18 @@ def _restart_result(*, unavailable: bool = False) -> OidcAuthenticationHandoffRe
         OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE
         if unavailable
         else OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
+        None,
+        None,
+    )
+
+
+def _password_failure(
+    error: _PasswordRevalidationUnavailable,
+) -> OidcAuthenticationHandoffResult:
+    return OidcAuthenticationHandoffResult(
+        OidcAuthenticationHandoffOutcome.PASSWORD_EVIDENCE_UNAVAILABLE
+        if isinstance(error, _PasswordEvidenceUnavailable)
+        else OidcAuthenticationHandoffOutcome.PASSWORD_VERIFICATION_UNAVAILABLE,
         None,
         None,
     )
@@ -862,6 +884,8 @@ class OidcAuthenticationHandoffService:
                     auth_uow.commit()
         except SessionAuthorizationRequired:
             return _restart_result()
+        except _PasswordRevalidationUnavailable as error:
+            return _password_failure(error)
         except Exception:
             return _restart_result(unavailable=True)
 
@@ -893,6 +917,8 @@ class OidcAuthenticationHandoffService:
                     completion_uow.commit()
             except SessionAuthorizationRequired:
                 return _restart_result()
+            except _PasswordRevalidationUnavailable as error:
+                return _password_failure(error)
             except Exception:
                 return _restart_result(unavailable=True)
 
