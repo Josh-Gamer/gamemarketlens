@@ -17,7 +17,15 @@ CI38178294061/job114585250246 failed the old generic503 helper expectation
 typed expectations preserve security checks and add absent evidence. Both affected
 integration files passed34 cases, static/focused typing passed, and runtime/
 browser bytes are unchanged. Complete local suites NOT RERUN - CI-owned.
-Corrected material CI and deployment remain pending; original failure is retained.
+Corrected material cf936db763ec145018e73f9fea31e4e3c1ce1112 was FF-pushed;
+CI38179187293/job114587914757 passed13055 backend/two skips,1463-file static,
+dual1091-file typing and two network-guarded CLI paths/zero provider calls.
+Unchanged frontend/extension gates were classified skipped. Render auto-deploy
+dep-db60lgou01pc73f4r4o0 was observed Live22:18Z on that exact commit; existing
+main/B account reads at22:18-22:19Z preserved sessions and B's6/8/USD10 allowance.
+A stale main browser tab failed to attach; a fresh tab succeeded. No DB/config,
+login/reset, restoration, quota or paid-generation operation was repeated.
+Original CI failure remains retained; the callback slice reached safe delivery.
 Next priority: management batch read/alert grading, then bounded compatibility
 convergence; B acceptance remains complete and the original Goal stays open.
 

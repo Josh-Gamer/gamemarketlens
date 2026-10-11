@@ -20,7 +20,17 @@ CI38178294061/job114585250246 failed one old generic-page assertion after13053
 passes/two skips. The scoped test correction retains security assertions and
 adds the absent-evidence case:34 affected integration tests, two-file static and
 seven-owner focused typing pass. Runtime/browser bytes are unchanged. Corrected
-material CI and auto-deployment remain pending; the first failed gate is retained.
+material cf936db763ec145018e73f9fea31e4e3c1ce1112 passed actual
+CI38179187293/job114587914757:13055 backend/two existing skips,1463-file
+static checks, dual1091-file typing and both guarded offline CLI paths with zero
+provider calls. Unchanged frontend/extension gates were classified skipped.
+Render auto-deploy dep-db60lgou01pc73f4r4o0 was independently observed Live on
+that exact commit at22:18Z. At22:18-22:19Z, existing B and main-account pages
+remained signed in with60-minute/four-hour deadlines; B's saved5-to6 allowance,
+attempts8/riskUSD10 remained correct. The stale original main browser tab could
+not attach; a fresh Chrome tab read the main account successfully. No new login,
+reset, restoration, adjustment, DB/config change or paid call ran. The first
+failed CI gate is retained; callback delivery is complete.
 
 [B restoration and allowance](docs/project/account-restoration-allowance.md)
 already passed: restoration20:31Z, independent readback20:32Z, main-admin one
