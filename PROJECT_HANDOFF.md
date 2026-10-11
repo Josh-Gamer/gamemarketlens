@@ -6,28 +6,49 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October11 UTC: [ordinary-account restoration](docs/project/account-restoration-allowance.md)
-material ffec4e1c and receipt4fe0fc8f are FF-pushed from codex/account-b-restoration.
-Actual CI38155704654/job114518138072 passed12,997 backend/two existing skips,
-1460-file static, dual1088-file typing and guarded offline CLI. Unchanged frontend/
-extension were classifier-skipped. Focused155 and restricted PostgreSQL18.6
-SC27/SC28 migration, rollback, security, lock-expiry and replay cases passed.
-Compatible ffec4e1 was Live before SC28/r4ar0059 adoption16:48:48Z; independent
-catalog/ACL/prior-data readback passed16:50:32Z. B restoration then received P0001
-and rolled back; exact guard unknown, stale attestation plausible but unproven.
-Independent16:55:22Z readback proved B disabled, zero restoration receipts and
-unchanged prior data. Resumed dep-db5rv9nlk1mc73b1l1b0 is Live/readiness204;
-original admission restored16:59:20Z and the window closed. Active0/max2,
-spent333353720/held531144000 usd_nano, V3, USD7, public closure and the earlier
-SC27 revision1 daily UTC5/8/USD10, cooldown and manual/automatic review remain.
-The corrected restoration-only helper passed an isolated six-phase rehearsal;
-a renewed production recovery decision and main-account login are pending.
-B restoration and ordinary allowance acceptance remain NOT YET PASSED. No quota,
-model/provider request or fee settlement ran. Retained failures are in the record.
+October11 UTC: [B restoration and allowance](docs/project/account-restoration-allowance.md)
+passed their authorized production writes: restoration observed20:31:01Z,
+independent active-ordinary/old-session/data readback20:32:45Z, service Live and
+original admission restored20:36:10Z. Main-account management applied once and
+independently read back the October11 successful-report allowance5-to6; attempts8
+and riskUSD10 stay unchanged, expiring at the normal October12 UTC boundary.
+B's callback returned503 after753ms despite Auth0 login/exchange success. One
+fresh login after diagnostic deployment also returned503 at21:10:27Z/1104ms;
+no provider-client failure category was emitted. Read-only21:12:50Z evidence
+shows permitted but unconfirmed observation and no new session; its result saved
+before the local IPC delivery failed. Neon read-only21:21:06Z then proved B active,
+with one verified identity, but zero first-binding, password-security, receipt,
+numeric-observation or password-signal records. RLS was inactive for this reader.
+The missing first binding makes typed absence ineligible; it is not exhausted
+quota or disabled account status. Exact completion rejection was not logged, so
+this predicate proof is distinct from an observed gateway reason. After the user
+reset B's password and reported login success, independent21:24:31Z readback
+proved a real password-change receipt/security record, one confirmed numeric
+observation and one active session. No records were fabricated or protections
+bypassed. B owner notification/allowance and ordinary-management refusal remain
+NOT YET PASSED: Chrome currently cannot attach its B tab, including after the
+user opened a new page; database proof does not replace browser acceptance.
+No restoration or quota write was automatically repeated.
+
+Diagnostic material1d77fca93df7383616701ca2e6ed1281ae96903e is FF-pushed from
+codex/account-b-restoration. Actual CI38174327250/job114573352644 passed13,005
+backend/two existing skips,1461-file static, dual1089-file typing and guarded
+CLI; unchanged frontend/extension were classifier-skipped. Local109 related
+cases and focused typing passed; full local suites were NOT RERUN - CI-owned.
+Auto-deploy dep-db5vjujbc2fs7396jtkg became Live21:06:28Z. It adds finite redacted
+failure categories without changing safety decisions, retries, schema or UI;
+this is diagnostic delivery, not a login-fix claim. The subsequent bounded login
+and read-only evidence are distinguished above; no callback was replayed. No paid
+report/model/source/image request or fee settlement ran; identity-provider calls
+from login are not counted as zero provider activity. Task evidence is retained
+and the isolated diagnostic database container is stopped.
+
+SC28/r4ar0059, V3, two slots, USD7, controlled policy revision1 and preserved
+unknown fees remain. This supersedes only the earlier B-disabled/zero-adjustment
+snapshot; original failures and dated SC28/controlled-policy evidence remain.
 After B acceptance and safe delivery, prioritize bounded obsolete-runtime
 compatibility convergence, preserving migration/data/session/fee-recovery/audit
-compatibility, then the remaining Goal. This supersedes only SC27 as current
-schema; prior controlled-policy hosted/report evidence retains its dated scope.
+compatibility, then the remaining Goal. The whole Goal remains open.
 
 Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings

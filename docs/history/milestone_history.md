@@ -3,6 +3,28 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — B restored and allowance applied; password evidence gap remains
+
+[Primary record](../project/account-restoration-allowance.md): restoration and
+independent active-ordinary readback passed20:31-20:32Z; service/original admission
+restored20:36Z. Main management applied one UTC-day successful-report adjustment
+5-to6, independently read6/8/USD10, with audit/notification and unchanged usage.
+B callback503 blocked initial login. Diagnostic1d77fca9 is FF-pushed;
+actual CI38174327250/job114573352644 passed13,005 backend/two existing skips,
+static/dual typing/CLI; unchanged frontend/extension classifier-skipped. Auto-
+deploy dep-db5vjujbc2fs7396jtkg is Live21:06:28Z. One subsequent normal B login
+returned503/1104ms; bounded21:12 read confirmed no new session. The read succeeded
+before its local IPC failed. Neon21:21 read-only predicates proved zero first
+binding or trusted password history, making typed absence ineligible. This is
+predicate evidence, not a logged completion reason; no security record is forged.
+After the user's real password reset/login, independent21:24:31Z readback proved
+trusted password receipt/security, one numeric confirmation and one active
+session. Owner allowance/notification/ordinary-denial browser checks remain
+pending because Chrome cannot attach B's tab. SC28/V3/two slots/USD7/old fees
+unchanged; no repeated restore,
+quota increment or paid generation. Full local suites NOT RERUN - CI-owned;
+unchanged UI needs no new zoom test. Failures and retained artifacts remain.
+
 ## October11 UTC — SC28 adopted; B recovery and quota acceptance remain open
 
 [Primary record](../project/account-restoration-allowance.md): material ffec4e1c
