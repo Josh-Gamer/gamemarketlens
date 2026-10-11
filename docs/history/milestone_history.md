@@ -3,6 +3,22 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — SC28 adopted; B recovery and quota acceptance remain open
+
+[Primary record](../project/account-restoration-allowance.md): material ffec4e1c
+and receipt4fe0fc8f are FF-pushed. Actual CI38155704654 passed12,997 backend/two
+existing skips, static/dual typing and offline CLI; frontend/extension skipped
+by scope. Focused155, restricted migration/rollback/security/replay and helper
+rehearsals passed; all original failures remain. SC28/r4ar0059 committed16:48:48Z,
+independent catalog/ACL/data verification passed16:50:32Z. B restore was refused
+P0001 and rolled back; exact guard unknown. Readback proved B disabled, zero
+receipts and unchanged prior data. Compatible ffec4e1 resumed Live/readiness204;
+original admission restored16:59:20Z, window closed. Active0/max2, old fees, V3,
+USD7 and controlled daily/manual policies remain. No quota or paid task ran.
+The corrected restoration-only helper passed offline; renewed recovery decision
+and login remain pending. B hosted allowance acceptance is NOT YET PASSED; the
+user's bounded old-runtime convergence follows its safe delivery point.
+
 ## October11 UTC — Controlled daily policy and manual-review activation
 
 [Primary receipt](../project/controlled-policy-activation.md): fbff6bb1 and

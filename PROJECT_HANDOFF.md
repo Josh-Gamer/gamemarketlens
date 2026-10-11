@@ -6,29 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October11 UTC: [controlled policy activation](docs/project/controlled-policy-activation.md)
-material fbff6bb1 and production receipt8c8c4a12 are FF-pushed from
-codex/controlled-policy-activation. Actual CI38149792325/job114500667035 passed
-12,996 backend/two existing skips,1450-file static, dual1085-file typing and
-guarded offline CLI. Frontend/extension were classifier-skipped; no UI changed.
-Exact isolated migration/helper acceptance passed with original failures retained.
-SC27/r6cp0058, audited revision1 daily UTC5-success/8-dispatch/USD10-risk,
-product-scoped three-in-one-hour/three-hour cooldown and manual review are adopted.
-Independent catalog/ACL/data/policy/receipt checks passed. Compatible fbff6bb
-resumed Live as dep-db5qljl9fdbs73dper5g/readiness204; original admission restored
-15:29:58Z, window closed15:30:38Z. Active0/max2 and spent333353720/held531144000
-usd_nano unchanged; automatic review, V3, USD7 and exemptions remain.
-Public signup is closed. No new model/provider GET, settlement or allowance
-increment ran. Hosted supplement b19822fe is FF-pushed: purpose-confirmed management
-account/incident/fee/admission/manual-eligibility reads passed, as did the old
-report with44 facts, saved English,1920px artwork and PDF readiness. Missing
-saved-response ID correctly prevents checking the old unknown-fee stage.
-Receipt docs CI38151861801 passed its exact scope. B restoration and ordinary
-allowance test remain open; after their safe delivery point, the user's latest
-priority is bounded obsolete-runtime compatibility consolidation, preserving
-migration/data/session/fee-recovery/audit compatibility, then the remaining Goal.
-These facts supersede earlier SC26/current-schema, inactive daily/manual and
-pending hosted-read status only; dated failures and exclusions remain.
+October11 UTC: [ordinary-account restoration](docs/project/account-restoration-allowance.md)
+material ffec4e1c and receipt4fe0fc8f are FF-pushed from codex/account-b-restoration.
+Actual CI38155704654/job114518138072 passed12,997 backend/two existing skips,
+1460-file static, dual1088-file typing and guarded offline CLI. Unchanged frontend/
+extension were classifier-skipped. Focused155 and restricted PostgreSQL18.6
+SC27/SC28 migration, rollback, security, lock-expiry and replay cases passed.
+Compatible ffec4e1 was Live before SC28/r4ar0059 adoption16:48:48Z; independent
+catalog/ACL/prior-data readback passed16:50:32Z. B restoration then received P0001
+and rolled back; exact guard unknown, stale attestation plausible but unproven.
+Independent16:55:22Z readback proved B disabled, zero restoration receipts and
+unchanged prior data. Resumed dep-db5rv9nlk1mc73b1l1b0 is Live/readiness204;
+original admission restored16:59:20Z and the window closed. Active0/max2,
+spent333353720/held531144000 usd_nano, V3, USD7, public closure and the earlier
+SC27 revision1 daily UTC5/8/USD10, cooldown and manual/automatic review remain.
+The corrected restoration-only helper passed an isolated six-phase rehearsal;
+a renewed production recovery decision and main-account login are pending.
+B restoration and ordinary allowance acceptance remain NOT YET PASSED. No quota,
+model/provider request or fee settlement ran. Retained failures are in the record.
+After B acceptance and safe delivery, prioritize bounded obsolete-runtime
+compatibility convergence, preserving migration/data/session/fee-recovery/audit
+compatibility, then the remaining Goal. This supersedes only SC27 as current
+schema; prior controlled-policy hosted/report evidence retains its dated scope.
 
 Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings
