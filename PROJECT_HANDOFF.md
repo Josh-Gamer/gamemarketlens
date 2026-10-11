@@ -7,21 +7,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
-through79504bae passed full CI38129604656 and was deployed. The first approved
-SC26 adoption rolled back; independent10:38:15Z readback confirms SC25/V3,
-original admission, two slots and unchanged old fees. Two restricted roles remain
-inert; no administrator grant or Render management configuration was applied.
-Recovery deploy dep-db5mcdnlk1mc73agkf80 is Live with readiness204.
-The production predecessor carries the adopted saved-image read function, which
-the original SC26 complete catalog omitted. The correction includes that exact
-capability and verifies existing definitions. New native catalog/rollback/drift
-and SC25/SC26 application compatibility checks passed, alongside66 focused tests,
-typing and lint/format. Earlier failures remain in the primary record.
-Correction Git/actual CI and compatible Render deployment precede the newly
-authorized bounded adoption. Public parameters/signup/manual checks remain off.
-Reuse valid memory credentials and exactly matching inert roles, then complete
-administrator/ordinary-account and saved-report readback. Unchanged browser
-100%/200% evidence is retained, not rerun; complete local suites are CI-owned.
+saved-image correction8cddcc72 is FF-pushed; actual CI38134230798 passed12,995
+backend/two existing skips, dual typing, static and offline CLI. Unchanged UI
+proof is retained; skipped frontend gates are not a new frontend pass.
+The renewed11:18:02-11:48:02Z adoption committed SC26/r6am0057 at11:25:22Z;
+independent catalog/data/19-function principal readback passed11:26:52Z.
+The exact main-account grant was committed/read back11:28:30Z. Only two approved
+Render management settings were applied. Resume deploy dep-db5n7f2jnfac73b2n0qg
+is Live/readiness204; original admission was restored/read back11:37:01Z.
+Two slots, spent333353720/held531144000 usd_nano and public/manual-check closure
+remain. The first failed migration is historical and remains recorded.
+Hosted acceptance FAILED: fresh saved-credential login/session/access reads
+succeeded, but the management summary returned403 and hid the entry. No repeated
+production attempt or model call was made; the write window closed11:41:03Z.
+Investigate the ordinary-login versus management-reauthentication read ordering,
+then complete hosted administrator/ordinary-account and saved-report acceptance.
+The management centre is not yet fully accepted. Preserve all failed evidence.
 After management adoption, adjust the approved signed-out login card and continue
 the rest of the existing Goal.
 

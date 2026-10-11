@@ -12,10 +12,15 @@ reproduction identified the previously adopted saved-image function omitted from
 the SC26 complete catalog. The correction verifies/preserves that function and
 adds it atomically on a clean predecessor. Native absent/adopted rollback, drift
 and SC25/SC26 startup checks passed, plus66 focused cases and typing/static checks.
-Original production and diagnostic/test failures remain recorded. No grant,
-management configuration, public policy or paid call was applied. Corrected Git /
-actual CI / compatible deployment precede the user's renewed migration authority.
-Unchanged visual acceptance is retained; full local suites remain CI-owned.
+Original production and diagnostic/test failures remain recorded. Correction8cddcc72
+is FF-pushed; actual CI38134230798 passed its complete backend scope. The renewed
+window committed SC26 at11:25:22Z, independently read back the catalog/principal,
+granted only the designated main account and applied two Render management keys.
+Resume dep-db5n7f2jnfac73b2n0qg is Live/204; original admission restored11:37:01Z
+with unchanged two slots/fees. Hosted management acceptance FAILED at summary403
+after successful session/access200; write window closed11:41:03Z. Public policy,
+registration and manual provider checks remain off. No paid task ran. Investigate
+read/reauthentication ordering; unchanged visual proof is retained, not rerun.
 
 ## October11 UTC — Protected management implementation and compatible deployment
 
