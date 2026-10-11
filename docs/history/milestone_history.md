@@ -3,6 +3,23 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
 
+## October11 UTC — Protected management implementation and compatible deployment
+
+[Primary record](../project/protected-administration-policy.md): b6a1fe62 and
+scoped corrections through79504bae are FF-pushed. [Full CI38129604656](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38129604656)
+passed12,995 backend/two existing skips,1,526 frontend,162 extension, dual typing,
+static/build/production-loader and zero-provider CLI gates. Native SC25/SC26
+migration/role/replay/startup evidence and three-language management search,
+selection, actual100%/200%/reflow/keyboard checks retain their recorded scope.
+Prior CI failures remain; the lazy page's65th asset required the exact64-to65
+inventory amendment with unchanged byte/path/hash/security limits.
+Render automatic dep-db5lthmk1f9s73egah4g was Live10:04:22Z; readiness204,
+signed-out account and management login guard passed. Production stays at the
+last independently adopted SC25/V3 baseline; no SQL/grant/admin configuration
+or paid task ran. SC26 permissions/configuration and authenticated acceptance
+remain due, followed by the approved login-card adjustment and remaining Goal.
+Public parameters/signup stay inactive; two slots/USD7/unknown fees remain.
+
 ## October10 UTC — Idle60, bounded recovery and status layouts
 
 [Primary evidence](../project/session-idle60-recovery.md): material60e04395 was
