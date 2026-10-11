@@ -1,8 +1,9 @@
 # Controlled policy activation
 
 Role: implementation and adoption record. Started October 11, 2026 on pushed
-main `91bd7a88d8aba1a70c25ba5d4ceeba0ecfcaa982`. Status: in progress;
-production activation, account restoration and allowance test are NOT PASSED.
+main `91bd7a88d8aba1a70c25ba5d4ceeba0ecfcaa982`. SC27 production activation
+and independent readback passed October11; hosted follow-up awaits login.
+Account restoration and the ordinary-account allowance test remain NOT PASSED.
 
 ## Authority and scope
 
@@ -100,9 +101,9 @@ refuse rather than mistaking an old receipt for a new activation.
   record owns the checklist/results. AGENTS, architecture/positioning/workflow
   entries and their current guides remain applicable; the relocated legacy sample
   is unchanged. No provider/report/visual or authentication contract changes.
-  CI, Git delivery and production adoption/readback remain pending.
+  Subsequent Git/CI and production results are recorded below.
 
-## Deployment and recovery plan (not executed)
+## Deployment and recovery plan (executed October11)
 
 1. Freeze/test the final SC26+SC27 compatible code and applicable consumers,
    including dedicated administration, ordinary pools, password security,
@@ -122,3 +123,57 @@ refuse rather than mistaking an old receipt for a new activation.
    states with a new revision/receipt. Do not downgrade/delete the audit or
    revert to an SC26-only executable. Failure stops adoption; investigate before
    any separately bounded retry. Existing applicable credentials remain reusable.
+
+## October11 production adoption and independent readback
+
+Material fbff6bb1278537e6d4ca144f6f655b4a8fc81354 was FF-merged/pushed from
+codex/controlled-policy-activation. Native fetch/FETCH_HEAD/local main/origin/main,
+direct remote and GitHub connector agreed. Actual CI38149792325/job114500667035
+passed12,996 backend tests with two existing skips,1450-file Ruff/format,
+dual1085-file typing and both guarded offline CLI paths. Frontend/extension
+steps were skipped by the backend-only classifier; their unchanged UI retains
+SC26 evidence, not a new full-suite claim. Compatible fbff6bb became Live as
+dep-db5qfjfavr4c73fbljd0 before production SQL.
+
+The exact private-IPC execution helper was tested against a fresh isolated SC26
+fixture. The first rehearsal lacked its translation-policy record; the second
+stopped because a proof output directory already existed. Both failures remain
+retained. After correcting only fixture/output setup, all seven exact phases,
+invalid-target rejection and unopened-window rejection passed in
+rehearsal2; result SHA256
+6a14350d78434b3bc277d5b0d5d43c25b80fcd98557992286fa20b1594195a3d.
+All three task containers are stopped and retained. No provider or production
+call occurred in rehearsal. The validated helper SHA256 is
+1c08c0d39dace0d51ccd51944968513bed8de9bcb20f37413fc787e303db1f91.
+
+The production window opened15:17:52Z with the observed Neon7-day PITR history
+available; no restore test, new backup or retention change was performed.
+Controller completion times (UTC, distinct from database audit timestamps):
+preflight15:19:03Z, original admission closed15:20:19Z, SC27/r6cp0058 atomic
+migration15:22:45Z, independent catalog/ACL/data verification15:24:03Z,
+activation15:24:58Z and independent readback15:26:26Z. Render was visibly
+Suspended before migration and activation. The append-only revision1 receipt
+is dedeb41c-4f00-45d7-a2f3-19d807196d99; its database occurred_at is
+15:25:15.344306Z. These clock sources are not silently equated.
+
+Independent reads verified the exact frozen UTC5-success/8-dispatch/USD10-risk
+policy, manual-response-review-v1 enabled and automatic recovery still enabled.
+The selected daily version also activates its catalog-verified three-distinct-
+products/one-hour/three-hour cooldown. Old business/source fingerprints,
+account bindings, fees, reservations and recovery history were unchanged.
+The service resumed compatible fbff6bb as dep-db5qljl9fdbs73dper5g and became
+Live; an independent public readiness GET returned204 with zero response bytes.
+Original admission was restored and independently read15:29:58Z: active0/max2,
+spent333353720 and held531144000 usd_nano unchanged. All seven controllers
+exited0. The write window closed15:30:38Z. USD7, V3, public signup closure and
+designated exemptions remain. No model task, provider response GET, settlement,
+account restoration or allowance increment ran.
+
+The existing application tab failed twice at Chrome focus attachment; a fresh
+same-browser tab worked. Its expired main-account session reached the normal
+password page without autofill. Hosted management/report follow-up awaits the
+user's login and is NOT PASSED. Original Render Live screenshot bytes are
+retained as JPEG in the task-owned adoption directory, not relabelled PNG.
+This receipt supersedes only SC26/current-schema and inactive-control status;
+previous failures and dated acceptance scopes remain. The B restoration and
+ordinary-account increment test, and the remaining Goal, are still open.

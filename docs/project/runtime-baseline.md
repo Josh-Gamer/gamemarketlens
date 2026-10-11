@@ -4,7 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October11 UTC's separately authorized [management adoption](protected-administration-policy.md#october11-bounded-sc26-adoption-and-confirmation-order-correction)
+October11 UTC's authorized [controlled-policy adoption](controlled-policy-activation.md#october11-production-adoption-and-independent-readback)
+advanced SC26/r6am0057 to SC27/r6cp0058 / gml-security-v27-controlled-policy.
+Compatible fbff6bb was Live before migration. The atomic migration and independent
+catalog/ACL/protected-data readback passed; audited revision1 enabled the frozen
+UTC5-success/8-dispatch/USD10-risk ordinary daily policy, its product-scoped
+three-in-one-hour/three-hour cooldown, and manual-response-review-v1.
+Independent policy/receipt readback passed15:26:26Z (controller UTC); automatic
+recovery remains enabled. Resumed dep-db5qljl9fdbs73dper5g is Live on fbff6bb,
+with readiness204. Original admission restored/read back15:29:58Z: active0/max2,
+spent333353720/held531144000 usd_nano unchanged. The window closed15:30:38Z.
+USD7, V3, designated exemptions and public registration closure remain. No model
+or saved-response request, fee settlement, account grant or allowance change ran.
+Hosted management/report follow-up awaits main-account login and is NOT PASSED.
+This supersedes only prior SC26/current-schema and inactive daily/manual-control
+status. Earlier failures, unknown fees and dated evidence scopes are preserved.
+
+The earlier October11 UTC [management adoption](protected-administration-policy.md#october11-bounded-sc26-adoption-and-confirmation-order-correction)
 advanced SC25/r5si0056 to SC26/r6am0057 / gml-security-v26-administration.
 The11:25:22Z atomic commit and11:26:52Z independent catalog/ACL/prior-data and
 dedicated19-function principal checks passed. Only the designated main account
