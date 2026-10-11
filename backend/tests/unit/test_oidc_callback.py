@@ -362,12 +362,14 @@ def _claims(
     subject: str = "provider-subject",
     email: str = "person@example.test",
     nonce: str | None = None,
+    methods: tuple[str, ...] = (),
 ) -> OidcValidatedIdTokenClaims:
     return OidcValidatedIdTokenClaims(
         issuer,
         subject,
         email,
         nonce or _canonical_base64url_encode(_RAW_NONCE, decoded_length=32),
+        authentication_methods=methods,
     )
 
 
@@ -505,6 +507,7 @@ def test_exact_enum_and_record_surface() -> None:
         "raw_verified_email",
         "auth_time",
         "issued_at",
+        "authentication_methods",
     ]
     assert [field.name for field in fields(OidcCallbackHandoffMaterial)] == [
         "authorization_attempt_id",
@@ -732,8 +735,10 @@ def test_method_entry_revalidates_before_hidden_work() -> None:
     assert tracker.events == []
 
 
+@pytest.mark.parametrize("methods", [(), ("pwd",), ("pwd", "mfa")])
 def test_success_has_exact_order_arguments_handoff_and_call_counts(
     monkeypatch: pytest.MonkeyPatch,
+    methods: tuple[str, ...],
 ) -> None:
     tracker = _Tracker()
 
@@ -744,7 +749,9 @@ def test_success_has_exact_order_arguments_handoff_and_call_counts(
         assert tracker.active_uows == 0
         tracker.events.append("exchange")
         tracker.exchange_requests.append(request)
-        return OidcTokenExchangeResult(OidcProtocolOutcome.AVAILABLE, _claims())
+        return OidcTokenExchangeResult(
+            OidcProtocolOutcome.AVAILABLE, _claims(methods=methods)
+        )
 
     monkeypatch.setattr(
         OidcProviderProtocolAdapter,
@@ -768,6 +775,7 @@ def test_success_has_exact_order_arguments_handoff_and_call_counts(
     assert handoff.identity.issuer == _ISSUER
     assert handoff.identity.subject == "provider-subject"
     assert handoff.identity.raw_verified_email == "person@example.test"
+    assert handoff.identity.authentication_methods == methods
     assert not hasattr(handoff, "client_identity")
     assert not hasattr(handoff, "nonce")
     assert factory.calls == 1
@@ -1129,6 +1137,7 @@ def test_provider_control_flow_propagates_without_failure_uow(
         ("issuer", "https://other.example"),
         ("subject", "bad\nsubject"),
         ("verified_email", "not-an-email"),
+        ("authentication_methods", ["mfa"]),
         ("nonce", _canonical_base64url_encode(b"x" * 32, decoded_length=32)),
     ],
 )
@@ -1154,7 +1163,7 @@ def test_claim_revalidation_or_nonce_mismatch_records_token_failure(
     )
     service, factory, _clock, _uuid = _service(tracker=tracker)
     result = _complete(service, _code_request())
-    malformed = field_name in {"subject", "verified_email"}
+    malformed = field_name in {"subject", "verified_email", "authentication_methods"}
     assert result.outcome is (
         OidcCallbackOutcome.SERVICE_UNAVAILABLE
         if malformed

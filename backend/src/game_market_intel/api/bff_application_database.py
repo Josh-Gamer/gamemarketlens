@@ -370,6 +370,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 76"
                 )
             ).all()
+            if any(row[0] == "administration_grants" for row in tables):
+                # SC26 freezes every table, column, policy and function, including
+                # direct login ACLs. Principal/role/schema guards above still apply.
+                from game_market_intel.storage.postgresql import administration_catalog
+
+                administration_catalog.admit_administration_catalog(connection)
+                return administration_catalog.CONTRACT
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
                 RECOVERY_TABLE,
             )

@@ -395,7 +395,14 @@ nonserializable, and exact-type validated. They never contain a raw ID/access/
 refresh token, authorization code, JWK, signature, client secret, provider body,
 or HTTP response. Ordinary `auth_time` and `amr` are checked but not retained.
 Operator step-up remains a separate forced-reauthentication, fresh-`auth_time`,
-`mfa`-evidence, operator-binding, audited profile.
+operator-binding, audited profile. The October 10 user-approved
+[G16E section 20 amendment](phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution.md#20-operatoradmin-and-backuprestore-paths)
+removes mandatory `mfa` evidence for the current management centre. Its bounded,
+validated optional AMR projection may pass through the private signed-claim and
+nonce-bound records; it is not a role or authorization requirement and is not
+persisted as raw provider material. Historical Runtime 2B projection limits above
+retain their original acceptance scope. Fresh `auth_time`, exact challenge,
+identity/session/grant binding and audit remain required.
 
 ## 19. `at_hash` and `c_hash`
 

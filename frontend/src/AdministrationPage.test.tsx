@@ -1,0 +1,157 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AccountSession } from "./accountSession";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
+import { AccountMenu } from "./AccountMenu";
+import { BffTransport } from "./bffTransport";
+import { AdministrationProvider } from "./AdministrationContext";
+import AdministrationPage from "./AdministrationPage";
+import {
+  ADMIN_INCIDENT, ADMIN_NOW, ADMIN_OWNER, adminAdmission, adminAttention, adminIncident,
+  adminJson, adminOperation, adminSession, adminTimeline
+} from "./test/administrationFixtures";
+
+const accounts: AccountSession[] = [];
+afterEach(() => {
+  cleanup(); accounts.splice(0).forEach(account => account.dispose());
+  vi.unstubAllGlobals(); vi.restoreAllMocks();
+});
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  return { promise: new Promise<T>(done => { resolve = done; }), resolve: (value: T) => resolve(value) };
+}
+function setup(override?: (path: string, init: RequestInit) => Response | Promise<Response> | undefined) {
+  const fetcher = vi.fn(async (path: string, init: RequestInit) => {
+    const chosen = override?.(path, init); if (chosen) return chosen;
+    if (path === "/api/v1/session") return adminJson(adminSession);
+    if (path === "/api/v1/administration/access") return adminJson({ capabilities: ["observe"], reauthenticated: false });
+    if (path.endsWith("/incidents/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: true });
+    if (path.endsWith("/incidents/read")) return adminJson({ observed_at: ADMIN_NOW, items: [adminIncident], next_cursor: null });
+    if (path.endsWith("/incidents/attention")) return adminJson(adminAttention);
+    if (path.endsWith("/incidents/state")) return adminJson(adminOperation);
+    if (path.endsWith("/incidents/admission")) return adminJson(adminAdmission);
+    if (path.endsWith("/incidents/timeline")) return adminJson(adminTimeline);
+    throw new Error("Unexpected synthetic request: " + path);
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
+  accounts.push(account);
+  render(<MemoryRouter initialEntries={["/administration"]}>
+    <AccountSessionProvider account={account}><AdministrationProvider account={account}>
+      <AccountMenu account={account} /><AdministrationPage />
+    </AdministrationProvider></AccountSessionProvider>
+  </MemoryRouter>);
+  return { account, fetcher };
+}
+async function expand() {
+  fireEvent.click(await screen.findByRole("button", { name: "View incident details" }));
+  await screen.findByText("Unknown — not zero");
+}
+describe("protected management incident views", () => {
+  it("only loads details on explicit expansion and never runs a mutation from reads", async () => {
+    const { fetcher } = setup();
+    const expandButton = await screen.findByRole("button", { name: "View incident details" });
+    expect(fetcher.mock.calls.map(([path]) => path).sort()).toEqual([
+      "/api/v1/session", "/api/v1/administration/access", "/api/v1/administration/incidents/read",
+      "/api/v1/administration/incidents/summary"
+    ].sort());
+    fireEvent.click(expandButton);
+    await screen.findByText("Unknown — not zero");
+    expect(await screen.findByText("No daily usage record is stored. This is not a zero-usage receipt.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Mark observed updates as read" })).toBeEnabled();
+    expect(screen.getByText("Cost uncertainty has persisted for at least 24 hours.")).toBeInTheDocument();
+    expect(fetcher.mock.calls).toHaveLength(8);
+    const paths = fetcher.mock.calls.map(([path]) => path);
+    expect(paths.some(path => /acknowledge|recovery-check|allowance|rotate|research-reports/.test(path))).toBe(false);
+    for (const [path, init] of fetcher.mock.calls.filter(([path]) => path.includes("/incidents/"))) {
+      expect(init.method).toBe("POST");
+      expect(init.headers).toMatchObject({ "X-GMI-CSRF": adminSession.csrf_token });
+      if (path.endsWith("/state") || path.endsWith("/admission")) expect(JSON.parse(init.body as string)).toEqual({ incident_id: ADMIN_INCIDENT });
+    }
+  });
+  it("keeps an admission read failure local and clears its notice after a read-only retry", async () => {
+    let failed = true;
+    const { fetcher } = setup(path => path.endsWith("/incidents/admission") && failed ?
+      adminJson(null, 503, "service_unavailable") : undefined);
+    await expand();
+    const panel = screen.getByRole("region", { name: "Account admission" });
+    expect(await within(panel).findByText("Management information could not be read. No change was submitted.")).toBeInTheDocument();
+    expect(screen.getByText("Unknown — not zero")).toBeInTheDocument();
+    failed = false;
+    fireEvent.click(within(panel).getByRole("button", { name: "Retry read" }));
+    await within(panel).findByText("No daily usage record is stored. This is not a zero-usage receipt.");
+    expect(within(panel).queryByText("Management information could not be read. No change was submitted.")).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/incidents/admission"))).toHaveLength(2);
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/incidents/state"))).toHaveLength(1);
+  });
+  it("refuses foreign incident data instead of rendering it", async () => {
+    setup(path => path.endsWith("/incidents/state") ?
+      adminJson({ ...adminOperation, owner_user_id: ADMIN_INCIDENT }) : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: "View incident details" }));
+    const panel = screen.getByRole("region", { name: "Execution and fees" });
+    await within(panel).findByText("The management response failed validation and was not displayed.");
+    expect(within(panel).queryByText("USD 0.287076")).not.toBeInTheDocument();
+  });
+  it("submits one bound read marker after a click, then reads its state without settling fees", async () => {
+    const pending = deferred<Response>(); let read = false;
+    const { fetcher } = setup(path => {
+      if (path.endsWith("/acknowledge-attention")) return pending.promise;
+      if (read && path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
+      if (read && path.endsWith("/attention")) return adminJson({
+        ...adminAttention, acknowledged_revision: 1, acknowledged_mask: 3, unread: false
+      });
+    });
+    await expand();
+    const button = await screen.findByRole("button", { name: "Mark observed updates as read" });
+    expect(screen.getByRole("button", { name: "Signed in" })).toHaveAccessibleDescription("Unread management updates");
+    fireEvent.click(button); fireEvent.click(button);
+    const calls = fetcher.mock.calls.filter(([path]) => path.endsWith("/acknowledge-attention"));
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(calls[0][1].body as string)).toEqual({
+      incident_id: ADMIN_INCIDENT, revision: 1, attention_mask: 3, request_id: expect.stringMatching(/^[0-9a-f-]{36}$/)
+    });
+    read = true;
+    await act(async () => pending.resolve(adminJson({
+      incident_id: ADMIN_INCIDENT, acknowledged_revision: 1, acknowledged_mask: 3
+    })));
+    await screen.findByText("Read status saved. Fees and account admission are unchanged.");
+    expect(await screen.findByText("Read")).toBeInTheDocument();
+    expect(screen.queryByText("New journal updates")).not.toBeInTheDocument();
+    expect(screen.getByText("Unknown — not zero")).toBeInTheDocument();
+    expect(fetcher.mock.calls.some(([path]) => path.includes("recovery-check"))).toBe(false);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Signed in" })).not.toHaveAccessibleDescription("Unread management updates"));
+    for (const suffix of ["/state", "/admission", "/timeline"])
+      expect(fetcher.mock.calls.filter(([path]) => path.endsWith(suffix))).toHaveLength(1);
+  });
+  it("clears details and menu entry when a management read returns 403 without signing out", async () => {
+    let revoked = false;
+    const { account } = setup(path => revoked && path.endsWith("/incidents/state") ?
+      adminJson(null, 403, "access_denied") : undefined);
+    await expand(); revoked = true;
+    fireEvent.click(within(screen.getByRole("region", { name: "Execution and fees" })).getByRole("button", { name: "Refresh status" }));
+    await screen.findByText("Management access was refused. Your normal account access is unchanged.");
+    expect(screen.queryByText(ADMIN_OWNER)).not.toBeInTheDocument();
+    expect(account.snapshot().status).toBe("authenticated");
+    fireEvent.click(screen.getByRole("button", { name: "Signed in" }));
+    expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Management center/ })).not.toBeInTheDocument();
+  });
+  it("does not leak a late read after account invalidation", async () => {
+    const pending = deferred<Response>();
+    const { account } = setup(path => path.endsWith("/incidents/state") ? pending.promise : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: "View incident details" }));
+    await screen.findByText("This account has repeated recent incidents.");
+    act(() => account.invalidate("Synthetic account boundary"));
+    await act(async () => pending.resolve(adminJson(adminOperation)));
+    expect(screen.queryByText("Unknown — not zero")).not.toBeInTheDocument();
+    expect(screen.queryByText(ADMIN_OWNER)).not.toBeInTheDocument();
+  });
+  it("hides the menu entry for an ordinary account and makes no management data reads", async () => {
+    const { account, fetcher } = setup(path => path.endsWith("/administration/access") ? adminJson(null, 403, "access_denied") : undefined);
+    await screen.findByText("Management access was refused. Your normal account access is unchanged.");
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual(["/api/v1/session", "/api/v1/administration/access"]);
+  });
+});

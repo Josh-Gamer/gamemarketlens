@@ -380,6 +380,7 @@ def test_provider_request_and_result_records_are_exact_private_and_immutable() -
         "outcome",
         "authorization_request_intent",
         "transaction_cookie_intent",
+        "authorization_attempt_id",
     )
     assert cookie.expires_at == _OBSERVED and cookie.expires_at.tzinfo is UTC
     assert repr(provider) == "<OidcInitiationProviderConfiguration redacted>"
@@ -466,7 +467,23 @@ def test_authorization_cookie_and_result_matrices_are_exact() -> None:
         "S256",
     )
     cookie = OidcTransactionCookieIntent("t1.bundle_1." + wire, _OBSERVED)
-    OidcInitiationResult(OidcInitiationOutcome.STARTED, authorization, cookie)
+    result = OidcInitiationResult(
+        OidcInitiationOutcome.STARTED, authorization, cookie, _ATTEMPT_ID
+    )
+    assert result.authorization_attempt_id == _ATTEMPT_ID
+    assert str(_ATTEMPT_ID) not in repr(result)
+    for invalid in (UUID(int=0), "not-an-attempt", 1):
+        with pytest.raises(ValueError, match=f"^{_INPUT_ERROR}$"):
+            OidcInitiationResult(
+                OidcInitiationOutcome.STARTED,
+                authorization,
+                cookie,
+                invalid,  # type: ignore[arg-type]
+            )
+    with pytest.raises(ValueError, match=f"^{_INPUT_ERROR}$"):
+        OidcInitiationResult(
+            OidcInitiationOutcome.SERVICE_UNAVAILABLE, None, None, _ATTEMPT_ID
+        )
     OidcInitiationResult(OidcInitiationOutcome.SERVICE_UNAVAILABLE, None, None)
     for outcome, auth, cookie_value in (
         (OidcInitiationOutcome.STARTED, None, cookie),
@@ -626,6 +643,7 @@ def test_success_execution_ledger_create_arguments_and_replay_parity(
     _install_primitive_ledger(monkeypatch, scenario)
     result = scenario.service().initiate(_request(intent=intent))
     assert result.outcome is OidcInitiationOutcome.STARTED
+    assert result.authorization_attempt_id == _ATTEMPT_ID
     assert type(result.authorization_request_intent) is OidcAuthorizationRequestIntent
     assert type(result.transaction_cookie_intent) is OidcTransactionCookieIntent
     assert scenario.ledger == [

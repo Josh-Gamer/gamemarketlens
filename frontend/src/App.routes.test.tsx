@@ -27,6 +27,9 @@ function setup(owned = true) {
   const fetcher = vi.fn((input: RequestInfo | URL) => {
     const path = String(input);
     if (path === "/api/v1/session") return pending;
+    if (path === "/api/v1/administration/access") return Promise.resolve(new Response(
+      JSON.stringify({ data: null, warnings: [], errors: [{ code: "not_found" }] }),
+      { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === "/api/v1/reports") return Promise.resolve(json({
       reports: owned ? [saved.summary] : [], active_count: owned ? 1 : 0, next_cursor: null, retention }));
     if (path === `/api/v1/reports/${id}`) return Promise.resolve(owned ? json(saved) : new Response(
@@ -55,7 +58,8 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   expect(screen.getByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
   expect(window.location.pathname).toBe(`/reports/${id}`);
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
-  expect(fetcher.mock.calls.every(([path]) => String(path).startsWith("/api/v1/reports") || path === "/api/v1/session")).toBe(true);
+  expect(fetcher.mock.calls.every(([path]) => String(path).startsWith("/api/v1/reports") ||
+    path === "/api/v1/session" || path === "/api/v1/administration/access")).toBe(true);
   expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation?read=saved&view=thumbnail"))).toHaveLength(0);
   const priorLists = fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports").length;
   fireEvent.click(within(screen.getByLabelText("Product destinations", { selector: "nav" })).getByRole("link", { name: "Library" }));

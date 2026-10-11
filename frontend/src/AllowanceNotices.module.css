@@ -1,0 +1,13 @@
+.panel { margin-block: 2rem; padding: 1.5rem; border: 1px solid var(--gml-line); border-radius: .75rem; background: var(--gml-paper-raised); }
+:global(.gml-root) .panel.panel h2 { font-size: 1.5rem; margin: 0; }
+:global(.gml-root) .panel.panel h3 { font-size: 1.15rem; margin-block: 0 1rem; }
+.panel.panel h4 { font-size: 1rem; margin-block: .5rem; }
+.panel.panel p { max-inline-size: none; }
+.heading, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
+.heading { margin-block-end: 1.25rem; }
+.actions { margin-block-start: 1.5rem; }
+.list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.list li { border-block-start: 1px solid var(--gml-line); padding-block: 1.5rem; }
+.values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.values > div { min-inline-size: 0; }
+@media (max-width: 40rem) { .panel { padding: 1rem; } .values { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }

@@ -110,9 +110,12 @@ independently. Blocking gate: applicable data/custody release acceptance.
 
 Current state: lifecycle/operator implementation remains outside G18F.
 Authority: G16H, G17AH and G15. Hard dependencies: an independent least-privilege
-lifecycle M2M principal, authenticated operator enrollment, MFA/fresh step-up
-and recovery, and provider-event authenticity. Ordinary login is not fresh
-step-up; public operator signup, support impersonation and routine access to
+lifecycle M2M principal, authenticated operator enrollment, fresh reauthentication
+and recovery, and provider-event authenticity. Under the October 10 user-approved
+[G16E section 20 amendment](../contracts/identity/phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution.md#20-operatoradmin-and-backuprestore-paths),
+administrator MFA is optional; stable identity, session, grant, revocation and
+audit controls remain required. Ordinary login is not purpose-bound fresh
+reauthentication; public operator signup, support impersonation and routine access to
 others' reports remain excluded. Next deliverable: bounded event dedupe/replay/
 out-of-order handling; block/unblock/export/delete reconciliation and unknown/
 partial-outcome convergence; registration breaker; deletion request, 30-day

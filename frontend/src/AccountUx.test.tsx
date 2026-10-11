@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { withEmptyCapacity } from "./test/capacityFetchFixture";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
@@ -20,7 +21,7 @@ afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); a
   window.history.replaceState(null, "", "/"); });
 function setup(fetcher: ReturnType<typeof vi.fn>, realHistory = false) {
   window.history.replaceState(null, "", "/research");
-  vi.stubGlobal("fetch", realHistory ? fetcher : withEmptyCapacity(fetcher as typeof fetch));
+  vi.stubGlobal("fetch", withDisabledAccountExtensions(realHistory ? fetcher as typeof fetch : withEmptyCapacity(fetcher as typeof fetch)));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   const view = render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);

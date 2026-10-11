@@ -13,6 +13,7 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 | Protected static delivery | [protected_web_app.py](../../backend/src/game_market_intel/api/protected_web_app.py), [web_bundle.py](../../backend/src/game_market_intel/api/web_bundle.py); build-bound finite public files on the same BFF |
 | Existing platform entry | [render_entry.py](../../backend/src/game_market_intel/api/render_entry.py); actual platform adoption belongs to dated records, not a guessed route count |
 | React | React/TypeScript/Vite with Tailwind, Base UI/shadcn-style primitives and custom GameMarketLens components; finite Home/Research/Library/Methodology/Account/Login/saved-report routes; local/protected startup profiles, same-origin transport and session epoch boundaries |
+| Protected administration | Optional `/administration` route; stable user/issuer/subject grants, a separately owned restricted database pool, bounded metadata projections and audited actions; activation is independent of code deployment |
 | WebExtension | Explicit active-tab Steam capsule and exact-origin permission/pairing; separate formal and offline packages |
 
 The [private-access profile](../project/activated-feature-access.md) composes

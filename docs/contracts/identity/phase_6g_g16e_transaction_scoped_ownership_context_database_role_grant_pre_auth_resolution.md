@@ -172,7 +172,7 @@ Distinct future connection and service boundaries are mandatory:
 | Schema migration | Deployment-only executor; never a request pool | Controlled Alembic work through `gmi_schema_owner` | Application requests, provider work, ordinary query traffic |
 | Ordinary authenticated application runtime | Dedicated authenticated pool | Owner-scoped direct table operations allowed by exact grants and RLS | `BYPASSRLS`, DDL, pre-auth/operator/migration authority |
 | Pre-auth resolver | One dedicated pre-auth pool shared by three lookup classes | `EXECUTE` on exactly three independently grantable/revocable functions | Direct table access, mutation, owner context, authentication decisions |
-| Operator/admin service | Dedicated operator pool | Later purpose-specific functions after application auth, operator authorization, and MFA | Ordinary table browsing, support impersonation, inherited request-pool authority |
+| Operator/admin service | Dedicated operator pool | Purpose-specific functions after application auth, operator authorization, and reauthentication; MFA optional per section 20 | Ordinary table browsing, support impersonation, inherited request-pool authority |
 | Backup/restore | Managed control plane or one separately controlled principal | Backup, restore, PITR, and isolated verification | FastAPI or request traffic |
 
 The three pre-auth lookup classes are identity resolver, invitation resolver, and
@@ -324,7 +324,7 @@ differ:
 | --- | --- | --- | --- |
 | `AuthenticatedPersistenceUnitOfWork` | Authenticated | Owner-scoped repositories | Requires one UUID; sets transaction-local context before repository exposure; one Session; explicit commit/rollback; no provider/model/browser/network work |
 | `PreAuthPersistenceUnitOfWork` | Pre-auth | Exactly three function calls | No owner context; no ordinary repository ports; no direct table `SELECT`; no mutation; establishes no auth state |
-| `OperatorPersistenceUnitOfWork` | Operator | Later purpose-specific functions only | Already authenticated operator-admin principal; operator MFA before production; safe audit evidence; no impersonation |
+| `OperatorPersistenceUnitOfWork` | Operator | Purpose-specific functions only | Authenticated operator-admin principal; reauthentication under section 20; safe audit evidence; no impersonation |
 
 G16D's full repository set must not be exposed through the pre-auth UoW. The
 operator UoW does not inherit authority from an authenticated request pool. G16E
@@ -648,12 +648,21 @@ identity authority. Normalized email remains a provider snapshot.
 
 ## 20. Operator/admin and backup/restore paths
 
+**Current amendment — October 10, 2026, explicit user direction.** Administrator
+accounts do not require MFA. This supersedes only the mandatory operator-MFA
+condition in this document and inherited operator-MFA prerequisites for the
+current management-centre implementation and acceptance. Existing optional MFA
+is not disabled. Fresh reauthentication, exact stable identity/session/grant
+binding, server-side authorization, revocation, dedicated operator connections
+and audit remain required. No provider setting or production grant is adopted
+by this amendment. Historical MFA-only checks are not acceptance of this change.
+
 `users.role = operator_admin` is an application role value. It does not select or
 assume a PostgreSQL role and does not grant operator credentials.
 
-Future operator access requires ordinary application authentication,
-`operator_admin` authorization, mandatory operator MFA before production
-acceptance, a separate operator service connection, purpose-specific
+Operator access requires ordinary application authentication,
+`operator_admin` authorization, purpose-bound reauthentication without mandatory
+MFA, a separate operator service connection, purpose-specific
 `SECURITY DEFINER` functions, no ordinary table browsing, no support
 impersonation, and a safe audit event for every action. Later functions require
 bounded fields such as actor user ID, subject user ID where applicable, a closed
@@ -925,7 +934,7 @@ issuer/audience/client validation
 application-session issuance and rotation/revocation
 cookie and CSRF enforcement
 authorization service
-operator MFA
+operator reauthentication (MFA optional under section 20 amendment)
 rate limiting and abuse controls
 audit events
 account export/delete

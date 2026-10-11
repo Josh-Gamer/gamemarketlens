@@ -34,7 +34,7 @@ def test_publication_reuses_schema_proof_but_rereads_owner_policy() -> None:
     try:
         with (
             Session(engine) as session,
-            patch(CATALOG) as full,
+            patch(CATALOG, return_value="gml-security-v25-session-idle60") as full,
             patch(MODULE + "admit_test_account_catalog") as fallback,
             patch(MODULE + "require_transaction_authorization") as authorize,
         ):
@@ -62,7 +62,7 @@ def test_absent_or_expired_proof_still_requires_catalog(end: str) -> None:
     try:
         with (
             Session(engine) as session,
-            patch(CATALOG),
+            patch(CATALOG, return_value="gml-security-v25-session-idle60"),
             patch(
                 MODULE + "admit_test_account_catalog",
                 side_effect=ValueError("Fresh catalog rejected"),

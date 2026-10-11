@@ -462,6 +462,15 @@ SERVICE_UNAVAILABLE = "service_unavailable"
 1. `outcome: OidcInitiationOutcome`
 2. `authorization_request_intent: OidcAuthorizationRequestIntent | None`
 3. `transaction_cookie_intent: OidcTransactionCookieIntent | None`
+4. `authorization_attempt_id: UUID | None = None` (October 10 administration amendment)
+
+The fourth field is a private internal binding for the protected administration
+challenge. Successful initiation supplies its exact persisted nonzero attempt
+UUID; unavailable results cannot carry one. Older internally constructed results
+may omit it, but cannot initiate an administration challenge. It is never added
+to authorization parameters, Cookie material, browser JSON, logs or repr. This
+amends only the prior three-field internal result shape; the existing two-intent
+matrix, immutability and all wire/privacy constraints remain unchanged.
 
 The complete matrix is:
 
@@ -905,9 +914,12 @@ collection, or arbitrary URL. No Auth0 tenant or application is configured here.
 
 `operator_step_up` is not accepted by Runtime 1. It remains a separate AuthDB-4/
 BFF follow-on that may reuse common transaction/provider primitives without
-weakening forced reauthentication, fresh `auth_time`, `amr` containing `mfa`,
-operator-role binding, no ordinary activation, bounded evidence lifetime, and
-operator audit requirements.
+weakening forced reauthentication, fresh `auth_time`, operator-role binding,
+no ordinary activation, bounded evidence lifetime, and operator audit requirements.
+The October 10 user-approved [G16E section 20 amendment](phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution.md#20-operatoradmin-and-backuprestore-paths)
+supersedes the former mandatory `amr` containing `mfa` prerequisite for the current
+management centre. Password-only verified reauthentication is permitted; MFA
+remains optional. The other transaction and authorization conditions remain.
 
 ## 25. Roadmap and Gates
 

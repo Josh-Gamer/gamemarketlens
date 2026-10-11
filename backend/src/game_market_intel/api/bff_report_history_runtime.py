@@ -10,6 +10,9 @@ from uuid import UUID
 
 import httpx
 
+from game_market_intel.administration_recovery_execution import (
+    ManualRecoveryLookupFactory,
+)
 from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationHttpConfig,
     BffAuthenticationRuntime,
@@ -45,6 +48,10 @@ from game_market_intel.services.owned_report_history import (
     OwnedAutomaticReportHistoryService,
 )
 from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+from game_market_intel.storage.postgresql.administration import PostgresqlAdministration
+from game_market_intel.storage.postgresql.allowance_notifications import (
+    PostgresqlAllowanceNotifications,
+)
 from game_market_intel.storage.pre_auth import PreAuthPersistenceUnitOfWork
 from game_market_intel.storage.report_history_ports import (
     AutomaticReportUnitOfWorkFactory,
@@ -137,6 +144,9 @@ async def build_report_history_bff_runtime(
     translation: BffReportTranslationRuntime | None = None,
     strategy: BffStrategyRuntime | None = None,
     products: BffProductRuntime | None = None,
+    administration_store: PostgresqlAdministration | None = None,
+    administration_recovery_lookup: ManualRecoveryLookupFactory | None = None,
+    allowance_notice_store: PostgresqlAllowanceNotifications | None = None,
     saved_visual: (
         visual_module.SavedVisualDelivery
         | private_saved_visual.PrivateSavedVisualDelivery
@@ -175,6 +185,9 @@ async def build_report_history_bff_runtime(
         endpoint_origin_policy=endpoint_origin_policy,
         token_client_credential=token_client_credential,
         transport=transport,
+        administration_store=administration_store,
+        administration_recovery_lookup=administration_recovery_lookup,
+        allowance_notice_store=allowance_notice_store,
     )
     try:
         runtime = object.__new__(BffReportHistoryRuntime)

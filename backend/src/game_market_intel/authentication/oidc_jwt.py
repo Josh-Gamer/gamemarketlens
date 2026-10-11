@@ -128,14 +128,33 @@ def _valid_nonce(value: object) -> bool:
     return True
 
 
+def _valid_authentication_methods(value: object) -> bool:
+    """Bounded internal projection of a previously verified optional AMR claim."""
+    return (
+        type(value) is tuple
+        and len(value) <= 8
+        and all(
+            type(member) is str
+            and 1 <= len(member) <= 64
+            and member.isascii()
+            and not _has_control(member)
+            for member in value
+        )
+        and len(set(value)) == len(value)
+    )
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class OidcValidatedIdTokenClaims:
+    """Verified signed claims only; MFA does not itself grant application access."""
+
     issuer: str
     subject: str
     verified_email: str
     nonce: str
     auth_time: int | None = None
     issued_at: int | None = None
+    authentication_methods: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for value in (self.auth_time, self.issued_at):
@@ -148,6 +167,7 @@ class OidcValidatedIdTokenClaims:
             or not _valid_subject(self.subject)
             or not _valid_raw_email(self.verified_email)
             or not _valid_nonce(self.nonce)
+            or not _valid_authentication_methods(self.authentication_methods)
         ):
             raise _invalid_id_token()
 
@@ -504,4 +524,5 @@ def _validate_preparsed_oidc_id_token(
         nonce,
         _numeric_date(claims, "auth_time") if "auth_time" in claims else None,
         _numeric_date(claims, "iat"),
+        tuple(cast(list[str], claims.get("amr", []))),
     )

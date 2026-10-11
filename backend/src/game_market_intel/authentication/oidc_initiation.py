@@ -247,8 +247,15 @@ class OidcInitiationResult:
         repr=False
     )
     transaction_cookie_intent: OidcTransactionCookieIntent | None = field(repr=False)
+    authorization_attempt_id: UUID | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        if self.authorization_attempt_id is not None and (
+            type(self.authorization_attempt_id) is not UUID
+            or not self.authorization_attempt_id.int
+            or self.outcome is not OidcInitiationOutcome.STARTED
+        ):
+            raise ValueError(_INPUT_ERROR)
         started = (
             type(self.outcome) is OidcInitiationOutcome
             and self.outcome is OidcInitiationOutcome.STARTED
@@ -445,6 +452,7 @@ class OidcAuthorizationInitiationService:
                 OidcInitiationOutcome.STARTED,
                 authorization_intent,
                 cookie_intent,
+                authorization_attempt_id,
             )
             unavailable = OidcInitiationResult(
                 OidcInitiationOutcome.SERVICE_UNAVAILABLE,

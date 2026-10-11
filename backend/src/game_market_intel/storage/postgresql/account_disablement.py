@@ -96,6 +96,16 @@ def _catalog(
 
 
 def _password_catalog(connection: Connection, revision: str) -> None:
+    if revision == "gml-security-v26-administration":
+        from game_market_intel.storage.postgresql import administration_operator_catalog
+
+        try:
+            administration_operator_catalog.admit_operator_administration_catalog(
+                connection
+            )
+        except ValueError:
+            raise DisablementError("denied") from None
+        return
     trial = revision == "gml-security-v2-trial"
     wikidata = revision == "gml-security-v5-wikidata"
     native = revision == "gml-security-v4-native"
@@ -742,6 +752,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v23-source-schedule",
         "gml-security-v24-session-intent",
         "gml-security-v25-session-idle60",
+        "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

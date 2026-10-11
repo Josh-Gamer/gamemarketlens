@@ -125,8 +125,11 @@ K2 value and UTC expiry. `OidcInitiationOutcome` is a non-string Enum with only
 `STARTED` and `SERVICE_UNAVAILABLE`. The exact result matrix requires both
 private intents for `STARTED` and neither for `SERVICE_UNAVAILABLE`. Records are
 frozen/slotted, require exact types, expose no serializer, and have constant
-redacted repr. Errors are only `invalid OIDC initiation dependency` or `invalid
-OIDC initiation input` and disclose no supplied value.
+redacted repr. The October 10 administration amendment in G17J section 12.4 adds
+the private internal attempt UUID after the original three result fields, solely
+for exact challenge binding; it is absent from browser and provider outputs.
+Errors are only `invalid OIDC initiation dependency` or `invalid OIDC initiation
+input` and disclose no supplied value.
 
 ## 5. Execution and persistence behavior
 

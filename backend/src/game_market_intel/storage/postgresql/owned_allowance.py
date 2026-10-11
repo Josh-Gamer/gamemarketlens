@@ -1,0 +1,69 @@
+"""Strict per-owner/day allowance projection, used only after schema admission."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from uuid import UUID
+
+from pydantic import Field
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.daily_product_usage import (
+    DailyProductLimits,
+    DailyWindow,
+    StrictRecord,
+)
+from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
+    PRODUCT_EXECUTION_CONTRACTS,
+)
+
+ADMINISTRATION_SECURITY_CONTRACT = "gml-security-v26-administration"
+
+
+class OwnedDailyAllowance(StrictRecord):
+    owner_user_id: UUID = Field(repr=False)
+    day: date
+    policy_version: str
+    revision: int = Field(ge=0, le=2147483647)
+    limits: DailyProductLimits
+
+
+def effective_daily_limits(
+    session: Session,
+    owner: UUID,
+    window: DailyWindow,
+    policy: DailyProductLimits,
+    admitted_profile: str,
+) -> DailyProductLimits:
+    """No fallback after an adopted allowance read fails or mismatches.
+
+    Predecessor catalogs have no allowance table/function. Their already
+    admitted behavior stays unchanged. The caller owns schema admission,
+    authentication, owner locking and the surrounding transaction.
+    """
+    if admitted_profile in PRODUCT_EXECUTION_CONTRACTS - {
+        ADMINISTRATION_SECURITY_CONTRACT
+    }:
+        return policy
+    if admitted_profile != ADMINISTRATION_SECURITY_CONTRACT:
+        raise PersistenceValidationError()
+    raw = session.scalar(
+        text("SELECT gmi.read_owned_daily_product_allowance(:owner,:day,:policy)"),
+        {"owner": owner, "day": window.day, "policy": policy.version},
+    )
+    try:
+        value = OwnedDailyAllowance.model_validate_json(json.dumps(raw))
+    except (TypeError, ValueError):
+        raise PersistenceValidationError() from None
+    if (
+        value.owner_user_id != owner
+        or value.day != window.day
+        or value.policy_version != policy.version
+        or value.limits.version != policy.version
+        or (value.revision == 0 and value.limits != policy)
+    ):
+        raise PersistenceValidationError()
+    return value.limits

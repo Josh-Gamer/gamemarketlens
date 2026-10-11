@@ -19,18 +19,20 @@ import {
   useNavigationFocusRequest
 } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
+import { AdministrationProvider } from "./AdministrationContext";
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 type BackendHealthStatus = "checking" | "available" | "unavailable";
-type AppDestination = "overview" | "research" | "recent-reports" | "account" | "login" | "methodology" | "not-found";
+type AppDestination = "overview" | "research" | "recent-reports" | "account" | "login" | "administration" | "methodology" | "not-found";
 function destinationFor(path: string): AppDestination {
   if (path === "/") return "overview";
   if (path === "/research") return "research";
   if (path === "/library" || /^\/reports\/report-[0-9a-f]{12}$/.test(path)) return "recent-reports";
   if (path === "/account") return "account";
+  if (path === "/administration") return "administration";
   if (path === "/login") return "login";
   if (path === "/methodology") return "methodology";
   return "not-found";
@@ -39,6 +41,7 @@ function destinationFor(path: string): AppDestination {
 const RecentReportsEntry = lazy(() => import("./lazy/RecentReportsEntry"));
 const ResearchEntry = lazy(() => import("./lazy/ResearchEntry"));
 const CapacityEntry = lazy(() => import("./lazy/CapacityEntry"));
+const AdministrationEntry = lazy(() => import("./AdministrationPage"));
 
 function BackendHealthSummary({
   healthEnvelope,
@@ -76,7 +79,9 @@ function RoutedApplication() {
 }
 function ProtectedApp({ account }: { account: AccountSession }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
-  return <ApplicationContent ready={state.status === "authenticated"} epoch={state.epoch} />;
+  return <AdministrationProvider account={account}>
+    <ApplicationContent ready={state.status === "authenticated"} epoch={state.epoch} />
+  </AdministrationProvider>;
 }
 function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoch?: number }) {
   const account = useAccountSession();
@@ -87,7 +92,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   const hadPrivateSession = useRef(ready);
   const requestedDestination = destinationFor(location.pathname);
   const hardNavigationReset = priorEpoch.current !== epoch && hadPrivateSession.current &&
-    (requestedDestination === "recent-reports" || requestedDestination === "account");
+    (requestedDestination === "recent-reports" || requestedDestination === "account" || requestedDestination === "administration");
   const destination = hardNavigationReset ? "research" : requestedDestination;
   const [managingReports, setManagingReports] = useState(false);
   const libraryManagement = managingReports && location.pathname === "/library";
@@ -106,7 +111,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     // clears the prior owner's report URL and private navigation together.
     if (changed && hadPrivateSession.current &&
         (location.pathname.startsWith("/reports/") || location.pathname === "/library" ||
-         location.pathname === "/account")) {
+         location.pathname === "/account" || location.pathname === "/administration")) {
       void navigate("/research", { replace: true });
     }
     if (ready) hadPrivateSession.current = true;
@@ -182,6 +187,12 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {destination === "overview" && <OverviewPage />}
     {destination === "methodology" && <MethodologyPage />}
     {destination === "not-found" && <NotFoundPage />}
+    {destination === "administration" && account && <PrivateWorkspace label="Management center">
+      <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]} active
+        boundaryId="administration" label="Management center" onReturn={() => { void navigate("/account"); }} returnLabel="Account">
+        <AdministrationEntry />
+      </UiElement>
+    </PrivateWorkspace>}
     <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace preserveReading>

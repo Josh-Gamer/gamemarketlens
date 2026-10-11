@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision in {
+    if revision == "gml-security-v26-administration":
+        from game_market_intel.storage.postgresql.administration_catalog import (
+            administration_snapshot,
+        )
+
+        return administration_snapshot(connection)
+    elif revision in {
         "gml-security-v23-source-schedule",
         "gml-security-v24-session-intent",
         "gml-security-v25-session-idle60",
@@ -357,7 +363,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v25-session-idle60":
+    if revision == "gml-security-v26-administration":
+        from game_market_intel.storage.postgresql.administration_catalog import (
+            admit_administration_catalog,
+        )
+
+        admit_administration_catalog(connection)
+        return
+    elif revision == "gml-security-v25-session-idle60":
         from game_market_intel.storage.postgresql.session_idle60_catalog import (
             admit_session_idle60_catalog,
         )

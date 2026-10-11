@@ -11,6 +11,10 @@ from uuid import UUID
 
 import httpx
 
+from game_market_intel.administration_recovery_execution import (
+    ManualRecoveryLookupFactory,
+)
+from game_market_intel.api.bff_administration_identity import BffAdministrationIdentity
 from game_market_intel.api.bff_auth_admission import BffAuthAdmission
 from game_market_intel.api.bff_http_common import BffWorkerExecutor
 from game_market_intel.api.bff_session_runtime import (
@@ -53,6 +57,10 @@ from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
 from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+from game_market_intel.storage.postgresql.administration import PostgresqlAdministration
+from game_market_intel.storage.postgresql.allowance_notifications import (
+    PostgresqlAllowanceNotifications,
+)
 from game_market_intel.storage.pre_auth import PreAuthPersistenceUnitOfWork
 from game_market_intel.storage.unit_of_work import AuthenticatedPersistenceUnitOfWork
 
@@ -70,6 +78,7 @@ class BffAuthenticationHttpConfig:
     public_sign_up_enabled: bool = False
     password_candidate: bool = False
     research_session_policy: str = "r5-fresh-auth-300-v1"
+    administration_enabled: bool = False
 
     def __post_init__(self) -> None:
         if self.research_session_policy not in POLICIES or (
@@ -80,6 +89,8 @@ class BffAuthenticationHttpConfig:
         try:
             if (
                 type(self.controlled_account_activation) is not bool
+                or type(self.administration_enabled) is not bool
+                or (self.administration_enabled and not self.password_candidate)
                 or type(self.password_candidate) is not bool
                 or (self.password_candidate and self.mode != "auth0")
                 or type(self.public_sign_up_enabled) is not bool
@@ -151,6 +162,8 @@ class BffAuthenticationHttpConfig:
 class BffAuthenticationRuntime:
     config: BffAuthenticationHttpConfig
     session: BffSessionRuntime
+    administration: BffAdministrationIdentity | None
+    allowance_notices: PostgresqlAllowanceNotifications | None
     initiation: OidcAuthorizationInitiationService
     provider_adapter: OidcProviderProtocolAdapter
     callback: OidcCallbackOrchestrationService
@@ -196,11 +209,28 @@ async def build_bff_authentication_runtime(
     endpoint_origin_policy: OidcEndpointOriginPolicy,
     token_client_credential: OidcTokenClientCredential,
     transport: httpx.AsyncBaseTransport | None = None,
+    administration_store: PostgresqlAdministration | None = None,
+    administration_recovery_lookup: ManualRecoveryLookupFactory | None = None,
+    allowance_notice_store: PostgresqlAllowanceNotifications | None = None,
 ) -> BffAuthenticationRuntime:
     if type(config) is not BffAuthenticationHttpConfig:
         raise ValueError(_ERROR)
     selected = replace(config)
     selected.require_enabled()
+    if selected.administration_enabled != (administration_store is not None) or (
+        administration_store is not None
+        and type(administration_store) is not PostgresqlAdministration
+    ):
+        raise ValueError(_ERROR)
+    if allowance_notice_store is not None and (
+        type(allowance_notice_store) is not PostgresqlAllowanceNotifications
+        or not selected.password_candidate
+    ):
+        raise ValueError(_ERROR)
+    if administration_recovery_lookup is not None and (
+        administration_store is None or not callable(administration_recovery_lookup)
+    ):
+        raise ValueError(_ERROR)
     provider = selected.provider_configuration
     profile = selected.profile
     origin = selected.expected_origin
@@ -232,7 +262,9 @@ async def build_bff_authentication_runtime(
         transaction_hmac_keyring=transaction_hmac_keyring,
         pkce_sealing_keyring=pkce_sealing_keyring,
         provider_configuration=provider,
-        return_destinations=frozenset({"research"}),
+        return_destinations=frozenset({"research", "administration"})
+        if administration_store is not None
+        else frozenset({"research"}),
     )
     handoff = OidcAuthenticationHandoffService(
         pre_auth_uow_factory=pre_auth_uow_factory,
@@ -266,6 +298,17 @@ async def build_bff_authentication_runtime(
         for name, value in (
             ("config", selected),
             ("session", session),
+            ("allowance_notices", allowance_notice_store),
+            (
+                "administration",
+                BffAdministrationIdentity(
+                    session,
+                    administration_store,
+                    recovery_lookup=administration_recovery_lookup,
+                )
+                if administration_store is not None
+                else None,
+            ),
             ("initiation", initiation),
             ("provider_adapter", adapter),
             ("callback", callback),

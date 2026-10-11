@@ -76,6 +76,7 @@ def test_public_shell_resources_and_exact_bff_operations(
             "/account",
             "/login",
             "/methodology",
+            "/administration",
             "/reports/{report_id}",
             "/gmi-mark.svg",
             "/gmi-login-mark.svg",

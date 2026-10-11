@@ -18,6 +18,9 @@ from openai import DefaultHttpxClient, OpenAI
 from openai import __version__ as SDK_VERSION
 from sqlalchemy.engine import URL, Engine
 
+from game_market_intel.administration_recovery_execution import (
+    ManualRecoveryLookupFactory,
+)
 from game_market_intel.api.bff_application_config import BffApplicationConfiguration
 from game_market_intel.api.bff_application_database import (
     ApplicationLogin,
@@ -114,6 +117,13 @@ from game_market_intel.sources.wikidata_game_profile import (
     WikidataGameProfileClient,
     WikidataGameProfileSourceService,
 )
+from game_market_intel.storage.postgresql.administration import PostgresqlAdministration
+from game_market_intel.storage.postgresql.administration_database import (
+    admit_administration_database,
+)
+from game_market_intel.storage.postgresql.allowance_notifications import (
+    PostgresqlAllowanceNotifications,
+)
 from game_market_intel.storage.postgresql.automatic_recovery import (
     AutomaticModelRecovery,
     PostgresqlRecoveryStore,
@@ -152,6 +162,7 @@ from game_market_intel.storage.postgresql.session import (
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
+    OperatorPostgresqlSessionFactory,
     PreAuthPostgresqlSessionFactory,
 )
 from game_market_intel.storage.postgresql.unit_of_work import (
@@ -374,6 +385,7 @@ class BffApplicationResources:
         stage = "database acquisition"
         try:
             engines: list[Engine] = []
+            profiles: set[str] = set()
             categories: tuple[ApplicationLogin, ...] = (
                 "authenticated",
                 "pre_auth",
@@ -402,8 +414,9 @@ class BffApplicationResources:
                 admitted_profile = await await_worker(
                     lambda: admit_application_database(engine, category)
                 )
+                profiles.add(admitted_profile)
                 # These exact catalogs retain SC14 source/account capabilities.
-                # The same completion recorder uses each admitted SQL successor.
+                # Their completion recorders use the admitted SQL successor.
                 if admitted_profile in {
                     "gml-security-v15-model-execution",
                     "gml-security-v16-model-risk",
@@ -416,6 +429,7 @@ class BffApplicationResources:
                     "gml-security-v23-source-schedule",
                     "gml-security-v24-session-intent",
                     "gml-security-v25-session-idle60",
+                    "gml-security-v26-administration",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -428,6 +442,7 @@ class BffApplicationResources:
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
+                            "gml-security-v26-administration",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
@@ -436,6 +451,7 @@ class BffApplicationResources:
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
+                            "gml-security-v26-administration",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
@@ -443,11 +459,13 @@ class BffApplicationResources:
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
+                            "gml-security-v26-administration",
                         }
                         self._source_schedule_schema = admitted_profile in {
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
+                            "gml-security-v26-administration",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True
@@ -634,6 +652,7 @@ class BffApplicationResources:
                     await await_worker(check_engine.dispose)
 
                 owned.own(dispose_check)
+                engines.append(check_engine)
                 await await_worker(lambda: admit_revalidation_principal(check_engine))
                 client = ManagementPasswordClient(
                     independent.management,
@@ -648,6 +667,45 @@ class BffApplicationResources:
                 create_postgresql_session_factory(engines[0])
             )
 
+            administration = None
+            manual_lookup: ManualRecoveryLookupFactory | None = None
+            administration_schema = profiles == {"gml-security-v26-administration"}
+            if config.administration is not None:
+                if not administration_schema:
+                    raise RuntimeError("Administration migration is required.")
+                stage = "administration database acquisition"
+                administration_engine = self._factories.engine(
+                    parse_postgresql_url(config.administration.database_url)
+                )
+                if any(administration_engine is previous for previous in engines):
+                    raise RuntimeError("Administration database ownership is invalid.")
+
+                async def dispose_administration() -> None:
+                    await await_worker(administration_engine.dispose)
+
+                owned.own(dispose_administration)
+                engines.append(administration_engine)
+                stage = "administration database admission"
+                await await_worker(
+                    lambda: admit_administration_database(administration_engine)
+                )
+                administration = PostgresqlAdministration(
+                    OperatorPostgresqlSessionFactory(
+                        create_postgresql_session_factory(administration_engine)
+                    )
+                )
+
+                def manual_response_lookup() -> tuple[
+                    ResponseLookup, Callable[[], None]
+                ]:
+                    return self._factories.recovery_lookup(config.research)
+
+                manual_lookup = manual_response_lookup
+            allowance_notices = (
+                PostgresqlAllowanceNotifications(authenticated)
+                if administration_schema
+                else None
+            )
             automatic_recovery: AutomaticModelRecovery | None = None
             if self._source_schedule_schema:
                 from game_market_intel.api.bff_http_common import BffWorkerExecutor
@@ -978,6 +1036,9 @@ class BffApplicationResources:
                 translation=translation,
                 strategy=strategy,
                 products=products,
+                administration_store=administration,
+                administration_recovery_lookup=manual_lookup,
+                allowance_notice_store=allowance_notices,
                 transport=transport,
             )
             owned.own(runtime.aclose)

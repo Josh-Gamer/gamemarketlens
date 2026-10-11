@@ -13,7 +13,14 @@ from typing import Any, cast
 
 from pydantic import SecretStr
 
-from game_market_intel.api.bff_auth_runtime import BffAuthenticationHttpConfig
+from game_market_intel.api.bff_administration_config import (
+    ADMINISTRATION_KEYS,
+    AdministrationConfiguration,
+    administration_configuration,
+)
+from game_market_intel.api.bff_auth_runtime import (
+    BffAuthenticationHttpConfig,
+)
 from game_market_intel.api.bff_itad_config import (
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
@@ -128,6 +135,7 @@ BFF_CONFIGURATION_KEYS = (
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
     *REVALIDATION_KEYS,
+    *ADMINISTRATION_KEYS,
     REVALIDATION_TENANT_KEY,
     "GMI_BFF_RESEARCH_SESSION_POLICY",
     VISUAL_KEY,
@@ -371,6 +379,7 @@ class BffApplicationConfiguration:
     password_revalidation: PasswordRevalidationConfiguration | None = None
     saved_visual: SavedReportVisualConfiguration | None = None
     visual_keys: JointKeySource | None = None
+    administration: AdministrationConfiguration | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -665,6 +674,10 @@ def load_bff_application_configuration(
                 == recovery.notification.key
             ):
                 raise ValueError("Independent password credentials are required.")
+        field = ADMINISTRATION_KEYS[0]
+        administration = administration_configuration(source, values)
+        if administration is not None and recovery is None:
+            raise ValueError("Administration requires password security.")
         field = "GMI_BFF_EXPECTED_ORIGIN"
         http = BffAuthenticationHttpConfig(
             "auth0",
@@ -684,6 +697,7 @@ def load_bff_application_configuration(
             controlled_account_activation=controlled_account_activation,
             public_sign_up_enabled=public_signup,
             password_candidate=recovery is not None,
+            administration_enabled=administration is not None,
             research_session_policy=source.get(
                 "GMI_BFF_RESEARCH_SESSION_POLICY", "r5-fresh-auth-300-v1"
             ),
@@ -743,6 +757,7 @@ def load_bff_application_configuration(
             itad_key(source, controlled),
             recovery,
             password_revalidation=revalidation,
+            administration=administration,
             saved_visual=visual,
             visual_keys=JointKeySource(source) if visual is not None else None,
             opencritic_key_source=(

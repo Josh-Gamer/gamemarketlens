@@ -1,0 +1,147 @@
+"""Metadata-only least-privilege admission for the web administration connection.
+
+The caller must also admit the complete frozen administration catalog. This
+principal check is not a schema fingerprint, a user grant or an MFA requirement.
+"""
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+RUNTIME = "gmi_administration_runtime"
+OPERATOR_SIGNATURES = frozenset(
+    {
+        "read_administration_access(uuid,uuid)",
+        "begin_administration_challenge(uuid,uuid,uuid)",
+        "complete_administration_challenge(uuid,uuid,uuid,bigint)",
+        "read_administration_allowance(uuid,uuid,uuid)",
+        "read_administration_accounts(uuid,text,uuid)",
+        "change_administration_allowance(uuid,uuid,uuid,text,jsonb,text)",
+        "acknowledge_administration_incident(uuid,uuid,bigint,uuid)",
+        "read_administration_incidents(uuid,timestamp with time zone,uuid)",
+        "read_administration_incident(uuid,uuid,bigint,bigint)",
+        "read_administration_incident_state(uuid,uuid)",
+        "read_administration_incident_admission(uuid,uuid)",
+        "read_administration_incident_attention(uuid,uuid)",
+        "read_administration_attention_summary(uuid)",
+        "acknowledge_administration_attention(uuid,uuid,bigint,integer,uuid)",
+        "read_administration_recovery(uuid,uuid,text,uuid,text)",
+        "request_administration_recovery(uuid,uuid,uuid,text,uuid,text,text,text)",
+        "read_administration_recovery_request(uuid,uuid)",
+    }
+)
+EXECUTION_SIGNATURES = frozenset(
+    {
+        "claim_administration_recovery(uuid,uuid,uuid)",
+        "finish_administration_recovery(uuid,uuid,uuid,jsonb)",
+    }
+)
+SIGNATURES = OPERATOR_SIGNATURES | EXECUTION_SIGNATURES
+_ERROR = "Administration database principal is invalid."
+
+
+def require_runtime_role(connection: Connection) -> None:
+    """Validate a separately provisioned capability; never create or repair roles."""
+    attributes = connection.execute(
+        text(
+            "SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,"
+            "rolreplication,rolbypassrls FROM pg_roles WHERE rolname=:role"
+        ),
+        dict(role=RUNTIME),
+    ).all()
+    if [tuple(row) for row in attributes] != [(False,) * 6]:
+        raise ValueError(_ERROR)
+    inherited = connection.scalar(
+        text(
+            "SELECT EXISTS(SELECT 1 FROM pg_auth_members m JOIN pg_roles r "
+            "ON r.oid=m.member WHERE r.rolname=:role)"
+        ),
+        dict(role=RUNTIME),
+    )
+    if inherited is not False:
+        raise ValueError(_ERROR)
+
+
+def admit_administration_principal(connection: Connection) -> None:
+    """Read catalog metadata only; leave transaction and pool ownership to caller."""
+    identity = connection.execute(
+        text(
+            "SELECT current_user=session_user,rolcanlogin,rolsuper,rolcreatedb,"
+            "rolcreaterole,rolreplication,rolbypassrls FROM pg_roles "
+            "WHERE rolname=session_user"
+        )
+    ).all()
+    if [tuple(row) for row in identity] != [
+        (True, True, False, False, False, False, False)
+    ]:
+        raise ValueError(_ERROR)
+    require_runtime_role(connection)
+    memberships = connection.execute(
+        text(
+            "SELECT c.rolname,m.inherit_option,m.set_option,m.admin_option "
+            "FROM pg_auth_members m JOIN pg_roles c ON c.oid=m.roleid "
+            "JOIN pg_roles u ON u.oid=m.member WHERE u.rolname=session_user "
+            "ORDER BY c.rolname LIMIT 2"
+        )
+    ).all()
+    if [tuple(row) for row in memberships] != [(RUNTIME, True, False, False)]:
+        raise ValueError(_ERROR)
+    schema = connection.execute(
+        text(
+            "SELECT pg_get_userbyid(nspowner),"
+            "has_schema_privilege(current_user,oid,'USAGE'),"
+            "has_schema_privilege(current_user,oid,'CREATE'),"
+            "has_schema_privilege(current_user,oid,'USAGE WITH GRANT OPTION'),"
+            "has_database_privilege(current_user,current_database(),'CREATE') "
+            "FROM pg_namespace WHERE nspname='gmi'"
+        )
+    ).all()
+    if [tuple(row) for row in schema] != [
+        ("gmi_schema_owner", True, False, False, False)
+    ]:
+        raise ValueError(_ERROR)
+    broad = connection.scalar(
+        text("""
+SELECT EXISTS(
+    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname NOT IN ('pg_catalog','information_schema')
+    AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp_%'
+    AND (
+        CASE WHEN c.relkind IN ('r','p','v','m','f') THEN
+            has_any_column_privilege(current_user,c.oid,
+                'SELECT,INSERT,UPDATE,REFERENCES')
+            OR has_table_privilege(current_user,c.oid,
+                'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
+        WHEN c.relkind='S' THEN
+            has_sequence_privilege(current_user,c.oid,'USAGE,SELECT,UPDATE')
+        ELSE false END
+        OR pg_get_userbyid(c.relowner) IN (session_user,:role)
+    )
+)
+OR EXISTS(
+    SELECT 1 FROM pg_namespace n
+    WHERE n.nspname NOT IN ('pg_catalog','information_schema','public','gmi')
+    AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp_%'
+    AND has_schema_privilege(current_user,n.oid,'CREATE')
+)
+OR has_schema_privilege(current_user,'public','CREATE')
+"""),
+        dict(role=RUNTIME),
+    )
+    if broad is not False:
+        raise ValueError(_ERROR)
+    functions = connection.execute(
+        text("""
+SELECT n.nspname,p.proname||'('||
+    replace(oidvectortypes(p.proargtypes),', ',',')||')' AS signature,
+    has_function_privilege(current_user,p.oid,'EXECUTE WITH GRANT OPTION')
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE n.nspname NOT IN ('pg_catalog','information_schema')
+    AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp_%'
+    AND has_function_privilege(current_user,p.oid,'EXECUTE')
+ORDER BY n.nspname,p.proname,oidvectortypes(p.proargtypes) LIMIT :limit
+"""),
+        dict(limit=len(SIGNATURES) + 1),
+    ).all()
+    expected = {("gmi", signature, False) for signature in SIGNATURES}
+    if len(functions) != len(expected) or {tuple(row) for row in functions} != expected:
+        raise ValueError(_ERROR)

@@ -1,0 +1,29 @@
+/** Closed administration entry projections. No identity or email grants authority. */
+import { envelopeGuard, keys, utc, type Guard } from "./bffWire";
+
+export const ADMINISTRATION_ERRORS = [
+  "authentication_required", "access_denied", "service_unavailable", "invalid_request",
+  "rate_limited", "reauthentication_conflict", "allowance_conflict", "incident_conflict",
+  "recovery_conflict", "not_found"
+] as const;
+export type AdministrationCapability = "adjust_allowance" | "manual_recovery" | "observe";
+export interface AdministrationAccess {
+  capabilities: AdministrationCapability[];
+  reauthenticated: boolean;
+}
+export interface AdministrationAttentionSummary {
+  observed_at: string;
+  has_unread: boolean;
+}
+export const isAdministrationAccess: Guard<AdministrationAccess> = (value): value is AdministrationAccess =>
+  keys(value, ["capabilities", "reauthenticated"]) && typeof value.reauthenticated === "boolean" &&
+  Array.isArray(value.capabilities) && value.capabilities.length >= 1 && value.capabilities.length <= 3 &&
+  value.capabilities.includes("observe") && value.capabilities.every((item, index, all) =>
+    (item === "adjust_allowance" || item === "manual_recovery" || item === "observe") &&
+    (index === 0 || all[index - 1] < item));
+export const isAdministrationAttentionSummary: Guard<AdministrationAttentionSummary> =
+  (value): value is AdministrationAttentionSummary =>
+    keys(value, ["observed_at", "has_unread"]) && utc(value.observed_at) &&
+    typeof value.has_unread === "boolean";
+export const administrationAccessEnvelope = envelopeGuard(isAdministrationAccess, ADMINISTRATION_ERRORS);
+export const administrationSummaryEnvelope = envelopeGuard(isAdministrationAttentionSummary, ADMINISTRATION_ERRORS);

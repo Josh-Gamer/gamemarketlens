@@ -1,0 +1,4 @@
+.administration-fixture { padding: .75rem 1rem; border-block-end: 1px solid #c7d3d9; background: #fff; color: #173746; font: 14px/1.5 sans-serif; overflow-wrap: anywhere; }
+.administration-fixture summary { cursor: pointer; }
+.administration-fixture button { margin: .5rem; padding: .5rem; }
+.administration-fixture output { display: block; max-block-size: 6rem; overflow: auto; }

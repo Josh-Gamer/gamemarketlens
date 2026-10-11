@@ -14,6 +14,9 @@ from fastapi import APIRouter, Request
 from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
+from game_market_intel.api.bff_administration_identity import (
+    AdministrationRequestDenied,
+)
 from game_market_intel.api.bff_auth_admission import AuthAdmissionRejected
 from game_market_intel.api.bff_auth_models import (
     MAX_QUERY_BYTES,
@@ -50,6 +53,9 @@ from game_market_intel.api.callback_brand import CSP as CALLBACK_CSP
 from game_market_intel.api.callback_brand import callback_document
 from game_market_intel.authentication.auth0_profile import (
     adapt_auth0_authorization_request,
+)
+from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
 )
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
@@ -90,6 +96,9 @@ from game_market_intel.authentication.session_revocation_intent import (
     RevocationIntentCommand,
     RevocationIntentResult,
 )
+from game_market_intel.storage.postgresql.administration import (
+    AdministrationAccessDenied,
+)
 
 AUTHENTICATION_OPERATIONS = (
     ("POST", "/api/v1/auth/sign-up"),
@@ -110,6 +119,7 @@ def _response(
     error: BffAuthErrorCode | None = None,
     cookies: tuple[str, ...] = (),
     redirect: bool = False,
+    redirect_path: Literal["/", "/administration"] = "/",
 ) -> Response:
     if redirect:
         body = b""
@@ -128,9 +138,9 @@ def _response(
     headers = dict(SECURITY_HEADERS)
     headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
     if redirect:
-        if status != 303:
+        if status != 303 or redirect_path not in ("/", "/administration"):
             raise ValueError(_ERROR)
-        headers["Location"] = "/"
+        headers["Location"] = redirect_path
     encoded_cookies: list[tuple[bytes, bytes]] = []
     for cookie in cookies:
         if not cookie.isascii() or any(
@@ -248,13 +258,23 @@ async def _initiate(
     intent: Literal["sign_in", "sign_up"],
     revocation_intent: RevocationIntentCommand | None = None,
     ui_locale: str | None = None,
+    *,
+    administration_proof: BusinessSessionAuthorization | None = None,
 ) -> Response:
+    administration = runtime.administration
+    if administration_proof is not None and (
+        administration is None or intent != "sign_in" or revocation_intent is not None
+    ):
+        raise ValueError(_ERROR)
     with runtime.admission.admit("initiation"):
         metadata = _validated_metadata(
             await runtime.provider_adapter.preflight_authorization(), runtime
         )
         request = OidcInitiationRequest(
-            intent, "research", runtime.session.correlation_id(), revocation_intent
+            intent,
+            "administration" if administration_proof is not None else "research",
+            runtime.session.correlation_id(),
+            revocation_intent,
         )
         result = await await_worker(partial(runtime.initiation.initiate, request))
         if type(result) is not OidcInitiationResult:
@@ -294,6 +314,17 @@ async def _initiate(
             + urlencode(redirect.parameters, encoding="utf-8", errors="strict")
         )
         data = BffAuthorizationStartedData(authorization_url=url)
+        if administration_proof is not None:
+            if administration is None or result.authorization_attempt_id is None:
+                raise ValueError(_ERROR)
+            await await_worker(
+                partial(
+                    administration.begin,
+                    administration_proof,
+                    result.authorization_attempt_id,
+                    runtime.session.correlation_id(),
+                )
+            )
         transaction = replace(transaction)
         cookie = replacement_cookie(
             TRANSACTION_COOKIE_NAME,
@@ -322,7 +353,11 @@ async def _callback(
         material = result.handoff_material
         assert material is not None
         material = replace(material, identity=replace(material.identity))
-        if material.return_destination != "research":
+        administration = runtime.administration
+        destination = material.return_destination
+        if destination != "research" and (
+            destination != "administration" or administration is None
+        ):
             return callback_failure(503)
         completed = await await_worker(
             partial(
@@ -340,11 +375,24 @@ async def _callback(
         credential = completed.session_credential_intent
         if (
             completed.outcome is not OidcAuthenticationHandoffOutcome.SESSION_READY
-            or completed.return_destination != "research"
+            or completed.return_destination != destination
             or type(credential) is not ApplicationSessionCredentialIntent
         ):
             return callback_failure(503)
         credential = replace(credential)
+        if destination == "administration":
+            assert administration is not None
+            try:
+                await await_worker(
+                    partial(
+                        administration.complete,
+                        credential.session_cookie_value,
+                        material,
+                        runtime.session.correlation_id(),
+                    )
+                )
+            except (AdministrationRequestDenied, AdministrationAccessDenied):
+                return callback_failure(401)
         cookie = replacement_cookie(
             SESSION_COOKIE_NAME,
             credential.session_cookie_value,
@@ -354,6 +402,7 @@ async def _callback(
         return _response(
             status=303,
             redirect=True,
+            redirect_path="/administration" if destination == "administration" else "/",
             cookies=(clear_cookie(TRANSACTION_COOKIE_NAME), cookie),
         )
 
@@ -363,11 +412,15 @@ def build_bff_authentication_router(
     expected_origin: str,
     borrow_runtime: BorrowAuthenticationRuntime,
     public_sign_up_enabled: bool = False,
+    administration_enabled: bool = False,
+    password_candidate: bool = False,
 ) -> APIRouter:
     if (
         not canonical_origin(expected_origin)
         or not callable(borrow_runtime)
         or type(public_sign_up_enabled) is not bool
+        or type(administration_enabled) is not bool
+        or type(password_candidate) is not bool
     ):
         raise ValueError(_ERROR)
     router = APIRouter(redirect_slashes=False)
@@ -580,4 +633,40 @@ def build_bff_authentication_router(
         response_model=None,
         name="callback",
     )
+    if password_candidate:
+        from game_market_intel.api.bff_allowance_notice_http import (
+            build_allowance_notice_router,
+        )
+
+        router.include_router(
+            build_allowance_notice_router(
+                expected_origin=expected_origin, borrow_runtime=borrow_runtime
+            )
+        )
+    if administration_enabled:
+        from game_market_intel.api.bff_administration_allowance import (
+            build_administration_allowance_router,
+        )
+        from game_market_intel.api.bff_administration_http import (
+            build_administration_identity_router,
+        )
+        from game_market_intel.api.bff_administration_incidents import (
+            build_administration_incident_router,
+        )
+
+        router.include_router(
+            build_administration_identity_router(
+                expected_origin=expected_origin, borrow_runtime=borrow_runtime
+            )
+        )
+        router.include_router(
+            build_administration_allowance_router(
+                expected_origin=expected_origin, borrow_runtime=borrow_runtime
+            )
+        )
+        router.include_router(
+            build_administration_incident_router(
+                expected_origin=expected_origin, borrow_runtime=borrow_runtime
+            )
+        )
     return router

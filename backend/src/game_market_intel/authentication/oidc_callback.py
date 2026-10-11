@@ -19,6 +19,7 @@ from game_market_intel.authentication.oidc_initiation import (
 from game_market_intel.authentication.oidc_jwt import (
     OidcProviderClaimPolicy,
     OidcValidatedIdTokenClaims,
+    _valid_authentication_methods,
     _valid_issuer,
     _valid_raw_email,
     _valid_subject,
@@ -173,6 +174,7 @@ class OidcTransactionBoundIdentity:
     raw_verified_email: str = field(repr=False)
     auth_time: int | None = field(default=None, repr=False)
     issued_at: int | None = field(default=None, repr=False)
+    authentication_methods: tuple[str, ...] = field(default=(), repr=False)
 
     def __post_init__(self) -> None:
         for value in (self.auth_time, self.issued_at):
@@ -184,6 +186,7 @@ class OidcTransactionBoundIdentity:
             not _valid_issuer(self.issuer)
             or not _valid_subject(self.subject)
             or not _valid_raw_email(self.raw_verified_email)
+            or not _valid_authentication_methods(self.authentication_methods)
         ):
             raise ValueError(_RESULT_ERROR)
 
@@ -781,6 +784,7 @@ class OidcCallbackOrchestrationService:
                 raw_verified_email=claims.verified_email,
                 auth_time=claims.auth_time,
                 issued_at=claims.issued_at,
+                authentication_methods=claims.authentication_methods,
             )
             handoff = OidcCallbackHandoffMaterial(
                 authorization_attempt_id=material.authorization_attempt_id,

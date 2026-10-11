@@ -191,6 +191,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v23-source-schedule",
         "gml-security-v24-session-intent",
         "gml-security-v25-session-idle60",
+        "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (

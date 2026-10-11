@@ -39,6 +39,7 @@ from game_market_intel.daily_product_usage import (
     VerifiedProductResult,
 )
 from game_market_intel.product_policy import AccountProductPolicy
+from game_market_intel.public_product_configuration import require_approved_public_plan
 from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
@@ -64,6 +65,7 @@ from game_market_intel.storage.postgresql.daily_product_admission import (
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
 )
+from game_market_intel.storage.postgresql.owned_allowance import effective_daily_limits
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -153,11 +155,11 @@ class PostgresqlDailyProductRepository:
         maintenance: bool = False,
         fence_attempt: UUID | None = None,
         cost_lock: bool = False,
-    ) -> Iterator[None]:
+    ) -> Iterator[str]:
         self._assert_active()
         try:
             with self._session.begin_nested():
-                admit_product_transaction(self._session)
+                profile = admit_product_transaction(self._session)
                 if cost_lock or maintenance or fence_attempt is not None:
                     self._lock_execution()
                 require_transaction_authorization(self._session, self._owner)
@@ -182,7 +184,7 @@ class PostgresqlDailyProductRepository:
                     is not True
                 ):
                     raise PersistenceUnavailableError()
-                yield
+                yield profile
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
@@ -197,7 +199,9 @@ class PostgresqlDailyProductRepository:
         with self._locked():
             return self._now()
 
-    def _policy(self) -> tuple[AccountProductPolicy, DailyProductLimits | None]:
+    def _policy(
+        self, window: DailyWindow, profile: str
+    ) -> tuple[AccountProductPolicy, DailyProductLimits | None]:
         account = validated_product_policy(
             self._session.scalar(
                 text("SELECT gmi.read_public_product_policy(:owner)"),
@@ -215,7 +219,9 @@ class PostgresqlDailyProductRepository:
             limits = DailyProductLimits.model_validate(raw)
         except ValueError:
             raise PersistenceValidationError() from None
-        return account, limits
+        return account, effective_daily_limits(
+            self._session, self._owner, window, limits, profile
+        )
 
     def _read(self, attempt_id: UUID) -> tuple[ProductAttempt, int] | None:
         if type(attempt_id) is not UUID or not attempt_id.int:
@@ -256,10 +262,11 @@ class PostgresqlDailyProductRepository:
 
     def snapshot(self) -> DailyProductSnapshot:
         """Read only; a new UTC day needs neither a reset job nor a write."""
-        with self._locked():
-            account, limits = self._policy()
+        with self._locked() as profile:
+            window = DailyWindow.containing(self._now())
+            account, limits = self._policy(window, profile)
             return DailyProductSnapshot(
-                self._day(DailyWindow.containing(self._now())),
+                self._day(window),
                 limits,
                 account.designated_test_account,
             )
@@ -282,7 +289,7 @@ class PostgresqlDailyProductRepository:
         or a policy change. A different scope or plan with that ID is a conflict.
         It never authorizes the caller to dispatch an already dispatched stage.
         """
-        with self._locked(maintenance=True):
+        with self._locked(maintenance=True) as profile:
             prior = self._read(attempt_id)
             if prior is not None:
                 existing = prior[0]
@@ -298,22 +305,28 @@ class PostgresqlDailyProductRepository:
                 ):
                     raise PersistenceConflictError()
                 return DailyProductReservation(existing, True)
-            account, limits = self._policy()
+            now = self._now()
+            window = DailyWindow.containing(now)
+            account, limits = self._policy(window, profile)
             if limits is None and not account.designated_test_account:
                 raise DailyProductNotConfigured()
-            now = self._now()
             value = ProductAttempt(
                 owner_user_id=self._owner,
                 attempt_id=attempt_id,
                 request_sha256=request_sha256,
                 policy_version=limits.version if limits else _EXEMPT_VERSION,
                 kind=kind,
-                window=DailyWindow.containing(now),
+                window=window,
                 created_at=now,
                 stages=stages,
             )
             if any(s.state != "planned" for s in stages):
                 raise PersistenceValidationError()
+            if not account.designated_test_account:
+                try:
+                    require_approved_public_plan(value.policy_version, stages)
+                except ValueError:
+                    raise PersistenceValidationError() from None
             usage = self._day(value.window)
             if limits is not None:
                 refusal = usage.refusal(account, limits, value)
@@ -407,6 +420,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v23-source-schedule",
                         "gml-security-v24-session-intent",
                         "gml-security-v25-session-idle60",
+                        "gml-security-v26-administration",
                     }:
                         return
                 admit_product_transaction(self._session)

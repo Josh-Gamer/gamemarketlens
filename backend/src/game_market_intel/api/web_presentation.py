@@ -19,7 +19,15 @@ STABLE_WEB_FILES = frozenset(
     }
 )
 PUBLIC_PAGES = frozenset(
-    {"/", "/research", "/library", "/account", "/login", "/methodology"}
+    {
+        "/",
+        "/research",
+        "/library",
+        "/account",
+        "/login",
+        "/methodology",
+        "/administration",
+    }
 )
 REPORT_PAGE = re.compile(r"/reports/report-[0-9a-f]{12}")
 _CSS_ASSET = re.compile(r"assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(woff|png|svg)")

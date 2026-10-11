@@ -35,6 +35,7 @@ def test_named_pages_are_public_generic_shells_and_not_private_reports(
             "/account",
             "/login",
             "/methodology",
+            "/administration",
             "/reports/report-000000000001",
         ):
             for method in ("GET", "HEAD"):

@@ -128,6 +128,7 @@ def test_validated_claims_shape_frozen_slots_redaction_and_boundaries() -> None:
         "nonce",
         "auth_time",
         "issued_at",
+        "authentication_methods",
     ]
     claims = OidcValidatedIdTokenClaims(
         _ISSUER,
@@ -512,6 +513,7 @@ def test_real_signature_and_complete_standard_claims_validate() -> None:
         _NONCE,
         auth_time=_NOW_SECONDS - 5,
         issued_at=_NOW_SECONDS,
+        authentication_methods=("pwd", "mfa"),
     )
     assert seen == 1
 
@@ -632,7 +634,9 @@ def test_hash_claims_are_optional_and_not_retained() -> None:
         "nonce",
         "auth_time",
         "issued_at",
+        "authentication_methods",
     ]
+    assert result.authentication_methods == ()
     assert result.auth_time is None
     assert result.issued_at == _NOW_SECONDS
 

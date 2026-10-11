@@ -243,6 +243,8 @@ def create_report_bff_app(
                 expected_origin=selected.expected_origin,
                 borrow_runtime=borrow_authentication,
                 public_sign_up_enabled=selected.public_sign_up_enabled,
+                administration_enabled=selected.administration_enabled,
+                password_candidate=selected.password_candidate,
             )
         )
         app.include_router(

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Menu } from "@base-ui/react/menu";
 import { CSPProvider } from "@base-ui/react/csp-provider";
-import { ChevronDown, LogIn, LogOut, RefreshCw } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, RefreshCw, Settings } from "lucide-react";
+import { useAdministrationEntry } from "./AdministrationContext";
 import type { AccountSession } from "./accountSession";
 import { useSignInNavigation } from "./useSignInNavigation";
 import Button from "./components/ui/button";
@@ -16,7 +17,10 @@ type Observation = { epoch: number; observation: number; path: string };
 export function AccountMenu({ account, onSignIn }: { account: AccountSession; onSignIn?: () => void }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const administration = useAdministrationEntry();
   const fallbackSignIn = useSignInNavigation(account);
+  const managementUnread = administration?.entry.status === "ready" && administration.entry.unread === true;
   const t = useUiCopy();
   const [menu, setMenu] = useState<Observation | null>(null);
   const [confirmation, setConfirmation] = useState<Observation | null>(null);
@@ -59,13 +63,16 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
       setMenu({ epoch: current.epoch, observation: current.observation, path: pathname });
     }}>
       <Menu.Trigger ref={trigger} className={styles.trigger} disabled={state.status === "checking" || state.busy}
-        data-state={state.status} aria-label={t(label)}>
+        data-state={state.status} aria-label={t(label)} aria-describedby={managementUnread ? "management-unread-hint" : undefined}>
         <span className={styles.labelStack}>
           {["Signed in", "Signed out", "Checking…", "Unavailable"].map(text =>
             <span key={text} className={styles.labelSizer} aria-hidden="true"><UiText text={text} /></span>)}
           <span id="header-account-state"><UiText text={label} /></span>
-        </span><ChevronDown size={14} aria-hidden="true" />
+        </span>
+        {managementUnread && <span className={styles.attentionDot} aria-hidden="true" />}
+        <ChevronDown size={14} aria-hidden="true" />
       </Menu.Trigger>
+      {managementUnread && <span id="management-unread-hint" className="sr-only"><UiText text="Unread management updates" /></span>}
       <Menu.Portal><Menu.Positioner className={styles.positioner} align="end" sideOffset={8}>
         <Menu.Popup className={styles.menu} aria-label={t("Account menu")}
           finalFocus={() => confirming.current || navigating.current ? false : trigger.current}>
@@ -73,6 +80,18 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
             {state.accountEmail && <div className={styles.identity}>
               <span><UiText text="Signed in as" /></span><bdi>{state.accountEmail}</bdi>
             </div>}
+            {administration?.entry.status === "ready" && <Menu.Item className={styles.item} onClick={() => {
+              const current = account.snapshot();
+              if (current.status !== "authenticated" || current.busy || current.epoch !== state.epoch ||
+                  current.observation !== state.observation || administration.entry.status !== "ready") return;
+              navigating.current = true; setMenu(null); void navigate("/administration");
+            }}>
+              <Settings size={18} aria-hidden="true" /><UiText text="Management center" />
+              {administration.entry.unread === true && <span className={styles.unread}><UiText text="Unread" /></span>}
+            </Menu.Item>}
+            {administration?.entry.status === "unavailable" && <Menu.Item className={styles.item} onClick={administration.retry}>
+              <RefreshCw size={18} aria-hidden="true" /><UiText text="Retry management access check" />
+            </Menu.Item>}
             <Menu.Item className={styles.item} onClick={requestLogout}>
               <LogOut size={18} aria-hidden="true" /><UiText text="Sign out" />
             </Menu.Item>

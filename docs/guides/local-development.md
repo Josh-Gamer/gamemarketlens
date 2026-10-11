@@ -59,4 +59,18 @@ Retained formal examples, historical sample inputs and held-data commands are de
 
 From `frontend/`: `npm run typecheck`, `npm run test:reports`, `npm run test:all`, `npm run build` exist. Reports is the sole retained frontend project; both test scripts collect it. The retired workbench has no frontend test group. Select tests by actual changed scope and CI ownership; these are not instructions to duplicate all complete suites locally. WebExtension independently supplies typecheck/test/build/build:test.
 
+Protected administration is optional: `GMI_BFF_ADMINISTRATION_MODE` defaults to
+`disabled`; its supported opt-in value is `candidate`. Enabling it also requires
+`GMI_BFF_ADMINISTRATION_DATABASE_URL` for a separately admitted login in the same
+database, with only the `gmi_administration_runtime` capability. Ordinary request,
+password and operator credentials cannot substitute for this restricted web role.
+The exact SC26 catalog, password-security composition and controlled account grant
+must be admitted; configuration never grants an account or runs a migration.
+SC25 remains supported with management disabled. The loopback-only
+`frontend/tools/administration-smoke.mjs` serves synthetic UI acceptance without
+provider/database/Auth0 access; it is not production authorization or evidence.
+See the [management record](../project/protected-administration-policy.md) for
+migration, verification and adoption boundaries. Do not place credentials in
+commands, tracked files or browser inputs.
+
 Protected BFF/Web delivery has explicit finite configuration and separate database/identity authority. Building code is not permission to configure production, start live research or create resources. Follow [architecture](../architecture/overview.md), [verification rules](../contracts/contributing/verification-selection.md) and the [backend workspace](../../backend/README.md). Explicit-root local held-data read/delete access is described [separately](legacy/README.md).

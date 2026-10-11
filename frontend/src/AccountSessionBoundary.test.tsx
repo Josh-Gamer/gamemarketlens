@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
 
 const summary = { session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-09-11T00:00:00Z",
   last_seen_at: "2026-09-11T01:00:00Z", idle_expires_at: "2026-09-11T02:00:00Z", absolute_expires_at: "2026-09-12T00:00:00Z" };
@@ -15,6 +16,7 @@ const response = (data: unknown) => new Response(JSON.stringify({ data, warnings
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
 const accounts: AccountSession[] = [];
 function create() {
+  vi.stubGlobal("fetch", withDisabledAccountExtensions(globalThis.fetch));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account); return account;
 }

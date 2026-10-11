@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import Button from "./components/ui/button";
 import { ActivityIndicator } from "./components/ActivityStatus";
 import { AccountSecurityPanel } from "./AccountSecurityPanel";
+import { AllowanceNotices } from "./AllowanceNotices";
 import { accountActions } from "./AccountPresentation";
 import { accountNotice } from "./accountNotices";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./components/ui/dialog";
@@ -208,6 +209,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
           inventory={inventory?.epoch === state.epoch ? inventory.data : null} inventoryError={inventoryError}
           onLoad={() => void loadSessions()} onConfirm={openConfirmation}
           onCheck={() => { if (account.snapshot().status === "authenticated") void account.check(); }} />
+        <AllowanceNotices account={account} />
       </UiElement> : null}
     </div>
     {authenticated ? <Dialog open={Boolean(pending)} disableRestoreFocus

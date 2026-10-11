@@ -15,6 +15,17 @@ The current launch scope is a noncommercial personal portfolio demo for the auth
 | Maintain or continue repository work | [AGENTS](AGENTS.md), [current handoff](PROJECT_HANDOFF.md) and [documentation index](docs/README.md) |
 | Review exact historical evidence | [History](docs/history/milestone_history.md) |
 
+## Protected administration
+
+The optional management center separates active-account search and daily allowance
+adjustments from incident, execution and fee inspection. Changes require current
+server-side authority, recent sign-in confirmation and an audited idempotent
+receipt; reading does not generate research or settle unknown fees. Management
+is disabled by default. Its dedicated database role, stable administrator binding
+and production configuration require separate adoption. Public daily parameters
+remain inactive and public registration remains closed. See the
+[implementation and acceptance record](docs/project/protected-administration-policy.md).
+
 ## The report workflow
 
 Search a game, explicitly confirm its identity and available source bindings, then use the single **Generate report** entry when the configured profile permits it. The report distinguishes observed facts, cited analysis and recommendations. Evidence and limitations stay visible alongside the result.

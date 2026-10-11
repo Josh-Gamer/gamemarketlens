@@ -20,7 +20,10 @@ TARGET = (
 def test_new_transaction_rejects_catalog_drift(end: str) -> None:
     engine = create_engine("sqlite://")
     try:
-        with Session(engine) as session, patch(TARGET) as verify:
+        with (
+            Session(engine) as session,
+            patch(TARGET, return_value="gml-security-v25-session-idle60") as verify,
+        ):
             with session.begin_nested():
                 admit_product_transaction(session)
             with session.begin_nested():
@@ -67,8 +70,13 @@ def test_optional_sc20_path_preserves_predecessor_gate() -> None:
 def test_nested_rollback_requires_fresh_admission() -> None:
     engine = create_engine("sqlite://")
     try:
-        with Session(engine) as session, patch(TARGET) as verify:
-            admit_product_transaction(session)
+        with (
+            Session(engine) as session,
+            patch(TARGET, return_value="gml-security-v25-session-idle60") as verify,
+        ):
+            assert (
+                admit_product_transaction(session) == "gml-security-v25-session-idle60"
+            )
             nested = session.begin_nested()
             admit_product_transaction(session)
             nested.rollback()
@@ -101,7 +109,7 @@ def test_independent_session_cannot_reuse_catalog_proof() -> None:
         with (
             Session(engine) as first,
             Session(engine) as second,
-            patch(TARGET) as verify,
+            patch(TARGET, return_value="gml-security-v25-session-idle60") as verify,
         ):
             admit_product_transaction(first)
             verify.side_effect = ValueError("Independent check required")
