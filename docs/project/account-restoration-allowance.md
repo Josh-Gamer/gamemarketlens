@@ -50,7 +50,52 @@ queries used the existing auth function-owner role; no production grants changed
 No new report/model/source/image request or fee settlement ran. Identity-provider
 calls from the user's login are not described as zero provider activity.
 
-### Safe diagnostics prerequisite and next validation
+### October11 password recovery and completed B acceptance
+
+Diagnostic1d77fca9 passed actual CI38174327250/job114573352644:13,005 backend,
+two existing skips,1461-file static, dual1089-file typing and guarded CLI.
+Unchanged frontend/extension were classifier-skipped. Automatic deployment
+dep-db5vjujbc2fs7396jtkg became Live21:06:28Z. Its one fresh normal B login
+returned503 at21:10:27Z after1104ms; no client failure category appeared. The
+bounded21:12:50Z read proved a permitted but unconfirmed observation and zero
+active sessions. Its database read/result save succeeded before IPC delivery
+failed and the browser runtime reset; no production write or credential file
+was created. Browser controls were subsequently restored with fresh tabs.
+
+Neon Console21:21:06Z used the existing owner and a repeatable-read READ ONLY
+transaction, five-second statement/one-second lock limits and ROLLBACK. B was
+active with one verified identity, matching issuer and enabled absence policy,
+but no first binding, password-security record, change receipt, numeric
+observation or change signal. RLS was inactive for the diagnostic reader.
+The exact eligibility predicate therefore rejects typed absence for this legacy
+account; restoration correctly did not fabricate new-account binding evidence.
+This is database predicate proof, not a captured completion-rejection reason.
+
+The user then performed B's password reset and login. Independent21:24:31Z
+readback proved a genuine password receipt/security record, one confirmed
+numeric observation and one active session. At21:27-21:28Z, a fresh connected
+Chrome incognito tab displayed B signed in,60-minute idle/four-hour absolute
+limits and its saved allowance notice:5-to6 complete reports,8 dispatched
+requests,USD10 risk, expiry October12 00:00UTC. The notice was already read when
+the agent opened it; the agent did not mark it or add allowance. Direct management
+navigation returned administration/access403 with session200 and revocation-
+intent200; the page clearly retained normal account access. Returning to
+research loaded reports200 and its ordinary0/5 saved-capacity view, without
+search, generation or any model/source/image request. Saved capacity is distinct
+from the changed daily successful-report allowance.
+
+B restoration, the single administrator allowance adjustment, owner notice,
+login recovery and ordinary-management denial are now PASSED within this scope.
+This supersedes their earlier NOT YET PASSED statements only; original failures
+remain. Generic callback503 is still a user-facing diagnostic limitation, not a
+claimed fix; subsequent work must distinguish safe rejection reasons without
+weakening session/password protections. No paid task is needed for this acceptance.
+Status receipt179f0a8c passed documentation CI38176391982; the current
+acceptance supplement proceeds through normal Git/CI. Retained JPEG screenshots
+are browser evidence, not native PNG or new zoom acceptance. Unchanged layout
+uses its existing applicable acceptance; no UI was modified by this receipt.
+
+### Safe diagnostics prerequisite — original pre-delivery record
 
 The password observation client now records one finite failure event: stage,
 reason, numeric HTTP status and a bounded extra-field bitmask. Bits1/2/4/8/16/32

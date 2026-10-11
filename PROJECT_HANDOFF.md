@@ -25,9 +25,12 @@ this predicate proof is distinct from an observed gateway reason. After the user
 reset B's password and reported login success, independent21:24:31Z readback
 proved a real password-change receipt/security record, one confirmed numeric
 observation and one active session. No records were fabricated or protections
-bypassed. B owner notification/allowance and ordinary-management refusal remain
-NOT YET PASSED: Chrome currently cannot attach its B tab, including after the
-user opened a new page; database proof does not replace browser acceptance.
+bypassed. A subsequently visible fresh Chrome tab passed hosted21:27-21:28Z B
+owner notice5-to6/8/USD10 and normal session200/revocation-intent200. Management
+access returned403 while normal research report-list reading returned200. B
+restoration/allowance acceptance is now PASSED; prior browser-attachment failure
+is preserved. Generic callback503 wording remains a diagnostic limitation for a
+follow-up that must retain all password/session safeguards.
 No restoration or quota write was automatically repeated.
 
 Diagnostic material1d77fca93df7383616701ca2e6ed1281ae96903e is FF-pushed from

@@ -19,9 +19,11 @@ binding or trusted password history, making typed absence ineligible. This is
 predicate evidence, not a logged completion reason; no security record is forged.
 After the user's real password reset/login, independent21:24:31Z readback proved
 trusted password receipt/security, one numeric confirmation and one active
-session. Owner allowance/notification/ordinary-denial browser checks remain
-pending because Chrome cannot attach B's tab. SC28/V3/two slots/USD7/old fees
-unchanged; no repeated restore,
+session. A subsequently connected fresh tab passed21:27-21:28Z owner allowance
+notice5-to6/8/USD10, session200/revocation-intent200, administration403 and normal
+research report-list200. B acceptance is now PASSED within its scope; generic
+callback503 wording remains a diagnostic limitation. SC28/V3/two slots/USD7/old
+fees unchanged; no repeated restore,
 quota increment or paid generation. Full local suites NOT RERUN - CI-owned;
 unchanged UI needs no new zoom test. Failures and retained artifacts remain.
 

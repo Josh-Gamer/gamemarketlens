@@ -11,11 +11,14 @@ Resumed618915f/dep-db5v54lckfvc73bicsa0 is Live/readiness204; original admission
 was independently restored20:36:10Z. The main administrator applied one UTC-day
 successful-report allowance5-to6; independent20:38:46Z readback showed6/8/USD10,
 with usage and reservations unchanged. SC28 and all other policies remain.
-B's callback then returned503 before session issuance. Read-only diagnosis found
-unconfirmed password observations, not exhausted daily quota. Fresh B login,
-owner notification and ordinary management denial are NOT YET PASSED. This
-supersedes the earlier B-disabled/zero-restoration/no-allowance state only; it does
-not claim a complete login fix or replace the original failed-window evidence.
+B's callback initially returned503 before session issuance. Read-only diagnosis
+proved a legacy-account password-evidence gap. After the user's password reset,
+independent21:24:31Z evidence confirmed a genuine receipt, numeric observation and
+new session. Hosted21:27-21:28Z owner notification5-to6/8/USD10, normal session200,
+revocation-intent200, research report-list200 and administration403 passed on
+Live1d77fca9. The general callback503 message remains an unresolved diagnostic
+limitation; no security condition was relaxed. This supersedes pending B login
+and allowance acceptance only, preserving original failure and unknown evidence.
 
 The earlier October11 [SC28 adoption](account-restoration-allowance.md#october11-material-ci-and-sc28-adoption)
 advanced SC27/r6cp0058 to SC28/r4ar0059 / gml-security-v28-account-restoration.
