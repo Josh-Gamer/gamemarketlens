@@ -771,7 +771,7 @@ public registration closure and historic unknown fees are preserved.
   All four task containers are stopped and retained; PostgreSQL18.6,
   production operations and live source/model/provider calls0.
 - Selector/domain HTTP regression passed64 tests. Frontend final account and
-  allowance tests passed17 (04:23 UTC); typecheck passed. Earlier7 selector
+  allowance tests passed17 (08:23 UTC); typecheck passed. Earlier7 selector
   tests and16 selector/allowance tests passed before pagination/focus additions.
   Fourteen-file affected backend typing passed after including the actual
   integration authentication fixture; the first invocation omitted its module
@@ -817,6 +817,20 @@ public registration closure and historic unknown fees are preserved.
   An early read-failure toggle covered only admission/notices; directory failure
   was added explicitly before that acceptance. Two browser locator timeouts
   were resolved from fresh visible state, not classified as product failures.
+
+- Supplemental synthetic browser checks confirmed manual verification preserves
+  a transport-unavailable result and its full USD0.287076 reservation. Account
+  allowance notices marked read without changing the recorded before/after
+  values. Neither action dispatched research or a provider request.
+- Material b6a1fe62 was fast-forward pushed. Actual push CI38125334202 failed
+  complete Linux mypy with five diagnostics in test_bff_administration_identity:
+  an append expression used as a value and four unchecked optional projections.
+  Explicit non-null assertions and a typed capture callback correct the tests
+  without relaxing security assertions or changing runtime behavior. The focused
+  11 tests, lint/format and six-file typing then passed. The first focused typing
+  invocation omitted a source-root input (30 import/untyped diagnostics); adding
+  the actual identity implementation resolved that invocation boundary.
+  Original CI backend/frontend/extension/build gates were skipped, not passed.
 
 These are offline and isolated-database results, not Auth0/production activation
 or Render performance evidence. Complete material CI, native Git delivery,

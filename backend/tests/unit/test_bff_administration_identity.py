@@ -14,6 +14,7 @@ from game_market_intel.api.bff_administration_identity import (
     BffAdministrationIdentity,
 )
 from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
     authorization_scope,
     current_authorization,
 )
@@ -91,11 +92,17 @@ def test_menu_read_is_passive_owner_bound_and_does_not_need_mfa(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     service, resolve, _, access = subject(monkeypatch)
-    owners = []
-    access.side_effect = lambda _: (
-        owners.append(current_authorization()),
-        AdministrationAccessState(capabilities=("observe",), reauthenticated=False),
-    )[1]
+    owners: list[BusinessSessionAuthorization] = []
+
+    def capture_access(_: UUID) -> AdministrationAccessState:
+        authorization = current_authorization()
+        assert authorization is not None
+        owners.append(authorization)
+        return AdministrationAccessState(
+            capabilities=("observe",), reauthenticated=False
+        )
+
+    access.side_effect = capture_access
     with authorization_scope(PROOF):
         result = service.read_access("synthetic-cookie", REQUEST)
         assert current_authorization() == PROOF
@@ -198,8 +205,8 @@ def test_begin_and_callback_use_different_verified_sessions_and_restore_scope(
         service.begin(proof, HANDOFF.authorization_attempt_id, UUID(int=702))
         service.complete("new-internal-cookie", HANDOFF, UUID(int=703))
         assert current_authorization() == PROOF
-    assert seen[0].session == CONTEXT.session_id
-    assert seen[1].session == UUID(int=701)
+    assert seen[0] is not None and seen[0].session == CONTEXT.session_id
+    assert seen[1] is not None and seen[1].session == UUID(int=701)
     complete.assert_called_once_with(HANDOFF, UUID(int=703))
     resolve.assert_called_once_with(
         "new-internal-cookie", correlation_id=UUID(int=703), business_activity=False
