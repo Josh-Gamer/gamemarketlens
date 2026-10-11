@@ -5,6 +5,11 @@
 .accountIdentity > span { color: var(--gml-muted); font-size: .78rem; }
 .accountIdentity > bdi { font-weight: 550; }
 .panel[data-account-controls="true"] > .toolbar { justify-content: space-between; padding: 1.25rem; border: 1px solid var(--gml-line); border-radius: .65rem; background: var(--gml-paper-raised); }
+.panel[data-account-controls="true"] > .signInCard { flex-direction: column; align-items: stretch; gap: 0; max-inline-size: 640px; padding: clamp(1.25rem, 3vw, 2rem); }
+.signInCard > .signInTitle { margin: 0 0 .6rem; font-size: 1.2rem; font-weight: 650; line-height: 1.4; }
+.signInCard > p { color: var(--gml-muted); }
+.signInCard > .actions { margin-block-start: 24px; }
+.signInCard > .registrationHint { margin-block-start: 1rem; font-size: .8rem; line-height: 1.6; }
 .unavailableToolbar { justify-content: space-between; gap: 1rem 2rem; padding-block: .35rem; }
 .unavailableToolbar > p { flex: 1 1 24rem; min-inline-size: 0; }
 .unavailableToolbar > button { flex: 0 0 auto; }

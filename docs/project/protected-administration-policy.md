@@ -1079,4 +1079,20 @@ corrected adoption, not the failed first window or unfinished hosted acceptance.
 - During Render inspection, an existing connection value was inadvertently
   emitted in tool output. It was immediately hidden; no value was copied into
   repository documents or retained evidence files. This is an actual disclosure
-  in the task transcript, not a claim that credential rotation has occurred.
+  in the task transcript; no credential rotation is claimed.
+
+## October11 UTC actual100% confirmation supplement
+
+At13:37-13:46UTC the user returned and explicitly confirmed100% on the same
+loopback acceptance tab. English/Simplified/Traditional final confirmation
+copy passed at1536 CSS px desktop width: no horizontal overflow, clipping,
+overlap or lost keyboard focus. No zoom or viewport emulation was applied.
+The offline fixture's assurance change made only session/access reads, with
+no further summary/account/incident read before confirmation; no production
+mutation or real login was requested. Console warning/error list was empty.
+Original JPEG supplement SHA256:
+77959638b85a6d4e93506cce33d7dd1558c06ea85f2552f0d10c65bcf8a53537.
+This closes only the final new-copy100% deferral above. Existing200%/reflow,
+material CI and hosted evidence retain their dates and scopes; earlier failures
+and the credential incident remain. The signed-out card has its separate
+[implementation and acceptance record](signed-out-account-card.md).

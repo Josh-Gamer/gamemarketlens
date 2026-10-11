@@ -138,18 +138,25 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
   const quiet = statusOnly && ((state.status === "checking" && !retrying) ||
     (authenticated && ordinaryConfirmation && !state.revocationReadFailure) || (state.status === "anonymous" &&
       (!state.note || state.note === "Sign in to continue.")));
+  const signedOutCard = expanded && !statusOnly && state.status === "anonymous";
+  const registrationNotice = publicSignup === "enabled"
+    ? "Create account opens the secure identity page for password setup and email verification."
+    : publicSignup === "disabled" ? "Self-service registration is not available."
+      : publicSignup === "unavailable" ? "Registration status is temporarily unavailable. Sign in is still available."
+        : "Checking registration availability.";
   return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-account-controls={!statusOnly} data-session-display={display} data-session-quiet={quiet}>
-    <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
+    <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}${signedOutCard ? ` ${styles.signInCard}` : ""}`}>
+      {signedOutCard ? <h2 className={styles.signInTitle}><UiText text="Sign in to GameMarketLens" /></h2> : null}
       <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>
         <span className={unavailableNotice ? styles.statusTitle : state.status === "checking" ? styles.checkingStatus : undefined}>
           {state.status === "checking" ? <ActivityIndicator /> : null}
-          <UiText text={statusText} />
+          <UiText text={signedOutCard && !state.busy ? "Sign in to manage your account and open saved reports." : statusText} />
         </span>
         {!statusOnly && authenticated && state.accountEmail ? <span className={styles.accountIdentity}>
           <span><UiText text="Signed in as" /></span><bdi>{state.accountEmail}</bdi>
         </span> : null}
         {unavailableNotice ? <span className={styles.statusDetail}><UiText text={unavailableDetail} /></span>
-          : state.status === "anonymous" && state.note ? <span><br /><UiText text={accountNotice(state.note)} /></span> : null}
+          : state.status === "anonymous" && state.note && !(signedOutCard && state.note === "Sign in to continue.") ? <span><br /><UiText text={accountNotice(state.note)} /></span> : null}
       </p>
       {!statusOnly && summary ? <div className={styles.actions}>
         {!expanded && <Button type="button" disabled={!authenticated || state.busy} aria-expanded={onOpen ? undefined : securityOpen} aria-controls={onOpen ? undefined : "account-security"}
@@ -178,9 +185,10 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
             setRetrying(true);
             void account.check().finally(() => { if (mounted.current) setRetrying(false); });
           }}><UiText text={"Check login status"} /></Button> : null}
+      {signedOutCard ? <p className={styles.registrationHint}><UiText text={registrationNotice} /></p> : null}
     </div>
     {!statusOnly && state.status === "anonymous" ? <>
-      <p>{publicSignup === "enabled" ? <UiText text={"Create account opens the secure identity page for password setup and email verification."} /> : publicSignup === "disabled" ? <UiText text={"Self-service registration is not available."} /> : publicSignup === "unavailable" ? <UiText text={"Registration status is temporarily unavailable. Sign in is still available."} /> : <UiText text={"Checking registration availability."} />}</p>
+      {!signedOutCard ? <p><UiText text={registrationNotice} /></p> : null}
       <details className={styles.advanced}>
         <summary><UiText text={"Registration, verification & account help"} /></summary>
         <p><UiText text={"GameMarketLens does not receive your password or email verification code. Complete these steps on the identity page."} /></p>

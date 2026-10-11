@@ -949,6 +949,7 @@
   "Too many requests. Try checking your session later.": "請求過於頻繁，請稍後再檢查工作階段。",
   "Your session could not be confirmed. Check again when ready.": "未能確認你的工作階段，請在準備好後重試。",
   "The session changed. Previous private work was cleared.": "工作階段已變更，之前的私密工作內容已清除。",
+  "Sign in to manage your account and open saved reports.": "登入以管理帳戶並查看已儲存的報告。",
   "Sign in to continue.": "請登入以繼續。",
   "Your session could not be confirmed.": "未能確認你的工作階段。",
   "Your session is no longer available. Sign in again to continue.": "你的工作階段已不可用，請重新登入以繼續。",

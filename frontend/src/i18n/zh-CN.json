@@ -949,6 +949,7 @@
   "Too many requests. Try checking your session later.": "请求过于频繁，请稍后再检查会话。",
   "Your session could not be confirmed. Check again when ready.": "未能确认你的会话，请在准备好后重试。",
   "The session changed. Previous private work was cleared.": "会话已变更，之前的私密工作内容已清除。",
+  "Sign in to manage your account and open saved reports.": "登录以管理账户并查看已保存的报告。",
   "Sign in to continue.": "请登录以继续。",
   "Your session could not be confirmed.": "未能确认你的会话。",
   "Your session is no longer available. Sign in again to continue.": "你的会话已不可用，请重新登录以继续。",
