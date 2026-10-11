@@ -21,6 +21,9 @@ from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
 )
 
 ADMINISTRATION_SECURITY_CONTRACT = "gml-security-v26-administration"
+ALLOWANCE_SECURITY_CONTRACTS = frozenset(
+    {ADMINISTRATION_SECURITY_CONTRACT, "gml-security-v27-controlled-policy"}
+)
 
 
 class OwnedDailyAllowance(StrictRecord):
@@ -44,11 +47,9 @@ def effective_daily_limits(
     admitted behavior stays unchanged. The caller owns schema admission,
     authentication, owner locking and the surrounding transaction.
     """
-    if admitted_profile in PRODUCT_EXECUTION_CONTRACTS - {
-        ADMINISTRATION_SECURITY_CONTRACT
-    }:
+    if admitted_profile in PRODUCT_EXECUTION_CONTRACTS - ALLOWANCE_SECURITY_CONTRACTS:
         return policy
-    if admitted_profile != ADMINISTRATION_SECURITY_CONTRACT:
+    if admitted_profile not in ALLOWANCE_SECURITY_CONTRACTS:
         raise PersistenceValidationError()
     raw = session.scalar(
         text("SELECT gmi.read_owned_daily_product_allowance(:owner,:day,:policy)"),

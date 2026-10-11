@@ -421,6 +421,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v24-session-intent",
                         "gml-security-v25-session-idle60",
                         "gml-security-v26-administration",
+                        "gml-security-v27-controlled-policy",
                     }:
                         return
                 admit_product_transaction(self._session)

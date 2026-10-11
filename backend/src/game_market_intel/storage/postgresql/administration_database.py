@@ -3,11 +3,11 @@
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from game_market_intel.storage.postgresql.administration_catalog import (
-    admit_administration_catalog,
-)
 from game_market_intel.storage.postgresql.administration_principal import (
     admit_administration_principal,
+)
+from game_market_intel.storage.postgresql.controlled_policy_catalog import (
+    admit_administration_version,
 )
 
 
@@ -22,7 +22,7 @@ def admit_administration_database(engine: Engine) -> None:
             ).one()
             if tuple(identity) != (engine.url.database, engine.url.username):
                 raise ValueError
-            admit_administration_catalog(connection)
+            admit_administration_version(connection)
             admit_administration_principal(connection)
     except Exception:
         raise ValueError("Administration database admission failed.") from None

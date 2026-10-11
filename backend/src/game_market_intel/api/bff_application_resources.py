@@ -430,6 +430,7 @@ class BffApplicationResources:
                     "gml-security-v24-session-intent",
                     "gml-security-v25-session-idle60",
                     "gml-security-v26-administration",
+                    "gml-security-v27-controlled-policy",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -443,6 +444,7 @@ class BffApplicationResources:
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
+                            "gml-security-v27-controlled-policy",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
@@ -452,6 +454,7 @@ class BffApplicationResources:
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
+                            "gml-security-v27-controlled-policy",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
@@ -460,12 +463,14 @@ class BffApplicationResources:
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
+                            "gml-security-v27-controlled-policy",
                         }
                         self._source_schedule_schema = admitted_profile in {
                             "gml-security-v23-source-schedule",
                             "gml-security-v24-session-intent",
                             "gml-security-v25-session-idle60",
                             "gml-security-v26-administration",
+                            "gml-security-v27-controlled-policy",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True
@@ -669,7 +674,10 @@ class BffApplicationResources:
 
             administration = None
             manual_lookup: ManualRecoveryLookupFactory | None = None
-            administration_schema = profiles == {"gml-security-v26-administration"}
+            administration_schema = len(profiles) == 1 and profiles <= {
+                "gml-security-v26-administration",
+                "gml-security-v27-controlled-policy",
+            }
             if config.administration is not None:
                 if not administration_schema:
                     raise RuntimeError("Administration migration is required.")

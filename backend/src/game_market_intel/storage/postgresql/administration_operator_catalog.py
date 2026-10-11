@@ -1,13 +1,24 @@
-"""Exact SC26 metadata adapter for the existing psycopg operator connection."""
+"""Exact supported metadata adapter for the existing psycopg operator connection."""
 
-from game_market_intel.storage.postgresql import administration_catalog as catalog
+from game_market_intel.storage.postgresql import (
+    administration_catalog,
+    controlled_policy_catalog,
+)
 from game_market_intel.storage.postgresql.account_export import Connection
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
 
 
-def admit_operator_administration_catalog(connection: Connection) -> None:
+def admit_operator_administration_catalog(
+    connection: Connection, *, controlled: bool = False
+) -> None:
+    catalog = controlled_policy_catalog if controlled else administration_catalog
+    expected = (
+        controlled_policy_catalog.CONTROLLED_POLICY_SHA256
+        if controlled
+        else administration_catalog.ADMINISTRATION_SHA256
+    )
     relations = [
         list(row.values())
         for row in connection.execute(catalog.RELATIONS_SQL).fetchall()
@@ -42,5 +53,5 @@ def admit_operator_administration_catalog(connection: Connection) -> None:
             for row in connection.execute(catalog.TRIGGERS_SQL).fetchall()
         ],
     }
-    if catalog_fingerprint(snapshot) != catalog.ADMINISTRATION_SHA256:
+    if not expected or catalog_fingerprint(snapshot) != expected:
         raise ValueError("Administration operator catalog is incompatible.")

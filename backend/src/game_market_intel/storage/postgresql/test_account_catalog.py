@@ -39,14 +39,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
             "AND p.pronargs=0"
         )
     ).scalar_one()
-    if isinstance(marker, str) and marker.strip() == (
-        "SELECT 'gml-security-v26-administration'::text"
-    ):
-        from game_market_intel.storage.postgresql.administration_catalog import (
-            admit_administration_catalog,
+    if isinstance(marker, str) and marker.strip() in {
+        "SELECT 'gml-security-v26-administration'::text",
+        "SELECT 'gml-security-v27-controlled-policy'::text",
+    }:
+        from game_market_intel.storage.postgresql.controlled_policy_catalog import (
+            admit_administration_version,
         )
 
-        admit_administration_catalog(connection)
+        admit_administration_version(connection)
         return
     elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v25-session-idle60'::text"

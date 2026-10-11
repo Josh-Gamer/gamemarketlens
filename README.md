@@ -22,9 +22,12 @@ adjustments from incident, execution and fee inspection. Changes require current
 server-side authority, recent sign-in confirmation and an audited idempotent
 receipt; reading does not generate research or settle unknown fees. Management
 is disabled by default. Its dedicated database role, stable administrator binding
-and production configuration require separate adoption. Public daily parameters
-remain inactive and public registration remains closed. See the
-[implementation and acceptance record](docs/project/protected-administration-policy.md).
+and production configuration require separate adoption. Ordinary daily limits,
+product cooldown and manual response review have an audited operator activation
+and restoration boundary; deployment alone never enables them. Public registration
+remains closed. See the [management record](docs/project/protected-administration-policy.md),
+[controlled policy adoption](docs/project/controlled-policy-activation.md) and
+[adopted runtime baseline](docs/project/runtime-baseline.md).
 
 ## The report workflow
 

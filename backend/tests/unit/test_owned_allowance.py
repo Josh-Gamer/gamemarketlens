@@ -13,6 +13,7 @@ from game_market_intel.storage.postgresql.model_queue_budget_catalog import (
 )
 from game_market_intel.storage.postgresql.owned_allowance import (
     ADMINISTRATION_SECURITY_CONTRACT,
+    ALLOWANCE_SECURITY_CONTRACTS,
     OwnedDailyAllowance,
     effective_daily_limits,
 )
@@ -39,10 +40,13 @@ def read(session: Session, profile: str = ADMINISTRATION_SECURITY_CONTRACT) -> A
     )
 
 
-def test_valid_projection_uses_changed_limits_with_original_policy_version() -> None:
+@pytest.mark.parametrize("profile", sorted(ALLOWANCE_SECURITY_CONTRACTS))
+def test_valid_projection_uses_changed_limits_with_original_policy_version(
+    profile: str,
+) -> None:
     session = Mock(spec=Session)
     session.scalar.return_value = VALUE.model_dump(mode="json")
-    assert read(session) == CHANGED
+    assert read(session, profile) == CHANGED
     assert session.scalar.call_args.args[1] == {
         "owner": STATE.target_user_id,
         "day": STATE.day,
@@ -52,7 +56,7 @@ def test_valid_projection_uses_changed_limits_with_original_policy_version() -> 
 
 @pytest.mark.parametrize(
     "profile",
-    sorted(PRODUCT_EXECUTION_CONTRACTS - {ADMINISTRATION_SECURITY_CONTRACT}),
+    sorted(PRODUCT_EXECUTION_CONTRACTS - ALLOWANCE_SECURITY_CONTRACTS),
 )
 def test_predecessor_does_not_query_absent_allowance_objects(profile: str) -> None:
     session = Mock(spec=Session)

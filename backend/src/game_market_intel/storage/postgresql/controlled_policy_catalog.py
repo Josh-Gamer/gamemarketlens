@@ -1,0 +1,84 @@
+"""SC27 complete metadata; activation state remains independently audited data."""
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.administration_catalog import (
+    EXTRA_TYPES_SQL,
+    SCHEMA_SQL,
+    TRIGGERS_SQL,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    _CATALOG_TEMPLATE,
+    CatalogLimits,
+    catalog_fingerprint,
+)
+
+CONTRACT = "gml-security-v27-controlled-policy"
+REVISION = "r6cp0058"
+# Isolated PostgreSQL18.6 preparation; independent migration acceptance is required.
+# 93 tables, 722 columns, 1384 constraints, 192 indexes, 233 policies, 167 functions.
+CONTROLLED_POLICY_SHA256 = (
+    "08a43a8245026de83e835bf316821e0af0d3091ec3301d45c28f5cda944c969b"
+)
+LIMITS = CatalogLimits(94, 723, 1385, 193, 234, 168)
+CATALOG_SQL = _CATALOG_TEMPLATE.format(**LIMITS._asdict())
+RELATIONS_SQL = """
+SELECT c.relname,c.relkind FROM pg_class c JOIN pg_namespace n
+    ON n.oid=c.relnamespace WHERE n.nspname='gmi'
+ORDER BY c.relname LIMIT 286
+"""
+FUNCTION_NAMES_SQL = """
+SELECT DISTINCT p.proname FROM pg_proc p JOIN pg_namespace n
+    ON n.oid=p.pronamespace WHERE n.nspname='gmi'
+ORDER BY p.proname LIMIT 168
+"""
+
+
+def controlled_policy_snapshot(connection: Connection) -> object:
+    relations = connection.execute(text(RELATIONS_SQL)).all()
+    functions = connection.execute(text(FUNCTION_NAMES_SQL)).scalars().all()
+    return {
+        "relations": [list(row) for row in relations],
+        "schema": [list(row) for row in connection.execute(text(SCHEMA_SQL)).all()],
+        "extra_types": connection.scalar(text(EXTRA_TYPES_SQL)),
+        "catalog": connection.execute(
+            text(CATALOG_SQL),
+            {
+                "tables": [name for name, kind in relations if kind != "i"],
+                "functions": list(functions),
+            },
+        ).scalar_one(),
+        "triggers": [list(row) for row in connection.execute(text(TRIGGERS_SQL)).all()],
+    }
+
+
+def admit_controlled_policy_catalog(connection: Connection) -> None:
+    if (
+        not CONTROLLED_POLICY_SHA256
+        or catalog_fingerprint(controlled_policy_snapshot(connection))
+        != CONTROLLED_POLICY_SHA256
+    ):
+        raise ValueError("Controlled policy catalog is incompatible.")
+
+
+def admit_administration_version(connection: Connection) -> str:
+    """Only the exact supported predecessor/successor; no failed-gate fallback."""
+    from game_market_intel.storage.postgresql.administration_catalog import (
+        CONTRACT as PREDECESSOR,
+    )
+    from game_market_intel.storage.postgresql.administration_catalog import (
+        admit_administration_catalog,
+    )
+    from game_market_intel.storage.postgresql.security_contract import (
+        latest_security_profile,
+    )
+
+    profile = latest_security_profile(connection)
+    if profile == CONTRACT:
+        admit_controlled_policy_catalog(connection)
+    elif profile == PREDECESSOR:
+        admit_administration_catalog(connection)
+    else:
+        raise ValueError("Administration policy revision is incompatible.")
+    return profile
