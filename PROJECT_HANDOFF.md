@@ -7,24 +7,31 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
-saved-image correction8cddcc72 is FF-pushed; actual CI38134230798 passed12,995
-backend/two existing skips, dual typing, static and offline CLI. Unchanged UI
-proof is retained; skipped frontend gates are not a new frontend pass.
-The renewed11:18:02-11:48:02Z adoption committed SC26/r6am0057 at11:25:22Z;
-independent catalog/data/19-function principal readback passed11:26:52Z.
-The exact main-account grant was committed/read back11:28:30Z. Only two approved
-Render management settings were applied. Resume deploy dep-db5n7f2jnfac73b2n0qg
-is Live/readiness204; original admission was restored/read back11:37:01Z.
-Two slots, spent333353720/held531144000 usd_nano and public/manual-check closure
-remain. The first failed migration is historical and remains recorded.
-Hosted acceptance FAILED: fresh saved-credential login/session/access reads
-succeeded, but the management summary returned403 and hid the entry. No repeated
-production attempt or model call was made; the write window closed11:41:03Z.
-Investigate the ordinary-login versus management-reauthentication read ordering,
-then complete hosted administrator/ordinary-account and saved-report acceptance.
-The management centre is not yet fully accepted. Preserve all failed evidence.
-After management adoption, adjust the approved signed-out login card and continue
-the rest of the existing Goal.
+SC26/r6am0057, its exact main-account grant and two restricted Render settings
+were adopted and independently read back; the SQL window closed11:41:03Z.
+Confirmation-order correction4cf271b6 is FF-pushed. [Actual CI38137478850](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38137478850)
+passed12,995 backend/two existing skips,1,530 frontend,162 extension, dual1081-file
+typing,1442-file static checks, production build/loader and guarded offline CLI.
+Local43 focused cases/typecheck and three-language200%/320/390/640 passed.
+The user explicitly allowed this slice to retain prior100% layout evidence;
+final new-copy actual100% is DEFERRED - NOT PASSED, not a standing waiver.
+Auto-deploy dep-db5nr4avcj2c73er5b3g is Live on4cf271b6. At12:19-12:21Z, saved-
+credential management confirmation, account search/selection, summary, incident,
+execution/fee/admission/timeline reads passed; refresh retained confirmation.
+Unconfirmed access made no protected data read. Ordinary gmltest4 access returned
+403 while its session stayed200 and its menu had no management entry. Existing
+October9 Sekiro reopened with14 sections, saved English,1920px artwork and PDF
+button readiness; no new model task or PDF download was performed.
+The user's additional gmltest4 check confirmed its long-term exemption and no
+allowance form; no production quota increment ran or is claimed passed.
+Platform admission remains enabled, slots0/2, spent333353720/held531144000
+usd_nano, public daily policy/registration/manual provider checks off and USD7.
+This supersedes only pending hosted confirmation-order acceptance in the earlier
+SC26 observation; original migration/callback/summary403 and diagnostic failures
+remain. A transcript credential exposure remains recorded; no rotation is claimed.
+The hosted screenshot is retained as original JPEG; two native PNG captures timed
+out, not passed. The earlier local native200% PNG remains valid in its own scope.
+Next: the approved signed-out login card, then the rest of the existing Goal.
 
 October10 UTC: [idle60/recovery and status layout](docs/project/session-idle60-recovery.md)
 material60e04395 is FF-pushed from codex/session-idle60-recovery.

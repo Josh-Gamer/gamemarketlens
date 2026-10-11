@@ -3,6 +3,26 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — Management confirmation ordering and hosted acceptance
+
+[Primary record](../project/protected-administration-policy.md):4cf271b6 is
+FF-pushed; actual CI38137478850/job114464216451 passed12,995 backend/two existing
+skips,1,530 frontend,162 extension, dual typing, static, build/loader and offline
+CLI. Auto-deploy dep-db5nr4avcj2c73er5b3g is Live. After purpose-bound confirmation,
+main-account search/selection and all four incident-detail reads returned200;
+refresh did not request another confirmation. Ordinary gmltest4 was refused403
+without losing its session. Its long-term exemption correctly offers no personal
+quota adjustment; the user's additional check did not increment production quota.
+Existing saved-report/English/artwork/PDF readiness passed without generation.
+SC26, two slots, old fees and inactive public/manual policies remain. This closes
+the earlier hosted read-order failure within that scope, preserving its evidence.
+Local43 focused cases/typecheck and three-language200%/320/390/640 passed; the
+user explicitly allowed prior100% layout reuse, with final new-copy100% deferred,
+NOT PASSED. Full local suites were NOT RERUN - actual CI-owned. Hosted native PNG
+capture timed out twice; the original JPEG is retained without conversion. The
+transcript credential incident remains open as recorded, with no rotation claim.
+Continue the approved login-card adjustment and remaining Goal; no full-Goal close.
+
 ## October11 UTC — SC26 adopted-image compatibility correction
 
 [Primary record](../project/protected-administration-policy.md): the first
