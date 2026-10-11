@@ -64,16 +64,26 @@ else:
     from tests.unit.test_web_bundle import write_bundle
 
 
-def safe_page(response: httpx.Response, status: int) -> None:
+def safe_page(
+    response: httpx.Response, status: int, *, password_evidence: bool | None = None
+) -> None:
+    assert status in (401, 503)
     assert response.status_code == status
     assert response.headers["content-type"] == "text/html; charset=utf-8"
     assert "location" not in response.headers
-    assert response.content == callback_failure(status).body  # type: ignore[arg-type]
+    expected = callback_failure(
+        401 if status == 401 else 503, password_evidence=password_evidence
+    )
+    assert response.content == expected.body
     assert all(response.headers[name] == "no-store" for name in PRIVATE_CACHE_HEADERS)
     assert response.headers["referrer-policy"] == "no-referrer"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "default-src 'none'" in response.headers["content-security-policy"]
-    assert b'href="/"' in response.content
+    link = b'href="/"' if password_evidence is None else b'href="/login"'
+    assert link in response.content
+    assert ("Accept-Language" in response.headers["vary"]) == (
+        password_evidence is not None
+    )
     assert b"<script" not in response.content
     assert b"GameMarketLens" in response.content
     assert response.content.count(b"<style>") == 1

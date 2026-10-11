@@ -21,6 +21,7 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.authentication.password_revalidation import (
+    PasswordEvidenceUnavailable,
     PasswordRevalidationUnavailable,
 )
 from game_market_intel.storage.auth import (
@@ -111,11 +112,12 @@ def test_actual_protocol_dependency_outage_reaches_503_html(
 
 
 @pytest.mark.parametrize(
-    "error,status",
+    "error,status,password_evidence",
     [
-        (SessionAuthorizationRequired(), 401),
-        (PasswordRevalidationUnavailable(), 503),
-        (RuntimeError("PRIVATE-INTERNAL-CONTRACT"), 503),
+        (SessionAuthorizationRequired(), 401, None),
+        (PasswordRevalidationUnavailable(), 503, False),
+        (PasswordEvidenceUnavailable(), 503, True),
+        (RuntimeError("PRIVATE-INTERNAL-CONTRACT"), 503, None),
     ],
 )
 def test_handoff_preserves_typed_revalidation_and_internal_failure(
@@ -123,6 +125,7 @@ def test_handoff_preserves_typed_revalidation_and_internal_failure(
     monkeypatch: pytest.MonkeyPatch,
     error: Exception,
     status: int,
+    password_evidence: bool | None,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     def fail(
@@ -143,7 +146,7 @@ def test_handoff_preserves_typed_revalidation_and_internal_failure(
             )
             before = provider.token_count
             result = await login(client, provider, "sign-in")
-            safe_page(result, status)
+            safe_page(result, status, password_evidence=password_evidence)
             assert provider.token_count == before + 1 and memory.rows == previous
             assert "PRIVATE-INTERNAL-CONTRACT" not in result.text + caplog.text
 

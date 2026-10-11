@@ -15,7 +15,12 @@ changes. New49 cases passed; adjacent356 passed/one stale exact enum expectation
 failed, then the corrected133-case owner passed. Eight-file static and nine-file
 focused typing pass. User-confirmed100%/200% plus18 language/category/reflow
 combinations at320/390/640 CSS px and keyboard/return action passed. Complete
-local gates NOT RERUN - CI-owned. Material push/actual CI/deployment remain pending.
+local gates NOT RERUN - CI-owned. First material7e0ca75b was FF-pushed; actual
+CI38178294061/job114585250246 failed one old generic-page assertion after13053
+passes/two skips. The scoped test correction retains security assertions and
+adds the absent-evidence case:34 affected integration tests, two-file static and
+seven-owner focused typing pass. Runtime/browser bytes are unchanged. Corrected
+material CI and auto-deployment remain pending; the first failed gate is retained.
 
 [B restoration and allowance](docs/project/account-restoration-allowance.md)
 already passed: restoration20:31Z, independent readback20:32Z, main-admin one

@@ -77,8 +77,24 @@ and fresh external test/cache boundary were verified before execution.
   existing test owner resolved import discovery, without ignoring errors.
 - An added import separator produced I001; the extra blank line alone was
   removed and the affected lint/format check passed.
+- First material7e0ca75b was FF-pushed. Actual CI38178294061/job114585250246
+  passed1463-file formatting/lint and dual1091-file typing, then failed one
+  legacy integration assertion:13053 passed/two existing skips. Its helper
+  still required generic503 bytes/root navigation for the newly typed password
+  dependency. The BFF lifespan wrapped that assertion as a resource-lifecycle
+  error; the product response already contained the new finite diagnostic.
+  A focused reproduction retained one failure/two passes. The exact helper now
+  selects the approved category while retaining every cache/CSP/cookie/privacy
+  assertion, and adds the absent-evidence case. Both affected integration files
+  then passed34 cases; two-file lint/format and seven-owner focused typing passed.
+  A tests-only typing invocation first omitted the source root and reported53
+  import/untyped-derived errors; including the actual callback source owner
+  resolved discovery without ignores or configuration changes. Runtime and
+  browser bytes did not change, so completed visual acceptance is retained.
 - Complete local backend/Linux/win32 typing/CLI: NOT RERUN - CI-owned.
-  Frontend/extension source is unchanged; actual classifier selects applicability.
+  Corrected material requires its own actual CI; the failed run is not erased
+  or rerun unchanged. Its CLI was skipped, not passed. Frontend/extension source
+  is unchanged; actual classifier selects applicability.
 - Task-PG/migration rehearsal: NOT APPLICABLE; no SQL or DB interface changed.
   Gateway mocks establish error semantics, not new live PostgreSQL acceptance.
 - Real Chrome: user explicitly set and confirmed100% and200% on the same

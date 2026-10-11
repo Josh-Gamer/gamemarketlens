@@ -11,8 +11,13 @@ failure, with English/Simplified/Traditional copy and deliberate /login return.
 No safety predicate, SQL, session, fee or account write changes. New49 cases,
 corrected133-case handoff owner, other adjacent224 cases, static/focused typing
 and user-confirmed100%/200% plus320/390/640 reflow passed. The original stale-enum
-failure and preparation issues are retained. Complete local suites NOT RERUN -
-CI-owned. Material delivery, actual CI and auto-deployment remain pending.
+failure and preparation issues are retained. First material7e0ca75b was FF-pushed;
+CI38178294061/job114585250246 failed the old generic503 helper expectation
+(13053 passed/two skips). Focused reproduction confirmed the mismatch; corrected
+typed expectations preserve security checks and add absent evidence. Both affected
+integration files passed34 cases, static/focused typing passed, and runtime/
+browser bytes are unchanged. Complete local suites NOT RERUN - CI-owned.
+Corrected material CI and deployment remain pending; original failure is retained.
 Next priority: management batch read/alert grading, then bounded compatibility
 convergence; B acceptance remains complete and the original Goal stays open.
 
