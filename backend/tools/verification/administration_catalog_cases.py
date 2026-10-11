@@ -16,6 +16,7 @@ from game_market_intel.storage.postgresql import (
     administration_incident_schema,
     administration_recovery_schema,
     public_product_risk_schema,
+    saved_image_read_catalog,
 )
 from game_market_intel.storage.postgresql.administration_catalog import (
     ADMINISTRATION_SHA256,
@@ -31,6 +32,7 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 from game_market_intel.storage.postgresql.session_idle60_catalog import (
     admit_session_idle60_catalog,
 )
+from tools.verification import administration_saved_image_cases
 from tools.verification import postgresql_foundation as pg
 from tools.verification.daily_product_pg import verify as bootstrap
 from tools.verification.native_identity_pg import snapshot_data
@@ -95,6 +97,9 @@ def drift(admin):
         "CREATE TABLE gmi.zz_drift(id integer)",
         "CREATE TYPE gmi.zz_drift AS ENUM('invalid')",
         "GRANT CREATE ON SCHEMA gmi TO gmi_administration_runtime",
+        f"DROP FUNCTION gmi.{saved_image_read_catalog.SIGNATURE}",
+        f"ALTER FUNCTION gmi.{saved_image_read_catalog.SIGNATURE} "
+        "SET search_path=public",
     )
     for change in changes:
         with admin.connect() as c:
@@ -196,8 +201,22 @@ def verify(resources, output):
                 == "r5si0056"
             )
         assert snapshot_data(admin) == before
+        with migration.connect() as c:
+            c.execute(text("SET LOCAL ROLE gmi_schema_owner"))
+            assert (
+                c.scalar(
+                    text(
+                        "SELECT to_regprocedure(:signature)",
+                    ),
+                    dict(signature="gmi." + saved_image_read_catalog.SIGNATURE),
+                )
+                is None
+            )
+        image_drifts = administration_saved_image_cases.verify(migration)
+        assert snapshot_data(admin) == before
         with migration.begin() as c:
             pg._run_alembic(c, "upgrade", REVISION)
+            saved_image_read_catalog.admit(c)
         after = snapshot_data(admin)
         assert set(after) - set(before) == set(TABLES)
         assert {key: value for key, value in after.items() if key in before} == before
@@ -237,6 +256,9 @@ def verify(resources, output):
             missing_runtime_role_refused=True,
             open_or_active_admission_refused=True,
             exact_predecessor_rollback=True,
+            absent_image_installation_rolled_back=True,
+            adopted_image_preserved=True,
+            adopted_image_mutations_refused=image_drifts,
             predecessor_data_preserved=True,
             empty_grants_and_disabled_manual_policy=True,
             metadata_readback_principals=7,

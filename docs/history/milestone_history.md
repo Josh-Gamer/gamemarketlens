@@ -1,7 +1,21 @@
 # Milestone history
 
-Status: dated and bounded historical entries, with compatibility navigation.
-The [handoff](../../PROJECT_HANDOFF.md) owns current adopted state.
+Status: historical entries retain their dated scope and compatibility navigation.
+The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
+
+## October11 UTC — SC26 adopted-image compatibility correction
+
+[Primary record](../project/protected-administration-policy.md): the first
+production attempt rolled back to SC25 and safely restored admission/service;
+two newly created restricted roles remain inert. Read-only comparison and isolated
+reproduction identified the previously adopted saved-image function omitted from
+the SC26 complete catalog. The correction verifies/preserves that function and
+adds it atomically on a clean predecessor. Native absent/adopted rollback, drift
+and SC25/SC26 startup checks passed, plus66 focused cases and typing/static checks.
+Original production and diagnostic/test failures remain recorded. No grant,
+management configuration, public policy or paid call was applied. Corrected Git /
+actual CI / compatible deployment precede the user's renewed migration authority.
+Unchanged visual acceptance is retained; full local suites remain CI-owned.
 
 ## October11 UTC — Protected management implementation and compatible deployment
 

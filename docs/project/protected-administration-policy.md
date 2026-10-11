@@ -922,8 +922,13 @@ administrator grants and Render settings require the specific approval below.
    blocks migration. Preserve all fee holds and data. In one migration-role
    transaction run only r5si0056 to r6am0057 through the verified Alembic entry,
    with the installer's 3s lock and 10s statement bounds. Verify the final
-   f9d14f3e5b33007b99da8dd16f3d627f1060fed57d73388b21db6f2f9447c3b1
-   fingerprint before commit and independently read it back afterward.
+   3a78a19fc3e49c9a9d1d987c2f430710aa3f0eaf4c305585f9282d68440d6537
+   fingerprint before commit and independently read it back afterward. This
+   corrected fingerprint includes the already adopted read_saved_report_image
+   function; an existing definition must match its separate frozen catalog.
+   Deploy the corrected SC25-compatible code before this corrected SC26 adoption.
+   Previously created inert roles may be reused only after exact attribute and
+   membership comparison; do not recreate or broaden them.
 4. Independently admit the new login against the complete SC26 catalog and exact
    19-function interface. Under separate authority, call only
    configure_administration_grant(uuid,uuid,uuid,text,text,integer,text[],text)
@@ -956,4 +961,55 @@ administrator grants and Render settings require the specific approval below.
    with its current revision and a new recorded request UUID; never erase audit
    history. Preserve new roles inert if cleanup would require unapproved changes.
    Stop on mismatch or failure, record the completed boundary and safe service
-   state, and do not silently repeat a failed production attempt.
+   state; never silently repeat a failed production attempt.
+
+## October11 failed production adoption and saved-image catalog correction
+
+Implementation evidence; supersedes only the earlier SC26 fingerprint and
+incomplete predecessor fixture. The failed attempt and its original diagnostics
+remain failures, not successful migration evidence.
+
+- The authorized10:10:25-10:40:25UTC attempt created the two restricted roles,
+  closed admission and suspended the service. The migration raised the bounded
+  FoundationVerificationError wrapper and rolled back. No grant or Render
+  administration setting was applied. Independent10:38:15 readback confirmed
+  SC25/V3, original admission, two slots and unchanged333353720 spent /
+  531144000 held usd_nano. The new roles have no gmi function capability and
+  remain inert. Resume deploy dep-db5mcdnlk1mc73agkf80 became Live; readiness204.
+- The first role-boundary hypothesis was not supported: the isolated old sequence
+  succeeded, failing that diagnostic's expectation. Both databases have a
+  SELECT(version_num) column grant despite lacking whole-table SELECT. This
+  failed diagnostic and container716a43921a03 are retained.
+- Read-only production metadata comparison found exactly one extra function
+  relative to the synthetic SC25 predecessor: the previously approved
+  read_saved_report_image(uuid,text,text,integer,text,boolean). All shared
+  function and other catalog-row digests matched. No report body was read.
+  Adding this exact function to isolated SC26 reproduces rejection by the old
+  full-catalog fingerprint. The original production wrapper did not retain its
+  inner error, so additional original causes cannot be retrospectively excluded.
+- SC26 now verifies the existing image capability or installs it atomically when
+  absent, then covers165 functions in its complete frozen projection. It never
+  removes or rewrites an existing image function to satisfy admission. Its new
+  hash is3a78a19fc3e49c9a9d1d987c2f430710aa3f0eaf4c305585f9282d68440d6537.
+  Statement10s / lock3s bounds, permissions, fees and public-off controls remain.
+- Focused66 unit cases, two-file typing and four-file lint/format passed. The new
+  native check initially failed42501 at its own to_regprocedure assertion after
+  the successful absent-image rollback. The assertion now explicitly assumes
+  the schema-owner role; containerb2556d25a95a and the failure are retained.
+  Native catalog task0736f715db3a passed both absent/adopted image migration
+  paths, rollback/data preservation, seven-principal readback,16 SC26 mutations
+  and two pre-existing image mutations. Its final hash matches the corrected
+  fingerprint. Fresh compatibility task50426bab09e3 passed SC25 startup and
+  rollback, SC26 ordinary/management startup, early enablement and broad/duplicate
+  pool refusal, all affected consumers, exact disposal and zero provider calls.
+  Self-review confirmed the image definition/ACL stays separately frozen and
+  the full catalog still rejects drift. Unchanged UI/100%/200% proof is retained;
+  no visual or user-flow change occurred. Complete local suites are NOT RERUN -
+  CI-owned. Public architecture/workflow/sample documents have no new behavior
+  to amend; the legacy sample remains under docs/guides/legacy/sample_report.md.
+  Actual CI and corrected production adoption are still pending.
+- The user authorized migration after the fix. A fresh bounded window starts
+  only after native rehearsal, Git/actual CI and compatible Render deployment;
+  do not revive the ended window. Reuse approved memory credentials and exactly
+  matching inert roles. Preserve safe inner exception types/SQLSTATE/locations
+  in the helper, without arguments, raw SQL, credentials or report content.

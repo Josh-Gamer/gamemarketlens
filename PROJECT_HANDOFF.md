@@ -7,25 +7,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
-is FF-pushed from codex/protected-administration in material b6a1fe62 and scoped
-corrections through79504bae. [Full actual CI38129604656](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38129604656)
-passed12,995 backend/two existing skips,1,526 frontend,162 extension,1081-file
-dual typing, static/build/production-loader and zero-provider offline CLI gates.
-Native SC25/SC26 catalog, least-privilege, HTTP/replay and startup-compatibility
-checks retain their bounded proof; management account search/selection passed
-three-language actual100%/200%,320/390/640, keyboard/focus and failure recovery.
-Earlier typing, legacy-fixture and65th-asset build failures remain in the primary
-record. Only the finite file-count cap changes64 to65; all byte/security bounds
-remain. Render auto-deploy dep-db5lthmk1f9s73egah4g became Live10:04:22Z.
-Hosted readiness204, signed-out account rendering and management login guard
-passed; no authenticated management or saved-report acceptance is claimed.
-No production SQL, grant or administration configuration was changed here.
-The last independently adopted database/session baseline remains SC25/V3.
-SC26 role/grant/configuration adoption and its authenticated readback are next;
-public parameters and signup stay inactive, with two slots/USD7/old fees intact.
-Then complete the approved signed-out login-card adjustment and remaining Goal.
-Full local suites were NOT RERUN - CI-owned; unchanged native/browser checks
-were retained after the build-only correction, not reported as fresh reruns.
+through79504bae passed full CI38129604656 and was deployed. The first approved
+SC26 adoption rolled back; independent10:38:15Z readback confirms SC25/V3,
+original admission, two slots and unchanged old fees. Two restricted roles remain
+inert; no administrator grant or Render management configuration was applied.
+Recovery deploy dep-db5mcdnlk1mc73agkf80 is Live with readiness204.
+The production predecessor carries the adopted saved-image read function, which
+the original SC26 complete catalog omitted. The correction includes that exact
+capability and verifies existing definitions. New native catalog/rollback/drift
+and SC25/SC26 application compatibility checks passed, alongside66 focused tests,
+typing and lint/format. Earlier failures remain in the primary record.
+Correction Git/actual CI and compatible Render deployment precede the newly
+authorized bounded adoption. Public parameters/signup/manual checks remain off.
+Reuse valid memory credentials and exactly matching inert roles, then complete
+administrator/ordinary-account and saved-report readback. Unchanged browser
+100%/200% evidence is retained, not rerun; complete local suites are CI-owned.
+After management adoption, adjust the approved signed-out login card and continue
+the rest of the existing Goal.
 
 October10 UTC: [idle60/recovery and status layout](docs/project/session-idle60-recovery.md)
 material60e04395 is FF-pushed from codex/session-idle60-recovery.

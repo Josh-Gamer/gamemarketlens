@@ -18,10 +18,11 @@ CONTRACT = "gml-security-v26-administration"
 REVISION = "r6am0057"
 # Isolated PostgreSQL18.6 capture; validated independently by the migration gate.
 ADMINISTRATION_SHA256 = (
-    "f9d14f3e5b33007b99da8dd16f3d627f1060fed57d73388b21db6f2f9447c3b1"
+    "3a78a19fc3e49c9a9d1d987c2f430710aa3f0eaf4c305585f9282d68440d6537"
 )
-# 91 tables, 714 columns, 1365 constraints, 189 indexes, 227 policies, 164 functions.
-LIMITS = CatalogLimits(92, 715, 1366, 190, 228, 165)
+# Includes the independently adopted read_saved_report_image capability.
+# 91 tables, 714 columns, 1365 constraints, 189 indexes, 227 policies, 165 functions.
+LIMITS = CatalogLimits(92, 715, 1366, 190, 228, 166)
 CATALOG_SQL = _CATALOG_TEMPLATE.format(**LIMITS._asdict())
 RELATIONS_SQL = """
 SELECT c.relname,c.relkind FROM pg_class c JOIN pg_namespace n
@@ -31,7 +32,7 @@ ORDER BY c.relname LIMIT 281
 FUNCTION_NAMES_SQL = """
 SELECT DISTINCT p.proname FROM pg_proc p JOIN pg_namespace n
     ON n.oid=p.pronamespace WHERE n.nspname='gmi'
-ORDER BY p.proname LIMIT 165
+ORDER BY p.proname LIMIT 166
 """
 TRIGGERS_SQL = """
 SELECT c.relname,t.tgname,t.tgenabled,pg_get_triggerdef(t.oid)

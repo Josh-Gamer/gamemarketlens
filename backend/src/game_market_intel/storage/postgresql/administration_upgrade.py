@@ -11,6 +11,7 @@ from game_market_intel.storage.postgresql import (
     administration_recovery_upgrade,
     administration_web_upgrade,
     public_product_risk_upgrade,
+    saved_image_read_catalog,
 )
 from game_market_intel.storage.postgresql.administration_catalog import CONTRACT
 from game_market_intel.storage.postgresql.administration_principal import (
@@ -79,6 +80,9 @@ def install(connection: Connection) -> None:
     connection.execute(text("SELECT pg_advisory_xact_lock(18417,1)"))
     connection.execute(text("SELECT pg_advisory_xact_lock(18413,14)"))
     connection.execute(text(QUIESCENT))
+    # SC18+ installations may already carry this additive, read-only capability.
+    # Verify it exactly when present; install it inside this transaction otherwise.
+    saved_image_read_catalog.install(connection)
     administration_identity_upgrade.install(connection)
     public_product_risk_upgrade.install(connection)
     administration_allowance_upgrade.install(connection)
