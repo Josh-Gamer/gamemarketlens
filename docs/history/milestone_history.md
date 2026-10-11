@@ -3,6 +3,27 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — Controlled daily policy and manual-review activation
+
+[Primary receipt](../project/controlled-policy-activation.md): fbff6bb1 and
+receipt8c8c4a12 are FF-pushed; actual CI38149792325 passed12,996 backend/two
+existing skips, static/dual typing and guarded CLI. Unchanged frontend/extension
+were classifier-skipped. Isolated SC26→SC27 and exact seven-phase rehearsal
+passed, retaining corrected fixture failures. SC27/r6cp0058 and audited revision1
+enabled UTC5/8/USD10, product cooldown and manual review. Independent production
+schema/ACL/data/receipt checks passed; automatic recovery and old fees are intact.
+Resumed fbff6bb is Live/readiness204; original admission restored15:29:58Z,
+window closed15:30:38Z, active0/max2 and spent333353720/held531144000 usd_nano.
+V3/USD7/exemptions/public-signup closure remain. Hosted read supplement b19822fe
+is FF-pushed: management/daily-policy/manual-eligibility reads and the saved
+October9 report/44 facts/English/artwork/PDF readiness passed. Old unknown-fee
+stage correctly refuses a check without a saved-response ID. Receipt docs
+CI38151861801 passed its classified scope. B restore/ordinary allowance test
+remain open, followed by the user's newly prioritized bounded obsolete-runtime
+compatibility consolidation, then the remaining Goal. No model/provider GET,
+fee settlement or allowance mutation ran. Retained JPEG is not native-PNG proof;
+whole local suites were NOT RERUN because CI owns them.
+
 ## October11 UTC — Signed-out account card and completed100% supplements
 
 [Card record](../project/signed-out-account-card.md): material d7af6ad1 is

@@ -6,7 +6,31 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
+October11 UTC: [controlled policy activation](docs/project/controlled-policy-activation.md)
+material fbff6bb1 and production receipt8c8c4a12 are FF-pushed from
+codex/controlled-policy-activation. Actual CI38149792325/job114500667035 passed
+12,996 backend/two existing skips,1450-file static, dual1085-file typing and
+guarded offline CLI. Frontend/extension were classifier-skipped; no UI changed.
+Exact isolated migration/helper acceptance passed with original failures retained.
+SC27/r6cp0058, audited revision1 daily UTC5-success/8-dispatch/USD10-risk,
+product-scoped three-in-one-hour/three-hour cooldown and manual review are adopted.
+Independent catalog/ACL/data/policy/receipt checks passed. Compatible fbff6bb
+resumed Live as dep-db5qljl9fdbs73dper5g/readiness204; original admission restored
+15:29:58Z, window closed15:30:38Z. Active0/max2 and spent333353720/held531144000
+usd_nano unchanged; automatic review, V3, USD7 and exemptions remain.
+Public signup is closed. No new model/provider GET, settlement or allowance
+increment ran. Hosted supplement b19822fe is FF-pushed: purpose-confirmed management
+account/incident/fee/admission/manual-eligibility reads passed, as did the old
+report with44 facts, saved English,1920px artwork and PDF readiness. Missing
+saved-response ID correctly prevents checking the old unknown-fee stage.
+Receipt docs CI38151861801 passed its exact scope. B restoration and ordinary
+allowance test remain open; after their safe delivery point, the user's latest
+priority is bounded obsolete-runtime compatibility consolidation, preserving
+migration/data/session/fee-recovery/audit compatibility, then the remaining Goal.
+These facts supersede earlier SC26/current-schema, inactive daily/manual and
+pending hosted-read status only; dated failures and exclusions remain.
+
+Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings
 were adopted and independently read back; the SQL window closed11:41:03Z.
 Confirmation-order correction4cf271b6 is FF-pushed. [Actual CI38137478850](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38137478850)
