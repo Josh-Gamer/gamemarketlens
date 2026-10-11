@@ -16,7 +16,7 @@ const active = {
     absolute_expires_at: "2026-10-11T04:00:00Z" },
   csrf_token: "c1.test." + "a".repeat(43)
 };
-const access = { capabilities: ["observe"], reauthenticated: false };
+const access = { capabilities: ["observe"], reauthenticated: true };
 const summary = { observed_at: "2026-10-11T01:00:00Z", has_unread: true };
 const json = (data: unknown, status = 200, code?: string) => new Response(
   JSON.stringify({ data, warnings: [], errors: code ? [{ code }] : [] }),
@@ -68,6 +68,41 @@ describe("server-confirmed administration entry", () => {
       method: "POST", body: "{}", cache: "no-store", credentials: "same-origin", redirect: "error"
     });
     expect(fetcher.mock.calls[2][1].headers["X-GMI-CSRF"]).toBe(active.csrf_token);
+  });
+
+  it("keeps the confirmed entry before management reauthentication without requesting protected summary data", async () => {
+    const pendingAccess = { ...access, reauthenticated: false };
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockResolvedValueOnce(json(pendingAccess));
+    vi.stubGlobal("fetch", fetcher); const account = await create();
+    const { result } = renderHook(() => useAdministrationAccess(account));
+    await waitFor(() => expect(result.current.entry).toEqual({
+      status: "ready", access: pendingAccess, unread: null, summaryFailure: null
+    }));
+    act(() => result.current.refreshSummary());
+    expect(fetcher.mock.calls.map(call => call[0])).toEqual([
+      "/api/v1/session", "/api/v1/administration/access"
+    ]);
+    fetcher.mockResolvedValueOnce(json(access)).mockResolvedValueOnce(json(summary));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.entry).toMatchObject({ status: "ready", unread: true }));
+    expect(fetcher.mock.calls.filter(call => call[0].endsWith("/summary"))).toHaveLength(1);
+  });
+
+  it("discards a late unread response when the renewed access requires management confirmation", async () => {
+    const pending = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockResolvedValueOnce(json(access))
+      .mockReturnValueOnce(pending.promise);
+    vi.stubGlobal("fetch", fetcher); const account = await create();
+    const { result } = renderHook(() => useAdministrationAccess(account));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+    fetcher.mockResolvedValueOnce(json({ ...access, reauthenticated: false }));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.entry).toMatchObject({
+      status: "ready", access: { reauthenticated: false }, unread: null
+    }));
+    await act(async () => pending.resolve(json(summary)));
+    expect(result.current.entry).toMatchObject({ status: "ready", unread: null, summaryFailure: null });
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
 
   it("keeps an ordinary user's 403 local and never requests incident data", async () => {

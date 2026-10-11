@@ -28,7 +28,9 @@ export class AdministrationFixtureTransport extends BffTransport {
     options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     fixture.calls.push(operation); notify();
-    if (fixture.denied && operation.startsWith("administration")) {
+    const managementData = operation.startsWith("administration") &&
+      operation !== "administrationAccess" && operation !== "administrationReauthenticate";
+    if ((fixture.denied && operation.startsWith("administration")) || (!fixture.fresh && managementData)) {
       permit.deny?.(403); return failure("access_denied", 403);
     }
     if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices"].includes(operation))

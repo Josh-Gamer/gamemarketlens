@@ -20,7 +20,7 @@ export function AdministrationReauthentication({ account, denied }: { account: A
     else setFailed(true);
   }
   return <div className={styles.notice}>
-    <p><UiText text="Confirm your sign-in before changing allowances or requesting a manual cost check. No change is submitted by this confirmation." /></p>
+    <p><UiText text="Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees." /></p>
     <Button type="button" disabled={action.busy} onClick={() => void confirm()}>
       <UiText text={action.busy ? "Opening secure sign-in…" : "Confirm sign-in for management"} />
     </Button>

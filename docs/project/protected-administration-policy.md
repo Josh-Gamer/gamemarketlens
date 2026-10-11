@@ -3,8 +3,9 @@
 Role: in-progress implementation and bounded acceptance record.
 Base: a60b0e6ac48cdc8e89cd7ad11efc69082f02ab13; branch
 codex/protected-administration. Observation date: October10, 2026.
-This continues the existing Goal after SC25/V3 adoption; it is not a completed
-administrator capability, production grant or public opening.
+This continues the existing Goal after SC25/V3 adoption. October11 SC26 and the
+designated main-account grant are adopted as recorded below. Hosted management
+acceptance remains incomplete; public policy and registration remain closed.
 
 ## Approved scope and parameter decision
 
@@ -1012,4 +1013,70 @@ remain failures, not successful migration evidence.
   only after native rehearsal, Git/actual CI and compatible Render deployment;
   do not revive the ended window. Reuse approved memory credentials and exactly
   matching inert roles. Preserve safe inner exception types/SQLSTATE/locations
-  in the helper, without arguments, raw SQL, credentials or report content.
+  in the helper, excluding arguments, raw SQL, credentials and report content.
+
+## October11 bounded SC26 adoption and confirmation-order correction
+
+Dated implementation evidence. This supersedes only the earlier pending
+corrected adoption, not the failed first window or unfinished hosted acceptance.
+
+- Corrected material8cddcc72 is FF-pushed. Actual CI38134230798/job114454696042
+  passed12,995 backend cases/two pre-existing skips, dual1081-file typing,
+  1442-file static gates and guarded offline CLI. Frontend/extension/build gates
+  were skipped by backend-only classification; unchanged prior full CI and
+  browser evidence keep their scope. Compatible auto-deploy
+  dep-db5mv2ek1f9s73eh88lg was Live/readiness204 before SQL adoption.
+- The renewed11:18:02-11:48:02UTC window verified Neon PITR7days, an idle SC25,
+  stable designated identity and the exact existing restricted roles. The
+  freshly rehearsed helper rejected unopened windows and retained bounded
+  exception types/SQLSTATE without private arguments.
+- Admission closed11:20:51Z and service suspension was observed. Atomic
+  r6am0057/SC26 committed11:25:22.317855Z. Independent11:26:52.323224Z catalog,
+  ACL, prior-data hashes and dedicated-login19-function readback passed. The
+  complete fingerprint is
+  3a78a19fc3e49c9a9d1d987c2f430710aa3f0eaf4c305585f9282d68440d6537.
+- The designated main-account grant alone advanced revision0 to1 with observe,
+  adjust_allowance and manual_recovery. Helper grant/readback completed
+  11:28:30.234091Z; the database receipt timestamp is11:28:43.539724Z. Preserve
+  that clock difference rather than altering either timestamp. Only the two
+  approved Render management keys were saved and independently reloaded. The
+  dedicated URL uses postgresql+psycopg, verify-full and connect_timeout5; five
+  ordinary pool destinations matched, with a distinct management principal.
+- Resume dep-db5n7f2jnfac73b2n0qg became Live on8cddcc72; readiness returned204.
+  Original admission was restored and independently read11:37:01.267619Z:
+  two slots, spent333353720/held531144000 usd_nano unchanged. Public daily policy,
+  registration and manual provider checks remain off. No model generation,
+  allowance mutation, fee settlement, plan change or schema downgrade ran.
+- Hosted acceptance FAILED: an old pre-suspension login transaction failed its
+  callback; a fresh normal login using Chrome saved credentials succeeded.
+  Session and optional confirmation reads returned200. Management access
+  returned200 but its following summary returned403 and removed the menu entry.
+  The response-body diagnostic was unavailable and is not claimed as evidence.
+  SQL mutations stopped; the window closed11:41:03Z with ordinary service and
+  original admission restored. No blind repeat or false acceptance was recorded.
+- Source tracing found that summary/account/incident SQL requires purpose-bound
+  management assurance, while the frontend requested it immediately after an
+  access projection with reauthenticated=false. Existing frontend fixtures
+  incorrectly served protected data in that state. The correction defers
+  protected reads, keeps the confirmed menu entry and displays explicit sign-in
+  confirmation for both observe-only and broader administrators. After assurance,
+  normal reads resume. Actual403 still clears management data, and401 retains
+  session invalidation. No server/SQL privilege or reauthentication guard changed.
+- Local43 focused frontend tests and TypeScript passed. New cases cover ordinary
+  login without protected reads, observe-only confirmation, post-confirmation
+  summary loading and discarding a late prior summary. The browser fixture now
+  refuses unconfirmed protected reads. Complete local suites are NOT RERUN -
+  actual material CI-owned. English/Simplified/Traditional confirmation at the
+  same user-confirmed200% and320/390/640 CSS-pixel reflow passed, including focus,
+  no horizontal overflow and no protected reads before confirmation. Temporary
+  viewport overrides were cleared. Native200% PNG SHA256 is
+  e7ccf7e73be7a43f02644bba9ddc4f3edb154f16fec0bf0c4164359f0dfa2e83.
+  The user is operating remotely and explicitly allowed this fix to reuse the
+  prior management100% layout evidence without changing CSS. Final new-copy
+  actual100% verification is DEFERRED - NOT PASSED; this one-slice exception does
+  not waive security, other browser gates or future actual-zoom requirements.
+  Corrected material CI/deployment/hosted readback remain pending.
+- During Render inspection, an existing connection value was inadvertently
+  emitted in tool output. It was immediately hidden; no value was copied into
+  repository documents or retained evidence files. This is an actual disclosure
+  in the task transcript, not a claim that credential rotation has occurred.

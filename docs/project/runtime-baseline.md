@@ -4,6 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October11 UTC's separately authorized [management adoption](protected-administration-policy.md#october11-bounded-sc26-adoption-and-confirmation-order-correction)
+advanced SC25/r5si0056 to SC26/r6am0057 / gml-security-v26-administration.
+The11:25:22Z atomic commit and11:26:52Z independent catalog/ACL/prior-data and
+dedicated19-function principal checks passed. Only the designated main account
+received the audited revision1 management grant; only the two approved Render
+management settings were applied. Compatible8cddcc72 resumed as
+dep-db5n7f2jnfac73b2n0qg, Live/readiness204. Original admission restored/read back
+11:37:01Z: max2, spent333353720/held531144000 usd_nano unchanged. Window closed
+11:41:03Z. V3, USD7, public closure and unknown-fee protection remain.
+Hosted management acceptance FAILED at a summary403 after session/access200;
+the confirmation-order correction and remaining hosted readback are pending.
+Ordinary service is restored; no paid generation, fee settlement or allowance
+mutation ran. This supersedes only the former SC25/current-schema and pending
+SC26 adoption status. The primary record preserves the first rolled-back window,
+the callback/hosted failures and the credential-output incident.
+
 October10 UTC's separately authorized [idle60 adoption](session-idle60-recovery.md#october10-utc-bounded-sc25-and-v3-adoption)
 advanced SC24/r5ir0055 to SC25/r5si0056 / gml-security-v25-session-idle60.
 Schema committed06:52:02Z and independent catalog/ACL/data readback passed06:55:46Z.

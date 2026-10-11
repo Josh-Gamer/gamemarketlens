@@ -26,7 +26,7 @@ function setup(override?: (path: string, init: RequestInit) => Response | Promis
   const fetcher = vi.fn(async (path: string, init: RequestInit) => {
     const chosen = override?.(path, init); if (chosen) return chosen;
     if (path === "/api/v1/session") return adminJson(adminSession);
-    if (path === "/api/v1/administration/access") return adminJson({ capabilities: ["observe"], reauthenticated: false });
+    if (path === "/api/v1/administration/access") return adminJson({ capabilities: ["observe"], reauthenticated: true });
     if (path.endsWith("/incidents/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: true });
     if (path.endsWith("/incidents/read")) return adminJson({ observed_at: ADMIN_NOW, items: [adminIncident], next_cursor: null });
     if (path.endsWith("/incidents/attention")) return adminJson(adminAttention);
@@ -50,7 +50,22 @@ async function expand() {
   await screen.findByText("Unknown — not zero");
 }
 describe("protected management incident views", () => {
-  it("only loads details on explicit expansion and never runs a mutation from reads", async () => {
+  it.each([["observe"], ["adjust_allowance", "manual_recovery", "observe"]])(
+    "requires purpose-bound confirmation before any protected data read for %j", async (...capabilities) => {
+      const { account, fetcher } = setup(path => path.endsWith("/administration/access")
+        ? adminJson({ capabilities, reauthenticated: false }) : undefined);
+      expect(await screen.findByRole("button", { name: "Confirm sign-in for management" })).toBeEnabled();
+      expect(screen.getByText("Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees.")).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Account allowances" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Incidents and recovery" })).not.toBeInTheDocument();
+      expect(account.snapshot().status).toBe("authenticated");
+      fireEvent.click(screen.getByRole("button", { name: "Signed in" }));
+      expect(await screen.findByRole("menuitem", { name: "Management center" })).toBeInTheDocument();
+      expect(fetcher.mock.calls.map(([path]) => path)).toEqual([
+        "/api/v1/session", "/api/v1/administration/access"
+      ]);
+    });
+  it("only reads confirmed details on explicit expansion and never runs a mutation from reads", async () => {
     const { fetcher } = setup();
     const expandButton = await screen.findByRole("button", { name: "View incident details" });
     expect(fetcher.mock.calls.map(([path]) => path).sort()).toEqual([

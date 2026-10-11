@@ -75,7 +75,7 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
       ? observed.entry : { status: "checking" };
   const access = entry.status === "ready" ? entry.access : null;
   useEffect(() => {
-    if (!access) return;
+    if (!access?.reauthenticated) return;
     const abort = new AbortController();
     currentSummary.current = abort;
     const epoch = session.epoch, observation = session.observation;

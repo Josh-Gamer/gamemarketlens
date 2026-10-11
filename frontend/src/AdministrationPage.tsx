@@ -33,11 +33,13 @@ function AdministrationContent({ account }: { account: AccountSession }) {
           : entry.status === "unavailable" ? <AdministrationReadFailure failure={entry.failure} retry={administration!.retry} />
             : entry.status === "ready" && session.status === "authenticated" && !session.busy ? <>
               {entry.summaryFailure && <AdministrationReadFailure failure={entry.summaryFailure} retry={administration!.refreshSummary} />}
-              {!entry.access.reauthenticated && entry.access.capabilities.some(capability => capability !== "observe") &&
-                <AdministrationReauthentication key={"reauth:" + session.epoch + ":" + session.observation}
-                  account={account} denied={administration!.deny} />}
-              <AdministrationAccounts key={"accounts:" + session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
-              <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
+              {!entry.access.reauthenticated
+                ? <AdministrationReauthentication key={"reauth:" + session.epoch + ":" + session.observation}
+                  account={account} denied={administration!.deny} />
+                : <>
+                  <AdministrationAccounts key={"accounts:" + session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
+                  <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
+                </>}
             </> : null}
   </section>;
 }

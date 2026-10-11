@@ -1785,7 +1785,7 @@
   "Completed": "已完成",
   "Confirm daily allowance adjustment": "確認調整當日額度",
   "Confirm sign-in for management": "重新確認管理登入",
-  "Confirm your sign-in before changing allowances or requesting a manual cost check. No change is submitted by this confirmation.": "調整額度或申請人工費用核實前，請重新確認登入。此確認本身不會提交調整。",
+  "Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees.": "請先確認登入，再查看管理資訊。此確認不會調整額度或結算費用。",
   "Confirm your sign-in before requesting a manual cost check.": "申請人工費用核實前，請重新確認登入。",
   "Confirm your sign-in to preview and submit an allowance adjustment.": "請重新確認登入，以預覽並提交額度調整。",
   "Connection unavailable": "連線無法使用",
