@@ -1,8 +1,8 @@
 # Controlled policy activation
 
 Role: implementation and adoption record. Started October 11, 2026 on pushed
-main `91bd7a88d8aba1a70c25ba5d4ceeba0ecfcaa982`. SC27 production activation
-and independent readback passed October11; hosted follow-up awaits login.
+main `91bd7a88d8aba1a70c25ba5d4ceeba0ecfcaa982`. SC27 production activation,
+independent readback and affected hosted reads passed October11.
 Account restoration and the ordinary-account allowance test remain NOT PASSED.
 
 ## Authority and scope
@@ -170,10 +170,24 @@ designated exemptions remain. No model task, provider response GET, settlement,
 account restoration or allowance increment ran.
 
 The existing application tab failed twice at Chrome focus attachment; a fresh
-same-browser tab worked. Its expired main-account session reached the normal
-password page without autofill. Hosted management/report follow-up awaits the
-user's login and is NOT PASSED. Original Render Live screenshot bytes are
-retained as JPEG in the task-owned adoption directory, not relabelled PNG.
-This receipt supersedes only SC26/current-schema and inactive-control status;
-previous failures and dated acceptance scopes remain. The B restoration and
-ordinary-account increment test, and the remaining Goal, are still open.
+same-browser tab worked. The user completed ordinary login and the separate
+purpose-bound management confirmation when autofill was unavailable. Hosted
+readback at15:36:57–15:37:59Z (displayed server UTC) passed account selection,
+incident/execution/fee/admission/timeline reads and the activated daily5/8/USD10
+projection. gmltest4 remains correctly exempt. The gmltest3 unknown-fee stage
+shows its USD0.265572 hold, zero occupied slots and the manual-review preview;
+its missing saved response ID correctly refuses a check. No provider GET was
+submitted. The old October9 report reopened with14 sections,44 retained facts,
+saved English, decoded1920x1080 artwork and enabled PDF. No PDF download or new
+model task ran. Existing ordinary-user denial/zoom evidence is retained at its
+SC26 scope; it was not rerun. Render and management screenshot bytes are retained
+as original JPEGs, not relabelled native PNG proof.
+
+Receipt8c8c4a12 was FF-pushed; actual docs CI38151861801 passed its Markdown
+scope. This follow-up supersedes that receipt's pending hosted-read status only.
+The SC27 receipt supersedes SC26/current-schema and inactive-control status;
+previous failures and dated acceptance scopes remain. B restoration and the
+ordinary-account increment test are still open. The user's next-order amendment
+requires bounded obsolete-runtime compatibility consolidation after that test
+and a safe delivery point, before resuming the rest of the existing Goal;
+historical migration/data/session/fee-recovery/audit compatibility remains.

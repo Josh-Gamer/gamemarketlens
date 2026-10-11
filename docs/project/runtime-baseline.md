@@ -16,7 +16,10 @@ with readiness204. Original admission restored/read back15:29:58Z: active0/max2,
 spent333353720/held531144000 usd_nano unchanged. The window closed15:30:38Z.
 USD7, V3, designated exemptions and public registration closure remain. No model
 or saved-response request, fee settlement, account grant or allowance change ran.
-Hosted management/report follow-up awaits main-account login and is NOT PASSED.
+Hosted follow-up15:36:57–15:37:59Z passed management account/incident/fee/admission
+and manual-review eligibility reads. The missing saved-response ID correctly
+refuses the old unknown-fee check; no provider GET ran. Existing October9 report,
+44 facts, saved English,1920x1080 artwork and PDF readiness passed after login.
 This supersedes only prior SC26/current-schema and inactive daily/manual-control
 status. Earlier failures, unknown fees and dated evidence scopes are preserved.
 
