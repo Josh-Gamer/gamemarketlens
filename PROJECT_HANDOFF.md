@@ -13,8 +13,10 @@ Confirmation-order correction4cf271b6 is FF-pushed. [Actual CI38137478850](https
 passed12,995 backend/two existing skips,1,530 frontend,162 extension, dual1081-file
 typing,1442-file static checks, production build/loader and guarded offline CLI.
 Local43 focused cases/typecheck and three-language200%/320/390/640 passed.
-The user explicitly allowed this slice to retain prior100% layout evidence;
-final new-copy actual100% is DEFERRED - NOT PASSED, not a standing waiver.
+The initial user-approved100% deferral is superseded only by the October11
+13:37-13:46Z three-language actual100% supplement; the user confirmed this
+same Chrome tab, and in-page layout/focus/confirmation checks passed.
+Original waiver and failed/excluded observations remain historical evidence.
 Auto-deploy dep-db5nr4avcj2c73er5b3g is Live on4cf271b6. At12:19-12:21Z, saved-
 credential management confirmation, account search/selection, summary, incident,
 execution/fee/admission/timeline reads passed; refresh retained confirmation.
@@ -31,7 +33,24 @@ SC26 observation; original migration/callback/summary403 and diagnostic failures
 remain. A transcript credential exposure remains recorded; no rotation is claimed.
 The hosted screenshot is retained as original JPEG; two native PNG captures timed
 out, not passed. The earlier local native200% PNG remains valid in its own scope.
-Next: the approved signed-out login card, then the rest of the existing Goal.
+
+October11 UTC: [signed-out account card](docs/project/signed-out-account-card.md)
+material d7af6ad15486a7a6504d392ba009b9c8fa3de12c is FF-pushed from
+codex/account-login-card. [Full actual CI38144673758](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38144673758)
+completed14:05:13Z:12,995 backend/two existing skips,1,530 frontend,162 extension,
+dual1081-file typing,1442-file static checks, build/loader and guarded offline CLI.
+Local49 focused cases/typecheck and three-language actual100%/200% plus
+320/390/640 CSSpx checks passed; whole local suites were NOT RERUN - CI-owned.
+Render auto-deploy dep-db5pf87avr4c73fai7fg is Live on d7af6ad. Hosted anonymous
+English/Simplified/Traditional card text,24px action gap and no overflow passed;
+no login/model request was submitted and the existing Chrome login was preserved.
+The built-in-browser readback does not replace Chrome zoom evidence. Original
+native-PNG/keyboard diagnostic limitations remain in the primary record; retained
+JPEGs are not PNG proof. This supersedes only its pending delivery/hosted gates
+and the management new-copy100% deferral above. SC26/V3, two slots, USD7,
+registration/public-policy closure and fees are unchanged. No migration applies.
+Next: investigate the requested ordinary-account restoration/allowance test,
+then continue the existing Goal; no production allowance increment is yet passed.
 
 October10 UTC: [idle60/recovery and status layout](docs/project/session-idle60-recovery.md)
 material60e04395 is FF-pushed from codex/session-idle60-recovery.

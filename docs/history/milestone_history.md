@@ -3,6 +3,23 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October11 UTC — Signed-out account card and completed100% supplements
+
+[Card record](../project/signed-out-account-card.md): material d7af6ad1 is
+FF-pushed; full CI38144673758/job114485424373 passed12,995 backend/two existing
+skips,1,530 frontend,162 extension, static/dual typing/build/loader/offline CLI.
+Local49 cases/typecheck and three-language actual100%/200%/320/390/640 passed.
+The actual100% management-copy supplement closes only its earlier explicit
+deferral; original failures and exclusions remain. Render automatic deployment
+dep-db5pf87avr4c73fai7fg is Live. Hosted anonymous three-language text,24px gap
+and no overflow passed without login/model submission; this is not zoom proof.
+The card uses a640px maximum width and keeps accurate registration/help scope.
+Retained original JPEGs are not PNG evidence; the existing native200% PNG keeps
+its own scope. Whole local suites were NOT RERUN - actual CI-owned. SC26/V3,
+two slots, USD7, public-policy closure and fees remain. Continue ordinary-account
+restoration/allowance investigation and the existing Goal; no live increment or
+full-Goal completion is claimed.
+
 ## October11 UTC — Management confirmation ordering and hosted acceptance
 
 [Primary record](../project/protected-administration-policy.md):4cf271b6 is
