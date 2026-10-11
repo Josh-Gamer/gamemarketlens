@@ -7,6 +7,7 @@ import { withEmptyCapacity } from "./test/capacityFetchFixture";
 import { AccountSession } from "./accountSession";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import { createSelectedIgdbWikidataResearchReportRunData } from "./test/automaticResearchReportFixture";
 
@@ -30,7 +31,7 @@ async function selectedWorkspace(bindSteam = true) {
   const matches = createGameIdentityMatchResolveData(); matches.requested_language = "en";
   const fresh = deferred<Response>();
   const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockResolvedValueOnce(json(matches)).mockReturnValue(fresh.promise);
-  vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
+  vi.stubGlobal("fetch", withDisabledAccountExtensions(withEmptyCapacity(fetcher)));
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);

@@ -6,6 +6,7 @@ import App from "./App";
 import { AccountControls, AccountSessionProvider, useAccountSession } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
 import { InterfaceLanguageProvider, LANGUAGE_STORAGE_KEY, UiLanguageScope, UiText,
   formatUi, useInterfaceLanguage, type InterfaceLanguage } from "./i18n/InterfaceLanguage";
 
@@ -23,7 +24,7 @@ function transport() {
       { status: 503, headers: { "Content-Type": "application/json" } }));
     throw new Error("Unexpected login-only request: " + path);
   });
-  vi.stubGlobal("fetch", fetcher);
+  vi.stubGlobal("fetch", withDisabledAccountExtensions(fetcher));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   return { account, fetcher };

@@ -846,6 +846,21 @@ public registration closure and historic unknown fees are preserved.
   the affected63 tests then passed. Fourteen changed test files passed Ruff
   check/format. Unchanged successful focused files were not rerun. Complete
   corrected material CI remains the final regression gate.
+- Backend-only correction8e082711 passed push CI38126593887:12,992 backend
+  tests/two retained skips,1081-file Linux/win32 typing,1441-file static checks
+  and guarded offline CLI. Frontend/extension were skipped by scope, not passed.
+  Exact-version full dispatch38126803009 passed those backend gates and frontend
+  typing, then failed14 of1523 frontend tests (1509 passed). Ten foreground
+  continuity cases consumed a game-search response with the new optional
+  administration read; three login-language and one absent-history case retained
+  pre-extension request inventories. Three affected legacy fixtures now explicitly
+  use the existing disabled-extension transport. Their original session, privacy,
+  no-replay and business-call assertions remain; dedicated access/notice tests
+  still exercise those reads. Five focused files passed59 tests. Initial typing
+  rejected an unbounded mock parameter; its explicit fetch signature and URL
+  normalization passed typing and the affected two cases. Runtime, layout,
+  timeouts, assertions, workers and retries were unchanged. The failed full CI
+  skipped build/extension gates and remains failed; corrected material CI is due.
 
 These are offline and isolated-database results, not Auth0/production activation
 or Render performance evidence. Complete material CI, native Git delivery,

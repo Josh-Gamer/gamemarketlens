@@ -5,6 +5,7 @@ import App from "./App";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
 
 const active = {
   authenticated: true, csrf_token: "c1.test." + "a".repeat(43),
@@ -23,8 +24,8 @@ const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: []
   { headers: { "Content-Type": "application/json" } });
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach(account => account.dispose())); accounts.length = 0; });
-function mount(fetcher: ReturnType<typeof vi.fn>) {
-  vi.stubGlobal("fetch", fetcher);
+function mount(fetcher: typeof fetch) {
+  vi.stubGlobal("fetch", withDisabledAccountExtensions(fetcher));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   render(<AccountSessionProvider account={account}><App /></AccountSessionProvider>);
@@ -33,7 +34,8 @@ function mount(fetcher: ReturnType<typeof vi.fn>) {
 
 describe("R5 absent-history first-use presentation", () => {
   it("uses the ordinary validated session, empty history and no automatic generation", async () => {
-    const fetcher = vi.fn(async (url: string) => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
       if (url === "/api/v1/session") return json(active);
       if (url === "/api/v1/reports") return json(empty);
       if (url === "/api/v1/reports?view=capacity") return json({ active_count: 0, retention: empty.retention });
@@ -50,7 +52,7 @@ describe("R5 absent-history first-use presentation", () => {
     await screen.findByRole("heading", { name: "Recent reports" });
     expect(fetcher.mock.calls.every(([url]) =>
       ["/api/v1/session", "/api/v1/reports", "/api/v1/reports?view=capacity",
-        "/api/v1/sessions/revocation-intent"].includes(url))).toBe(true);
+        "/api/v1/sessions/revocation-intent"].includes(String(url)))).toBe(true);
     expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/session")).toHaveLength(1);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
