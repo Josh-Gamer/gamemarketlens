@@ -38,6 +38,34 @@ class PasswordRevalidationUnavailable(RuntimeError):
         super().__init__("Password safety verification unavailable.")
 
 
+class _RejectedObservation(PasswordRevalidationUnavailable):
+    """Finite diagnostic metadata; never retain provider text or field values."""
+
+    def __init__(
+        self,
+        reason: Literal["http_status", "headers", "body", "profile_fields", "identity"],
+        *,
+        status: int = 0,
+        fields: int = 0,
+    ) -> None:
+        super().__init__()
+        self.reason = reason
+        self.status = status
+        self.fields = fields
+
+
+# Bits describe known optional top-level fields, never their contents. Bit 64
+# means any other extra field; its name may itself contain private input.
+_PROFILE_DIAGNOSTIC_FIELDS = (
+    "phone_verified",
+    "multifactor",
+    "guardian_authenticators",
+    "blocked_for",
+    "passkeys",
+    "passwords",
+)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class ManagementConfiguration:
     issuer: str
@@ -128,13 +156,21 @@ def parse_observation(
             raise PasswordRevalidationUnavailable()
         value = _json(raw)
         identities = value.get("identities")
-        if (
-            set(value)
-            not in (
-                {"user_id", "last_password_reset", "identities"},
-                {"user_id", "identities"},
+        if set(value) not in (
+            {"user_id", "last_password_reset", "identities"},
+            {"user_id", "identities"},
+        ):
+            extras = set(value) - {"user_id", "last_password_reset", "identities"}
+            fields = sum(
+                1 << index
+                for index, name in enumerate(_PROFILE_DIAGNOSTIC_FIELDS)
+                if name in extras
             )
-            or value["user_id"] != subject
+            if extras - set(_PROFILE_DIAGNOSTIC_FIELDS):
+                fields |= 64
+            raise _RejectedObservation("profile_fields", fields=fields)
+        if (
+            value["user_id"] != subject
             or type(identities) is not list
             or len(identities) != 1
             or type(identities[0]) is not dict
@@ -148,7 +184,7 @@ def parse_observation(
             }
             or not subject.startswith("auth0|")
         ):
-            raise PasswordRevalidationUnavailable()
+            raise _RejectedObservation("identity")
         if "last_password_reset" not in value:
             return AbsentPasswordObservation(
                 received_at.astimezone(UTC), hashlib.sha256(raw).digest()
@@ -215,9 +251,10 @@ class ManagementPasswordClient:
             headers = response.headers
             length = headers.get("content-length")
             transfer = headers.get("transfer-encoding")
+            if response.status_code != 200:
+                raise _RejectedObservation("http_status", status=response.status_code)
             if (
-                response.status_code != 200
-                or headers.get("content-encoding", "identity") != "identity"
+                headers.get("content-encoding", "identity") != "identity"
                 or headers.get("content-type", "").lower()
                 not in {"application/json", "application/json; charset=utf-8"}
                 or len(headers.get_list("content-length")) > 1
@@ -233,14 +270,14 @@ class ManagementPasswordClient:
                     and (transfer != "chunked" or length is not None)
                 )
             ):
-                raise PasswordRevalidationUnavailable()
+                raise _RejectedObservation("headers")
             body = bytearray()
             async for chunk in response.aiter_bytes():
                 body.extend(chunk)
                 if len(body) > 8192:
-                    raise PasswordRevalidationUnavailable()
+                    raise _RejectedObservation("body")
             if length is not None and len(body) != int(length):
-                raise PasswordRevalidationUnavailable()
+                raise _RejectedObservation("body")
             return bytes(body)
 
     async def _access_token(
@@ -327,6 +364,7 @@ class ManagementPasswordClient:
         remaining = min(CHECK_SECONDS, deadline - monotonic())
         if remaining <= 0:
             raise PasswordRevalidationUnavailable()
+        stage = "client"
         try:
             async with asyncio.timeout(remaining):
                 async with httpx.AsyncClient(
@@ -339,12 +377,15 @@ class ManagementPasswordClient:
                         "Accept-Encoding": "identity",
                     },
                 ) as client:
+                    stage = "token"
                     access_token = await self._access_token(client, permit)
+                    stage = "user_permit"
                     await permit("user")
                     if self._closed or self._token_until <= monotonic():
                         raise PasswordRevalidationUnavailable()
                     # Never transmit a cookie set by the token endpoint.
                     client.cookies.clear()
+                    stage = "user_read"
                     raw = await self._read(
                         client,
                         "GET",
@@ -357,6 +398,7 @@ class ManagementPasswordClient:
                             "Authorization": "Bearer " + access_token.get_secret_value()
                         },
                     )
+                    stage = "user_parse"
                     return parse_observation(
                         raw,
                         subject=subject,
@@ -365,6 +407,24 @@ class ManagementPasswordClient:
                     )
         except asyncio.CancelledError:
             raise
-        except Exception:
+        except Exception as error:
+            reason = (
+                error.reason
+                if type(error) is _RejectedObservation
+                else "timeout"
+                if isinstance(error, TimeoutError | httpx.TimeoutException)
+                else "transport"
+                if isinstance(error, httpx.TransportError)
+                else "unavailable"
+            )
+            status = error.status if type(error) is _RejectedObservation else 0
+            fields = error.fields if type(error) is _RejectedObservation else 0
+            _LOG.warning(
+                "password_revalidation_failed stage=%s reason=%s status=%s fields=%s",
+                stage,
+                reason,
+                status,
+                fields,
+            )
             # No raw response, request, bearer, token or private exception survives.
             raise PasswordRevalidationUnavailable() from None

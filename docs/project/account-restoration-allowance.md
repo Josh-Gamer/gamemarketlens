@@ -5,7 +5,82 @@ Scope: the user-approved restoration of existing account B and management
 allowance acceptance, before bounded obsolete-runtime compatibility convergence.
 This record does not close the remaining A–D Goal.
 
-## Starting authority and bounded implementation
+## October11 corrected restoration, allowance receipt and login blocker
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and connector agreed
+on618915f45856db41f4262eed18cd78fee4cdd72b. The authorized20:25:33Z window
+rechecked provider identity/unblocked state and seven-day PITR, then closed idle
+admission20:28:20Z and visibly suspended the compatible service. No migration
+was repeated. B restoration passed20:31:01Z (controller observation); the database
+receipt records20:31:17.859837Z. These clocks are not treated as identical.
+Receipt SHA256 is c1d3137cd1aaa78503ad3bfe683858399c4033a6a4035ec50b5818c0f80abeb6.
+Independent20:32:45Z readback proved active ordinary status, old sessions revoked,
+and unchanged identity, fees, entitlements, grants and other accounts.
+
+Resumed618915f/dep-db5v54lckfvc73bicsa0 became Live20:34:52Z; independent readiness
+returned204. Original admission was restored/read back20:36:10Z. Main-account
+login and purpose-specific management confirmation passed. Through the existing
+UI, the exact B target previewed5-to6 successful reports for UTC October11,
+with attempts8/riskUSD10 unchanged, then applied once. Adjustment
+022ce686-c448-4469-a749-63c09e1d4423 and its audit/notification committed; the
+independent UI read at20:38:46Z showed6/8/USD10 with usage/reservations unchanged.
+The allowance expires at the normal October12 UTC boundary, not after24 hours.
+
+B's fresh callback returned503 at20:38:58.174Z, after753ms; no application
+cancellation/disconnect was observed. Auth0 subsequently displayed successful
+login and code exchange. The failed production path was not automatically
+retried, restoration was not repeated, and allowance was not incremented twice.
+Owner notification/allowance display and ordinary management refusal remain
+**NOT YET PASSED**. The restored account is active, not proven login-ready.
+
+A separate bounded read-only diagnostic, observed20:46:41Z, found B active/user,
+three old revoked sessions and zero active sessions. Two password-revalidation
+claims at20:38:57.909Z and20:39:19.003Z had user-read permission but no received,
+decision or confirmation timestamp. Application coverage/typed absence were
+enabled and the daily budget was16/3000 user reads and7/24 tokens. This localizes
+the blocker to independent password observation before session issuance; it does
+not establish the exact HTTP/response/parser failure. Dashboard-only profile
+fields are not proof of the backend endpoint response. Callback/query secrets,
+raw user profiles and report content were neither retained nor committed.
+
+The seven diagnostic queries passed a read-only isolated SC28 check before their
+single production execution. The initial local helper lacked its import path;
+the next revealed that the pre-auth role cannot read the audit table. Corrected
+queries used the existing auth function-owner role; no production grants changed.
+No new report/model/source/image request or fee settlement ran. Identity-provider
+calls from the user's login are not described as zero provider activity.
+
+### Safe diagnostics prerequisite and next validation
+
+The password observation client now records one finite failure event: stage,
+reason, numeric HTTP status and a bounded extra-field bitmask. Bits1/2/4/8/16/32
+mean phone_verified/multifactor/guardian_authenticators/blocked_for/passkeys/passwords;
+bit64 means other fields without recording their names. No raw exception, URL,
+subject, client ID, field value, response, credential or digest is logged. Existing
+closed parsing, identity binding, typed absence, ten-second budget, cancellation,
+request counts and no-retry behavior remain. No endpoint/schema/configuration or
+UI change is required; SC28 and predecessor compatibility remain, and618915f is
+a compatible rollback binary. This is diagnostic delivery, not a claimed login fix.
+
+Local focused password-client/absence/capacity/boundary tests passed109. Ruff's
+new-test line-length failure was corrected; the focused typing import collision
+was fixed with the existing TYPE_CHECKING convention, then all three changed
+files typed cleanly and the eight new cases passed. Formatting/lint passed.
+Whole local suites are NOT RERUN - material CI owns full backend/dual typing/CLI.
+Unchanged UI requires no new zoom acceptance; actual B login remains a separate
+unpassed live gate. Review found unchanged security decisions, no retry and no
+untrusted text in the diagnostic sink. Material CI and live diagnostic validation
+are pending. The next probe must be a fresh normal B login, not callback replay,
+with a bounded read of the new classification; no restoration/allowance write.
+
+AGENTS, handoff, README, architecture/positioning/walkthrough compatibility entries
+and their maintained guides were reviewed. The legacy sample is at
+../guides/legacy/sample_report.md, not the removed root path. Public workflow and
+sample behavior are unchanged; only this record and runtime facts need primary
+updates. Historical failures and omitted gates remain. B acceptance, bounded old-
+runtime convergence and the remaining Goal are still open.
+
+## Original starting authority and bounded implementation
 
 Native worktree dependency-security-repair, branch codex/account-b-restoration,
 starts at pushed main 9afe696816f7d2e4be2a8ef53783e3bf29c93b78.

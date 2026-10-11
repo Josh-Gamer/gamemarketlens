@@ -182,7 +182,29 @@ def test_failure_has_no_sensitive_output_or_retry(
     for excluded in (TOKEN, SECRET, SUBJECT, "access_token"):
         assert excluded not in output
     records = [r for r in caplog.records if r.name == LOGGER]
-    assert len(records) == (1 if failure == "user_http" else 0)
+    issuance = [
+        r
+        for r in records
+        if r.getMessage().startswith("password_revalidation_token_metadata ")
+    ]
+    failures = [
+        r for r in records if r.getMessage().startswith("password_revalidation_failed ")
+    ]
+    assert len(issuance) == (1 if failure == "user_http" else 0)
+    assert len(failures) == 1 and len(records) == len(issuance) + 1
+    assert failures[0].exc_info is None
+    metadata = dict(part.split("=", 1) for part in failures[0].getMessage().split()[1:])
+    assert set(metadata) == {"stage", "reason", "status", "fields"}
+    assert metadata["stage"] == ("user_read" if failure == "user_http" else "token")
+    assert metadata["reason"] == (
+        "http_status"
+        if failure in {"http", "user_http"}
+        else "timeout"
+        if failure == "timeout"
+        else "unavailable"
+    )
+    assert metadata["status"] == ("500" if failure in {"http", "user_http"} else "0")
+    assert metadata["fields"] == "0"
     assert calls == (
         []
         if failure == "permit"

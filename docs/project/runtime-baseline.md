@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October11 UTC's [ordinary-account restoration slice](account-restoration-allowance.md#october11-material-ci-and-sc28-adoption)
+Later October11 UTC: [B restoration and allowance receipt](account-restoration-allowance.md#october11-corrected-restoration-allowance-receipt-and-login-blocker)
+passed restoration20:31:01Z and independent20:32:45Z readback: B is an active
+ordinary account; old sessions, identity, fees, grants and exemptions were preserved.
+Resumed618915f/dep-db5v54lckfvc73bicsa0 is Live/readiness204; original admission
+was independently restored20:36:10Z. The main administrator applied one UTC-day
+successful-report allowance5-to6; independent20:38:46Z readback showed6/8/USD10,
+with usage and reservations unchanged. SC28 and all other policies remain.
+B's callback then returned503 before session issuance. Read-only diagnosis found
+unconfirmed password observations, not exhausted daily quota. Fresh B login,
+owner notification and ordinary management denial are NOT YET PASSED. This
+supersedes the earlier B-disabled/zero-restoration/no-allowance state only; it does
+not claim a complete login fix or replace the original failed-window evidence.
+
+The earlier October11 [SC28 adoption](account-restoration-allowance.md#october11-material-ci-and-sc28-adoption)
 advanced SC27/r6cp0058 to SC28/r4ar0059 / gml-security-v28-account-restoration.
 Compatible ffec4e1 was Live before the16:48:48Z atomic migration; independent
 catalog/ACL/prior-data readback passed16:50:32Z. Installation restored nobody.
