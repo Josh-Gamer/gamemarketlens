@@ -268,7 +268,7 @@ def test_receiver_connect_uses_five_second_ceiling_without_retry(
     assert attempts == 1
 
 
-def test_candidate_adds_only_one_machine_route_and_default_disabled_has_none() -> None:
+def test_candidate_adds_receiver_and_owner_notices_and_disabled_has_none() -> None:
     enabled = create_protected_app(candidate())
     baseline = create_protected_app(synthetic_configuration())
     disabled = create_protected_app({})
@@ -280,14 +280,19 @@ def test_candidate_adds_only_one_machine_route_and_default_disabled_has_none() -
             for method in methods
         }
 
-    assert len(inventory(enabled)) == 39
+    assert len(inventory(enabled)) == 41
     assert len(inventory(baseline)) == 38
+    assert not any("/administration" in path for _, path in inventory(enabled))
     assert ("GET", "/api/v1/research-products/{request_id}") in inventory(baseline)
     assert ("GET", "/api/v1/reports/{report_id}/strategy") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/strategy") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/presentation") in inventory(baseline)
-    assert inventory(enabled) - inventory(baseline) == {("POST", PATH)}
+    assert inventory(enabled) - inventory(baseline) == {
+        ("POST", PATH),
+        ("POST", "/api/v1/account/allowance-notices/read"),
+        ("POST", "/api/v1/account/allowance-notices/acknowledge"),
+    }
     assert inventory(disabled) == set()
 
 

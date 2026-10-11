@@ -50,7 +50,10 @@ def test_valid_projection_uses_changed_limits_with_original_policy_version() -> 
     }
 
 
-@pytest.mark.parametrize("profile", sorted(PRODUCT_EXECUTION_CONTRACTS))
+@pytest.mark.parametrize(
+    "profile",
+    sorted(PRODUCT_EXECUTION_CONTRACTS - {ADMINISTRATION_SECURITY_CONTRACT}),
+)
 def test_predecessor_does_not_query_absent_allowance_objects(profile: str) -> None:
     session = Mock(spec=Session)
     assert read(session, profile) == BASE

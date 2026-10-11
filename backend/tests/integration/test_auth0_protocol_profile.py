@@ -391,7 +391,9 @@ async def _exercise(
                 "nonce",
                 "auth_time",
                 "issued_at",
+                "authentication_methods",
             )
+            assert result.validated_claims.authentication_methods == ()
             assert result.validated_claims == OidcValidatedIdTokenClaims(
                 _ISSUER,
                 "synthetic-subject",

@@ -361,7 +361,9 @@ def test_complete_exchange_accepts_full_wire_8192_bit_rs256(
             "nonce",
             "auth_time",
             "issued_at",
+            "authentication_methods",
         ]
+        assert result.validated_claims.authentication_methods == ("pwd",)
         assert (
             result.validated_claims.issuer,
             result.validated_claims.subject,

@@ -831,9 +831,89 @@ public registration closure and historic unknown fees are preserved.
   invocation omitted a source-root input (30 import/untyped diagnostics); adding
   the actual identity implementation resolved that invocation boundary.
   Original CI backend/frontend/extension/build gates were skipped, not passed.
+- Corrected material393022fd passed complete typing, but push CI38125737042
+  reported19 failed,12,974 passed and two skipped backend tests. Seven failures
+  expected the old six-field OIDC projection; ten pinned the predecessor graph
+  head; one misclassified SC26 as an allowance-free predecessor; one retained
+  the old password-candidate route inventory. Runtime guards were unchanged.
+  Correction preserves exact field/route/linear-graph and predecessor hashes,
+  asserts absent/present authentication methods against each synthetic token,
+  and retains strict SC26 allowance-read refusal. The queued full dispatch
+  CI38125832135 was cancelled after this failure, not reported as acceptance.
+  Initial focused feedback passed218/220; two newly added expectations wrongly
+  assumed both token fixtures omit authentication methods and both router modes
+  include owner notices. Source inspection corrected those two expectations;
+  the affected63 tests then passed. Fourteen changed test files passed Ruff
+  check/format. Unchanged successful focused files were not rerun. Complete
+  corrected material CI remains the final regression gate.
 
 These are offline and isolated-database results, not Auth0/production activation
 or Render performance evidence. Complete material CI, native Git delivery,
 production principal/binding/configuration adoption and online readback remain
 open. Full local suites were NOT RERUN - CI-owned. The later signed-out login-card
 visual change remains outside this management implementation.
+
+## SC26 management production adoption checklist
+
+Role: proposed execution checklist, not an adoption receipt. Resolve and pin the
+corrected material successor of393022fd from the current handoff and its complete
+successful CI before execution; both failed CIs remain recorded above. The
+existing service must first be observed healthy on SC25 with administration disabled. Migration
+and credential reuse retain standing authority; new database permissions,
+administrator grants and Render settings require the specific approval below.
+
+1. Confirm the existing Neon project/database, applicable PITR window and Render
+   service srv-daj0dkm7bikc73aac6g0. Read SC25/r5si0056, V3 issuance, current
+   admission, two-slot/risk/fee settings and queue/source/recovery occupation.
+   Resolve only the designated main account through its active internal user
+   and exact external identity; compare issuer/subject hashes with its verified
+   login binding. Email is a lookup hint, never the grant criterion. Retain
+   minimal identity references and digests, not credentials or report contents.
+2. Separately approve provision of NOLOGIN gmi_administration_runtime and one
+   dedicated LOGIN gmi_portfolio_administration in the same existing database.
+   Both have no superuser, role/database creation, replication or RLS bypass.
+   The login inherits only that runtime role with SET FALSE / ADMIN FALSE.
+   It owns no objects and receives no table/column/sequence access, schema or
+   database CREATE, onward grants, or broad operator membership. If either name
+   already exists, stop for exact comparison rather than alter unrelated access.
+   Secret handling stays in the authorized memory/hidden-input channel.
+3. Close research admission through the existing operator interface, drain and
+   suspend the service. Active execution, queue/source work or a recovery lease
+   blocks migration. Preserve all fee holds and data. In one migration-role
+   transaction run only r5si0056 to r6am0057 through the verified Alembic entry,
+   with the installer's 3s lock and 10s statement bounds. Verify the final
+   f9d14f3e5b33007b99da8dd16f3d627f1060fed57d73388b21db6f2f9447c3b1
+   fingerprint before commit and independently read it back afterward.
+4. Independently admit the new login against the complete SC26 catalog and exact
+   19-function interface. Under separate authority, call only
+   configure_administration_grant(uuid,uuid,uuid,text,text,integer,text[],text)
+   for the designated stable main-account binding, expected revision0, reason
+   initial and capabilities adjust_allowance/manual_recovery/observe. Use one
+   recorded request UUID and read back its audit/receipt and revision. No other
+   account receives a grant and long-term membership is unchanged.
+5. Publish only GMI_BFF_ADMINISTRATION_MODE=candidate and the dedicated
+   GMI_BFF_ADMINISTRATION_DATABASE_URL in the existing Render service. The URL
+   uses the same host/database as ordinary application pools, a different login,
+   TLS and connect_timeout=5. Do not enable this configuration before SC26 and
+   principal admission. Preserve V3, existing password/session settings, the
+   USD7 plan, two slots and all shared source/cost settings.
+6. Keep daily public policy inactive and public registration closed. The manual
+   response-review control also stays disabled; a capability grant alone does
+   not enable provider GETs. No production allowance adjustment, model request,
+   manual fee settlement or synthetic user is part of this adoption. Enabling
+   public limits or manual response checks is a separate bounded decision.
+7. After healthy restart, restore exactly the original admission. Check the
+   designated account's menu placement, protected management reads, bounded
+   account search/selection, preserved fees/slots and accurate disabled-policy/
+   exempt-account messages. Existing ordinary-account direct access must refuse
+   and existing reports must reopen through read-only paths. A real allowance
+   mutation is not needed to re-prove the isolated atomic/replay acceptance.
+8. Before SQL commit, rollback on any failure and independently confirm SC25
+   before restoring compatible service/settings/admission. After SC26 commit,
+   retain compatible code and schema; disable management/remove its two settings
+   to restore ordinary service if necessary. Do not run a schema downgrade.
+   A committed grant is revoked only through the audited configure interface,
+   with its current revision and a new recorded request UUID; never erase audit
+   history. Preserve new roles inert if cleanup would require unapproved changes.
+   Stop on mismatch or failure, record the completed boundary and safe service
+   state, and do not silently repeat a failed production attempt.
