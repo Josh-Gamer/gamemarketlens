@@ -75,6 +75,35 @@ def save_descriptor(root: Path, data: dict[str, Any]) -> None:
     (root / WEB_DESCRIPTOR).write_text(json.dumps(data) + "\n", encoding="utf-8")
 
 
+@pytest.mark.parametrize("count", [64, 65, 66])
+def test_finite_reachable_file_inventory(tmp_path: Path, count: int) -> None:
+    data = write_bundle(tmp_path)
+    primary = next(item for item in data["files"] if item["path"] == PRIMARY)
+    for index in range(len(data["files"]), count):
+        name = f"assets/extra{index}-abcdefgh.js"
+        content = b"export {};"
+        (tmp_path / name).write_bytes(content)
+        data["files"].append(
+            {
+                "path": name,
+                "bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "imports": [],
+                "dynamic_imports": [],
+            }
+        )
+        primary["dynamic_imports"].append(name)
+    primary["dynamic_imports"].sort()
+    data["files"].sort(key=lambda item: item["path"])
+    save_descriptor(tmp_path, data)
+    assert web_bundle.MAX_FILES == 65
+    if count <= 65:
+        assert len(load_protected_bundle(tmp_path)) == count
+    else:
+        with pytest.raises(WebBundleError):
+            load_protected_bundle(tmp_path)
+
+
 def test_load_binds_whole_build_and_retains_immutable_bytes(tmp_path: Path) -> None:
     write_bundle(tmp_path)
     loaded = load_protected_bundle(tmp_path)

@@ -102,6 +102,8 @@ The approved [regional Han typography amendment](../../project/traditional-inter
 supersedes only the total and named regional-WOFF size limits for the complete
 CN/TW variable fonts. Its ordinary-asset budget and every independent admission,
 profile, hash, path, graph and CSP constraint remain binding.
+The [management inventory amendment](../../project/protected-administration-policy.md#finite-management-build-inventory)
+supersedes only the 64-file ceiling with 65 for the added lazy management page.
 
 The build-only plugin uses `configResolved.env`, the same build's browser
 profile authority. Missing profile remains local; local/protected are closed

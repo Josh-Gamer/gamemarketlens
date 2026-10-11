@@ -44,6 +44,20 @@ describe("same-build Web descriptor", () => {
     expect(JSON.stringify(descriptor)).not.toMatch(/src\/|credential|node_modules|[A-Z]:\\/);
   });
 
+  it.each([64, 65, 66])("enforces the finite file inventory at %s reachable members", count => {
+    const { manifest, files } = fixture();
+    for (let index = files.size; index < count; index++) {
+      const key = `src/Extra${index}.tsx`;
+      const path = `assets/extra${index}-abcdefgh.js`;
+      files.set(path, Buffer.from("export {};"));
+      manifest[key] = { file: path, isDynamicEntry: true };
+      manifest["index.html"].dynamicImports!.push(key);
+    }
+    expect(WEB_LIMITS.files).toBe(65);
+    if (count <= 65) expect(describeWebBundle("protected", manifest, files).files).toHaveLength(count);
+    else expect(() => describeWebBundle("protected", manifest, files)).toThrow("Web build descriptor is invalid.");
+  });
+
   it("admits only the exact Auth0 logo as an external dependency and still binds its bytes", () => {
     const { manifest, files } = fixture();
     const logo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>');

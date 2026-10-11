@@ -6,7 +6,7 @@ import type { Manifest, Plugin, ResolvedConfig } from "vite";
 import { STABLE_WEB_FILES, publicWebPath, isRegionalHanFont, htmlReferences, cssReferences, manifestReferences } from "./webReferences";
 
 export const WEB_DESCRIPTOR = "gmi-web-bundle.json";
-export const WEB_LIMITS = Object.freeze({ files: 64, fileBytes: 2 * 1024 * 1024,
+export const WEB_LIMITS = Object.freeze({ files: 65, fileBytes: 2 * 1024 * 1024,
   totalBytes: 24 * 1024 * 1024, otherBytes: 8 * 1024 * 1024,
   regionalFontBytes: 18 * 1024 * 1024, fontFileBytes: 1024 * 1024, descriptorBytes: 64 * 1024 });
 

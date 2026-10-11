@@ -104,7 +104,8 @@ the resolved profile, root base, sorted public files, eager/lazy dependencies,
 byte counts and SHA256 values. A same-build HTML profile marker is also hashed.
 Do not copy or relabel a descriptor onto a pre-existing build.
 
-Budgets retain 64 public files, a 2 MiB general member limit and a 64 KiB descriptor.
+The [management inventory amendment](../docs/project/protected-administration-policy.md#finite-management-build-inventory)
+permits 65 public files; the 2 MiB general member and 64 KiB descriptor limits remain.
 The [regional Han amendment](../docs/project/traditional-interface-typography.md#finite-font-admission)
 sets a 24 MiB total, 18 MiB combined named regional fonts and 1 MiB per such WOFF;
 all other members together remain bounded to 8 MiB, with ordinary WOFF at 64 KiB.

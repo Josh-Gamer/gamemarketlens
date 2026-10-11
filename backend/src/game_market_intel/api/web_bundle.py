@@ -33,7 +33,7 @@ from game_market_intel.api.web_presentation import (
 
 WEB_BUNDLE_ROOT = "GMI_WEB_BUNDLE_ROOT"
 WEB_DESCRIPTOR = "gmi-web-bundle.json"
-MAX_FILES = 64
+MAX_FILES = 65
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 24 * 1024 * 1024
 MAX_OTHER_BYTES = 8 * 1024 * 1024

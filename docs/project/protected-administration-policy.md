@@ -868,11 +868,36 @@ production principal/binding/configuration adoption and online readback remain
 open. Full local suites were NOT RERUN - CI-owned. The later signed-out login-card
 visual change remains outside this management implementation.
 
+## Finite management build inventory
+
+October11 implementation amendment: the separately lazy administration page
+adds one public JS file to the prior64-file presentation graph. Exact594d CI
+38128270291 passed12,992 backend tests/two existing skips,1,523 frontend tests
+and static/typing/offline-CLI gates, then failed the build descriptor's file
+count check. The local protected build reproduced that same failure with
+55 hashed assets, index.html and nine exact stable files:65 in total. Extension
+and production-loader CI steps were skipped, not passed.
+
+Only G18H's file-count bound advances from64 to65 in both the build descriptor
+and production loader. This is the minimum inventory for the added lazy page,
+not a bypass of admission or a general size-budget increase. All existing
+per-file, total, ordinary/font, descriptor-size, profile, path, hash, dependency
+closure and CSP checks remain. Frontend/backend boundary fixtures admit64/65
+reachable members and reject66; pre-existing hostile cases remain unchanged.
+No component loading, UI layout, workflow, assertion, worker or retry changes.
+
+Focused backend bundle/HTTP suites passed117 tests and static checks; frontend
+bundle/font owners passed38. Typecheck/protected build and the actual Windows
+production loader passed:65 files,19,721,177 total bytes, largest1,149,391 bytes,
+with a distinct lazy administration JS member. The existing500kB warning is
+retained. Corrected material CI remains required; this is not deployment proof.
+Unchanged native database and actual browser evidence above are retained.
+
 ## SC26 management production adoption checklist
 
 Role: proposed execution checklist, not an adoption receipt. Resolve and pin the
-corrected material successor of393022fd from the current handoff and its complete
-successful CI before execution; both failed CIs remain recorded above. The
+corrected material successor of594d3861 from the current handoff and its complete
+successful CI before execution; prior failed CIs remain recorded above. The
 existing service must first be observed healthy on SC25 with administration disabled. Migration
 and credential reuse retain standing authority; new database permissions,
 administrator grants and Render settings require the specific approval below.
