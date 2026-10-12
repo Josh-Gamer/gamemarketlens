@@ -19,7 +19,17 @@ daily UTC5/8/USD10, recovery policy, account grants, USD7 and registration closu
 remain. The existing owner's one report, saved CN version, strategy status and
 artwork reopened with200 responses. No paid generation, quota adjustment,
 acknowledgement or manual settlement ran. This supersedes current-schema SC29
-and unadopted-SC30 statements only; paid repair validation and B remain open.
+and unadopted-SC30 statements only; the later receipt below owns paid validation.
+
+Later October12 UTC: the [bounded live follow-up](bound-product-completion.md#october12-bounded-live-follow-up)
+closed11:22:54Z after one CN retry, one TW addition and one Celeste English
+research request all completed/saved. Independent fee/daily journals reconciled
+USD0.0082665, active_count=0, unchanged historical holds; saved reopens and three
+native PDF downloads passed their recorded scope. Matching-language feedback
+was shown once in the inspected CN/English output. New Celeste recovered-reader
+Web artwork and short-note wrapping findings remain open, together with B.
+No additional model call, fee recovery, quota adjustment or policy change follows
+from this receipt; original failures remain retained.
 
 Earlier October12 UTC: [corrected notification adoption](administration-notifications.md#october12-corrected-sc29-adoption)
 advanced SC28/r4ar0059 to SC29/r6an0060 /

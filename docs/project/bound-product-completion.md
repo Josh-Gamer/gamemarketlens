@@ -6,7 +6,8 @@ This record owns the completion failure; [reader validation](library-reader-lang
 retains its original failed live request and otherwise completed delivery.
 Earlier preparation and pending statements are historical checkpoints; the
 October12 adoption receipt supersedes only their Git/CI/deployment/schema status.
-Paid end-to-end follow-up remains pending.
+The dated live follow-up below supersedes the pending model-completion gate;
+new artwork-recovery and short-note layout findings remain open.
 
 ## Scope and evidence
 
@@ -286,3 +287,85 @@ historical evidence or complete B integration. The bounded paid follow-up above
 and the overall Goal remain open. These receipt-only documentation changes reuse
 existing runtime/browser acceptance; new full suites, zoom and PDF checks are
 intentionally omitted, not passed. Actual docs CI owns this receipt delivery.
+
+## October12 bounded live follow-up
+
+At reconciled ba485dba (documentation-only since deployed41783d53), the already
+approved three-product window started10:59:53Z and closed11:22:54Z, before its
+11:29:53Z deadline. Three requests were submitted once each; no fourth call,
+manual settlement, quota change, acknowledgement or deletion was performed.
+The frozen total risk ceiling was USD1.713340, not expected or actual spend.
+
+| Product | Saved outcome | Settled USD |
+| --- | --- | --- |
+| Requiem CN retry | revision048d2e25-c266-4097-aa54-1f0869e718a9 | 0.001658925 |
+| Requiem TW addition | revision4d7b1351-058c-4517-aefe-ee92f1cb459e | 0.002209550 |
+| Celeste English research | report-5ae5adfb1cd0 / revisionf7b98971-1548-4db3-93db-f1ab802589f9 | 0.004398025 |
+
+Read-only Neon transactions independently confirmed all three product journals
+closed with saved-result references and settled stages. Translation/global fee
+records matched the daily journal: Celeste extraction2350175, synthesis873300
+and language1174550 usd_nano. The aggregate8266500 usd_nano exactly reconciles
+global spent340307795 to348574295. Global active_count=0/max_active=2 and all
+new operation slots were released. Historical held531144000 remains unchanged;
+these old risks were neither cleared nor relabelled by the successful requests.
+The first diagnostic join multiplied Celeste stages by its two operation links;
+the final stage-only aggregate removed that join and independently confirmed
+4398025, not the duplicated sum. No accounting mutation was used for checking.
+
+Render linked CN request72ac2c27-c648-4e81-800a-5fc8a1240b3a to its completed
+model response and recorded execution evidence at11:01:27Z. TW request
+afd4cb38-78e9-4909-a2ca-dfddc6bb483c similarly recorded completion11:03:50Z;
+the observed translation POST returned200. CN's initial POST was not captured
+after navigation reset the network observer; independent saved-version reads,
+provider receipt and ledger evidence establish its outcome instead. A later
+CDP response-body lookup was unavailable and was not relabelled as body proof.
+
+Celeste was explicitly selected from the IGDB26226 matched candidate, all six
+source identities were confirmed, and English was selected before one Generate
+action. Product b188f9b7-bba7-4cf2-9da1-0f963cbe7591 continued on the server;
+the page recovered its saved result through read-only status polling and its
+saved-result link, without resubmission. The saved reader has14 sections and
+Evidence remains inspectable. IGDB/Wikidata/Steam Store are complete evidence;
+Steam Reviews/OpenCritic/ITAD remain partial. Strategic production admission
+remains closed; this is not completed B integration or full joint acceptance.
+
+Independent saved-version reopen checks passed for CN and TW. The CN player
+feedback section keeps its matching simplified comment once without an AI
+translation badge/original duplicate; its English quotes retain both. Celeste
+keeps English feedback quotes once while Chinese-to-English quotes retain their
+translation and original. TW correctly translates the retained en/zh-CN quotes.
+The older Requiem revision remains an independent historical version. The
+successful requests do not prove that password-cache expiry occurred in these
+particular live calls; the isolated expiry pipeline owns that branch's proof.
+The original503 and its automatic recovery receipt remain unchanged.
+
+Three real Chrome PDF actions produced new files in the resolved Windows
+Downloads Known Folder, D:\Transfer\下载. Native bytes, hashes, page counts and
+explicit UTC text were checked; selected feedback pages were rendered by Poppler
+and visually inspected (no claim of a new whole-document typography audit):
+CN1101025 bytes/36 pages/SHA256
+052ef367a7f6cfdd2b0050f2971136689c476600fbc0846fe4e5eb55194162d8;
+TW1142440/36/d9326ccf0e2cbd53953c4988989313c208f63a4a7b25ab2517eba8b9f6d6a16c;
+Celeste1137168/34/6ca995af961e3319cadcba2c10396320602d396957f5e4cf2e7b0f9f084a2d27.
+Matching-language feedback has no duplicate translation notice in the inspected
+CN/English pages; TW shows translated simplified quotes. Exact dates remain
+stored; reader/source/PDF dates have explicit UTC. Export submitted no model call.
+
+Two new findings are OPEN, not accepted or silently fixed. Celeste's saved-reader
+image request86ad1de6-d7c8-4aab-bb1f-a502545e9a41 returned404/image_not_saved,
+with cache_load/not_saved. Its durable visual row has web_claimed=false and
+web_bytes=0; PDF acquisition later succeeded (pdf_claimed=true/pdf_bytes572422),
+and the rendered PDF cover visibly contains Celeste artwork. Code and the
+observed recovery route identify the gap: ReportHeader enables first acquisition
+only for a new-result view, while the recovery link opens a saved-only reader.
+No first Web claim was consumed. A repair must retain finite acquisition and
+ordinary saved-reader no-refetch protection; this record grants no new acquisition.
+The user also identified awkward short-note wrapping. Live DOM measured
+download note568px within684px, and language/supplement notes693px within1244px,
+all capped by the global78ch rule. These observations are not new zoom acceptance.
+
+This receipt changes documentation only. Source/full suites, new UI zoom and
+isolated database tests are intentionally not rerun; existing material CI and
+SC30 adoption evidence remain applicable. The new findings and B remain open.
+Actual documentation CI and compact handoff/ledger delivery finish this receipt.
