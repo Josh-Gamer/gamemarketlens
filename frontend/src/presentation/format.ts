@@ -34,6 +34,16 @@ export function moneyLabel(amount: string | null | undefined, currency: string |
   const label = decimalLabel(amount, 2);
   return label === "Unknown" ? label : currency + " " + label;
 }
+/** Library display follows the device zone; canonical timestamps and UTC quota days stay unchanged. */
+export function libraryTimeLabel(value: string, language: string, detailed = false, timeZone?: string): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return value;
+  return new Intl.DateTimeFormat(language, {
+    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    ...(detailed ? { second: "2-digit" as const } : {}),
+    hourCycle: "h23", timeZone, timeZoneName: "shortOffset"
+  }).format(date);
+}
 export function dateLabel(value: string | null | undefined): string {
   if (!value) return "Unknown";
   const date = new Date(value);

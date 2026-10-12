@@ -73,6 +73,55 @@ afterEach(() => {
 });
 
 describe("RecentReportsWorkspace", () => {
+  it("opens a report route with a single library return and no list introduction", async () => {
+    const detail = createIgdbHistoryReadData();
+    const { fetchMock } = installHistoryFetch([detail]);
+    const back = vi.fn();
+    const view = render(<RecentReportsWorkspace requestedReportId={detail.history.report_id} onReturnLibrary={back} />);
+    expect(await screen.findByRole("heading", { name: detail.history.research_object.title + " — Saved automatic report" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Recent reports" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Refresh" })).not.toBeInTheDocument();
+    expect(screen.queryByText("1 of 5 active reports")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back to research" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Return to report library" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Return to report library" }));
+    expect(back).toHaveBeenCalledOnce();
+    // Delayed router commit must not reread the report being left.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    view.rerender(<RecentReportsWorkspace requestedReportId={null} onReturnLibrary={back} />);
+    expect(await screen.findByRole("heading", { name: "Recent reports" })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open saved report: " + detail.history.research_object.title })).toHaveFocus());
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith(detail.history.report_id))).toHaveLength(1);
+    expect(fetchMock.mock.calls.every(([path, init]) => !init?.method &&
+      String(path).startsWith("/api/research-reports/history"))).toBe(true);
+  });
+
+  it("keeps failed list reads visible on a report route and retries only the read", async () => {
+    const detail = createIgdbHistoryReadData();
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(envelope(null, [{ category: "report_history_record", message: "Synthetic read failure.", field: null }]))
+      .mockResolvedValueOnce(envelope(createHistoryListData([detail])))
+      .mockResolvedValueOnce(envelope(detail));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RecentReportsWorkspace requestedReportId={detail.history.report_id} />);
+    expect(await screen.findByText("Automatic-report history could not be read safely.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { name: detail.history.research_object.title + " — Saved automatic report" })).toBeVisible();
+    expect(screen.queryByText("Automatic-report history could not be read safely.")).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("offers research from an empty library without repeating the normal list navigation", async () => {
+    installHistoryFetch([]);
+    const start = vi.fn();
+    render(<RecentReportsWorkspace requestedReportId={null} onStartResearch={start} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start research" }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Back to research" })).not.toBeInTheDocument();
+  });
+
   it("deletes from the management row without reading the report and restores focus on cancellation", async () => {
     const detail = createIgdbHistoryReadData();
     const { fetchMock, getListCalls } = installHistoryFetch([detail]);
@@ -103,7 +152,7 @@ describe("RecentReportsWorkspace", () => {
     const cards = screen.getAllByRole("article");
     expect(cards[0]).toHaveTextContent(first.history.report_id);
     expect(cards[1]).toHaveTextContent(second.history.report_id);
-    expect(cards[0]).toHaveTextContent("2026-08-16 03:00:00 UTC");
+    expect(cards[0].querySelector('time[datetime="2026-08-16T03:00:00Z"]')).toHaveAttribute("title", "2026-08-16T03:00:00Z");
     expect(fetchMock.mock.calls.map(([path]) => String(path)))
       .toEqual(["/api/research-reports/history"]);
 

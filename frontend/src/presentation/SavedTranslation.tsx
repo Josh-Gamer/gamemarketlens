@@ -1,6 +1,6 @@
 import type { JointReportExport } from "../jointReport";
 import { formatUi } from "../i18n/InterfaceLanguage";
-import { missingReaderTranslations } from "../reportLanguage";
+import { matchingLanguageUnits, missingReaderTranslations } from "../reportLanguage";
 import styles from "./SavedTranslation.module.css";
 
 /** A saved presentation is read without dispatching work or rewriting the original. */
@@ -12,6 +12,9 @@ export function SavedTranslation({ value, unitId, original, originalLanguage }: 
   const copy = (text: string) => formatUi(text, presentation?.language ?? "en");
   const sourceLanguage = originalLanguage === "english" ? "en" :
     originalLanguage === "schinese" ? "zh-CN" : originalLanguage ?? "";
+  if (presentation && matchingLanguageUnits(value, presentation.language).has(unitId)) {
+    return <span lang={sourceLanguage || presentation.language}>{original}</span>;
+  }
   const missing = !translation && missingReaderTranslations(value).find(row => row.unitId === unitId);
   if (!translation) return <>
     <span lang={sourceLanguage}>{original}</span>

@@ -10,6 +10,27 @@ Status: current workflow guide. Hosted access is controlled; public registration
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Ordinary accounts default to five shared active root/child slots across supported families; the eight designated [test accounts](../project/test-account-product-policy.md) have unlimited saved-report capacity. In **Library**, **Manage saved reports** shows Delete beside each Open action; **Done managing** hides those actions. Deleting still requires confirmation of the named report; cancellation returns focus and success refreshes capacity. From **Research**, Manage opens Library. There is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
+## Library and reading pages
+
+Library retains its introduction, saved count, refresh and management controls.
+Opening a specific report shows a single **Return to report library** action
+above the report; it does not repeat the Library introduction or a second
+**Back to research** action. The global Research navigation remains available.
+An empty Library offers **Start research**. A failed saved-report read still
+shows its own explanation and read-only retry.
+
+Library saved/generated dates follow the browser's system time zone and selected
+interface language, with a visible UTC offset. Expanded dates include seconds;
+the date tooltip and machine-readable timestamp preserve the exact stored UTC
+value. Changing this display does not change sorting, evidence dates, PDF dates,
+daily quota resets or server deadlines.
+
+A source comment already in the chosen report language is shown exactly as saved,
+without an AI-translation label or a duplicate original disclosure. New translations
+exclude such comments from model input. This requires explicit saved language
+metadata; unknown language and Simplified/Traditional conversion retain the
+translation path. Earlier revisions and canonical evidence are not rewritten.
+
 ## Loading and connection states
 
 The report entrance accepts one active request per account and at most three

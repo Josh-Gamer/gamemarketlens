@@ -1,11 +1,11 @@
 import { ArrowUpRight, GitBranch } from "lucide-react";
 import type { ReportSummaryPresentation } from "../reportWorkflow";
 import { AUTOMATIC_REPORT_FAMILY_LABELS } from "../automaticReportHistory";
-import { dateLabel } from "../presentation/format";
+import { libraryTimeLabel } from "../presentation/format";
 import { PrivateGameVisual } from "./PrivateGameVisual";
 import Button from "./ui/button";
 import "../styles/library.css";
-import { useUiCopy, UiText } from "../i18n/InterfaceLanguage";
+import { useInterfaceLanguage, useUiCopy, UiText } from "../i18n/InterfaceLanguage";
 
 export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener, visualsActive = true, imageReadRevision = 0 }: {
   report: ReportSummaryPresentation; selected: boolean; disabled: boolean; visualsActive?: boolean; imageReadRevision?: number;
@@ -14,14 +14,15 @@ export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete,
   onDelete?: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
+  const { language } = useInterfaceLanguage();
   return <article className="gml-library-row" data-selected={selected || undefined}>
     <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled={visualsActive} version={report.generatedAt} readRevision={imageReadRevision} compact />
     <div className="gml-library-row-copy">
       <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence · 14 sections"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
       <h3>{report.title}</h3>
-      <div className="gml-library-row-meta"><time dateTime={report.savedAt}><UiText text={"Saved "} />{dateLabel(report.savedAt)}</time><span><GitBranch size={14} aria-hidden="true" />{report.parentId ? <UiText text={"Child report · Generation {generation}"} values={{ generation: report.generation }} /> : <UiText text={"Original report"} />}</span>{selected && <span><UiText text={"Opened"} /></span>}</div>
+      <div className="gml-library-row-meta"><time dateTime={report.savedAt} title={report.savedAt}><UiText text={"Saved "} />{libraryTimeLabel(report.savedAt, language)}</time><span><GitBranch size={14} aria-hidden="true" />{report.parentId ? <UiText text={"Child report · Generation {generation}"} values={{ generation: report.generation }} /> : <UiText text={"Original report"} />}</span>{selected && <span><UiText text={"Opened"} /></span>}</div>
       <details><summary><UiText text={"Dates & report lineage"} /></summary><dl>
-        <dt><UiText text={"Saved"} /></dt><dd><time dateTime={report.savedAt}>{report.savedAt.replace("T", " ").replace("Z", " UTC")}</time></dd><dt><UiText text={"Generated"} /></dt><dd><time dateTime={report.generatedAt}>{report.generatedAt.replace("T", " ").replace("Z", " UTC")}</time></dd>
+        <dt><UiText text={"Saved"} /></dt><dd><time dateTime={report.savedAt} title={report.savedAt}>{libraryTimeLabel(report.savedAt, language, true)}</time></dd><dt><UiText text={"Generated"} /></dt><dd><time dateTime={report.generatedAt} title={report.generatedAt}>{libraryTimeLabel(report.generatedAt, language, true)}</time></dd>
         <dt><UiText text={"Report ID"} /></dt><dd>{report.id}</dd><dt><UiText text={"Root report"} /></dt><dd>{report.rootId}</dd>
         {report.parentId && <><dt><UiText text={"Parent report"} /></dt><dd>{report.parentId}</dd></>}<dt><UiText text={"Generation"} /></dt><dd>{report.generation}</dd>
       </dl></details>

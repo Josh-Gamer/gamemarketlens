@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,6 +16,9 @@ from game_market_intel.research_reports.joint_translation import (
     JointTranslationContent,
     translate_joint_report,
     translation_instructions,
+)
+from game_market_intel.research_reports.original_report_language import (
+    matching_language_units,
 )
 from game_market_intel.research_reports.report_language import (
     ReportLanguage,
@@ -103,7 +107,26 @@ def test_one_separate_request_retains_originals_and_all_references(
         original.report.report_claims,
         original.critic_evidence,
     )
-    expected = [unit for unit in units if unit.model_eligible]
+    eligible = [unit for unit in units if unit.model_eligible]
+    matching = matching_language_units(original, language)
+    expected = [unit for unit in eligible if unit.unit_id not in matching]
+    facts = {fact.fact_id: fact for fact in original.report.structured_facts}
+    same_comments = {
+        unit.unit_id
+        for unit in eligible
+        if (fact := facts.get(unit.unit_id)) is not None
+        and fact.kind == "player_text"
+        and fact.language == ("english" if language == "en" else "schinese")
+    }
+    assert same_comments
+    if language == "zh-TW":
+        assert same_comments.isdisjoint(matching)
+    else:
+        assert same_comments <= matching
+    assert any(
+        unit.unit_id in facts and facts[unit.unit_id].language is None
+        for unit in expected
+    )
     sent_units = payload["translation_units"]
     assert len(sent_units) == len(expected)
     for sent, unit in zip(sent_units, expected, strict=True):
@@ -116,8 +139,11 @@ def test_one_separate_request_retains_originals_and_all_references(
     assert any(unit["protected_anchors"] for unit in sent_units)
     assert len(expected) == len({unit.unit_id for unit in expected})
     assert {unit.original_sha256 for unit in presentation.translations} == {
-        unit.sha256 for unit in expected
+        unit.sha256 for unit in eligible
     }
+    copied = [row for row in presentation.translations if row.unit_id in matching]
+    originals = {unit.unit_id: unit.original for unit in eligible}
+    assert all(row.text == originals[row.unit_id] for row in copied)
     raw = original.model_dump(mode="json")
     raw["descriptor"]["report_language"] = language
     raw["presentation"] = presentation.model_dump(mode="json")
@@ -269,6 +295,61 @@ def test_prompt_read_failure_never_dispatches_model(
             before_stage=lambda: events.append("authorized"),
         )
     assert not events and not model.requests
+
+
+@pytest.mark.parametrize("language", ["en", "zh-CN"])
+def test_only_same_language_units_need_neither_model_nor_dispatch(
+    original: JointReportExport,
+    language: ReportLanguage,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    matching = matching_language_units(original, language)
+    units = tuple(
+        unit
+        for unit in translation_sources(
+            original.report.structured_facts,
+            original.report.report_claims,
+            original.critic_evidence,
+        )
+        if unit.model_eligible and unit.unit_id in matching
+    )
+    assert units
+    monkeypatch.setattr(joint_translation, "translation_sources", lambda *_: units)
+    events: list[str] = []
+    result = translate_joint_report(
+        original,
+        language,
+        client=None,
+        model="synthetic-model",
+        before_stage=lambda: events.append("dispatched"),
+    )
+    assert not events
+    assert result.coverage == "complete"
+    assert {row.unit_id: row.text for row in result.translations} == {
+        unit.unit_id: unit.original for unit in units
+    }
+    result.validate_sources(units)
+
+
+def test_unknown_inference_language_still_enters_model_request() -> None:
+    fixture = Path(__file__).parents[3] / "frontend/src/test/joint-root.json"
+    original = JointReportExport.model_validate_json(fixture.read_bytes())
+    inferences = {
+        claim.claim_id
+        for claim in original.report.report_claims
+        if claim.classification == "analysis_inference"
+    }
+    assert inferences
+    model = TranslationModel([])
+    translate_joint_report(
+        original,
+        "en",
+        client=model,
+        model="synthetic-model",
+        before_stage=lambda: None,
+    )
+    sent = json.loads(model.requests[0]["input"])["translation_units"]
+    assert inferences <= {unit["unit_id"] for unit in sent}
 
 
 def test_versioned_prompt_excludes_new_research_and_source_instructions() -> None:

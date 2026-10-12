@@ -14,6 +14,9 @@ from game_market_intel.publication.wikidata import publication_dates
 from game_market_intel.publication.wikidata_metadata import metadata_items
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.original_report_language import (
+    source_matches_language,
+)
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.sources.itad_projection import ItadOffer
 from game_market_intel.sources.opencritic_critic import OpenCriticReview
@@ -106,6 +109,8 @@ def critic_text(
         verdict = str(row.original_numeric_score) + separator + suffix
     if not eligible or row.snippet is None:
         excerpt = evidence_text(language, "no_excerpt")
+    elif language is not None and source_matches_language(row.language, language):
+        excerpt = row.snippet
     elif translated_excerpt is not None:
         excerpt = translated_excerpt
     elif language in ("zh-CN", "zh-TW"):

@@ -1,7 +1,6 @@
 import { lazy, useEffect, useRef, useState } from "react";
 
 import { BrowserRouter, useInRouterContext, useLocation, useNavigate } from "react-router";
-import Button from "./components/ui/button";
 import { PrivateAccessNotice } from "./components/PrivateAccessNotice";
 import { SiteFrame } from "./components/SiteFrame";
 import { AccountPageIntro, MethodologyPage, NotFoundPage, OverviewPage } from "./pages/PublicPages";
@@ -21,7 +20,6 @@ import {
 import { StatusChip } from "./components/StatusChip";
 import { AdministrationProvider } from "./AdministrationContext";
 import shellStyles from "./styles/app-shell.module.css";
-import buttonStyles from "./styles/shared/button.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
@@ -96,6 +94,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   const destination = hardNavigationReset ? "research" : requestedDestination;
   const [managingReports, setManagingReports] = useState(false);
   const libraryManagement = managingReports && location.pathname === "/library";
+  const reportPage = /^\/reports\/report-[0-9a-f]{12}$/.test(location.pathname);
   useEffect(() => { setManagingReports(false); }, [location.pathname, epoch]);
   const [recentReportsVisited, setRecentReportsVisited] =
     useState(destination === "recent-reports");
@@ -197,10 +196,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace preserveReading>
     {privateVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
-      active={privateActive} boundaryId="saved-capacity" label="Saved reports"
+      active={privateActive && !reportPage} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"
     >
-      <CapacityEntry active={privateActive} managing={libraryManagement} onManage={() => {
+      <CapacityEntry active={privateActive && !reportPage} managing={libraryManagement} onManage={() => {
         if (location.pathname === "/library") setManagingReports(value => !value);
         else openRecentReports();
       }} />
@@ -220,32 +219,21 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       <ResearchEntry active={destination === "research"} />
     </UiElement> : null}
 
-    <UiElement as={"nav"} textProps={["aria-label"]}
-      aria-label="Recent reports navigation"
-      className={shellStyles.navigationActions}
-      hidden={destination !== "recent-reports"}
-    >
-      <Button
-        className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-        onClick={openResearch}
-        type="button"
-      ><UiText text={"Back to research"} /></Button>
-    </UiElement>
-
     {recentReportsVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label","returnLabel"]}
       active={destination === "recent-reports"}
       boundaryId="recent-reports"
       focusRequest={destinationFocusRequest}
       label="Recent reports"
-      onReturn={openResearch}
-      returnLabel="Back to research"
+      onReturn={reportPage ? openRecentReports : openResearch}
+      returnLabel={reportPage ? "Return to report library" : "Back to research"}
     >
       <RecentReportsEntry
         active={destination === "recent-reports"}
         managing={libraryManagement}
-        requestedReportId={/^\/reports\/report-[0-9a-f]{12}$/.test(location.pathname) ? location.pathname.slice(9) : null}
+        requestedReportId={reportPage ? location.pathname.slice(9) : null}
         onOpenReport={reportId => { void navigate(`/reports/${reportId}`); }}
         onReturnLibrary={() => { void navigate("/library"); }}
+        onStartResearch={openResearch}
       />
     </UiElement> : null}
 

@@ -9,6 +9,9 @@ from importlib.resources import files
 from pydantic import Field
 
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.original_report_language import (
+    matching_language_units,
+)
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     _parse,
@@ -66,15 +69,29 @@ def translate_joint_report(
     )
     if len(units) > 64:
         raise ValueError("Translation has too many reader units.")
-    allowed = {unit.unit_id: unit for unit in units if unit.model_eligible}
+    same_language = matching_language_units(original, language)
+    copied = tuple(
+        ReportTranslation(
+            unit_id=unit.unit_id, original_sha256=unit.sha256, text=unit.original
+        )
+        for unit in units
+        if unit.model_eligible and unit.unit_id in same_language
+    )
+    allowed = {
+        unit.unit_id: unit
+        for unit in units
+        if unit.model_eligible and unit.unit_id not in same_language
+    }
     missing = tuple(unit.unit_id for unit in units if not unit.model_eligible)
     if not allowed:
-        return JointReportPresentation(
+        result = JointReportPresentation(
             language=language,
-            translations=(),
+            translations=copied,
             untranslated_unit_ids=missing,
             coverage="partial" if missing else "complete",
         )
+        result.validate_sources(units)
+        return result
     protected = {key: protect_translation(unit) for key, unit in allowed.items()}
     payload = json.dumps(
         {
@@ -132,7 +149,7 @@ def translate_joint_report(
             ) from error
     result = JointReportPresentation(
         language=language,
-        translations=tuple(restored),
+        translations=(*copied, *restored),
         untranslated_unit_ids=missing,
         coverage="partial" if missing else "complete",
     )

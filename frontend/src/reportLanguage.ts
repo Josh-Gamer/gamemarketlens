@@ -45,21 +45,26 @@ export function translationSources(value: JointReportExport, version: Translatio
 }
 
 /** Mirrors saved provenance on the server; a display preference is not language proof. */
-export function originalHasLanguage(value: JointReportExport, language: ReportLanguage): boolean {
+export function matchingLanguageUnits(value: JointReportExport, language: ReportLanguage): Set<string> {
   const aliases: Record<ReportLanguage, string[]> = {
     en: ["en", "en-us", "en-gb", "english"],
     "zh-CN": ["zh-cn", "zh-hans", "schinese"],
     "zh-TW": ["zh-tw", "zh-hant", "tchinese"]
   };
   const facts = new Map(value.report.structured_facts.map(row => [row.fact_id, row]));
-  return translationSources(value).every(unit => {
+  return new Set(translationSources(value).filter(unit => {
     const fact = facts.get(unit.unitId);
     if (!fact) return false;
     const provenance = fact.kind === "critic_entry"
       ? value.critic_evidence?.projection.reviews.find((_, i) => fact.locator === "/reviews/" + i)?.language
       : fact.language;
     return provenance != null && aliases[language].includes(provenance.toLowerCase());
-  });
+  }).map(unit => unit.unitId));
+}
+
+export function originalHasLanguage(value: JointReportExport, language: ReportLanguage): boolean {
+  const matching = matchingLanguageUnits(value, language);
+  return translationSources(value).every(unit => matching.has(unit.unitId));
 }
 
 const numbers = (value: string) => (value.match(/[0-9]+(?:[.,:/-][0-9]+)*/g) ?? []).sort();
@@ -91,7 +96,8 @@ export function reportPresentationValid(value: JointReportExport): boolean {
 export function missingReaderTranslations(value: JointReportExport): TranslationSource[] {
   if (!value.presentation) return [];
   const translated = new Set(value.presentation.translations.map(row => row.unit_id));
-  return translationSources(value).filter(row => !translated.has(row.unitId));
+  const matching = matchingLanguageUnits(value, value.presentation.language);
+  return translationSources(value).filter(row => !translated.has(row.unitId) && !matching.has(row.unitId));
 }
 
 export const REPORT_LANGUAGE_NAMES: Readonly<Record<ReportLanguage, string>> = {

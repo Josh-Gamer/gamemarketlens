@@ -40,7 +40,7 @@ it("defers private leaves on public routes and retains the research input across
   expect(await screen.findByText("Synthetic capacity")).toBeVisible();
   expect(loaded).toEqual({ research: 0, capacity: 1, library: 1 });
 
-  fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
+  fireEvent.click(screen.getByRole("link", { name: "Research" }));
   const input = await screen.findByLabelText("Synthetic game name");
   fireEvent.change(input, { target: { value: "原神 Genshin 原神" } });
   expect(loaded.research).toBe(1);

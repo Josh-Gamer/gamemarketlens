@@ -36,6 +36,9 @@ from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.edition_subjects import edition_base_note
 from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.original_report_language import (
+    matching_language_units,
+)
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportLanguage,
@@ -528,11 +531,14 @@ def from_joint(
     metadata_units = {
         f.fact_id for f in r.structured_facts if igdb_metadata(value, f) is not None
     }
+    same_language = (
+        matching_language_units(value, language) if language else frozenset()
+    )
     translations = (
         {
             row.unit_id: row.text
             for row in value.presentation.translations
-            if row.unit_id not in metadata_units
+            if row.unit_id not in metadata_units and row.unit_id not in same_language
         }
         if value.presentation
         else {}
@@ -737,11 +743,15 @@ def from_joint(
             )
     scope = value.descriptor.scope
     missing = (
-        missing_reader_translations(
-            value.presentation,
-            r.structured_facts,
-            r.report_claims,
-            value.critic_evidence,
+        tuple(
+            unit
+            for unit in missing_reader_translations(
+                value.presentation,
+                r.structured_facts,
+                r.report_claims,
+                value.critic_evidence,
+            )
+            if unit.unit_id not in same_language
         )
         if value.presentation
         else ()

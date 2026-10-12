@@ -1,4 +1,4 @@
-.gml-library-row { display: grid; grid-template-columns: 7.5rem minmax(0,1fr) auto; align-items: start; gap: 1.5rem; border-block-end: 1px solid var(--gml-line); padding: 1.75rem 0; min-width: 0; }
+.gml-library-row { display: grid; grid-template-columns: 11rem minmax(0,1fr) auto; align-items: start; gap: 1.5rem; border-block-end: 1px solid var(--gml-line); padding: 1.75rem 0; min-width: 0; }
 .gml-library-row:first-child { border-block-start: 1px solid var(--gml-line); }
 .gml-library-row[data-selected] { background: var(--gml-paper-muted); }
 .gml-library-row-copy { min-width: 0; }

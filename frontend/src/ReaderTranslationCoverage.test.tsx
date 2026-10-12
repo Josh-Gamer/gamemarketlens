@@ -11,6 +11,31 @@ import fixture from "./test/reader-unselected.json";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("reads same-language comments exactly without relabeling an old %s revision", language => {
+  const value = translated("joint-report-translation-v2", language);
+  const sourceLanguage = language === "en" ? "english" : "schinese";
+  const fact = value.report.structured_facts.find(row => row.kind === "player_text" && row.language === sourceLanguage &&
+    value.presentation!.translations.some(saved => saved.unit_id === row.fact_id))!;
+  expect(fact).toBeDefined();
+  const before = JSON.stringify(value), network = vi.fn();
+  vi.stubGlobal("fetch", network);
+  const original = fact.statement;
+  const savedText = value.presentation!.translations.find(row => row.unit_id === fact.fact_id)!.text;
+  render(<SavedTranslation value={value} unitId={fact.fact_id} original={original} originalLanguage={fact.language} />);
+  if (language === "zh-TW") {
+    expect(screen.getByText(savedText)).toBeVisible();
+    expect(screen.getByText(original)).not.toBeVisible();
+    expect(screen.getByText(formatUi("AI translation · check the original when precision matters.", language))).toBeVisible();
+  } else {
+    expect(screen.getByText(original)).toBeVisible();
+    expect(screen.queryByText(savedText)).not.toBeInTheDocument();
+    expect(screen.queryByText(formatUi("AI translation · check the original when precision matters.", language))).not.toBeInTheDocument();
+    expect(screen.queryByText(formatUi("Read original text", language))).not.toBeInTheDocument();
+  }
+  expect(JSON.stringify(value)).toBe(before);
+  expect(network).not.toHaveBeenCalled();
+});
+
 function translated(version: TranslationVersion, language: ReportLanguage) {
   const value: unknown = structuredClone(fixture);
   if (!isJointReport(value)) throw new Error("Invalid retained-critic report fixture");
@@ -32,17 +57,25 @@ function translated(version: TranslationVersion, language: ReportLanguage) {
 it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("discloses old omitted excerpts in saved %s reports without rewriting or requests", language => {
   const value = translated("joint-report-translation-v1", language);
   const before = JSON.stringify(value), gaps = missingReaderTranslations(value);
-  expect(gaps).toHaveLength(1);
+  expect(gaps).toHaveLength(language === "en" ? 0 : 1);
+  const omitted = translationSources(value).find(row => !value.presentation!.translations.some(saved => saved.unit_id === row.unitId))!;
   expect(value.presentation!.coverage).toBe("complete");
   const network = vi.fn();
   vi.stubGlobal("fetch", network);
   render(<InterfaceLanguageProvider initialLanguage={language}>
     <JointReportResult value={value} enabled={false} />
-    <SavedTranslation value={value} unitId={gaps[0].unitId} original={gaps[0].original} />
+    <SavedTranslation value={value} unitId={omitted.unitId} original={omitted.original} />
   </InterfaceLanguageProvider>);
-  expect(screen.getByText(formatUi("Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available.", language))).toBeVisible();
-  expect(screen.getByText(formatUi("Original text · omitted from this older saved translation.", language))).toBeVisible();
-  expect(screen.getByText(gaps[0].original)).toBeVisible();
+  const coverage = screen.queryByText(formatUi("Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available.", language));
+  const notice = screen.queryByText(formatUi("Original text · omitted from this older saved translation.", language));
+  if (language === "en") {
+    expect(coverage).not.toBeInTheDocument();
+    expect(notice).not.toBeInTheDocument();
+  } else {
+    expect(coverage).toBeVisible();
+    expect(notice).toBeVisible();
+  }
+  expect(screen.getByText(omitted.original)).toBeVisible();
   expect(JSON.stringify(value)).toBe(before);
   expect(network).not.toHaveBeenCalled();
   value.presentation!.version = "joint-report-translation-v2";
@@ -58,8 +91,14 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("covers every retained critic 
   const row = value.presentation!.translations.find(row => row.unit_id === fact.fact_id)!;
   const original = translationSources(value).find(row => row.unitId === fact.fact_id)!.original;
   render(<SavedTranslation value={value} unitId={fact.fact_id} original={original} />);
-  expect(screen.getByText(row.text)).toBeVisible();
-  expect(screen.getByText(original)).not.toBeVisible();
+  if (language === "en") {
+    expect(screen.getByText(original)).toBeVisible();
+    expect(screen.queryByText(row.text)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI translation/)).not.toBeInTheDocument();
+  } else {
+    expect(screen.getByText(row.text)).toBeVisible();
+    expect(screen.getByText(original)).not.toBeVisible();
+  }
   value.presentation!.translations = value.presentation!.translations.filter(row => row.unit_id !== fact.fact_id);
   expect(isJointReport(value)).toBe(false);
 });

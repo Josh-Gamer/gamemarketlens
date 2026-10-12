@@ -90,7 +90,8 @@ describe("automatic-report default App", () => {
     const { fetchMock, saved } = installFetch();
     render(<App />);
     await screen.findByText("Backend available");
-    const gameName = await screen.findByLabelText("Game name");
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const gameName = screen.getByLabelText("Game name");
     const destinations = within(screen.getByRole("navigation", { name: "Product destinations" }));
     const recentReports = destinations.getByRole("link", { name: "Library" });
     fireEvent.change(gameName, { target: { value: "Synthetic Lantern" } });
@@ -116,12 +117,12 @@ describe("automatic-report default App", () => {
       `${saved.history.research_object.title} — Saved automatic report`, { selector: "h2" }
     );
     await waitFor(() => expect(savedHeading).toHaveFocus());
-    fireEvent.click(screen.getByText("Back to research", { selector: "button" }));
+    fireEvent.click(destinations.getByRole("link", { name: "Research" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Start with the right game." })).toHaveFocus());
     expect(reportHeading).toBeVisible();
     expect(gameName).toHaveValue("Synthetic Lantern");
     expect(screen.getByText("Selected game identity", { selector: "h3" })).toBeInTheDocument();
-    expect(screen.getByText("Research a game is open. Current workspace state was preserved."))
+    expect(screen.getByText("Research a game is open."))
       .toHaveAttribute("aria-live", "polite");
     expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
       .toHaveLength(1);

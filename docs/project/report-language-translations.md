@@ -13,6 +13,18 @@ figure dataset. It does not rewrite these source-bound translation versions or
 old originals. The v23 strategic PDF path and version-hash export are local
 implementation evidence only; required browser/native and delivery gates remain.
 
+## October12 verified same-language reading amendment
+
+[Library and reader language correction](library-reader-language.md) supersedes
+only translation of reader units whose explicit saved source-language metadata
+already matches the target. New requests copy these units exactly outside model
+input. Old and new Web/PDF views show their originals without translation labels
+or duplicate original disclosures. Unknown-language prose, permission restrictions,
+script conversion, hash validation and immutable old revisions retain their
+existing contracts. Initial-language stage ownership and explicit retry admission
+remain unchanged. This amendment is implementation evidence, not a live-model
+acceptance receipt.
+
 ## October7 initial-language ownership amendment
 
 The [server-owned initial language](server-owned-report-language.md) supersedes

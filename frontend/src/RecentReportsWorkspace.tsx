@@ -67,9 +67,10 @@ type RecentReportsProps = {
   requestedReportId?: string | null;
   onOpenReport?: (reportId: string) => void;
   onReturnLibrary?: () => void;
+  onStartResearch?: () => void;
 };
 
-export function RecentReportsWorkspace({ active = true, managing = false, requestedReportId, onOpenReport, onReturnLibrary }: RecentReportsProps) {
+export function RecentReportsWorkspace({ active = true, managing = false, requestedReportId, onOpenReport, onReturnLibrary, onStartResearch }: RecentReportsProps) {
   const { kind, onInvalidation, current: workflowCurrent, listReports: listAutomaticReportHistory, readReport: readAutomaticReportHistory,
     deleteReport: deleteAutomaticReportHistory } = useReportWorkflow();
   const [listEnvelope, setListEnvelope] = useState<WorkflowReply<ReportHistoryList> | null>(null);
@@ -274,8 +275,10 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     if (!active || !workflowCurrent() || requestedReportId === undefined) return;
     if (requestedReportId === null) {
       if (activeReportIdentity.current) {
+        const previousReport = activeReportIdentity.current;
         clearSelected();
         void refreshReports("reentry");
+        restoreListFocus(previousReport);
       }
       return;
     }
@@ -302,17 +305,26 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     }, 0);
   }
 
-  function backToList(): void {
-    const reportId = selectedReportId;
-    clearSelected();
-    onReturnLibrary?.();
-    void refreshReports("reentry");
+  function restoreListFocus(reportId: string | null): void {
     globalThis.setTimeout(() => {
       if (!mounted.current || !activeWorkspace.current || !workflowCurrent()) return;
       const opener = reportId ? reportOpeners.current.get(reportId) : null;
       if (opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
       else listHeading.current?.focus();
     }, 0);
+  }
+
+  function backToList(): void {
+    if (requestedReportId && onReturnLibrary) {
+      // The destination route owns clearing and its one refresh.
+      onReturnLibrary();
+      return;
+    }
+    const reportId = selectedReportId;
+    clearSelected();
+    onReturnLibrary?.();
+    void refreshReports("reentry");
+    restoreListFocus(reportId);
   }
 
   function openDeleteDialog(summary: ReportSummaryPresentation, opener: HTMLButtonElement) {
@@ -387,6 +399,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const detail = routeMatches ? detailEnvelope?.data ?? null : null;
   const selectedSummary = routeMatches ? reports.find(report => report.id === selectedReportId) ?? detail?.summary ?? null : null;
   const readerOpen = Boolean(selectedReportId && routeMatches);
+  const reportPage = Boolean(requestedReportId);
   const unavailableRoute = Boolean(requestedReportId && !loadingList && !loadingDetail &&
     (kind === "protected" ? detailEnvelope?.errors.some(error => error.category === "report_not_found")
       : listEnvelope?.data && !reports.some(report => report.id === requestedReportId)));
@@ -395,10 +408,13 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
 
   return <section
     aria-busy={loadingList || loadingDetail || deleting}
-    aria-labelledby="recent-reports-heading"
+    aria-labelledby={reportPage ? undefined : "recent-reports-heading"}
     className={styles.workspace}
   >
-    <div className={styles.workspaceHeading}>
+    {reportPage && <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation}>
+      <Button onClick={backToList} type="button" variant="outlined"><UiText text={"Return to report library"} /></Button>
+    </UiElement>}
+    <div className={styles.workspaceHeading} hidden={reportPage}>
       <div>
         <Typography className={styles.eyebrow} component="p"><UiText text={"Saved work"} /></Typography>
         <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2"><UiText text={"Recent reports"} /></Typography>
@@ -414,33 +430,40 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       >{loadingList ? <UiText text={"Refreshing"} /> : <UiText text={"Refresh"} />}</Button>
     </div>
 
-    <div className={styles.announcement}>
+    <div className={styles.announcement} hidden={reportPage && !deleting && !listEnvelope?.errors.length}>
       {!loadingDetail && (loadingList || deleting || announcement) && <ActivityStatus compact busy={loadingList || deleting}>
         <UiText text={loadingList ? "Loading recent reports."
           : deleting ? "Deleting saved report." : announcement} />
       </ActivityStatus>}
     </div>
+    {reportPage && loadingList && !loadingDetail && !detail && <ActivityStatus>
+      <UiText text={"Opening saved report…"} />
+    </ActivityStatus>}
+    {reportPage && !loadingList && Boolean(listEnvelope?.errors.length) && <Button
+      onClick={() => void refreshReports("manual")} type="button" variant="outlined"
+    ><UiText text={"Retry"} /></Button>}
     {cleanupPending ? <CleanupPendingNotice /> : null}
     <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={listEnvelope} label="Recent report history messages" />
 
-    {listEnvelope?.data ? <div className={styles.retentionSummary}>
+    {listEnvelope?.data && !reportPage ? <div className={styles.retentionSummary}>
       <strong><UiText text={listEnvelope.data.limit === null ? "{count} saved reports" : "{count} of 5 active reports"} values={{ count: listEnvelope.data.activeCount }} /></strong>
       <span>{kind === "protected" ? <UiText text={listEnvelope.data.limit === null ? "No report count limit" : "Five-report limit; explicit deletion frees space"} /> : <UiText text={"Global latest-five retention"} />}</span>
     </div> : null}
 
-    {listEnvelope?.data && reports.length === 0 && !readerOpen ? <Card
+    {listEnvelope?.data && reports.length === 0 && !readerOpen && !reportPage ? <Card
       className={[cardStyles.panel, styles.emptyState].join(" ")}
       component="section"
     >
       <Typography component="h3" variant="h3"><UiText text={"No recent reports have been saved yet."} /></Typography>
       <Typography component="p">{kind === "protected" ? <UiText text={"Successfully saved reports appear here."} /> : <UiText text={"Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."} />}
       </Typography>
+      {onStartResearch && <Button onClick={onStartResearch}><UiText text={"Start research"} /></Button>}
     </Card> : null}
 
     {unavailableRoute && <section className={styles.errorState} role="status">
       <h3><UiText text={"This report is not available in your library."} /></h3>
       <p><UiText text={"It may have been removed, or this address may belong to another account."} /></p>
-      <Button onClick={backToList}><UiText text={"Return to report library"} /></Button>
+      {!reportPage && <Button onClick={backToList}><UiText text={"Return to report library"} /></Button>}
     </section>}
 
     {listEnvelope?.data && (reports.length > 0 || readerOpen) ? <div className={styles.layout}>
@@ -476,7 +499,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       </section>
 
       <UiElement as={"section"} textProps={["aria-label"]} aria-label="Saved report detail" className={styles.detailPane} hidden={!readerOpen}>
-        <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation}>
+        <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation} hidden={reportPage}>
           <Button onClick={backToList} type="button" variant="outlined"><UiText text={"Back to recent reports"} /></Button>
         </UiElement>
         {selectedReportId && loadingDetail ? <ActivityStatus>

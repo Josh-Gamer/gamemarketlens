@@ -13,11 +13,13 @@ from pypdf import PdfReader
 
 from game_market_intel.publication.model import Publication, from_joint
 from game_market_intel.publication.notes import reader_notes
+from game_market_intel.publication.reader import critic_text
 from game_market_intel.publication.renderer import _Layout, render_pdf
 from game_market_intel.publication.translation import translation_label
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
+    ReportLanguage,
     ReportTranslation,
     translation_sources,
 )
@@ -133,6 +135,77 @@ def test_body_uses_saved_translation_while_appendix_keeps_exact_original(
             assert original_facts[fact.key].fact_id == fact.key
     assert any(len(f.translation_claims) > 1 for f in publication.facts)
     assert original.model_dump_json() == before
+
+
+@pytest.mark.parametrize("language", ("en", "zh-CN", "zh-TW"))
+def test_same_language_comments_read_exactly_from_immutable_old_revisions(
+    translated: JointReportExport, language: str
+) -> None:
+    raw = translated.model_dump(mode="json")
+    raw["descriptor"]["report_language"] = language
+    raw["presentation"]["language"] = language
+    saved = JointReportExport.model_validate_json(json.dumps(raw))
+    before = saved.model_dump_json()
+    publication = from_joint(before.encode(), exported_at=NOW)
+    blocks = [block for section in publication.sections for block in section.blocks]
+    comments = [
+        fact
+        for fact in saved.report.structured_facts
+        if fact.kind == "player_text"
+        and fact.language == ("english" if language == "en" else "schinese")
+        and saved.presentation is not None
+        and any(row.unit_id == fact.fact_id for row in saved.presentation.translations)
+    ]
+    assert comments
+    for fact in comments:
+        reading = [block for block in blocks if fact.fact_id in block.references]
+        assert reading
+        if language == "zh-TW":
+            assert any(block.original_reference == fact.fact_id for block in reading)
+        else:
+            assert all(block.original_reference is None for block in reading)
+            assert any(block.text == fact.statement for block in reading)
+            retained = next(row for row in publication.facts if row.key == fact.fact_id)
+            assert not retained.translation_claims and not retained.translation_reading
+    assert any(block.original_reference for block in blocks)
+    assert saved.model_dump_json() == before
+
+
+@pytest.mark.parametrize(
+    ("language", "source_language", "matches"),
+    (
+        ("en", "en-US", True),
+        ("zh-CN", "zh-Hans", True),
+        ("zh-TW", "zh-Hant", True),
+        ("zh-CN", "zh", False),
+        ("zh-TW", "zh-Hans", False),
+        ("zh-CN", None, False),
+    ),
+)
+def test_critic_reading_respects_verified_language_without_losing_excerpt(
+    original: JointReportExport,
+    language: ReportLanguage,
+    source_language: str | None,
+    matches: bool,
+) -> None:
+    assert original.critic_evidence is not None
+    row = next(
+        r for r in original.critic_evidence.projection.reviews if r.snippet is not None
+    ).model_copy(update={"language": source_language})
+    before = row.model_dump_json()
+    result = critic_text(
+        row,
+        eligible=True,
+        language=language,
+        translated_excerpt="Synthetic translation",
+    )
+    assert row.snippet is not None
+    assert result.startswith(row.snippet if matches else "Synthetic translation")
+    if matches:
+        assert critic_text(row, eligible=True, language=language).startswith(
+            row.snippet
+        )
+    assert row.model_dump_json() == before
 
 
 @pytest.mark.parametrize("fault", ["return", "original", "language", "target"])

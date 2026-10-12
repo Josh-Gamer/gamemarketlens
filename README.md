@@ -37,7 +37,7 @@ remains closed. See the [management record](docs/project/protected-administratio
 
 Search a game, explicitly confirm its identity and available source bindings, then use the single **Generate report** entry when the configured profile permits it. The report distinguishes observed facts, cited analysis and recommendations. Evidence and limitations stay visible alongside the result.
 
-A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
+A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. The reading page opens directly on the report, with a return to Library; list management remains in Library. Library dates use the browser time zone and interface language, with the exact stored UTC timestamp available on each date. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
 The SC21 [product coordinator](docs/project/daily-product-admission.md) binds
 required stages to one request and counts complete success only after validation,
@@ -68,7 +68,10 @@ while retaining the old unknown cost; [adoption and limits](docs/project/finite-
 remain separate. A failed or unknown attempt
 keeps earlier complete versions readable. Each translation is independently
 admitted and recorded; web disclosures and PDF appendix links preserve the exact
-originals. Language versions share one report slot. Switching saved versions,
+originals. Comments with verified source-language metadata matching the target
+are copied exactly without a model translation; saved Web/PDF reading also shows
+them as originals. Unknown-language content and Simplified/Traditional conversion
+keep their existing translation path. Language versions share one report slot. Switching saved versions,
 reopening and export never start translation. Its dedicated admission and actual
 acceptance are recorded in
 [report language](docs/project/report-language-translations.md) and the runtime baseline.
