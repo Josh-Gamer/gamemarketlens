@@ -1,9 +1,12 @@
 # Bound product completion after password-check expiry
 
-Role: proposed repair and dated implementation evidence, October 12, 2026.
-Production remains SC29/r6an0060 until separately approved adoption. This record
-owns the completion failure; [reader validation](library-reader-language.md)
+Role: adopted repair and dated implementation evidence, October 12, 2026.
+SC30/r1bc0061 was adopted in the separately approved window recorded below.
+This record owns the completion failure; [reader validation](library-reader-language.md)
 retains its original failed live request and otherwise completed delivery.
+Earlier preparation and pending statements are historical checkpoints; the
+October12 adoption receipt supersedes only their Git/CI/deployment/schema status.
+Paid end-to-end follow-up remains pending.
 
 ## Scope and evidence
 
@@ -221,6 +224,65 @@ AGENTS/handoff and the maintained README, architecture, workflow, positioning
 and sample guide were reviewed. The retired docs/sample_report.md resolves through
 the sample guide to its legacy owner. Only the affected current workflow and
 identity architecture change; public limits and historical evidence stay intact.
-Git/CI, production adoption and paid follow-up are not passed yet. No production
-database/configuration change or new model call ran in this diagnosis. B drafts
-remain excluded and unfinished; the overall Goal stays active.
+At the preparation checkpoint, Git/CI, production adoption and paid follow-up
+were not yet passed. The following dated receipt supersedes those states only
+where explicitly verified. B drafts remain excluded and unfinished.
+
+## October12 SC30 adoption receipt
+
+The user approved one maximum30-minute production window, without generation.
+Native fetch/FETCH_HEAD, local main/origin/main, direct remote and the GitHub
+connector agreed on41783d53ffc0f2510afa46e8e8942a75c6dcfe97. Its only changes
+since material90a40ed3 were the compact handoff/ledger correction. Full material
+CI38233744863/job114759211179 passed13153 backend/two existing skips,1566
+frontend,162 extension, dual1107-file typing and required static/build/CLI gates;
+docs CI38235612589 passed with business suites correctly omitted. Compatible
+code was already Live before the window. No full local suite was repeated.
+
+Before production, the external six-phase controller was rehearsed on isolated
+PostgreSQL18.6. All phases passed with96 table inventories unchanged; its task
+container was stopped. The existing B drafts were fingerprinted and remained
+unchanged through every production phase. Local interpreter-name and rendered
+connection-text preparation errors were corrected before any database connection;
+no credential was printed or saved. The controller's SHA256 is
+`5a0e4e75d089b6f71e66d88163da52415d8c460b9e15d9863431a8fcddf119ea`.
+Seven-day Neon PITR availability was observed; no snapshot was created.
+
+The window started10:33:45Z. Preflight passed10:35:15Z, admission closed10:36:39Z,
+Render was suspended, and drained-state checks passed10:38:56Z. Atomic migration
+committed10:42:05Z. Independent readback through two connections passed10:44:58Z:
+SC30/r1bc0061/gml-security-v30-bound-completion, the frozen fingerprint above,
+all96 pre-existing table counts/digests preserved, exact definer/search_path,
+EXECUTE only for the authenticated runtime, and no PUBLIC/other-runtime grant.
+The original10-minute password observation lifetime and all new-dispatch,
+publication, protected-read, session, recovery and audit checks remain unchanged.
+
+Render resume dep-db6bkqvlot8c739jo320 on41783d53 was observed Live; readiness
+returned204. Exact original enabled admission was independently restored/read
+back10:50:52Z, and the window closed10:51:02Z, within18 minutes. V3, two slots,
+controlled revision1, daily UTC5/8/USD10, automatic/manual recovery, account grants,
+exemptions, public-registration closure and USD7 remain. Preflight spent340307795
+and held531144000 usd_nano were preserved through the suspended migration checks;
+historical holds were not cleared. Private connection variables were cleared
+from the browser-control process after the final phase.
+
+Hosted10:52-10:53Z reads confirmed the existing main-account session and one
+Resident Evil Requiem report. Report list, original report, strategy status,
+translation and presentation requests returned200. The saved CN version,14-section
+body, artwork and PDF-ready action remained available; its previous failed
+translation notice correctly remained. No retry, translation, new report, quota
+change, acknowledgement, deletion or manual fee recovery was submitted.
+The first post-resume tab observation was a transient session-check/research
+view, not accepted as report proof; the Library-to-reader path supplied the
+successful protected read evidence. No console warning/error was observed.
+
+External phase receipts and native-PNG deployment evidence are retained in the
+task's SC30 adoption temporary directory; they contain no connection secrets.
+The deployment PNG SHA256 is
+`fc1ba6e7ff9e53489f1966dfa72bb2250b7f2f226432bea9b7f85f458b0b7fe2`.
+This adoption supersedes SC29 as the current schema and the unadopted-SC30 status.
+It does not relabel the original503, prove a new paid completion, recover missing
+historical evidence or complete B integration. The bounded paid follow-up above
+and the overall Goal remain open. These receipt-only documentation changes reuse
+existing runtime/browser acceptance; new full suites, zoom and PDF checks are
+intentionally omitted, not passed. Actual docs CI owns this receipt delivery.

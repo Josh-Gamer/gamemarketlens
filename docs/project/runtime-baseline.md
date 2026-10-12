@@ -4,7 +4,24 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October12 UTC: [corrected notification adoption](administration-notifications.md#october12-corrected-sc29-adoption)
+October12 UTC: [SC30 bound-completion adoption](bound-product-completion.md#october12-sc30-adoption-receipt)
+advanced SC29/r6an0060 to SC30/r1bc0061 /
+gml-security-v30-bound-completion in the separately approved10:33:45-10:51:02Z
+window. Compatible material90a40ed3 passed full CI38233744863; reconciled
+41783d53 differs only in the handoff/ledger. Migration committed10:42:05Z;
+independent two-connection catalog/ACL readback passed10:44:58Z and preserved
+all96 prior table inventories. One bound-completion function is executable only
+by the existing authenticated runtime; no new dispatch/read/publication authority
+or password-check lifetime is granted. Original failures and historical risk remain.
+Render resume dep-db6bkqvlot8c739jo320 was observed Live on41783d53, readiness204;
+original enabled admission was independently restored10:50:52Z. V3, two slots,
+daily UTC5/8/USD10, recovery policy, account grants, USD7 and registration closure
+remain. The existing owner's one report, saved CN version, strategy status and
+artwork reopened with200 responses. No paid generation, quota adjustment,
+acknowledgement or manual settlement ran. This supersedes current-schema SC29
+and unadopted-SC30 statements only; paid repair validation and B remain open.
+
+Earlier October12 UTC: [corrected notification adoption](administration-notifications.md#october12-corrected-sc29-adoption)
 advanced SC28/r4ar0059 to SC29/r6an0060 /
 gml-security-v29-administration-notifications. Full material CI38194784296
 passed for9eb5d61c; compatible code was manually deployed Live02:35Z.
