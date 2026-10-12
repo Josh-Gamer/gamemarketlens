@@ -78,8 +78,14 @@ def test_worker_is_owned_only_by_new_schema_and_closes_before_database(
 
     factories = replace(factories, recovery_lookup=factory)
     resources = application.BffApplicationResources(config, factories)
-    # Database admission itself is covered with all real restricted SC20 principals.
-    resources._automatic_recovery_schema = enabled
+    # Isolate worker ownership; exact profile admission has separate database proofs.
+    monkeypatch.setattr(
+        application,
+        "application_capabilities",
+        Mock(
+            return_value=frozenset({"automatic_recovery"}) if enabled else frozenset()
+        ),
+    )
 
     async def run() -> None:
         async with resources.history():

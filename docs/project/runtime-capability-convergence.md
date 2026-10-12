@@ -84,6 +84,20 @@ Unchanged frontend/extension suites and builds follow the actual CI classifier.
 - Retained local failures: two overlong Python lines, final-newline/format feedback,
   and one strict test import export error. Each received a literal scoped correction
   followed by the relevant passing gate; no assertion, worker or timeout was relaxed.
+- Material b7681165 actual CI38201847950 failed one backend case after 13,133
+  passes and two skips: the worker-ownership fixture set a private recovery flag
+  before admission, which capability composition correctly recalculated. The
+  corrected fixture supplies its test-owned capability at the composition seam;
+  creation, reverse disposal and zero-provider-call assertions remain unchanged.
+  This was not a production capability or database-admission change. CLI was
+  skipped after that failure and was not passed. The failed run remains retained.
+- The correction passed all35 lifecycle/resource/capability tests, Ruff check and
+  format, and focused strict typing of five files. A new89-character test line
+  was wrapped; a root-directory typing invocation omitted the backend source
+  configuration and reported eight import-untyped errors. The corrected invocation
+  from backend with the changed source/test owners passed without suppression.
+  The correction changes only the fixture and this evidence; fresh complete
+  backend, both typing targets and CLI remain owned by corrected material CI.
 
 No new browser layout or download is introduced. The previous actual100%/200%,
 keyboard and reflow evidence is reused only for unchanged UI bytes. Affected hosted
