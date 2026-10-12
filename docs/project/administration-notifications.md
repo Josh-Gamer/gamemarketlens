@@ -204,6 +204,22 @@ Native200% PNG950x2994 has hash
 `a46d9a5c604905254cf02b05cb829f87463d9605f5939e57323767a5b8aa5bb8`.
 Screenshots/logs remain in the task-owned external temporary directory.
 
+The first material CI at8f563af5 (`38193781076`) passed13116 backend cases,
+skipped2 and failed10 migration-graph assertions because their latest-head
+expectations still namedSC28. The correction explicitly addsSC29/r6an0060,
+its SC28 parent and the60-revision count, retaining every historical hash,
+linear-chain and no-branch/no-merge assertion. All ten affected test files
+passed focused feedback. Original CI failure and downstream unrun frontend,
+CLI and extension gates remain recorded; the corrected fixed commit needs
+complete actual CI before adoption. Runtime/UI/migration bytes did not change,
+so their completed isolated and browser acceptance is reused.
+
+The external adoption controller's first isolated rehearsal stopped in setup:
+the synthetic fixture lacked a translation-control singleton, so its required
+state assertion refused. This was not a production attempt. No production
+window was opened or admission changed; the fixture must be corrected and the
+controller rehearsed before use.
+
 ## Concrete production adoption checklist
 
 This is the reviewed procedure, not an execution receipt. Existing database
