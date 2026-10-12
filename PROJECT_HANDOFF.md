@@ -21,12 +21,14 @@ notifications and no production read acknowledgements. Render resumed Live on
 26a83361 (runtime bytes unchanged) and original enabled admission was restored
 and read back03:14:19Z. The database window closed03:18:37Z. Existing October9
 report/strategy/translation/presentation and capacity reads returned200, artwork
-loaded and PDF readiness passed. Main management confirmation and ordinary B
-login are handed to the user; their remaining hosted checks are NOT YET PASSED.
-Adoption evidence e8a15710 is pushed and passed docs CI38199488808; original
-failures and unrun gates remain in the primary record. After remaining hosted
-acceptance and safe delivery, perform bounded old-runtime convergence, then
-continue the remaining original A-D Goal.
+loaded and PDF readiness passed. Following user-assisted logins,03:36-03:39Z
+hosted management list/summary/refresh and valid-session ordinary B denial passed.
+Seven listed states/six unread shared one observation and matched the badge;
+B session200/access403 exposed no management data or menu. No real read marker
+was changed. Hosted evidence499b08da is pushed and passed docs
+CI38200685810/job114653199181; original failures and unrun gates remain in the
+primary record. This slice has reached safe delivery. Next perform bounded
+old-runtime convergence, then continue the remaining original A-D Goal.
 
 October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
 is implemented on codex/password-verification-errors from reconciled main

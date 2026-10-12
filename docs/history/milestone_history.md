@@ -21,10 +21,14 @@ newly approved window committed SC29/r6an0060 at03:08:48Z; two-connection
 catalog/ACL/94-table preservation and13-row backfill passed03:10:57Z. Render
 resumed Live26a83361; original admission restored/read back03:14:19Z and DB
 window closed03:18:37Z. Existing report/capacity200, saved English, artwork and
-PDF readiness passed. Adoption evidence e8a15710 is pushed. Protected management
-and valid-session B refusal await login; original failures, existing Goal and
-subsequent compatibility work remain open. No production read acknowledgement,
-quota/fee adjustment or paid generation ran.
+PDF readiness passed. Following user-assisted logins,03:36-03:39Z protected
+management list/summary/refresh and valid-session B refusal passed: shared
+observation/seven states/six unread matched the badge; ordinary session200 and
+management403 exposed no management data/menu. Hosted evidence499b08da is pushed
+with docs CI38200685810/job114653199181 passed. This slice reached safe delivery;
+original failures remain, then compatibility convergence and the original Goal
+continue. No production read acknowledgement, quota/fee adjustment or paid
+generation ran.
 
 ## October11 UTC — Password-check callback recovery
 
