@@ -11,8 +11,15 @@ routine timeline progress quiet. Readback never changes fees/accounts/execution.
 User-requested capacity spinner alignment shares this delivery. Focused,
 isolated migration/privilege/concurrency and actual three-language100%/200%/
 reflow/keyboard/recovery gates passed; original failures retained. Full local
-suites NOT RERUN - CI-owned. Material delivery, actual CI, Render and SC29 adoption
-remain pending; the existing Goal and subsequent compatibility slice stay open.
+suites NOT RERUN - CI-owned. Corrected material9eb5d61c passed full actual
+CI38194784296 (13126 backend/two skips,1542 frontend,162 extension and required
+static/typing/build/CLI gates) and was manually deployed Live02:35Z after CI;
+automatic deployment was not observed. The02:37:09Z SC28 preflight passed, then
+masked credentials stopped close locally before a connection or production write.
+Corrected private-frame validation passed with zero database connections. Evidence
+009f63d5 passed docs CI38197691401. SC29 adoption and affected hosted readback
+await the newly approved bounded window; failures, existing Goal and subsequent
+compatibility work remain open.
 
 ## October11 UTC — Password-check callback recovery
 

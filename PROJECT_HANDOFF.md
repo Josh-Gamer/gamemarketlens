@@ -7,20 +7,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October12 UTC: [management notifications and capacity alignment](docs/project/administration-notifications.md)
-are implemented on codex/administration-notifications from reconciled main
-417b52fdda925889cbf7ba26b1c1c02fd0cd4170. Page/all read captures exact observed
-versions and risk, preserves concurrent unread, separates review work and keeps
-routine progress in the timeline. Same-snapshot list/summary and lost-response
-readback preserve isolation and idempotency. Capacity icon uses10px gap/centering.
-Local domain35/HTTP35, adjacent79 and frontend33 plus final12 regression cases,
-40-file static/35-file focused typing/tsc, isolated SC28 rollback and SC29 startup,
-eight-principal metadata, concurrent/atomic/expiry/held-lock/5000-boundary checks
-passed. User-confirmed three-language100%/200%,320/390/640 and keyboard/recovery
-passed; failures remain in the primary record. Full local suites NOT RERUN -
-CI-owned. Concrete SC28-first deployment and SC29 adoption/recovery checklist is
-prepared; actual material CI, Render and production adoption remain pending.
-No production data/configuration change or paid call ran. Next after safe
-delivery: bounded old-runtime convergence, then the remaining original A-D Goal.
+were FF-pushed on codex/administration-notifications. Material9eb5d61c passed
+full CI38194784296/job114635149136:13126 backend/two existing skips,1542 frontend,
+162 extension, dual1102-file typing, static/build/loader and guarded offline CLI.
+Focused local, isolated SC28/SC29 migration/rollback/privilege/concurrency and
+user-confirmed three-language100%/200%/reflow/keyboard gates remain applicable.
+Capacity alignment shares this bundle. Render dep-db64dulckfvc73c3fv90 was
+manually deployed after CI and observed Live02:35Z; automatic deployment was not
+observed and its cause is unknown. The main account remained signed in onSC28.
+Read-only production preflight passed02:37:09Z, but the close phase then rejected
+a masked connection locally before any database connection. Admission stayed
+enabled; no service suspension, migration or data write occurred. The controller's
+corrected credential/IPC validation passed without database connections.
+SC29 adoption and its affected hosted readback await execution in the user's
+newly approved30-minute window; the failed window remains closed. Evidence
+commit009f63d5 passed documentation CI38197691401; no runtime gate was rerun
+for those documentation-only bytes. All original failures remain in the primary
+record. After this slice's production adoption and safe delivery, perform bounded
+old-runtime convergence, then continue the remaining original A-D Goal.
 
 October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
 is implemented on codex/password-verification-errors from reconciled main
@@ -61,13 +65,14 @@ Render dep-db5vjujbc2fs7396jtkg Live21:06:28Z; that dated diagnostic receipt is
 not acceptance of the new callback pages.
 
 SC28/r4ar0059, V3, two slots, USD7, controlled policy revision1 and unknown fees
-remain. After the callback fix reaches safe delivery, prioritize management
-batch read/alert grading: observed event versions and severity, concurrent update
-preservation, per-admin audit/idempotency, unread separate from unresolved,
-timeline-only process updates and list/summary consistency. Then perform bounded
-obsolete-runtime convergence against fresh main, actual support/callers and
-rollback evidence; preserve migration/data/session/fee-recovery/audit lifecycles.
-The existing A-D Goal continues. No new paid generation is implied.
+remain. Management batch read/alert grading is implemented and deployed but
+database-gated pendingSC29. The subsequent compatibility work has only read-only
+preparation: SourceAcquisitionGate still has real callers, andSC28/SC29 inject
+the durable scheduler; this is not proof that production uses the old serial
+fallback or permission to delete its whole facade. Confirm actual supported
+environments and compatible rollback before narrowing runtime branches; retain
+migration/data/session/fee-recovery/audit lifecycles. The existing A-D Goal
+continues. No new paid generation is implied.
 
 Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings
