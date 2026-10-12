@@ -12,7 +12,8 @@ Library cover passed. The user confirmed exact old-report deletion after the new
 read passed; independent refresh retained new Celeste and Requiem only. No retry,
 extra language, migration or configuration change; exact fees/slot-ledger values
 were not independently re-read. Old-image acquisition was not renewed. Receipt
-Git/CI delivery pending; B drafts remain excluded.
+309cc22a was FF-pushed; actual docs CI38250539756/job114815367574 passed,
+with business suites correctly omitted. B drafts remain excluded.
 
 ## October12 UTC — Recovered report artwork and short notes
 

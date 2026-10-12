@@ -60,7 +60,8 @@ report-5ae5adfb1cd0 was deleted once; independent refresh retained exactly new
 Celeste and Resident Evil Requiem. No extra language/retry, migration or
 configuration change ran. Exact incremental fees and slot-ledger values were
 not independently re-read; no settlement/zero-cost claim is made. The replacement
-receipt's Git/CI delivery is pending. B drafts remain excluded and the Goal active.
+receipt309cc22a was FF-pushed; actual docs CI38250539756/job114815367574 passed,
+with business suites correctly omitted. B drafts remain excluded and the Goal active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts
