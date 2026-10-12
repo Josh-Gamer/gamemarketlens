@@ -3,6 +3,20 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Bound completion and readable report times
+
+[Primary record](../project/bound-product-completion.md): material90a40ed3 passed
+full CI38233744863 (13153 backend/two existing skips,1566 frontend,162 extension,
+dual1107-file typing and required static/build/CLI). Isolated SC30 pipeline,
+atomicity/binding/ACL gates and actual100%/200%/reflow timestamp acceptance passed.
+Auto-Deploy dep-db6b69uk1f9s73f5aj4g was Live10:16:54Z; the existing main-account
+report reopened with local Library times, explicit reader UTC and exact raw values.
+The completion503 was reproduced as password-observation expiry, not model failure.
+Its original failed request and recovery remain. SC30 is prepared, NOT ADOPTED;
+production schema/configuration stay unchanged pending separate approval. No new
+paid request, deletion or acknowledgement ran. B drafts and the wider Goal remain
+unfinished. This supersedes pre-delivery status only, not the original live failure.
+
 ## October12 UTC — Library reader and same-language comments
 
 [Primary record](../project/library-reader-language.md): material31c16442 passed

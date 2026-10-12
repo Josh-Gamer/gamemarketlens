@@ -6,6 +6,29 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October12 UTC: [bound completion and report timestamps](docs/project/bound-product-completion.md)
+material90a40ed3348c537aede24893bc97d0bbc0c5e04a was FF-pushed with B drafts
+excluded. Actual full CI38233744863/job114759211179 passed13153 backend/two
+existing skips,1566 frontend,162 extension, dual1107-file typing and required
+static/build/guarded CLI gates. Isolated PostgreSQL18.6 passed the five-stage
+expiry pipeline, atomic ledger rollback, bindings, replay and publication fences.
+User-established100%/200%, three languages,320/390/640 reflow, keyboard/theme
+and three-language PDF renderer checks passed within the primary record's scope.
+Auto-Deploy dep-db6b69uk1f9s73f5aj4g became Live10:16:54Z on90a40ed3. Hosted
+main-account report reopening passed: Library saved/generated dates use local
+GMT-4, reader/source dates use UTC seconds, and exact stored values remain.
+No new model call, report, production acknowledgement or deletion was performed.
+
+The earlier completion503 is now attributed to expiry of the ten-minute password
+observation while the already-dispatched model request was completing, reproduced
+on SC29 and corroborated by production metadata. This supersedes only the prior
+unknown-root-cause and this slice's Git/CI/deployment-pending statements; original
+live failure, automatic fee recovery and historical risks remain. SC30/r1bc0061
+is prepared but NOT ADOPTED: production remains SC29 pending the separate bounded
+schema/privilege approval. New-request, publication and read protections are
+unchanged. B integration and authorized live CN/TW/new-game validation remain
+pending; the overall Goal stays active.
+
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts
 excluded. Actual full CI38219734360/job114712815562 passed13146 backend/two
