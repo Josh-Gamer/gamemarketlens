@@ -432,6 +432,7 @@ class BffApplicationResources:
                     "gml-security-v26-administration",
                     "gml-security-v27-controlled-policy",
                     "gml-security-v28-account-restoration",
+                    "gml-security-v29-administration-notifications",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
@@ -447,6 +448,7 @@ class BffApplicationResources:
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
                             "gml-security-v28-account-restoration",
+                            "gml-security-v29-administration-notifications",
                         }
                         self._automatic_recovery_schema = admitted_profile in {
                             "gml-security-v20-auto-recovery",
@@ -458,6 +460,7 @@ class BffApplicationResources:
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
                             "gml-security-v28-account-restoration",
+                            "gml-security-v29-administration-notifications",
                         }
                         self._daily_product_schema = admitted_profile in {
                             "gml-security-v21-daily-product",
@@ -468,6 +471,7 @@ class BffApplicationResources:
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
                             "gml-security-v28-account-restoration",
+                            "gml-security-v29-administration-notifications",
                         }
                         self._source_schedule_schema = admitted_profile in {
                             "gml-security-v23-source-schedule",
@@ -476,6 +480,7 @@ class BffApplicationResources:
                             "gml-security-v26-administration",
                             "gml-security-v27-controlled-policy",
                             "gml-security-v28-account-restoration",
+                            "gml-security-v29-administration-notifications",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True
@@ -683,6 +688,7 @@ class BffApplicationResources:
                 "gml-security-v26-administration",
                 "gml-security-v27-controlled-policy",
                 "gml-security-v28-account-restoration",
+                "gml-security-v29-administration-notifications",
             }
             if config.administration is not None:
                 if not administration_schema:
@@ -700,13 +706,19 @@ class BffApplicationResources:
                 owned.own(dispose_administration)
                 engines.append(administration_engine)
                 stage = "administration database admission"
-                await await_worker(
+                administration_profile = await await_worker(
                     lambda: admit_administration_database(administration_engine)
                 )
+                if profiles != {administration_profile}:
+                    raise RuntimeError("Administration database revision differs.")
                 administration = PostgresqlAdministration(
                     OperatorPostgresqlSessionFactory(
                         create_postgresql_session_factory(administration_engine)
-                    )
+                    ),
+                    notifications=(
+                        administration_profile
+                        == "gml-security-v29-administration-notifications"
+                    ),
                 )
 
                 def manual_response_lookup() -> tuple[

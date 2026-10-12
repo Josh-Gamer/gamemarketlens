@@ -10,13 +10,16 @@ export type AdministrationCapability = "adjust_allowance" | "manual_recovery" | 
 export interface AdministrationAccess {
   capabilities: AdministrationCapability[];
   reauthenticated: boolean;
+  notifications_enabled?: boolean;
 }
 export interface AdministrationAttentionSummary {
   observed_at: string;
   has_unread: boolean;
 }
 export const isAdministrationAccess: Guard<AdministrationAccess> = (value): value is AdministrationAccess =>
-  keys(value, ["capabilities", "reauthenticated"]) && typeof value.reauthenticated === "boolean" &&
+  (keys(value, ["capabilities", "reauthenticated"]) ||
+    keys(value, ["capabilities", "reauthenticated", "notifications_enabled"]) && typeof value.notifications_enabled === "boolean") &&
+  typeof value.reauthenticated === "boolean" &&
   Array.isArray(value.capabilities) && value.capabilities.length >= 1 && value.capabilities.length <= 3 &&
   value.capabilities.includes("observe") && value.capabilities.every((item, index, all) =>
     (item === "adjust_allowance" || item === "manual_recovery" || item === "observe") &&

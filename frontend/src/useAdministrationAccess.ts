@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
+import { instant } from "./bffWire";
 import type { BffFailure } from "./bffTransport";
 import { administrationRequest } from "./administrationRequests";
 import {
   administrationAccessEnvelope, administrationSummaryEnvelope,
-  type AdministrationAccess
+  type AdministrationAccess, type AdministrationAttentionSummary
 } from "./administrationWire";
 
 export type AdministrationEntry =
   | { status: "checking" | "hidden" | "denied" | "disabled" }
   | { status: "unavailable"; failure: BffFailure }
   | { status: "ready"; access: AdministrationAccess; unread: boolean | null; summaryFailure: BffFailure | null };
-type Observation = { epoch: number; observation: number; entry: AdministrationEntry };
+type Observation = { epoch: number; observation: number; entry: AdministrationEntry; summaryObservedAt?: string };
 
 /** Passive, bounded entry read. No storage, polling, renewal, acknowledgement or recovery. */
 export function useAdministrationAccess(account: AccountSession, active = true) {
@@ -22,7 +23,16 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
   const currentRequest = useRef<AbortController | null>(null);
   const currentSummary = useRef<AbortController | null>(null);
   const [summaryRevision, setSummaryRevision] = useState(0);
-  const refreshSummary = useCallback(() => { setSummaryRevision(value => value + 1); }, []);
+  const refreshSummary = useCallback(() => {
+    currentSummary.current?.abort(); setSummaryRevision(value => value + 1);
+  }, []);
+  const acceptSummary = useCallback((summary: AdministrationAttentionSummary) => {
+    const now = account.snapshot();
+    if (now.epoch !== session.epoch || now.observation !== session.observation ||
+      now.status !== "authenticated" || now.busy) return;
+    currentSummary.current?.abort();
+    setObserved(previous => mergeSummary(previous, session.epoch, session.observation, summary));
+  }, [account, session.epoch, session.observation]);
   const eligible = active && session.status === "authenticated" && !session.busy;
   const deny = useCallback(() => {
     currentRequest.current?.abort();
@@ -85,10 +95,12 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
         previous.entry.status === "ready" && previous.entry.access === access
         ? { ...previous, entry: { ...previous.entry, unread, summaryFailure } } : previous);
     };
-    publish(null, null);
     void administrationRequest(account, "administrationSummary", administrationSummaryEnvelope,
-      { signal: abort.signal, forbidden: deny }).then(reply =>
-      publish(reply.ok ? reply.data.has_unread : null, reply.ok ? null : reply.failure))
+      { signal: abort.signal, forbidden: deny }).then(reply => {
+        if (abort.signal.aborted) return;
+        if (reply.ok) setObserved(previous => mergeSummary(previous, epoch, observation, reply.data));
+        else publish(null, reply.failure);
+      })
       .catch(error => {
         if (!(error instanceof DOMException && error.name === "AbortError"))
           publish(null, { code: "response_unavailable", status: null, outcomeUncertain: false });
@@ -98,5 +110,16 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
       if (currentSummary.current === abort) currentSummary.current = null;
     };
   }, [account, access, deny, session.epoch, session.observation, summaryRevision]);
-  return { entry, retry, deny, refreshSummary };
+  return { entry, retry, deny, refreshSummary, acceptSummary };
+}
+
+function mergeSummary(previous: Observation | null, epoch: number, observation: number,
+  summary: AdministrationAttentionSummary): Observation | null {
+  if (!previous || previous.epoch !== epoch || previous.observation !== observation || previous.entry.status !== "ready")
+    return previous;
+  const old = previous.summaryObservedAt;
+  if (old && instant(old)! > instant(summary.observed_at)!) return previous;
+  const unread = old && instant(old) === instant(summary.observed_at)
+    ? previous.entry.unread === true || summary.has_unread : summary.has_unread;
+  return { ...previous, summaryObservedAt: summary.observed_at, entry: { ...previous.entry, unread, summaryFailure: null } };
 }

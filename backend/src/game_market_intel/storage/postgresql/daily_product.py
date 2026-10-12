@@ -423,6 +423,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v26-administration",
                         "gml-security-v27-controlled-policy",
                         "gml-security-v28-account-restoration",
+                        "gml-security-v29-administration-notifications",
                     }:
                         return
                 admit_product_transaction(self._session)

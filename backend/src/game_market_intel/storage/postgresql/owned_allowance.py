@@ -26,6 +26,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         ADMINISTRATION_SECURITY_CONTRACT,
         "gml-security-v27-controlled-policy",
         "gml-security-v28-account-restoration",
+        "gml-security-v29-administration-notifications",
     }
 )
 

@@ -22,7 +22,11 @@ adjustments from incident, execution and fee inspection. Changes require current
 server-side authority, recent sign-in confirmation and an audited idempotent
 receipt; reading does not generate research or settle unknown fees. Management
 is disabled by default. Its dedicated database role, stable administrator binding
-and production configuration require separate adoption. Ordinary daily limits,
+and production configuration require separate adoption. With the SC29 notification
+capability, page/all read actions capture exact observed versions; concurrent
+updates remain unread. Routine progress stays in the timeline, and unread is
+separate from work needing review. See [notification behavior and acceptance](docs/project/administration-notifications.md).
+Ordinary daily limits,
 product cooldown and manual response review have an audited operator activation
 and restoration boundary; deployment alone never enables them. Public registration
 remains closed. See the [management record](docs/project/protected-administration-policy.md),

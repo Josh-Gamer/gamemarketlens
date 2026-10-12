@@ -7,12 +7,16 @@ export type AdministrationOperation = Extract<BffOperation,
   "administrationAccess" | "administrationSummary" | "administrationIncidents" |
   "administrationTimeline" | "administrationOperation" | "administrationAdmission" |
   "administrationAttention" | "administrationAcknowledge" | "administrationReauthenticate" |
+  "administrationNotifications" | "administrationNotificationState" | "administrationNotificationPrepare" |
+  "administrationNotificationStatus" | "administrationNotificationApply" |
   "administrationAccounts" | "administrationAllowanceRead" | "administrationAllowancePreview" | "administrationAllowanceChange" |
   "administrationRecoveryPreview" | "administrationRecoveryStatus" | "administrationRecoveryCheck">;
 export type AdministrationReadOperation = Exclude<AdministrationOperation,
-  "administrationAcknowledge" | "administrationReauthenticate" | "administrationAllowanceChange" | "administrationRecoveryCheck">;
+  "administrationAcknowledge" | "administrationReauthenticate" | "administrationAllowanceChange" | "administrationRecoveryCheck" |
+  "administrationNotificationPrepare" | "administrationNotificationApply">;
 const READ_OPERATIONS = new Set<AdministrationOperation>([
   "administrationAccess", "administrationSummary", "administrationIncidents",
+  "administrationNotifications", "administrationNotificationState", "administrationNotificationStatus",
   "administrationTimeline", "administrationOperation", "administrationAdmission", "administrationAttention",
   "administrationAccounts", "administrationAllowanceRead", "administrationAllowancePreview",
   "administrationRecoveryPreview", "administrationRecoveryStatus"

@@ -11,7 +11,7 @@ from game_market_intel.storage.postgresql.controlled_policy_catalog import (
 )
 
 
-def admit_administration_database(engine: Engine) -> None:
+def admit_administration_database(engine: Engine) -> str:
     try:
         with engine.connect() as connection:
             connection.execute(text("SET TRANSACTION READ ONLY"))
@@ -22,7 +22,8 @@ def admit_administration_database(engine: Engine) -> None:
             ).one()
             if tuple(identity) != (engine.url.database, engine.url.username):
                 raise ValueError
-            admit_administration_version(connection)
-            admit_administration_principal(connection)
+            profile = admit_administration_version(connection)
+            admit_administration_principal(connection, profile=profile)
+            return profile
     except Exception:
         raise ValueError("Administration database admission failed.") from None

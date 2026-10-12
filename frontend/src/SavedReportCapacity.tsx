@@ -18,7 +18,10 @@ export function SavedReportCapacity({ onManage, managing = false }: { onManage: 
         {capacity.limit !== null && capacity.count >= capacity.limit && <UiText text={capacity.count > capacity.limit
           ? " Reduce saved reports to fewer than five before creating a new one."
           : " Delete a saved report before creating a new one."} />}
-      </> : <>{(capacity.status === "loading" || capacity.status === "idle") && <ActivityIndicator />}<UiText text={message} /></>}</p>
+      </> : <span className="gml-capacity-message">
+        {(capacity.status === "loading" || capacity.status === "idle") && <ActivityIndicator />}
+        <span><UiText text={message} /></span>
+      </span>}</p>
       <div className="gml-action-row"><Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
         onClick={() => workflow.refreshCapacity()}><UiText text={"Refresh saved reports"} /></Button>
       <Button type="button" disabled={!workflow.current()} aria-pressed={managing} onClick={onManage}><UiText text={managing ? "Done managing" : "Manage saved reports"} /></Button></div>

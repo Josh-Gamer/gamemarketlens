@@ -10,15 +10,15 @@ import { AdministrationTimeline } from "./AdministrationTimeline";
 import { AdministrationAttention } from "./AdministrationAttention";
 import { AdministrationManualRecovery } from "./AdministrationManualRecovery";
 
-export function AdministrationIncidentDetails({ account, denied, incident, onAcknowledged }: {
-  account: AccountSession; denied: () => void; incident: IncidentSummary;
+export function AdministrationIncidentDetails({ account, denied, incident, onAcknowledged, notificationMode = false }: {
+  account: AccountSession; denied: () => void; incident: IncidentSummary; notificationMode?: boolean;
   onAcknowledged: (incidentId: string, revision: number) => void;
 }) {
   const incidentId = incident.incident_id, ownerId = incident.owner_user_id;
   const operation = useMemo(() => operationEnvelope(incidentId, ownerId), [incidentId, ownerId]);
   const admission = useMemo(() => admissionEnvelope(incidentId, ownerId), [incidentId, ownerId]);
   return <>
-    <AdministrationAttention account={account} denied={denied} incidentId={incidentId} ownerId={ownerId} onAcknowledged={onAcknowledged} />
+    {!notificationMode && <AdministrationAttention account={account} denied={denied} incidentId={incidentId} ownerId={ownerId} onAcknowledged={onAcknowledged} />}
     <AdministrationReadPanel account={account} denied={denied} operation="administrationOperation"
       guard={operation} body={{ incident_id: incidentId }} title="Execution and fees">
       {value => <><AdministrationOperationView value={value} />

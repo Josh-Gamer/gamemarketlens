@@ -39,7 +39,9 @@ from tools.verification.research_cost_runtime import closed_factories
 from tools.verification.research_trial_profiles import verify as profiles
 
 
-async def startup(resources, web_url, *, adopted, enabled, fault=None):
+async def startup(
+    resources, web_url, *, adopted, enabled, fault=None, notifications=None
+):
     _, _, url, roles, receiver, checker, _ = resources
     values = configured_values(url, roles, receiver, checker)
     values.update(
@@ -99,6 +101,12 @@ async def startup(resources, web_url, *, adopted, enabled, fault=None):
             assert not expected_failure, "Unsafe startup was admitted."
             history.require_available()
             assert (history.authentication.administration is not None) is enabled
+            if notifications is not None:
+                assert history.authentication.administration is not None
+                assert (
+                    history.authentication.administration.notifications_enabled
+                    is notifications
+                )
             assert (history.authentication.allowance_notices is not None) is adopted
             assert history.products is not None
             assert history.strategy is not None and history.translation is not None

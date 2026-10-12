@@ -43,6 +43,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v26-administration'::text",
         "SELECT 'gml-security-v27-controlled-policy'::text",
         "SELECT 'gml-security-v28-account-restoration'::text",
+        "SELECT 'gml-security-v29-administration-notifications'::text",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

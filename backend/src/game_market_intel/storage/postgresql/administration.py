@@ -68,6 +68,9 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceOperationError,
     PersistenceValidationError,
 )
+from game_market_intel.storage.postgresql.administration_notifications import (
+    PostgresqlAdministrationNotifications,
+)
 from game_market_intel.storage.postgresql.error_translation import (
     _sqlstate,
     translate_postgresql_error,
@@ -107,12 +110,32 @@ def _completed(value: object) -> bool:
 
 
 class PostgresqlAdministration:
-    __slots__ = ("_factory",)
+    __slots__ = ("_factory", "_notifications")
 
-    def __init__(self, factory: OperatorPostgresqlSessionFactory) -> None:
-        if type(factory) is not OperatorPostgresqlSessionFactory:
+    def __init__(
+        self, factory: OperatorPostgresqlSessionFactory, *, notifications: bool = False
+    ) -> None:
+        if (
+            type(factory) is not OperatorPostgresqlSessionFactory
+            or type(notifications) is not bool
+        ):
             raise PersistenceValidationError()
         self._factory = factory
+        self._notifications = (
+            PostgresqlAdministrationNotifications(self._execute)
+            if notifications
+            else None
+        )
+
+    @property
+    def notifications(self) -> PostgresqlAdministrationNotifications:
+        if self._notifications is None:
+            raise PersistenceOperationError()
+        return self._notifications
+
+    @property
+    def notifications_enabled(self) -> bool:
+        return self._notifications is not None
 
     def __repr__(self) -> str:
         return "PostgresqlAdministration()"
@@ -122,7 +145,9 @@ class PostgresqlAdministration:
         return self._execute(
             "SELECT gmi.read_administration_access(:owner,:request)",
             dict(request=_identifier(request_id)),
-            _access,
+            lambda value: _access(value).model_copy(
+                update={"notifications_enabled": self.notifications_enabled}
+            ),
         )
 
     def begin_challenge(
@@ -321,6 +346,8 @@ class PostgresqlAdministration:
         )
 
     def read_attention_summary(self) -> AttentionSummary:
+        if self._notifications is not None:
+            return self._notifications.read_summary()
         return self._execute(
             "SELECT gmi.read_administration_attention_summary(:owner)",
             {},

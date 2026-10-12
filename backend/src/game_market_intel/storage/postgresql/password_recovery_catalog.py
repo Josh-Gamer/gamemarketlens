@@ -162,6 +162,12 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v29-administration-notifications":
+        from game_market_intel.storage.postgresql import (
+            administration_notification_catalog as notifications,
+        )
+
+        return notifications.notification_snapshot(connection)
     if revision == "gml-security-v28-account-restoration":
         from game_market_intel.storage.postgresql.account_restoration_catalog import (
             restoration_snapshot,
@@ -375,6 +381,13 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v29-administration-notifications":
+        from game_market_intel.storage.postgresql import (
+            administration_notification_catalog as notifications,
+        )
+
+        notifications.admit_notification_catalog(connection)
+        return
     if revision == "gml-security-v28-account-restoration":
         from game_market_intel.storage.postgresql.account_restoration_catalog import (
             admit_restoration_catalog,

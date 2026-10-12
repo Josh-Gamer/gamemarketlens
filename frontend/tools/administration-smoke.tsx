@@ -12,6 +12,7 @@ import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 import "./administration-smoke.css";
+import { notificationFixture, notificationUpdate } from "./administration-notifications-smoke";
 
 if (location.hostname !== "127.0.0.1") throw new Error("Loopback-only fixture");
 window.fetch = async () => { throw new Error("No network API calls are allowed in this fixture"); };
@@ -28,6 +29,11 @@ function Controls() {
     <button onClick={() => { fixture.fresh = !fixture.fresh; notify(); void account.check(); }}>Fresh sign-in: {String(fixture.fresh)}</button>
     <button onClick={() => { fixture.manual = !fixture.manual; notify(); }}>Manual checks: {String(fixture.manual)}</button>
     <button onClick={() => { fixture.loseNextWrite = true; notify(); }}>Lose next write response: {String(fixture.loseNextWrite)}</button>
+    {notificationFixture.enabled && <>
+      <button onClick={() => { notificationUpdate("progress"); notify(); }}>Add routine progress</button>
+      <button onClick={() => { notificationUpdate("outcome"); notify(); }}>Add important result</button>
+      <button onClick={() => { notificationUpdate("expire"); notify(); }}>Advance selection clock by 301 seconds</button>
+    </>}
     <button onClick={() => { fixture.signedIn = false; account.invalidate("Synthetic account switch"); notify(); }}>Invalidate account</button>
     <output aria-label="Synthetic request log">{fixture.calls.join(", ")}</output>
   </details>;

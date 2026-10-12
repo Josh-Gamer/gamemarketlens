@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v28-account-restoration":
+    if profile == "gml-security-v29-administration-notifications":
+        from game_market_intel.storage.postgresql import (
+            administration_notification_catalog as notifications,
+        )
+
+        notifications.admit_notification_catalog(connection)
+    elif profile == "gml-security-v28-account-restoration":
         from game_market_intel.storage.postgresql.account_restoration_catalog import (
             admit_restoration_catalog,
         )

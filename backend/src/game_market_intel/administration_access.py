@@ -40,6 +40,7 @@ class AdministrationAccessState(AdministrationRecord):
 
     capabilities: tuple[AdministrationCapability, ...]
     reauthenticated: bool
+    notifications_enabled: bool = False
 
     @model_validator(mode="after")
     def check_capabilities(self) -> Self:

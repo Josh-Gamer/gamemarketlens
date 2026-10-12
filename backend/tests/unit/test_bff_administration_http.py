@@ -50,10 +50,11 @@ def enabled(
     key: rsa.RSAPrivateKey,
     *,
     recovery_lookup: ManualRecoveryLookupFactory | None = None,
+    notifications: bool = False,
 ) -> tuple[auth.AuthMemory, auth.ProtocolTransport, Mock]:
     original_config = auth.config
     original_build = build_bff_authentication_runtime
-    store, factory, _ = fixture()
+    store, factory, _ = fixture(notifications=notifications)
 
     def config() -> BffAuthenticationHttpConfig:
         return replace(

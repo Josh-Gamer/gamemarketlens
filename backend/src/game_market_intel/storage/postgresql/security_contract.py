@@ -55,6 +55,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v25-session-idle60",
         "gml-security-v27-controlled-policy",
         "gml-security-v28-account-restoration",
+        "gml-security-v29-administration-notifications",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }

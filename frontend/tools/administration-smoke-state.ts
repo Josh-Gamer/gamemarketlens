@@ -1,4 +1,5 @@
 // Synthetic local acceptance only. No database, provider, Auth0 or TLS claim.
+import { notificationFixture, notificationData } from "./administration-notifications-smoke";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import type { AllowanceSubmission } from "../src/administrationAllowanceWire";
@@ -33,16 +34,19 @@ export class AdministrationFixtureTransport extends BffTransport {
     if ((fixture.denied && operation.startsWith("administration")) || (!fixture.fresh && managementData)) {
       permit.deny?.(403); return failure("access_denied", 403);
     }
-    if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices"].includes(operation))
+    if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices", "administrationNotifications", "administrationNotificationStatus"].includes(operation))
       return failure("service_unavailable", 503);
-    let data: unknown;
-    switch (operation) {
+    let data: unknown = notificationFixture.enabled ? notificationData(operation, options.body) : undefined;
+    if (data !== undefined && operation === "administrationNotificationApply" && fixture.loseNextWrite) {
+      fixture.loseNextWrite = false; return failure("network_unavailable", null, true);
+    }
+    if (data === undefined) switch (operation) {
       case "session": data = fixture.signedIn ? { ...adminSession, session_policy: "r5-research-idle3600-absolute14400-v3",
         revocation_intents_enabled: false, account_email: "admin@synthetic.example.invalid" }
         : { authenticated: false, session: null, csrf_token: null }; break;
       case "capabilities": data = { public_sign_up_enabled: false }; break;
       case "sessions": data = { sessions: [{ ...adminSession.session, is_current: true, browser_family: "chrome", operating_system_family: "windows" }] }; break;
-      case "administrationAccess": data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"], reauthenticated: fixture.fresh }; break;
+      case "administrationAccess": data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"], reauthenticated: fixture.fresh, notifications_enabled: notificationFixture.enabled }; break;
       case "administrationSummary": data = { observed_at: ADMIN_NOW, has_unread: !fixture.read }; break;
       case "administrationIncidents": data = { observed_at: ADMIN_NOW, items: [{ ...adminIncident, acknowledged_revision: fixture.read ? 1 : 0 }], next_cursor: null }; break;
       case "administrationOperation": data = adminOperation; break;

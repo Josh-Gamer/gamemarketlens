@@ -6,6 +6,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October12 UTC: [management notifications and capacity alignment](docs/project/administration-notifications.md)
+are implemented on codex/administration-notifications from reconciled main
+417b52fdda925889cbf7ba26b1c1c02fd0cd4170. Page/all read captures exact observed
+versions and risk, preserves concurrent unread, separates review work and keeps
+routine progress in the timeline. Same-snapshot list/summary and lost-response
+readback preserve isolation and idempotency. Capacity icon uses10px gap/centering.
+Local domain35/HTTP35, adjacent79 and frontend33 plus final12 regression cases,
+40-file static/35-file focused typing/tsc, isolated SC28 rollback and SC29 startup,
+eight-principal metadata, concurrent/atomic/expiry/held-lock/5000-boundary checks
+passed. User-confirmed three-language100%/200%,320/390/640 and keyboard/recovery
+passed; failures remain in the primary record. Full local suites NOT RERUN -
+CI-owned. Concrete SC28-first deployment and SC29 adoption/recovery checklist is
+prepared; actual material CI, Render and production adoption remain pending.
+No production data/configuration change or paid call ran. Next after safe
+delivery: bounded old-runtime convergence, then the remaining original A-D Goal.
+
 October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
 is implemented on codex/password-verification-errors from reconciled main
 8d7ca9bee5626660e2d8a0035af303cb2427947c. It distinguishes explicit unaccepted

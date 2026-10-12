@@ -34,6 +34,7 @@ from game_market_intel.api.bff_administration_http import _response
 from game_market_intel.api.bff_administration_identity import (
     AdministrationRequestDenied,
 )
+from game_market_intel.api.bff_administration_notifications import execute_notification
 from game_market_intel.api.bff_auth_http import BorrowAuthenticationRuntime, _target
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.authentication.business_session import (
@@ -64,6 +65,11 @@ type IncidentOperation = Literal[
     "recovery-preview",
     "recovery-status",
     "recovery-check",
+    "notifications",
+    "notification-state",
+    "notification-prepare",
+    "notification-status",
+    "notification-apply",
 ]
 
 
@@ -115,6 +121,16 @@ def build_administration_incident_router(
                     session_cookie=selected.get(common.SESSION_COOKIE_NAME),
                     correlation_id=runtime.session.correlation_id(),
                 )
+                if operation.startswith("notification"):
+                    if not identity.notifications_enabled:
+                        return _response(status=404, error="not_found")
+                    return _response(
+                        await common.await_worker(
+                            partial(
+                                execute_notification, identity, metadata, operation, raw
+                            )
+                        )
+                    )
                 if operation == "recovery-preview":
                     return _response(
                         await common.await_worker(
@@ -276,7 +292,27 @@ def build_administration_incident_router(
     async def recovery_check(request: Request) -> Response:
         return await execute(request, "recovery-check")
 
+    async def notifications(request: Request) -> Response:
+        return await execute(request, "notifications")
+
+    async def notification_state(request: Request) -> Response:
+        return await execute(request, "notification-state")
+
+    async def notification_prepare(request: Request) -> Response:
+        return await execute(request, "notification-prepare")
+
+    async def notification_status(request: Request) -> Response:
+        return await execute(request, "notification-status")
+
+    async def notification_apply(request: Request) -> Response:
+        return await execute(request, "notification-apply")
+
     for operation, handler in (
+        ("notifications", notifications),
+        ("notification-state", notification_state),
+        ("notification-prepare", notification_prepare),
+        ("notification-status", notification_status),
+        ("notification-apply", notification_apply),
         ("summary", summary),
         ("read", read),
         ("timeline", timeline),

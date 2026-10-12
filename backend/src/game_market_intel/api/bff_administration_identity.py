@@ -34,6 +34,16 @@ from game_market_intel.administration_incidents import (
     IncidentTimeline,
     IncidentTimelineQuery,
 )
+from game_market_intel.administration_notification_views import (
+    NotificationObservation,
+    NotificationPage,
+)
+from game_market_intel.administration_notifications import (
+    ApplyNotificationBatch,
+    NotificationBatchQuery,
+    NotificationBatchStatus,
+    PrepareNotificationBatch,
+)
 from game_market_intel.administration_operation_state import (
     IncidentOperationState,
     IncidentStateQuery,
@@ -201,6 +211,47 @@ class BffAdministrationIdentity:
         with authorization_scope():
             self._bind_mutation(metadata)
             return self._store.read_incidents(query)
+
+    @property
+    def notifications_enabled(self) -> bool:
+        return self._store.notifications_enabled
+
+    def read_notifications(
+        self, metadata: SessionMutationRequestMetadata, query: IncidentQuery
+    ) -> NotificationPage:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.notifications.read_page(query)
+
+    def read_notification_state(
+        self, metadata: SessionMutationRequestMetadata, query: IncidentStateQuery
+    ) -> NotificationObservation:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.notifications.read_state(query)
+
+    def prepare_notification_batch(
+        self,
+        metadata: SessionMutationRequestMetadata,
+        request: PrepareNotificationBatch,
+    ) -> NotificationBatchStatus:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.notifications.prepare(request)
+
+    def read_notification_batch(
+        self, metadata: SessionMutationRequestMetadata, query: NotificationBatchQuery
+    ) -> NotificationBatchStatus:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.notifications.read_batch(query)
+
+    def apply_notification_batch(
+        self, metadata: SessionMutationRequestMetadata, request: ApplyNotificationBatch
+    ) -> NotificationBatchStatus:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.notifications.apply(request)
 
     def read_incident(
         self, metadata: SessionMutationRequestMetadata, query: IncidentTimelineQuery

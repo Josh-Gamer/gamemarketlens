@@ -3,6 +3,17 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Observed management read batches and capacity alignment
+
+[Primary record](../project/administration-notifications.md): SC29 successor
+preserves semantic alerts across batch reads, separates unread/work, and keeps
+routine timeline progress quiet. Readback never changes fees/accounts/execution.
+User-requested capacity spinner alignment shares this delivery. Focused,
+isolated migration/privilege/concurrency and actual three-language100%/200%/
+reflow/keyboard/recovery gates passed; original failures retained. Full local
+suites NOT RERUN - CI-owned. Material delivery, actual CI, Render and SC29 adoption
+remain pending; the existing Goal and subsequent compatibility slice stay open.
+
 ## October11 UTC — Password-check callback recovery
 
 [Primary record](../project/callback-password-recovery.md): fixed typed503 pages

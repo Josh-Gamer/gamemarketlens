@@ -37,13 +37,16 @@ PROOF = BusinessSessionAuthorization(UUID(int=10), UUID(int=11), b"x" * 32, NOW)
 REQUEST = UUID(int=12)
 
 
-def fixture(value: Any = None) -> tuple[PostgresqlAdministration, Mock, MagicMock]:
+def fixture(
+    value: Any = None, *, notifications: bool = False
+) -> tuple[PostgresqlAdministration, Mock, MagicMock]:
     session = MagicMock(spec=Session)
     session.__enter__.return_value = session
     session.scalar.return_value = value
     factory = Mock(return_value=session)
     store = PostgresqlAdministration(
-        OperatorPostgresqlSessionFactory(cast(sessionmaker[Session], factory))
+        OperatorPostgresqlSessionFactory(cast(sessionmaker[Session], factory)),
+        notifications=notifications,
     )
     return store, factory, session
 

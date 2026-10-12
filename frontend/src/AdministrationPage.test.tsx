@@ -113,7 +113,7 @@ describe("protected management incident views", () => {
     const pending = deferred<Response>(); let read = false;
     const { fetcher } = setup(path => {
       if (path.endsWith("/acknowledge-attention")) return pending.promise;
-      if (read && path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
+      if (read && path.endsWith("/summary")) return adminJson({ observed_at: "2026-10-11T01:00:01Z", has_unread: false });
       if (read && path.endsWith("/attention")) return adminJson({
         ...adminAttention, acknowledged_revision: 1, acknowledged_mask: 3, unread: false
       });

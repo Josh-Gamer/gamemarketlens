@@ -36,6 +36,16 @@ EXECUTION_SIGNATURES = frozenset(
     }
 )
 SIGNATURES = OPERATOR_SIGNATURES | EXECUTION_SIGNATURES
+NOTIFICATION_SIGNATURES = frozenset(
+    {
+        "read_administration_notification_summary(uuid)",
+        "read_administration_notifications(uuid,timestamp with time zone,uuid)",
+        "read_administration_notification_state(uuid,uuid)",
+        "read_administration_notification_batch(uuid,uuid)",
+        "prepare_administration_notification_batch(uuid,uuid,text,jsonb)",
+        "apply_administration_notification_batch(uuid,uuid,uuid)",
+    }
+)
 _ERROR = "Administration database principal is invalid."
 
 
@@ -61,8 +71,21 @@ def require_runtime_role(connection: Connection) -> None:
         raise ValueError(_ERROR)
 
 
-def admit_administration_principal(connection: Connection) -> None:
-    """Read catalog metadata only; leave transaction and pool ownership to caller."""
+def admit_administration_principal(
+    connection: Connection, *, profile: str | None = None
+) -> None:
+    """The caller admits this exact catalog before selecting its capability set."""
+    if profile not in {
+        None,
+        "gml-security-v26-administration",
+        "gml-security-v27-controlled-policy",
+        "gml-security-v28-account-restoration",
+        "gml-security-v29-administration-notifications",
+    }:
+        raise ValueError(_ERROR)
+    signatures = SIGNATURES
+    if profile == "gml-security-v29-administration-notifications":
+        signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(
         text(
             "SELECT current_user=session_user,rolcanlogin,rolsuper,rolcreatedb,"
@@ -140,8 +163,8 @@ WHERE n.nspname NOT IN ('pg_catalog','information_schema')
     AND has_function_privilege(current_user,p.oid,'EXECUTE')
 ORDER BY n.nspname,p.proname,oidvectortypes(p.proargtypes) LIMIT :limit
 """),
-        dict(limit=len(SIGNATURES) + 1),
+        dict(limit=len(signatures) + 1),
     ).all()
-    expected = {("gmi", signature, False) for signature in SIGNATURES}
+    expected = {("gmi", signature, False) for signature in signatures}
     if len(functions) != len(expected) or {tuple(row) for row in functions} != expected:
         raise ValueError(_ERROR)

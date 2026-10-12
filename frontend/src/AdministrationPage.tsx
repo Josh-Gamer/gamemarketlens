@@ -38,7 +38,8 @@ function AdministrationContent({ account }: { account: AccountSession }) {
                   account={account} denied={administration!.deny} />
                 : <>
                   <AdministrationAccounts key={"accounts:" + session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
-                  <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
+                  <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny}
+                    notifications={entry.access.notifications_enabled === true} />
                 </>}
             </> : null}
   </section>;
