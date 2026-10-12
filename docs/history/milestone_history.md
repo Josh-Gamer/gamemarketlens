@@ -3,6 +3,17 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — SC30 bounded live follow-up
+
+[Live receipt](../project/bound-product-completion.md#october12-bounded-live-follow-up)
+19f1bcdb was FF-pushed; actual docs CI38242794603 passed. Three single-submit
+products (CN retry, TW addition, Celeste English research) completed and saved;
+fee/daily ledgers reconcile USD0.0082665, released slots and unchanged old holds.
+Saved reopens, same-language feedback and three native PDFs passed their recorded
+scope. The window closed11:22:54Z. Celeste recovered-reader Web artwork acquisition
+and short-note wrapping are new open findings. Original503, historical recovery
+and unfinished B remain; no additional model call or runtime change was made.
+
 ## October12 UTC — SC30 bound-completion adoption
 
 [Adoption receipt](../project/bound-product-completion.md#october12-sc30-adoption-receipt)

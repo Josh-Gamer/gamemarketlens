@@ -35,8 +35,16 @@ remain. No paid generation or manual recovery ran in adoption. Receipt2da0cbd0
 was FF-pushed; actual docs CI38239255681/job114777512305 passed with business
 suites correctly omitted. See the primary record's adoption receipt for exact
 preservation and rollback boundaries. This supersedes unadopted-SC30/current-SC29
-status only. B integration and authorized live CN/TW/new-game validation remain
-pending; the overall Goal stays active.
+status only. The later bounded live follow-up closed11:22:54Z: CN retry, TW
+addition and Celeste English research each completed/saved once. Independent
+fee/daily records reconciled USD0.0082665, active_count=0 and unchanged historical
+holds. Saved-version reopens, matching-language feedback and three native PDF
+exports passed the primary record's limited checks. Receipt19f1bcdb was FF-pushed;
+actual docs CI38242794603/job114789284756 passed, with business suites omitted.
+Celeste's recovery link bypassed initial Web image acquisition (no Web claim/cache;
+PDF artwork succeeded). This new repair and short-note78ch wrapping remain open;
+no source change or additional acquisition was made for them. B remains unfinished
+and the overall Goal stays active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts
