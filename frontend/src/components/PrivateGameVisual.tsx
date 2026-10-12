@@ -128,7 +128,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
         expiry.current = null;
         setNote(savedImageFailure("image_invalid").message);
       }} />
-    {busy && <p role="status"><ActivityIndicator /><UiText text={initial ? "Loading permitted artwork…" : "Reading saved artwork…"} /></p>}
+    {busy && <p role="status" className="gml-artwork-loading"><ActivityIndicator /><span><UiText text={initial ? "Loading permitted artwork…" : "Reading saved artwork…"} /></span></p>}
     {account && reportId && !resource && note && !unavailable && <Button ref={retryControl} variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}><UiText text="Retry artwork reading" /></Button>}
     {note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;
