@@ -6,6 +6,33 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
+material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts
+excluded. Actual full CI38219734360/job114712815562 passed13146 backend/two
+existing skips,1554 frontend,162 extension, dual1104-file typing and required
+static/build/guarded CLI gates. User-confirmed100%/200%, reflow/theme/keyboard
+and synthetic native PDF acceptance remain the primary record's bounded proof.
+Render Auto-Deploy dep-db698fgu01pc73fc7u20 became Live08:04:36Z on that SHA.
+Hosted reader starts at the report, keeps one Library return and shows matching
+CN comments once without an AI label; the previous revision remains readable.
+This supersedes that record's pre-delivery Git/CI/deployment-pending paragraph,
+not its retained failures or independent live-quality gate.
+
+The user expanded live validation to existing CN retranslation, a Traditional
+version and one other game's full English research (at most three product
+requests; frozen total risk ceiling USD1.713340, not expected spend). The first
+CN submission at08:07:59Z returned503 at08:08:32Z; no retry, Traditional request
+or new-game generation followed. OpenAI/Render exact operation linkage proves
+one model create,12 reads, completed response after27.406s, then failed execution
+evidence recording; the underlying storage exception remains unknown. Its28-unit
+model input excluded all three matching CN comments. Automatic recovery settled
+USD0.001498425 at08:09:30Z, released this request's USD0.255076 reserve and slot,
+and preserved the old report/version; no new translation was saved. Other
+historical holds remain. Live end-to-end validation is FAILED/PENDING, not passed;
+diagnose this bounded completion failure before further paid checks. SC29/V3,
+two slots, USD7, permissions and production configuration are unchanged.
+B integration remains preserved and unfinished; the overall Goal stays active.
+
 October12 UTC: [private artwork loading alignment](docs/project/artwork-loading-alignment.md)
 was FF-pushed as b720b0aae0ac6ff1075a236ef4e038e224a54c3e on
 codex/competition-product-integration, with B drafts excluded. The scoped10 CSS px

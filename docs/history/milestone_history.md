@@ -3,6 +3,21 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Library reader and same-language comments
+
+[Primary record](../project/library-reader-language.md): material31c16442 passed
+full CI38219734360 (13146 backend/two skips,1554 frontend,162 extension and
+required static/typing/build/CLI). Actual100%/200%, reflow and synthetic native
+PDF gates passed. Auto-Deploy dep-db698fgu01pc73fc7u20 was Live08:04:36Z; hosted
+reader and matching-CN presentation passed. The authorized CN model check failed
+503 after provider completion: execution evidence write failed, root cause
+unknown, no new revision saved. Automatic recovery settled USD0.001498425 and
+released this request's reserve/slot; old report and historical holds remain.
+The three matching CN comments were absent from the28-unit input. No retry,
+Traditional translation or new-game generation ran; those expanded authorized
+checks remain pending. This corrects pre-delivery status, not live quality.
+B drafts excluded; SC29/configuration unchanged and the wider Goal remains active.
+
 ## October12 UTC — Private artwork loading alignment
 
 [Primary record](../project/artwork-loading-alignment.md): b720b0aa fixes the
