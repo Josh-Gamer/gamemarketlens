@@ -51,11 +51,16 @@ the decoded image was1920x1080 and the three short notes used684/1180/1180px
 with max-width:none and no horizontal overflow. User-confirmed100%/200%,
 three languages,320/390/640 CSSpx, keyboard/theme and synthetic one-attempt
 recovery passed. Ordinary saved reads/retries remain saved-only; server claims
-and SC30 are unchanged. Existing Celeste Web artwork is NOT restored (saved
-thumbnail404); its original12:19:17Z acquisition window has expired. Old diagnostic
-warnings remain historical; the only observed new-bundle warning was this known404.
-No model, migration or configuration change ran. B drafts remain excluded and
-the overall Goal stays active.
+and SC30 are unchanged. At12:21Z, the old Celeste Web image remained missing404
+after its original12:19:17Z acquisition window expired. That report was not backfilled.
+The separately authorized12:29:15-12:37:46Z follow-up generated one English Celeste
+report-c744115d4a86 and verified its initial image, saved reader and thumbnail200,
+with1920x1080 hero decode. After the user's action-time confirmation, the old
+report-5ae5adfb1cd0 was deleted once; independent refresh retained exactly new
+Celeste and Resident Evil Requiem. No extra language/retry, migration or
+configuration change ran. Exact incremental fees and slot-ledger values were
+not independently re-read; no settlement/zero-cost claim is made. The replacement
+receipt's Git/CI delivery is pending. B drafts remain excluded and the Goal active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts

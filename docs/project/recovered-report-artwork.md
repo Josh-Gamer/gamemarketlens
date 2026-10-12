@@ -146,3 +146,56 @@ daily policy, USD7 service, public-registration closure and independent custody
 constraints remain. Existing-origin check-gated auto-deployment is the normal
 delivery path. No failed production window is reopened. The overall Goal and
 unfinished B integration remain active after this bounded repair.
+
+## October12 authorized Celeste replacement
+
+After the old image window expired, the user explicitly approved one replacement
+research and deletion of the old report. The bounded follow-up opened at
+12:29:15.942Z with a12:59:15.942Z deadline and closed at12:37:46.594Z. It used
+the existing main account on the Live2859c59d application with unchanged SC30,
+configuration, provider permissions and budgets. No later call is authorized by
+this receipt. The known recovered-result omission is fixed; this does not promise
+that future supplier, network or permission failures can never prevent artwork.
+
+Celeste was freshly matched to IGDB26226; all six source identities matched and
+the preparation image decoded1920x1080. One English research was submitted at
+12:30:15.391Z, with no additional language, retry or second research. It produced
+report-c744115d4a86, generated12:30:50Z and saved12:31:20Z; the saved English
+revision is108f3c96-17fb-4fd5-a226-6cc817b9fdaf. The result has14 sections and
+partial coverage, not a claim of complete evidence across all providers.
+
+The normal new-result image response returned200 and decoded1920x1080. A Library
+reopen independently returned200 for the saved report, strategy, English version,
+saved hero and saved thumbnail. The reader visibly displayed the Celeste artwork;
+the Library showed the new cover. This live run exercised the normal new-result
+path. The recovered-result branch's one-attempt proof remains the earlier
+synthetic test, not a falsely claimed live reproduction.
+
+The old report report-5ae5adfb1cd0 remained available until the new saved read
+passed. Its exact title, ID and07:07:50 GMT-4 saved time were presented in the
+product's irreversible-deletion dialog. The user then confirmed deletion at
+action time. One normal UI deletion succeeded; an independent Library refresh
+showed exactly two reports: new Celeste and unchanged Resident Evil Requiem
+report-a0a2779e9f76. The old report was removed, not restored or overwritten.
+Existing downloads and independent backups were not deleted; fee/audit/deletion
+records retain their existing custody rules.
+
+No new PDF export, quota adjustment, manual settlement, event acknowledgement,
+database write outside normal product operations, migration or configuration
+change was made. The admin UI was readable but exposes incident records rather
+than this successful request's full fee ledger. A bounded Render search by the
+new report ID found no matching log. Exact incremental fees and slot-ledger
+values were NOT independently re-read in this follow-up, and no zero-cost,
+settled-fee or zero-slot claim is made. Earlier fee observations keep their dates
+and scope. Complete business suites were not rerun for this receipt-only change;
+the preceding material CI remains its runtime verification owner.
+
+Native Chrome PNG evidence is retained in the same temporary directory above:
+new-celeste-saved.png,1920x799, SHA256
+86c93da5119b15f9167d7ef9c94e706bb2244c492795990ecbea6cb6871b2899;
+celeste-replacement-library.png,1920x799, SHA256
+20e4e760c720c23085d1db623d056938d1dc89da5130446fadfefcd0ec5004ef.
+The first saved-reader capture still painted the preceding Library transition;
+it was rejected and replaced after a fresh visible-page check. Final PNG
+signature, dimensions, chunk boundaries and IEND were verified. No new layout
+or zoom change was made; earlier100%/200% acceptance is not relabeled as a new run.

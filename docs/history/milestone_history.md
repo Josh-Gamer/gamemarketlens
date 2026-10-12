@@ -3,6 +3,17 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Authorized Celeste replacement
+
+[Replacement receipt](../project/recovered-report-artwork.md#october12-authorized-celeste-replacement):
+one English Celeste request in12:29:15-12:37:46Z produced report-c744115d4a86.
+Initial and saved artwork200/1920x1080, saved report/version/thumbnail reads and
+Library cover passed. The user confirmed exact old-report deletion after the new
+read passed; independent refresh retained new Celeste and Requiem only. No retry,
+extra language, migration or configuration change; exact fees/slot-ledger values
+were not independently re-read. Old-image acquisition was not renewed. Receipt
+Git/CI delivery pending; B drafts remain excluded.
+
 ## October12 UTC — Recovered report artwork and short notes
 
 [Primary record](../project/recovered-report-artwork.md): three short notes use
