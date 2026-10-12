@@ -6,6 +6,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October12 UTC: [private artwork loading alignment](docs/project/artwork-loading-alignment.md)
+was FF-pushed as b720b0aae0ac6ff1075a236ef4e038e224a54c3e on
+codex/competition-product-integration, with B drafts excluded. The scoped10 CSS px
+gap and centered spinner passed40 focused tests, typecheck, user-confirmed
+three-language100%/200%, reflow, theme and keyboard checks. Full actual
+CI38206267285/job114670323610 passed13134 backend/two existing skips,1542 frontend,
+162 extension, dual1104-file typing and required static/build/guarded CLI gates.
+Render Auto-Deploy dep-db66rgc9v7es739oaa80 became Live05:20:28Z on that commit.
+At05:21-05:23Z the user's new Resident Evil Requiem report reopened: capacity,
+original, saved translation, strategy status and artwork reads200; hero decoded
+1920x1080, loading notice disappeared and console errors were empty. Evidence
+correctly retained the original evidence when no saved strategy existed. The
+production loading state was too brief for alignment measurement; exact geometry
+is the offline evidence, not a claimed hosted measurement. PDF readiness was
+visible; a new native PDF download was not run for these CSS/markup-only bytes.
+No report generation, model call, deletion, database/configuration change or
+management acknowledgement ran. This new one-report observation supersedes only
+the earlier empty inventory below. SC29/r6an0060, V3, two slots and USD7 remain.
+Artwork delivery reached a safe node; B's source-scheduled collection and immutable
+history-binding integration remain in progress outside this material commit.
+
 October12 UTC: [bounded runtime capability convergence](docs/project/runtime-capability-convergence.md)
 was FF-pushed on codex/runtime-capability-convergence: material b7681165 and
 fixture correction539db3ae. The explicit44-profile registry replaces repeated

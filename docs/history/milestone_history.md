@@ -3,6 +3,21 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Private artwork loading alignment
+
+[Primary record](../project/artwork-loading-alignment.md): b720b0aa fixes the
+spinner/text gap and vertical alignment without changing request behavior.
+Focused40, actual three-language100%/200%, reflow/theme/keyboard and full actual
+CI38206267285 passed (13134 backend/two existing skips,1542 frontend,162 extension
+and required static/typing/build/guarded CLI). Render automatic
+dep-db66rgc9v7es739oaa80 was Live05:20:28Z on b720b0aa. Hosted05:21-05:23Z reopen
+of the user's new Resident Evil Requiem report passed original/translation/
+strategy/artwork reads and Evidence fallback; image decoded1920x1080 and loading
+cleared. Exact alignment remains offline evidence; new PDF download was not run
+for this CSS-only change. No generation, model, DB/config or acknowledgement ran.
+SC29 and source/PDF contracts remain. B drafts were excluded; continue existing B
+integration and the original Goal. Earlier deleted-report evidence is preserved.
+
 ## October12 UTC — Bounded runtime capability convergence
 
 [Primary record](../project/runtime-capability-convergence.md): explicit immutable
