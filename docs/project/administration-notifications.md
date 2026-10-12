@@ -1,8 +1,9 @@
 # Management notifications and observed batch acknowledgement
 
 Role: approved implementation and bounded acceptance evidence; October12,2026 UTC.
-This is the primary record. Material CI passed and compatible code is Live.
-SC29 production adoption and its affected hosted readback remain pending.
+This is the primary record. Material CI passed; SC29 production adoption,
+independent database readback and service/admission restoration passed.
+Affected hosted readback is in progress; the existing Goal continues.
 
 ## Authority and scope
 
@@ -286,10 +287,61 @@ rejected eight masked/empty-password cases before engine construction. The
 migration controller itself is unchanged. Its tool transport now sends without
 holding the browser call open and observes the same process handle separately.
 No credential was written to a file or printed by these checks. A corrected
-production window was requested once and remains awaiting explicit confirmation.
-SC29 catalog adoption, hosted notification reads and ordinary-account refusal
-on that schema remain UNRUN, not passed. No paid generation or production
-notification acknowledgement was performed.
+production window was requested once. At this stopped-attempt checkpoint SC29
+adoption and hosted acceptance were UNRUN, not passed. The later approval and
+successful adoption below supersede that pending state, preserving this failure.
+No paid generation or production notification acknowledgement was performed.
+
+## October12 corrected SC29 adoption
+
+The user explicitly approved the corrected window. Native fetch/FETCH_HEAD,
+local main/origin/main/direct remote and connector reconciled fixed
+26a83361b53b05c6586141983830812960445bc8. Its only differences from full-CI
+9eb5d61c are four evidence/status documents; docs CI38198027414/job114644979008
+passed. The controller changed only its exact clean-HEAD binding; equivalence
+was checked by reversing that one literal change. Controller SHA256 became
+83238bc8aee54d1109b3745085acb20ed26a95ad2d824c6370189a5e8906795c.
+The six-phase isolated rehearsal remains applicable to unchanged behavior.
+
+The separate window ran from03:01:09Z with a03:31:09Z deadline. Existing Neon
+production-branch seven-day PITR was observed again. Exact SC28/V3/idle/policy
+preflight passed03:02:34Z. Admission closed03:03:32Z; Render then visibly became
+Suspended. Quiescent94-table baseline capture passed03:05:38Z. The atomic
+r6an0060/SC29 migration committed03:08:48Z, backfilling13 notification rows,
+with zero reference differences and zero batch acknowledgements.
+
+Independent migration/operator connections passed03:10:57Z: frozen catalog
+fingerprint/ACL, all94 prior table counts/digests, controlled policy and costs
+were unchanged. Contract is gml-security-v29-administration-notifications.
+Render Resume service initiated dep-db64vu3bc2fs73aquu50 at03:11:52Z on26a83361;
+it was observed Live before admission restoration. This resumed the identical
+runtime bytes plus documentation, without changing Auto Deploy or the USD7 plan.
+The intermediate Resume link was asynchronous; a dialog read and subsequent
+button lookup found no dialog/button because navigation to the resumed deploy
+had occurred. No second resume action was submitted.
+
+Original enabled admission was restored and independently read back03:14:19Z.
+The two-slot limit, spent333353720/held531144000 usd_nano, V3 session policy,
+controlled policy revision1, administrator grants and prior audit rows remain.
+No provider/model call, report generation, fee settlement, quota adjustment,
+account restoration or production read acknowledgement ran. Native Live PNG
+SHA256:fb342d9ce2650003ab11c1ff99ec59f54a64772d2c8763137c01eb8c8872b9ad.
+The database window closed03:18:37Z after all six phases and restoration passed;
+no further database operation is authorized by that ended window. Main-account
+session survived migration. At03:19-03:20Z the existing October9 report reopened:
+report, strategy, translation and presentation endpoints returned200; saved
+English displayed,1920x1080 artwork loaded and Download PDF was enabled. Capacity
+refresh returned200 and retained the two-report count. No new PDF download was
+required for this unchanged path; earlier PDF acceptance is not relabelled as a
+new download. A supplemental report PNG capture timed out and is not evidence;
+the successful native Live PNG above remains the deployment proof.
+
+Protected management reads require purpose-bound recent-login confirmation;
+the ordinary B session had expired. Both password pages lacked autofill and were
+handed to the user. Hosted administrator capability/list/summary and ordinary
+refusal with a valid session remain pending, not passed. No production read
+acknowledgement was attempted. All completed isolated mutation/concurrency and
+actual browser layout acceptance remains applicable.
 
 ## Concrete production adoption checklist
 

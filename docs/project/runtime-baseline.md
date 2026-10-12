@@ -4,20 +4,30 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October12 UTC: [notification deployment and stopped adoption](administration-notifications.md#october12-ci-compatible-deployment-and-stopped-adoption)
-records full successful material CI38194784296 for9eb5d61c and its compatible
-Render deployment dep-db64dulckfvc73c3fv90, manually triggered after CI and
-observed Live02:35Z. Automatic deployment was not observed; its cause is unknown
-and Auto Deploy settings were unchanged. Main-account readback remained signed
-in on SC28. The02:37:09Z read-only preflight independently confirmed SC28/r4ar0059,
-V3, active0/max2, enabled admission, policy revision1 and unchanged
-spent333353720/held531144000 usd_nano. The later close phase stopped locally on
-a masked credential before any database connection. No admission closure,
-service suspension, migration or data write occurred. SC29 and its hosted
-notification acceptance remain pending a newly confirmed bounded window.
-This supersedes current code/deployment status only, not the adopted SC28
-schema or earlier unknowns. Capacity alignment is in the deployed bundle; new
-notification behavior is database-gated and not yet adopted.
+October12 UTC: [corrected notification adoption](administration-notifications.md#october12-corrected-sc29-adoption)
+advanced SC28/r4ar0059 to SC29/r6an0060 /
+gml-security-v29-administration-notifications. Full material CI38194784296
+passed for9eb5d61c; compatible code was manually deployed Live02:35Z.
+Automatic deployment was not observed; its cause remains unknown and its
+settings were unchanged. The initial masked-credential refusal before database
+connection remains recorded separately; it performed no production write.
+
+The user's corrected30-minute window started03:01:09Z on reconciled26a83361
+(docs-only changes since9eb5d61c; docs CI38198027414 passed). Atomic migration
+committed03:08:48Z. Independent two-connection catalog/ACL/readback passed
+03:10:57Z, preserving all94 prior table digests and backfilling13 notification
+records with zero reference differences. No production acknowledgement ran.
+Render resumed dep-db64vu3bc2fs73aquu50 on26a83361 and was observed Live;
+original enabled admission was restored/read back03:14:19Z. V3, active0/max2,
+controlled policy revision1, spent333353720/held531144000 usd_nano, account
+grants/exemptions, USD7 and public-signup closure remain. The database window
+closed03:18:37Z. Main login survived; existing October9 report/strategy/translation/
+presentation reads and capacity refresh returned200, with saved English,
+1920x1080 artwork and PDF readiness. Protected management and ordinary-account
+hosted reads still await login confirmation. Capacity alignment shares this
+deployed bundle. This supersedes only prior
+current-schema SC28/unadopted-SC29 status, preserving historical failures and
+independent acceptance limits. No model, provider, quota or settlement call ran.
 
 Later October11 UTC: [B restoration and allowance receipt](account-restoration-allowance.md#october11-corrected-restoration-allowance-receipt-and-login-blocker)
 passed restoration20:31:01Z and independent20:32:45Z readback: B is an active
