@@ -16,10 +16,15 @@ CI38194784296 (13126 backend/two skips,1542 frontend,162 extension and required
 static/typing/build/CLI gates) and was manually deployed Live02:35Z after CI;
 automatic deployment was not observed. The02:37:09Z SC28 preflight passed, then
 masked credentials stopped close locally before a connection or production write.
-Corrected private-frame validation passed with zero database connections. Evidence
-009f63d5 passed docs CI38197691401. SC29 adoption and affected hosted readback
-await the newly approved bounded window; failures, existing Goal and subsequent
-compatibility work remain open.
+Corrected private-frame validation passed with zero database connections. The
+newly approved window committed SC29/r6an0060 at03:08:48Z; two-connection
+catalog/ACL/94-table preservation and13-row backfill passed03:10:57Z. Render
+resumed Live26a83361; original admission restored/read back03:14:19Z and DB
+window closed03:18:37Z. Existing report/capacity200, saved English, artwork and
+PDF readiness passed. Adoption evidence e8a15710 is pushed. Protected management
+and valid-session B refusal await login; original failures, existing Goal and
+subsequent compatibility work remain open. No production read acknowledgement,
+quota/fee adjustment or paid generation ran.
 
 ## October11 UTC — Password-check callback recovery
 

@@ -12,19 +12,21 @@ full CI38194784296/job114635149136:13126 backend/two existing skips,1542 fronten
 162 extension, dual1102-file typing, static/build/loader and guarded offline CLI.
 Focused local, isolated SC28/SC29 migration/rollback/privilege/concurrency and
 user-confirmed three-language100%/200%/reflow/keyboard gates remain applicable.
-Capacity alignment shares this bundle. Render dep-db64dulckfvc73c3fv90 was
-manually deployed after CI and observed Live02:35Z; automatic deployment was not
-observed and its cause is unknown. The main account remained signed in onSC28.
-Read-only production preflight passed02:37:09Z, but the close phase then rejected
-a masked connection locally before any database connection. Admission stayed
-enabled; no service suspension, migration or data write occurred. The controller's
-corrected credential/IPC validation passed without database connections.
-SC29 adoption and its affected hosted readback await execution in the user's
-newly approved30-minute window; the failed window remains closed. Evidence
-commit009f63d5 passed documentation CI38197691401; no runtime gate was rerun
-for those documentation-only bytes. All original failures remain in the primary
-record. After this slice's production adoption and safe delivery, perform bounded
-old-runtime convergence, then continue the remaining original A-D Goal.
+Capacity alignment shares this bundle. Compatible9eb5d61c was manually deployed
+Live02:35Z; automatic deployment was not observed and its cause is unknown.
+The first masked-credential refusal before a DB connection remains retained.
+The newly approved corrected window adopted SC29/r6an0060 at03:08:48Z;
+independent catalog/ACL/94-table readback passed03:10:57Z, with13 backfilled
+notifications and no production read acknowledgements. Render resumed Live on
+26a83361 (runtime bytes unchanged) and original enabled admission was restored
+and read back03:14:19Z. The database window closed03:18:37Z. Existing October9
+report/strategy/translation/presentation and capacity reads returned200, artwork
+loaded and PDF readiness passed. Main management confirmation and ordinary B
+login are handed to the user; their remaining hosted checks are NOT YET PASSED.
+Adoption evidence e8a15710 is pushed and passed docs CI38199488808; original
+failures and unrun gates remain in the primary record. After remaining hosted
+acceptance and safe delivery, perform bounded old-runtime convergence, then
+continue the remaining original A-D Goal.
 
 October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
 is implemented on codex/password-verification-errors from reconciled main
@@ -64,9 +66,9 @@ Preceding diagnostic1d77fca9 passed actual CI38174327250/job114573352644 and
 Render dep-db5vjujbc2fs7396jtkg Live21:06:28Z; that dated diagnostic receipt is
 not acceptance of the new callback pages.
 
-SC28/r4ar0059, V3, two slots, USD7, controlled policy revision1 and unknown fees
-remain. Management batch read/alert grading is implemented and deployed but
-database-gated pendingSC29. The subsequent compatibility work has only read-only
+SC29/r6an0060 is adopted; V3, two slots, USD7, controlled policy revision1 and
+unknown fees remain. Management batch read/alert grading and capacity alignment
+are deployed together. The subsequent compatibility work has only read-only
 preparation: SourceAcquisitionGate still has real callers, andSC28/SC29 inject
 the durable scheduler; this is not proof that production uses the old serial
 fallback or permission to delete its whole facade. Confirm actual supported
