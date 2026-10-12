@@ -23,10 +23,19 @@ The earlier completion503 is now attributed to expiry of the ten-minute password
 observation while the already-dispatched model request was completing, reproduced
 on SC29 and corroborated by production metadata. This supersedes only the prior
 unknown-root-cause and this slice's Git/CI/deployment-pending statements; original
-live failure, automatic fee recovery and historical risks remain. SC30/r1bc0061
-is prepared but NOT ADOPTED: production remains SC29 pending the separate bounded
-schema/privilege approval. New-request, publication and read protections are
-unchanged. B integration and authorized live CN/TW/new-game validation remain
+live failure, automatic fee recovery and historical risks remain.
+
+SC30/r1bc0061/gml-security-v30-bound-completion is now adopted. The separately
+approved10:33:45-10:51:02Z window committed10:42:05Z; independent catalog/ACL and
+all96 prior-table inventory checks passed10:44:58Z. Render41783d53 resumed Live,
+readiness204; original admission was independently restored10:50:52Z. Existing
+owner report/version/artwork reads200 passed. The password-check lifetime,
+new-request/publication/read protections, V3, two slots, daily policy and USD7
+remain. No paid generation or manual recovery ran in adoption. Receipt2da0cbd0
+was FF-pushed; actual docs CI38239255681/job114777512305 passed with business
+suites correctly omitted. See the primary record's adoption receipt for exact
+preservation and rollback boundaries. This supersedes unadopted-SC30/current-SC29
+status only. B integration and authorized live CN/TW/new-game validation remain
 pending; the overall Goal stays active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)

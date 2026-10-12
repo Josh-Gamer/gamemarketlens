@@ -3,6 +3,17 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — SC30 bound-completion adoption
+
+[Adoption receipt](../project/bound-product-completion.md#october12-sc30-adoption-receipt)
+2da0cbd0 was FF-pushed; docs CI38239255681 passed. The separately approved
+10:33:45-10:51:02Z window advanced to SC30/r1bc0061, preserved all96 prior table
+inventories and verified the single function's exact runtime-only ACL. Render
+41783d53 resumed Live/readiness204; original admission was independently restored.
+Existing owner report, saved CN version and image reads200 passed. No model call,
+manual settlement or quota change ran. This supersedes unadopted-SC30 status only;
+original failures, historical holds, paid follow-up and unfinished B remain.
+
 ## October12 UTC — Bound completion and readable report times
 
 [Primary record](../project/bound-product-completion.md): material90a40ed3 passed
