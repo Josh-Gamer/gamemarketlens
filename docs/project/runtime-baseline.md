@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October12 UTC: [notification deployment and stopped adoption](administration-notifications.md#october12-ci-compatible-deployment-and-stopped-adoption)
+records full successful material CI38194784296 for9eb5d61c and its compatible
+Render deployment dep-db64dulckfvc73c3fv90, manually triggered after CI and
+observed Live02:35Z. Automatic deployment was not observed; its cause is unknown
+and Auto Deploy settings were unchanged. Main-account readback remained signed
+in on SC28. The02:37:09Z read-only preflight independently confirmed SC28/r4ar0059,
+V3, active0/max2, enabled admission, policy revision1 and unchanged
+spent333353720/held531144000 usd_nano. The later close phase stopped locally on
+a masked credential before any database connection. No admission closure,
+service suspension, migration or data write occurred. SC29 and its hosted
+notification acceptance remain pending a newly confirmed bounded window.
+This supersedes current code/deployment status only, not the adopted SC28
+schema or earlier unknowns. Capacity alignment is in the deployed bundle; new
+notification behavior is database-gated and not yet adopted.
+
 Later October11 UTC: [B restoration and allowance receipt](account-restoration-allowance.md#october11-corrected-restoration-allowance-receipt-and-login-blocker)
 passed restoration20:31:01Z and independent20:32:45Z readback: B is an active
 ordinary account; old sessions, identity, fees, grants and exemptions were preserved.

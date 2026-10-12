@@ -1,7 +1,8 @@
 # Management notifications and observed batch acknowledgement
 
 Role: approved implementation and bounded acceptance evidence; October12,2026 UTC.
-This is the primary record. Production adoption and actual material CI are pending.
+This is the primary record. Material CI passed and compatible code is Live.
+SC29 production adoption and its affected hosted readback remain pending.
 
 ## Authority and scope
 
@@ -216,9 +217,79 @@ so their completed isolated and browser acceptance is reused.
 
 The external adoption controller's first isolated rehearsal stopped in setup:
 the synthetic fixture lacked a translation-control singleton, so its required
-state assertion refused. This was not a production attempt. No production
-window was opened or admission changed; the fixture must be corrected and the
-controller rehearsed before use.
+state assertion refused. This was not a production attempt. At that point no
+production window had opened and admission was unchanged. The later corrected
+rehearsal and the separate stopped production attempt are recorded below.
+
+## October12 CI, compatible deployment and stopped adoption
+
+Corrected material9eb5d61c4018586824cda9f645ba3d98db6cb886 was directly
+fast-forwarded and pushed. Full dispatch CI38194784296/job114635149136
+completed successfully at02:27:58Z:13126 backend passes/two existing skips,
+complete Linux and Windows typing of1102 files each, Ruff, both guarded offline
+CLI paths with zero provider calls, frontend130 files/1542 tests plus typecheck
+and protected build/loader, extension15 files/162 tests plus typecheck/build.
+The duplicate push run38194703299/job114634701418 was deliberately cancelled
+during setup to avoid duplicate full work; it is not a pass. The original failed
+8f563af5 run remains above. Runtime, UI and migration acceptance is reused for
+unchanged bytes; complete local suites were NOT RERUN - CI-owned.
+
+Render did not show a new automatic deployment after this full successful run.
+The reason was not established; the cancelled duplicate check is not proven as
+its cause. A specific-commit dialog warned that it would disable Auto Deploy and
+was cancelled without submission. After native/connector reconciliation, the
+existing service's Deploy latest commit action deployed exact9eb5d61c manually.
+Deployment dep-db64dulckfvc73c3fv90 started02:33:30Z and was observed Live at
+02:35Z. Auto Deploy settings were not changed. This proves compatible code was
+Live before the database attempt, not that automatic deployment succeeded.
+The main account remained signed in on SC28 after deployment. USD7 and two
+execution slots were unchanged. Native PNG evidence remains outside the repo.
+
+The external controller's subsequent rehearsal found column-only SELECT grants
+that its initial table-level read assumed were table grants. Explicit admitted
+column projections corrected the verifier without broadening privileges.
+An independent coverage comparison then proved that owner RLS made the generic
+report digests incomplete: it observed zero rows where the isolated fixture had
+seven reports and fourteen artifacts. The verifier now hashes those two tables
+inside the database for each existing owner context, clears that context and
+combines only counts/digests. An independent administrative read compared all94
+prior-table digests with no difference. No report contents leave the database.
+
+The final fixed controller completed all six phases against a fresh isolated
+SC28 database at02:31:01-02:31:05Z: preflight, close, drain, SC29 migration,
+two-connection independent readback preserving all94 prior tables, and exact
+admission restoration. The controller SHA256 was
+8725a6885a417182d6411e302b7c5c1da93ee08112f647c1b1965e0ee57da99b.
+The original setup, privilege and coverage failures remain in retained external
+logs. All owned rehearsal containers were stopped. These are isolated results,
+not production adoption.
+
+The first production window began02:35:43Z with a30-minute limit. Existing Neon
+seven-day PITR was visibly available. Read-only preflight passed02:37:09Z:
+exactSC28/r4ar0059, V3, admission enabled, active0/max2, controlled policy
+revision1 and spent333353720/held531144000 usd_nano. Its immutable receipt was
+written successfully. A browser-tool timeout then reset the tool kernel and
+broke the response pipe after that successful read; it was not a database error.
+
+After recovering the browser connection, Neon credentials were recaptured
+before its asynchronous Show password operation had updated the displayed text.
+The close phase rejected the masked migration connection at the local password
+guard before engine creation or any database connection. Subsequent in-memory
+inspection confirmed the operator value was also masked. Admission was never
+closed, Render was never suspended and no migration or production data write
+occurred. The stopped-window receipt is retained; this attempt cannot restart.
+
+Recovery now checks that the displayed URL has the exact approved role, host,
+database and TLS/query shape and a nonempty, nonmasked password before private
+IPC. A no-connection test of the actual private frames passed both roles and
+rejected eight masked/empty-password cases before engine construction. The
+migration controller itself is unchanged. Its tool transport now sends without
+holding the browser call open and observes the same process handle separately.
+No credential was written to a file or printed by these checks. A corrected
+production window was requested once and remains awaiting explicit confirmation.
+SC29 catalog adoption, hosted notification reads and ordinary-account refusal
+on that schema remain UNRUN, not passed. No paid generation or production
+notification acknowledgement was performed.
 
 ## Concrete production adoption checklist
 
