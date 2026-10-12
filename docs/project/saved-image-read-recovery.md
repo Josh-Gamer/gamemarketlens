@@ -32,7 +32,11 @@ requests={} and cleanup=not_requested. No report, model or supplier work is star
 The accompanying frontend implementation reads saved bytes once per visible entry.
 An explicit Retry or successful user-requested Library refresh can reread a failed
 image once; render updates do not loop. The original new-report acquisition remains
-a distinct single attempt, while recovery/remount always uses saved-only delivery.
+a distinct single attempt, while image recovery/remount uses saved-only delivery.
+The [October12 recovered-new-report correction](recovered-report-artwork.md)
+supersedes only the omission at the completed research request's first saved-result
+link: it may hand off the original, still-authorized Web attempt once. Ordinary
+saved readers, image retries and remounts retain saved-only delivery.
 Saved reads do not fill the128-entry acquisition ledger. Identity, original version
 and thumbnail/hero purpose isolate browser state.
 

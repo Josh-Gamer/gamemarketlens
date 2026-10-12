@@ -24,6 +24,8 @@ export function createProductRequests(
 ) {
   const rows = new Map<string, ProductRecovery>(), fingerprints = new Map<string, string>();
   const pendingReads = new Map<string, Promise<void>>();
+  // Memory-only intent from opening a recovered new report, never a server permission.
+  const openedRecoveries = new Set<string>(), initialArtwork = new Set<string>();
   const listeners = new Set<() => void>();
   let snapshot: readonly ProductRecovery[] = [], initialized = false, cleared = false;
   const publish = () => { snapshot = [...rows.values()]; listeners.forEach(notify => notify()); };
@@ -164,6 +166,17 @@ export function createProductRequests(
     snapshot: () => snapshot,
     subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; },
     execute, ensure, refresh,
+    prepareReportOpening: (id: string) => {
+      if (!active() || !current() || openedRecoveries.has(id) || openedRecoveries.size >= 128) return;
+      const row = rows.get(id), result = row?.status;
+      if (row?.phase !== "finished" || !result?.report_id ||
+          !["completed", "partial"].includes(result.state) ||
+          !["extraction", "synthesis"].every(stage =>
+            result.stages.some(item => item.stage === stage && item.state === "complete"))) return;
+      openedRecoveries.add(id); initialArtwork.add(result.report_id);
+    },
+    takeRecoveredArtwork: (report: string): boolean =>
+      active() && current() && initialArtwork.delete(report),
     poll: async () => {
       for (const row of rows.values()) if (row.phase === "waiting" && row.status?.state === "running" && row.reads < 60) {
         if (!current() || !active()) break;
@@ -176,6 +189,9 @@ export function createProductRequests(
       for (const [fingerprint, requestId] of fingerprints) if (requestId === id) fingerprints.delete(fingerprint);
       rows.delete(id); publish();
     },
-    clear: () => { cleared = true; rows.clear(); fingerprints.clear(); pendingReads.clear(); publish(); }
+    clear: () => {
+      cleared = true; rows.clear(); fingerprints.clear(); pendingReads.clear();
+      openedRecoveries.clear(); initialArtwork.clear(); publish();
+    }
   };
 }

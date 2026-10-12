@@ -3,6 +3,16 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Recovered report artwork and short notes
+
+[Primary record](../project/recovered-report-artwork.md): three short notes use
+their containing width; verified recovered new research may consume its original
+unused Web-image attempt once. Ordinary saved readers/retries stay saved-only.
+Local73+36 tests/typecheck and actual100%/200%/three-language/reflow/keyboard/theme
+acceptance passed; synthetic recovery dispatched one initial image request.
+Material Git/CI/deployment are pending. Existing Celeste Web art is not restored.
+No model call, migration or configuration change; unfinished B remains excluded.
+
 ## October12 UTC — SC30 bounded live follow-up
 
 [Live receipt](../project/bound-product-completion.md#october12-bounded-live-follow-up)

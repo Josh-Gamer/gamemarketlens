@@ -11,7 +11,8 @@ import { InterfaceLanguageProvider } from "../src/i18n/InterfaceLanguage";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import type { ReportLanguageSelection } from "../src/reportLanguageSelection";
-import { jointDetail } from "../src/test/jointFixture";
+import { jointDetail, jointFixture } from "../src/test/jointFixture";
+import supplementReceipt from "../src/test/c17-supplement.json";
 import { syntheticProductStatus } from "../src/test/researchProductStatusFixture";
 import { completedLanguage, languageOriginal } from "../src/test/reportLanguageVersionsFixture";
 import { createGameIdentityMatchResolveData } from "../src/test/gameIdentityMatchFixture";
@@ -24,11 +25,15 @@ import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
 window.fetch = async () => { throw new Error("External fetch prohibited in offline fixture"); };
-const saved = jointDetail(languageOriginal()), id = saved.summary.report_id;
+const recoveryReview = new URLSearchParams(location.search).has("recoveryArtwork");
+const original = recoveryReview ? jointFixture(supplementReceipt) : languageOriginal();
+original.descriptor.report_language = "zh-CN";
+const saved = jointDetail(original), id = saved.summary.report_id;
+let initialArtworkClaimed = false;
 const sessionTime = Date.now();
 let sessionMode = "active", generation = 1, empty = false;
 let strategyMode = "closed";
-let imageMode = "image_not_saved";
+let imageMode = recoveryReview ? "recovered_initial" : "image_not_saved";
 // Product state is synthetic server state; the real coordinator owns its UUID journal.
 let productMode = "running";
 function savedStrategy() {
@@ -95,7 +100,7 @@ class FixtureTransport extends BffTransport {
     else if (operation === "sessionRevocationIntent" && (options.body as { action?: string })?.action === "read")
       data = { outcome: "empty", intent: null };
     else if (operation === "reportStrategy") data = savedStrategy();
-    else if (operation === "reportTranslation") data = completedLanguage(options.selection?.language ?? "en");
+    else if (operation === "reportTranslation") data = completedLanguage(options.selection?.language ?? "en", 1, original);
     else if (operation === "search") {
       const matches = createGameIdentityMatchResolveData();
       matches.requested_language = (options.body as { language?: string })?.language ?? "en";
@@ -135,9 +140,13 @@ class FixtureTransport extends BffTransport {
   override async presentation(...args: Parameters<BffTransport["presentation"]>): ReturnType<BffTransport["presentation"]> {
     requireCurrent(args[1], args[2]);
     const result = await hold("artwork"); requireCurrent(args[1], args[2]);
-    if (args[4] !== "saved") throw new Error("Only saved-image reads are allowed in this fixture");
-    record(args[3] === "thumbnail" ? "savedThumbnail" : "savedHero");
-    const code = result === "timeout" ? "response_timeout" : result === "network" ? "network_unavailable" : imageMode;
+    if (args[4] !== "saved") {
+      if (!recoveryReview || imageMode !== "recovered_initial" || initialArtworkClaimed || args[3] === "thumbnail")
+        throw new Error("Initial artwork is limited to one recovered-new-report fixture claim");
+      initialArtworkClaimed = true; record("initialHero");
+    } else record(args[3] === "thumbnail" ? "savedThumbnail" : "savedHero");
+    const savedMode = imageMode === "recovered_initial" ? initialArtworkClaimed ? "available" : "image_not_saved" : imageMode;
+    const code = result === "timeout" ? "response_timeout" : result === "network" ? "network_unavailable" : savedMode;
     if (code !== "available" && code !== "decode" && code !== "short_display")
       return { ok: false, failure: { code, status: code === "image_expired" ? 410 : code === "image_denied" || code === "image_changed" ? 409 : code.endsWith("not_found") || code === "image_not_saved" ? 404 : 503, outcomeUncertain: false } };
     const lifetime = code === "short_display" ? 5000 : 300000;
@@ -170,7 +179,7 @@ function Controls() {
     <label>Saved analysis fixture <select value={strategyMode} onChange={e => { strategyMode = e.target.value; notify(); }}>
       {["closed", "not_requested", "completed", "running"].map(item => <option key={item}>{item}</option>)}</select></label>
     <label>Saved image fixture <select value={imageMode} onChange={e => { imageMode = e.target.value; notify(); }}>
-      {["available", "image_not_saved", "report_not_found", "image_read_unavailable", "image_expired", "image_denied", "image_changed", "decode", "short_display"].map(item => <option key={item}>{item}</option>)}</select></label>
+      {[...(recoveryReview ? ["recovered_initial"] : []), "available", "image_not_saved", "report_not_found", "image_read_unavailable", "image_expired", "image_denied", "image_changed", "decode", "short_display"].map(item => <option key={item}>{item}</option>)}</select></label>
     <label>Product request fixture <select value={productMode} onChange={e => { productMode = e.target.value; notify(); }}>
       {["running", "completed", "partial", "failed", "research_daily_reports", "research_daily_attempts",
         "research_daily_risk", "research_daily_policy_unavailable"].map(item => <option key={item}>{item}</option>)}

@@ -14,8 +14,9 @@ type ImageResource = { url: string; kind: "artwork" | "cover" | "screenshot"; sy
 const noSession = () => null;
 const noSubscription = () => () => undefined;
 /** Bytes enter only through the bounded authenticated transport; never an arbitrary URL. */
-export function PrivateGameVisual({ title, reportId, enabled, compact = false, initial = false, version = "", readRevision = 0 }: {
+export function PrivateGameVisual({ title, reportId, enabled, compact = false, initial = false, version = "", readRevision = 0, takeRecoveredArtwork }: {
   title: string; reportId?: string; enabled: boolean; compact?: boolean; initial?: boolean; version?: string; readRevision?: number;
+  takeRecoveredArtwork?: () => boolean;
 }) {
   const account = useAccountSession();
   const t = useUiCopy();
@@ -27,6 +28,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
   const session = useSyncExternalStore(account?.subscribe ?? noSubscription, account?.snapshot ?? noSession);
   const [resource, setResource] = useState<ImageResource | null>(null);
   const [busy, setBusy] = useState(false);
+  const [acquiring, setAcquiring] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [note, setNote] = useState("");
@@ -67,10 +69,12 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
       const permit = account.lease();
       requireCurrent(permit, controller.signal);
       if (account.snapshot().epoch !== epoch || pending.current !== controller) return;
-      // Only the new-report path may consume its original first-acquisition claim.
-      // Every recovery/remount after that dispatch uses the server's saved-only path.
-      const acquire = first && initial && canRequestPresentation(account, attemptKey) &&
-        presentationOutcome(account, attemptKey) === undefined;
+      // A recovered new result may use its original first acquisition once.
+      // Ordinary saved reads and every remount after dispatch remain saved-only.
+      const acquire = first && canRequestPresentation(account, attemptKey) &&
+        presentationOutcome(account, attemptKey) === undefined &&
+        (initial || !compact && takeRecoveredArtwork?.() === true);
+      setAcquiring(acquire);
       if (acquire) notePresentationAttempt(account, attemptKey, "pending");
       const result = await account.transport.presentation(reportId, permit, controller.signal,
         compact ? "thumbnail" : "hero", acquire ? "initial" : "saved");
@@ -108,7 +112,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
       if (pending.current === controller) { pending.current = null; setBusy(false); }
       release?.();
     }
-  }, [account, reportId, enabled, compact, attemptKey, initial]);
+  }, [account, reportId, enabled, compact, attemptKey, initial, takeRecoveredArtwork]);
   useEffect(() => {
     let current = true;
     // The microtask lets StrictMode dispose its probe before any network side effect.
@@ -128,7 +132,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
         expiry.current = null;
         setNote(savedImageFailure("image_invalid").message);
       }} />
-    {busy && <p role="status" className="gml-artwork-loading"><ActivityIndicator /><span><UiText text={initial ? "Loading permitted artwork…" : "Reading saved artwork…"} /></span></p>}
+    {busy && <p role="status" className="gml-artwork-loading"><ActivityIndicator /><span><UiText text={acquiring ? "Loading permitted artwork…" : "Reading saved artwork…"} /></span></p>}
     {account && reportId && !resource && note && !unavailable && <Button ref={retryControl} variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}><UiText text="Retry artwork reading" /></Button>}
     {note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;

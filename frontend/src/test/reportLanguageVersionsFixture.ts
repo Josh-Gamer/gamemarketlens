@@ -19,15 +19,15 @@ export function revisionMetadata(n: number): LanguageRevision {
   return { revision_id: languageRevision(n), created_at: "2026-10-04T12:00:00Z",
     completed_at: "2026-10-04T12:01:00Z", coverage: "complete", version: "joint-report-translation-v2" };
 }
-export function completedLanguage(language: ReportLanguage = "zh-CN", n = 1): ReportLanguageData {
-  const report = languageOriginal(), units = translationSources(report);
+export function completedLanguage(language: ReportLanguage = "zh-CN", n = 1, original = languageOriginal()): ReportLanguageData {
+  const report = structuredClone(original), units = translationSources(report);
   const untranslated = units.filter(row => !row.modelEligible).map(row => row.unitId);
   report.reader_language = language;
   report.presentation = { version: "joint-report-translation-v2", language,
     translations: units.filter(row => row.modelEligible).map(row => ({
       unit_id: row.unitId, original_sha256: "a".repeat(64), text: language + " " + row.original
     })), untranslated_unit_ids: untranslated, coverage: untranslated.length ? "partial" : "complete" };
-  return { ...pendingLanguage(language), availability: untranslated.length ? "partial" : "complete",
+  return { ...pendingLanguage(language), report_id: report.report.report_id, availability: untranslated.length ? "partial" : "complete",
     source: "translation", state: "completed", attempt_id: languageRevision(n),
     current_revision: languageRevision(n), selected_revision: languageRevision(n), add_allowed: false,
     retry_allowed: !!untranslated.length, retranslate_allowed: !untranslated.length, report,

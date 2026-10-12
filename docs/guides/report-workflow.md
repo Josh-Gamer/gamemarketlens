@@ -66,7 +66,12 @@ opaque request reference in this browser tab. Reload and **Retry status read**
 only read that request; they do not repeat generation. Automatic status reads
 pause after a failure or a finite observation budget. A completed request links
 to its saved result; a partial request identifies missing required stages and
-opens the available saved report. A verified status clears the same request's
+opens the available saved report. Opening a recovered new-research result in the
+same tab also permits its one original, still-authorized Web-image attempt if
+none has been dispatched. This does not create an image allowance: the server
+still enforces the report, owner, original, permissions and finite claim. Saved
+Library opens, translation results, remounts and image retries only read saved
+bytes. Image absence never reruns the research. A verified status clears the same request's
 earlier connection or pending notice; unresolved and unrelated failures remain
 visible. Dismissing a terminal notice only clears this tab's notice. A new
 explicit research submission after reload is a new request.

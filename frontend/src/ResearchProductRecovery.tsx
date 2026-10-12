@@ -45,7 +45,10 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
             event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
             void store.refresh(row.requestId);
           }}><UiText text="Retry status read" /></Button>}
-        {row.status?.report_id && <Link to={"/reports/" + row.status.report_id}><UiText text="Open saved report" /></Link>}
+        {row.status?.report_id && <Link to={"/reports/" + row.status.report_id} onClick={event => {
+          if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey &&
+              !event.shiftKey && !event.altKey) store.prepareReportOpening(row.requestId);
+        }}><UiText text="Open saved report" /></Link>}
         {row.phase === "finished" && <Button type="button" disabled={!ready} onClick={() => {
           store.dismiss(row.requestId);
           const target = ["research-heading", "recent-reports-heading", "account-session-status"]

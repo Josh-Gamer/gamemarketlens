@@ -139,7 +139,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
         strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed)}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={originalPdf ? "Download original PDF" : " Download PDF"} /></Button></div>
-      <p className="gml-report-download-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
+      <p className="gml-report-download-note gml-report-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
       {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
@@ -151,7 +151,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
       <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
     </p>}
-    {value.presentation && <p className="gml-status-banner">
+    {value.presentation && <p className="gml-status-banner gml-report-note">
       <UiText text={"Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again."}
         values={{ language: REPORT_LANGUAGE_NAMES[value.presentation.language] }} />
     </p>}
@@ -161,7 +161,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     {missingTranslations.some(row => !row.modelEligible) && <p className="gml-status-banner">
       <UiText text={"Translation is partial: some sources do not permit model translation. Original text is still available."} />
     </p>}
-    {value.descriptor.steam_supplement && <p><UiText text={"Browser supplement received: "} /><ReportTime value={value.descriptor.steam_supplement.received_at} /><UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
+    {value.descriptor.steam_supplement && <p className="gml-report-note"><UiText text={"Browser supplement received: "} /><ReportTime value={value.descriptor.steam_supplement.received_at} /><UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
         " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}
       {" "}<UiText text={"This is not a same-scope regeneration."} /></p>}
     <JointCoverage outcomes={value.outcomes} />

@@ -4,6 +4,7 @@
 .gml-report-meta span { display: inline-flex; align-items: center; gap: .4rem; }
 .gml-report-provenance { font-size: .85rem; }
 .gml-report-download-note { color: var(--gml-muted); font-size: .82rem; }
+.gml-root p.gml-report-note { max-width: none; text-wrap: pretty; }
 .gml-report-read-error { margin-block: 1rem; font-size: .9rem; overflow-wrap: anywhere; }
 .gml-report-read-error p { margin-block: .5rem; }
 .gml-report-read-error:focus { outline: 2px solid var(--gml-cyan-deep); outline-offset: 4px; }

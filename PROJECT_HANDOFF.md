@@ -42,9 +42,16 @@ holds. Saved-version reopens, matching-language feedback and three native PDF
 exports passed the primary record's limited checks. Receipt19f1bcdb was FF-pushed;
 actual docs CI38242794603/job114789284756 passed, with business suites omitted.
 Celeste's recovery link bypassed initial Web image acquisition (no Web claim/cache;
-PDF artwork succeeded). This new repair and short-note78ch wrapping remain open;
-no source change or additional acquisition was made for them. B remains unfinished
-and the overall Goal stays active.
+PDF artwork succeeded). The [short-note/recovered-artwork repair](docs/project/recovered-report-artwork.md)
+now removes the three short notes'78ch limit and hands off one original unused
+Web attempt from a verified recovered new-research result. Ordinary saved reads,
+translation results and retries remain saved-only; server permissions and
+finite claims are unchanged. Local73+36 tests and final typecheck passed.
+User-confirmed100%/200%, three languages,320/390/640 CSSpx, keyboard/theme and
+synthetic one-attempt recovery passed. Git delivery, material CI and deployment
+are pending at this implementation checkpoint. Existing Celeste Web artwork
+has NOT been restored. No model, migration or configuration change ran; B drafts
+remain excluded and the overall Goal stays active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts
