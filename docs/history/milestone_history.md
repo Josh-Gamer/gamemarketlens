@@ -3,6 +3,25 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October12 UTC — Bounded runtime capability convergence
+
+[Primary record](../project/runtime-capability-convergence.md): explicit immutable
+composition for44 admitted profiles replaces duplicate sets/identity rewrites.
+Exact admission, real legacy source callers and independent data/session/recovery/
+audit compatibility remain. Local parity/focused gates and isolated SC25/26,
+SC28/29 startup/rollback/privilege proofs passed. Initial b7681165 CI38201847950
+failed one stale lifecycle fixture; correction539db3ae passed actual CI38202827908:
+13134 backend/two existing skips, dual1104-file typing, static and guarded CLI.
+Unchanged frontend/extension gates were scope-skipped. Auto-Deploy
+dep-db66140ae00c73aaemsg became Live04:24:08Z on539db3ae. Hosted management200,
+valid ordinary B session200/access403 and main empty report-list200 passed.
+The user confirmed deleting the last report and marking all reminders read;
+seven states/zero unread still contain two review items. No agent acknowledgement,
+DB/config change or paid call ran. New saved-body reopen is unavailable, NOT
+newly passed; prior saved-read evidence remains dated. SC29/V3/two slots/USD7
+remain. Continue preserved B work, then the original Goal; do not repeat completed
+compatibility work or overwrite B's dirty checkpoint.
+
 ## October12 UTC — Observed management read batches and capacity alignment
 
 [Primary record](../project/administration-notifications.md): SC29 successor

@@ -6,6 +6,32 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October12 UTC: [bounded runtime capability convergence](docs/project/runtime-capability-convergence.md)
+was FF-pushed on codex/runtime-capability-convergence: material b7681165 and
+fixture correction539db3ae. The explicit44-profile registry replaces repeated
+composition checks after exact principal/catalog admission; real legacy source
+callers and migration/data/session/recovery/audit compatibility remain. Local
+focused checks, exact baseline parity and isolated SC25/SC26 plus SC28/SC29
+startup/rollback/privilege proofs passed. Initial CI38201847950 failed one stale
+worker fixture; its failure and scoped correction are retained. Corrected actual
+CI38202827908/job114659745006 passed13134 backend/two existing skips, dual1104-file
+typing, static checks and two guarded CLI paths with zero provider calls.
+Unchanged frontend/extension gates were classified skipped, not newly passed.
+Render automatically deployed539db3ae via dep-db66140ae00c73aaemsg after CI;
+startup completed04:24:04Z and Live04:24:08Z. At04:25-04:27Z, existing main
+session/management list/refresh and valid-session B refusal passed. The current
+seven states/zero unread share one observation; two still need review. B has
+session200/access403 with no management data. Main capacity/list reads200 show
+zero reports. The user confirmed actively deleting the last report and marking
+notifications read; this agent performed neither operation. No new saved-body
+reopen was possible, and it is NOT newly passed; prior03:19-03:20Z saved-report
+reads and isolated persistence proofs retain only their original scope. No paid
+generation, database/configuration write or production acknowledgement ran.
+SC29/r6an0060, V3, two slots and USD7 remain. This bounded slice reached safe
+delivery; continue existing B work and the remaining A-D Goal. B checkpoint
+07bf5f40 and six dirty/untracked files remain untouched; read-only integration
+notes identify current queue/source/deadline and migration-lineage seams.
+
 October12 UTC: [management notifications and capacity alignment](docs/project/administration-notifications.md)
 were FF-pushed on codex/administration-notifications. Material9eb5d61c passed
 full CI38194784296/job114635149136:13126 backend/two existing skips,1542 frontend,
@@ -27,8 +53,8 @@ Seven listed states/six unread shared one observation and matched the badge;
 B session200/access403 exposed no management data or menu. No real read marker
 was changed. Hosted evidence499b08da is pushed and passed docs
 CI38200685810/job114653199181; original failures and unrun gates remain in the
-primary record. This slice has reached safe delivery. Next perform bounded
-old-runtime convergence, then continue the remaining original A-D Goal.
+primary record. This slice reached safe delivery before the subsequent bounded
+runtime convergence recorded above.
 
 October11 UTC: [callback password recovery](docs/project/callback-password-recovery.md)
 is implemented on codex/password-verification-errors from reconciled main
@@ -70,13 +96,12 @@ not acceptance of the new callback pages.
 
 SC29/r6an0060 is adopted; V3, two slots, USD7, controlled policy revision1 and
 unknown fees remain. Management batch read/alert grading and capacity alignment
-are deployed together. The subsequent compatibility work has only read-only
-preparation: SourceAcquisitionGate still has real callers, andSC28/SC29 inject
-the durable scheduler; this is not proof that production uses the old serial
-fallback or permission to delete its whole facade. Confirm actual supported
-environments and compatible rollback before narrowing runtime branches; retain
-migration/data/session/fee-recovery/audit lifecycles. The existing A-D Goal
-continues. No new paid generation is implied.
+are deployed together. Subsequent capability convergence is delivered as recorded
+above. SourceAcquisitionGate remains because real legacy callers survive;
+SC25/SC29 scheduled composition passed isolation proofs. This does not identify
+a production latency root cause. Migration/data/session/fee-recovery/audit
+lifecycles remain separate. The existing A-D Goal continues without new paid
+generation implied.
 
 Earlier October11 UTC: [protected administration/public policy](docs/project/protected-administration-policy.md)
 SC26/r6am0057, its exact main-account grant and two restricted Render settings
