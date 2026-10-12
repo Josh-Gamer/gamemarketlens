@@ -43,15 +43,19 @@ exports passed the primary record's limited checks. Receipt19f1bcdb was FF-pushe
 actual docs CI38242794603/job114789284756 passed, with business suites omitted.
 Celeste's recovery link bypassed initial Web image acquisition (no Web claim/cache;
 PDF artwork succeeded). The [short-note/recovered-artwork repair](docs/project/recovered-report-artwork.md)
-now removes the three short notes'78ch limit and hands off one original unused
-Web attempt from a verified recovered new-research result. Ordinary saved reads,
-translation results and retries remain saved-only; server permissions and
-finite claims are unchanged. Local73+36 tests and final typecheck passed.
-User-confirmed100%/200%, three languages,320/390/640 CSSpx, keyboard/theme and
-synthetic one-attempt recovery passed. Git delivery, material CI and deployment
-are pending at this implementation checkpoint. Existing Celeste Web artwork
-has NOT been restored. No model, migration or configuration change ran; B drafts
-remain excluded and the overall Goal stays active.
+was delivered at2859c59d. Actual material CI38246678303 passed:13153 backend
+tests with2 declared skips,1582 frontend and162 extension tests, both1107-file
+mypy targets, builds and guarded CLI. Render auto-deploy dep-db6d0sc9v7es739urqm0
+was observed Live at12:21Z. Hosted RE saved report/translation/image returned200;
+the decoded image was1920x1080 and the three short notes used684/1180/1180px
+with max-width:none and no horizontal overflow. User-confirmed100%/200%,
+three languages,320/390/640 CSSpx, keyboard/theme and synthetic one-attempt
+recovery passed. Ordinary saved reads/retries remain saved-only; server claims
+and SC30 are unchanged. Existing Celeste Web artwork is NOT restored (saved
+thumbnail404); its original12:19:17Z acquisition window has expired. Old diagnostic
+warnings remain historical; the only observed new-bundle warning was this known404.
+No model, migration or configuration change ran. B drafts remain excluded and
+the overall Goal stays active.
 
 October12 UTC: [Library reader and same-language comments](docs/project/library-reader-language.md)
 material31c16442853a40855176824fbe513bc79f1ed3b0 was FF-pushed with B drafts

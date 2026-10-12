@@ -6,12 +6,18 @@ The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 ## October12 UTC — Recovered report artwork and short notes
 
 [Primary record](../project/recovered-report-artwork.md): three short notes use
-their containing width; verified recovered new research may consume its original
-unused Web-image attempt once. Ordinary saved readers/retries stay saved-only.
-Local73+36 tests/typecheck and actual100%/200%/three-language/reflow/keyboard/theme
-acceptance passed; synthetic recovery dispatched one initial image request.
-Material Git/CI/deployment are pending. Existing Celeste Web art is not restored.
-No model call, migration or configuration change; unfinished B remains excluded.
+their containing width; recovered new research may consume its original unused
+Web-image attempt once. Direct FF/push delivered2859c59d; material CI38246678303
+passed13153 backend/2 declared skips,1582 frontend,162 extension, both1107-file
+mypy targets, builds and guarded CLI. Auto-deploy dep-db6d0sc9v7es739urqm0 was
+observed Live12:21Z. Hosted saved report/translation/image200 and1920x1080 decode;
+notes684/1180/1180px, max-width:none, no overflow. Local73+36/typecheck and
+actual100%/200%/three-language/reflow/keyboard/theme acceptance passed.
+Existing Celeste Web art remains missing404; its original window expired12:19:17Z,
+so no old-image restoration is claimed. No model, migration or configuration change.
+Hosted native PNG hosted-language-notes.png1920x799 SHA256
+4ebd7de42cb0f31da893da0e57b3d151b5f0372481d502b203a94ecc843da054
+is retained in the primary record's temporary evidence directory. B remains excluded.
 
 ## October12 UTC — SC30 bounded live follow-up
 
