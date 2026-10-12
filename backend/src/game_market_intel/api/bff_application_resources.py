@@ -21,6 +21,7 @@ from sqlalchemy.engine import URL, Engine
 from game_market_intel.administration_recovery_execution import (
     ManualRecoveryLookupFactory,
 )
+from game_market_intel.api.bff_application_capabilities import application_capabilities
 from game_market_intel.api.bff_application_config import BffApplicationConfiguration
 from game_market_intel.api.bff_application_database import (
     ApplicationLogin,
@@ -415,192 +416,25 @@ class BffApplicationResources:
                     lambda: admit_application_database(engine, category)
                 )
                 profiles.add(admitted_profile)
-                # These exact catalogs retain SC14 source/account capabilities.
-                # Their completion recorders use the admitted SQL successor.
-                if admitted_profile in {
-                    "gml-security-v15-model-execution",
-                    "gml-security-v16-model-risk",
-                    "gml-security-v17-model-queue",
-                    "gml-security-v18-finite-risk",
-                    "gml-security-v19-cost-input",
-                    "gml-security-v20-auto-recovery",
-                    "gml-security-v21-daily-product",
-                    "gml-security-v22-queue-budget",
-                    "gml-security-v23-source-schedule",
-                    "gml-security-v24-session-intent",
-                    "gml-security-v25-session-idle60",
-                    "gml-security-v26-administration",
-                    "gml-security-v27-controlled-policy",
-                    "gml-security-v28-account-restoration",
-                    "gml-security-v29-administration-notifications",
-                }:
-                    if category == "authenticated":
-                        self._model_queue_schema = admitted_profile in {
-                            "gml-security-v17-model-queue",
-                            "gml-security-v18-finite-risk",
-                            "gml-security-v19-cost-input",
-                            "gml-security-v20-auto-recovery",
-                            "gml-security-v21-daily-product",
-                            "gml-security-v22-queue-budget",
-                            "gml-security-v23-source-schedule",
-                            "gml-security-v24-session-intent",
-                            "gml-security-v25-session-idle60",
-                            "gml-security-v26-administration",
-                            "gml-security-v27-controlled-policy",
-                            "gml-security-v28-account-restoration",
-                            "gml-security-v29-administration-notifications",
-                        }
-                        self._automatic_recovery_schema = admitted_profile in {
-                            "gml-security-v20-auto-recovery",
-                            "gml-security-v21-daily-product",
-                            "gml-security-v22-queue-budget",
-                            "gml-security-v23-source-schedule",
-                            "gml-security-v24-session-intent",
-                            "gml-security-v25-session-idle60",
-                            "gml-security-v26-administration",
-                            "gml-security-v27-controlled-policy",
-                            "gml-security-v28-account-restoration",
-                            "gml-security-v29-administration-notifications",
-                        }
-                        self._daily_product_schema = admitted_profile in {
-                            "gml-security-v21-daily-product",
-                            "gml-security-v22-queue-budget",
-                            "gml-security-v23-source-schedule",
-                            "gml-security-v24-session-intent",
-                            "gml-security-v25-session-idle60",
-                            "gml-security-v26-administration",
-                            "gml-security-v27-controlled-policy",
-                            "gml-security-v28-account-restoration",
-                            "gml-security-v29-administration-notifications",
-                        }
-                        self._source_schedule_schema = admitted_profile in {
-                            "gml-security-v23-source-schedule",
-                            "gml-security-v24-session-intent",
-                            "gml-security-v25-session-idle60",
-                            "gml-security-v26-administration",
-                            "gml-security-v27-controlled-policy",
-                            "gml-security-v28-account-restoration",
-                            "gml-security-v29-administration-notifications",
-                        }
-                    if category == "authenticated":
-                        self._model_execution_schema = True
-                    admitted_profile = "gml-security-v14-model-recovery"
-                # Capability profiles are distinct from Alembic observations.
-                admitted_revision = (
-                    "r5na0027"
-                    if admitted_profile
-                    in {
-                        "gml-security-v14-model-recovery",
-                        "gml-security-v1",
-                        "gml-security-v2-trial",
-                        "gml-security-v3-private",
-                        "gml-security-v4-native",
-                        "gml-security-v5-wikidata",
-                        "gml-security-v6-native-visual",
-                        "gml-security-v7-discovery-recovery",
-                        "gml-security-v8-discovery-alias",
-                        "gml-security-v9-report-translation",
-                        "gml-security-v10-joint-recovery",
-                        "gml-security-v11-language-versions",
-                        "gml-security-v12-visual-read",
-                        "gml-security-v13-strategic-research",
-                    }
-                    else admitted_profile
-                )
+                capabilities = application_capabilities(admitted_profile)
                 if category == "authenticated":
-                    self._trial_schema = admitted_profile in {
-                        "gml-security-v14-model-recovery",
-                        "gml-security-v2-trial",
-                        "gml-security-v3-private",
-                        "gml-security-v4-native",
-                        "gml-security-v5-wikidata",
-                        "gml-security-v6-native-visual",
-                        "gml-security-v7-discovery-recovery",
-                        "gml-security-v8-discovery-alias",
-                        "gml-security-v9-report-translation",
-                        "gml-security-v10-joint-recovery",
-                        "gml-security-v11-language-versions",
-                        "gml-security-v12-visual-read",
-                        "gml-security-v13-strategic-research",
-                    }
-                    self._discovery_alias_schema = admitted_profile in {
-                        "gml-security-v14-model-recovery",
-                        "gml-security-v8-discovery-alias",
-                        "gml-security-v9-report-translation",
-                        "gml-security-v10-joint-recovery",
-                        "gml-security-v11-language-versions",
-                        "gml-security-v12-visual-read",
-                        "gml-security-v13-strategic-research",
-                    }
-                    self._translation_schema = admitted_profile in {
-                        "gml-security-v14-model-recovery",
-                        "gml-security-v9-report-translation",
-                        "gml-security-v10-joint-recovery",
-                        "gml-security-v11-language-versions",
-                        "gml-security-v12-visual-read",
-                        "gml-security-v13-strategic-research",
-                    }
-                    self._language_versions_schema = admitted_profile in {
-                        "gml-security-v14-model-recovery",
-                        "gml-security-v11-language-versions",
-                        "gml-security-v12-visual-read",
-                        "gml-security-v13-strategic-research",
-                    }
-                    self._strategy_schema = admitted_profile in {
-                        "gml-security-v13-strategic-research",
-                        "gml-security-v14-model-recovery",
-                    }
-                    self._model_recovery_schema = (
-                        admitted_profile == "gml-security-v14-model-recovery"
+                    self._trial_schema = "trial" in capabilities
+                    self._discovery_alias_schema = "discovery_alias" in capabilities
+                    self._translation_schema = "translation" in capabilities
+                    self._language_versions_schema = "language_versions" in capabilities
+                    self._strategy_schema = "strategy" in capabilities
+                    self._model_recovery_schema = "model_recovery" in capabilities
+                    self._model_execution_schema = "model_execution" in capabilities
+                    self._model_queue_schema = "model_queue" in capabilities
+                    self._automatic_recovery_schema = (
+                        "automatic_recovery" in capabilities
                     )
-                    self._itad_schema = admitted_revision in {
-                        "r4it0016",
-                        "r5ps0017",
-                        "r1lm0018",
-                        "r4oc0019",
-                        "r4jg0020",
-                        "r5su0021",
-                        "r5ir0022",
-                        "r5pc0023",
-                        "r5pt0024",
-                        "r5ae0025",
-                        "r5ri0026",
-                        "r5na0027",
-                    }
-                    self._opencritic_schema = admitted_revision in {
-                        "r4oc0019",
-                        "r4jg0020",
-                        "r5su0021",
-                        "r5ir0022",
-                        "r5pc0023",
-                        "r5pt0024",
-                        "r5ae0025",
-                        "r5ri0026",
-                        "r5na0027",
-                    }
-                    self._joint_schema = admitted_revision in {
-                        "r4jg0020",
-                        "r5su0021",
-                        "r5ir0022",
-                        "r5pc0023",
-                        "r5pt0024",
-                        "r5ae0025",
-                        "r5ri0026",
-                        "r5na0027",
-                    }
-                if admitted_revision in {
-                    "r5ps0017",
-                    "r1lm0018",
-                    "r4oc0019",
-                    "r4jg0020",
-                    "r5su0021",
-                    "r5ir0022",
-                    "r5pc0023",
-                    "r5pt0024",
-                    "r5ae0025",
-                    "r5ri0026",
-                    "r5na0027",
-                }:
+                    self._daily_product_schema = "daily_product" in capabilities
+                    self._source_schedule_schema = "source_schedule" in capabilities
+                    self._itad_schema = "itad" in capabilities
+                    self._opencritic_schema = "opencritic" in capabilities
+                    self._joint_schema = "joint" in capabilities
+                if "password_policy" in capabilities:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
                             engine,
@@ -615,14 +449,7 @@ class BffApplicationResources:
                     or config.http.research_session_policy != "r5-fresh-auth-300-v1"
                 ):
                     raise RuntimeError("Password security schema is unavailable.")
-                if admitted_revision in {
-                    "r5ir0022",
-                    "r5pc0023",
-                    "r5pt0024",
-                    "r5ae0025",
-                    "r5ri0026",
-                    "r5na0027",
-                }:
+                if "password_revalidation" in capabilities:
                     await await_worker(
                         lambda: require_revalidation_configuration(
                             engine,
@@ -684,12 +511,9 @@ class BffApplicationResources:
 
             administration = None
             manual_lookup: ManualRecoveryLookupFactory | None = None
-            administration_schema = len(profiles) == 1 and profiles <= {
-                "gml-security-v26-administration",
-                "gml-security-v27-controlled-policy",
-                "gml-security-v28-account-restoration",
-                "gml-security-v29-administration-notifications",
-            }
+            administration_schema = (
+                len(profiles) == 1 and "administration" in capabilities
+            )
             if config.administration is not None:
                 if not administration_schema:
                     raise RuntimeError("Administration migration is required.")
@@ -715,10 +539,7 @@ class BffApplicationResources:
                     OperatorPostgresqlSessionFactory(
                         create_postgresql_session_factory(administration_engine)
                     ),
-                    notifications=(
-                        administration_profile
-                        == "gml-security-v29-administration-notifications"
-                    ),
+                    notifications="notifications" in capabilities,
                 )
 
                 def manual_response_lookup() -> tuple[

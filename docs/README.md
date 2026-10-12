@@ -10,7 +10,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained local data](guides/legacy/README.md) |
 | Which samples and images are current? | [Sample and screenshot classification](guides/samples-and-screenshots.md) |
 | How do verified games gain preparation artwork and Library covers? | [Bounded automatic preparation imagery](project/preparation-artwork.md), [wide preparation image acceptance](project/preparation-wide-images.md), [private Library cover thumbnails](project/library-cover-thumbnails.md) |
-| How is the application composed? | [Architecture](architecture/overview.md), [reports/sources](architecture/reports-and-sources.md), [identity/data](architecture/identity-and-data.md) |
+| How is the application composed? | [Architecture](architecture/overview.md), [reports/sources](architecture/reports-and-sources.md), [identity/data](architecture/identity-and-data.md), [bounded runtime capability convergence](project/runtime-capability-convergence.md) |
 | How do slow sources share capacity fairly? | [Source scheduling, SC22/SC23 compatibility and bounded acceptance](project/source-acquisition-fairness.md) |
 | What must an agent or maintainer obey? | [Mandatory AGENTS entry](../AGENTS.md), [contracts by subject](contracts/README.md) |
 | What is actually adopted, and what remains open? | [Current handoff](../PROJECT_HANDOFF.md), [runtime baseline](project/runtime-baseline.md), [complete responsibilities](project/responsibilities.md) |

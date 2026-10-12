@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.engine import URL, Engine
 
 from game_market_intel.api import bff_application_resources as resources_module
+from game_market_intel.api.bff_application_capabilities import application_capabilities
 from game_market_intel.api.bff_application_config import (
     load_bff_application_configuration,
 )
@@ -88,10 +89,11 @@ class ResourceProbe:
         self.monkeypatch.setattr(engine, "dispose", dispose)
         return engine
 
-    def admit(self, engine: Engine, category: str) -> None:
+    def admit(self, engine: Engine, category: str) -> str:
         del engine, category
         self.acquire("admit" + str(self.admissions))
         self.admissions += 1
+        return "g17aj0013"
 
     def client(self, name: str) -> Any:
         self.acquire(name)
@@ -258,6 +260,37 @@ def test_two_apps_own_distinct_services(
             )
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("admission_fails", [False, True])
+def test_catalog_refusal_precedes_clients_and_disposes_owned_database(
+    admission_fails: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+
+    def admit(engine: Engine, category: str) -> str:
+        probe.admit(engine, category)
+        if admission_fails:
+            raise ValueError(CANARY)
+        return "gml-security-v30-unknown"
+
+    monkeypatch.setattr(resources_module, "admit_application_database", admit)
+    resolve = Mock(wraps=application_capabilities)
+    monkeypatch.setattr(resources_module, "application_capabilities", resolve)
+    with pytest.raises(RuntimeError, match="resource lifecycle failed") as caught:
+        with TestClient(
+            create_protected_app(synthetic_configuration(), factories=probe.factories())
+        ):
+            raise AssertionError("Unadmitted capabilities must not start the app.")
+    assert probe.events == ["acquire:db0", "acquire:admit0", "close:db0"]
+    if admission_fails:
+        resolve.assert_not_called()
+    else:
+        resolve.assert_called_once_with("gml-security-v30-unknown")
+    assert CANARY not in "".join(traceback.format_exception(caught.value))
+    assert CANARY not in caplog.text
 
 
 @pytest.mark.parametrize("injected", [False, True])

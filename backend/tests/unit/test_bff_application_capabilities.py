@@ -1,0 +1,53 @@
+"""Exact admitted catalogs compose capabilities without extending admission."""
+
+from __future__ import annotations
+
+import pytest
+
+from game_market_intel.api.bff_application_capabilities import application_capabilities
+from game_market_intel.storage.postgresql.security_contract import (
+    LEGACY_PROFILES,
+    SECURITY_PROFILES,
+)
+
+
+def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
+    profiles = LEGACY_PROFILES | SECURITY_PROFILES
+    assert len(profiles) == 44
+    for profile in profiles:
+        selected = application_capabilities(profile)
+        assert isinstance(selected, frozenset)
+        assert selected == application_capabilities(profile)
+    assert not application_capabilities("g17aj0013")
+    assert "source_schedule" not in application_capabilities(
+        "gml-security-v22-queue-budget"
+    )
+    assert "source_schedule" in application_capabilities(
+        "gml-security-v25-session-idle60"
+    )
+    assert "administration" not in application_capabilities(
+        "gml-security-v25-session-idle60"
+    )
+    assert "notifications" not in application_capabilities(
+        "gml-security-v28-account-restoration"
+    )
+    latest = application_capabilities("gml-security-v29-administration-notifications")
+    previous = application_capabilities("gml-security-v28-account-restoration")
+    assert latest == previous | {"notifications"}
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        "",
+        "r6an0060",
+        "gml-security-v29",
+        "gml-security-v29-administration-notifications ",
+        "gml-security-v30-administration-notifications",
+    ],
+)
+def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(
+    profile: str,
+) -> None:
+    with pytest.raises(RuntimeError, match="capability profile is unavailable"):
+        application_capabilities(profile)

@@ -1,0 +1,98 @@
+"""Composition capabilities after exact database admission, not admission itself."""
+
+from __future__ import annotations
+
+from types import MappingProxyType
+from typing import Literal
+
+ApplicationCapability = Literal[
+    "itad",
+    "password_policy",
+    "opencritic",
+    "joint",
+    "password_revalidation",
+    "trial",
+    "discovery_alias",
+    "translation",
+    "language_versions",
+    "strategy",
+    "model_recovery",
+    "model_execution",
+    "model_queue",
+    "automatic_recovery",
+    "daily_product",
+    "source_schedule",
+    "administration",
+    "notifications",
+]
+
+# Every admitted predecessor is explicit. Inheritance describes composition only;
+# no numeric comparison, Alembic inference or unknown successor is accepted.
+_STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
+    ("g17aj0013", ()),
+    ("g18m0014", ()),
+    ("r4ad0015", ()),
+    ("r4it0016", ("itad",)),
+    ("r5ps0017", ("password_policy",)),
+    ("r1lm0018", ()),
+    ("r4oc0019", ("opencritic",)),
+    ("r4jg0020", ("joint",)),
+    ("r5su0021", ()),
+    ("r5ir0022", ("password_revalidation",)),
+    ("r5pc0023", ()),
+    ("r5pt0024", ()),
+    ("r5ae0025", ()),
+    ("r5ri0026", ()),
+    ("r5na0027", ()),
+    ("gml-security-v1", ()),
+    ("gml-security-v2-trial", ("trial",)),
+    ("gml-security-v3-private", ()),
+    ("gml-security-v4-native", ()),
+    ("gml-security-v5-wikidata", ()),
+    ("gml-security-v6-native-visual", ()),
+    ("gml-security-v7-discovery-recovery", ()),
+    ("gml-security-v8-discovery-alias", ("discovery_alias",)),
+    ("gml-security-v9-report-translation", ("translation",)),
+    ("gml-security-v10-joint-recovery", ()),
+    ("gml-security-v11-language-versions", ("language_versions",)),
+    ("gml-security-v12-visual-read", ()),
+    ("gml-security-v13-strategic-research", ("strategy",)),
+    ("gml-security-v14-model-recovery", ("model_recovery",)),
+    ("gml-security-v15-model-execution", ("model_execution",)),
+    ("gml-security-v16-model-risk", ()),
+    ("gml-security-v17-model-queue", ("model_queue",)),
+    ("gml-security-v18-finite-risk", ()),
+    ("gml-security-v19-cost-input", ()),
+    ("gml-security-v20-auto-recovery", ("automatic_recovery",)),
+    ("gml-security-v21-daily-product", ("daily_product",)),
+    ("gml-security-v22-queue-budget", ()),
+    ("gml-security-v23-source-schedule", ("source_schedule",)),
+    ("gml-security-v24-session-intent", ()),
+    ("gml-security-v25-session-idle60", ()),
+    ("gml-security-v26-administration", ("administration",)),
+    ("gml-security-v27-controlled-policy", ()),
+    ("gml-security-v28-account-restoration", ()),
+    ("gml-security-v29-administration-notifications", ("notifications",)),
+)
+
+
+def _registry() -> dict[str, frozenset[ApplicationCapability]]:
+    result: dict[str, frozenset[ApplicationCapability]] = {}
+    capabilities: frozenset[ApplicationCapability] = frozenset()
+    for profile, additions in _STEPS:
+        if profile in result:
+            raise RuntimeError("Duplicate application capability profile.")
+        capabilities = capabilities.union(additions)
+        result[profile] = capabilities
+    return result
+
+
+_CAPABILITIES = MappingProxyType(_registry())
+
+
+def application_capabilities(profile: str) -> frozenset[ApplicationCapability]:
+    """Resolve a catalog already admitted by its principal-specific validator."""
+    try:
+        return _CAPABILITIES[profile]
+    except KeyError:
+        raise RuntimeError("Application capability profile is unavailable.") from None
