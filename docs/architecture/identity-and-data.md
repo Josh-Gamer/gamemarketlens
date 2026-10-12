@@ -4,6 +4,14 @@ The protected surface composes existing AuthDB/SessionSvc/BFF/React owners. OIDC
 
 [Runtime baseline](../project/runtime-baseline.md) owns adopted V2/required-check/application limits and current error semantics, including the r5ri0026 authorized empty revocation-intent read. Historical V1/default-off compatibility remains tested; it is not today's observed policy. A sensitive confirmation does not automatically invalidate the ordinary session. Expiry/revocation prevents new source/model/publication work while lawful settlement of already incurred usage remains bounded.
 
+The [bound completion successor](../project/bound-product-completion.md) separates
+an already-incurred product receipt from new authority. On its exactly admitted
+catalog, a narrow runtime function validates the original session and immutable
+operation/request/stage/cost bindings, then records completion and daily fees in
+the owning global-fee transaction. Fresh dispatch, reads and publication retain
+their independent checks. The runtime baseline identifies actual production
+adoption; compatible code alone does not adopt the successor schema.
+
 The [versioned idle60 successor](../project/session-idle60-recovery.md) supports
 new60-minute idle sessions while preserving existing V2 deadlines and the
 four-hour absolute limit. Schema installation and policy activation are separate;

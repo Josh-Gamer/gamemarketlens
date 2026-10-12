@@ -162,6 +162,12 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v30-bound-completion":
+        from game_market_intel.storage.postgresql import (
+            daily_product_completion_catalog as completion,
+        )
+
+        return completion.completion_snapshot(connection)
     if revision == "gml-security-v29-administration-notifications":
         from game_market_intel.storage.postgresql import (
             administration_notification_catalog as notifications,
@@ -381,6 +387,13 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v30-bound-completion":
+        from game_market_intel.storage.postgresql import (
+            daily_product_completion_catalog as completion,
+        )
+
+        completion.admit_completion_catalog(connection)
+        return
     if revision == "gml-security-v29-administration-notifications":
         from game_market_intel.storage.postgresql import (
             administration_notification_catalog as notifications,

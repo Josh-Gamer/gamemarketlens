@@ -7,6 +7,7 @@ from game_market_intel.storage.postgresql import (
     administration_catalog,
     administration_notification_catalog,
     controlled_policy_catalog,
+    daily_product_completion_catalog,
 )
 from game_market_intel.storage.postgresql.account_export import Connection
 from game_market_intel.storage.postgresql.research_cost_catalog import (
@@ -20,11 +21,15 @@ def admit_operator_administration_catalog(
     controlled: bool = False,
     restoration: bool = False,
     notifications: bool = False,
+    completion: bool = False,
 ) -> None:
     catalog: ModuleType
-    if sum((restoration, controlled, notifications)) > 1:
+    if sum((restoration, controlled, notifications, completion)) > 1:
         raise ValueError("Administration operator revision is ambiguous.")
-    if notifications:
+    if completion:
+        catalog = daily_product_completion_catalog
+        expected = daily_product_completion_catalog.COMPLETION_SHA256
+    elif notifications:
         catalog = administration_notification_catalog
         expected = administration_notification_catalog.NOTIFICATIONS_SHA256
     elif restoration:

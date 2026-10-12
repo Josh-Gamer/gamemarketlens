@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
+from sqlalchemy.exc import DBAPIError
 from starlette.types import Message, Receive, Scope, Send
 
 from game_market_intel.api.request_diagnostics import (
@@ -195,6 +197,34 @@ def test_unknown_exception_cycle_and_unknown_progress_remain_bounded() -> None:
     row = observe(error, PRIVATE)
     assert row["reason"] == "unclassified"
     assert row["progress"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("state", "message", "expected"),
+    [
+        ("55P03", PRIVATE, "lock_unavailable"),
+        ("57014", PRIVATE, "statement_timeout"),
+        (
+            "P0002",
+            "Password safety verification unavailable.",
+            "password_revalidation_unavailable",
+        ),
+        ("P0001", PRIVATE, "contract_rejected"),
+    ],
+)
+def test_translation_preserves_bounded_database_failure(
+    state: str, message: str, expected: str
+) -> None:
+    class DatabaseFailure(Exception):
+        sqlstate = state
+        diag = SimpleNamespace(message_primary=message)
+
+    database = DBAPIError(PRIVATE, {"password": PRIVATE}, DatabaseFailure(PRIVATE))
+    error = RuntimeError(PRIVATE)
+    error.__context__ = database
+    row = observe(error, "uncertain")
+    assert row["database_failure"] == expected
+    assert row["reason"] == "unclassified"
 
 
 def test_nonstring_exception_arguments_are_never_formatted() -> None:

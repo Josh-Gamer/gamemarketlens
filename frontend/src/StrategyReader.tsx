@@ -1,4 +1,6 @@
 import type { ReportLanguage } from "./reportLanguage";
+import { ReportTime } from "./presentation/ReportTime";
+import { utcNoteTimestamps } from "./presentation/format";
 import type { ReviewedFinding, StrategyFigure, StrategyPresentation, Wording } from "./strategyWire";
 import styles from "./StrategyResearch.module.css";
 
@@ -41,7 +43,7 @@ function Figure({ figure: f, language, onInspect, prefix }: { figure: StrategyFi
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   return <figure className={styles.figure} aria-labelledby={prefix + "-" + f.figure_id}>
     <figcaption id={prefix + "-" + f.figure_id}><h4>{w(f.title)}</h4><p>{w(f.caption)}</p></figcaption>
-    <p className={styles.scope}>{f.scope}</p>
+    <p className={styles.scope}>{utcNoteTimestamps(f.scope)}</p>
     {f.kind === "price_bars" && <div>
       <p>{t("Zero-based axis", "零起点坐标轴", "零起點座標軸")}: 0–{f.axis_max} {f.unit}</p>
       {f.rows.map(r => <div key={r.subject_id} className={styles.barRow}><strong>{r.label}</strong>
@@ -84,8 +86,8 @@ export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   return <details><summary>{t("Saved scope and version", "已保存范围与版本", "已儲存範圍與版本")}</summary>
     <p>{value.synthetic && <strong>{t("Synthetic verification · ", "合成验证数据 · ", "合成驗證資料 · ")}</strong>}
-      {value.generated_at} · {value.scope.purpose}</p>
-    <p>{value.scope.platform} / {value.scope.region} / {value.scope.as_of}</p>
+      <ReportTime value={value.generated_at} /> · {value.scope.purpose}</p>
+    <p>{value.scope.platform} / {value.scope.region} / <ReportTime value={value.scope.as_of} /></p>
     {value.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
     <p>{t("Rejected or undisplayable findings", "已拒绝或不可展示的结论", "已拒絕或不可展示的結論")}: {value.excluded_findings}</p>
     <p>Analysis SHA-256: {value.analysis_sha256}</p>
@@ -101,8 +103,8 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
     {value.evidence.map(e => <article key={e.evidence_id} id={prefix + "-strategy-" + e.evidence_id} tabIndex={-1}>
       <h4>{e.evidence_id} · {value.scope.subjects.find(s => s.subject_id === e.subject_id)?.title}</h4>
       <p><a href={e.source_url} target="_blank" rel="noreferrer">{e.attribution}</a> · {e.nature}</p>
-      <p>{t("Observed", "观察于", "觀察於")}: {e.observed_at} · {e.time_basis}</p>
-      <p>{t("Retrieved", "抓取于", "擷取於")}: {e.retrieved_at} · {e.reading_extent}</p>
+      <p>{t("Observed", "观察于", "觀察於")}: <ReportTime value={e.observed_at} /> · {e.time_basis}</p>
+      <p>{t("Retrieved", "抓取于", "擷取於")}: <ReportTime value={e.retrieved_at} /> · {e.reading_extent}</p>
       <blockquote>{e.statement}</blockquote>
       <details><summary>{t("Exact provenance", "精确溯源", "精確溯源")}</summary>
         <p>{e.original_fact_id} · {e.locator}</p><p>{e.source_url}</p>

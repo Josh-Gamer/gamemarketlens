@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
+import { libraryTimeLabel } from "./presentation/format";
 import type { AutomaticReportHistoryReadData } from "./automaticReportHistory";
 import {
   createCombinedHistoryReadData,
@@ -129,6 +130,10 @@ describe("RecentReportsWorkspace", () => {
     const remove = await screen.findByRole("button", { name: /^Delete saved report:/ });
     fireEvent.click(remove);
     expect(screen.getByRole("dialog")).toHaveTextContent(detail.history.report_id);
+    const saved = screen.getByRole("dialog").querySelector("time")!;
+    expect(saved).toHaveAttribute("datetime", detail.history.saved_at);
+    expect(saved).toHaveAttribute("title", detail.history.saved_at);
+    expect(saved).toHaveTextContent(libraryTimeLabel(detail.history.saved_at, "en", true));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(remove).toHaveFocus());
     expect(fetchMock).toHaveBeenCalledTimes(1);

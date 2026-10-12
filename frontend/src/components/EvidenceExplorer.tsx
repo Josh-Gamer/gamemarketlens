@@ -3,7 +3,7 @@ import { ArrowUpRight, FileSearch, Search } from "lucide-react";
 import type { JointReportExport, JointFact } from "../jointReport";
 import { JOINT_STREAMS } from "../jointReport";
 import { jointFactText } from "../JointEvidence";
-import { dateLabel } from "../presentation/format";
+import { ReportTime } from "../presentation/ReportTime";
 import { Button } from "./ui/button";
 import { Dialog, DialogTitle, DialogContent } from "./ui/dialog";
 import { SessionConfirmation } from "../SessionConfirmation";
@@ -54,7 +54,7 @@ export function EvidenceDrawer({ value, factId, onClose, enabled, idPrefix }: {
     <DialogContent>{fact && source && <>
       <div className="gml-evidence-provenance"><span><UiText text={streamNames[fact.stream]} /></span><span>{source.synthetic ? <UiText text={"Synthetic source"} /> : <UiText text={"Attributed source"} />}</span></div>
       <section className="gml-evidence-detail"><h3><UiText text={"Retained fact"} /></h3><p>{jointFactText(fact)}</p><code>{fact.fact_id}</code></section>
-      <section className="gml-evidence-detail"><h3><UiText text={"Source record"} /></h3><dl><dt><UiText text={"Retrieved"} /></dt><dd><time dateTime={source.retrieved_at}>{dateLabel(source.retrieved_at)}</time></dd><dt><UiText text={"Platform / region"} /></dt><dd>{source.platform ?? <UiText text={"Unknown platform"} />} / {source.region ?? <UiText text={"Unknown region"} />}</dd><dt><UiText text={"Language"} /></dt><dd>{source.language ?? <UiText text={"Unknown"} />}</dd></dl><a href={source.canonical_url} target="_blank" rel="noopener noreferrer"><UiText text={"Open attributed source "} /><ArrowUpRight size={15} aria-hidden="true" /></a></section>
+      <section className="gml-evidence-detail"><h3><UiText text={"Source record"} /></h3><dl><dt><UiText text={"Retrieved"} /></dt><dd><ReportTime value={source.retrieved_at} /></dd><dt><UiText text={"Platform / region"} /></dt><dd>{source.platform ?? <UiText text={"Unknown platform"} />} / {source.region ?? <UiText text={"Unknown region"} />}</dd><dt><UiText text={"Language"} /></dt><dd>{source.language ?? <UiText text={"Unknown"} />}</dd></dl><a href={source.canonical_url} target="_blank" rel="noopener noreferrer"><UiText text={"Open attributed source "} /><ArrowUpRight size={15} aria-hidden="true" /></a></section>
       <section className="gml-evidence-detail"><h3><UiText text={"Linked report claims"} /></h3>{claims.length ? claims.map(claim => <article key={claim.claim_id}><p className="gml-evidence-classification"><UiText text={claim.classification.replaceAll("_", " ")} /></p><p>{claim.statement}</p><code>{claim.claim_id}</code></article>) : <p><UiText text={"Retained evidence; not selected as a report claim."} /></p>}</section>
       <details className="gml-evidence-detail"><summary><UiText text={"Exact identifiers and original value"} /></summary><dl><dt><UiText text={"Source ID"} /></dt><dd>{source.source_id}</dd><dt><UiText text={"Canonical locator"} /></dt><dd>{fact.locator}</dd><dt><UiText text={"Source content SHA-256"} /></dt><dd>{source.content_sha256}</dd><dt><UiText text={"Exact retrieval time"} /></dt><dd>{source.retrieved_at}</dd></dl><pre>{fact.statement}</pre></details>
     </>}</DialogContent>

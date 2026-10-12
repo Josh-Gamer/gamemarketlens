@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v29-administration-notifications":
+    if profile == "gml-security-v30-bound-completion":
+        from game_market_intel.storage.postgresql import (
+            daily_product_completion_catalog as completion,
+        )
+
+        completion.admit_completion_catalog(connection)
+    elif profile == "gml-security-v29-administration-notifications":
         from game_market_intel.storage.postgresql import (
             administration_notification_catalog as notifications,
         )

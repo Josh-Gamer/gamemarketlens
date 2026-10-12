@@ -23,7 +23,11 @@ Library saved/generated dates follow the browser's system time zone and selected
 interface language, with a visible UTC offset. Expanded dates include seconds;
 the date tooltip and machine-readable timestamp preserve the exact stored UTC
 value. Changing this display does not change sorting, evidence dates, PDF dates,
-daily quota resets or server deadlines.
+daily quota resets or server deadlines. Report-body and source-collection instants
+use explicit UTC with seconds; reader-facing PDF dates use UTC with minutes.
+Date-only source values keep their original date without inventing a time zone.
+Exact source records, saved notes and canonical downloads retain their original
+precision; display formatting does not rewrite evidence or its hashes.
 
 A source comment already in the chosen report language is shown exactly as saved,
 without an AI-translation label or a duplicate original disclosure. New translations

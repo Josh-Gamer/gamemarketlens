@@ -73,6 +73,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v27-controlled-policy", ()),
     ("gml-security-v28-account-restoration", ()),
     ("gml-security-v29-administration-notifications", ("notifications",)),
+    ("gml-security-v30-bound-completion", ()),
 )
 
 

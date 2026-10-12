@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
 import { ActivityStatus } from "./components/ActivityStatus";
+import { ReportTime } from "./presentation/ReportTime";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
@@ -160,7 +161,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     {missingTranslations.some(row => !row.modelEligible) && <p className="gml-status-banner">
       <UiText text={"Translation is partial: some sources do not permit model translation. Original text is still available."} />
     </p>}
-    {value.descriptor.steam_supplement && <p><UiText text={"Browser supplement received: "} />{value.descriptor.steam_supplement.received_at}<UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
+    {value.descriptor.steam_supplement && <p><UiText text={"Browser supplement received: "} /><ReportTime value={value.descriptor.steam_supplement.received_at} /><UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
         " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}
       {" "}<UiText text={"This is not a same-scope regeneration."} /></p>}
     <JointCoverage outcomes={value.outcomes} />

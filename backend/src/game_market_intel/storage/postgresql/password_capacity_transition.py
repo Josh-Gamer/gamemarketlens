@@ -59,6 +59,7 @@ def expand_password_revalidation(
         "gml-security-v27-controlled-policy",
         "gml-security-v28-account-restoration",
         "gml-security-v29-administration-notifications",
+        "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",
     }:
         raise ValueError("Public-test capacity migration is required.")

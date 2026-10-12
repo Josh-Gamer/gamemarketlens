@@ -1,6 +1,7 @@
 import type { JointReportExport, JointSection } from "../jointReport";
 import { baseFor } from "../editionBase";
 import { purchaseText } from "./steamPurchase";
+import { utcTimeLabel } from "./format";
 
 export type ReaderNote = { text: string; values?: Record<string, string | number> };
 export function sectionStatus(section: JointSection): string {
@@ -65,7 +66,7 @@ export function sectionNotes(value: JointReportExport, section: JointSection): R
       { text: "The first 10 rows of each score-ordered page are inspected. Up to 5 reviews per score group and 10 outlets are retained; up to 3 excerpts per group are selected." },
       { text: "Higher and lower groups describe score order, not positive and negative sentiment. Media reviews across platforms do not establish player satisfaction or sales." },
       { text: "Average scores use a 100-point scale; recommendations use a percentage. Their denominators are unknown, and the listed review count cannot substitute for them." },
-      p.provider_updated_at ? { text: "Source update: {updated}", values: { updated: p.provider_updated_at } } : { text: "Source update: unknown" },
+      p.provider_updated_at ? { text: "Source update: {updated}", values: { updated: utcTimeLabel(p.provider_updated_at) } } : { text: "Source update: unknown" },
     ];
   }
   return [];

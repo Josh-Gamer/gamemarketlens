@@ -14,9 +14,11 @@ _STATES = {
     "23503": "foreign_key_conflict",
     "23514": "constraint_rejected",
     "P0001": "contract_rejected",
+    "P0002": "required_record_unavailable",
 }
 _CONTRACTS = {
     "Trial discovery unavailable.": "discovery_unavailable",
+    "Password safety verification unavailable.": "password_revalidation_unavailable",
     "Trial discovery permission unavailable.": "discovery_permission",
     "Trial discovery proof unavailable.": "discovery_proof",
     "Trial discovery completion unavailable.": "discovery_completion",
@@ -47,7 +49,7 @@ def database_failure_label(error: BaseException) -> str | None:
                 if isinstance(current, InterfaceError):
                     return "driver_interface"
                 return "database_unclassified"
-            if state == "P0001":
+            if state in {"P0001", "P0002"}:
                 diagnostic = getattr(current.orig, "diag", None)
                 message = getattr(diagnostic, "message_primary", None)
                 if type(message) is str and message in _CONTRACTS:

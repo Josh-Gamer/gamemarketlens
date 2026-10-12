@@ -26,9 +26,7 @@ import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import { UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
-function utcText(value: string): string {
-  return `${value.replace("T", " ").replace("Z", " UTC")}`;
-}
+import { LibraryTime } from "./presentation/ReportTime";
 
 function CleanupPendingNotice() {
   return <div className={styles.cleanupNotice} role="status"><UiText text={"The active history state is available, but filesystem cleanup remains pending."} /></div>;
@@ -579,7 +577,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
               <div><dt><UiText text={"Title"} /></dt><dd>{confirmDelete.title}</dd></div>
               <div><dt><UiText text={"Family"} /></dt><dd>{confirmDelete.family === "joint_game_evidence" ? <UiText text={"Joint game evidence"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]} />}</dd></div>
               <div><dt><UiText text={"Report ID"} /></dt><dd>{confirmDelete.id}</dd></div>
-              <div><dt><UiText text={"Saved"} /></dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
+              <div><dt><UiText text={"Saved"} /></dt><dd><LibraryTime value={confirmDelete.savedAt} /></dd></div>
             </dl>
             <p>{kind === "protected" ? <UiText text={listEnvelope?.data?.limit === null
               ? "This deletes this saved report and its server originals. Parent and child reports are not deleted."

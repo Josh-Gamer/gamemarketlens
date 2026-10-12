@@ -111,7 +111,12 @@ describe("independent protected ITAD family", () => {
     if (timing === "old") {
       render(<ItadPriceEvidence evidence={evidence} />);
       expect(screen.getAllByText(/quote freshness is not independently verified/)).toHaveLength(2);
-      expect(screen.getAllByText("2020-01-01T00:00:00Z")).toHaveLength(2);
+      const datedQuotes = screen.getAllByText("2020-01-01 00:00:00 UTC");
+      expect(datedQuotes).toHaveLength(2);
+      for (const quote of datedQuotes) {
+        expect(quote).toHaveAttribute("datetime", "2020-01-01T00:00:00Z");
+        expect(quote).toHaveAttribute("title", "2020-01-01T00:00:00Z");
+      }
     }
   });
   it("renders two-decimal prices without changing exact evidence or safe full affiliate links", () => {

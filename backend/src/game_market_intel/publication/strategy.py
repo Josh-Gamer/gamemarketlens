@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
 from game_market_intel.research_reports.strategy_figures import StrategyFigure
 
 if TYPE_CHECKING:
@@ -46,7 +47,7 @@ def section(layout: _Layout, section_id: str) -> None:
             + " / "
             + value.scope.region
             + " / "
-            + value.scope.as_of.isoformat(),
+            + reader_timestamp(value.scope.as_of),
             size=9,
         )
         layout.paragraph(
@@ -146,7 +147,7 @@ def _figure(layout: _Layout, figure: StrategyFigure) -> None:
     layout.anchor("strategy-" + figure.figure_id)
     layout.paragraph(figure.title.read(language), size=14, display=True)
     layout.paragraph(figure.caption.read(language), size=10)
-    layout.paragraph(figure.scope, size=8.5, color="#536A79")
+    layout.paragraph(reader_note_timestamps(figure.scope), size=8.5, color="#536A79")
     if figure.kind == "price_bars":
         layout.paragraph(
             _text(layout, "Zero-based axis", "零起点坐标轴", "零起點座標軸")
@@ -272,14 +273,14 @@ def evidence(layout: _Layout) -> None:
         layout.paragraph(row.source_url, size=8, url=row.source_url)
         layout.paragraph(
             _text(layout, "Observed: ", "观察于：", "觀察於：")
-            + row.observed_at.isoformat()
+            + reader_timestamp(row.observed_at)
             + " / "
             + row.time_basis,
             size=8,
         )
         layout.paragraph(
             _text(layout, "Retrieved: ", "抓取于：", "擷取於：")
-            + row.retrieved_at.isoformat()
+            + reader_timestamp(row.retrieved_at)
             + " / "
             + row.reading_extent,
             size=8,

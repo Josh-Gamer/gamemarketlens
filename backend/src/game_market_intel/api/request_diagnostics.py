@@ -293,6 +293,9 @@ def diagnostic_translation_failure(
         "command": "translation_storage",
         "artifact_bytes": "artifact_binding",
         "reader_view": "translation_readback",
+        "_record": "execution_receipt",
+        "settle": "cost_settlement",
+        "_locked": "product_accounting",
     }
     known_progress = {
         "reserved",
@@ -373,6 +376,7 @@ def diagnostic_translation_failure(
         "translation_failed",
         validation_phase=phase,
         reason=reason,
+        database_failure=database_failure_label(error),
         progress=progress
         if type(progress) is str and progress in known_progress
         else "unknown",

@@ -13,6 +13,7 @@ from pypdf import PdfReader
 from pypdf.generic import Destination
 
 from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
 from game_market_intel.publication.model import from_joint
 from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -41,7 +42,7 @@ else:
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
 def test_complete_strategic_pdf(language: ReportLanguage, tmp_path: Path) -> None:
-    now = datetime(2026, 10, 5, 23, tzinfo=UTC)
+    now = datetime(2026, 10, 5, 23, 17, 42, 123456, tzinfo=UTC)
     raw = originals(now)
     request = request_for(raw, now)
     bundle = build_bundle(
@@ -116,14 +117,40 @@ def test_complete_strategic_pdf(language: ReportLanguage, tmp_path: Path) -> Non
     assert publication.template_version == "gamemarketlens-joint-a4-v23"
     assert len(publication.sections) == 14
     assert publication.strategy == reader
+    original_reader = reader.model_dump_json()
     data = render_pdf(publication, AssetBundle())
     (tmp_path / (language + ".pdf")).write_bytes(data)
     (tmp_path / "reader.json").write_text(reader.model_dump_json(), encoding="utf-8")
     pdf = PdfReader(io.BytesIO(data))
     text = "\n".join(page.extract_text() for page in pdf.pages)
     assert reader.analysis_sha256 in text.replace("\n", "")
+    assert reader_timestamp(reader.scope.as_of) in text
+    normalized_text = " ".join(text.split())
+    observed_label, retrieved_label = {
+        "en": ("Observed: ", "Retrieved: "),
+        "zh-CN": ("观察于：", "抓取于："),
+        "zh-TW": ("觀察於：", "擷取於："),
+    }[language]
+    for evidence in reader.evidence:
+        assert (
+            observed_label
+            + reader_timestamp(evidence.observed_at)
+            + " / "
+            + evidence.time_basis
+        ) in normalized_text
+        assert (
+            retrieved_label
+            + reader_timestamp(evidence.retrieved_at)
+            + " / "
+            + evidence.reading_extent
+        ) in normalized_text
+    assert reader.model_dump_json() == original_reader
+    # Exact saved notes are retained separately from formatted reader fields.
+    assert now.isoformat() in text
+    assert "2026-10-05 23:17 UTC" in text
     for figure in reader.figures:
         assert figure.title.read(language) in text
+        assert " ".join(reader_note_timestamps(figure.scope).split()) in normalized_text
         assert figure.dataset_sha256 in text.replace("\n", "")
         assert figure.specification_sha256 in text.replace("\n", "")
         title = next(s.title for s in publication.sections if s.key == figure.section)

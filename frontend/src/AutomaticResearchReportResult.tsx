@@ -10,6 +10,7 @@ import {
 
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
+import { ReportTime } from "./presentation/ReportTime";
 import { Card, Typography } from "./components/ui/surface";
 import { Dialog, DialogContent, DialogTitle } from "./components/ui/dialog";
 import { SessionConfirmation } from "./SessionConfirmation";
@@ -348,7 +349,7 @@ function EvidenceInspector({
           <div><dt><UiText text={"Type"} /></dt><dd>{source.source_type}</dd></div>
           <div><dt><UiText text={"Canonical URL"} /></dt><dd>{source.canonical_url}</dd></div>
           <div><dt><UiText text={"Provider source ID"} /></dt><dd>{source.provider_source_id}</dd></div>
-          <div><dt><UiText text={"Retrieved"} /></dt><dd>{source.retrieved_at}</dd></div>
+          <div><dt><UiText text={"Retrieved"} /></dt><dd><ReportTime value={source.retrieved_at} /></dd></div>
           <UiElement as={OptionalField} textProps={["label"]} label="Published" value={source.published_at} />
           <UiElement as={OptionalField} textProps={["label"]} label="Language" value={source.language} />
           <UiElement as={OptionalField} textProps={["label"]} label="Platform" value={source.platform} />
@@ -572,7 +573,7 @@ function ReportView({
     <UiElement as={"dl"} textProps={["aria-label"]} aria-label="Primary automatic report metadata" className={styles.primaryMetadata}>
       <div><dt><UiText text={"Research object"} /></dt><dd>{report.research_object.title}</dd></div>
       <div><dt><UiText text={"Sources collected"} /></dt><dd>{report.source_records.length}</dd></div>
-      <div><dt><UiText text={"Generated"} /></dt><dd>{report.generated_at}</dd></div>
+      <div><dt><UiText text={"Generated"} /></dt><dd><ReportTime value={report.generated_at} /></dd></div>
     </UiElement>
     <details className={styles.technicalReportDetails}>
       <summary><UiText text={"Technical report details"} /></summary>

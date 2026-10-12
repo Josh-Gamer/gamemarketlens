@@ -5,6 +5,7 @@ import { wikidataPublication } from "./wikidataPublication";
 import { igdbReleases } from "./igdbReleases";
 import { igdbMetadata } from "./igdbMetadata";
 import { SavedTranslation } from "./SavedTranslation";
+import { ReportTime } from "./ReportTime";
 import { purchaseOwner } from "../steamPurchase";
 import { purchaseOfferText } from "./steamPurchase";
 
@@ -62,7 +63,7 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
     const offer = value.pricing?.offers.find((_, index) => fact.locator === `/offers/${index}`);
     if (offer) return <>
       {offer.shop.name}: {moneyLabel(offer.price.amount, offer.price.currency)}.{" "}
-      <UiText text={"Supplier observed: "} />{offer.timestamp}.{" "}
+      <UiText text={"Supplier observed: "} /><ReportTime value={offer.timestamp} />.{" "}
       <UiText text={"Dated US / USD / Windows offer. Display rounded to two decimals; see Pricing for exact terms, retrieval time and limitations. No checkout guarantee."} />
     </>;
   }

@@ -37,6 +37,7 @@ class SyntheticDatabaseError(Exception):
         ("23503", "foreign_key_conflict"),
         ("23514", "constraint_rejected"),
         ("P0001", "contract_rejected"),
+        ("P0002", "required_record_unavailable"),
         ("08006", "connection_failure"),
         ("PRIVATE_STATE", "database_unclassified"),
         (None, "database_unclassified"),
@@ -59,6 +60,19 @@ def test_only_exact_fixed_server_contract_messages_are_named() -> None:
     original.diag.message_primary += " PRIVATE_SUFFIX"
     label = database_failure_label(DBAPIError(None, None, original))
     assert label == "contract_rejected"
+
+
+def test_password_revalidation_label_requires_exact_owned_message() -> None:
+    original = SyntheticDatabaseError(
+        "P0002", "Password safety verification unavailable."
+    )
+    assert database_failure_label(DBAPIError(None, None, original)) == (
+        "password_revalidation_unavailable"
+    )
+    original.diag.message_primary += " PRIVATE_SUFFIX"
+    assert database_failure_label(DBAPIError(None, None, original)) == (
+        "required_record_unavailable"
+    )
 
 
 def test_unrelated_or_cyclic_errors_do_not_gain_database_classification() -> None:

@@ -1,5 +1,6 @@
 import type { PriceEvidence } from "./itadPriceSnapshot";
 import { moneyLabel } from "./presentation/format";
+import { ReportTime } from "./presentation/ReportTime";
 import styles from "./ItadPriceEvidence.module.css";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
@@ -9,7 +10,7 @@ export function ItadPriceEvidence({ evidence }: { evidence: PriceEvidence }) {
     <h3><UiText text={"ITAD price snapshot — "} /><UiText text={snapshot.coverage} /><UiText text={" coverage"} /></h3>
     <p>{source.attribution}<UiText text={". Based on the ITAD catalog mapping."} /></p>
     <p><UiText text={"Windows base game · US · Steam 61 / GOG 35 · vouchers=false. Supplier quotes are dated observations, not a checkout guarantee. A shared ITAD catalog mapping does not independently verify equivalent shop SKUs or editions."} /></p>
-    <p><UiText text={"Retrieved UTC: "} /><time dateTime={snapshot.retrieved_at}>{snapshot.retrieved_at}</time><UiText text={". Reopening this report does not refresh prices."} /></p>
+    <p><UiText text={"Retrieved UTC: "} /><ReportTime value={snapshot.retrieved_at} /><UiText text={". Reopening this report does not refresh prices."} /></p>
     <p><UiText text={"Currency is supplied with each quote. No currency conversion or price ranking. amountInt is separate evidence with unspecified scaling. Prices are displayed to two decimals; original supplier precision is retained in the JSON export."} /></p>
     <p><a href={snapshot.canonical_url} target="_blank" rel="noopener noreferrer"><UiText text={"ITAD catalog: "} />{snapshot.title}</a></p>
     <div className={styles.offers}>{facts.map((fact, i) => {
@@ -24,8 +25,8 @@ export function ItadPriceEvidence({ evidence }: { evidence: PriceEvidence }) {
           <dt><UiText text={"Regular price"} /></dt><dd><UiText text={moneyLabel(o.regular.amount, o.regular.currency)} /></dd>
           <dt><UiText text={"Regular amountInt"} /></dt><dd>{o.regular.amountInt}</dd>
           <dt><UiText text={"Supplier discount"} /></dt><dd>{o.cut}%</dd>
-          <dt><UiText text={"Supplier timestamp"} /></dt><dd><time dateTime={o.timestamp}>{o.timestamp}</time></dd>
-          <dt><UiText text={"Expiry"} /></dt><dd>{o.expiry ?? <UiText text={"Unknown"} />}</dd>
+          <dt><UiText text={"Supplier timestamp"} /></dt><dd><ReportTime value={o.timestamp} /></dd>
+          <dt><UiText text={"Expiry"} /></dt><dd><ReportTime value={o.expiry} /></dd>
           <dt><UiText text={"Platforms"} /></dt><dd>{o.platforms.map((p) => p.name + " (" + p.id + ")").join(", ")}</dd>
           <dt><UiText text={"DRM"} /></dt><dd>{o.drm.map((p) => p.name + " (" + p.id + ")").join(", ") || "Unspecified"}</dd>
           <dt><UiText text={"Voucher condition"} /></dt><dd><UiText text={"None supplied"} /></dd>

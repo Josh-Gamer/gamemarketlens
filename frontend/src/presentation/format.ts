@@ -44,6 +44,17 @@ export function libraryTimeLabel(value: string, language: string, detailed = fal
     hourCycle: "h23", timeZone, timeZoneName: "shortOffset"
   }).format(date);
 }
+/** Report/source instants stay UTC. Date-only or unknown-zone source values stay literal. */
+export function utcTimeLabel(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return value;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return value;
+  return date.toISOString().slice(0, 19).replace("T", " ") + " UTC";
+}
+/** Apply only to an owned display note, never canonical evidence or quoted source text. */
+export function utcNoteTimestamps(value: string): string {
+  return value.replace(/(?<![\w/])\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})(?![\w/])/g, utcTimeLabel);
+}
 export function dateLabel(value: string | null | undefined): string {
   if (!value) return "Unknown";
   const date = new Date(value);

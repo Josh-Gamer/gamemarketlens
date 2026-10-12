@@ -424,6 +424,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v27-controlled-policy",
                         "gml-security-v28-account-restoration",
                         "gml-security-v29-administration-notifications",
+                        "gml-security-v30-bound-completion",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -496,6 +497,74 @@ class PostgresqlDailyProductRepository:
 
         return self._product_change(context, "claim", claim)
 
+    def _complete_bound(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        operation_id: UUID,
+        stage: CostStage,
+        *,
+        binding: ModelRequestBinding | None = None,
+        units: int | None = None,
+    ) -> ProductAttempt | None:
+        """SC30 completion uses the frozen execution proof, not fresh admission."""
+        self._assert_active()
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        try:
+            with self._session.begin_nested():
+                if admit_product_transaction(self._session) != (
+                    "gml-security-v30-bound-completion"
+                ):
+                    return None  # Independently admitted historical implementation.
+                raw = self._session.scalar(
+                    text(
+                        "SELECT gmi.record_bound_daily_product("
+                        ":owner,:attempt,:request,:kind,:operation,:stage,"
+                        "CAST(:binding AS jsonb),:amount)"
+                    ),
+                    {
+                        "owner": self._owner,
+                        "attempt": context.attempt_id,
+                        "request": context.request_sha256,
+                        "kind": kind,
+                        "operation": operation_id,
+                        "stage": stage,
+                        "binding": binding.model_dump_json() if binding else None,
+                        "amount": units,
+                    },
+                )
+                value = ProductAttempt.model_validate_json(json.dumps(raw))
+                if (
+                    value.owner_user_id != self._owner
+                    or value.attempt_id != context.attempt_id
+                    or value.request_sha256 != context.request_sha256
+                ):
+                    raise PersistenceConflictError()
+                selected = [
+                    charge
+                    for charge in value.stages
+                    if charge.execution is not None
+                    and charge.execution.kind == kind
+                    and charge.execution.request.operation_id == operation_id
+                    and charge.execution.request.stage == stage
+                ]
+                if (
+                    len(selected) != 1
+                    or (
+                        binding is not None
+                        and selected[0].execution
+                        != ProductExecutionBinding(kind=kind, request=binding)
+                    )
+                    or (units is not None and selected[0].actual_units != units)
+                ):
+                    raise PersistenceConflictError()
+                return value
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+
     def confirm_invocation(
         self,
         context: ProductExecutionContext,
@@ -503,6 +572,11 @@ class PostgresqlDailyProductRepository:
         binding: ModelRequestBinding,
     ) -> ProductAttempt:
         """Observation only, never a dispatch permit or model call."""
+        completed = self._complete_bound(
+            context, kind, binding.operation_id, binding.stage, binding=binding
+        )
+        if completed is not None:
+            return completed
         execution = ProductExecutionBinding(kind=kind, request=binding)
         return self._product_change(
             context, "dispatch", lambda a, now: a.confirm_invocation(execution, now)
@@ -529,6 +603,11 @@ class PostgresqlDailyProductRepository:
         units: int,
     ) -> ProductAttempt:
         """Commit with the corresponding verified global cost settlement."""
+        completed = self._complete_bound(
+            context, kind, operation_id, stage, units=units
+        )
+        if completed is not None:
+            return completed
         return self._product_change(
             context,
             "settle",

@@ -1,9 +1,10 @@
 import type { JointReportExport, JointOutcome, JointFact } from "./jointReport";
+import { ReportTime } from "./presentation/ReportTime";
 import type { CriticReview } from "./opencriticEvidence";
 import type { PriceOffer } from "./itadPriceSnapshot";
 import type { SteamPurchaseOffer } from "./steamPurchase";
 import { purchaseOfferText } from "./presentation/steamPurchase";
-import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./presentation/format";
+import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel, utcTimeLabel } from "./presentation/format";
 import { sourceNames } from "./presentation/sourceNames";
 import { sourceFailureLabel } from "./presentation/sourceFailure";
 import { SavedTranslation } from "./presentation/SavedTranslation";
@@ -31,8 +32,8 @@ export function JointCoverage({ outcomes }: { outcomes: JointOutcome[] }) {
     <h4><UiText text={"Collection counts, times and limitations"} /></h4>
       {outcomes.map((o) => <article key={o.stream}><h4><UiText text={o.stream.replaceAll("_", " ")} /></h4>
         <p><UiText text={"Received: "} />{o.received_count ?? <UiText text={"Unknown"} />}<UiText text={" · Excluded: "} />{o.excluded_count ?? <UiText text={"Unknown"} />}<UiText text={" · Retained: "} />{o.retained_count ?? <UiText text={"Unknown"} />}</p>
-        <p><UiText text={"Attempted: "} />{o.attempt_count}<UiText text={" · Started: "} />{o.started_at ?? <UiText text={"Not started"} />}<UiText text={" · Ended: "} />{o.ended_at ?? <UiText text={"Unknown"} />}</p>
-        <p><UiText text={"Supplier observed: "} />{o.supplier_observed_at ?? <UiText text={"Unknown"} />}<UiText text={" · Supplier updated: "} />{o.supplier_updated_at ?? <UiText text={"Unknown"} />}</p>
+        <p><UiText text={"Attempted: "} />{o.attempt_count}<UiText text={" · Started: "} /><ReportTime value={o.started_at} empty="Not started" /><UiText text={" · Ended: "} /><ReportTime value={o.ended_at} /></p>
+        <p><UiText text={"Supplier observed: "} /><ReportTime value={o.supplier_observed_at} /><UiText text={" · Supplier updated: "} /><ReportTime value={o.supplier_updated_at} /></p>
         <ul>{o.limitations.map((item, i) => <li key={i}>{item}</li>)}</ul>
       </article>)}
     </details>
@@ -42,7 +43,7 @@ export function jointFactText(fact: JointFact): string {
   if (fact.kind === "steam_offer") return purchaseOfferText(JSON.parse(fact.statement) as SteamPurchaseOffer);
   if (fact.kind === "offer") {
     const offer = JSON.parse(fact.statement) as PriceOffer;
-    return offer.shop.name + ": " + moneyLabel(offer.price.amount, offer.price.currency) + "; observed " + offer.timestamp + ".";
+    return offer.shop.name + ": " + moneyLabel(offer.price.amount, offer.price.currency) + "; observed " + utcTimeLabel(offer.timestamp) + ".";
   }
   if (fact.kind === "critic_entry") {
     const row = JSON.parse(fact.statement) as CriticReview;
@@ -68,7 +69,7 @@ export function JointCritic({ value }: { value: JointReportExport }) {
       <dt><UiText text={"Top Critic Average"} /></dt><dd>{p.top_critic_average ?? <UiText text={"Unknown"} />}</dd>
       <dt><UiText text={"All numeric review average"} /></dt><dd>{p.all_numeric_review_average ?? <UiText text={"Unknown"} />}</dd>
       <dt><UiText text={"Critics recommend percent"} /></dt><dd>{p.critics_recommend_percent ?? <UiText text={"Unknown"} />}</dd>
-      <dt><UiText text={"Retrieved"} /></dt><dd>{p.retrieved_at}</dd><dt><UiText text={"Supplier update"} /></dt><dd>{p.provider_updated_at ?? <UiText text={"Unknown"} />}</dd>
+      <dt><UiText text={"Retrieved"} /></dt><dd><ReportTime value={p.retrieved_at} /></dd><dt><UiText text={"Supplier update"} /></dt><dd><ReportTime value={p.provider_updated_at} /></dd>
     </dl></details>
     {(["high", "low"] as const).map((band) => <section key={band} aria-label={t("{value1} score excerpts", { value1: t(band) })}>
       <h4>{band === "high" ? <UiText text={"High"} /> : <UiText text={"Low"} />}<UiText text={" score excerpts"} /></h4>
@@ -98,13 +99,13 @@ export function JointPrices({ value }: { value: JointReportExport }) {
   if (!p) return null;
   return <>
     <p><UiText text={"ITAD catalog mapping · US · selected Windows product · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions."} /></p>
-    <p><UiText text={"Retrieved: "} />{p.retrieved_at}<UiText text={". Reopening does not refresh prices. Quotes are not checkout guarantees."} /></p>
+    <p><UiText text={"Retrieved: "} /><ReportTime value={p.retrieved_at} /><UiText text={". Reopening does not refresh prices. Quotes are not checkout guarantees."} /></p>
     <div className={styles.metrics}>{p.offers.map((o) => <article className={styles.offer} key={o.shop.id}>
       <h4>{o.shop.name}{value.descriptor.scope.edition_base && " · " + p.title}</h4><p className={styles.price}><UiText text={moneyLabel(o.price.amount, o.price.currency)} /></p>
       <p><UiText text={"Prices are rounded to two decimals for display. Original supplier precision is retained in the JSON export."} /></p>
       <dl><dt><UiText text={"Regular price"} /></dt><dd><UiText text={moneyLabel(o.regular.amount, o.regular.currency)} /></dd>
-        <dt><UiText text={"Supplier discount"} /></dt><dd><UiText text={percentLabel(o.cut)} /></dd><dt><UiText text={"Supplier timestamp"} /></dt><dd>{o.timestamp}</dd>
-        <dt><UiText text={"Expiry"} /></dt><dd>{o.expiry ?? <UiText text={"Unknown"} />}</dd>
+        <dt><UiText text={"Supplier discount"} /></dt><dd><UiText text={percentLabel(o.cut)} /></dd><dt><UiText text={"Supplier timestamp"} /></dt><dd><ReportTime value={o.timestamp} /></dd>
+        <dt><UiText text={"Expiry"} /></dt><dd><ReportTime value={o.expiry} /></dd>
         <dt><UiText text={"DRM"} /></dt><dd>{o.drm.map((d) => d.name).join(", ") || "Unspecified"}</dd>
         <dt><UiText text={"Platforms"} /></dt><dd>{o.platforms.map((d) => d.name).join(", ")}</dd>
         <dt><UiText text={"Exact stored discount"} /></dt><dd>{o.cut}</dd>

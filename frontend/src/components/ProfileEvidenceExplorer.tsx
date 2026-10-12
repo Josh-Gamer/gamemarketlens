@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight, FileSearch, Search } from "lucide-react";
 import type { AutomaticResearchReportExport } from "../automaticResearchReport";
-import { dateLabel } from "../presentation/format";
+import { ReportTime } from "../presentation/ReportTime";
 import { SessionConfirmation } from "../SessionConfirmation";
 import Button from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
@@ -46,7 +46,7 @@ export function ProfileEvidenceExplorer({ report, idPrefix }: {
         {selected.source_references.map(ref => {
           const source = report.source_records.find(item => item.source_id === ref.source_id)!;
           return <section className="gml-evidence-detail" key={ref.source_id + ref.locator}>
-            <h3>{source.source_label}</h3><p>{source.attribution}</p><dl><dt><UiText text={"Retrieved"} /></dt><dd><time dateTime={source.retrieved_at}>{dateLabel(source.retrieved_at)}</time></dd><dt><UiText text={"Locator"} /></dt><dd>{ref.locator}</dd><dt><UiText text={"Language / platform / region"} /></dt><dd>{source.language ?? <UiText text={"Unknown"} />} / {source.platform ?? <UiText text={"Unknown"} />} / {source.region ?? <UiText text={"Unknown"} />}</dd></dl>
+            <h3>{source.source_label}</h3><p>{source.attribution}</p><dl><dt><UiText text={"Retrieved"} /></dt><dd><ReportTime value={source.retrieved_at} /></dd><dt><UiText text={"Locator"} /></dt><dd>{ref.locator}</dd><dt><UiText text={"Language / platform / region"} /></dt><dd>{source.language ?? <UiText text={"Unknown"} />} / {source.platform ?? <UiText text={"Unknown"} />} / {source.region ?? <UiText text={"Unknown"} />}</dd></dl>
             <a href={source.canonical_url} target="_blank" rel="noopener noreferrer"><UiText text={"Open attributed source "} /><ArrowUpRight size={15} aria-hidden="true" /></a>
             <details><summary><UiText text={"Exact source record"} /></summary><dl><dt><UiText text={"Source ID"} /></dt><dd>{source.source_id}</dd><dt><UiText text={"Provider source ID"} /></dt><dd>{source.provider_source_id}</dd><dt><UiText text={"Exact retrieval"} /></dt><dd>{source.retrieved_at}</dd><dt><UiText text={"Published"} /></dt><dd>{source.published_at ?? <UiText text={"Unknown"} />}</dd><dt><UiText text={"Time scope"} /></dt><dd>{source.time_scope ?? <UiText text={"Unknown"} />}</dd><dt><UiText text={"Content SHA-256"} /></dt><dd>{source.content_sha256}</dd><dt><UiText text={"Reuse note"} /></dt><dd>{source.reuse_note}</dd><dt><UiText text={"Safe excerpt"} /></dt><dd>{source.safe_excerpt}</dd><dt><UiText text={"Validation"} /></dt><dd>{source.validation_outcome}</dd></dl></details>
           </section>;

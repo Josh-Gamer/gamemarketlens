@@ -2,6 +2,7 @@ import type { CriticEvidence, CriticQuoteFact } from "./opencriticEvidence";
 import styles from "./OpenCriticEvidence.module.css";
 import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 import { originalScoreLabel } from "./presentation/format";
+import { ReportTime } from "./presentation/ReportTime";
 
 export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
   const t = useUiCopy();
@@ -15,7 +16,7 @@ export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
     <p><a href={snapshot.canonical_url} target="_blank" rel="noopener noreferrer"><UiText text={"OpenCritic: "} />{snapshot.title}</a>
       {" "}<UiText text={"— professional critic review aggregator. Game ID "} />{snapshot.binding.opencritic_game_id}.</p>
     <p><UiText text={"Game scope: "} />{snapshot.game_platforms?.join(", ") || <UiText text={"Unknown"} />}<UiText text={". These aggregates retain the supplier platform scope; they are not a PC-only rating."} /></p>
-    <p><UiText text={"Retrieved UTC: "} /><time dateTime={snapshot.retrieved_at}>{snapshot.retrieved_at}</time><UiText text={". Provider game updated: "} />{snapshot.provider_updated_at ?? <UiText text={"Not supplied"} />}<UiText text={". New reviews need not update that date. Reopening does not refresh the evidence."} /></p>
+    <p><UiText text={"Retrieved UTC: "} /><ReportTime value={snapshot.retrieved_at} /><UiText text={". Provider game updated: "} /><ReportTime value={snapshot.provider_updated_at} empty="Not supplied" /><UiText text={". New reviews need not update that date. Reopening does not refresh the evidence."} /></p>
     <dl className={styles.metrics}>
       <dt><UiText text={"Top Critic Average (0–100)"} /></dt><dd>{snapshot.top_critic_average ?? <UiText text={"Not supplied"} />}</dd>
       <dt><UiText text={"All numeric review average (0–100)"} /></dt><dd>{snapshot.all_numeric_review_average ?? <UiText text={"Not supplied"} />}</dd>
