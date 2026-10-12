@@ -23,8 +23,11 @@ controlled policy revision1, spent333353720/held531144000 usd_nano, account
 grants/exemptions, USD7 and public-signup closure remain. The database window
 closed03:18:37Z. Main login survived; existing October9 report/strategy/translation/
 presentation reads and capacity refresh returned200, with saved English,
-1920x1080 artwork and PDF readiness. Protected management and ordinary-account
-hosted reads still await login confirmation. Capacity alignment shares this
+1920x1080 artwork and PDF readiness. After user-assisted login confirmation,
+03:36-03:39Z management reads/refresh passed with one list/summary observation,
+six unread entries matching the badge, and distinct unread/work states. Valid
+ordinary B session200 with management access403 and no management menu passed.
+No production acknowledgement was submitted. Capacity alignment shares this
 deployed bundle. This supersedes only prior
 current-schema SC28/unadopted-SC29 status, preserving historical failures and
 independent acceptance limits. No model, provider, quota or settlement call ran.

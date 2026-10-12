@@ -3,7 +3,7 @@
 Role: approved implementation and bounded acceptance evidence; October12,2026 UTC.
 This is the primary record. Material CI passed; SC29 production adoption,
 independent database readback and service/admission restoration passed.
-Affected hosted readback is in progress; the existing Goal continues.
+Affected hosted readback passed; the existing Goal continues.
 
 ## Authority and scope
 
@@ -336,12 +336,29 @@ required for this unchanged path; earlier PDF acceptance is not relabelled as a
 new download. A supplemental report PNG capture timed out and is not evidence;
 the successful native Live PNG above remains the deployment proof.
 
-Protected management reads require purpose-bound recent-login confirmation;
+Protected management reads required purpose-bound recent-login confirmation;
 the ordinary B session had expired. Both password pages lacked autofill and were
-handed to the user. Hosted administrator capability/list/summary and ordinary
-refusal with a valid session remain pending, not passed. No production read
-acknowledgement was attempted. All completed isolated mutation/concurrency and
-actual browser layout acceptance remains applicable.
+handed to the user; those hosted checks were pending at that checkpoint.
+After the user completed both logins, October12 03:36-03:39Z hosted acceptance
+passed (October11 23:36-23:39 America/New_York). The verified main account opened
+management with page/all-read controls and separate unread/work classifications.
+Read-only refresh returned200 from administration/incidents/notifications:
+seven entries/states, six unread, outcome/risk/fault kinds and none/review work
+states. Page and summary shared exact observation time03:37:32.297611Z;
+summary has_unread=true matched the visible badge. No read marker was changed.
+B's account page independently identified the ordinary account with valid V3
+session. Direct management navigation returned session200 and access403, showed
+the scoped permission-refusal message, and exposed no management data or entry.
+This supersedes only the pending hosted checks above; original failures remain.
+Native cropped management PNG1590x688,122517 bytes, validated IHDR/chunk inventory
+and SHA256099cb489ab5706db160edc3b7de38ba5a6ead05b8ef7c97a1e30033ed7e0f3a0
+is retained outside the repository. It corroborates hosted readback, not another
+zoom/layout acceptance. Completed isolated mutation/concurrency and actual
+browser layout evidence remains applicable. No production batch capture/apply,
+quota adjustment, fee operation, database-window restart or generation ran.
+Only evidence documents changed after the final runtime CI and hosted checks;
+runtime suites were NOT RERUN - unchanged bytes. Normal docs CI closes delivery,
+then bounded old-runtime convergence precedes the remaining original Goal.
 
 ## Concrete production adoption checklist
 
