@@ -93,7 +93,7 @@ class StrategyExecutionFailed(RuntimeError):
         self.receipt = receipt
 
 
-class _Execution:
+class StrategyModelExecution:
     def __init__(
         self,
         factory: Callable[[UUID], StrategyUnitOfWork],
@@ -101,9 +101,12 @@ class _Execution:
         binding: str,
         plan: StrategyPlan,
         operation: ResearchCostOperation,
+        *,
+        before_transport: Callable[[], None] = lambda: None,
     ) -> None:
         self.factory, self.report_id, self.binding = factory, report_id, binding
         self.plan, self.operation = plan, operation
+        self._before_transport = before_transport
 
     def command(
         self,
@@ -191,6 +194,19 @@ class _Execution:
             raise ResearchCostUnavailable()
         role: StrategyStage = "synthesis" if binding.stage == "extraction" else "review"
         self.command("dispatch", stage=role, registration=binding)
+        try:
+            self._before_transport()
+        except Exception:
+            # Registration committed, but this owner has not invoked transport.
+            # Preserve the exact no-invocation proof; failed acknowledgement is
+            # unknown and must not be replaced by a normal failure close.
+            try:
+                if operation.execution is None:
+                    raise ResearchCostUnavailable()
+                operation.execution.abandon_before_invocation(binding)
+            except Exception:
+                raise ResearchCostUncertain() from None
+            raise
 
     def settle(
         self, operation: ResearchCostOperation, stage: CostStage, amount: int
@@ -355,7 +371,9 @@ class OwnedStrategyService:
             authorization=proof,
             execution=recorder,
         )
-        execution = _Execution(self._factory, report_id, binding, plan, operation)
+        execution = StrategyModelExecution(
+            self._factory, report_id, binding, plan, operation
+        )
         # Queueing and admission do not consume the plan's execution allowance.
         # Current plan/session/cancellation guards remain checked at every stage.
         started = time.monotonic()

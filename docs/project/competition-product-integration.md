@@ -674,7 +674,7 @@ CASE expression, a verifier read of a table unavailable to the runtime principal
 and a verifier reservation without the mandatory queue permit. The syntax and
 verifier were corrected; permissions and queue guards were not relaxed. Attempt 4
 passed. All four task containers are stopped and retained. Logs/receipts remain
-at %TEMP%/gml-b-model-c9764de253cb4b98ae8291d145d3d.
+at %TEMP%/gml-b-model-c9764de253cb4b34b98ae8291d145d3d.
 Result SHA256:3459bddfc31644cae748b670cc2058cc4c9a612b5813f709df7da635bb1f0492.
 Log SHA256:1b382ff72d7c8d95407370a71be749c7274ab5191f8e6e286a5f0d3715db316c.
 
@@ -683,13 +683,47 @@ three-file Ruff lint/format and focused strict typing of the new SQL owner.
 Complete backend, both typing targets and canonical CLI remain material-CI-owned.
 This code is not installed by current migrations; SC30, production admission,
 UI and PDF are unchanged. No live source/model call or production SQL ran.
-Code rollback needs no database rollback while the candidate remains uninstalled.
+Code rollback requires no database rollback while the candidate is uninstalled.
+Commit 49d84a1e96915ef8cb2e4fd4a837c547afecae20 passed
+[CI 38428790433](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38428790433)
+at 16:23:38 UTC. Auto-Deploy dep-db75m3ajnfac73emcvbg was Live at the 16:25 check;
+readiness returned 204 at 16:26:19.3151462 UTC. These are code-delivery facts,
+not candidate-schema adoption.
+
+## Python model execution owner — October 13, 2026 UTC
+
+`OwnedCompetitionModels` accepts the exact published collection and existing
+product/run identity, rereads its bytes and originals after queueing, and reuses
+`StrategyModelExecution` for synthesis, review and settlement. The source-only
+deadline does not gate a finished collection; the original total deadline still
+bounds queueing and the separate model allowance. No source or model replay,
+daily success, saved-reader access or production activation is implied.
+
+Repeated cancellation drains the owned worker. Cancellation after registration
+but before transport uses the existing committed no-invocation proof. Completed
+usage can settle after stopping; unknown dispatch/settlement/publication or
+abandonment acknowledgements retain uncertainty across the provider parse facade.
+Collection and model receipts remain distinct.
+
+Local feedback passed 33 new cases plus the affected collection, A queue/provider,
+daily dispatch/accounting and execution regressions (nine test files). The
+workers, model request construction and two-role validation are real; source,
+queue and database doubles remain synthetic. Seven-file Ruff/format and 21-file
+strict typing passed. Preparation failures were corrected: literal edit boundary,
+formatting, three omitted transitive type fixtures, nullable saved bytes, untyped
+test callback, and test collection using the renamed private execution import.
+All three old import callers were updated; no assertion or protection was weakened.
+
+The unchanged 22-case PostgreSQL evidence above is reused, not rerun or claimed
+as full Python/database integration. Full backend/typing/CLI are material-CI-owned.
+No UI/PDF change, live provider call, production SQL/configuration or dependency
+repair occurred. The protected B reader and product completion remain below.
 
 ## Remaining required work
 
-Connect the collection owner and candidate model binding to the Python model
-queue, exact collected-bundle synthesis/review, current product completion and
-immutable saved reads. Add a versioned successor migration with exact
+Connect the available collection/model owners to current product completion and
+immutable saved reads; verify the combined Python/PostgreSQL path. Add a
+versioned successor migration with exact
 collection-step source admission, least privileges and rollback/deploy order.
 Integrate and validate the V2 timing candidate above with durable product
 registration/expiry, current session authorization, exact source permissions and

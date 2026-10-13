@@ -36,7 +36,9 @@ from game_market_intel.research_reports.product_execution import (
 from game_market_intel.services.owned_report_translation import (
     _Execution as TranslationExecution,
 )
-from game_market_intel.services.owned_strategy import _Execution as StrategyExecution
+from game_market_intel.services.owned_strategy import (
+    StrategyModelExecution as StrategyExecution,
+)
 from game_market_intel.storage.postgresql.model_execution_admission import (
     BoundModelExecution,
 )

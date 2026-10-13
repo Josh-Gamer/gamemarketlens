@@ -7,11 +7,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-by connecting its source execution owner and verified candidate model binding to
-Python model scheduling, synthesis/review, product completion and saved reads.
-The source owner and SQL accounting components are available; their integrated
-product path, successor migration and acceptance remain. All candidate SQL and B
-budgets remain unconfigured on production SC30. Preserve the separate strategic drafts.
+with protected saved reads, product completion and combined Python/database
+acceptance. Source collection and model execution now have separate owners that
+preserve one product/run identity and existing accounting. The integrated product
+path, successor migration and acceptance remain; candidate SQL and B budgets are
+unconfigured on production SC30. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -22,10 +22,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Connect B's collected source bundle to the existing model/product owners,
-   preserving fresh authorization, daily/execution accounting, model scheduling,
-   cancellation and immutable saved reads. The [B record](docs/project/competition-product-integration.md)
-   owns exact component evidence, failures and remaining acceptance.
+1. Integrate B's source/model owners with protected saved reads and product
+   completion, retaining authorization, daily/execution accounting and cancellation.
+   The [B record](docs/project/competition-product-integration.md) owns component
+   evidence, failures and remaining acceptance.
 2. Prepare its versioned successor migration and least-privilege/deploy/rollback
    plan, then complete protected BFF/UI/report/Evidence/PDF acceptance. Production
    adoption and live calls still require their applicable independent authority.

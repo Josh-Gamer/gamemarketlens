@@ -492,11 +492,11 @@ creating another would not backfill records. A
 that external apps can consume; Render and Vercel list that subscription.
 Without proof that no deployment would be triggered, no replacement record was
 created and no older SHA was relabeled. Current-record freshness and a stable
-custom-domain URL remain unverified. The next normal code deployment, ec3b797e
-(dep-db752h6q1p3s73f1feag), was Live when checked around 15:43–15:45 UTC;
-GitHub still showed 535 records and the same d9a00a60 latest entry. Per the user's
-scope, continue B and only observe reporting on normal deployments; do not force
-a deploy, rebind/reinstall integrations or add automation for display.
+custom-domain URL remain unverified. Normal deployments ec3b797e and 49d84a1e
+were independently Live; the final bounded check after 49d84a1e at 16:25 UTC still
+showed 535 GitHub records and the same d9a00a60 latest entry. Per the user's latest
+scope, stop investigating this display-only discrepancy and continue B. No
+further reporting probe, forced deployment, rebinding or automation is scheduled.
 
 <a id="rule-amendment-map"></a>
 

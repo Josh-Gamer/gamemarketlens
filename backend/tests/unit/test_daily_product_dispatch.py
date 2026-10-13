@@ -22,7 +22,9 @@ from game_market_intel.research_reports.product_execution import product_executi
 from game_market_intel.services.owned_report_translation import (
     _Execution as TranslationExecution,
 )
-from game_market_intel.services.owned_strategy import _Execution as StrategyExecution
+from game_market_intel.services.owned_strategy import (
+    StrategyModelExecution as StrategyExecution,
+)
 from game_market_intel.storage.postgresql.model_execution_admission import (
     BoundModelExecution,
 )
@@ -165,6 +167,50 @@ def test_product_transport_cannot_fall_back_to_separate_legacy_dispatch() -> Non
         operation = replace(original, execution=recorder)
     with pytest.raises(ResearchCostUnavailable):
         invoke(CostBoundOpenAIClient(model, model.costs, operation))
-    assert model.requests == []
-    assert model.costs.spent == 0
+    assert model.requests == [] and model.costs.spent == 0
     recorder.register.assert_not_called()
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_strategy_guard_uses_committed_no_invocation_proof(unknown: bool) -> None:
+    unit = transaction()
+    factory = Mock(return_value=unit)
+    policy = SyntheticModel().costs.policy
+    unit.strategy.command.return_value = SimpleNamespace(
+        synthesis_state="dispatched", review_state="reserved"
+    )
+    with product_execution_scope(context()):
+        recorder = BoundModelExecution(
+            factory, "strategy", UUID(int=718), OWNER, proof()
+        )
+        operation = ResearchCostOperation(
+            UUID(int=718), OWNER, policy, authorization=proof(), execution=recorder
+        )
+    binding = ModelRequestBinding(
+        operation_id=operation.operation_id,
+        stage="extraction",
+        model=policy.model,
+        request_sha256="c" * 64,
+    )
+    check = Mock(side_effect=ResearchCostUnavailable())
+    execution = StrategyExecution(
+        factory,
+        "report-000000000001",
+        "a" * 64,
+        Mock(),
+        operation,
+        before_transport=check,
+    )
+    if unknown:
+        unit.commit.side_effect = [None, TimeoutError("Synthetic lost abandonment")]
+    with pytest.raises(ResearchCostUncertain if unknown else ResearchCostUnavailable):
+        execution.dispatch_product(operation, binding)
+    check.assert_called_once()
+    unit.model_executions.abandon_before_invocation.assert_called_once_with(
+        "strategy", binding
+    )
+    unit.daily_products.abandon_before_invocation.assert_called_once()
+    unit.daily_products.confirm_invocation.assert_not_called()
+    assert unit.commit.call_count == 2
+    assert recorder._uncalled is None
+    assert (recorder._abandoned == binding) is (not unknown)
