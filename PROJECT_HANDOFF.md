@@ -7,11 +7,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-with standard product orchestration and protected BFF/UI/report/Evidence/PDF
-acceptance. Separate source/model owners, protected saved completion and SC31
-migration preparation have bounded offline evidence at the B record. Production
-remains SC30; the successor and B budgets are not adopted. Preserve the separate
-strategic drafts.
+with source/model orchestration and protected BFF/UI/report/Evidence/PDF
+acceptance. Saved completion, standard product admission and SC31/SC32 migration
+preparation have bounded offline evidence at the B record. Production remains
+SC30; successors and B budgets are not adopted. Preserve the separate strategic
+drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -22,12 +22,12 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Compose B's source/model owners through standard product admission, retaining
-   authorization, daily/execution accounting, time budgets and cancellation.
+1. Connect B's source/model owners to the prepared standard product admission,
+   retaining authorization, accounting, bounded timing and cancellation.
    The [B record](docs/project/competition-product-integration.md) owns component
    evidence, retained failures and remaining acceptance.
-2. Complete BFF/UI/report/Evidence/PDF acceptance and the exact SC31 adoption
-   checklist. Production adoption and live calls still require their applicable
+2. Complete BFF/UI/report/Evidence/PDF acceptance and the exact SC30-to-SC32
+   adoption checklist. Production adoption and live calls still require applicable
    independent authority.
 3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime

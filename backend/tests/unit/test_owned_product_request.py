@@ -15,8 +15,13 @@ from game_market_intel.daily_product_usage import (
     ProductKind,
     StageCharge,
 )
+from game_market_intel.research_reports.competition_product_budget import (
+    CompetitionProductBudget,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.services.owned_product_request import OwnedProductRequestService
+from game_market_intel.services.owned_product_request import (
+    OwnedProductRequestService,
+)
 from game_market_intel.storage.persistence_errors import PersistenceConflictError
 from game_market_intel.storage.postgresql.daily_product import DailyProductReservation
 from game_market_intel.storage.postgresql.unit_of_work import (
@@ -33,7 +38,9 @@ else:
     from tests.unit.test_strategy_provider import OWNER, plan
 
 
-def setup() -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionContext]:
+def setup(
+    *, competition_enabled: bool = False
+) -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionContext]:
     context = ProductExecutionContext(OWNER, uuid4(), "b" * 64)
     uow = MagicMock(spec=PostgresqlAuthenticatedPersistenceUnitOfWork)
     uow.__enter__.return_value = uow
@@ -51,6 +58,8 @@ def setup() -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionCont
         digest: str,
         kind: ProductKind,
         stages: tuple[StageCharge, ...],
+        *,
+        execution_budget: CompetitionProductBudget | None = None,
     ) -> DailyProductReservation:
         return DailyProductReservation(
             ProductAttempt(
@@ -61,6 +70,7 @@ def setup() -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionCont
                 kind=kind,
                 window=DailyWindow.containing(NOW),
                 created_at=NOW,
+                execution_budget=execution_budget,
                 stages=stages,
             ),
             False,
@@ -73,6 +83,7 @@ def setup() -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionCont
             MagicMock(return_value=uow),
         ),
         clock=lambda: NOW,
+        competition_enabled=competition_enabled,
     )
     return service, uow, context
 

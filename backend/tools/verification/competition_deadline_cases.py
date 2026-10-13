@@ -51,26 +51,31 @@ def install(c):
     c.exec_driver_sql("RESET ROLE")
 
 
-def verify(resources, prepared):
+def verify(resources, prepared, *, migrated=False):
     admin, runtime, *_ = resources
     proof, other, factory, run, report, plan = prepared
     initial = snapshot_data(admin)
-    with admin.connect() as c:
-        tx = c.begin()
-        previous = body(c, "daily_product_operation(uuid,uuid,text,text,uuid,boolean)")
-        install(c)
-        tx.rollback()
-        restored = body(c, "daily_product_operation(uuid,uuid,text,text,uuid,boolean)")
-        assert restored == previous
-        installed = c.scalar(
-            text("SELECT to_regprocedure('gmi.daily_product_deadline(jsonb)')")
-        )
-        assert installed is None
+    if not migrated:
+        with admin.connect() as c:
+            tx = c.begin()
+            signature = "daily_product_operation(uuid,uuid,text,text,uuid,boolean)"
+            previous = body(c, signature)
+            install(c)
+            tx.rollback()
+            assert body(c, signature) == previous
+            installed = c.scalar(
+                text("SELECT to_regprocedure('gmi.daily_product_deadline(jsonb)')")
+            )
+            assert installed is None
+        assert snapshot_data(admin) == initial
+        with admin.begin() as c:
+            install(c)
     assert snapshot_data(admin) == initial
-    with admin.begin() as c:
-        install(c)
-    assert snapshot_data(admin) == initial
-    passed = ["deadline_install_rollback_and_data_preservation"]
+    passed = [
+        "migrated_deadline_data_preservation"
+        if migrated
+        else "deadline_install_rollback_and_data_preservation"
+    ]
     with admin.connect() as c:
         raw = c.scalar(
             text(

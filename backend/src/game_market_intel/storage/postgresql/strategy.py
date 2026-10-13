@@ -22,8 +22,13 @@ from game_market_intel.research_reports.competition_plan import (
     CollectionCall,
     CompetitionPlan,
 )
+from game_market_intel.research_reports.competition_product_authority import (
+    CompetitionProductAuthority,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.product_execution import (
+    ProductExecutionContext,
+)
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
@@ -72,6 +77,28 @@ class PostgresqlStrategyRepository:
             return None
         result = StrategyPlan.model_validate_json(json.dumps(value))
         if result.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        return result
+
+    def competition_plan(self) -> CompetitionProductAuthority | None:
+        """Read only after composition admits the B product schema.
+
+        The function exposes the caller's current revision and plan, without
+        table access, grant mutation or source/model dispatch.
+        """
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        value = risk_command(
+            self._session,
+            text("SELECT gmi.read_competition_product_authority(:owner)"),
+            {"owner": self._owner},
+        )
+        if value == {"outcome": "authentication_required"}:
+            raise SessionAuthorizationRequired()
+        if value == {"outcome": "absent"}:
+            return None
+        result = CompetitionProductAuthority.model_validate_json(json.dumps(value))
+        if result.plan.model_plan.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
         return result
 

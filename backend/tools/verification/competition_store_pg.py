@@ -41,6 +41,7 @@ def main():
     mode.add_argument("--publication", action="store_true")
     mode.add_argument("--models", action="store_true")
     mode.add_argument("--saved", action="store_true")
+    mode.add_argument("--product", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -59,6 +60,7 @@ def main():
                 *(["--publication"] if args.publication else []),
                 *(["--models"] if args.models else []),
                 *(["--saved"] if args.saved else []),
+                *(["--product"] if args.product else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -75,8 +77,14 @@ def main():
             register=args.publication or args.models,
             publication_sources=args.publication or args.saved,
             successor=args.saved,
+            product=args.product,
         )
-        if args.deadlines:
+        if args.product:
+            from tools.verification.competition_product_cases import verify as product
+
+            cases = verify_deadlines(resources, prepared, migrated=True)
+            cases += product(resources, prepared)
+        elif args.deadlines:
             cases = verify_deadlines(resources, prepared)
         elif args.publication:
             cases = verify_publication(resources, prepared)
@@ -89,7 +97,9 @@ def main():
             cases = registration_cases + verify(resources, prepared)
         result = dict(
             component=(
-                "competition-product-deadline"
+                "competition-product-admission"
+                if args.product
+                else "competition-product-deadline"
                 if args.deadlines
                 else "competition-source-publication"
                 if args.publication
@@ -105,13 +115,17 @@ def main():
             passed=len(cases),
             candidate_rollback=True,
             finite_catalog_registration_tested=not (
-                args.deadlines or args.publication or args.models or args.saved
+                args.deadlines
+                or args.publication
+                or args.models
+                or args.saved
+                or args.product
             ),
-            finite_product_deadline_tested=args.deadlines,
+            finite_product_deadline_tested=args.deadlines or args.product,
             source_publication_tested=args.publication,
             source_model_binding_tested=args.models,
             python_saved_completion_tested=args.saved,
-            full_product_admission_tested=False,
+            full_product_admission_tested=args.product,
             production_adoption=False,
             live_provider_calls=0,
         )

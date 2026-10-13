@@ -104,6 +104,7 @@ def install(connection: Connection) -> None:
         "gml-security-v28-account-restoration",
         "gml-security-v29-administration-notifications",
         "gml-security-v31-competition",
+        "gml-security-v32-competition-product",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",
     }:

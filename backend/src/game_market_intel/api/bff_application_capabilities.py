@@ -75,6 +75,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v29-administration-notifications", ("notifications",)),
     ("gml-security-v30-bound-completion", ()),
     ("gml-security-v31-competition", ()),
+    ("gml-security-v32-competition-product", ()),
 )
 
 

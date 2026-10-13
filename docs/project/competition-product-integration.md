@@ -790,14 +790,77 @@ retain a verified SC31-compatible binary; disable B admission and forward-repair
 rather than downgrading or deleting source, fee or audit history. A production
 adoption checklist still needs the completed product path and final B budgets.
 
+The saved-completion commit c018c68793e1ca6c1e109251a0d645f2f7b2f64e passed
+[CI38443450146](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38443450146),
+job115455632814, at 18:11:47 UTC. The original Render service automatically
+deployed dep-db778pss728c73cpc6v0; readiness returned204 at
+18:14:01.4928057 UTC. Production remained SC30, without B activation.
+
+## Product admission and SC32 preparation — October 13, 2026 UTC
+
+The standard root/extension admission service can capture the current owned B
+source catalog before atomically reserving the complete product. The immutable
+budget contains its revision and finite inventory; SQL checks the current
+append-only catalog revision again at insertion. Revoking and re-enabling an
+identical plan does not revive an old revision. Replay returns the original
+journal without selecting a new plan or granting dispatch. A, translation and
+old attempts retain their existing thirty-minute behavior.
+
+Migration r6bp0063 prepares exact SC32 from SC31. It installs the deadline helper,
+immutable-budget trigger and caller-only authority reader, and binds operation,
+expiry and recovery deadlines to retained budgets. Only the reader gains runtime
+EXECUTE; neither deadline helper nor source tables become runtime-accessible.
+It enables no plan, route, source/model call or public policy. Production
+composition still leaves B admission disabled until its complete orchestrator
+exists; this is not standard-product execution acceptance.
+
+Fresh PostgreSQL18.6 passed restricted migration/rollback, unchanged prior data,
+all startup consumers, and drift/open-admission/permission/trigger refusal.
+Twenty-five combined cases passed, including all96 finite inventory/kind
+deadlines, immutable timing, actual expiry once, historical idle30 refusal,
+real root and saved-extension reservation, owner isolation, injected pre-commit
+rollback, concurrent duplicate submission, revoked-plan replay, revision
+replacement and safe closure without fees, slots or changed reports.
+For the one-profile/one-history fixture, full reports receive35 minutes and
+strategy extensions14 minutes; these are bounded budgets, not measured latency.
+
+Evidence: %TEMP%/gml-b-product-046edc497742/competition-product-catalog.json,
+SHA256afe55cb4785e38e22a2d1b3ab453f1c6456ffd3c5a87969b981017bdce166632;
+%TEMP%/gml-b-product-cceddfbba77b/component-result.json,
+SHA256974e907e76bc77e0719afe2c1ea3222c38e5fc990576f4bcb414c7bb0634cd06.
+The frozen SC32 catalog is
+4a42ee732b024f6067c4707a70d975360c23e400e6cb93519426b068dd416b29.
+Task databases are stopped and retained. The result's individual deadline cases
+are authoritative; its aggregate deadline flag was initially false in product
+mode, corrected in the verifier after this run without repeating unchanged cases.
+
+Preparation failures remain recorded in the task logs: an old unit fixture's
+source grants were too short; restricted migration metadata lookup used a
+schema-dependent lookup; and the synthetic session-policy transition omitted
+closing admission. Corrected fixtures/metadata queries passed without changing
+permissions or session protections. Exact-edit/read-path, formatting, connector
+argument and focused-type target-selection errors were corrected; no failed gate
+was relabelled or bypassed.
+
+Local admission/budget selection passed51 cases, then the affected admission,
+migration-lineage and capability selection passed101. Thirty-eight source/test
+owners passed strict typing;45 changed Python files passed Ruff lint/format.
+Complete backend/dual-target typing/CLI are NOT RERUN locally; actual material
+CI owns them. No UI/PDF or browser layout changed.
+
+Code delivery precedes separately approved adoption. Before adoption, rollback
+uses unchanged production SC30. After SC32, retain an SC32-compatible binary,
+close B admission and forward-repair; do not erase budgets or downgrade their
+audit/source/fee history. The final SC30-to-SC32 production plan must explicitly
+include both successors and the completed B flow before requesting adoption.
+
 ## Remaining required work
 
-Protected saved completion and the combined component/migration checks above are
-implemented; standard protected product admission, source-owner-to-model-owner
-orchestration and full product acceptance remain. Integrate and validate the V2
-timing candidate above with durable product
-registration/expiry, current session authorization, exact source permissions and
-complete cost accounting before any production adoption. The former300-second
+Protected saved completion, product admission and the combined component/migration
+checks above are implemented. Source-owner-to-model-owner orchestration through
+the protected BFF and full product acceptance remain. Bind the prepared V2 timing
+to the complete running flow, current session authorization, exact source
+permissions and complete accounting before production adoption. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read
 format only. Candidate33–53-minute report leases are bounded arithmetic, not
 observed latency, revised public policy or adopted runtime timeouts. Source

@@ -52,7 +52,9 @@ def test_extension_binds_exact_owned_original_after_unlocked_validation(
     ) -> ProductAttempt:
         assert received == context and report == REPORT
         reserved = unit.daily_products.reserve.call_args
-        candidate = unit.daily_products.reserve.side_effect(*reserved.args)
+        candidate = unit.daily_products.reserve.side_effect(
+            *reserved.args, **reserved.kwargs
+        )
         bound: ProductAttempt = candidate.attempt.bind_original(report, digest, NOW)
         return bound
 

@@ -124,7 +124,13 @@ def install(connection):
 
 
 def prepare(
-    resources, output, *, register=True, publication_sources=False, successor=False
+    resources,
+    output,
+    *,
+    register=True,
+    publication_sources=False,
+    successor=False,
+    product=False,
 ):
     proofs, originals = bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, runtime, url, roles, *_ = resources
@@ -152,11 +158,11 @@ def prepare(
                 is None
             )
         assert snapshot_data(admin) == before
-        if successor:
+        if successor or product:
             with migration.connect() as c:
-                pg._run_alembic(c, "upgrade", "r6bc0062")
-        # Ordinary component checks retain SC30. Combined saved-product checks
-        # use the exact successor before any product reservation or binding.
+                pg._run_alembic(c, "upgrade", "r6bp0063" if product else "r6bc0062")
+        # Ordinary component checks retain SC30. Saved/admission checks use
+        # their exact successor before any product reservation or binding.
     finally:
         migration.dispose()
 
@@ -243,7 +249,7 @@ def prepare(
         u.daily_products.operation(context, "strategy", run, bind=True)
         u.commit()
     before = snapshot_data(admin)
-    if not successor:
+    if not (successor or product):
         with admin.begin() as c:
             install(c)
     after = snapshot_data(admin)

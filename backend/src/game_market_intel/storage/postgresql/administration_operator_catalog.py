@@ -7,6 +7,7 @@ from game_market_intel.storage.postgresql import (
     administration_catalog,
     administration_notification_catalog,
     competition_catalog,
+    competition_product_catalog,
     controlled_policy_catalog,
     daily_product_completion_catalog,
 )
@@ -24,11 +25,27 @@ def admit_operator_administration_catalog(
     notifications: bool = False,
     completion: bool = False,
     competition: bool = False,
+    competition_product: bool = False,
 ) -> None:
     catalog: ModuleType
-    if sum((restoration, controlled, notifications, completion, competition)) > 1:
+    if (
+        sum(
+            (
+                restoration,
+                controlled,
+                notifications,
+                completion,
+                competition,
+                competition_product,
+            )
+        )
+        > 1
+    ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if competition:
+    if competition_product:
+        catalog = competition_product_catalog
+        expected = competition_product_catalog.COMPETITION_PRODUCT_SHA256
+    elif competition:
         catalog = competition_catalog
         expected = competition_catalog.COMPETITION_SHA256
     elif completion:

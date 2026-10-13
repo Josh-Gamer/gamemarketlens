@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v31-competition":
+    if profile == "gml-security-v32-competition-product":
+        from game_market_intel.storage.postgresql.competition_product_catalog import (
+            admit_competition_product_catalog,
+        )
+
+        admit_competition_product_catalog(connection)
+    elif profile == "gml-security-v31-competition":
         from game_market_intel.storage.postgresql.competition_catalog import (
             admit_competition_catalog,
         )

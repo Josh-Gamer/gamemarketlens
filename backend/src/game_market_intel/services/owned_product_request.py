@@ -13,7 +13,13 @@ from game_market_intel.daily_product_usage import (
     ProductStage,
     StageCharge,
 )
-from game_market_intel.research_reports.cost_policy import CostStage, ResearchCostPolicy
+from game_market_intel.research_reports.competition_product_authority import (
+    CompetitionProductAuthority,
+)
+from game_market_intel.research_reports.cost_policy import (
+    CostStage,
+    ResearchCostPolicy,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
@@ -31,6 +37,7 @@ class ProductStart:
     attempt: ProductAttempt
     replayed: bool
     strategy_plan: StrategyPlan | None
+    competition_authority: CompetitionProductAuthority | None = None
 
     @property
     def context(self) -> ProductExecutionContext:
@@ -52,14 +59,41 @@ def _charge(
     )
 
 
+def select_competition_authority(
+    uow: PostgresqlAuthenticatedPersistenceUnitOfWork,
+    *,
+    enabled: bool,
+    now: datetime,
+    kind: Literal["report", "strategy"],
+    model_plan: StrategyPlan | None,
+) -> CompetitionProductAuthority | None:
+    """Select the server catalog before reserving a new product.
+
+    Disabled composition preserves A without reading a newer database function.
+    An absent catalog permits A; a stale or malformed enabled catalog fails.
+    """
+    if not enabled or model_plan is None:
+        return None
+    authority = uow.strategy.competition_plan()
+    if authority is not None:
+        authority.require_current(uow.owner_user_id, now, kind, model_plan)
+    return authority
+
+
 class OwnedProductRequestService:
+    """Admission only; B composition is disabled until its schema is admitted."""
+
     def __init__(
         self,
         factory: Callable[[UUID], PostgresqlAuthenticatedPersistenceUnitOfWork],
         *,
         clock: Callable[[], datetime],
+        competition_enabled: bool = False,
     ) -> None:
+        if type(competition_enabled) is not bool:
+            raise PersistenceValidationError()
         self._factory, self._clock = factory, clock
+        self._competition_enabled = competition_enabled
 
     def read(self, owner: UUID, attempt_id: UUID) -> ProductAttempt | None:
         """Owned status only: no cleanup, policy refresh, write or dispatch."""
@@ -100,7 +134,14 @@ class OwnedProductRequestService:
             begin_extension,
         )
 
-        return begin_extension(self._factory, self._clock, context, report_id, kind)
+        return begin_extension(
+            self._factory,
+            self._clock,
+            context,
+            report_id,
+            kind,
+            competition_enabled=self._competition_enabled,
+        )
 
     def begin(
         self,
@@ -145,11 +186,22 @@ class OwnedProductRequestService:
             if language is not None:
                 translation = uow.report_translation.policy()
                 stages.append(_charge("language", "translation", translation))
+            authority = select_competition_authority(
+                uow,
+                enabled=self._competition_enabled,
+                now=self._clock(),
+                kind="report",
+                model_plan=plan,
+            )
             reserved = uow.daily_products.reserve(
-                context.attempt_id, context.request_sha256, "report", tuple(stages)
+                context.attempt_id,
+                context.request_sha256,
+                "report",
+                tuple(stages),
+                execution_budget=authority.budget if authority is not None else None,
             )
             if reserved.replayed:
                 # Canonical locks make a first-writer change here impossible.
                 raise PersistenceConflictError()
             uow.commit()
-        return ProductStart(reserved.attempt, False, plan)
+        return ProductStart(reserved.attempt, False, plan, authority)

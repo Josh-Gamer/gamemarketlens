@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v31-competition":
+    if revision == "gml-security-v32-competition-product":
+        from game_market_intel.storage.postgresql.competition_product_catalog import (
+            competition_product_snapshot,
+        )
+
+        return competition_product_snapshot(connection)
+    elif revision == "gml-security-v31-competition":
         from game_market_intel.storage.postgresql.competition_catalog import (
             competition_snapshot,
         )
@@ -393,7 +399,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v31-competition":
+    if revision == "gml-security-v32-competition-product":
+        from game_market_intel.storage.postgresql.competition_product_catalog import (
+            admit_competition_product_catalog,
+        )
+
+        admit_competition_product_catalog(connection)
+        return
+    elif revision == "gml-security-v31-competition":
         from game_market_intel.storage.postgresql.competition_catalog import (
             admit_competition_catalog,
         )

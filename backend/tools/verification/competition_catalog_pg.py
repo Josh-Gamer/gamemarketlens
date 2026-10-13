@@ -165,6 +165,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--product", action="store_true")
     parser.add_argument("--child", action="store_true")
     args = parser.parse_args()
     if not args.child:
@@ -181,6 +182,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--capture"] if args.capture else []),
+                *(["--product"] if args.product else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -191,7 +193,11 @@ def main():
     assert not args.output.exists()
     with installed_offline_cli_guards(), database(args.container) as resources:
         attest_offline_cli_guards()
-        prepare(resources, args.output, capture=args.capture)
+        prepare(resources, args.output, capture=args.capture and not args.product)
+        if args.product:
+            from tools.verification.competition_product_catalog_cases import verify
+
+            verify(resources, args.output, capture=args.capture)
 
 
 if __name__ == "__main__":

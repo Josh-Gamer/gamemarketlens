@@ -9,7 +9,10 @@ from uuid import UUID
 
 from game_market_intel.daily_product_usage import ProductAttempt, StageCharge
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.services.owned_product_request import ProductStart
+from game_market_intel.services.owned_product_request import (
+    ProductStart,
+    select_competition_authority,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceValidationError,
@@ -46,8 +49,10 @@ def begin_extension(
     context: ProductExecutionContext,
     report_id: str,
     kind: ExtensionKind,
+    *,
+    competition_enabled: bool = False,
 ) -> ProductStart:
-    if kind not in {"translation", "strategy"}:
+    if type(competition_enabled) is not bool or kind not in {"translation", "strategy"}:
         raise PersistenceValidationError()
     with factory(context.owner_user_id) as uow:
         if uow.owner_user_id != context.owner_user_id:
@@ -110,11 +115,26 @@ def begin_extension(
                     cost_policy=plan.cost,
                 ),
             )
+        authority = (
+            select_competition_authority(
+                uow,
+                enabled=competition_enabled,
+                now=clock(),
+                kind="strategy",
+                model_plan=plan,
+            )
+            if kind == "strategy"
+            else None
+        )
         reserved = uow.daily_products.reserve(
-            context.attempt_id, context.request_sha256, kind, stages
+            context.attempt_id,
+            context.request_sha256,
+            kind,
+            stages,
+            execution_budget=authority.budget if authority is not None else None,
         )
         if reserved.replayed:
             raise PersistenceConflictError()
         bound = uow.daily_products.bind_original(context, report_id, detail.json_sha256)
         uow.commit()
-    return ProductStart(bound, False, plan)
+    return ProductStart(bound, False, plan, authority)

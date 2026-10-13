@@ -40,6 +40,9 @@ from game_market_intel.daily_product_usage import (
 )
 from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.public_product_configuration import require_approved_public_plan
+from game_market_intel.research_reports.competition_product_budget import (
+    CompetitionProductBudget,
+)
 from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
@@ -282,20 +285,27 @@ class PostgresqlDailyProductRepository:
         request_sha256: str,
         kind: ProductKind,
         stages: tuple[StageCharge, ...],
+        *,
+        execution_budget: CompetitionProductBudget | None = None,
     ) -> DailyProductReservation:
-        """The server supplies the complete bound plan and request digest.
+        """Freeze the complete server plan; replay never grants another dispatch.
 
-        Replaying the same ID returns its original day/state even after midnight
-        or a policy change. A different scope or plan with that ID is a conflict.
-        It never authorizes the caller to dispatch an already dispatched stage.
+        The B catalog revision is immutable and is checked again by SQL when the
+        attempt is inserted. A budget cannot lengthen an existing attempt.
         """
         with self._locked(maintenance=True) as profile:
+            if execution_budget is not None and (
+                type(execution_budget) is not CompetitionProductBudget
+                or profile != "gml-security-v32-competition-product"
+            ):
+                raise PersistenceValidationError()
             prior = self._read(attempt_id)
             if prior is not None:
                 existing = prior[0]
                 if (
                     existing.request_sha256 != request_sha256
                     or existing.kind != kind
+                    or existing.execution_budget != execution_budget
                     or tuple(
                         (s.stage, s.reserved_units, s.cost_policy)
                         for s in existing.stages
@@ -319,6 +329,7 @@ class PostgresqlDailyProductRepository:
                 window=window,
                 created_at=now,
                 stages=stages,
+                execution_budget=execution_budget,
             )
             if any(s.state != "planned" for s in stages):
                 raise PersistenceValidationError()
@@ -426,6 +437,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v29-administration-notifications",
                         "gml-security-v30-bound-completion",
                         "gml-security-v31-competition",
+                        "gml-security-v32-competition-product",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -517,6 +529,7 @@ class PostgresqlDailyProductRepository:
                 if admit_product_transaction(self._session) not in {
                     "gml-security-v30-bound-completion",
                     "gml-security-v31-competition",
+                    "gml-security-v32-competition-product",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

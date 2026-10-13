@@ -1,7 +1,7 @@
-"""Candidate B-only immutable deadline and checked SC30 successor transforms.
+"""B-only immutable deadlines installed by the SC32 successor migration.
 
-No migration or current runtime installs these definitions. Historical products
-keep thirty minutes. A budget is accepted only on INSERT against the owner's
+Production adoption is separate from preparing these definitions. Historical
+products keep thirty minutes. A budget is accepted only on INSERT against the owner's
 enabled finite source catalog; later revocation cannot rewrite retained timing.
 """
 # Reviewed PostgreSQL literals.
@@ -77,8 +77,10 @@ BEGIN
         WHERE owner_user_id=NEW.owner_user_id
             AND revision=(budget->>'authority_revision')::bigint;
     IF catalog.owner_user_id IS NULL OR NOT catalog.enabled
+       OR catalog.plan->>'version' IS DISTINCT FROM 'strategic-competition-plan-v2'
        OR NOT EXISTS(SELECT 1 FROM gmi.competition_collection_control
-            WHERE owner_user_id=NEW.owner_user_id AND enabled AND plan=catalog.plan)
+            WHERE owner_user_id=NEW.owner_user_id AND enabled AND plan=catalog.plan
+                AND revision=catalog.revision AND receipts=catalog.receipts)
        OR NOT EXISTS(SELECT 1 FROM gmi.strategy_control
             WHERE owner_user_id=NEW.owner_user_id AND enabled AND plan=catalog.plan->'model_plan')
        OR jsonb_array_length(catalog.plan->'profiles')<>(budget->>'profiles')::integer
