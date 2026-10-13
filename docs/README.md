@@ -16,7 +16,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | Where are language, artwork and PDF records? | [Report language](project/report-language-translations.md), [saved artwork](project/saved-report-visual-live-acceptance.md), [artwork recovery](project/recovered-report-artwork.md), [reader PDF](project/reader-facing-research-pdf.md) |
 | Where are brand and interface decisions? | [Brand brief](project/frontend-brand-brief.md), [interface preferences](project/gamemarketlens-interface-preferences.md), [research backlog](project/research-experience-backlog.md) |
 | Where is historical evidence or retained local data? | [History ledger](history/milestone_history.md), [record index](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md), [local-data guide](guides/legacy/README.md) |
-| What has been reviewed or relocated? | [Current systematic review](project/documentation-reorganization.md#current-systematic-review), [per-file review register](project/documentation-library-inventory.csv), [historical relocation manifest](project/documentation-inventory.csv) |
+| Where is prior documentation maintenance evidence? | [Bounded review and scope decision](project/documentation-reorganization.md#bounded-entry-check-after-the-scope-change); earlier census and relocation evidence are linked there and are not default reading |
 
 ## Authority and document roles
 

@@ -2,11 +2,24 @@
 
 ## Current systematic review
 
-**PARTIAL — inventory complete; section review and planned cleanup continue.**
-Frozen start: pushed b9ce26e24c4c5771232e4093d31e780cc82b7138, October 13, 2026.
-Earlier entry shortening and three file merges remain first-batch work,
-not whole-library acceptance. [The register](documentation-library-inventory.csv)
-distinguishes reviewed dispositions, partial review and not-reviewed objects.
+**Scope narrowed by the user on October 13, 2026. Whole-library deep cleanup is
+no longer a goal of this maintenance round.** Stop exhaustive file/section review
+and size-reduction targets. This replaces the earlier completion requirement;
+unreviewed material is not reported as reviewed or completed.
+
+Retain delivered cleanup and finish the small source-history edit already in
+progress. The remaining bounded check covers visitor-facing product information,
+task-triggered rules, the rolling handoff and guide/code/test navigation. Then
+continue [B integration](competition-product-integration.md#remaining-required-work)
+and the original Goal. Historical material is read only when its migration,
+permission, fee, recovery, source or audit context is relevant; applicable
+constraints still bind.
+
+The following census and treatment table are the earlier batch's record, not an
+ongoing checklist. Frozen start: pushed
+b9ce26e24c4c5771232e4093d31e780cc82b7138, October 13, 2026.
+The [register](documentation-library-inventory.csv) retains reviewed, partial and
+not-reviewed distinctions. No new inventory or copied archive is required.
 
 ### Scope and measurement
 
@@ -24,13 +37,12 @@ are triage, not verified authority. Relative inline-link counts omit reference
 definitions, fixed proof inputs, scripts and external links; edits still inspect
 actual callers. Age or low inbound count does not establish disposability.
 
-Compare the same scope at the frozen baseline and each delivered commit:
-files/lines/bytes, gross additions/removals and net change, Markdown separately
-from support evidence, and README/AGENTS/handoff/docs-index reading volume.
-Include every addition, including this register. No physical-evidence copying
-or private-material read is required by the census.
+Earlier batch measurements used this same scope for files/lines/bytes,
+including additions such as the register, with Markdown and entry reading
+volume separate. The narrowed round has no further whole-library measurement
+or review obligation and authorizes no private-evidence inspection.
 
-### Completed treatment and remaining scope
+### Treatment recorded through 71820c2e
 
 | File / group | Disposition and retained material |
 | --- | --- |
@@ -47,8 +59,8 @@ or private-material read is required by the census.
 | Source acquisition fairness |1497→1393 lines;98,902→92,682 bytes. Early local design/search/preparation/rotation sections condensed; obsolete awaiting-login status replaced by its existing follow-up. Production receipt checked and retained exactly. Later durable/runtime/performance/browser chapters remain unreviewed for consolidation; this file is partial, not complete. |
 | New inventory | Required per-file register, with its full added size counted. The older September25 manifest remains relocation/reconstruction evidence, not today's census. |
 
-Current register: **13 reviewed baseline objects,3 partially reviewed,518 not
-reviewed**, plus the reviewed new register. The three deleted files had no
+Frozen register at71820c2e: **13 reviewed baseline objects,3 partially reviewed,
+518 not reviewed**, plus the reviewed new register. The three deleted files had no
 detected code/test/fixed-proof callers; their six image hashes remain at the
 merged owner. Original prose is recoverable at linked exact Git versions,
 without copying full archives. Review does not exempt retained large topics
@@ -67,13 +79,23 @@ runtime contract or production configuration. Later CI needs its own actual
 commit result; old browser/runtime/database/provider results are not rerun or
 renewed by prose changes.
 
-Next review: remaining source-acquisition-fairness sections, then
-protected-administration-policy, remaining ledger/handoff sections and remaining
-guides/contracts/history/uncertain groups. Frozen Auth0 inputs and archive/manifest
-sets require hash/custody dependency review before modification.
-**Completion requires every baseline/addition to have a justified disposition,
-planned cleanup and reference repair finished, and unresolved items explicit.**
-Inventory coverage alone is insufficient. No new production or paid-call scope.
+### Bounded entry check after the scope change
+
+| Entry | Finding and treatment |
+| --- | --- |
+| README / GitHub name, About, Website | Introduction, online experience and local-development quick start retained. At the user's follow-up request, duplicate CLI detail was replaced by the supplied navigation sentence to the existing development guide, which already links offline verification and retained-data maintenance. GitHub readback confirmed Josh-Gamer/gamemarketlens, the approved About text and https://gamemarketlens.com/; metadata and private visibility were unchanged. |
+| AGENTS | Common boundaries plus task/risk-triggered modules; history is reference-only when relevant. Compatibility anchors are navigation, not a reading list. Reused without new rules. |
+| Handoff | Replaced the obsolete full-library priority with B's next work; historical execution/custody detail stays at linked owners and the exact prior snapshot. Open duties are not waived. |
+| Docs index / feature map | Existing reader-task index and feature→frontend→API→backend→test→dependency map suffice. Only the index's active-census label and B's stale maintenance priority needed correction. |
+
+The already-started source waiting/queue history was condensed with failures and
+bounds intact; later migration, cost and performance receipts were not rewritten.
+The register remains a frozen partial-review record, not a continuing work queue.
+No further exhaustive review, new inventory, size quota or long cleanup report is
+scheduled. Local checks and actual material CI validate this bounded delivery;
+runtime/browser/provider tests are not renewed by documentation edits.
+No new production or paid-call scope is granted. Continue the original Goal
+after this delivery; whole-library deep review was **not completed**.
 
 ## Historical September 25 reorganization
 

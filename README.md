@@ -85,15 +85,7 @@ python -m venv .venv
 
 Codex worktrees use automatic Environment Setup instead; agents must follow [AGENTS](AGENTS.md) rather than manually repairing dependencies.
 
-For a credential-free verification path from `backend/`, supply a new empty external directory:
-
-```powershell
-.venv\Scripts\python.exe -m tools.verification.offline_cli_smoke --output-root <new-external-task-owned-directory>
-```
-
-Replace the placeholder with a real repository-external task-owned path. The verifier runs two isolated formal-report CLI paths and creates one mock Markdown/JSON pair, with network/provider isolation. Ordinary product commands under ambient provider configuration are not automatically offline.
-
-For local application development, from `backend/`:
+For local application development, run from `backend/`:
 
 ```powershell
 .venv\Scripts\python.exe -m uvicorn game_market_intel.api.app:app --reload
@@ -111,14 +103,4 @@ npm run dev
 
 Vite uses127.0.0.1:5173 and the backend defaults to127.0.0.1:8000. See [local development](docs/guides/local-development.md) for port/profile/history settings. These commands were statically checked for this documentation update; no server or provider was run to validate them.
 
-## Other development surfaces
-
-The default local API uses filesystem reports without implicit accounts or
-PostgreSQL. The [maintenance backend/CLI](docs/guides/legacy/README.md) is an
-explicit-root read/delete path for retained data; the former generation/capture
-workbench is retired. The [optional extension](webextension/README.md) has
-separate formal, offline and hosted acceptance boundaries.
-
-Commands above were statically checked; this documentation update does not
-claim a fresh server, provider or public acceptance run. For current work and
-open gates, use the [rolling handoff](PROJECT_HANDOFF.md).
+开发、离线验证与历史本地数据维护，请参阅[开发文档](docs/guides/local-development.md)。

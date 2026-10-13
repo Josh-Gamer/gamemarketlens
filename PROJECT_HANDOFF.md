@@ -6,97 +6,64 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-Prioritize the [systematic documentation review](docs/project/documentation-reorganization.md#current-systematic-review).
-Its 534-object inventory starts at pushed b9ce26e2; section review and substantive
-cleanup are partial. Earlier entry shortening and three file merges remain
-completed first-batch work, not completion of the whole documentation library.
+Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
+from its delivered publication checkpoint. The collection accounting/publication
+components are dormant; candidate SQL, B budgets and successor adoption are not
+active on production SC30. Preserve the separate strategic drafts.
 
-The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
-is at a safe delivery node; candidate SQL and product budgets stay inactive.
-Retain completed [feature navigation](docs/architecture/overview.md),
-[bounded code-candidate analysis](docs/project/runtime-capability-convergence.md),
-branding and the accepted independent Render configuration route. No additional
-Blueprint repair, code deletion or repeated foundation review is scheduled.
+The user narrowed documentation work to product clarity and task/code navigation.
+**Whole-library deep cleanup is no longer a goal of this round.** Delivered
+entry/file/rule improvements remain. The
+[bounded review and scope decision](docs/project/documentation-reorganization.md#bounded-entry-check-after-the-scope-change)
+retain what was checked; the earlier census is partial historical evidence,
+not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-The [runtime baseline](docs/project/runtime-baseline.md) owns adopted SC30,
-sessions and platform facts. The
-[Render configuration runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current)
-owns Dashboard/API configuration management, the rebuilding-reference boundary,
-readback and restoration. CI-gated code deployment remains enabled.
+1. Compose B with worker-owned source accounting/publication, fresh authorization,
+   current daily/execution registration, model scheduling, cancellation and
+   immutable saved reads. The [B record](docs/project/competition-product-integration.md)
+   owns exact component evidence, failures and remaining acceptance.
+2. Prepare its versioned successor migration and least-privilege/deploy/rollback
+   plan, then complete protected BFF/UI/report/Evidence/PDF acceptance. Production
+   adoption and live calls still require their applicable independent authority.
+3. Continue C/D, quality-workflow comparison, security and architecture assessment
+   in the existing Goal. Do not repeat completed administration, runtime
+   convergence, reader fixes, branding or repository renaming.
 
-After the documentation review's stated completion conditions, continue
-[remaining B integration](docs/project/competition-product-integration.md#remaining-required-work):
-worker-owned orchestration, current authorization/accounting and immutable saved
-reads, then successor migration and product UI/PDF acceptance. Continue C/D,
-quality-workflow comparison, security and architecture assessment afterward.
-Do not repeat completed management, runtime-capability or reader repairs.
+Use current owners rather than historical snapshots:
 
-Render/Neon retain their original resource IDs under gamemarketlens. GitHub is
-Josh-Gamer/gamemarketlens. The independent-management route replaces the earlier
-Blueprint deferral; it does not claim the platform's old empty-list cause was
-repaired. No Blueprint is active and no automatic configuration sync is enabled.
-
-The [shutdown receipt](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
-retains unrun active-work shutdown acceptance. The later name/sync reads closed
-the post-restoration API gap. Do not repeat the PATCH that cleared build filters.
-
-This maintenance batch has no authority for production database work, account
-changes, user-data deletion or new provider/model calls. Other drafts remain
-untouched. Tests, current Git/CI/deploy status and any blockers belong to the
-maintenance record; pending observations must not be reported as passed.
-
-## Detailed evidence and superseded snapshots
-
-Completed receipts no longer accumulate in this rolling entry. Their exact
-pre-cleanup bytes, dates, failures, unknowns and provenance remain available at
-[the frozen d3cc257b handoff](https://github.com/Josh-Gamer/game-market-intelligence-agent/blob/d3cc257bff10f7d4f8006391519650565f45e564/PROJECT_HANDOFF.md#L19-L2625).
-This is a committed evidence reference, not current approval or a second
-maintained snapshot. No complete archive copy was created.
-
-Use the maintained topic owners for further work:
-[bound completion/time](docs/project/bound-product-completion.md),
-[report artwork repair](docs/project/recovered-report-artwork.md),
-[reader/language](docs/project/library-reader-language.md),
-[management notifications](docs/project/administration-notifications.md),
-[runtime convergence](docs/project/runtime-capability-convergence.md),
-[report language](docs/project/report-language-translations.md),
-[execution/fees](docs/project/durable-research-scheduling.md),
-[automatic recovery](docs/project/automatic-model-recovery.md), and
-[PDF](docs/project/reader-facing-research-pdf.md).
-
-## Historical joint checkpoint and continuing obligations
-
-The earlier authorized one-root execution ended; [joint readiness](docs/project/joint-live-readiness.md) retains its original prerequisites, and [joint acceptance](docs/project/joint-live-acceptance.md) states exactly what passed. Do not repeat Generate to reconstruct missing response evidence or erase retained failures. Future live work requires its applicable game/use/quota/capacity/window and separate budgets; prior report deletion or security-day limits grant none.
-
-The remaining capture issue is reproducible across origins despite continuous draining; internal tool cause and historic missing events remain unknown. Same-origin capture improvements are task-local and do not constitute a general proof framework. Wider report usefulness and the retained lifecycle/public/human gates remain separate work; no duplicate joint/V2/account-error foundation is scheduled.
-
-[Adopted frontend/brand brief](docs/project/frontend-brand-brief.md) now governs the delivered R6 implementation. Remaining author/human acceptance, missing original-main visual baseline and native tool gaps are distinguished above; production Node-version synchronization is now completed; broader real joint acceptance is not closed by the redesign.
-
-## Custody and high-risk reminders
-
-Historical custody deadline comparison at **2026-09-28T17:31:24Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
-
-| Original scope | Deadline UTC |
+| Question | Owner |
 | --- | --- |
-| Two Reviews roots/receipts and four named pre-migration backups |2026-09-25T16:00:00Z |
-| R5 finite recovery/revalidation/capacity/performance evidence |2026-09-26T16:00:00Z |
-| ITAD parent/child and necessary receipts |2026-09-27T16:00:00Z |
-| Registration mail and bounded receipts |2026-09-28T16:00:00Z |
-| GPT-6 usage / OpenCritic root and approved copies/receipts |2026-09-30T16:00:00Z |
+| Adopted schema, session and platform facts | [Runtime baseline](docs/project/runtime-baseline.md) |
+| Deployment/configuration and remaining shutdown risks | [Render runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current) |
+| Rules and feature/code/test navigation | [AGENTS](AGENTS.md), [docs index](docs/README.md), [feature map](docs/architecture/overview.md) |
+| Source support and open obligations | [Source support](docs/product/source-support.md), [responsibilities](docs/project/responsibilities.md) |
+| Retention, unresolved dispositions and recovery | [Custody](docs/project/custody.md), the affected [operations guide](docs/operations/README.md) |
 
-At or after a deadline, disposition needs applicable explicit authority and exact identity; the preceding custody slice authorized only its named expired targets. The current image-cache closure authorizes only its exact admission, not cleanup or extension of these retained objects. Report deletion does not dispose of separate backups/receipts. D1–D4 must not be restored; baseline.json/final-files.json deadlines remain unknown. Long-lived service/security records do not inherit receipt TTLs.
+Independent Render Dashboard/API configuration management and CI-gated code
+deployment are adopted; Blueprint auto-sync is off and no active Blueprint
+remains. No additional Blueprint repair is scheduled. Current resource IDs and
+settings belong to the runtime/runbook owners, not another receipt here.
 
-Four earlier Neon deletion operations have closed condition C and unknown platform terminal state. Preserve their original IDs/HTTP200/absence/UNABLE TO VERIFY without requery/redelete. The two earlier credential incidents plus the preceding typed-absence slice's migration-password exposure/author-reported rotation remain distinct, with unknown residual copies; never read old secret/helpers or claim historical erasure.
+## Open constraints and historical evidence
 
-## Complete retained responsibilities
+Read only the history relevant to the affected migration, permissions, fees,
+recovery, sources or audit. Necessary constraints still bind. Do not interpret
+a historical status as current adoption or a dated approval as fresh authority.
 
-[Responsibility register](docs/project/responsibilities.md) retains full A–I, seven workstreams and R1–R8. G17AH remains sole34-row/DA. G15/G17AK, G16A, G16H and explicit later supersession apply. G18I changes demo applicability, not old failed/unrun gates.
+Custody expiry is neither deletion nor extension permission. Unknown deadlines,
+platform terminal states, missing original responses, failed/unrun acceptance
+and earlier credential-incident uncertainties remain at their topic owners.
+This entry's earlier detailed custody and joint checkpoint statements are
+preserved in the [exact preceding handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
+No retained object was inspected, deleted or newly accepted by this edit.
 
-Real owner export/full closure/current recovery, sustained research/abuse/source public-use, sustainable public onboarding/post-trial rights, production notification-loss isolation, dependency/browser/native support and real3-nondeveloper/4-game acceptance remain open. The bounded r5na0027 adoption and one real no-reset first-entry/relogin gate are now accepted; they do not establish a15-minute worst-case guarantee or close DA/6a/6b/W8.
-
-G17AG amended-byte final regression remains **OMITTED BY USER — NOT PASSED**. Generic proof scheduled=0; no sixth generic native proof. Fixed v0.9 and exact Release requirements remain unchanged. This task is not Release-qualified.
+G17AH remains the sole34-row/DA authority. G17AG amended-byte final regression
+remains **OMITTED BY USER — NOT PASSED**; generic proof scheduled=0, no sixth
+generic native proof. Full public/joint/human/recovery/Release acceptance is not
+closed; consult the [responsibility register](docs/project/responsibilities.md)
+for the affected duty. The existing Goal remains active.
 
 ## Historical navigation and compatibility
 

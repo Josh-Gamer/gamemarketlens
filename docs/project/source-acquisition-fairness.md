@@ -188,103 +188,72 @@ addressed next; whole-path and SC23 adoption were not yet accepted.
 
 ## Waiting semantics and dispatch fences, October9 11:04UTC
 
-Queue admission refusal and exhausted pre-dispatch waiting now retain separate
-source_queue_busy/source_wait_expired reasons in actual identity aggregation,
-optional preparation, report outcomes, BFF errors and English/Simplified/
-Traditional copy. Ordinary provider timeout/permission/network errors retain
-their separate meaning. An unstarted source cannot claim attempts, responses
-or start timestamps in either Python or browser validation. Shared publication
-copy is ready for PDF; this is not a rendered-PDF acceptance result.
+This local checkpoint separated source_queue_busy (admission refusal) from
+source_wait_expired (pre-dispatch exhaustion) across identity, preparation,
+reports, BFF errors and English/Simplified/Traditional copy. Provider timeout,
+permission and network errors kept their meanings. Python/browser validation
+forbade attempts, responses or start timestamps on unstarted sources; shared PDF
+copy was prepared, not rendered-PDF accepted.
 
-Browser search/prepare response limits now match candidate server120/300s
-budgets plus15s for receiving completion, without extending server/session
-limits or adding replay. Read/image/product response limits are unchanged.
-Report HTTP checks the exact owner/provider/run-stream turn before acquiring a
-committed source permit and again before sending. A broken fence hard-stops;
-a post-permit refusal finishes the permit without refunding its occupation.
-Late inherited child contexts cannot borrow a completed turn.
+Browser search/preparation limits became the candidate server120/300s plus15s
+receive allowance; server/session and other response limits did not grow.
+Dispatch checked the exact owner/provider/run-stream turn before permit and
+send. Broken fences stopped dispatch; a post-permit refusal finished the permit
+without refund. Late inherited contexts could not borrow a completed turn.
 
-Focused offline results:38 cases passed for projection/schema/preparation;
-56 passed for scheduled report/fences and legacy source/lifecycle regressions.
-The final18-case projection suite also covers optional OpenCritic/ITAD wait
-refusal through the actual BFF preparation builder while retaining canonical
-Steam preparation. These use synthetic storage/HTTP/model responses, not
-PostgreSQL, paid calls or persistence/resource acceptance. Frontend five-file
-canonical Vitest passed57 with zero matching processes before launch; it covers
-three-language regional preparation/error copy, response deadlines, no replay,
-old report readability and refusal of invented attempts. TypeScript passed.
-Ruff lint/format and strict mypy passed all40 changed/new Python files.
+| Checkpoint evidence | Result / retained limitation |
+| --- | --- |
+| Projection/schema/preparation |38 passed; final18-case projection additionally covered optional OpenCritic/ITAD refusal through the BFF while retaining canonical Steam preparation. |
+| Scheduled report and legacy source/lifecycle fences |56 passed with synthetic storage/HTTP/model responses; no PostgreSQL, paid, persistence or resource acceptance. |
+| Frontend | Five-file canonical57 passed after zero-process preflight; three-language errors, deadlines/no replay, old-report readability and no invented attempts. TypeScript passed. |
+| Static | Ruff/format and strict mypy passed40 changed/new Python files. |
 
-Retained failures:pytest19 had23 passes/15 failures (new tests used the wrong
-HTTP error key and fixture tuple arity; frontend outcome enum order drifted).
-After correction,pytest20 had36 passes/two new-test failures because strict
-Python validation received JSON lists; validating the actual JSON encoding
-preserved the semantic assertion andpytest21 passed38. Pytest22 passed56;
-23/24 passed18 (the latter adds an explicit result-type assertion). Initial
-mypy11 found nullable-message and category-union errors in the new tests;
-12/13 passed40 after precise typing. A Ruff invocation resolved untracked
-paths relative to backend incorrectly and reported12 missing files; root-based
-paths corrected it. Subsequent lint findings were line lengths/import layout,
-resolved by exact edits. Bounded read/path mistakes and pre-write literal
-refusals changed no target bytes. No failed check is relabelled a pass.
+Failures remain: pytest19 had23 passes/15 failures (wrong test error key/tuple
+arity and frontend enum order); pytest20 had36 passes/two failures from strict
+validation of JSON lists. Actual JSON validation preserved assertions and
+pytest21 passed38;22 passed56;23/24 passed18, with24 adding explicit result type.
+Mypy11 found nullable-message/category-union test errors; precise typing made
+12/13 pass40. A wrong-root Ruff invocation reported12 missing files; corrected
+paths/layout passed. Read/path and literal-precondition refusals changed no bytes.
 
-Pending: source lifecycle SQL/global/provider/unknown fencing, predecessor
-catalog compatibility and migration/rollback, activation, whole-path load,
-report acquisition budget, cleanup and protected browser/PDF/resource gates.
-Runtime construction still uses SC22; no material Git/CI delivery or production
-adoption is claimed. No source/model/image requests ran in this checkpoint.
+Durable SQL, migration and protected product/load/browser/PDF gates were still
+open at this SC22 checkpoint; their later results follow below. No live calls
+or material delivery occurred at this stage.
 
 ## Durable queue checkpoint, October9 11:21UTC
 
-Native fetch/FETCH_HEAD/local main/origin/direct remote and GitHub again agreed
-on98629ddc. The existing candidate branch and dirty files were retained.
+Native and connector authority agreed on98629ddc; candidate work was preserved.
+The candidate queue bound owner/operation/provider/step/purpose/session/
+credential/policy, with total2, provider1, waiting12, owner6,14–44s provider
+lifecycles and maximum90s wait shortened by a complete-service latest start.
+Duplicate or replacement operation/provider/step IDs could not reset tickets.
+Owner rotation preferred eligible idle owners and prevented arrival overtaking.
 
-The candidate source_schedule_schema now adds a durable queue with total2,
-provider1, waiting12, owner6, fixed provider lifecycles14–44s, maximum90s wait
-and a latest start that reserves the complete lifecycle. Requests are bound to
-owner, operation, provider, step, purpose, session, credential and policy.
-Duplicate request IDs or replacement IDs for the same operation/provider/step
-cannot reset a ticket. SQL rotates owners after service; eligible idle owners
-precede already-active owners. New arrivals do not overtake queued owners.
+Locks were ordered policy→current owner→source control. The latter updated only
+queue/rotation rows, acquiring no foreign owner/trial/allowance/model lock.
+Expiration kept terminal evidence and old occupations while freeing execution
+capacity; it did not prove remote termination or token cleanup. Runtime command
+access granted no raw queue-table access.
 
-Its short lock order is policy, current owner, then source control. Under that
-control lock it updates only queue/rotation rows; it acquires no foreign owner,
-trial, allowance or model lock. Expiration retains terminal queue evidence,
-releases execution capacity and leaves all old tables and source occupations
-unchanged. This proves neither remote termination nor successful token cleanup.
-Authenticated principals have command access, no raw queue-table access.
+Native run3 (PostgreSQL18.6, cluster979f8fde3845, three synthetic session proofs)
+passed rollback and six groups: same-provider/global2 competition; owner
+rotation;12-waiting/6-owner bounds; duplicate/session/owner/budget refusal;
+expired-worker release with its owner row separately locked; ACLs and final
+zero waiting/running. Predecessor rows were unchanged. Explicit expiry clocks
+were not slow-provider measurements; HTTP/model/image/production SQL were zero.
+External source-pg-3/source-queue.json and log retain exact results.
 
-The new source_schedule_pg verifier bootstraps a fresh labelled PostgreSQL18.6,
-admits exact SC22, checks installation rollback and executes restricted SQL
-with the existing three synthetic session proofs. Run3/cluster979f8fde3845
-passed six groups: simultaneous same-provider claims and global2; owner
-rotation under later arrivals; twelve-waiting/six-owner bounds; duplicate,
-changed-session/cross-owner and insufficient-budget rejection; expired-worker
-release while that owner's row is independently locked; and table ACL/final
-zero waiting/running occupations. All predecessor data was unchanged.
-Expiry is an explicit timestamp boundary simulation, not real slow-provider
-latency. HTTP/provider/model/image calls and production SQL were zero.
-Evidence is retained in task-external source-pg-3/source-queue.json and its log.
+Run1 rolled back a SQL CASE syntax error; parentheses corrected it. Run2's
+to_regclass probe failed after rollback because the migration login lacked
+schema usage; pg_class/pg_namespace inspection fixed the verifier without grants.
+A noncanonical mypy invocation traversed untyped verification tools and failed
+with2063 errors/107 files. Canonical src/tests scope was unchanged; focused new
+schema typing and three-file Ruff/format passed. After run3 only verifier
+formatting changed. All three clusters stopped and remained retained.
 
-Retained failures:run1 rolled back a SQL CASE condition syntax error; parentheses
-corrected that expression. Run2 passed installation rollback but its extra
-to_regclass read failed because the migration login lacks direct schema usage.
-The verifier now checks pg_class/pg_namespace without widening permissions;
-run3 passed. Initial Ruff findings were line lengths/wrapping, corrected by
-literal edits. A noncanonical mypy invocation incorrectly included the untyped
-verification-tools graph and reported2063 errors in107 files. That invocation
-is failed, not a type pass. The unchanged canonical type scope is src/tests,
-confirmed in pyproject/CI; focused typing of the new production schema module
-passed. Ruff lint/format passed all three new files. The final verifier edit
-after run3 changes formatting only. All three synthetic clusters are stopped
-and retained; no interfering verifier process remains.
-
-This checkpoint is queue preparation, not an SC23 migration or product adoption.
-Parent/source permit binding, dispatch-time clocks, old-unknown classification,
-the async runtime adapter, exact successor catalog/migration, integrated
-load/reads/PDF/browser evidence and material Git/CI remain required. Runtime
-still constructs the legacy SC22 source gate. No delivery or production change
-is claimed.
+This was queue preparation, not adoption. Parent/permit binding, dispatch
+clocks, old-unknown handling, adapter, successor catalog and product/resource/
+browser/PDF evidence were then pending; their outcomes follow below.
 
 ## Parent fences and async composition, October9 UTC
 

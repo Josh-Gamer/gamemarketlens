@@ -20,9 +20,10 @@ with adopted SC30 and retained liabilities; this review performs no schema read.
 ## Bounded document disposition
 
 This was the first maintenance batch, not a completed library-wide review.
-The [systematic review](documentation-reorganization.md#current-systematic-review)
-owns the subsequent full inventory and outstanding section-level decisions.
-Original prose remains in Git at 7f853b1b; no new full archive copy was created.
+The [later scope decision](documentation-reorganization.md#current-systematic-review)
+retains the partial census and delivered cleanup; the user ended exhaustive
+review in favor of product clarity and task/code navigation. Original prose
+remains in Git at 7f853b1b; no new full archive copy was created.
 
 ### Actual file consolidation at 7f853b1b
 
