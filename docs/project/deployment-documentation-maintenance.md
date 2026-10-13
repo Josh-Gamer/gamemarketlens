@@ -99,7 +99,7 @@ must not be silently filled from repository defaults or an old receipt.
 | --- | --- | --- |
 | Repository / branch | main; repository implicit in Blueprint | Josh-Gamer/game-market-intelligence-agent, main: aligned |
 | Service / runtime / plan | gmi-portfolio / python / 0.5c-512mb | Same visible service, Python 3 and 0.5c-512mb: aligned |
-| Instances | 1 | Current instance count not independently read; earlier one-instance adoption retained |
+| Instances | 1 | Compute page independently shows 1 instance and Autoscaling Off: aligned |
 | Build / start | Protected frontend build; render_entry module | Exact command text aligned; no pre-deploy command |
 | Health check | /health/ready | Aligned |
 | Service auto-deploy | checksPass | After CI Checks Pass: aligned |
@@ -127,7 +127,21 @@ one actual CI-gated automatic deployment, not a guarantee about every future run
 ## Shutdown adoption proposal — NOT APPLIED
 
 Proposed scope: only service `srv-daj0dkm7bikc73aac6g0` field
-`maxShutdownDelaySeconds` to **300** via the documented single-service update.
+`serviceDetails.maxShutdownDelaySeconds` to **300**. The public
+[Update service schema](https://api-docs.render.com/openapi/render-public-api-1.json)
+places this field inside serviceDetails for web services. The exact proposed
+request is PATCH /v1/services/srv-daj0dkm7bikc73aac6g0 with only this JSON body:
+
+```json
+{"serviceDetails":{"maxShutdownDelaySeconds":300}}
+```
+
+The authenticated GET of that same service must first establish S at
+serviceDetails.maxShutdownDelaySeconds. Do not read or print unrelated fields.
+The [Update service reference](https://api-docs.render.com/reference/update-service)
+separates saving configuration from deploying it: a successful PATCH alone
+does not prove the running instance adopted the change. No authenticated
+request or configuration write was made while checking this public schema.
 Keep Uvicorn request cancellation at **25**, Blueprint Auto Sync **No** and
 service auto-deploy **checksPass**. No migration, new worker, scaling, environment
 replacement, model call or source acquisition is included. The repository's
@@ -151,17 +165,20 @@ Preconditions and exact change:
    deployment is in progress. Re-read the fields above and check supported
    update semantics. Use existing authorized access only; no new API key or
    permission is implied.
-3. After the user's separate production approval, update only
-   `maxShutdownDelaySeconds: 300`; never submit the entire Blueprint or a full
-   service/environment object. If a field-scoped authenticated update is not
-   available, stop for a specific operator-assisted alternative.
-4. Independently read back 300 and the preserved sync/deploy/build/start/health/
-   plan/branch fields. Record any platform-triggered deployment and its actual
-   outcome. Do not label the change adopted from a successful save alone.
-5. Update only the corresponding YAML declaration and its exact contract
-   assertion through normal Git/CI, so later authorized synchronization cannot
-   silently restore 30. While sync is paused, that commit is a declaration, not
-   evidence that it changed the platform.
+3. After the user's separate production approval, send only the nested
+   field-scoped PATCH shown above; never submit the entire Blueprint or a full
+   service/environment object. If existing authenticated access cannot perform
+   that operation, stop for a specific operator-assisted alternative.
+4. Independently GET the service and confirm 300 plus preserved sync/deploy/
+   build/start/health/plan/branch values. Treat this as saved configuration,
+   not deployed-instance proof. The API write does not itself trigger a deploy.
+5. Update the corresponding YAML declaration and its exact contract assertion
+   through normal Git/CI. That business-classified commit uses the existing
+   checksPass automatic deployment; verify its exact SHA and Live result.
+   Do not call the deploy API, manually restart, or resume Blueprint sync.
+   If automatic deployment does not occur, stop and request a specific remedy.
+   Record the first confirmed deployment using the saved configuration; do not
+   assert it retroactively protected the outgoing old instance.
 
 Verification after adoption:
 - Confirm an ordinary authorized business commit still waits for its actual CI,
@@ -177,8 +194,10 @@ Verification after adoption:
 
 Restoration:
 - On unexpected field drift or failed validation, stop further adoption.
-  Restore only this field to the recorded S using the same authorized field-
-  scoped operation, then independently read it back.
+  Restore only serviceDetails.maxShutdownDelaySeconds to the recorded S with
+  the same nested PATCH and independently GET it. Restoration of saved
+  configuration is distinct from confirmed instance adoption; use the normal
+  CI-gated configuration-declaration commit for the required deployment.
 - Keep Auto Sync No and checksPass throughout. Do not use whole Blueprint sync
   as rollback. A compatible code rollback is separate from configuration
   restoration and must not downgrade the database or erase held fees.
@@ -309,10 +328,17 @@ The concrete clause replacements are:
   remains: documentation-reorganization.md points at the already-absent
   PROJECT_HANDOFF.md#current-slice-and-delivery; this batch does not expand into
   historical link repair.
-- Actual maintenance CI/deployment follow the material commit. The preceding
-  B CI/deploy proves the existing automation only; it is not acceptance of
-  maintenance bytes. Record actual outcomes from the pushed SHA/run/deploy,
-  without a mandatory second documentation commit.
+- Material maintenance commit cfd3d8f518d2a9e21edf29f418916d6a4af6fa21 passed
+  [actual CI 38362161510](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38362161510/job/115178668497)
+  at 07:31:32 UTC on October 13. Full backend pytest: 13,538 passed and two
+  configured skips; both complete typing targets passed 1,163 source files;
+  guarded CLI passed two paths with zero provider calls. The backend-only
+  classifier correctly skipped frontend/extension gates; no product UI changed.
+  Render [dep-db6tsm4s728c739ag56g](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db6tsm4s728c739ag56g)
+  identifies that exact SHA, Auto-Deploy at 07:31:36 UTC and Live at 07:33:16 UTC.
+  No manual deploy or Blueprint sync triggered it. The subsequent field-scoped
+  proposal clarification contains documentation only; its eventual push/CI
+  must still be independently checked and must not be preclaimed here.
 
 Preparation failures are retained: guessed filenames/Windows wildcard reads,
 a browser navigation timeout followed by successful state read, an overlong

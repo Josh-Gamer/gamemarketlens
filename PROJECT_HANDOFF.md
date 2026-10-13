@@ -6,12 +6,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Current work
 
-The deployment, documentation, rule and brand maintenance batch is active on
-`codex/deployment-docs-maintenance`. Its
+The deployment, documentation, rule and brand maintenance material passed
+Git, actual CI and automatic deployment. Its
 [primary record](docs/project/deployment-documentation-maintenance.md) owns
-verification, configuration differences and the production proposal.
-B reached a safe independent delivery checkpoint first; the overall Goal remains
-active. No mandatory second push or per-edit ledger/acceptance document applies.
+verification, configuration differences and the unapplied production proposal.
+B product integration resumes after the proposal clarification is delivered;
+the overall Goal remains active. No mechanical second push or per-edit record applies.
 
 ## Current state and next steps
 
@@ -20,9 +20,9 @@ has reached its independent Git/CI/automatic-deployment checkpoint. It remains
 dormant and does not complete B. The [runtime baseline](docs/project/runtime-baseline.md)
 owns adopted SC30, sessions, platform and controlled-access facts.
 
-1. Finish the bounded [deployment/documentation maintenance](docs/project/deployment-documentation-maintenance.md).
+1. Deliver the [field-scoped shutdown proposal](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied).
    Blueprint Auto Sync stays paused; service deployment remains CI-gated.
-   A single-setting shutdown proposal requires separate production approval.
+   Its actual old setting must be read before separately approved adoption.
 2. Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work):
    durable collection publication, product orchestration, successor adoption and
    BFF/UI/Evidence/PDF acceptance. Keep its candidate SQL and budgets inactive.
