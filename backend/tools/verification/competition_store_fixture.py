@@ -123,7 +123,9 @@ def install(connection):
     connection.exec_driver_sql("RESET ROLE")
 
 
-def prepare(resources, output, *, register=True, publication_sources=False):
+def prepare(
+    resources, output, *, register=True, publication_sources=False, successor=False
+):
     proofs, originals = bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, runtime, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -150,8 +152,11 @@ def prepare(resources, output, *, register=True, publication_sources=False):
                 is None
             )
         assert snapshot_data(admin) == before
-        # Seed the ordinary product through its unchanged SC30 catalog below.
-        # Candidate runtime admission is a separate, still-pending gate.
+        if successor:
+            with migration.connect() as c:
+                pg._run_alembic(c, "upgrade", "r6bc0062")
+        # Ordinary component checks retain SC30. Combined saved-product checks
+        # use the exact successor before any product reservation or binding.
     finally:
         migration.dispose()
 
@@ -238,11 +243,14 @@ def prepare(resources, output, *, register=True, publication_sources=False):
         u.daily_products.operation(context, "strategy", run, bind=True)
         u.commit()
     before = snapshot_data(admin)
-    with admin.begin() as c:
-        install(c)
+    if not successor:
+        with admin.begin() as c:
+            install(c)
     after = snapshot_data(admin)
     new_tables = (*store.TABLES, *registration.TABLES, *publication.TABLES)
-    assert {k: v for k, v in after.items() if k not in new_tables} == before
+    assert {k: v for k, v in after.items() if k not in new_tables} == {
+        k: v for k, v in before.items() if k not in new_tables
+    }
     report = json.loads(originals[0])["report"]["report_id"]
     rows = [CollectionReceipt(call=call).model_dump(mode="json") for call in plan.calls]
     with admin.begin() as c:

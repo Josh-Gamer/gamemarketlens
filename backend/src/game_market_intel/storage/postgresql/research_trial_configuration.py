@@ -128,6 +128,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v27-controlled-policy",
             "gml-security-v28-account-restoration",
             "gml-security-v29-administration-notifications",
+            "gml-security-v31-competition",
             "gml-security-v30-bound-completion",
         }:
             from game_market_intel.storage.postgresql.controlled_policy_catalog import (

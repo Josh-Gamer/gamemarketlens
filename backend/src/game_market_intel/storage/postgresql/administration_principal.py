@@ -82,12 +82,14 @@ def admit_administration_principal(
         "gml-security-v28-account-restoration",
         "gml-security-v29-administration-notifications",
         "gml-security-v30-bound-completion",
+        "gml-security-v31-competition",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
     if profile in {
         "gml-security-v29-administration-notifications",
         "gml-security-v30-bound-completion",
+        "gml-security-v31-competition",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

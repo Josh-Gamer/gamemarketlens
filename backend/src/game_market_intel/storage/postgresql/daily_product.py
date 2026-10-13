@@ -425,6 +425,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v28-account-restoration",
                         "gml-security-v29-administration-notifications",
                         "gml-security-v30-bound-completion",
+                        "gml-security-v31-competition",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -513,9 +514,10 @@ class PostgresqlDailyProductRepository:
             raise PersistenceValidationError()
         try:
             with self._session.begin_nested():
-                if admit_product_transaction(self._session) != (
-                    "gml-security-v30-bound-completion"
-                ):
+                if admit_product_transaction(self._session) not in {
+                    "gml-security-v30-bound-completion",
+                    "gml-security-v31-competition",
+                }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
                     text(

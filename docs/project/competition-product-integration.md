@@ -719,13 +719,83 @@ as full Python/database integration. Full backend/typing/CLI are material-CI-own
 No UI/PDF change, live provider call, production SQL/configuration or dependency
 repair occurred. The protected B reader and product completion remain below.
 
+The model-owner commit 0a215f4b66cec6cbc612a1ad7fe3af362de6778a passed
+[CI38434393465](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38434393465),
+job115424504283, at 17:01:31 UTC. Render automatically deployed
+dep-db767r8jo6nc738htqh0 on the original service; readiness returned204 at
+17:03:16.4820099 UTC. Production remained SC30, with no B plan activation.
+
+## Saved completion and SC31 preparation — October 13, 2026 UTC
+
+The protected product reader captures B model bytes, independently retained source
+bytes and their respective receipts. Detached validation binds exact hashes,
+owner/report/run/product identity, original reports and historical completion
+order. A current valid login may read retained results after the execution lease;
+it does not acquire the old session's dispatch authority. A reads retain their
+SC30 path. Completion validates outside the transaction, then recaptures under the
+existing product/execution lock before recording success.
+
+Migration r6bc0062 prepares SC31 from exact SC30. It composes the previously
+tested source registration, scheduling, publication and model guards with the
+new function-only saved receipt read. Six tables and thirteen functions are
+added; the frozen full catalog also checks inherited objects, ACLs, policies,
+constraints and retirement triggers. Runtime principals gain no direct table
+access. No plan, daily policy or account authority is enabled by the migration.
+
+Two independent fresh PostgreSQL 18.6 checks passed:
+
+- Actual restricted migration, transaction rollback, preservation of prior
+  business data, rejection of predecessor drift/open or active admission, all
+  existing application/password/operator consumer admission, and refusal of
+  broadened schema/table/function permissions or weakened forced RLS.
+- Ten combined Python/database cases: two synthetic model roles and saved
+  reopening before product success; current-login read without old execution
+  authority; owner isolation; journal-failure rollback; retention change before
+  locked recapture; one concurrent completion winner; replay without further
+  calls/charges; independent cost/occupancy readback; and real report-deletion
+  entry preserving execution, source, daily and fee receipts while retiring bytes.
+  The two fake model responses total 880 synthetic usd_nano, with no held amount
+  or active slot. Source input is an explicit gaps-only fixture, not live coverage.
+
+The final combined result is at %TEMP%/gml-b-saved-6a6979cbab33/component-result.json,
+SHA25620ddfac051df7584c9d459845d44e5701af9b1f9d721b530fab5026ee602b7f4.
+The migration result/snapshot is at
+%TEMP%/gml-b-sc31-bd9df0a412f6/competition-catalog.json,
+SHA256b3bf3c925d8ac0fcf3619b0a54e48a8754badb7b929c248dbf2969feb8f67b01.
+Task containers are stopped and retained. The frozen SC31 catalog hash is
+38f02db86e693713686a853a9924af241e813cda6571655ab5054402c709a829.
+
+Earlier attempts remain failures: the raw candidate correctly failed SC30's frozen
+catalog, requiring this successor; test fixtures used a placeholder request hash,
+the wrong session attribute, an absent control row and the wrong exception class
+for a deliberate SQL refusal. Those fixtures were corrected without relaxing
+guards. A prior ten-case pass preceded the strengthened execution/retirement
+assertions. Local migration tests first ran from the wrong cwd; focused typing
+first omitted source roots and three existing integration fixtures. Exact-edit
+guard, formatting and missing-path probes were also corrected. Logs remain in
+the corresponding gml-b-saved-*, gml-b-sc31-* and gml-sc31-* temporary paths.
+
+Local selections passed 53 and 102 tests, including 14 saved-proof cases, migration
+lineage and unchanged A/model/catalog behavior. Forty explicit source/test owners
+passed strict typing; forty changed Python files passed Ruff lint/format.
+Complete backend/dual-target typing/CLI remain owned by material CI.
+No route/UI/PDF, live source/model, production SQL/configuration or dependency
+change is part of this component. This is not standard-product or public acceptance.
+
+Deployment order remains compatible code first, then separately approved exact
+SC30 preflight/quiescence/atomic migration/independent SC31 readback. Do not run
+Alembic automatically at startup or activate B plans as part of code delivery.
+Before adoption, code can roll back against unchanged SC30. After SC31 adoption,
+retain a verified SC31-compatible binary; disable B admission and forward-repair
+rather than downgrading or deleting source, fee or audit history. A production
+adoption checklist still needs the completed product path and final B budgets.
+
 ## Remaining required work
 
-Connect the available collection/model owners to current product completion and
-immutable saved reads; verify the combined Python/PostgreSQL path. Add a
-versioned successor migration with exact
-collection-step source admission, least privileges and rollback/deploy order.
-Integrate and validate the V2 timing candidate above with durable product
+Protected saved completion and the combined component/migration checks above are
+implemented; standard protected product admission, source-owner-to-model-owner
+orchestration and full product acceptance remain. Integrate and validate the V2
+timing candidate above with durable product
 registration/expiry, current session authorization, exact source permissions and
 complete cost accounting before any production adoption. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read

@@ -88,6 +88,7 @@ class StoredStrategyPayload:
     payload: bytes
     selected: UUID
     reports: tuple[str, ...]
+    competition: bool = False
 
     @classmethod
     def capture(cls, payload: bytes) -> StoredStrategyPayload:
@@ -116,7 +117,12 @@ class StoredStrategyPayload:
                 raise ResearchCostUnavailable()
         except (KeyError, TypeError, ValueError):
             raise ResearchCostUnavailable() from None
-        return cls(payload, selected, reports)
+        return cls(
+            payload,
+            selected,
+            reports,
+            competition=value["schema_version"] == "saved_strategic_research_v2",
+        )
 
     @overload
     def validate(self, report_id: str, receipt: StrategyReceipt) -> SavedStrategy: ...

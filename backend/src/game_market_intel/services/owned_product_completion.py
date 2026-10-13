@@ -23,6 +23,8 @@ from game_market_intel.research_reports.original_report_language import (
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_versions import original_bundle
+from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,
@@ -45,7 +47,9 @@ class _SavedProduct:
     attempt: ProductAttempt
     originals: dict[str, StoredAutomaticReportSnapshot]
     translation: StoredTranslationSnapshot | None
-    strategy: tuple[StoredStrategyPayload, StrategyReceipt] | None
+    strategy: (
+        tuple[StoredStrategyPayload | StoredCompetitionSnapshot, StrategyReceipt] | None
+    )
 
     def unchanged(self, other: _SavedProduct) -> bool:
         return (
@@ -107,7 +111,7 @@ class OwnedProductCompletionService:
                 if translation is None:
                     raise PersistenceConflictError()
             elif stage.stage == "strategic_synthesis":
-                strategy = uow.strategy.read_snapshot(report, operation)
+                strategy = uow.strategy.read_product_snapshot(report, operation)
                 if (
                     strategy is None
                     or strategy[1].owner_user_id != context.owner_user_id
@@ -170,6 +174,11 @@ class OwnedProductCompletionService:
                     raise PersistenceValidationError()
         if captured.strategy is not None:
             payload, receipt = captured.strategy
+            if (
+                isinstance(payload, StoredCompetitionSnapshot)
+                and payload.product != context
+            ):
+                raise PersistenceValidationError()
             saved = payload.validate(original.report_id, receipt)
             for stage in attempt.stages:
                 if stage.stage in {"strategic_synthesis", "strategic_review"}:
@@ -183,7 +192,7 @@ class OwnedProductCompletionService:
                         or stage.actual_units != spent
                     ):
                         raise PersistenceValidationError()
-            for subject in saved.artifact.bundle.scope.subjects:
+            for subject in original_bundle(saved).scope.subjects:
                 if (
                     details[subject.original_report_id].json_sha256
                     != subject.original_sha256

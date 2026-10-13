@@ -36,7 +36,10 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyStage,
 )
 from game_market_intel.research_reports.strategy_versions import CollectionAction
-from game_market_intel.storage.postgresql.model_risk_errors import risk_command
+from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.postgresql.model_risk_errors import (
+    risk_command,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -343,9 +346,49 @@ class PostgresqlStrategyRepository:
             raise ResearchCostUnavailable()
         return value
 
+    def read_product_snapshot(
+        self, report_id: str, run_id: UUID | None = None
+    ) -> (
+        tuple[StoredStrategyPayload | StoredCompetitionSnapshot, StrategyReceipt] | None
+    ):
+        """Capture B evidence only for a B artifact; A remains SC30-compatible."""
+        selected = self.read_snapshot(report_id, run_id)
+        if selected is None:
+            return None
+        payload, model = selected
+        if not payload.competition:
+            return payload, model
+        raw = self.read_collection_bytes(report_id, payload.selected)
+        value = self._session.execute(
+            text("SELECT gmi.read_competition_publication(:owner,:report,:run)"),
+            {"owner": self._owner, "report": report_id, "run": payload.selected},
+        ).scalar_one()
+        if (
+            raw is None
+            or type(value) is not dict
+            or set(value) != {"receipt", "product_attempt_id", "product_request_sha256"}
+        ):
+            raise ResearchCostUnavailable()
+        collection = CompetitionCollectionRun.model_validate_json(
+            json.dumps(value["receipt"])
+        )
+        product = ProductExecutionContext(
+            self._owner,
+            UUID(value["product_attempt_id"]),
+            value["product_request_sha256"],
+        )
+        if (
+            collection.owner_user_id != self._owner
+            or collection.report_id != report_id
+            or collection.run_id != payload.selected
+        ):
+            raise ResearchCostUnavailable()
+        return StoredCompetitionSnapshot(payload, raw, collection, product), model
+
     def read(
         self, report_id: str, run_id: UUID | None = None
     ) -> tuple[SavedStrategy, StrategyReceipt] | None:
+        """Compatibility A read; product callers use the explicit union capture."""
         captured = self.read_snapshot(report_id, run_id)
         if captured is None:
             return None
