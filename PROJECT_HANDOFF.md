@@ -8,32 +8,35 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
 reached its safe Git/CI/automatic-deployment node. Its candidate SQL and product
-budgets stay inactive. The current branch, codex/document-consolidation-rename,
-completes the bounded maintenance batch: three old documents merged/deleted,
-conditional contributor rules, feature navigation, resource review and branding.
-GitHub is now Josh-Gamer/gamemarketlens. Use the maintenance topic and actual
-commit checks for delivery evidence; the overall Goal remains active.
+budgets stay inactive. The bounded maintenance material7f910468 has passed
+complete actual CI and automatic deployment: three old files merged/deleted,
+conditional contributor rules, feature navigation and branding.
+
+The approved Blueprint fallback is now independent configuration management.
+New Blueprint preview could not establish original-service adoption, so the
+old association was disconnected. The original service remained intact and
+automatically deployed the accepted commit afterward. No new service,
+whole-file sync or support message was submitted. The existing maintenance
+topic owns the evidence; no additional Blueprint repair is scheduled.
 
 ## Current state and next steps
 
 The [runtime baseline](docs/project/runtime-baseline.md) owns adopted SC30,
-sessions and platform facts. [Deployment maintenance](docs/project/deployment-documentation-maintenance.md)
-owns the verified shutdown setting and deployment receipt. Blueprint Auto Sync
-stays paused and service deployment remains CI-gated.
+sessions and platform facts. The
+[Render configuration runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current)
+owns Dashboard/API configuration management, the rebuilding-reference boundary,
+readback and restoration. CI-gated code deployment remains enabled.
 
-1. Complete [maintenance delivery verification](docs/project/deployment-documentation-maintenance.md):
-   relative links/anchors, retained evidence and actual CI. The renamed
-   repository's declaration commit has passed CI and automatic deployment.
-2. Continue [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work),
-   then C/D, quality-workflow comparison, security and architecture assessment.
-   Do not repeat completed management, runtime-capability or reader repairs.
+Continue [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work):
+worker-owned orchestration, current authorization/accounting and immutable saved
+reads, then successor migration and product UI/PDF acceptance. Continue C/D,
+quality-workflow comparison, security and architecture assessment afterward.
+Do not repeat completed management, runtime-capability or reader repairs.
 
-Render/Neon names and the compared service settings are adopted and aligned.
-The [Blueprint association issue](docs/project/deployment-documentation-maintenance.md#blueprint-resource-repair--one-sync-attempted-unresolved)
-is deferred from the critical path under the user's latest direction. Auto Sync
-stays paused; CI-gated code deployment works. No support message was sent, and
-no further agent sync or repair follows from that deferral. Revisit the issue
-when a future approved platform change needs Blueprint adoption.
+Render/Neon retain their original resource IDs under gamemarketlens. GitHub is
+Josh-Gamer/gamemarketlens. The independent-management route replaces the earlier
+Blueprint deferral; it does not claim the platform's old empty-list cause was
+repaired. No Blueprint is active and no automatic configuration sync is enabled.
 
 The [shutdown receipt](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
 retains unrun active-work shutdown acceptance. The later name/sync reads closed

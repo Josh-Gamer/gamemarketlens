@@ -51,11 +51,12 @@ Protected deployments use Auth0 for sign-in and PostgreSQL for owner-scoped
 reports, permissions, accounting and recovery. Provider clients sit behind
 bounded source/model admission. Saved reads and exports do not generate research.
 
-The current Render service serves the built frontend and API together.
-Normal main-branch delivery runs GitHub Actions before Render automatically
-deploys an accepted business change. Blueprint configuration synchronization is
-separate from code deployment; the [deployment review](docs/project/deployment-documentation-maintenance.md)
-records its paused state and proposed configuration work.
+Render serves the built frontend and API together. Normal main-branch delivery
+runs GitHub Actions before the service automatically deploys an accepted business
+change. Dashboard/API manage online configuration; render.yaml is a rebuilding
+reference and does not automatically apply production settings. The
+[configuration runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current)
+records the independent management boundary and verification evidence.
 [Runtime baseline](docs/project/runtime-baseline.md) owns adopted production facts;
 [architecture](docs/architecture/overview.md) owns code navigation.
 

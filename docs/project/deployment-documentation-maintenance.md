@@ -508,15 +508,77 @@ Sync paused. Its display-name change did not change those observed bindings.
 The service's unchanged default URL is not a YAML service-name mismatch.
 These user actions are distinct from the single agent-operated sync above.
 
-Keep Auto Sync paused. The independently verified checksPass code deployment
-continues; future YAML changes need explicit adoption and readback. Per the
-[official manual-sync instructions](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync),
-Auto Sync No permits Manual Sync, so pausing alone does not explain the empty
-resource list. The association issue is unresolved and deferred from this
-delivery's critical path. No further agent sync, support contact, detach/recreation
-or automatic-sync enablement is authorized by that deferral. Revisit it when
-an approved platform change needs Blueprint adoption, with a concrete recovery
-plan. This disposition is not successful association repair.
+At this checkpoint the user deferred the association issue, with Auto Sync
+paused and code deployment intact. Auto Sync No permits Manual Sync under the
+[official instructions](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync);
+pausing did not explain the empty list. The later explicit two-route decision
+below supersedes the deferral. Historical failed sync observations are retained.
+
+### Independent Render configuration — current
+
+On October13 the user authorized either verified re-management of the original
+service or independent Dashboard/API configuration. New-Blueprint preview for
+Josh-Gamer/gamemarketlens, main, default render.yaml reported that the file was
+found but had an issue. It supplied no resource change list or original-service
+binding to verify. Deploy Blueprint was never submitted; no replacement or
+second service was created. The
+[official replication flow](https://render.com/docs/infrastructure-as-code#replicating-a-blueprint)
+can create independently suffixed resources, so a name match alone was insufficient.
+The unsafe/unverifiable route was stopped without repeated deployment attempts.
+
+The chosen route is **independent configuration management**. Preflight retained
+service srv-daj0dkm7bikc73aac6g0, its repository/main, plan, commands, health path,
+five filters and checksPass; the original Blueprint was paused. The only mutation
+was one Disconnect Blueprint on exs-dairu8p5efls73en668g. The confirmation stated
+that the YAML and managed resources would remain and could be connected later,
+consistent with the [official resource-retention rule](https://render.com/docs/infrastructure-as-code#deleting-resources).
+Recovery planning allowed Cancel before submission; afterward, stop on unexpected
+service changes and restore only affected recorded fields. Reconnecting requires
+a reviewed original-ID-only preview, never a blind sync or replacement service.
+
+Independent reload at approximately11:56 UTC showed no Blueprint instances and
+removed the service's Blueprint-managed badge. The original service remained
+Live on the same ID, repository/main, Python runtime, Oregon and0.5c-512mb plan.
+Exact DOM readback preserved name, build/start commands, /health/ready,
+After CI Checks Pass and all five ignored paths. The current service URL remained
+gamemarketlens.com. No service delete/recreate, plan, database, account, domain,
+business policy, model/provider request or whole-file sync was executed.
+
+Dashboard/API now own online configuration. render.yaml is a checked rebuilding
+reference; it does **not** automatically drive production settings. It omits
+private values and some separately managed fields, so it is not a credential
+backup or an unattended recreation procedure. No active Blueprint can auto-sync.
+For each future approved configuration change: read the original affected fields,
+compare the exact proposed difference, prepare field-level restoration, apply
+only the approved change, and independently read back it and coupled fields.
+Preserve checksPass and the build filters; never reuse the earlier PATCH that
+cleared filters. Service/DB identity and unapproved fields stay outside the write.
+
+The 300-second shutdown API evidence remains the 11:24:21 read above; Dashboard
+does not expose it and no new post-disconnect API read is claimed. The disconnect
+changed management association only. Non-secret confirmation, preview failure,
+retained-service screenshots and field readback remain under repository-rename.
+After disconnect, the homepage returned 200 at 11:57:22.1525254 UTC; readiness
+returned 204 on the custom domain at 11:57:28.8566612 and the original default
+domain at 11:57:35.4257537. These reads do not establish active-work shutdown or
+new business acceptance.
+
+After CI passed, Render automatically started
+[dep-db71ugp42hec73f4e1g0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db71ugp42hec73f4e1g0)
+at 12:08:35 UTC for exact commit7f910468b0270f3cc33d156d6ef159391c036e1b.
+Independent deploy-detail readback showed Auto-Deploy, Deploy succeeded/Live and
+duration1m39s. HTTPS readiness returned204 with zero bytes at12:10:25.3266505 UTC.
+No manual deploy or new sync triggered it. This verifies the retained repository,
+main branch and checksPass deployment path after disconnection.
+
+The follow-up changes only five existing Markdown owners. Exact-worktree
+preflight and453 focused tests passed; all five changed files passed relative
+link/anchor checks. The old browser tab lost its debugger connection during
+readback; a fresh same-profile read-only tab recovered access without login,
+settings writes or retries of the Disconnect operation. Screenshot evidence is
+independent-auto-deploy-live.jpg in the same external proof directory.
+This configuration-management outcome closes the two-route Blueprint task;
+it does not establish a cause for the former resources=[] platform anomaly.
 
 <a id="rule-amendment-map"></a>
 
@@ -642,8 +704,14 @@ repository-derived identities/paths passed; no dependency repair occurred.
 An inline link-audit invocation had a JavaScript quoting error before execution;
 the corrected read-only audit checked24 changed Markdown files with no broken
 relative path or anchor. All52 AGENTS IDs and all10 merged screenshot hashes
-remain. A trailing blank line found by diff --check was removed. Complete actual
-CI and deployment for this consolidation remain post-push gates, not local passes.
+remain. A trailing blank line found by diff --check was removed. Material
+7f910468b0270f3cc33d156d6ef159391c036e1b passed
+[actual CI38393151285](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38393151285),
+job115281654629, through the final required-step check at12:08:26 UTC.
+The business classification ran the complete suites: backend13,553 passed/two
+configured skips, Linux/win32 typing over1,165 source files each, frontend1,582
+tests/133 files, extension162 tests/15 files, both guarded CLI paths and builds.
+No complete-suite acceptance is inferred merely from the local453 tests.
 
 No product layout changed, so no new zoom/keyboard/reflow acceptance is required.
 No new isolated PostgreSQL migration run, paid call or active-load SIGKILL test

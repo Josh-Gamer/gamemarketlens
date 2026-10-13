@@ -2,7 +2,8 @@
 
 Status: guidance and evidence navigation; no execution authorization. Resolve [AGENTS](../../AGENTS.md) and [current handoff](../../PROJECT_HANDOFF.md) before work.
 
-- [Runtime baseline](../project/runtime-baseline.md): recorded adopted schema, V2, required security limits, paid platform and error semantics.
+- [Runtime baseline](../project/runtime-baseline.md): adopted schema, session/security limits, paid platform and error semantics.
+- [Render configuration runbook](../project/deployment-documentation-maintenance.md#independent-render-configuration--current): Dashboard/API ownership, rebuilding reference, exact-field changes, restoration and deployment evidence.
 - [Custody](../project/custody.md): exact deadlines, capacity, incidents and closed unknown Neon operations.
 - [Model cost recovery](../project/model-cost-recovery.md): exact-state operator reconciliation, background request correlation and adoption boundaries.
 - [Responsibilities](../project/responsibilities.md): complete retained obligations and applicability.

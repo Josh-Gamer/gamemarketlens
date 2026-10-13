@@ -13,8 +13,11 @@ ignored paths were preserved. Render service and Neon project are now
 gamemarketlens on their original resource IDs; GitHub is Josh-Gamer/gamemarketlens.
 [Actual CI and automatic deployment](deployment-documentation-maintenance.md#blueprint-resource-repair--one-sync-attempted-unresolved)
 passed through the new repository URL. Comparable declared service settings
-match the observed configuration. Blueprint Auto Sync remains paused; its empty
-resource mapping is unresolved and deferred, not a blocker to code delivery.
+match the observed configuration. The later approved
+[independent configuration adoption](deployment-documentation-maintenance.md#independent-render-configuration--current)
+disconnected the old Blueprint while retaining the original service and
+CI-gated deployment. Dashboard/API own online configuration; render.yaml is a
+rebuilding reference, not an automatic production configuration source.
 No active-work shutdown or production resource-capacity acceptance is implied.
 
 October12 UTC: [SC30 bound-completion adoption](bound-product-completion.md#october12-sc30-adoption-receipt)
@@ -443,12 +446,11 @@ Common static caching and readiness were adopted in the
 [performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md).
 Its 30-second platform setting is dated evidence. The current code's 25-second
 Uvicorn timeout bounds request waiting, not the full application shutdown.
-The [October 13 deployment review](deployment-documentation-maintenance.md#deployment-observations-and-limits)
-owns current service/Blueprint readback, unresolved configuration values and the
-proposed adoption checklist. Blueprint synchronization remains paused; service
-auto-deploy remains check-gated. No shutdown configuration change is adopted by
-this documentation correction. Free sleep describes the earlier deployment or
-separately applicable free components, not this paid service.
+The [configuration runbook](deployment-documentation-maintenance.md#independent-render-configuration--current)
+owns independent Dashboard/API management, original-service readback and the
+field-scoped change/recovery procedure. The shutdown receipt above owns the
+separately adopted300-second allowance. Free sleep describes the earlier
+deployment or separately applicable free components, not this paid service.
 
 [GPT-6 Luna execution and ledger migration](../contracts/operations/phase_6g_gpt6_luna_migration.md) is completed within its bounded acceptance. Historical model prices, usage and operations are immutable. Global and account-A accounting represent the same spend and must not be added. Sustained research, future pricing, abuse policy and wider quality remain open.
 
