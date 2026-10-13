@@ -232,7 +232,7 @@ whole local suites were NOT RERUN because CI owns them.
 
 ## October11 UTC — Signed-out account card and completed100% supplements
 
-[Card record](../project/signed-out-account-card.md): material d7af6ad1 is
+[Card record](../project/gamemarketlens-interface-preferences.md#october11-signed-out-account-card): material d7af6ad1 is
 FF-pushed; full CI38144673758/job114485424373 passed12,995 backend/two existing
 skips,1,530 frontend,162 extension, static/dual typing/build/loader/offline CLI.
 Local49 cases/typecheck and three-language actual100%/200%/320/390/640 passed.

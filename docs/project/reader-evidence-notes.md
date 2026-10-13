@@ -1,9 +1,11 @@
 # Readable saved evidence notes
 
-Role: implementation and bounded verification evidence for part of item11.
-Observed October1,2026; base e4f29cefea1fb75cf28eecebe32fbf7c838c7bee.
-Delivery, material CI and deployment receipts belong to the rolling handoff
-and its single ledger entry. Other backlog work continues.
+Role: historical October1,2026 implementation/verification for backlog item11;
+base e4f29cefea1fb75cf28eecebe32fbf7c838c7bee. Retained separately because Web/PDF
+projection boundaries, exact original notes and edition-attribution failures
+have distinct evidence. Current usage belongs to the [report workflow](../guides/report-workflow.md).
+[The dated ledger](../history/milestone_history.md#october1--readable-saved-evidence-notes)
+owns corrected delivery, actual CI and deployment. This review does not rerun them.
 
 ## Presentation contract
 
@@ -27,9 +29,10 @@ presentation; it does not supersede original preservation or evidence contracts.
 
 [Readable Wikidata publication dates](readable-wikidata-dates.md) subsequently
 address the reported date-observation presentation and introduce PDF v10.
-AI-labelled translated report/PDF variants remain open. Translating interface
-explanation copy is not report translation. The bounded evidence here is not
-public, native-reader or Release acceptance.
+AI-labelled report/PDF variants were open at this checkpoint; later work is
+owned by [report-language translations](report-language-translations.md).
+Interface explanation copy is not report translation. This bounded evidence
+does not supply public, native-reader or Release acceptance.
 
 ## Verification
 
@@ -76,8 +79,9 @@ An initial focused correction exposed fixture trailing whitespace in three
 newly covered chapters; the exact-text matcher now preserves that whitespace.
 A Ruff wrapping check failed before the literal formatting correction.
 Corrected focused feedback passed19 frontend and3 backend cases, TypeScript,
-two-root mypy and changed-owner Ruff/format. The fresh material CI remains
-required. No retry, worker, isolation, global timeout or coverage was weakened.
+two-root mypy and changed-owner Ruff/format. The dated ledger above records
+the subsequent corrected material CI; this failed initial run remains history.
+No retry, worker, isolation, global timeout or coverage was weakened.
 
 A separate edition PDF has26 pages/288507 bytes, SHA256
 3673b0cf10c907cdd34617c4ff5d5f7f61cbb3382137f9d22d1e0acdcf36ebab.
@@ -90,21 +94,21 @@ detailed notes were collapsed and no horizontal overflow appeared. The saved
 edition-reader.jpg has an actual JPEG signature. This correction does not
 renew earlier native-download or real200% evidence.
 
-Exact-span guards rejected ambiguous/embedded spans and a wrong Traditional
-catalog anchor before writing; actual spans were read and corrected. Initial
-test imports used a nonexistent guard name; four failures passed after using
-the existing strict guard. Three older guidance tests expected initially visible
-notes; they now assert hidden, explicitly open, then retain the original visible,
-inert-text, no-network and immutable-original checks. Assertions were not removed.
-Ruff wrapping/import spacing, a wrong-directory npm invocation and a focused-mypy
-transitive fixture import failed before corrected focused passes. The unnecessary
-test fixture-helper import was replaced by its fixed synthetic timestamp.
-A temporary fixture hot update logged duplicate createRoot; a clean reload had
-no warning. Browser readonly performance inspection was unavailable; the supported
-resource-tree read replaced it. A CDP PNG capture timed out; no native-PNG success
-is claimed, and verified JPEG browser captures were retained. Poppler PNGs are
-separate native PDF-render evidence. A temp-file diff outside Git errored after
-successful exact readback; it was not a repository edit or failed product check.
+Other preserved preparation failures: ambiguous/embedded/wrong-Traditional
+anchors stopped before writes; nonexistent guard import caused four failures
+before the strict existing guard passed. Three tests changed from initially
+visible notes to explicit disclosure opening while retaining exact originals,
+inert text/no network and immutable-byte assertions. Ruff/import spacing,
+wrong-directory npm and transitive-mypy helper failures were corrected; a fixed
+synthetic timestamp replaced the unnecessary helper import. No assertion removal.
+
+The hot fixture logged duplicate createRoot; clean reload was clear. Unsupported
+read-only Performance inspection was replaced by a bounded resource-tree read.
+A CDP PNG timed out: retained browser captures are JPEG, while Poppler PNGs are
+separate PDF-render evidence. A temporary outside-Git diff errored after correct
+exact readback; it was not a failed product test or repository mutation.
+Attempt-level provenance:
+[original at afe79fc7](https://github.com/Josh-Gamer/gamemarketlens/blob/afe79fc765a4dd823db84218dc9e3f20944adb56/docs/project/reader-evidence-notes.md).
 
 Author-owned synthetic artifacts remain in the task-external reader-notes GUID
 directory; no private canonical report or password is retained there. A separate

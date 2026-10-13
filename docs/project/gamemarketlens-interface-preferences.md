@@ -70,44 +70,33 @@ Browser fixture 03 recorded exactly one explicit synthetic generation: 16 source
 
 All four task HTTPS helpers exited; the four exactly labelled PostgreSQL containers were stopped. Synthetic volumes and bounded external evidence remain. Temporary Current User root `FB017C6F450B1B6037BD669C17BC1F147D341D77` and the exact task TLS private-key file were removed; trust absence was read back. Browser test tabs closed and IAB viewport/media overrides reset. This is task cleanup, not private-data erasure or custody disposition.
 
-Changed guides: README, frontend README, docs index, architecture overview, report workflow, the current design brief, font/brand guides and this primary record; handoff/ledger own delivery status. A scoped documentation correction after the first material push replaced the brief's stale in-progress/v4 wording and recorded the approved September 28 decisions. It changes no runtime bytes or browser acceptance. AGENTS, compatibility architecture/positioning/walkthrough entries, maintained positioning and the sample classification/legacy mock were reviewed without rewriting their independent scope. The old `docs/sample_report.md` path is absent; its maintained sample owner is `docs/guides/legacy/sample_report.md`. Schema remains r5na0027, source/cost/security/five-slot/public-closure boundaries are unchanged. Material CI, normal deployment observations and final Git/status correction belong to the [current handoff](../../PROJECT_HANDOFF.md).
+The public/design/font guides were updated for the approved September28
+decisions; compatibility/positioning/sample boundaries remained. The obsolete
+docs/sample_report.md had already moved to docs/guides/legacy/sample_report.md.
+Schema r5na0027 and source/cost/security/five-slot/public closure were unchanged
+at that date. Actual Git, corrected CI and deployment receipts are in the
+[dated ledger](../history/milestone_history.md#september28--gamemarketlens-interface-preferences-and-typography),
+not the rolling handoff. This documentation consolidation does not renew them.
 
 ## Preserved failures and bounded corrections
 
-- Initial static-plan preparation used an incorrect SteamCandidatePanel location after four valid file edits; corrected the path before proceeding. A later read-only planner stopped on an overlapping EnvelopeMessages insertion boundary; no write occurred.
-- Three exact-edit postcondition failures arose because the new literal still contained the old literal (input import, coverage expression, UiValues insertion). Read-back matched the intended bytes; wider boundaries corrected the condition. Initial attempts are not recorded as passes. The helper now rejects that boundary before writing.
-- Two Steam-copy PowerShell commands failed to parse around a curly apostrophe before changing the target. A catalog preparation command had the same pre-write problem. Literal here-string transport corrected it.
-- Read-only tail planning stopped on an overlapping GameMatch boundary, then used the opening function body boundary.
-- JointEvidence and ProfileEvidenceExplorer each encountered one explicit Windows mapped-file write error. Immediate read-back proved the respective pre-write bytes unchanged and native diff/HEAD/path were inspected. One identical retry after two seconds passed each time. Owning process and root cause remain unknown; no process or permission changes were made.
-- A brand insertion was rejected before writing because new text contained old text; a wider boundary passed.
-- TypeScript reported one nullable capacity count error. Rendering now requires a non-null ready count; the subsequent typecheck exited 0.
-- Mistyped read-only source paths were resolved with file inventory; they are not product test failures.
-- Initial focused run: 23 passed / 3 failed in three files (14.24s). One test expected a different Chinese particle; the expectation now matches the reviewed copy. A missing Json-to-JSON label was added. The navigation test found a real focus race: completion reset the navigation flag before Base UI restored focus, selecting the menu trigger instead of the destination. Final focus now resolves the destination directly, without a competing completion callback. The failed run is retained; corrected focused verification remains required.
-- The first TLS-helper import was launched from the repository root and failed before certificate creation because the tools package lives under backend. Its corrected invocation uses backend as the working directory.
+These are dated failures, not current acceptance or new test runs. Original
+attempt-level text remains at
+[afe79fc7](https://github.com/Josh-Gamer/gamemarketlens/blob/afe79fc765a4dd823db84218dc9e3f20944adb56/docs/project/gamemarketlens-interface-preferences.md).
+The following retains each independent defect, environment/evidence limit and
+correction without repeating the exact-edit procedure for every file.
 
-## Additional bounded corrections
-
-- The first monolithic Han font exceeded the unchanged 65,536-byte bundle asset bound. It was replaced with 36 subsets; no loader limit was raised. Initial font reproduction differed only in the generated head timestamp; preserving the pinned upstream timestamp restored exact reproduction.
-- Initial identity-generator Ruff findings and one Han long line were corrected. A later center-import boundary was rejected before writing and widened.
-- One empty-string row deletion failed the helper's uniqueness postcondition. Immediate byte comparison proved exactly the intended deletion, and the full file diff was reviewed. The helper now rejects empty replacement boundaries.
-- An accidentally local-profile build was rejected by the protected loader. An explicitly protected rebuild passed; the rejected probe is not acceptance.
-- Two focused mypy attempts could not resolve test helper imports; explicitly including both unit and integration helper directories for that command passed without changing repository typing configuration.
-- A browser server invocation used a PDF fixture name that argparse rejected before output/database mutation. The correct browser fixture then started.
-- The earlier short synthetic title was outside the fixture's exact admitted scope and returned 503. The exact full title succeeded in a separately explicit generation; no live provider was involved.
-- Read-only mistaken file paths and Windows wildcard searches were resolved from inventory. Invalid cropped/tiled native screenshots are retained as excluded evidence.
-- The desktop theme's native select caused a label/value baseline mismatch and unused width for shorter modes. It is now a stable icon + Theme menu trigger, with the three modes and current checkmark inside the menu. Language, theme and destination controls share locale-specific font size, weight and line height; session status retains its separate hierarchy.
-
-### Final bounded failures
-
-- The final navigation regression initially found multiple implicit banner elements in the local report fixture: 26 passed / 1 failed (14.11s). The assertion now targets the header owning the main navigation, still verifies all destinations and exact control order, and the affected file passed 3/3. Account/preferences already passed 24/24.
-- A process preflight initially matched its own PowerShell command text rather than Vitest. No test started. A Node-only command-line/ancestry inspection found zero task Vitest processes before the canonical run.
-- A mistyped build-profile environment name produced a local build; the correct explicit protected profile was then built and admitted by the strict loader. No local descriptor was relabelled or served as protected.
-- One 200% pointer radio action navigated unexpectedly; its cause is unknown and it is excluded as pointer acceptance. State was inspected and the scoped keyboard action passed. A menu locator later found no open menu after focus/lifecycle changes; fresh state and keyboard activation completed acceptance without forced clicks.
-- Native download-event waiting timed out after 30s, although the UI, BFF PDF response and new disk bytes confirmed delivery. The first filesystem time comparison incorrectly parsed PowerShell's already converted DateTime; a typed comparison resolved it without another download.
-- One final Account native screenshot timed out; a too-early Chinese breakpoint capture contained the preceding English frame. Both are excluded. The eight accepted PNGs were separately checked and reviewed.
-- One documentation insertion boundary was rejected before writing because the new literal contained the old one. A wider reviewed boundary passed. A read of the retired sample path failed and was resolved through the maintained inventory.
-
-- Final encoding review found CRLF in the explicitly generated Han font CSS. It was normalized to LF; byte read-back and an EOL-insensitive comparison confirmed no declaration change. The scoped encoding/path/key-material scan then passed all 138 files. The staged whitespace gate subsequently found one inherited trailing space in the upstream Plus Jakarta Sans license; removing that space preserved its complete wording and the staged gate passed.
+| Area | Failure and bounded correction |
+| --- | --- |
+| Edit preparation | Wrong SteamCandidatePanel/sample/source paths and Windows wildcard searches were resolved from inventory. Ambiguous EnvelopeMessages, GameMatch, brand, center-import and documentation boundaries stopped before writing. Three input/coverage/UiValues postconditions failed because new text contained the old literal; readback proved intended bytes. One empty-row deletion failed uniqueness but exact diff proved only that deletion. Helpers subsequently reject embedded/empty boundaries. |
+| PowerShell and file contention | Two Steam-copy commands and one catalog preparation failed on curly-apostrophe parsing before writes; literal here-strings corrected transport. JointEvidence and ProfileEvidenceExplorer each hit one mapped-file write error: unchanged pre-write bytes and native diff were verified, then one identical retry after two seconds passed. Process/root cause remain unknown; no permission/process repair. |
+| Initial UI regression | First focused run:23 passed/3 failed,14.24s. Reviewed Chinese particle expectation and missing Json→JSON label were corrected. A real Base UI focus race reset the navigation flag before focus restoration; direct destination resolution removed the competing completion callback. TypeScript's nullable capacity count was fixed with a non-null ready guard. |
+| Final navigation regression |26 passed/1 failed,14.11s: the fixture had multiple implicit banners. The assertion targets the main-navigation header and still checks every destination/order; owner3/3 passed, Account/preferences24/24 retained. Theme's native select baseline/unused width was replaced with the checked icon+Theme menu, preserving locale sizing and subordinate session hierarchy. |
+| Fonts, identity and encoding | The first Han font exceeded the unchanged65,536-byte asset bound;36 subsets met it. Pinned head timestamp restored exact font reproduction. Identity-generator/long-line Ruff issues were corrected. Generated Han CSS CRLF→LF had no declaration change;138-file encoding/path/key scan passed. One inherited license trailing space was removed without changing its wording. |
+| Build, typing and fixtures | An accidental local-profile build and a later mistyped profile variable were rejected by the protected loader; explicit protected builds passed. Two mypy helper-discovery failures passed with command-scoped unit/integration paths, without repository configuration changes. The TLS helper's wrong cwd failed before certificate creation; backend cwd fixed it. Argparse rejected a wrong PDF fixture before output/DB mutation. An out-of-scope synthetic short title returned503; a separate explicit full-title generation succeeded, with no live provider. |
+| Process preflight | The process probe matched its own PowerShell text; no test started. Node-only command-line/ancestry inspection found zero task Vitest processes before the canonical run. |
+| Browser interaction | One200% pointer radio action navigated unexpectedly (cause unknown, excluded). Fresh state and keyboard checks passed; a later absent-menu locator likewise required fresh state/keyboard, not forced clicks. |
+| Capture and download | Cropped/tiled frames, the stale Chinese1241 capture with English bytes, and one timed-out Account screenshot are excluded. Eight final native PNGs were independently checked. Download-event wait timed out at30s despite confirmed BFF/UI/new disk delivery; an initial DateTime parsing comparison was corrected without another download. It is not an event-wait or Save As pass. |
 
 ## Material CI correction
 
@@ -123,8 +112,9 @@ The test now requires both statements and retains input validation, fixed review
 sampling, label association and zero-request assertions. No production bytes,
 workers, timeouts, retries or CI classification changed. The owning file passed
 25/25 locally (24.82s) after zero-residual Vitest/managed-Setup preflight; the
-completed invocation left zero task Vitest processes. Corrected material full CI
-is still required; the initial failed run remains history.
+completed invocation left zero task Vitest processes. The
+[dated ledger](../history/milestone_history.md#september28--gamemarketlens-interface-preferences-and-typography)
+records the later corrected full CI; the initial failed run remains history.
 
 ## Outstanding acceptance boundaries
 
@@ -260,5 +250,61 @@ architecture/positioning boundaries were retained. PDF/download/database gates
 were NOT RERUN. The [dated ledger](../history/milestone_history.md#october9-utc--search-form-clarity)
 owns material0a3a782e, full CI37988297356/job114015714600 and hosted readback.
 Its historical fixed status-correction workflow is superseded by the current
-documentation policy. This slice closes neither A–D nor ordinary-account,
-data-exit/recovery, public-use or Release duties; no PR/tag/Release was created.
+documentation policy. This dated slice did not close A–D, ordinary-account, data-exit/recovery,
+public-use or Release duties; it created no PR/tag/Release.
+
+## October11 signed-out account card
+
+Historical evidence consolidated from signed-out-account-card.md
+([original at afe79fc7](https://github.com/Josh-Gamer/gamemarketlens/blob/afe79fc765a4dd823db84218dc9e3f20944adb56/docs/project/signed-out-account-card.md)).
+From reconciled baseline25b835dc, codex/account-login-card changed only the
+expanded anonymous Account presentation:640 CSS-pixel maximum, left alignment,
+semantic heading/description,24px action gap, accurate registration text once
+inside the card, and collapsed help outside. Specific expiry/security notices
+remain; only the redundant ordinary sign-in instruction is replaced.
+
+AccountSessionBoundary.tsx/CSS Module and two Chinese dictionaries own the
+presentation. Login handlers, transport, busy/epoch/CSRF/source/permission guards,
+other account states, /login and compact research status are unchanged.
+SC26/r6am0057, idle60/absolute4h, fees/two slots/USD7/public closure were unchanged
+at that date. No migration, configuration, model/source call or real login/reset
+was part of this slice; rollback is presentation-only.
+
+Local TypeScript and49 cases/15.52s passed (AccountLoginNavigation,
+AccountSessionBoundary, accountErrorSemantics, LoginLanguage), preserving deliberate
+login, stale callbacks, rejection and language propagation. Managed Setup schema2,
+editable interpreter and Node24.21.0/zero Vitest were checked; the initial wrong
+distribution-name probe failed before the declared game-market-intelligence-agent
+lookup passed. No dependency repair or markup-mirroring tests.
+
+Loopback19785 used actual App/account components and injected transport.
+Initial no-route state was fixture preparation. Same-tab user-established200%
+passed EN/CN/TW; all nine320/390/640 cells retained24px gap and no overflow/clipping.
+Initial320 device metrics produced160 CSS px under zoom and were excluded before
+calibration. No reflow was counted as100% or automatic browser-chrome proof.
+At13:37–13:46 UTC the user explicitly confirmed100% on that tab;1536 CSS-pixel
+desktop trilingual checks passed640px card,24px gap, focus/help, no overlap or
+console errors. This supersedes only the earlier NOT RUN100% status, not other
+acceptance limits; no runtime change or duplicate49-case run accompanied it.
+
+Keyboard Tab/Enter reached and expanded help. One deliberate synthetic Sign in
+returned503; read-only recovery made one session read without repeated signIn.
+Unsupported raw-CDP input was rejected, and the documented locator path passed.
+Light/dark and DOM accessibility (H1,H2,named Account region, polite status,
+named button) were checked, not manual screen-reader listening. No new animation.
+Overrides were cleared without changing user zoom.
+
+Native200% PNG1920x799 passed signature/IHDR/bounded IDAT/IEND and hash checks:
+d6d71a81dea47085ffd18bc214825f1db73926cb0f34b12984b2e8538b988732.
+It remains external task evidence. A non-focusable-heading keyboard probe timed
+out before input; button-to-help Tab passed. Optional additional100% native PNG
+timed out at3s and was not retried or accepted; browser visual review still ran.
+Original JPEGs are not PNG evidence. Full local suites were NOT RERUN, CI-owned.
+
+The [dated delivery](../history/milestone_history.md#october11-utc--signed-out-account-card-and-completed100-supplements)
+owns material d7af6ad1, actual CI and hosted readback; its completed receipts
+replace the leaf record's obsolete pending-delivery wording. Separate management
+material4cf271b6/status25b835dc, CI38137478850/38139364041 and gmltest4's
+long-term exemption/no allowance form belong to
+[management delivery](../history/milestone_history.md#october11-utc--management-confirmation-ordering-and-hosted-acceptance).
+No quota increase was performed or passed by the card slice.

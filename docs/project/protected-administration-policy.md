@@ -1095,4 +1095,4 @@ Original JPEG supplement SHA256:
 This closes only the final new-copy100% deferral above. Existing200%/reflow,
 material CI and hosted evidence retain their dates and scopes; earlier failures
 and the credential incident remain. The signed-out card has its separate
-[implementation and acceptance record](signed-out-account-card.md).
+[implementation and acceptance record](gamemarketlens-interface-preferences.md#october11-signed-out-account-card).

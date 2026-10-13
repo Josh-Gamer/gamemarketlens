@@ -442,7 +442,7 @@ docs/project/execution-wait-budget.md,5787,98,2,implementation,not-reviewed,pend
 docs/project/extension-brand-languages.md,6399,98,4,implementation,not-reviewed,pending,section-review-required
 docs/project/finite-model-risk-admission.md,14381,221,3,implementation,not-reviewed,pending,section-review-required
 docs/project/frontend-brand-brief.md,6909,41,7,implementation,not-reviewed,pending,section-review-required
-docs/project/gamemarketlens-interface-preferences.md,23162,185,10,history,partial,consolidate-layout-evidence,Merged two bounded leaf records; current guide separated from dated evidence; remaining original rule/verification prose still needs deduplication review.
+docs/project/gamemarketlens-interface-preferences.md,23162,185,10,history,reviewed,consolidated-history,All sections reviewed; grouped repeated preparation failures; preserved hashes and acceptance exclusions; merged signed-out card and linked actual dated delivery.
 docs/project/gamemarketlens-research-pdf.md,32938,491,6,implementation,not-reviewed,pending,section-review-required
 docs/project/gamemarketlens-website-redesign.md,50095,657,11,implementation,not-reviewed,pending,section-review-required
 docs/project/generation-entry-fairness.md,15892,255,2,implementation,not-reviewed,pending,section-review-required
@@ -470,7 +470,7 @@ docs/project/phase6g-r4-r6-handoff-zh.md,44106,315,6,implementation,not-reviewed
 docs/project/preparation-artwork.md,12372,197,6,implementation,not-reviewed,pending,section-review-required
 docs/project/preparation-wide-images.md,12748,198,3,implementation,not-reviewed,pending,section-review-required
 docs/project/private-account-acceptance-october2.md,5067,83,3,implementation,not-reviewed,pending,section-review-required
-docs/project/protected-administration-policy.md,79776,1098,7,implementation,not-reviewed,pending,section-review-required
+docs/project/protected-administration-policy.md,79776,1098,7,implementation,not-reviewed,pending,Signed-out-card link repaired only; remaining body and section consolidation not yet reviewed.
 docs/project/provider-entry-parity.md,11197,174,5,implementation,not-reviewed,pending,section-review-required
 docs/project/provider-native-adoption.md,5487,93,4,implementation,not-reviewed,pending,section-review-required
 docs/project/provider-title-recall.md,12502,188,7,implementation,not-reviewed,pending,section-review-required
@@ -480,7 +480,7 @@ docs/project/r5-new-account-password-observation.md,27782,409,7,implementation,n
 docs/project/r5-post-trial-entitlement-and-token-lifetime.md,36016,413,4,implementation,not-reviewed,pending,section-review-required
 docs/project/readable-igdb-dates.md,8566,132,4,implementation,not-reviewed,pending,section-review-required
 docs/project/readable-wikidata-dates.md,6133,98,4,implementation,not-reviewed,pending,section-review-required
-docs/project/reader-evidence-notes.md,7447,116,4,implementation,not-reviewed,pending,section-review-required
+docs/project/reader-evidence-notes.md,7447,116,4,history,reviewed,retained-corrected,Independent Web/PDF note projection and edition-attribution failure evidence retained with all hashes; replaced obsolete pending translation and CI wording with dated owners.
 docs/project/reader-facing-research-pdf.md,48361,596,11,implementation,not-reviewed,pending,section-review-required
 docs/project/recovered-report-artwork.md,12625,201,5,implementation,not-reviewed,pending,section-review-required
 docs/project/render-node-alignment.md,4023,63,2,implementation,not-reviewed,pending,section-review-required
@@ -509,11 +509,11 @@ docs/project/server-owned-report-language.md,13965,208,4,implementation,not-revi
 docs/project/session-confirmation-read-recovery.md,18885,306,3,implementation,not-reviewed,pending,section-review-required
 docs/project/session-idle60-recovery.md,25546,375,4,implementation,not-reviewed,pending,section-review-required
 docs/project/session-reading-continuity.md,5513,86,5,implementation,not-reviewed,pending,section-review-required
-docs/project/signed-out-account-card.md,6969,100,2,implementation,not-reviewed,pending,section-review-required
+docs/project/signed-out-account-card.md,6969,100,2,history,reviewed,merged-deleted,Merged into interface preferences October11 section; retained 49-case and real zoom evidence plus PNG hash and exclusions; repaired both callers; Git afe79fc7 preserves original.
 docs/project/source-acquisition-fairness.md,98902,1497,3,implementation,not-reviewed,pending,section-review-required
 docs/project/source-identity-resolution.md,6810,113,3,implementation,not-reviewed,pending,section-review-required
 docs/project/source-validation-correction.md,5463,88,3,implementation,not-reviewed,pending,section-review-required
-docs/project/stable-loading-layout.md,11103,176,1,implementation,not-reviewed,pending,section-review-required
+docs/project/stable-loading-layout.md,11103,176,1,history,reviewed,shortened-retained,Retained independent status semantics and same-session protection; consolidated synthetic checks and failures; linked actual delivery; no fresh browser or runtime acceptance.
 docs/project/steam-access-choice.md,8207,125,5,implementation,not-reviewed,pending,section-review-required
 docs/project/steam-choice-request-recovery.md,7564,118,2,implementation,not-reviewed,pending,section-review-required
 docs/project/steam-identity-completion.md,9548,149,6,implementation,not-reviewed,pending,section-review-required

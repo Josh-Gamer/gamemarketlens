@@ -34,36 +34,40 @@ or private-material read is required by the census.
 
 | File / group | Disposition and retained material |
 | --- | --- |
-| deployment-documentation-maintenance.md | 721→550 lines,53,035→40,428 bytes. Removed duplicate plans/configuration/preflight/sync/verification prose. Retains independent-management runbook, exact filter-loss/restoration incident, failed sync, hashes/IDs, resource measurements, rule supersession and unrun shutdown hazards. All headings/anchors remain. |
-| documentation-review.md / AGENTS | Existing normative owner now requires review of large/mixed topics and placement before long additions. AGENTS's conditional reading and52 compatibility routes were reviewed/retained; no new parallel rule module or universal historical-reading gate. |
-| activated-feature-access.md | Section-reviewed and shortened. Date-labels obsolete current-facing five-slot/delivery instructions; current facts link their maintained owners. Preserves SC2→SC3 failure/rollback/admission, clock-skew proof, selected-product boundaries, failed/partial reports, immutable-reader recovery, costs/custody limits and exact receipts. |
-| methodology-chinese-wrap.md | Deleted after merging unique October1 layout, keyboard/reflow, four hashes and NOT VERIFIED real200% into [interface evidence](gamemarketlens-interface-preferences.md#october1-methodology-chinese-introduction); ledger link repaired. |
-| research-search-clarity.md | Deleted after merging hint-removal rationale, compatibility,64-test result, trilingual real zoom/reflow, bounded network evidence, one hash and failures into [interface evidence](gamemarketlens-interface-preferences.md#october9-search-form-clarity); ledger link repaired. |
-| Handoff / docs index / this record | Current priority/navigation replaced; this review is separated from September25 evidence below. The stale historical handoff link now uses an immutable version. Handoff's retained-duty overlap still needs review. |
-| Interface evidence / ledger | Only relevant introduction, merged sections and callers were consolidated. Remaining original sections and ledger duplication are not marked fully cleaned. |
-| New inventory | Necessary per-file register; its added bytes count against net reduction. The September25 manifest remains historical relocation/reconstruction evidence, not today's census. |
+| deployment-documentation-maintenance.md |721→550 lines;53,035→40,428 bytes. Duplicate plans/configuration/preflight/sync prose removed. Keeps current independent-management runbook, exact filter-loss/restoration and failed-sync incidents, hashes/IDs, resource measurements, rule supersession and unrun shutdown hazards; all anchors retained. |
+| documentation-review.md / AGENTS | Existing normative owner gained large/mixed-topic and pre-append review triggers. Conditional reading and52 compatibility routes retained after review; no additional parallel module or universal historical-reading gate. |
+| activated-feature-access.md |883→823 lines;61,159→57,819 bytes. Historical five-slot/delivery instructions separated from current owners. Unique SC2→SC3 failure/rollback/admission, clock-skew proof, selected-product limits, failed/partial reports, immutable-reader recovery and exact receipts retained. |
+| methodology-chinese-wrap.md / research-search-clarity.md | Deleted into [interface evidence](gamemarketlens-interface-preferences.md#october1-methodology-chinese-introduction) and its [search section](gamemarketlens-interface-preferences.md#october9-search-form-clarity). Keeps layout/ranking rationale, compatibility, tests, zoom/reflow limits, five hashes and failures; ledger callers repaired. |
+| signed-out-account-card.md | Deleted into the [October11 interface section](gamemarketlens-interface-preferences.md#october11-signed-out-account-card). Keeps49-case results,100% supplement,200%/nine reflow cells, PNG hash, excluded captures, unchanged auth and rollback; both ledger/admin callers repaired. |
+| Interface evidence | All sections reviewed; recurring preparation failures grouped without dropping product/evidence failures. Obsolete pending CI/handoff pointer replaced by dated delivery. It now owns three additional leaf records rather than parallel files; original September28 PDF/download/trust and screenshot evidence retained. |
+| stable-loading-layout.md |176→101 lines;11,103→8,299 bytes. Repeated test/browser/delivery narration consolidated. Retained separately for same-session protection, clear-on-access-loss, no-replay semantics, owner-specific regression failures, synthetic/media/keyboard/real200% evidence and external artifact custody. |
+| reader-evidence-notes.md | Retained separately for Web/PDF projection, exact notes, edition-attribution failure and three hashes. Obsolete pending translation/CI statements now point to later owners. No new PDF/download/200% acceptance; small net growth buys explicit provenance/current-vs-history distinction. |
+| Handoff / docs index / this record | Current priority/navigation replaced; September25 evidence below is separate. Handoff retained-duty overlap and ledger duplication remain partial; the administration body remains unreviewed despite its repaired link. |
+| New inventory | Required per-file register, with its full added size counted. The older September25 manifest remains relocation/reconstruction evidence, not today's census. |
 
-Current register: **8 reviewed baseline objects,3 partially reviewed,523 not
-reviewed**, plus the reviewed new register. A retained large topic is not exempt
-from later section consolidation. Superseded prose stays recoverable through
-exact Git versions; no complete archive duplicate was created. The two removed
-files had no detected code/test/fixed-proof callers; all five image hashes remain at the
-new owner. Their new links point to dated evidence, not refreshed acceptance.
+Current register: **12 reviewed baseline objects,2 partially reviewed,520 not
+reviewed**, plus the reviewed new register. The three deleted files had no
+detected code/test/fixed-proof callers; their six image hashes remain at the
+merged owner. Original prose is recoverable at linked exact Git versions,
+without copying full archives. Review does not exempt retained large topics
+from later consolidation when their role or evidence changes.
 
-First delivery53b3ea4c passed [actual CI38399431665](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38399431665)
-with the proper docs exclusion. Local checks cover links/anchors, UTF-8/LF,
-whitespace, baseline metadata, preserved evidence identifiers and static CI/Render
-filter parity. The count helper initially rejected blank binary-line fields;
-the calculation now treats these as zero, not image text. Exact-edit insertion
-postconditions were corrected with changed boundaries and complete readback/diff.
-No document change refreshes runtime, browser, database or provider acceptance;
-unchanged runtime/zoom suites are not rerun. Later CI must be observed on its
-actual commit, never inferred from this earlier run.
+Delivered batches53b3ea4c and afe79fc7 passed
+[CI38399431665](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38399431665)
+and [CI38401811437](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38401811437),
+respectively, with actual docs exclusion. Local checks cover changed links and
+anchors, UTF-8/LF/whitespace, fixed census metadata, preserved identifiers and
+CI/Render filter parity. The count helper initially rejected blank binary-line
+fields, corrected to zero text lines. Earlier literal-insertion postconditions
+were corrected after full readback/diff. This review changes no frozen proof,
+runtime contract or production configuration. Later CI needs its own actual
+commit result; old browser/runtime/database/provider results are not rerun or
+renewed by prose changes.
 
 Next review: report-language-translations, source-acquisition-fairness,
-protected-administration-policy, remaining interface/ledger/handoff sections,
-then remaining guides/contracts/history/uncertain groups. Frozen Auth0 inputs
-and archive/manifest sets require hash/custody dependency review first.
+protected-administration-policy, remaining ledger/handoff sections, then remaining
+guides/contracts/history/uncertain groups. Frozen Auth0 inputs and archive/manifest
+sets require hash/custody dependency review before modification.
 **Completion requires every baseline/addition to have a justified disposition,
 planned cleanup and reference repair finished, and unresolved items explicit.**
 Inventory coverage alone is insufficient. No new production or paid-call scope.
