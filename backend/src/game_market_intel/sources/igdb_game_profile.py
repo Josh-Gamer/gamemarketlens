@@ -833,6 +833,11 @@ class IgdbGameProfileSourceService:
         finally:
             self._active_guard.release()
 
+    @property
+    def authentication_uncertain(self) -> bool:
+        """Read-only custody state for a process-lived owning source service."""
+        return self._authentication_uncertain
+
     def _latch(self) -> None:
         self._authentication_uncertain = True
 

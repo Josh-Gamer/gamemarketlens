@@ -1,0 +1,193 @@
+"""Per-source competition turns on the application's existing fair scheduler."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from uuid import UUID, uuid5
+
+from game_market_intel.research_reports.collection_receipt import (
+    CollectionObservation,
+    CollectionState,
+)
+from game_market_intel.research_reports.competition_plan import (
+    CollectionCall,
+    CompetitionPlan,
+    PlannedHistory,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_scheduler import WAIT_SECONDS
+from game_market_intel.source_scheduling import SourceProvider, SourceWork
+from game_market_intel.sources.competition_history_source import (
+    CompetitiveHistorySource,
+)
+from game_market_intel.sources.competition_profile_source import (
+    CompetitiveProfileSource,
+)
+from game_market_intel.sources.competition_transport import CollectionAccounting
+from game_market_intel.sources.competitive_snapshots import (
+    CompetitiveProfileUse,
+    RetainedCompetitiveProfile,
+)
+from game_market_intel.sources.igdb_game_profile import OVERALL_TIMEOUT_SECONDS
+from game_market_intel.sources.itad_history_contract import HistorySnapshot
+
+
+class _TurnAccounting:
+    """Only the exact planned calls can dispatch in this provider turn.
+
+    Returned observations may still be durably recorded after cancellation.
+    Cleanup ignores the user's cancellation but never an expired dispatch fence.
+    The underlying owner adapter must await each short database operation.
+    """
+
+    def __init__(
+        self,
+        gate: SourceAcquisitionGate,
+        work: SourceWork,
+        calls: tuple[CollectionCall, ...],
+        accounting: CollectionAccounting,
+    ) -> None:
+        self._gate, self._work = gate, work
+        self._calls, self._accounting = calls, accounting
+
+    def require_dispatch(self, call: CollectionCall) -> None:
+        if call not in self._calls:
+            raise ResearchCostUnavailable()
+        self._gate.require_dispatch(
+            self._work.owner, self._work.provider, requests=(self._work.request,)
+        )
+        self._accounting.require_dispatch(call)
+
+    async def transition(
+        self,
+        call: CollectionCall,
+        state: CollectionState,
+        observation: CollectionObservation | None = None,
+    ) -> None:
+        if call not in self._calls:
+            raise ResearchCostUnavailable()
+        if state == "dispatched":
+            self.require_dispatch(call)
+        await self._accounting.transition(call, state, observation)
+
+
+class CompetitionSourceTurns:
+    """Yield between exact profiles/history requests, never hold a batch turn.
+
+    The parent provides the source deadline after reserving time for remaining
+    model/save stages. This adapter cannot extend it or create another event loop.
+    Durable admission must bind these steps to the owner's parent operation.
+    """
+
+    def __init__(
+        self,
+        gate: SourceAcquisitionGate,
+        plan: CompetitionPlan,
+        operation: UUID,
+        deadline: float,
+        accounting: CollectionAccounting,
+        check: Callable[[], None],
+    ) -> None:
+        if not gate.scheduled or type(operation) is not UUID or operation.int == 0:
+            raise ResearchCostUnavailable()
+        self._gate, self._plan, self._operation = gate, plan, operation
+        self._deadline, self._accounting, self._check = deadline, accounting, check
+        self._remaining = {
+            **{
+                f"igdb-{use.igdb_id}": OVERALL_TIMEOUT_SECONDS + 4.0
+                for use in plan.profiles
+            },
+            **{f"history-{index}": 12.0 for index, _ in enumerate(plan.histories)},
+        }
+        self._acquiring = False
+        self._profiles_closed = False
+
+    def _work(
+        self, step: str, provider: SourceProvider, service_seconds: float
+    ) -> SourceWork:
+        self._check()
+        if self._acquiring:
+            raise ResearchCostUnavailable()
+        # A batch deadline is not a larger individual source-queue allowance.
+        # Preserve the complete service allowance of every later planned turn.
+        later_seconds = sum(
+            seconds for pending, seconds in self._remaining.items() if pending != step
+        )
+        turn_deadline = min(
+            self._deadline - later_seconds,
+            asyncio.get_running_loop().time()
+            + WAIT_SECONDS["report"]
+            + service_seconds,
+        )
+        work = SourceWork(
+            owner=self._plan.model_plan.owner_user_id,
+            request=uuid5(self._operation, "competition:" + step),
+            provider=provider,
+            purpose="report",
+            deadline=turn_deadline,
+            service_seconds=service_seconds,
+            operation=self._operation,
+            step="competition-" + step,
+        )
+        work.validate()
+        return work
+
+    def finish_profiles(self) -> None:
+        """Release only unused timing allowance after candidate selection ends."""
+        if self._acquiring:
+            raise ResearchCostUnavailable()
+        self._profiles_closed = True
+        self._remaining = {
+            step: seconds
+            for step, seconds in self._remaining.items()
+            if step.startswith("history-")
+        }
+
+    async def profile(
+        self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
+    ) -> RetainedCompetitiveProfile:
+        if self._profiles_closed or use not in self._plan.profiles:
+            raise ResearchCostUnavailable()
+        work = self._work(f"igdb-{use.igdb_id}", "igdb", OVERALL_TIMEOUT_SECONDS + 4.0)
+        calls = tuple(
+            row
+            for row in self._plan.calls
+            if row.call_id.startswith(f"igdb-{use.igdb_id}-")
+        )
+        self._acquiring = True
+        try:
+            async with self._gate.provider(work):
+                self._check()
+                accounting = _TurnAccounting(self._gate, work, calls, self._accounting)
+                return await source.acquire(
+                    self._plan, use, accounting, check=self._check
+                )
+        finally:
+            self._remaining.pop(f"igdb-{use.igdb_id}", None)
+            self._acquiring = False
+
+    async def history(
+        self, source: CompetitiveHistorySource, history: PlannedHistory
+    ) -> HistorySnapshot:
+        if history not in self._plan.histories:
+            raise ResearchCostUnavailable()
+        index = self._plan.histories.index(history)
+        call = next(
+            row for row in self._plan.calls if row.call_id == f"history-{index}"
+        )
+        work = self._work(f"history-{index}", "itad", call.timeout_seconds + 4.0)
+        self._acquiring = True
+        try:
+            async with self._gate.provider(work):
+                self._check()
+                accounting = _TurnAccounting(
+                    self._gate, work, (call,), self._accounting
+                )
+                return await source.acquire(
+                    self._plan, history, accounting, check=self._check
+                )
+        finally:
+            self._remaining.pop(f"history-{index}", None)
+            self._acquiring = False

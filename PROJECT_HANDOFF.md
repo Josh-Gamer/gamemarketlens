@@ -4,6 +4,18 @@
 
 This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGENTS.md), [docs index](docs/README.md), [runtime baseline](docs/project/runtime-baseline.md), and the affected contract/obligation owner. There is no need to read the whole archive before an unrelated task.
 
+## Current work
+
+The [B source foundation](docs/project/competition-product-integration.md#b-foundation-delivery-boundary--october13-2026-utc)
+is prepared for independent Git/CI delivery. It does not enable B, install its
+candidate database definitions or complete product acceptance. Its primary
+record owns current checks, retained failures and remaining integration work.
+After that safe checkpoint, prioritize the user-approved bounded deployment,
+documentation, rule, brand and navigation maintenance batch; then resume B/C/D
+and the original Goal. The revised Goal removes mechanical second pushes and
+per-edit ledger/acceptance documents immediately. Do not repeat completed
+manager/runtime/UI work or use this checkpoint as production-adoption evidence.
+
 ## Fresh authority and baseline
 
 October12 UTC: [bound completion and report timestamps](docs/project/bound-product-completion.md)

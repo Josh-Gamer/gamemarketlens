@@ -92,8 +92,20 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def bounded_json(
-    body: bytes, *, decimal_parser: Callable[[str], Decimal] = _number
+    body: bytes,
+    *,
+    decimal_parser: Callable[[str], Decimal] = _number,
+    maximum_items: int = 128,
+    maximum_nodes: int = 4096,
 ) -> Any:
+    # History uses larger finite limits; old consumers retain their exact caps.
+    if (
+        type(maximum_items) is not int
+        or type(maximum_nodes) is not int
+        or not 1 <= maximum_items <= 512
+        or not 1 <= maximum_nodes <= 32768
+    ):
+        raise invalid()
     # Same pre-decoder lexical-depth pattern as BFF bounded configuration.
     text = body.decode("utf-8", "strict")
     depth = 0
@@ -126,7 +138,7 @@ def bounded_json(
     while pending:
         item = pending.pop()
         nodes += 1
-        if nodes > 4096:
+        if nodes > maximum_nodes:
             raise invalid()
         if type(item) is dict:
             if len(item) > 128:
@@ -134,7 +146,7 @@ def bounded_json(
             pending.extend(item.keys())
             pending.extend(item.values())
         elif type(item) is list:
-            if len(item) > 128:
+            if len(item) > maximum_items:
                 raise invalid()
             pending.extend(item)
         elif type(item) is str:

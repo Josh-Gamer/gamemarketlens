@@ -1,0 +1,75 @@
+"""Exact A/B dispatch; unknown versions never enter the saved report reader."""
+
+from __future__ import annotations
+
+import json
+from typing import Literal
+
+from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.research_reports.competition_plan import CompetitionPlan
+from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
+from game_market_intel.research_reports.strategy_contract import StrategyBundle
+from game_market_intel.research_reports.strategy_figures import SavedStrategy
+from game_market_intel.research_reports.strategy_plan import StrategyPlan
+from game_market_intel.research_reports.strategy_receipt import (
+    StrategyAction,
+    StrategyReceipt,
+)
+
+type ResearchPlan = StrategyPlan | CompetitionPlan
+type ResearchReceipt = StrategyReceipt | CompetitionReceipt
+type SavedResearch = SavedStrategy | SavedCompetition
+type CollectionAction = Literal[
+    "source_dispatch", "source_return", "source_settle", "source_release"
+]
+type ResearchAction = StrategyAction | CollectionAction
+
+
+def parse_plan(value: object) -> ResearchPlan:
+    if not isinstance(value, dict):
+        raise ValueError("Strategic plan is unavailable.")
+    raw = json.dumps(value, allow_nan=False)
+    if value.get("version") == "strategic-competition-plan-v1":
+        return CompetitionPlan.model_validate_json(raw)
+    if value.get("version") == "strategic-plan-v1":
+        return StrategyPlan.model_validate_json(raw)
+    raise ValueError("Strategic plan version is unavailable.")
+
+
+def model_plan(plan: ResearchPlan) -> StrategyPlan:
+    return plan.model_plan if isinstance(plan, CompetitionPlan) else plan
+
+
+def parse_receipt(value: object) -> ResearchReceipt:
+    if not isinstance(value, dict):
+        raise ValueError("Strategic receipt is unavailable.")
+    raw = json.dumps(value, allow_nan=False)
+    plan = value.get("plan")
+    if isinstance(plan, dict) and plan.get("version") == (
+        "strategic-competition-plan-v1"
+    ):
+        return CompetitionReceipt.model_validate_json(raw)
+    if isinstance(plan, dict) and plan.get("version") == "strategic-plan-v1":
+        return StrategyReceipt.model_validate_json(raw)
+    raise ValueError("Strategic receipt version is unavailable.")
+
+
+def parse_saved(payload: bytes) -> SavedResearch:
+    if not 1 <= len(payload) <= 1_048_576:
+        raise ValueError("Strategic original is outside the byte boundary.")
+    value = json.loads(payload)
+    if isinstance(value, dict) and value.get("schema_version") == (
+        "saved_strategic_research_v2"
+    ):
+        return SavedCompetition.model_validate_json(payload)
+    if isinstance(value, dict) and value.get("schema_version") == (
+        "saved_strategic_research_v1"
+    ):
+        return SavedStrategy.model_validate_json(payload)
+    raise ValueError("Strategic original version is unavailable.")
+
+
+def original_bundle(saved: SavedResearch) -> StrategyBundle:
+    if isinstance(saved, SavedCompetition):
+        return saved.artifact.bundle.base
+    return saved.artifact.bundle

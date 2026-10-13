@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import text
@@ -12,7 +13,16 @@ from sqlalchemy.orm import Session
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
+from game_market_intel.research_reports.collection_receipt import CollectionObservation
+from game_market_intel.research_reports.competition_collection_run import (
+    CompetitionCollectionRun,
+)
+from game_market_intel.research_reports.competition_plan import (
+    CollectionCall,
+    CompetitionPlan,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
@@ -24,10 +34,12 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyReceipt,
     StrategyStage,
 )
+from game_market_intel.research_reports.strategy_versions import CollectionAction
 from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
 
@@ -118,6 +130,146 @@ class PostgresqlStrategyRepository:
             or (run_id is not None and receipt.run_id != run_id)
             or (plan is not None and receipt.plan != plan)
             or (binding is not None and receipt.binding_sha256 != binding)
+        ):
+            raise ResearchCostUnavailable()
+        return receipt
+
+    def register_collection(
+        self,
+        report_id: str,
+        run_id: UUID,
+        product: ProductExecutionContext,
+        *,
+        original_sha256: str,
+        binding: str,
+        plan: CompetitionPlan,
+        translation_required: bool,
+    ) -> CompetitionCollectionRun:
+        require_report_id(report_id)
+        if (
+            product.owner_user_id != self._owner
+            or plan.model_plan.owner_user_id != self._owner
+            or plan.version != "strategic-competition-plan-v2"
+            or type(run_id) is not UUID
+            or not run_id.int
+            or type(translation_required) is not bool
+            or any(
+                len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+                for value in (original_sha256, binding)
+            )
+        ):
+            raise ResearchCostUnavailable()
+        self._bound()
+        result = risk_command(
+            self._session,
+            text(
+                "SELECT gmi.register_competition_collection("
+                ":owner,:report,:run,:attempt,:request,:original,:binding,"
+                "CAST(:plan AS jsonb),:translation)"
+            ),
+            {
+                "owner": self._owner,
+                "report": report_id,
+                "run": run_id,
+                "attempt": product.attempt_id,
+                "request": product.request_sha256,
+                "original": original_sha256,
+                "binding": binding,
+                "plan": plan.model_dump_json(),
+                "translation": translation_required,
+            },
+        )
+        if result == {"outcome": "authentication_required"}:
+            raise SessionAuthorizationRequired()
+        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        if (
+            receipt.owner_user_id != self._owner
+            or receipt.report_id != report_id
+            or receipt.run_id != run_id
+            or receipt.plan != plan
+            or receipt.binding_sha256 != binding
+        ):
+            raise ResearchCostUnavailable()
+        return receipt
+
+    def collection_command(
+        self,
+        report_id: str,
+        run_id: UUID,
+        action: CollectionAction
+        | Literal["inspect", "release_unused", "fail", "expire"],
+        *,
+        binding: str,
+        plan: CompetitionPlan,
+        call: CollectionCall | None = None,
+        observation: CollectionObservation | None = None,
+    ) -> CompetitionCollectionRun:
+        """Only an admitted source run; never reserve a model execution slot."""
+        require_report_id(report_id)
+        if (
+            action
+            not in {
+                "inspect",
+                "release_unused",
+                "fail",
+                "expire",
+                "source_dispatch",
+                "source_return",
+                "source_settle",
+                "source_release",
+            }
+            or type(run_id) is not UUID
+            or run_id.int == 0
+            or plan.version != "strategic-competition-plan-v2"
+            or plan.model_plan.owner_user_id != self._owner
+            or len(binding) != 64
+            or any(char not in "0123456789abcdef" for char in binding)
+            or (action in {"inspect", "release_unused", "fail", "expire"})
+            != (call is None)
+            or (call is not None and call not in plan.calls)
+            or (action == "source_return") != (observation is not None)
+            or (
+                observation is not None
+                and call is not None
+                and observation.received_bytes > call.response_bytes
+            )
+        ):
+            raise ResearchCostUnavailable()
+        self._bound()
+        if action == "source_dispatch":
+            bind_source_turn(self._session, self._owner)
+        result = risk_command(
+            self._session,
+            text(
+                "SELECT gmi.competition_collection_command("
+                ":owner,:report,:run,:action,:stage,"
+                ":binding,CAST(:plan AS jsonb),:payload)"
+            ),
+            {
+                "owner": self._owner,
+                "report": report_id,
+                "run": run_id,
+                "action": action,
+                "stage": call.call_id if call is not None else None,
+                "binding": binding,
+                "plan": plan.model_dump_json(),
+                "payload": (
+                    observation.model_dump_json().encode("utf-8")
+                    if observation is not None
+                    else None
+                ),
+            },
+        )
+        if result == {"outcome": "authentication_required"}:
+            raise SessionAuthorizationRequired()
+        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        if (
+            receipt.owner_user_id != self._owner
+            or receipt.report_id != report_id
+            or receipt.run_id != run_id
+            or receipt.plan != plan
+            or receipt.binding_sha256 != binding
         ):
             raise ResearchCostUnavailable()
         return receipt

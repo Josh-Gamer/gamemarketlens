@@ -7,6 +7,7 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.strategy_contract import (
     Hash,
     Key,
@@ -53,8 +54,13 @@ def _word(en: str, cn: str, tw: str) -> Wording:
     return Wording(en=en, zh_cn=cn, zh_tw=tw)
 
 
-def figures(bundle: StrategyBundle) -> tuple[StrategyFigure, ...]:
+def figures(bundle: StrategyBundle | CompetitionBundle) -> tuple[StrategyFigure, ...]:
     """No imputation, interpolation, sample share, inference or source request."""
+    scope = (
+        bundle.scope_for("reader")
+        if isinstance(bundle, CompetitionBundle)
+        else bundle.scope
+    )
     evidence = {row.evidence_id: row for row in bundle.evidence}
     permitted = {
         key: row for key, row in evidence.items() if row.web_allowed and row.pdf_allowed
@@ -83,7 +89,7 @@ def figures(bundle: StrategyBundle) -> tuple[StrategyFigure, ...]:
         )
 
     matrix: list[FigureRow] = []
-    for subject in bundle.scope.subjects:
+    for subject in scope.subjects:
         selected = next(
             (
                 row
@@ -132,10 +138,7 @@ def figures(bundle: StrategyBundle) -> tuple[StrategyFigure, ...]:
                 "保留來源原文；未知不代表不存在。所選樣本不代表整個市場。",
             ),
             unit="source text",
-            scope=(
-                f"{bundle.scope.platform} / {bundle.scope.region} / "
-                f"{bundle.scope.as_of.isoformat()}"
-            ),
+            scope=(f"{scope.platform} / {scope.region} / {scope.as_of.isoformat()}"),
             method="retained-positioning-matrix-v1",
             rows=tuple(matrix),
             axis_max=None,
@@ -144,15 +147,14 @@ def figures(bundle: StrategyBundle) -> tuple[StrategyFigure, ...]:
         m
         for m in bundle.metrics
         if m.evidence_id in permitted
-        and m.platform == bundle.scope.platform
-        and m.region == bundle.scope.region
+        and m.platform == scope.platform
+        and m.region == scope.region
     ]
     target = next(
         (
             m
             for m in candidates
-            if m.subject_id == bundle.scope.subjects[0].subject_id
-            and m.value is not None
+            if m.subject_id == scope.subjects[0].subject_id and m.value is not None
         ),
         None,
     )
@@ -179,7 +181,7 @@ def figures(bundle: StrategyBundle) -> tuple[StrategyFigure, ...]:
         return tuple(result)
     maximum = max(known)
     rows: list[FigureRow] = []
-    for subject in bundle.scope.subjects:
+    for subject in scope.subjects:
         metric = next(
             (m for m in comparable if m.subject_id == subject.subject_id), None
         )

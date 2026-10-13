@@ -1,0 +1,180 @@
+"""One guarded history request; immutable projected events and exact scope."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import time
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+
+import httpx
+from pydantic import SecretStr
+
+from game_market_intel.sources.itad_history_contract import (
+    HISTORY_BYTES,
+    HISTORY_EVENTS,
+    HISTORY_SECONDS,
+    HistoryEvent,
+    HistoryRequest,
+    HistorySnapshot,
+    HistoryUse,
+)
+from game_market_intel.sources.itad_prices import ItadSourceError, bounded_json
+from game_market_intel.sources.itad_projection import as_object, invalid
+
+
+def project_history(
+    body: bytes, request: HistoryRequest, use: HistoryUse, retrieved_at: datetime
+) -> HistorySnapshot:
+    if not 0 < len(body) <= HISTORY_BYTES:
+        raise invalid()
+    raw = bounded_json(body, maximum_items=HISTORY_EVENTS, maximum_nodes=32768)
+    if type(raw) is not list:
+        raise invalid()
+    events = []
+    for value in raw:
+        row = as_object(value)
+        timestamp = row["timestamp"]
+        if type(timestamp) is not str or len(timestamp) > 40:
+            raise invalid()
+        observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if observed.tzinfo is None:
+            raise invalid()
+        events.append(
+            HistoryEvent.model_validate(
+                {
+                    "timestamp": observed.astimezone(UTC),
+                    "shop": row["shop"],
+                    "deal": row["deal"],
+                }
+            )
+        )
+    return HistorySnapshot(
+        request=request,
+        use=use,
+        retrieved_at=retrieved_at,
+        response_sha256=hashlib.sha256(body).hexdigest(),
+        response_bytes=len(body),
+        events=tuple(sorted(events, key=lambda event: event.timestamp)),
+    )
+
+
+class ItadHistorySource:
+    """The caller's dispatch hook must claim the run's exact reserved request.
+
+    History does not infer new-purpose permission from the existing prices key.
+    Errors contain no key, response body, URL or raw HTTP exception.
+    """
+
+    def __init__(
+        self,
+        key: SecretStr,
+        *,
+        before_dispatch: Callable[[HistoryRequest], Awaitable[None]],
+        on_response: Callable[[int, int, bool], Awaitable[None]] | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if type(key) is not SecretStr or not key.get_secret_value().strip():
+            raise invalid()
+        self._key = key
+        self._before_dispatch = before_dispatch
+        self._on_response = on_response
+        self._transport = transport
+        self._utc_clock, self._clock = utc_clock, clock
+
+    def __repr__(self) -> str:
+        return "ItadHistorySource()"
+
+    async def acquire(
+        self, request: HistoryRequest, use: HistoryUse
+    ) -> HistorySnapshot:
+        # Permission and budget precede transport creation. Synthetic execution
+        # cannot accidentally fall back to a real provider transport.
+        use.authorize(request, self._utc_clock())
+        if use.synthetic and not isinstance(self._transport, httpx.MockTransport):
+            raise ValueError("Synthetic history requires an explicit mock transport.")
+        deadline = self._clock() + HISTORY_SECONDS
+        try:
+            async with asyncio.timeout(HISTORY_SECONDS):
+                await self._before_dispatch(request)
+                use.authorize(request, self._utc_clock())
+                return await self._receive(request, use, deadline)
+        except TimeoutError:
+            raise ItadSourceError("itad_timeout") from None
+
+    async def _receive(
+        self, request: HistoryRequest, use: HistoryUse, deadline: float
+    ) -> HistorySnapshot:
+        try:
+            remaining = deadline - self._clock()
+            if remaining <= 0:
+                raise ItadSourceError("itad_timeout")
+            async with httpx.AsyncClient(
+                transport=self._transport, trust_env=False, follow_redirects=False
+            ) as client:
+                async with client.stream(
+                    "GET",
+                    "https://api.isthereanydeal.com/games/history/v2",
+                    params={
+                        "id": request.binding.itad_id,
+                        "country": request.country,
+                        "shops": str(request.shop),
+                        "since": request.since.isoformat(),
+                    },
+                    headers={
+                        "ITAD-API-Key": self._key.get_secret_value(),
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                    },
+                    timeout=remaining,
+                ) as response:
+                    status = response.status_code
+                    if status != 200 and self._on_response is not None:
+                        await self._on_response(status, 0, False)
+                    if status in (401, 403):
+                        raise ItadSourceError("itad_permission")
+                    if status == 429:
+                        raise ItadSourceError("itad_rate_limited")
+                    if status == 404:
+                        raise ItadSourceError("itad_unavailable")
+                    if status >= 500:
+                        raise ItadSourceError("itad_upstream")
+                    if (
+                        status != 200
+                        or response.headers.get("content-type", "")
+                        .split(";")[0]
+                        .strip()
+                        .lower()
+                        != "application/json"
+                        or response.headers.get("content-encoding", "identity")
+                        .strip()
+                        .lower()
+                        != "identity"
+                    ):
+                        if status == 200 and self._on_response is not None:
+                            await self._on_response(status, 0, False)
+                        raise invalid()
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes(chunk_size=8192):
+                        if len(body) + len(chunk) > HISTORY_BYTES:
+                            raise invalid()
+                        body.extend(chunk)
+                    if self._on_response is not None:
+                        await self._on_response(status, len(body), True)
+                    result = project_history(
+                        bytes(body), request, use, self._utc_clock()
+                    )
+                    if self._clock() >= deadline:
+                        raise ItadSourceError("itad_timeout")
+                    return result
+        except ItadSourceError:
+            raise
+        except (TimeoutError, httpx.TimeoutException):
+            raise ItadSourceError("itad_timeout") from None
+        except httpx.HTTPError:
+            raise ItadSourceError("itad_upstream") from None
+        except (ValueError, TypeError, KeyError, OverflowError):
+            raise ItadSourceError("itad_response_invalid") from None

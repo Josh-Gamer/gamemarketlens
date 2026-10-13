@@ -5,9 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, overload
 from uuid import UUID
 
+from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
@@ -19,6 +21,12 @@ from game_market_intel.research_reports.report_translation_record import (
 )
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_versions import (
+    ResearchReceipt,
+    SavedResearch,
+    original_bundle,
+    parse_saved,
+)
 
 
 def _document(payload: bytes, maximum: int) -> dict[str, Any]:
@@ -87,7 +95,12 @@ class StoredStrategyPayload:
         try:
             artifact = value["artifact"]
             analysis = artifact["analysis_id"]
-            subjects = artifact["bundle"]["scope"]["subjects"]
+            bundle = artifact["bundle"]
+            if value.get("schema_version") == "saved_strategic_research_v2":
+                bundle = bundle["base"]
+            elif value.get("schema_version") != "saved_strategic_research_v1":
+                raise ResearchCostUnavailable()
+            subjects = bundle["scope"]["subjects"]
             if (
                 type(analysis) is not str
                 or not analysis.startswith("strategy-")
@@ -105,8 +118,20 @@ class StoredStrategyPayload:
             raise ResearchCostUnavailable() from None
         return cls(payload, selected, reports)
 
-    def validate(self, report_id: str, receipt: StrategyReceipt) -> SavedStrategy:
-        saved = SavedStrategy.model_validate_json(self.payload)
+    @overload
+    def validate(self, report_id: str, receipt: StrategyReceipt) -> SavedStrategy: ...
+
+    @overload
+    def validate(
+        self, report_id: str, receipt: CompetitionReceipt
+    ) -> SavedCompetition: ...
+
+    def validate(self, report_id: str, receipt: ResearchReceipt) -> SavedResearch:
+        saved = parse_saved(self.payload)
+        if isinstance(saved, SavedCompetition) != isinstance(
+            receipt, CompetitionReceipt
+        ):
+            raise ResearchCostUnavailable()
         if (
             receipt.state != "completed"
             or receipt.run_id != self.selected
@@ -114,7 +139,9 @@ class StoredStrategyPayload:
             or receipt.artifact_sha256 != hashlib.sha256(self.payload).hexdigest()
             or UUID(hex=saved.artifact.analysis_id.removeprefix("strategy-"))
             != self.selected
-            or tuple(s.original_report_id for s in saved.artifact.bundle.scope.subjects)
+            or tuple(
+                s.original_report_id for s in original_bundle(saved).scope.subjects
+            )
             != self.reports
             or self.reports[0] != report_id
         ):

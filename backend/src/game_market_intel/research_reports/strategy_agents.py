@@ -6,8 +6,15 @@ import json
 from collections.abc import Callable
 from datetime import datetime
 from importlib.resources import files
+from typing import overload
 from uuid import UUID
 
+from game_market_intel.research_reports.competition_artifact import (
+    CompetitionArtifact,
+    SavedCompetition,
+    histories,
+)
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     _parse,
@@ -31,6 +38,7 @@ def _prompt(name: str) -> str:
     )
 
 
+@overload
 def generate_strategy(
     bundle: StrategyBundle,
     *,
@@ -39,12 +47,44 @@ def generate_strategy(
     run_id: UUID,
     clock: Callable[[], datetime],
     check: Callable[[], None],
-) -> SavedStrategy:
+) -> SavedStrategy: ...
+
+
+@overload
+def generate_strategy(
+    bundle: CompetitionBundle,
+    *,
+    client: OpenAIClient,
+    model: str,
+    run_id: UUID,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+) -> SavedCompetition: ...
+
+
+def generate_strategy(
+    bundle: StrategyBundle | CompetitionBundle,
+    *,
+    client: OpenAIClient,
+    model: str,
+    run_id: UUID,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+) -> SavedStrategy | SavedCompetition:
     """Admission/settlement wraps client; check fences each dependency and release.
 
     Exactly one synthesis and one independent review. No semantic correction,
     retry, browsing, recursive research, tracing or executable chart output.
     """
+    authority_check = check
+
+    def current() -> None:
+        authority_check()
+        if isinstance(bundle, CompetitionBundle):
+            bundle.require_retained(clock())
+
+    check = current
+    check()
     eligible = tuple(row for row in bundle.evidence if row.model_allowed)
     if not eligible:
         raise ValueError("No model-permitted evidence supports strategic analysis.")
@@ -80,38 +120,57 @@ def generate_strategy(
         ):
             raise ValueError("Synthesis contains unsupported evidence or subjects.")
     review_input = {**visible, "draft": synthesis.model_dump(mode="json")}
+    review_text = json.dumps(review_input, ensure_ascii=False, separators=(",", ":"))
+    if len(review_text.encode()) > 524288:
+        raise ValueError("Strategic review input exceeds the bounded plan.")
     check()
     review = _parse(
         client,
         model=model,
         instructions=_prompt("strategy_review"),
-        input_text=json.dumps(review_input, ensure_ascii=False, separators=(",", ":")),
+        input_text=review_text,
         text_format=StrategyReviewContent,
         expected_type=StrategyReviewContent,
         stage="independent evidence review",
     )
     check()
     evidence_ids = tuple(row.evidence_id for row in eligible)
+    roles = (
+        StrategyRoleReceipt(
+            role="strategy_synthesizer",
+            input_sha256=fingerprint(visible),
+            output_sha256=fingerprint(synthesis.model_dump(mode="json")),
+            evidence_ids=evidence_ids,
+        ),
+        StrategyRoleReceipt(
+            role="evidence_reviewer",
+            input_sha256=fingerprint(review_input),
+            output_sha256=fingerprint(review.model_dump(mode="json")),
+            evidence_ids=evidence_ids,
+        ),
+    )
+    if isinstance(bundle, CompetitionBundle):
+        competitive = CompetitionArtifact(
+            analysis_id="strategy-" + run_id.hex,
+            generated_at=clock(),
+            bundle=bundle,
+            synthesis=synthesis,
+            review=review,
+            roles=roles,
+        )
+        return SavedCompetition(
+            artifact=competitive,
+            figures=figures(bundle),
+            history_figures=histories(competitive),
+            analysis_sha256=fingerprint(competitive.model_dump(mode="json")),
+        )
     artifact = StrategyArtifact(
         analysis_id="strategy-" + run_id.hex,
         generated_at=clock(),
         bundle=bundle,
         synthesis=synthesis,
         review=review,
-        roles=(
-            StrategyRoleReceipt(
-                role="strategy_synthesizer",
-                input_sha256=fingerprint(visible),
-                output_sha256=fingerprint(synthesis.model_dump(mode="json")),
-                evidence_ids=evidence_ids,
-            ),
-            StrategyRoleReceipt(
-                role="evidence_reviewer",
-                input_sha256=fingerprint(review_input),
-                output_sha256=fingerprint(review.model_dump(mode="json")),
-                evidence_ids=evidence_ids,
-            ),
-        ),
+        roles=roles,
     )
     return SavedStrategy(
         artifact=artifact,

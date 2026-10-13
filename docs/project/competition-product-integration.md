@@ -1,0 +1,565 @@
+# Competition product integration
+
+Role: in-progress implementation evidence, updated October13, 2026 UTC. This is not
+product acceptance, a production adoption, or completion of the A-D Goal.
+
+## Preserved baseline and scope
+
+The old codex/strategic-competition-history checkpoint07bf5f40 and its six
+dirty/untracked files remain untouched in strategic-chart-comparison. Their
+original SC14/r4sc0044 candidate cannot be adopted over current SC29/r6an0060.
+The working integration is on codex/competition-product-integration in
+dependency-security-repair, initially reconciled to main efc6cd72. The isolated
+artwork presentation commit b720b0aa does not include any of this backend work.
+
+Existing A synthesis/review, immutable saved originals, current execution and
+product accounting, shared scheduling and source/custody protections remain the
+integration authority. Old sync collection uses asyncio.run and inline database
+calls; it is not copied as the current product orchestrator. No new live source,
+model, image, production migration, configuration or permission operation ran.
+
+## Implemented local draft
+
+Bounded history/profile parsers, exact source permission and retained snapshots,
+competition scope/conflict selection, source receipts, immutable artifacts and
+reader-permission-aware strategy figures/presentation were ported selectively.
+History gaps remain unknown, with exact shop/country/request bindings and no
+interpolation. New profile-only candidates have no inferred price binding.
+
+Competition collection now yields between each exact profile or price-history
+request using the application's existing SourceScheduler. It does not hold one
+provider turn for a whole batch or create another event loop. A profile includes
+its bounded authentication, games read and token cleanup in one24-second turn;
+history receives12 seconds. The parent must provide a source deadline after
+reserving remaining model/save time. Exact provider/owner/request dispatch fences
+are checked again after awaited receipt persistence and before HTTP dispatch.
+Cancellation can settle returned evidence; token cleanup is attempted once while
+the provider turn remains held. Unknown observations are not fabricated as zero.
+
+## Offline evidence and retained failures
+
+Earlier port checks:122 parser cases passed; domain first run had121 passes and
+one missing presentation-now argument, resolved by the compatible projection
+port; conflict/strategy core25 and presentation5 passed. Focused static/typing
+checks retain their original scope, not full product acceptance.
+
+Collector/transport/history/receipt selection:61 passed. New event-driven
+scheduler tests initially had5 passes/four failures: three assertions used the
+wrong synthetic game ID, and a queued-request fixture inherited an active
+ContextVar and correctly hit the nested-acquisition fence. The fixture was
+corrected to derive its exact planned ID and start independent sibling tasks;
+no production guard or substantive expectation was weakened. Corrected9 cases
+passed: inter-owner search between profiles, independent providers, cancelled
+active cleanup, cancelled queued admission, dispatch fencing after a receipt
+await (token/history/revoke), insufficient parent time and legacy-gate refusal.
+These are boundary simulations, not measured production latency.
+
+New scheduling test Ruff first found a long signature and three formatting
+differences; literal corrections passed Ruff/check-format. Earlier helper
+formatting misses were similarly corrected. Focused mypy passed7 files.
+Exact immutable history-binding checks passed10 cases; their three-file static
+checks passed. Versioned A/B parsing now feeds the current detached snapshot validator. Exact
+schema versions select only bounded original-report keys during capture;
+receipt/artifact version mismatches, unknown or missing versions, altered hashes
+and forged history figures fail closed. Full validation stays outside the
+capture transaction. New and existing snapshot tests passed52 cases, three-file
+Ruff/check-format passed, and nine-owner strict mypy passed. Four overlong new
+lines were corrected literally before the test run; no assertion was weakened.
+The Python preflight initially asked for the wrong distribution name and raised
+PackageNotFoundError; reading pyproject and the existing Setup probe identified
+game-market-intelligence-agent. The corrected exact-worktree probe passed
+editable metadata/site-package/Setup schema-2 checks without dependency changes.
+Read-only path probes also retained missing-path/Windows wildcard errors; they
+were corrected to existing literal files, not counted as product test failures.
+The production repository/service reader still uses A receipts until B SQL and
+product orchestration are integrated; snapshot component support is not full B
+saved-report acceptance. The source receipt now accepts explicitly isolated
+uncertain execution without erasing unknown source state or granting a model
+permit; current replacement proof remains a separate authenticated DB result.
+All20 receipt cases passed, including six new isolation/forgery boundaries.
+One formatting-only test layout miss was retained and corrected before the run.
+The next six-file focused typing invocation first used repository-root cwd and
+missed backend tools imports; corrected backend cwd exposed three omitted
+integration fixture modules. Including their exact existing owners resolved
+module discovery: nine-file strict mypy passed. These preparation failures are
+not relabeled as product defects or erased from the record.
+### Worker-owned source accounting checkpoint — October12
+
+The current branch remains based on pushed main51d126e8; fresh native fetch,
+local main/origin/main/FETCH_HEAD, direct remote and connector agreed before
+these edits. The existing artwork slice is already closed separately.
+
+CompetitionCollectionAccounting now awaits the application's owned worker
+executor for each short source transaction. Its exact operation captures owner,
+authorization and model policy, uses the current daily/execution lock order,
+and never holds a transaction across HTTP or a queue wait. Returned observations,
+settlement, unused reservations and the single token cleanup retain completion
+scope; they cannot register a model call, increment daily paid attempts, finish
+execution or refund unknown work. Cancellation drains an in-progress worker
+before escaping; a commit with an unknown acknowledgement is not retried.
+
+The PostgreSQL repository now exposes the bounded B collection command with
+exact owner/report/run/binding/plan/call validation and metadata-only observation
+payloads. Dispatch binds the inherited source turn into the short SQL
+transaction. Expired turns fail before a source command; recording a returned
+observation does not require a new dispatch lease. This adapter still requires
+the successor database implementation: SC29 does not accept these B actions,
+and no current runtime path enables or calls them.
+
+Focused acceptance used the real BffWorkerExecutor and async source adapters
+with synthetic transaction/HTTP doubles, never a live database or provider.
+The first accounting plus scheduler run passed29 cases. Added owner binding
+and real-adapter transport cases then passed26; the boundary plus existing A
+queue/wire selection passed15. Together these cover36 new accounting cases,
+the existing9 source-scheduler cases and5 A queue/wire cases. They prove worker
+separation, no SQL/HTTP overlap, repeated cancellation during commit, preserved
+unknown dispatch/return, one cleanup without replay, exact identity/parameter
+refusal, source-turn context propagation and unchanged model/daily charges.
+They are not PostgreSQL, hosted performance or complete B product acceptance.
+
+Five changed files passed Ruff/check-format; strict mypy passed14 explicit
+owners including their fixture dependencies. Initial Ruff reported six long
+lines and formatting differences; a later check found one extra final blank
+line. Literal corrections resolved them without changing assertions. One
+literal deletion succeeded but its helper incorrectly required the empty
+replacement to occur once; immediate full readback confirmed the intended
+file contents, and the deletion was not retried. No dependency repair occurred.
+Task-owned synthetic pytest directories remain outside all worktrees.
+
+### Independent source custody and timing — October12
+
+The worker checkpoint above is preserved as the earlier combined-receipt
+component result. It is superseded locally for source accounting by
+CompetitionCollectionRun and the distinct competition_collection_command
+adapter. Collection no longer borrows the A model-run receipt or calls its
+command. Its closed state preserves failed versus unknown source outcomes,
+exact plan/call inventory and bundle identity; it has no model slot or fee
+release fields. The future SQL implementation must enforce this separation too.
+This adapter is still inactive on SC29.
+
+Per-source queue input now caps one turn at the existing wait90 plus service24
+for a profile or12 for history. It reserves every later planned service
+allowance before entering the current turn. Completing candidate selection
+seals profile dispatch and drops only unused timing allowance, without changing
+any source receipt. This avoids sending a whole batch deadline to the existing
+120-second SQL queue-input boundary. The new deadline tests include the real
+repository parameter validator with a SQL double; they are not PostgreSQL
+migration acceptance.
+
+Deadline/tail feedback passed34 cases:9 new timing cases,9 scheduler cases,
+11 collector cases and5 transport cases. Three-file Ruff/check-format and
+ten-owner mypy passed after one stale-narrowing test assertion was corrected.
+The source-only lifecycle/accounting/transport selection passed47 cases.
+Seven-file Ruff/check-format passed; sixteen-owner typing first rejected two
+chained identity assertions between different optional types. Separate explicit
+None assertions preserved the intended checks and typing then passed.
+
+The old B300-second plan cannot accommodate maximum service216 plus model120,
+even before queueing. A new explicit strategic-competition-plan-v2 candidate
+therefore derives its envelope from the exact source inventory. V1 serialization
+and its300-second value remain unchanged for historical reads; it cannot be used
+as a source-only run. V2 does not silently activate the current model reader,
+product lease or production permissions.
+
+Conservative bounds retain source wait90, profile24/history12, source close30,
+model queue330, strategy120 and model close30. The current five-stage bound1740
+already includes the strategy model phase; adding only the new collection gives:
+
+| Exact profile/history count | Collection incl. close | Whole report bound | Candidate B report lease |
+| --- | ---: | ---: | ---: |
+| 1 / 1 | 246s | 1986s | 35min |
+| 4 / 1 | 588s | 2328s | 40min |
+| 6 / 6 | 1326s | 3066s | 53min |
+
+The candidate lease preserves at least the current60-second product headroom
+and rounds upward to a minute. These are protocol boundary simulations, not
+observed latency or Render capacity. The current A/five-stage30-minute lease,
+per-call timeouts, model leases, two slots, account policy and production
+configuration remain unchanged. The B candidate still needs session/absolute
+deadline, cancellation, product registration/expiry and migration integration;
+less than60 minutes alone is not proof of adequate session time.
+
+After V2 and the bounded source-run deadline were added, the affected budget,
+custody/accounting and existing receipt/snapshot selection passed108 cases.
+Six changed files passed Ruff/check-format and nineteen explicit typing owners
+passed strict mypy. Initial lint found two overlong lines and three files with
+format differences; literal corrections retained semantics. Read-only preparation
+also retained missing-path/Windows wildcard errors without treating them as
+product failures. No tests, permissions or assertions were weakened.
+
+Before any source dispatch, the new V2 admission calculation also reserves the
+whole remaining strategy/queue/save envelope and, when required, the existing
+630-second translation tail. It refuses an insufficient product deadline,
+remaining session/absolute deadline, or source/model permission lifetime. This
+is a component boundary, not durable product admission: the future controller
+and SQL registration must bind and recheck it. Admission plus accounting feedback
+passed50 cases. Strict typing initially rejected four optional-proof replacements;
+using the proven original proof preserved all negative cases and thirteen-owner
+mypy then passed. Three-file Ruff/check-format passed after a literal layout fix.
+
+Unused source reservations now use one bounded command/transaction instead of
+up to30 independent commits. Its before/after comparison preserves every already
+dispatched, returned, settled or released receipt, plan, identity and deadline.
+Commit acknowledgement loss is unknown and is not automatically replayed; repeated
+cancellation drains the owned worker before escaping. The focused bulk-release,
+accounting, transport and admission selection passed57 cases, including the
+maximum30-row inventory and partial/unknown/deadline corruption refusals.
+Five-file Ruff/check-format and seventeen explicit typing owners passed. An
+initial overlong assertion was corrected literally; an erroneous no-op exact-edit
+request was rejected before any file write and was not retried. These are worker
+and transaction doubles, not proof of actual PostgreSQL atomicity or migration.
+
+Whole local backend and final material CI for B have not run. No B browser or
+hosted product acceptance is claimed.
+
+### Queued library cover follow-up — October12
+
+The user subsequently prioritized this bounded UI slice before continuing B.
+Preserve the B draft and address the user's new library-row screenshot: add space below the cover and between the loading icon
+and text, align their centers, and moderately widen the desktop cover column so
+the short status usually fits on one line. Preserve natural wrapping at narrow
+widths and real200% zoom. This is distinct from the already delivered private
+report hero fix; no library-cover change or acceptance is claimed here.
+
+### PostgreSQL source-receipt component — October12
+
+Current pushed main was rechecked at
+`29407f9f300e772f03f7484dc222dd4bf0b0e54c`; SC30/`r1bc0061`
+is the adopted predecessor. Earlier SC29 references above retain their original
+observation scope. The B draft remains isolated on
+`codex/competition-product-integration` and is not installed or enabled.
+
+The candidate receipt functions now have real PostgreSQL18.6 acceptance through
+`tools.verification.competition_collection_pg`, rather than SQL doubles alone.
+The verifier accepts only an empty, labelled, loopback-only task container,
+scrubs provider authority, attests the offline guards, runs as a synthetic
+NOLOGIN/non-superuser role and rolls back its entire schema, role and functions.
+All four candidate helpers retain invoker/immutable/parallel-safe attributes.
+These are pure receipt rules, not durable owner/session/scheduler admission.
+
+The first attempt failed: JSON numeric request fingerprints passed the SQL
+regular expression after text coercion. A literal JSON-string type check fixed
+the candidate; the unchanged negative case then passed. The corrected run
+passed50 named cases: minimum/maximum inventories; malformed fields and bounds;
+exact-profile prerequisites; duplicate and overlapping dispatch refusal; provider
+rejection; retained unknown token dispatch and failed cleanup; and idempotent
+bulk release preserving order, returned/settled values and unknown work without
+inventing zero settlement. Both runs used the same labelled task after verified
+transaction rollback, with no automatic retry. The original failure remains in
+the external attempt log.
+
+Evidence: task container `gmi-b-receipts-a1338881ea0e`, image `postgres:18.6`
+(local image `4ef4dbc939d6`); repository-external
+`%TEMP%/gml-b-receipts-a7aa41eef84c43d7a6a93580edc09977/`
+contains `attempt-1.log` (failed numeric fingerprint) and `attempt-2.log`
+(exit0,50 cases, complete rollback). The owned container was stopped and retained.
+Two-file Ruff/check-format and focused SQL module mypy passed. Initial formatter differences were corrected literally.
+Read-only guessed-path/Windows wildcard errors are preparation errors, not
+database/runtime findings. No live source/model calls, production writes,
+schema adoption or B product/CI acceptance occurred.
+
+Integration review identified the next concrete boundaries: the current source
+scheduler's exact report-step/provider mapping and original parent deadline
+cannot admit `competition-igdb-*` or `competition-history-*`; current product
+operation admission retains its thirty-minute lease. The successor must bind
+only registered B source runs and their calculated deadlines, preserve original
+A/discovery bounds, retain cleanup and late completion under the original proof,
+and keep source uncertainty separate from model fees and execution capacity.
+No current production guard has been widened.
+
+The queued library follow-up above was delivered in the intervening reader/time
+slices; it is not another pending B implementation task. This checkpoint does not
+repeat that browser acceptance or the completed Celeste replacement.
+
+### PostgreSQL owning command and source turns — October12, 13:22 UTC
+
+Implementation/component evidence, not runtime adoption. Two candidate modules
+now define owner/report/product/proof-bound source-run storage, atomic receipt
+and event writes, and exact competitive steps in the existing source queue.
+The predecessor bodies are transformed through checked literal anchors; existing
+queue fairness,90-second waiting and120-second individual report-turn limits
+remain. Profiles use24-second leases, history12, within the registered source
+deadline. No historical migration definition was edited.
+
+The source command checks the exact stored plan and binding, original session,
+product link, current report, private membership and enabled cost/strategy
+admission before new work. It separately permits exact-bound returned/settled
+receipts and existing token cleanup after password observation expiry. Bulk
+release preserves dispatched uncertainty. These commands neither acquire model
+slots nor settle model fees. Registration policy, completed-bundle publication,
+recovery and runtime catalog/migration activation remain unfinished.
+
+The new repository verifier bootstraps a fresh labelled loopback PostgreSQL18.6
+through the real SC30 catalog, checks candidate installation rollback against
+that catalog and all existing data, then exercises the candidate using actual
+restricted authenticated connections and real password/source guards.
+Only source-run registration is synthetic fixture seeding; this is explicitly
+not evidence that the future registration API or B product pipeline is admitted.
+
+Final attempt5 passed26 named cases: exact receipt/DTO, cross-owner/session/
+credential/binding/plan/run refusal, payload scope, missing/wrong/unplanned source
+turns, retained individual timing cap, complete IGDB and history receipts,
+idempotent bulk release preserving unknown dispatch, denied direct table reads/
+deletes, atomic audit-failure rollback, two-connection duplicate dispatch, and
+stale password observation refusal with permitted bound return/cleanup.
+Independent snapshots confirmed model fee controls/owners/operations, model
+queue/executions, daily attempts/totals/events and original reports/artifacts
+unchanged by the source commands. Legacy A/discovery path regression and full
+B lifecycle remain separate pending acceptance.
+
+Retained failures: attempt1 used raw driver execution for a function containing
+`%ROWTYPE`; psycopg rejected it as a placeholder before command installation.
+The verifier now uses SQLAlchemy text execution. Attempt2 exposed mismatched
+synthetic cost setup, fixed by reusing the existing strategy fixture.
+Attempt3 correctly rejected an ordinary fixture without an activated daily
+policy; the test now explicitly enrolls its synthetic subject through the
+existing restricted test-account configuration. Attempt4 reached the expiry
+case but incorrectly expected `false`; actual SC30 raises SQLSTATE P0002.
+The corrected assertion requires that exact refusal and checks no receipt
+change before continuing bound completion. No product guard, assertion scope,
+timeout, worker count or retry setting was weakened.
+
+Each corrected run used a new empty labelled task, not a production retry.
+Containers `gmi-r6-2cb675aa8f54`, `gmi-r6-b4b4e954fd2c`,
+`gmi-r6-f1a8f8858596`, `gmi-r6-abb51da6269d` and
+`gmi-r6-f521f6580e40` are stopped and retained.
+External logs are `%TEMP%/gml-competition-store-2cb675aa8f54-attempt-N.log`.
+The final log SHA256 is
+`271ee8088d867d342dbc7bb96832fc570952c705205e4438bbcf87df8c818fb4`;
+`%TEMP%/gml-competition-store-2cb675aa8f54/attempt-5/component-result.json`
+is `47f0316a4ad882d39aa994e79ed2f4256dc84b23832b89723ad1ebc136b9cb6f`.
+Five-file Ruff/check-format and two-source strict mypy passed after literal
+formatting and a list type annotation correction. Read-only locator/wildcard
+preparation errors remain distinct from database failures. Final fixture-only
+formatting preserved SQL and assertions; the unchanged component was not rerun.
+No source/model HTTP calls, production writes, B commit/CI or adoption occurred.
+
+### Finite collection registration — October13, 05:20 UTC
+
+Candidate implementation/component evidence on unchanged pushed main29407f9f,
+not runtime adoption. Native fetch/main/origin/FETCH_HEAD/direct remote and the
+GitHub connector agreed. The assigned competition-product-integration branch
+retains only the existing B draft; historical f83c was not edited.
+
+New operator-only finite source configuration binds one exact V2 plan and its
+reserved call inventory, with revisioned audit and no direct runtime table
+access. Session-bound registration checks owner, product request/operation,
+original bytes/hash, plan, language tail and remaining time before atomically
+creating a source run and its first event. Replay preserves the same run,
+deadline, receipts and event. It performs no provider dispatch. The verifier
+now uses this actual restricted registration API rather than inserting the run.
+
+New source queue entry/claim and dispatch require the enabled bound collection
+grant. Revocation denies new work while exact-bound returns, settlement and
+token cleanup remain possible. Source uncertainty remains independent of model
+fees, local execution slots and daily accounting.
+
+The fresh PostgreSQL18.6 attempt4 passed56 named cases covering registration
+bindings/ACLs, operator separation, exact call order, old-budget refusal,
+disabled grants, insufficient product/session remainder, atomic audit failure,
+two-connection idempotent registration, original26 command/queue cases and the
+new grant-revocation case. Independent data snapshots retained model fee/daily
+ledgers, executions and original reports. Candidate installation rollback also
+preserved the SC30 catalog and preexisting data. Nine-file Ruff/check-format and
+five-source focused mypy passed; full B/material CI remains unrun.
+
+Failures retained: attempt1 expected an exception for wrong-session rejection,
+but the API returned its typed authentication-required result; the test now
+accepts exactly that refusal and requires unchanged data. Attempt2 tried to
+shorten an existing session and was correctly blocked by the session update
+guard. Attempt3's synthetic aged authentication preceded the fixture password
+cutoff and was correctly refused. Attempt4 instead seeds a separate short-idle
+boundary session with the current valid authentication basis. Its administrative
+setup alone uses transaction-local replica mode for insertion; normal restricted
+transactions explicitly prove origin mode and a true password guard before
+testing the exact remaining-time refusal. Original rows and protections remain
+unchanged. This is boundary data, not historical-session issuance acceptance.
+
+Each corrected run used a new empty labelled local container:
+gmi-r6-09fffab796c9, gmi-r6-888e86feb1b7, gmi-r6-c383db3621e0 and
+gmi-r6-6f7062f63ade are stopped and retained. Logs remain at
+%TEMP%/gml-competition-registration-09fffab796c9-attempt-N.log.
+The passing attempt4 log SHA256 is
+2d4ab463dcecb9fc384a1b7b1e6f037cef6575abc40ff666db08ec0de5fe0e2b;
+the corresponding attempt-4/component-result.json is
+5c4cc3a54cce440c7e1990064e2ebca63e6b3639a1d93ee3ec49ac8cc00360e0.
+Read-only missing-path/wildcard preparation errors and a reset tool-local cwd
+binding were resolved without touching historical f83c. Docker Desktop was
+reopened after its daemon was found stopped; no dependency installation occurred.
+
+The accepted scope is a finite operator catalog plus source registration and
+commands. It does not yet prove automatic game preparation/catalog planning,
+all original-to-history subject provenance, complete B product admission,
+collection publication/recovery or protected reader/PDF integration. Registration
+still enforces the current thirty-minute parent and refuses oversized work;
+the proposed B-only35–53-minute envelope is not activated by these changes.
+No live source/model calls, production writes, B push/CI or schema adoption ran.
+
+### B-only product deadline candidate — October13, 05:38:56 UTC
+
+Candidate component evidence on unchanged pushed main29407f9f; no B product
+admission, schema adoption or production timeout change. An immutable optional
+execution-budget receipt binds source inventory and catalog revision at initial
+reservation. Ordinary and historical JSON omit the absent field and retain the
+thirty-minute deadline. Python and SQL agree on all96 nonempty finite report
+and strategy inventories. Report arithmetic spans33–53 minutes; earlier35-minute
+examples were not the minimum. These bounds are not observed latency.
+
+The candidate database guard refuses malformed or mismatched budgets, later
+budget removal/increase, and insufficient stored session/password/source/model
+authority. It does not extend any session or authorization. Journal round-trip,
+operation binding, actual-clock expiry exactly once and preserved original
+reports passed. Installation rollback restores predecessor functions and data.
+Restricted runtime/operator roles cannot call the internal deadline helper.
+Full V3 admission and maximum-budget product orchestration remain unrun.
+
+Focused unit selection passed98 tests. Six changed/new implementation and test
+files passed Ruff/check-format; four-file focused mypy passed. PostgreSQL18.6
+attempt2 passed16 named cases, including the96 arithmetic combinations, through
+the existing restricted journal and bound operation interfaces. This exercises
+the candidate deadline component, not the normal product reserve/catalog path.
+
+Attempt1 reached the ACL checks but failed because the verifier treated an
+AuthenticatedPostgresqlSessionFactory as a raw sessionmaker and accessed its
+nonexistent kw property. The verifier now checks runtime ACLs through its
+existing authenticated unit of work. A new empty labelled cluster passed;
+no database guard or substantive assertion was relaxed. Containers
+gmi-r6-1ac47ae3f905 and gmi-r6-4327074cbeea are stopped and retained.
+Logs remain at %TEMP%/gml-competition-deadline-<container-suffix>.log.
+The passing log SHA256 is
+bcb7cf360fb8216917e41011add69b32cc76a182095001ad30eb0b7754edf421;
+%TEMP%/gml-competition-deadline-4327074cbeea/component-result.json is
+ad3dac693b26a64e5556330e003213348cdc457b35cd3a5ef14a64a25a92d40e.
+Read-only missing-path/Windows-glob preparation errors were corrected using
+existing literal paths. No live provider calls, production writes, B Git/CI or
+adoption ran.
+
+### Source failure and expiry closure — October13, 06:00:02 UTC
+
+Candidate component evidence on unchanged pushed main29407f9f. The existing
+source command now closes a failed or actually expired collection atomically
+with its audit event. It releases only unused reservations, retains dispatched
+or unconfirmed token cleanup as uncertain, refuses further dispatch and queue
+entry, and accepts exact-bound late return/settlement without moving closed_at.
+Repeated or concurrent closure preserves one result and one event. The worker
+adapter drains an in-progress close on cancellation; an unknown commit
+acknowledgement is not automatically retried.
+
+The focused worker/accounting selection passed58 tests. Four implementation/test
+files and the existing PostgreSQL verifier passed Ruff/check-format; three
+explicit owners passed focused mypy. A fresh PostgreSQL18.6 attempt2 passed71
+named cases: the previous56 registration/command checks plus15 closure checks.
+These include original owner/session/credential/binding/plan refusal, no new
+work, preserved unknowns, real database-clock expiry, audit-failure rollback and
+two-connection idempotence after authentication observation expiry. Independent
+snapshots preserved original reports, execution occupancy, model fees and daily
+accounting. Candidate installation rolled back completely.
+
+Attempt1 expected a later source-step error when queueing closed work. The
+existing parent-availability guard correctly rejected it first. Only the exact
+expected error was corrected; no runtime protection or substantive assertion
+was relaxed. A new empty labelled cluster passed. Containers
+gmi-r6-8790da99ed50 and gmi-r6-45465ae530ff are stopped and retained.
+Logs remain at %TEMP%/gml-competition-close-<container-suffix>.log.
+The passing log SHA256 is
+d9ff72dca68d29ed7253563f0ee82b6afb354e671a008408cf86b0583f3031f5;
+%TEMP%/gml-competition-close-45465ae530ff/component-result.json is
+8bbe2b874256af2d2968a7f861bc03e43f4d0f0faa6f9076be78be76fd5b6456.
+An initial guessed Setup-marker/path probe and local line-length/format checks
+failed before their literal corrections; the actual schema-2 Setup and exact
+editable-worktree Python preflight passed without dependency changes.
+
+The collector now invokes this adapter after provider cleanup and queue release
+when validation, collection or cancellation fails. It owns one close task across
+repeated cancellation, preserves the original failure after a successful close,
+and exposes closure failure/unknown acknowledgement without replaying the
+command. The subsequent collector/accounting/scheduler selection passed66 tests;
+one added close-refusal case also passed. The latter proves unchanged source
+state and an explicit recovery need when the close transaction cannot begin.
+Three changed files passed Ruff/check-format and thirteen explicit owners passed
+focused mypy. This is integration through real worker ownership with synthetic
+SQL/HTTP, not another PostgreSQL or hosted shutdown acceptance.
+
+A publication preflight now produces canonical bounded bundle bytes only after
+checking the exact authenticated base and immutable original hashes, complete
+source receipts, source-use equality, full history subject/product binding,
+collection timestamps and current permission/deadline bounds. It reparses nested
+typed snapshots to reject forged model-copy hashes. The separate payload and
+original-binding selection passed29 tests; two files passed Ruff/check-format
+and twelve explicit typing owners passed. This helper still has no database
+write or model-dispatch authority.
+
+Retained feedback failures: the payload expiry fixture initially left nested
+source grants later than its shortened model expiry and was correctly refused
+during plan construction. The fixture now moves those synthetic grant expiries
+to the same boundary, then checks the intended publication refusal. Local line
+length/format differences were corrected literally. Parallel Ruff checks also
+reported one cache-write access warning; the subsequent lint used no cache and
+format checking ran serially. No dependency or permission repair was made.
+These later results were observed at October13, 06:14:57 UTC; they do not refresh
+production evidence or alter the earlier PostgreSQL receipt.
+
+Successful bundle persistence/publication, an autonomous recovery sweep, normal
+product admission and complete B orchestration remain pending. The71 PostgreSQL
+checks do not exercise the separate candidate product-deadline flag. No live
+provider/model calls, production writes, B Git/CI or runtime adoption ran.
+
+## B foundation delivery boundary — October13, 2026 UTC
+
+The revised Goal explicitly permits the current independent B sub-slice to
+reach safe delivery before the maintenance batch; full B product delivery is not
+a prerequisite. This boundary includes the bounded evidence/parsers, versioned
+artifacts, source scheduler integration, worker-owned accounting, finite catalog
+and SQL candidates, failure closure and canonical publication preflight already
+described above. Successful collection persistence, protected orchestration,
+source/model publication, successor migration, BFF/UI and adoption remain open.
+
+The current application does not instantiate the B collector/accounting owner,
+register a collection, install the candidate SQL or attach a competition budget
+to its ordinary product reservations. Existing A reader, synthesis and figures
+retain their schema and output, covered by adjacent regressions. The optional
+budget omits its absent JSON field and retains the ordinary thirty-minute lease.
+No database migration or runtime activation is included. Rollback uses the
+predecessor code on unchanged SC30; no database downgrade is required.
+
+Final combined local feedback passed753 tests across48 files, including existing
+A, daily-product, profile/price, snapshot and closed-BFF boundaries. Ruff lint and
+check-format passed70 changed/new Python files; focused strict typing passed87
+implementation/test owners. The exact editable-worktree preflight passed. The
+unchanged isolated PostgreSQL71-case collection and16-case deadline evidence
+above is reused within its original component scope, not relabeled as a new run.
+Complete backend, dual-platform typing and applicable business gates are owned
+by actual material CI and are not yet recorded as passed here.
+
+No frontend, browser route, language strings, PDF renderer or asset changed.
+There is no reachable B presentation path to accept visually in this foundation
+delivery; B browser/PDF and full product acceptance remain pending. No live
+provider/model call or production operation ran. Read-only preparation errors
+used a wrong marker/extension path and a repository-relative Python path from
+backend; correcting the paths did not modify dependencies. One Windows glob
+probe was invalid. These are preparation errors, not executed test failures.
+
+The deployment/documentation/brand maintenance batch comes next after this
+foundation's actual Git/CI delivery. Then resume the remaining B work below.
+This boundary is not completion of B or the overall Goal.
+
+## Remaining required work
+
+Integrate the worker-owned accounting adapter into complete B orchestration,
+including current authorization, daily/execution registration, model queue,
+cancellation and immutable saved reads. Add a versioned successor migration with exact
+collection-step source admission, least privileges and rollback/deploy order.
+Integrate and validate the V2 timing candidate above with durable product
+registration/expiry, current session authorization, exact source permissions and
+complete cost accounting before any production adoption. The former300-second
+candidate has been rejected for maximum B work; it remains a historical read
+format only. Candidate33–53-minute report leases are bounded arithmetic, not
+observed latency, revised public policy or adopted runtime timeouts. Source
+uncertainty, execution occupancy and fee risk retain distinct lifecycles.
+
+Finish standard protected BFF/UI/report/Evidence/PDF integration and applicable
+offline/isolated/browser/Git/actual-CI gates. Live and production adoption remain
+subject to their independent bounds. Preserve all source permissions, historical
+data/session/fee recovery and audit compatibility. Then continue C/D, the selected
+quality workflow and the remaining original Goal; completed manager/runtime
+convergence is not scheduled again.

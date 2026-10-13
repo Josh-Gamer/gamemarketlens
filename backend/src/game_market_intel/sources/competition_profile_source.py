@@ -1,0 +1,75 @@
+"""Process-lived custody guard for new-purpose exact-ID competitive collection."""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+
+import httpx
+
+from game_market_intel.identity.service import IdentityCredentials
+from game_market_intel.research_reports.competition_plan import CompetitionPlan
+from game_market_intel.sources.competition_transport import (
+    CollectionAccounting,
+    _acquire_competitive_profile,
+)
+from game_market_intel.sources.competitive_snapshots import (
+    CompetitiveProfileUse,
+    RetainedCompetitiveProfile,
+)
+from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+
+
+class CompetitiveProfileSource:
+    """Keep this service alive with the runtime; never recreate it to clear a latch."""
+
+    def __init__(
+        self,
+        credentials: IdentityCredentials,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._credentials, self._transport = credentials, transport
+        self._utc, self._clock = utc_clock, clock
+        self._guard = threading.Lock()
+        self._uncertain = False
+
+    def _latch(self) -> None:
+        self._uncertain = True
+
+    async def acquire(
+        self,
+        plan: CompetitionPlan,
+        use: CompetitiveProfileUse,
+        accounting: CollectionAccounting,
+        *,
+        check: Callable[[], None],
+    ) -> RetainedCompetitiveProfile:
+        if not self._guard.acquire(blocking=False):
+            raise IgdbGameProfileSourceError(
+                "identity_busy", "A competitive profile request is active.", 409
+            )
+        try:
+            if self._uncertain:
+                raise IgdbGameProfileSourceError(
+                    "identity_cleanup_uncertain",
+                    "Competitive token custody is uncertain; collection is disabled.",
+                    503,
+                )
+            return await _acquire_competitive_profile(
+                plan,
+                use,
+                self._credentials,
+                accounting,
+                check=check,
+                on_custody_uncertain=self._latch,
+                transport=self._transport,
+                utc_clock=self._utc,
+                clock=self._clock,
+            )
+        finally:
+            self._guard.release()

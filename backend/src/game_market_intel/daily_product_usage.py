@@ -19,6 +19,9 @@ from game_market_intel.product_policy import (
     PRODUCT_USAGE,
     AccountProductPolicy,
 )
+from game_market_intel.research_reports.competition_product_budget import (
+    CompetitionProductBudget,
+)
 from game_market_intel.research_reports.cost_policy import (
     MAX_MONEY,
     CostStage,
@@ -293,6 +296,9 @@ class ProductAttempt(StrictRecord):
     window: DailyWindow
     created_at: datetime
     stages: tuple[StageCharge, ...] = Field(min_length=1, max_length=5)
+    execution_budget: CompetitionProductBudget | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     closed_at: datetime | None = None
     original: SavedProductOriginal | None = None
     result: VerifiedProductResult | None = None
@@ -330,6 +336,14 @@ class ProductAttempt(StrictRecord):
             or sum(s.reserved_units for s in self.stages) > MAX_MONEY
         ):
             raise ValueError("Attempt stage plan is invalid.")
+        if self.execution_budget is not None and (
+            self.kind not in {"report", "strategy"}
+            or "strategic_synthesis" not in names
+            or "strategic_review" not in names
+        ):
+            raise ValueError(
+                "Competition budget requires the strategic product stages."
+            )
         if self.closed_at is not None:
             require_utc(self.closed_at)
             if self.closed_at < self.created_at:
@@ -443,7 +457,12 @@ class ProductAttempt(StrictRecord):
 
     @property
     def expires_at(self) -> datetime:
-        return self.created_at + PRODUCT_LEASE
+        lease = (
+            PRODUCT_LEASE
+            if self.execution_budget is None
+            else timedelta(seconds=self.execution_budget.lease_seconds(self.kind))
+        )
+        return self.created_at + lease
 
     def require_live(self, now: datetime) -> None:
         require_utc(now)
