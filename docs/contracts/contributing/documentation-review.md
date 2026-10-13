@@ -71,9 +71,17 @@ user-omitted acceptance remain mandatory. Engineering and verification modules
 apply to their affected tasks; optional recommendations and dated reference
 material do not silently become new gates.
 
-Replace obsolete current text or label it historical, rather than maintaining
-parallel current versions. At batch closure, check for newly duplicated facts,
-navigation and unnecessary records.
+Replace obsolete current text or label it historical. Avoid parallel current
+versions; at batch closure, check for duplicated facts, navigation and unnecessary
+records.
+
+The root README set has one maintained English source (`README.md`) and two
+localized entry points (`README.zh-CN.md`, `README.zh-TW.md`). For changes to
+features, limits, links or key run instructions, check and update all three in
+the same slice. Keep their core structure and facts aligned; preserve product
+names, commands, variables and paths. Verify the relative language switch links
+and reuse existing images and detailed guides. This synchronization requirement
+does not extend translation to the rest of docs.
 
 When consolidating or deleting, first identify the replacement owner, unique
 evidence, inbound references and test/tool dependencies. Check changed relative

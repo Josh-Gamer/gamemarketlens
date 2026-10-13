@@ -1,5 +1,8 @@
 # GameMarketLens
 
+**English (current)** · [Simplified Chinese](README.zh-CN.md) ·
+[Traditional Chinese](README.zh-TW.md)
+
 Evidence-backed game market research with inspectable sources, multilingual
 reports, and saved research history.
 
@@ -24,7 +27,8 @@ from analysis, and see where the available evidence is incomplete.
   manage account allowances, and acknowledge notifications without changing
   execution or fee state.
 
-The interface supports English / 简体中文 / 繁體中文 and Light / Dark / Follow system.
+The interface supports English / Simplified Chinese / Traditional Chinese and
+Light / Dark / Follow system.
 Library dates follow the browser's time zone; precise stored UTC remains
 inspectable. Report evidence and PDF dates keep explicit UTC.
 
@@ -73,7 +77,7 @@ records the independent management boundary and verification evidence.
 
 ## Local quick start
 
-Python3.12 or3.13 is supported. The backend, frontend and WebExtension are sibling workspaces; run commands from the stated working directory.
+Python 3.12 or 3.13 is supported. The backend, frontend and WebExtension are sibling workspaces; run commands from the stated working directory.
 
 For a human's fresh checkout, from repository root:
 
@@ -101,6 +105,7 @@ npm ci
 npm run dev
 ```
 
-Vite uses127.0.0.1:5173 and the backend defaults to127.0.0.1:8000. See [local development](docs/guides/local-development.md) for port/profile/history settings. These commands were statically checked for this documentation update; no server or provider was run to validate them.
+Vite uses `127.0.0.1:5173` and the backend defaults to `127.0.0.1:8000`.
 
-开发、离线验证与历史本地数据维护，请参阅[开发文档](docs/guides/local-development.md)。
+For development, offline verification and historical local data maintenance, see
+[the development guide](docs/guides/local-development.md).
