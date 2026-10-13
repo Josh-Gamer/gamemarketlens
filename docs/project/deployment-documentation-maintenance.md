@@ -1,94 +1,51 @@
 # Deployment, documentation and brand maintenance
 
-Role: current bounded maintenance record, started October13,2026 UTC.
-The user approved repository changes, Git/CI delivery, exact GitHub branding and
-the later rename to Josh-Gamer/gamemarketlens. Production configuration needs separate approval.
-No production database, account, user-data deletion, model or data-provider operation is
-part of this batch. Remaining B/C/D work resumes afterward.
+Role: current operations guide plus dated October 13, 2026 maintenance evidence.
+Current configuration instructions are under
+[independent Render management](#independent-render-configuration--current);
+[shutdown findings](#shutdown-lifecycle-findings) and
+[resource limits](#offline-resource-supplement--october-13) state untested risks.
+Earlier observations below are history, not a second current configuration.
+The [runtime baseline](runtime-baseline.md) owns adopted production facts.
 
 ## Baseline and independent B checkpoint
 
-Native fetch, HEAD/main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on
-`d3cc257bff10f7d4f8006391519650565f45e564` before the clean maintenance branch.
-The [B foundation](competition-product-integration.md#b-foundation-delivery-boundary--october13-2026-utc)
-is delivered, not activated. Its owning record retains the passed CI and
-unchanged PostgreSQL evidence. The exact automatic-deployment timeline below
-is the independent platform observation used by this maintenance audit.
-Candidate SQL is not registered or adopted. The later [B publication checkpoint](competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
-reached its safe delivery node at 7f853b1b before this consolidation branch.
-Product orchestration, UI/PDF and successor adoption remain open.
-The earlier strategic-comparison worktree and its drafts are untouched.
-
-[Runtime baseline](runtime-baseline.md) owns adopted SC30/session/platform facts.
-This checkpoint performs no new schema read or migration. The B foundation can
-return to its predecessor code without a database downgrade; subsequent code
-rollback must remain compatible with the adopted schema and retained liabilities.
+The initial native/connector baseline was d3cc257bff10f7d4f8006391519650565f45e564.
+The [B publication checkpoint](competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
+reached safe delivery at 7f853b1b; candidate SQL remains inactive and product
+orchestration/UI/PDF/successor adoption remain open. Its record owns B evidence.
+Other strategic drafts were untouched. Code rollback must remain compatible
+with adopted SC30 and retained liabilities; this review performs no schema read.
 
 ## Bounded document disposition
 
-| Material | Disposition and reason |
-| --- | --- |
-| Root README | Rewrite current introduction/navigation; retain explicit local environment loading and genuine access limits. Move no runtime code. |
-| PROJECT_HANDOFF | Replace accumulated receipts with current work/blockers/next steps and evidence links. Preserve unique dated receipts through stable Git provenance and topic owners, without another full archive copy. |
-| AGENTS and contributor modules | Point amendments only: remove fixed second push and mechanical per-edit records; one documentation policy owns maintenance. Preserve safety and applicable acceptance. |
-| docs index and architecture/responsibilities | Keep existing subject owners; shorten repeated navigation and add only missing feature-to-code links. |
-| Runtime baseline and source support | Keep sole ownership of adopted facts and per-source limits; correct only proven stale current statements. |
-| Large report-language, source-fairness, administration, access, PDF and image records | Retain unique adoption/failure/fee/custody evidence. Consolidate current navigation rather than mass-copying or deleting dated evidence. |
-| September25 inventories, rule migration and existing raw archives | Keep as historical migration evidence. Do not regenerate them as current inventories or copy another entire entry into archive. |
-| Existing compatibility routers | Keep where current inbound links or fixed proof dependencies require them; assess redundant text separately. |
-| Old runtime code, database migrations and retained-data readers | Analysis only. No code deletion in this maintenance batch. |
-
-The earlier entry-only pass (not old-document cleanup) measured README182/123 lines, AGENTS231/245,
-handoff 2698/129 and docs index 44/32 (excluding the final empty split element).
-The combined entry surface falls from 3,155 to 529 lines; mandatory applicable
-contracts still apply. AGENTS retains compatibility anchors, so its line count
-alone is not a readability measure. Handoff shrank from 209,558 to 11,708 bytes.
-
-The practical reduction is one current-work snapshot, one production-fact owner
-and one topic owner for each evidence set, instead of repeating receipts and
-stale versions in the README, handoff and architecture overview. The fixed
-seven-document final reading list becomes an affected-document review. No whole
-document was deleted or copied into a new archive in that earlier pass. The
-following second pass performs actual consolidation; it does not relabel the
-entry-only result as old-document cleanup.
+This was the first maintenance batch, not a completed library-wide review.
+The [systematic review](documentation-reorganization.md#current-systematic-review)
+owns the subsequent full inventory and outstanding section-level decisions.
+Original prose remains in Git at 7f853b1b; no new full archive copy was created.
 
 ### Actual file consolidation at 7f853b1b
 
-The tracked docs Markdown inventory changes from445 to442 files. No archive
-copy or extra cleanup document is added. Existing topic owners carry the merged
-material, and frozen7f853b1b links preserve original prose provenance.
-
-| Candidate / role | Actual disposition, unique content and references |
+| Material | Completed disposition and retained evidence |
 | --- | --- |
-| artwork-loading-alignment.md / dated UI acceptance | Deleted after merging into [reader/language](library-reader-language.md#october12-artwork-loading-alignment). Retains40 tests, browser matrix, three screenshot hashes, preparation failures, material/CI/deploy and hosted-read scope. Ledger link updated. |
-| popup-library-layout.md / dated extension and cover acceptance | Deleted after merging into [cover thumbnails](library-cover-thumbnails.md#october2-popup-and-cover-layout). Retains dimensions as historical, tests/CI/deploy, four screenshot hashes, real200% NOT VERIFIED, denied extension action, unknown404 references and Chrome/Edge distinctions. Ledger, extension guide and historical handoff links updated. |
-| retention-concept-layout.md / dated layout decision | Deleted after merging into [interface preferences](gamemarketlens-interface-preferences.md#october9-retention-card-and-homepage-note). Retains rejected balancing trial, accepted three-language layout, tests/browser checks, three screenshot hashes, failure and CI/deploy. Ledger link updated. |
-| research-experience-backlog.md / mixed historical queue and migration evidence | Reduced740→432 lines by replacing repeated items1–28 execution narratives with an English historical index and links. Cancelled batches, missing captures, unknown image outcomes and independent failures remain. The unique SC3/SC4 adoption/backup/restore tail is retained. Existing item29/30 anchors remain. |
-| AGENTS.md / normative entry plus historical link routers | Core reduced to81 lines; full file192 lines/15,755 characters versus245/19,873 before. All52 old anchor IDs and destinations remain for unknown external callers; three known repository callers now link directly to rule owners. No unproved broken external link was traded for a line target. |
-| python-authority.md / normative Python ownership | Reduced147→56 lines by removing duplicated frontend/platform instructions. Canonical frontend details now belong only to vitest-processes; known Windows limitations to verification-failures. Exact Python/Setup authority stays here. |
-| Runtime baseline, source support, responsibilities and custody | Retained: each owns independent adopted facts, source limits, unresolved responsibilities or exact retained-object obligations. They are not duplicate current-work diaries. |
-| report-language-translations.md, protected-administration-policy.md, saved-report-visual-live-acceptance.md | Retained in this bounded pass: language/management migrations, failure/fee recovery and image custody have distinct identities and authorization. Further section consolidation needs its own per-reference inventory. No wholesale deletion claim. |
-| Original rule-migration CSV, frozen archives and recovery manuals | Retained because they establish exact migration provenance or usable recovery instructions. Their dated content is reference, not an additional universal checklist. |
+| artwork-loading-alignment.md | Deleted into [reader/language](library-reader-language.md#october12-artwork-loading-alignment): 40 tests, browser matrix, three screenshot hashes, preparation failures, commit/CI/deploy and hosted-read scope. Ledger caller updated. |
+| popup-library-layout.md | Deleted into [cover thumbnails](library-cover-thumbnails.md#october2-popup-and-cover-layout): historical dimensions, tests/CI/deploy, four hashes, real200% NOT VERIFIED, denied extension action, unknown404 references, Chrome/Edge differences. Ledger/extension/handoff callers updated. |
+| retention-concept-layout.md | Deleted into [interface preferences](gamemarketlens-interface-preferences.md#october9-retention-card-and-homepage-note): rejected balancing trial, accepted trilingual layout, tests/browser checks, three hashes, failure and CI/deploy. Ledger caller updated. |
+| research-experience-backlog.md | 740→432 lines: repeated items1–28 replaced by a linked historical index. Cancelled batches, missing captures, unknown images, failures and unique SC3/SC4 backup/restore tail remain; item29/30 anchors survive. |
+| AGENTS and Python rules | AGENTS core81/full192 lines, 15,755 characters versus245/19,873; all52 compatibility IDs/destinations remain, three known callers point to owners. Python147→56 lines; Python/Vitest/failure total359→313. Exact applicability changes are in the amendment map below. |
+| README, handoff and docs index | Entry-only pass: README182→123, AGENTS231→245, handoff2698→129, index44→32; combined3155→529 lines. Handoff209,558→11,708 bytes. These are historical pass metrics, not current/full-library totals. |
 
-Ten of ten screenshot hashes from the three deleted files remain in their new
-owners. Repository inbound links were inspected before removal; no test or tool
-uses those three files as fixed proof input. No actual screenshot, receipt,
-backup, provider response or retained private object was deleted.
+Docs Markdown fell445→442. All10 merged screenshot hashes remain; no test/tool
+used the three deleted files as fixed proof input. No screenshot, receipt,
+backup, provider response or private retained object was deleted.
+Current facts now have single owners instead of duplicated entry receipts.
 
-For an unrelated read-only discussion, the universal entry is now AGENTS common
-boundaries; handoff is for continuation and the docs index for navigation, not
-three compulsory full documents. A documentation mutation reads authority,
-Windows edits and the documentation owner; delivery adds Git, verification adds
-its two owners, and executing Python adds environment/Python authority. Vitest,
-browser, private-evidence, source fallback and historical modules trigger only
-when used. This replaces both the old universal entry sequence and Python's
-unrelated frontend checklist, without making safety or relevant gates optional.
-The moved rules reduce the combined Python/Vitest/failure modules from359 to313
-lines, rather than reproducing every old paragraph in another file.
-
-Remaining scope is explicitly bounded: the retained large topics above and
-unknown external deep links have not received an exhaustive historical audit.
-No old runtime code, migration, package, API or retained-data reader is deleted.
+Large language, administration, image, source and access topics were **not
+section-reviewed** in that bounded pass. Their unique evidence barred wholesale
+deletion, but did not prove every paragraph needed retention. Historical
+inventories, rule mappings, frozen archives, recovery manuals and unknown
+external links likewise remain candidates for evidence-aware review. No code,
+migration, API or retained-data reader was deleted.
 
 ## Deployment observations and limits
 
@@ -133,39 +90,25 @@ do not establish survival of active work across platform-forced termination.
 
 ## Repository and live configuration comparison
 
-This table preserves the pre-write audit, when render.yaml declared 30 seconds.
-The later shutdown receipt supersedes that row with the saved 300 and records
-the filter incident/recovery. Other unconfirmed values are not mismatches and
-must not be silently filled from defaults or old receipts.
+Historical pre-write audit, October13: repository/main, gmi-portfolio/Python,
+0.5c-512mb, one instance/autoscaling off, build/start/health, checksPass and five
+ignored paths matched the declared values. Pre-deploy was blank, region Oregon
+and maintenance disabled. Deploy logs confirmed Node24.21.0; Python/CA overrides
+and shutdown were then unconfirmed, not mismatches. YAML declared30seconds;
+Blueprint Auto Sync No meant committing YAML did not apply it. No setting changed.
 
-| Setting | render.yaml | October 13 independent observation |
-| --- | --- | --- |
-| Repository / branch | main; repository implicit in Blueprint | Josh-Gamer/game-market-intelligence-agent, main: aligned |
-| Service / runtime / plan | gmi-portfolio / python / 0.5c-512mb | Same visible service, Python 3 and 0.5c-512mb: aligned |
-| Instances | 1 | Compute page independently shows 1 instance and Autoscaling Off: aligned |
-| Build / start | Protected frontend build; render_entry module | Exact command text aligned; no pre-deploy command |
-| Health check | /health/ready | Aligned |
-| Service auto-deploy | checksPass | After CI Checks Pass: aligned |
-| Ignored paths | AGENTS.md, PROJECT_HANDOFF.md, PROJECT_PHASE_CONTEXT.md, README.md, docs/** | Exact five exclusions aligned |
-| Shutdown allowance | 30 seconds | Not exposed in inspected settings; current API value unconfirmed |
-| Node override | 24.21.0 | This deploy's log selected 24.21.0 via NODE_VERSION: aligned |
-| Python override / CA path | 3.13.11 / /etc/ssl/certs/ca-certificates.crt | Current override values not independently read; no secret-bearing environment page opened |
-| Mode / ingress | sync:false placeholders | Existing values intentionally unmanaged by these placeholders; no values read or changed |
-| Blueprint synchronization | No auto-sync field in this file | Auto Sync No; stays paused by explicit user instruction |
-| Region / maintenance | Not declared | Oregon / maintenance disabled; preserved |
+The shutdown receipt and subsequent name/sync reads supersede those initial
+unknowns. Private sync:false mode/ingress values were never claimed verified.
+Use [independent management](#independent-render-configuration--current) for the
+current process; the old paused association is no longer active.
 
-No contradictory value was proved among the independently comparable fields.
-The significant operational distinction is that a repository Blueprint edit
-does not apply while synchronization is paused. No whole-file synchronization,
-manual deployment, restart or production configuration write ran in this audit.
-
-Actual delivery sequence for the same full SHA `d3cc257bff10f7d4f8006391519650565f45e564`:
-[required CI job](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38356873685/job/115161715988)
-completed successfully at **06:38:09 UTC**; Render
-[deploy dep-db6t3lvavr4c73bq03rg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db6t3lvavr4c73bq03rg)
-shows **Auto-Deploy** at **06:38:15 UTC** and its live log at **06:39:43 UTC**.
-The dashboard displays EDT; these times are converted to UTC. This demonstrates
-one actual CI-gated automatic deployment, not a guarantee about every future run.
+One independently observed delivery established the earlier checksPass sequence:
+d3cc257bff10f7d4f8006391519650565f45e564
+[CI115161715988](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38356873685/job/115161715988)
+passed06:38:09 UTC;
+[Auto-Deploy dep-db6t3lvavr4c73bq03rg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db6t3lvavr4c73bq03rg)
+started06:38:15 and logged Live06:39:43 UTC (converted from Dashboard EDT).
+This was one actual sequence, not a guarantee of future deployments.
 
 <a id="shutdown-adoption-proposal--not-applied"></a>
 
@@ -328,63 +271,38 @@ not changed.
 
 ### Authorized rename preflight — October 13
 
-The user's updated Goal supersedes the earlier assessment-only restriction.
-Target: **Josh-Gamer/gamemarketlens**, same private repository ID1276786507,
-owner, main branch and permissions. Connector readback confirms admin/push,
-the approved About/Website and main7f853b1b; native direct remote agrees.
-Before rename, the target API returned404; the Settings form subsequently
-accepted the exact name as recorded below.
+The user replaced assessment-only scope with Josh-Gamer/gamemarketlens.
+Preflight found the target API404 and admin/push access to the same private
+repository1276786507/main7f853b1b. No repository webhooks or GitHub Pages were
+enabled; installed Apps were Render, Vercel, ChatGPT Codex Connector, Claude and
+Cursor. Installation did not prove an active Vercel deployment. Pinned Actions
+had no maintained old-slug hosted-action/badge dependency; unknown external
+clones/integrations remained outside the audit.
 
-Current Settings show no repository webhooks and GitHub Pages disabled.
-Installed repository Apps are Render, Vercel, ChatGPT Codex Connector, Claude
-and Cursor; installation presence does not establish an active Vercel deployment.
-No App permission or unrelated project binding is changed. The sole Actions
-workflow uses pinned external actions; no self-hosted action/reusable workflow
-or maintained-entry badge depends on the old slug. Historical SHA/release links
-keep their provenance; maintained entry links will use the new URL.
+Shared origin belongs to other worktrees. With extensions.worktreeConfig already
+enabled, only the task's gamemarketlens remote and current links changed.
+Appending a second origin URL would not isolate pushes:
+[Git's URL rules](https://git-scm.com/docs/git-config#Documentation/git-config.txt-remoteurl).
+Local directories, packages, database identities and App permissions stayed intact.
 
-At rename preflight, Render service srv-daj0dkm7bikc73aac6g0 and paused
-Blueprint exs-dairu8p5efls73en668g both linked the old repository/main.
-Service Auto-Deploy remains After CI Checks Pass with the same five ignored
-paths. Their post-rename association and a fresh actual CI/automatic deploy
-must be checked independently; a redirect alone is insufficient.
-
-The checkout shares its common origin configuration with other task worktrees.
-extensions.worktreeConfig is already enabled. Use a new, worktree-only
-gamemarketlens remote and explicit new-URL delivery from the verified main
-checkout; leave shared origin and other task bindings unchanged. Native
-[Git documents](https://git-scm.com/docs/git-config#Documentation/git-config.txt-remoteurl)
-multiple URLs as first-fetch/all-push, so appending a second origin URL is not
-a safe override. Do not rename local directories, packages or database identities.
-
-Recovery: before any new push, a failed name/integration check stops rollout.
-The owner can rename this same repository back to the recorded old name only
-if it remains available; do not create a replacement repository at that name.
-Reverse only task-owned remote/current-link changes. A Render connection write,
-if needed, requires a field-level proposal, independent approval and readback;
-never resume Blueprint sync as recovery. After delivery, revert faulty code by
-a normal compatible forward commit, not force-push or database downgrade.
-[GitHub's rename rules](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
-preserve ordinary repository redirects but exclude hosted-action calls and
-project-site URLs. Unknown external consumers/clones remain outside this audit.
+Recovery: stop on failed name/integration checks; rename the same repository
+back only if the old name is available, reverse only task-owned links/remotes,
+and use a compatible forward code correction after delivery. Never create a
+replacement repo, force-push, downgrade data or blindly resume Blueprint sync.
+A needed Render connection write requires its own field-level approval/readback.
+[GitHub redirects](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
+exclude hosted-action calls and project-site URLs.
 
 ### GitHub rename execution
 
-On October13 the GitHub Settings form accepted gamemarketlens and completed the
-rename. Connector readback returned the same repository ID1276786507, owner,
-private visibility, main branch, admin/push permission and exact approved
-About/Website. Native ls-remote and fetch through the **new URL** resolved
-7f853b1b5332f046cb17e4ebb0f8704907902322, equal to HEAD, FETCH_HEAD, main,
-origin/main and the new worktree-only gamemarketlens/main.
-
-The task's scoped remote uses the new URL; shared origin and other worktrees
-retain their prior configuration. Render service and Blueprint links both
-automatically changed to Josh-Gamer/gamemarketlens/main without a configuration
-write. The service still shows After CI Checks Pass and the same five ignored
-paths; the Blueprint remains Sync paused. Old deployment commit links remain
-historical. The later [declaration delivery](#blueprint-resource-repair--one-sync-attempted-unresolved)
-passed actual CI and automatic deployment under the new repository URL, closing
-the gate that metadata and redirect success alone could not establish.
+GitHub Settings accepted the name. Connector readback preserved repository ID,
+owner, visibility, branch, permissions and About/Website. New-URL native fetch/
+ls-remote agreed with all local authority refs at
+7f853b1b5332f046cb17e4ebb0f8704907902322. Render service and then-paused Blueprint
+links automatically followed the new repo/main without a write; checksPass and
+filters remained. Shared origin was unchanged.
+[Actual new-name CI and Auto-Deploy](#blueprint-resource-repair--one-sync-attempted-unresolved)
+subsequently proved delivery beyond a redirect. Historical commit links remain.
 
 ### Production name adoption and remaining Blueprint discrepancy
 
@@ -444,75 +362,34 @@ repository-rename.
 
 ### Blueprint resource repair — one sync attempted, unresolved
 
-The user's later request prioritizes repair of the empty list. The original
-service's Blueprint link and the original Blueprint Resources/API disagree.
-No before-rename resource-list snapshot exists, so rename causation is unknown.
-The official GET schema includes resources; the empty array is not an invented
-response field. The [public API](https://api-docs.render.com/reference/update-blueprint)
-has no resources-array write or association-only repair. The
-[documented existing-resource flow](https://render.com/docs/infrastructure-as-code#adding-an-existing-resource)
-uses a sync; no private endpoint, detach/recreate or replacement service was used.
+**Historical failed attempt; superseded operationally by independent management
+below, not reclassified as successful repair.** No pre-rename resource-list
+snapshot exists, so rename causation remains unknown. Public
+[Blueprint API](https://api-docs.render.com/reference/update-blueprint) offers no
+resources-array/association-only write; the
+[existing-resource procedure](https://render.com/docs/infrastructure-as-code#adding-an-existing-resource)
+uses sync. Auto Sync No still permits manual sync and did not explain resources=[].
 
-Declaration commit **d9a00a6091fdfbd8582c8bcb71d62161b3e981b0** changes only
-services[0].name to gamemarketlens. Native FF/push through the new URL and fresh
-native/connector main readback agreed. Both configuration test owners passed.
-[CI38387990328](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38387990328)
-completed successfully at11:19:52 UTC: backend13,553 passed/two configured skips,
-complete typing1,165 files on both targets, frontend133 files/1,582 tests,
-extension15 files/162 tests, CLI and all build/loader gates passed.
-Render [dep-db717oeq1p3s73erjhv0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db717oeq1p3s73erjhv0)
-shows Auto-Deploy at11:20:01 UTC and Live at11:21:28 UTC for that exact SHA.
-This closes the new-name native Git/actual CI/automatic-deployment gate.
+Name-only declaration d9a00a6091fdfbd8582c8bcb71d62161b3e981b0 passed native new-URL
+delivery and [CI38387990328](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38387990328)
+at11:19:52 UTC: backend13,553/two configured skips, both typing targets1,165 files,
+frontend1,582/133, extension162/15, CLI and builds.
+[dep-db717oeq1p3s73erjhv0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db717oeq1p3s73erjhv0)
+automatically started11:20:01 and was Live11:21:28 UTC on that SHA.
 
-The user approved **one** controlled Manual sync after that delivery, while
-keeping Auto Sync No and the original service ID. Any creation, deletion,
-other resource or unapproved drift would stop it; a failed/unchanged outcome
-must not be retried. No new resource or change preview appeared.
+| Observation, October13 UTC | Result |
+| --- | --- |
+| API11:19:19.1536361Z preflight | Eleven service fields matched YAML, including300seconds, checksPass and filters; Blueprint resources=[], autoSync=false. Dashboard independently confirmed Node24.21.0, Python3.13.11 and CA path, then hid them. Private/unlisted values remained unmanaged/unread. |
+| One separately approved agent Manual sync after Live | Loading then no plan/new sync entry. Creation/deletion/unapproved drift would have stopped the attempt; none was observed. |
+| API11:24:21.5051189Z | resources=[]; lastSync2026-09-25T09:20:02.655542Z, paused/autoSync=false; all selected service settings unchanged. No new sync ID or successful repair. |
+| Later user actions | Another reported manual click still showed four historical syncs/no new deploy. User renamed the same Blueprint to gamemarketlens; repo/main/YAML/paused bindings remained. These were not additional agent sync attempts. |
 
-Preflight API at11:19:19.1536361Z confirmed the expected service settings and
-resources=[] / autoSync=false. Eleven declared service fields matched the
-independent read, including name, branch, runtime, plan, instance count,
-300seconds, health, checksPass, build/start and five ignored paths.
-Dashboard separately read NODE_VERSION24.21.0, PYTHON_VERSION3.13.11 and
-PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt, then hid each value again.
-No credential or unrelated variable was revealed. Mode/ingress remain
-sync:false and existing unlisted variables are unmanaged.
-
-The Manual sync button was clicked once after Live. It briefly showed Loading,
-then returned without a new plan or sync entry. One later page reload still
-showed only the historical syncs. Independent API at11:24:21.5051189Z found
-**resources=[]**, the same lastSync2026-09-25T09:20:02.655542Z, status=paused
-and autoSync=false. All selected service fields were unchanged, including
-300seconds, checksPass, filters, plan/instances, build/start/health and URL.
-No new sync ID was available. This is **UNRESOLVED**, not successful repair.
-No second agent-operated sync, configuration rollback or Auto Sync enablement ran.
-
-The read-only helper initially failed auto-review before creation/launch.
-After the user's explicit retry and managed permissions, its allowlisted GET
-script was created, syntax-checked and launched through reviewed escalation.
-The user supplied the existing key through hidden input; only non-secret fields
-were saved, the after-read completed, and the helper disposed its credential.
-Non-secret before/after/comparison receipts and screenshots remain under the
-task-owned repository-rename directory. No rejected command was disguised.
-
-The user declined external support contact and directed independent work to
-continue when the compared configuration agrees. No message was sent. The
-eleven service fields and three declared non-secret environment values agree;
-sync:false placeholders and other private variables were not verified.
-
-The user subsequently reported another Manual sync click. A fresh Dashboard
-read still showed the four historical sync entries and no new deployment.
-The user then renamed the Blueprint display name to **gamemarketlens**. Readback
-confirmed the original Blueprint ID, new repository/main, render.yaml path and
-Sync paused. Its display-name change did not change those observed bindings.
-The service's unchanged default URL is not a YAML service-name mismatch.
-These user actions are distinct from the single agent-operated sync above.
-
-At this checkpoint the user deferred the association issue, with Auto Sync
-paused and code deployment intact. Auto Sync No permits Manual Sync under the
-[official instructions](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync);
-pausing did not explain the empty list. The later explicit two-route decision
-below supersedes the deferral. Historical failed sync observations are retained.
+The initial read-only helper creation/launch was policy-rejected. After explicit
+user retry and reviewed permissions, an allowlisted GET helper ran with hidden
+key input, saved only non-secret comparison receipts and disposed the key.
+No rejected command was disguised. Evidence remains in repository-rename.
+The user declined external support contact; no message was sent. The subsequent
+two-route authorization replaced deferral, preserving this failed observation.
 
 ### Independent Render configuration — current
 
@@ -636,86 +513,38 @@ The concrete clause replacements are:
 
 ## Offline verification and delivery boundary
 
-The October 13 declaration follow-up passed **451 focused tests** with the
-canonical pytest options: CI contract, Render entry, both installed-Uvicorn/
-lifespan shutdown paths and saved-history resource draining. Ruff format/check
-passed both changed test files. No lifecycle code changed, so the broader
-maintenance cancellation/queue/recovery evidence below remains applicable.
-Complete typing/backend/frontend/CLI acceptance belongs to this material CI;
-no new UI zoom, PostgreSQL migration or paid workload is required for this
-declaration change.
+Dated acceptance below is reused only for unchanged code. Local feedback is
+distinct from complete CI; documentation changes do not refresh production proof.
 
-The first attempt failed fixture setup because its new basetemp parent was
-absent. Creating that task-owned parent resolved the preparation error.
-An intermediate successful run cleared addopts for verbosity, also enabling
-pytest cache; it is excluded from canonical acceptance. The final run retained
-the repository's no-cache option and passed 451 in 4.39 seconds. Neither test
-assertions nor timeout/worker policy changed. Initial sandboxed Git status/diff
-could not treat the external active checkout as a worktree; normal reviewed
-execution in that same checkout succeeded without moving its drafts.
+| Material / scope | Observed result |
+| --- | --- |
+| Initial shutdown review | Installed-Uvicorn and normal lifespan paths passed: synthetic dispatched model retains resources, new reads return503, cancellation remains cancellation. Thirteen adjacent suites covered readiness/CI, README/demo, queues, continuations, recovery, history and sources. Ruff passed two changed files; focused mypy passed five owners. |
+| cfd3d8f518d2a9e21edf29f418916d6a4af6fa21 | [CI38362161510/job115178668497](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38362161510/job/115178668497) passed07:31:32 UTC: backend13,538/two skips, both typing targets1,163 files, two zero-provider CLI paths. Backend classification skipped frontend/extension correctly. [Auto-Deploy dep-db6tsm4s728c739ag56g](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db6tsm4s728c739ag56g) started07:31:36, Live07:33:16 UTC. |
+| Shutdown declaration follow-up | 451 canonical focused tests passed in4.39s: CI/Render entry, both shutdown paths and saved-history draining; Ruff passed both changed tests. Lifecycle implementation unchanged. Its complete CI/deploy is in the shutdown receipt. |
+| Entry and consolidation feedback | Earlier README/demo/CI selection400 passed; final d9a00a60 plus documentation selection453 passed. 24 changed Markdown files had no new relative-link/anchor defects; all52 AGENTS IDs and10 merged screenshot hashes remained. |
+| 7f910468b0270f3cc33d156d6ef159391c036e1b | [CI38393151285/job115281654629](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38393151285) final check passed12:08:26 UTC. Backend13,553/two configured skips; Linux/win32 typing1,165 files each; frontend1,582 tests/133 files; extension162/15; both guarded CLI paths and builds. Subsequent Auto-Deploy is in the independent-management receipt. |
 
-- The revised shutdown integration test passed both paths: normal lifespan
-  draining and the installed Uvicorn Server.shutdown cancellation path. A
-  blocked synthetic model retains its resources until completion, new reads
-  return 503, and request cancellation remains cancellation.
-- Thirteen adjacent suites passed: Render entry/readiness and CI contract,
-  README/demo identity boundaries, research queue cancellation, model queue,
-  report continuations, automatic recovery/lifecycle, history runtime, source
-  scheduler/durable scheduler and source acquisition. No live provider or
-  production database was used. Complete backend/dual-platform typing and
-  guarded CLI remain owned by actual material CI.
-- Ruff check and format passed for both changed Python files. Focused mypy
-  passed five source/test owners after correcting the selected import closure;
-  the initial two-file invocation could not resolve an existing test helper.
-  No runtime assertion, retry policy, timeout or worker count was weakened.
-- GitHub branding was saved and independently read back. Feature navigation
-  and retained-code candidates were checked against current registration and
-  call sites; this is not live acceptance of dormant B.
-- Final README/demo/CI-contract verification passed 400 tests after the entry
-  edits. Git diff --check passed. The changed Markdown and its known repository
-  inbound links have no new missing path/anchor. One inherited missing anchor
-  remains: documentation-reorganization.md points at the already-absent
-  PROJECT_HANDOFF.md#current-slice-and-delivery; this batch does not expand into
-  historical link repair.
-- Material maintenance commit cfd3d8f518d2a9e21edf29f418916d6a4af6fa21 passed
-  [actual CI 38362161510](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38362161510/job/115178668497)
-  at 07:31:32 UTC on October 13. Full backend pytest: 13,538 passed and two
-  configured skips; both complete typing targets passed 1,163 source files;
-  guarded CLI passed two paths with zero provider calls. The backend-only
-  classifier correctly skipped frontend/extension gates; no product UI changed.
-  Render [dep-db6tsm4s728c739ag56g](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db6tsm4s728c739ag56g)
-  identifies that exact SHA, Auto-Deploy at 07:31:36 UTC and Live at 07:33:16 UTC.
-  No manual deploy or Blueprint sync triggered it. The subsequent field-scoped
-  proposal clarification contains documentation only; its eventual push/CI
-  must still be independently checked and must not be preclaimed here.
+Preparation failures are retained, not reclassified as passes:
 
-Preparation failures are retained: guessed filenames/Windows wildcard reads,
-a browser navigation timeout followed by successful state read, an overlong
-handoff-edit command rejected before execution, and overly strict edit-helper
-postconditions when an inserted heading retained its old substring. Smaller
-literal edits and independent complete diff/readback checks confirmed the
-intended bytes; no failed command was relabeled as a test pass.
+- Missing basetemp parent caused fixture setup failure; after creating the
+  task-owned parent the canonical451 passed. An intermediate run cleared
+  addopts/enabled pytest cache and is excluded from acceptance.
+- Two-file typing could not resolve an existing test helper; the five-owner
+  closure passed. Wrong distribution and unit-vs-integration test paths were
+  corrected (the latter initially ran zero tests); no dependency repair.
+- Guessed filenames/Windows wildcards, pre-execution JavaScript quoting failure,
+  navigation timeout and lost debugger connection required corrected reads.
+  An overlong edit command was rejected before execution; smaller literal edits
+  and complete readback/diff verified intended bytes. Strict substring
+  postconditions and a trailing blank line were corrected, not suppressed.
+- Sandboxed Git could not recognize the external checkout; reviewed execution
+  in the same checkout succeeded without moving drafts. No assertion, timeout,
+  worker count, permission protection or provider isolation was weakened.
 
-Final consolidation verification at d9a00a60 plus this documentation diff:
-453 focused CI-contract, Render-entry and identity/static-boundary tests passed.
-The first probe used the wrong distribution name, and an initial pytest command
-used a unit-test path instead of its integration path (zero tests ran). Corrected
-repository-derived identities/paths passed; no dependency repair occurred.
-An inline link-audit invocation had a JavaScript quoting error before execution;
-the corrected read-only audit checked24 changed Markdown files with no broken
-relative path or anchor. All52 AGENTS IDs and all10 merged screenshot hashes
-remain. A trailing blank line found by diff --check was removed. Material
-7f910468b0270f3cc33d156d6ef159391c036e1b passed
-[actual CI38393151285](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38393151285),
-job115281654629, through the final required-step check at12:08:26 UTC.
-The business classification ran the complete suites: backend13,553 passed/two
-configured skips, Linux/win32 typing over1,165 source files each, frontend1,582
-tests/133 files, extension162 tests/15 files, both guarded CLI paths and builds.
-No complete-suite acceptance is inferred merely from the local453 tests.
-
-No product layout changed, so no new zoom/keyboard/reflow acceptance is required.
-No new isolated PostgreSQL migration run, paid call or active-load SIGKILL test
-was performed. Existing bounded migration/reader evidence is retained at its
-owner. Task-owned external test/proof artifacts remain available; nonessential
-cleanup was not performed. The later shutdown receipt records the saved setting
-and recovery; deployment and active-work acceptance are separate observations.
+The inherited documentation-reorganization link to the removed handoff anchor
+was unresolved in that earlier pass; its historical delivery link is corrected
+by the subsequent systematic review. Git history preserves the original failure.
+No new layout/download acceptance, isolated migration, paid workload,
+active-load SIGKILL or production overlap-capacity test ran. External evidence
+and task artifacts remain retained. The worker-join hazard and other untested
+limits above remain open; no blanket shutdown or recovery guarantee is claimed.

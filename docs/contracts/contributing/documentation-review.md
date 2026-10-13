@@ -51,9 +51,15 @@ post-push correction rules, as explicitly approved on October13,2026:
    thresholds: README200 lines and docs index80; aim for roughly100–120 readable
    lines in AGENTS core and handoff. Report necessary compatibility appendices
    separately and inspect total characters and actual task reading scope too.
-   These are review triggers, not hard limits. Merge duplication before splitting
-   another file; do not concatenate long lines or hide repeated rules to meet a
-   count. Preserve valid constraints, unknowns and unfinished obligations.
+   For a topic above 600 lines or 48 KiB, or one mixing current instructions with
+   repeated delivery history, review the affected sections for separate roles
+   and duplicate ownership before adding another long record. This does not
+   make unrelated large topics mandatory reading for every task.
+   These are review triggers, not hard limits. Choose a short current summary,
+   an existing topic section or a link to external execution evidence before
+   appending detail. Merge duplication before splitting another file; do not
+   concatenate long lines or hide repeated rules to meet a count. Preserve valid
+   constraints, unique evidence, unknowns and unfinished obligations.
 9. Do not create records of records or recursive status commits. Meaningful
    later evidence corrections are allowed; never preclaim a future CI, deploy,
    merge, push or acceptance result to avoid such a correction.

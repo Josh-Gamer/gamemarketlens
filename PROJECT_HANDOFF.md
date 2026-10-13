@@ -6,18 +6,17 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
-reached its safe Git/CI/automatic-deployment node. Its candidate SQL and product
-budgets stay inactive. The bounded maintenance material7f910468 has passed
-complete actual CI and automatic deployment: three old files merged/deleted,
-conditional contributor rules, feature navigation and branding.
+Prioritize the [systematic documentation review](docs/project/documentation-reorganization.md#current-systematic-review).
+Its 534-object inventory starts at pushed b9ce26e2; section review and substantive
+cleanup are partial. Earlier entry shortening and three file merges remain
+completed first-batch work, not completion of the whole documentation library.
 
-The approved Blueprint fallback is now independent configuration management.
-New Blueprint preview could not establish original-service adoption, so the
-old association was disconnected. The original service remained intact and
-automatically deployed the accepted commit afterward. No new service,
-whole-file sync or support message was submitted. The existing maintenance
-topic owns the evidence; no additional Blueprint repair is scheduled.
+The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
+is at a safe delivery node; candidate SQL and product budgets stay inactive.
+Retain completed [feature navigation](docs/architecture/overview.md),
+[bounded code-candidate analysis](docs/project/runtime-capability-convergence.md),
+branding and the accepted independent Render configuration route. No additional
+Blueprint repair, code deletion or repeated foundation review is scheduled.
 
 ## Current state and next steps
 
@@ -27,7 +26,8 @@ sessions and platform facts. The
 owns Dashboard/API configuration management, the rebuilding-reference boundary,
 readback and restoration. CI-gated code deployment remains enabled.
 
-Continue [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work):
+After the documentation review's stated completion conditions, continue
+[remaining B integration](docs/project/competition-product-integration.md#remaining-required-work):
 worker-owned orchestration, current authorization/accounting and immutable saved
 reads, then successor migration and product UI/PDF acceptance. Continue C/D,
 quality-workflow comparison, security and architecture assessment afterward.
