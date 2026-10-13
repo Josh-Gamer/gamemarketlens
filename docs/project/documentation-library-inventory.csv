@@ -487,7 +487,7 @@ docs/project/render-node-alignment.md,4023,63,2,implementation,not-reviewed,pend
 docs/project/report-disposition-2026-09-25.md,3042,25,6,implementation,not-reviewed,pending,section-review-required
 docs/project/report-export-filenames-screenshots.md,6309,97,4,implementation,not-reviewed,pending,section-review-required
 docs/project/report-extension-read-contention.md,16000,261,4,implementation,not-reviewed,pending,section-review-required
-docs/project/report-language-translations.md,153185,2265,12,implementation,not-reviewed,pending,section-review-required
+docs/project/report-language-translations.md,153185,2265,12,implementation,reviewed,condense-and-retain,all-sections-reviewed; early-design-and-checkpoint-duplication-condensed; current-version-and-trigger-rules-linked; retain-unique-live-failure-adoption-cost-PDF-and-source-amendment-evidence
 docs/project/report-list-read-contention.md,7200,123,2,implementation,not-reviewed,pending,section-review-required
 docs/project/report-owned-strategy-reading.md,8533,137,3,implementation,not-reviewed,pending,section-review-required
 docs/project/research-concurrency-acceptance.md,31295,477,3,implementation,not-reviewed,pending,section-review-required

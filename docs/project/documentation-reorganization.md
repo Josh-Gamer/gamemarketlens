@@ -43,18 +43,20 @@ or private-material read is required by the census.
 | stable-loading-layout.md |176→101 lines;11,103→8,299 bytes. Repeated test/browser/delivery narration consolidated. Retained separately for same-session protection, clear-on-access-loss, no-replay semantics, owner-specific regression failures, synthetic/media/keyboard/real200% evidence and external artifact custody. |
 | reader-evidence-notes.md | Retained separately for Web/PDF projection, exact notes, edition-attribution failure and three hashes. Obsolete pending translation/CI statements now point to later owners. No new PDF/download/200% acceptance; small net growth buys explicit provenance/current-vs-history distinction. |
 | Handoff / docs index / this record | Current priority/navigation replaced; September25 evidence below is separate. Handoff retained-duty overlap and ledger duplication remain partial; the administration body remains unreviewed despite its repaired link. |
+| Report language translations |2265→2142 lines;153,185→142,935 bytes. All sections reviewed; October2 design/local checkpoints condensed and explicitly historical. Current workflow/version/trigger owners linked. Production adoptions, paid failures, exact PDF/native receipts and narrow source-identity amendments retained;40 anchors and every hash/ID preserved. |
 | New inventory | Required per-file register, with its full added size counted. The older September25 manifest remains relocation/reconstruction evidence, not today's census. |
 
-Current register: **12 reviewed baseline objects,2 partially reviewed,520 not
+Current register: **13 reviewed baseline objects,2 partially reviewed,519 not
 reviewed**, plus the reviewed new register. The three deleted files had no
 detected code/test/fixed-proof callers; their six image hashes remain at the
 merged owner. Original prose is recoverable at linked exact Git versions,
 without copying full archives. Review does not exempt retained large topics
 from later consolidation when their role or evidence changes.
 
-Delivered batches53b3ea4c and afe79fc7 passed
-[CI38399431665](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38399431665)
-and [CI38401811437](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38401811437),
+Delivered batches53b3ea4c, afe79fc7 and a41e3618 passed
+[CI38399431665](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38399431665),
+[CI38401811437](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38401811437)
+and [CI38403107631](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38403107631),
 respectively, with actual docs exclusion. Local checks cover changed links and
 anchors, UTF-8/LF/whitespace, fixed census metadata, preserved identifiers and
 CI/Render filter parity. The count helper initially rejected blank binary-line
@@ -64,8 +66,8 @@ runtime contract or production configuration. Later CI needs its own actual
 commit result; old browser/runtime/database/provider results are not rerun or
 renewed by prose changes.
 
-Next review: report-language-translations, source-acquisition-fairness,
-protected-administration-policy, remaining ledger/handoff sections, then remaining
+Next review: source-acquisition-fairness, protected-administration-policy,
+remaining ledger/handoff sections, then remaining
 guides/contracts/history/uncertain groups. Frozen Auth0 inputs and archive/manifest
 sets require hash/custody dependency review before modification.
 **Completion requires every baseline/addition to have a justified disposition,
