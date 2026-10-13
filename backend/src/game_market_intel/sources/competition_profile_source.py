@@ -27,7 +27,7 @@ class CompetitiveProfileSource:
 
     def __init__(
         self,
-        credentials: IdentityCredentials,
+        credentials: IdentityCredentials | Callable[[], IdentityCredentials],
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),

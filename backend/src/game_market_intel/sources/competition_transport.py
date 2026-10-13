@@ -217,7 +217,7 @@ class AccountedProfileTransport:
 async def _acquire_competitive_profile(
     plan: CompetitionPlan,
     use: CompetitiveProfileUse,
-    credentials: IdentityCredentials,
+    credentials: IdentityCredentials | Callable[[], IdentityCredentials],
     accounting: CollectionAccounting,
     *,
     check: Callable[[], None],
@@ -234,6 +234,7 @@ async def _acquire_competitive_profile(
         use.synthetic and not isinstance(transport, httpx.MockTransport)
     ):
         raise ResearchCostUnavailable()
+    resolved_credentials = credentials() if callable(credentials) else credentials
     wrapped = AccountedProfileTransport(
         plan,
         use,
@@ -245,7 +246,7 @@ async def _acquire_competitive_profile(
     )
     service = IgdbGameProfileSourceService(
         wrapped,
-        credentials,
+        resolved_credentials,
         adapter=IgdbCompetitiveProfileAdapter(),
         deadline_clock=clock,
         utc_clock=utc_clock,

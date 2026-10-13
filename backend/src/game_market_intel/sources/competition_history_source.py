@@ -30,7 +30,7 @@ from game_market_intel.sources.itad_history_contract import (
 class CompetitiveHistorySource:
     def __init__(
         self,
-        key: SecretStr,
+        key: SecretStr | Callable[[], SecretStr],
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -92,7 +92,7 @@ class CompetitiveHistorySource:
                 raise ResearchCostUncertain() from None
 
         source = ItadHistorySource(
-            self._key,
+            self._key() if callable(self._key) else self._key,
             before_dispatch=dispatch,
             on_response=response,
             transport=self._transport,

@@ -939,12 +939,36 @@ Its stopped task container and receipts are retained at
 SHA256: 93b8e8e1c6993fdbe8bfdf1eb28f189203d480f6f3b05db21a8d0fb36ac9a678.
 No schema/config adoption occurred; production remains SC30.
 
+## Runtime composition — October 13, 2026 UTC
+
+The preceding saved-reader commit 7b364089cdd9c242dd2c9c216949f6ca631d9590
+passed [CI 38459776590](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38459776590)
+and Render Auto-Deploy dep-db791qks728c73cs9k5g; readiness returned 204 at
+20:15:16.2202954 UTC. Its receipt is retained with the saved-reader fixture above.
+
+The application now composes B only for the exact SC32 capability and existing
+controlled joint-research mode. It shares the existing authenticated unit of
+work, source scheduler, model queue and execution accounting. Its profile owner
+survives requests so unknown token cleanup remains latched. Source credentials
+are resolved after current source admission, never at application construction;
+model clients retain their existing owned-worker lifetime.
+
+Local feedback passed 91 cases; eight source/test files passed Ruff lint/format
+and strict typing. Tests cover SC30/31/32 and closed mode, absent dependencies,
+cancelled/expired source admission, deferred credentials and retained cleanup
+uncertainty. Application composition uses synthetic database admission; this is
+not a new PostgreSQL acceptance. The unchanged restricted-database evidence
+above is reused. Initial typing errors in a test import and coroutine inference
+were corrected without suppressions. Full backend/dual-target typing/CLI remain
+material-CI gates. No layout changed; no live IO, production SQL/configuration
+or dependency repair occurred. SC30 rollback remains unchanged.
+
 ## Remaining required work
 
-Protected saved completion, admission, source/model orchestration and version-aware
-service/BFF reads above are implemented within their stated acceptance bounds.
-Complete runtime composition, saved-extension BFF routing and
-UI/report/Evidence/PDF acceptance before activation. Bind the prepared V2 timing
+Protected completion, admission, source/model orchestration, saved reads and
+runtime composition are implemented within their stated acceptance bounds.
+Complete saved-extension BFF routing and UI/report/Evidence/PDF acceptance
+before activation. Bind the prepared V2 timing
 to the complete running flow, current
 session authorization, exact source permissions and complete accounting before
 production adoption. The former300-second

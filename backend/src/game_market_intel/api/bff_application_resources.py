@@ -357,6 +357,7 @@ class BffApplicationResources:
         self._translation_schema = False
         self._language_versions_schema = False
         self._strategy_schema = self._model_recovery_schema = False
+        self._competition_product_schema = False
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
@@ -423,6 +424,9 @@ class BffApplicationResources:
                     self._translation_schema = "translation" in capabilities
                     self._language_versions_schema = "language_versions" in capabilities
                     self._strategy_schema = "strategy" in capabilities
+                    self._competition_product_schema = (
+                        "competition_product" in capabilities
+                    )
                     self._model_recovery_schema = "model_recovery" in capabilities
                     self._model_execution_schema = "model_execution" in capabilities
                     self._model_queue_schema = "model_queue" in capabilities
@@ -816,16 +820,37 @@ class BffApplicationResources:
                         else self._factories.model_client(config.research)
                     )
 
+                def strategy_uow(
+                    owner: UUID,
+                ) -> PostgresqlAuthenticatedPersistenceUnitOfWork:
+                    return PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner, revalidate=revalidate
+                    )
+
+                strategy_execution = execution_factory("strategy")
+                competition = None
+                if self._competition_product_schema:
+                    from game_market_intel.api.bff_competition_runtime import (
+                        build_competition_product,
+                    )
+
+                    competition = build_competition_product(
+                        config,
+                        self._factories,
+                        strategy_uow,
+                        strategy_execution,
+                        model_queue,
+                        self._source_gate,
+                    )
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
-                        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
-                            authenticated, owner_user_id=owner, revalidate=revalidate
-                        ),
+                        strategy_uow,
                         clock=self._factories.utc_clock,
-                        execution_factory=execution_factory("strategy"),
+                        execution_factory=strategy_execution,
                         queue=model_queue,
                     ),
                     strategy_client,
+                    competition,
                 )
             products = None
             if self._daily_product_schema:
@@ -921,6 +946,7 @@ class BffApplicationResources:
             self._translation_schema = False
             self._language_versions_schema = False
             self._strategy_schema = self._model_recovery_schema = False
+            self._competition_product_schema = False
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
             self._daily_product_schema = False

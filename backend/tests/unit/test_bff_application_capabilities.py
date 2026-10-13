@@ -36,7 +36,9 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert latest == previous | {"notifications"}
     assert application_capabilities("gml-security-v30-bound-completion") == latest
     assert application_capabilities("gml-security-v31-competition") == latest
-    assert application_capabilities("gml-security-v32-competition-product") == latest
+    assert application_capabilities(
+        "gml-security-v32-competition-product"
+    ) == latest | {"competition_product"}
 
 
 @pytest.mark.parametrize(
