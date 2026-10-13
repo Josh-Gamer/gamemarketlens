@@ -458,6 +458,43 @@ independent-auto-deploy-live.jpg in the same external proof directory.
 This configuration-management outcome closes the two-route Blueprint task;
 it does not establish a cause for the former resources=[] platform anomaly.
 
+### GitHub deployment display — October 13, 2026
+
+This is a bounded platform observation, not a runtime adoption. REST readback
+identified Render as the app behind both `main - gmi-portfolio` and
+`main - gamemarketlens`; their deployment log URLs bind the same original
+service srv-daj0dkm7bikc73aac6g0. These are renamed-service history, not two
+running services. At the read, GitHub had 535 deployment records.
+
+The authorized metadata change added inactive status19708138198 to the latest
+old-environment deployment7035496643 (7f853b1b). GitHub's API timestamp is
+2026-10-13T14:49:39Z. Independent REST readback preserved its SHA and prior
+statuses; the repository sidebar then displayed the old environment as inactive.
+No history or environment was deleted; older individual statuses were untouched.
+No extra Render deployment or Actions run was observed after this status change.
+
+Code delivery and GitHub deployment reporting are separate evidence:
+[ea8d2cd7](https://github.com/Josh-Gamer/gamemarketlens/commit/ea8d2cd740047b055d9ef1cf3f548b1290a574aa)
+exists on main, [CI38413156170](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38413156170)
+passed, and Render Auto-Deploy
+[dep-db744t2jnfac73ejp1s0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db744t2jnfac73ejp1s0)
+was independently Live. Custom-domain readiness returned204 at14:45:08.8768836Z.
+However, GitHub's latest new-environment record remained deployment7037060622,
+d9a00a60, success19697109882, with the old onrender.com environment URL.
+The missing newer records' cause is **unresolved**, not proven to be renaming,
+Blueprint disconnection or a failed application deployment.
+
+No supported persistent environment-URL override was found in the reviewed
+Render Dashboard or [Git-provider documentation](https://render.com/docs/git-provider).
+README/About retain the formal website. The existing environment is present;
+creating another would not backfill records. A
+[deployment creation emits an event](https://docs.github.com/en/rest/deployments/deployments)
+that external apps can consume; Render and Vercel list that subscription.
+Without proof that no deployment would be triggered, no replacement record was
+created and no older SHA was relabeled. Current-record freshness and a stable
+custom-domain URL remain unverified; check the next normal deployment without
+forcing a deploy, reinstalling integrations or adding automation for display.
+
 <a id="rule-amendment-map"></a>
 
 ## Rule amendments and precise supersession
