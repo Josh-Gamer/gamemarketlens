@@ -28,6 +28,7 @@ from game_market_intel.authentication.mutation_guard import (
 from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit, from_joint
+from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
@@ -95,10 +96,13 @@ def _pdf(
             if runtime.strategy is not None
             else None
         )
+        # The current publication schema renders A only. Never silently omit B's
+        # source/history/discovery projection while its PDF integration is pending.
+        saved_strategy = strategic.saved if strategic is not None else None
+        if isinstance(saved_strategy, SavedCompetition):
+            return safe_report_error(422, "pdf_unsupported")
         current_hash = (
-            strategic.saved.analysis_sha256
-            if strategic is not None and strategic.saved is not None
-            else "none"
+            saved_strategy.analysis_sha256 if saved_strategy is not None else "none"
         )
         if (
             strategy_hash is not None
@@ -113,8 +117,8 @@ def _pdf(
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
-                strategy=present_strategy(strategic.saved)
-                if strategic is not None and strategic.saved is not None
+                strategy=present_strategy(saved_strategy)
+                if saved_strategy is not None
                 else None,
             )
             visual = None

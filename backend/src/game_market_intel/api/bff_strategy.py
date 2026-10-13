@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import threading
+from datetime import UTC, datetime
 from functools import partial
 from uuid import UUID
 
@@ -88,7 +89,12 @@ async def read_body(request: Request, length: int | None) -> ExecuteStrategy:
 
 
 def response(
-    report_id: str, view: StrategyView, *, available: bool, closed: bool = False
+    report_id: str,
+    view: StrategyView,
+    *,
+    available: bool,
+    closed: bool = False,
+    now: datetime | None = None,
 ) -> Response:
     attempt = view.latest_attempt
     saved = view.saved
@@ -106,7 +112,11 @@ def response(
             or attempt.state in {"completed", "failed"}
             or attempt.replacement_allowed
         ),
-        "analysis": present_strategy(saved).model_dump(mode="json") if saved else None,
+        "analysis": present_strategy(
+            saved, now=now if now is not None else datetime.now(UTC)
+        ).model_dump(mode="json")
+        if saved
+        else None,
         "cost": {
             "unit": "usd_nano",
             "synthetic": attempt.plan.cost.synthetic,
@@ -255,7 +265,13 @@ def _strategy(
                 available = strategy.service.available_plan(current.user_id) is not None
             except ValueError:
                 pass  # Expired new-use authority does not delete a saved version.
-        return response(report_id, final, available=available, closed=strategy is None)
+        return response(
+            report_id,
+            final,
+            available=available,
+            closed=strategy is None,
+            now=runtime.pdf_clock(),
+        )
     except SessionAuthorizationRequired:
         return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:

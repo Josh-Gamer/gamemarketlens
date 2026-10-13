@@ -34,7 +34,6 @@ from game_market_intel.research_reports.product_execution import (
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import fingerprint
-from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.strategy_inputs import (
     StrategyRequest,
     build_bundle,
@@ -46,6 +45,11 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyReceipt,
     StrategyStage,
 )
+from game_market_intel.research_reports.strategy_versions import (
+    SavedResearch,
+    original_bundle,
+)
+from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
 from game_market_intel.storage.postgresql.daily_product import (
     PostgresqlDailyProductRepository,
 )
@@ -82,7 +86,7 @@ class StrategyUnitOfWork(Protocol):
 @dataclass(frozen=True, slots=True, repr=False)
 class StrategyView:
     original: bytes
-    saved: SavedStrategy | None
+    saved: SavedResearch | None
     saved_receipt: StrategyReceipt | None
     latest_attempt: StrategyReceipt | None
 
@@ -245,7 +249,7 @@ class OwnedStrategyService:
             # transaction fences that owner until rollback; avoid extra queries
             # holding this lock on historical reports with no strategic work.
             stored = (
-                uow.strategy.read_snapshot(report_id, run_id)
+                uow.strategy.read_product_snapshot(report_id, run_id)
                 if latest is not None
                 else None
             )
@@ -263,8 +267,14 @@ class OwnedStrategyService:
                 raise ResearchCostUnavailable()
             return StrategyView(canonical, None, None, latest)
         payload, receipt = stored
-        saved = payload.validate(report_id, receipt)
-        for subject in saved.artifact.bundle.scope.subjects:
+        if receipt.owner_user_id != owner:
+            raise ResearchCostUnavailable()
+        saved = (
+            payload.validate(report_id, receipt, now=self._clock())
+            if isinstance(payload, StoredCompetitionSnapshot)
+            else payload.validate(report_id, receipt)
+        )
+        for subject in original_bundle(saved).scope.subjects:
             raw = (
                 canonical
                 if subject.original_report_id == report_id

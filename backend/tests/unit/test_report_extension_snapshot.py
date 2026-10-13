@@ -57,7 +57,7 @@ def unit(original: bytes) -> MagicMock:
     uow.report_translation.read_snapshot.return_value = None
     uow.report_translation.command.return_value = None
     uow.report_translation.revisions.return_value = ()
-    uow.strategy.read_snapshot.return_value = None
+    uow.strategy.read_product_snapshot.return_value = None
     uow.strategy.command.return_value = None
     return uow
 
@@ -150,6 +150,7 @@ def test_no_strategy_attempt_closes_without_redundant_payload_query(
         assert view.saved_receipt is None and view.latest_attempt is None
     value.strategy.command.assert_called_once_with(report, None, "inspect")
     value.strategy.read_snapshot.assert_not_called()
+    value.strategy.read_product_snapshot.assert_not_called()
     value.rollback.assert_called_once()
     value.__exit__.assert_called_once()
 
@@ -158,7 +159,8 @@ def test_existing_strategy_attempt_never_skips_saved_payload(original: bytes) ->
     value = unit(original)
     report = json.loads(original)["report"]["report_id"]
     # A failed latest attempt does not remove an earlier completed artifact.
-    latest, receipt = MagicMock(state="failed"), MagicMock(state="completed")
+    latest = MagicMock(state="failed")
+    receipt = MagicMock(state="completed", owner_user_id=OWNER)
     payload = MagicMock(reports=(report,))
     saved: SavedStrategy = MagicMock(
         spec_set=strategy_fixture()[0],
@@ -174,9 +176,9 @@ def test_existing_strategy_attempt_never_skips_saved_payload(original: bytes) ->
 
     payload.validate.side_effect = validate
     value.strategy.command.return_value = latest
-    value.strategy.read_snapshot.return_value = (payload, receipt)
+    value.strategy.read_product_snapshot.return_value = (payload, receipt)
     view = OwnedStrategyService(MagicMock(return_value=value)).read(OWNER, report)
-    value.strategy.read_snapshot.assert_called_once_with(report, None)
+    value.strategy.read_product_snapshot.assert_called_once_with(report, None)
     assert view.saved is saved and view.saved_receipt is receipt
     assert view.latest_attempt is latest
 

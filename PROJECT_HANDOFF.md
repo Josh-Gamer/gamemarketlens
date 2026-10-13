@@ -7,10 +7,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-with runtime composition, saved-extension routing and version-aware
-BFF/UI/report/Evidence/PDF acceptance. Admission, source/model orchestration,
-the initial-generation seam and SC31/SC32 preparation have bounded offline and
-isolated-database evidence at the B record. Production remains SC30; successors
+with runtime composition, saved-extension routing and UI/report/Evidence/PDF
+acceptance. Version-aware service/BFF saved reads now join the tested admission,
+source/model orchestration, initial-generation seam and SC31/SC32 preparation.
+Their bounded evidence is at the B record. B PDF currently refuses an unsupported
+version; complete rendering remains open. Production remains SC30; successors
 and B budgets are not adopted. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
@@ -23,7 +24,7 @@ not an instruction to finish every file. Do not resume exhaustive review.
 ## Current state and next steps
 
 1. Compose B's tested owners into the runtime and finish protected saved-extension
-   routing and version-aware reads, retaining the prepared admission, accounting,
+   routing, retaining version-aware reads, prepared admission, accounting,
    bounded timing and cancellation. The
    [B record](docs/project/competition-product-integration.md) owns component
    evidence, retained failures and remaining acceptance.

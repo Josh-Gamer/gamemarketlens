@@ -907,12 +907,45 @@ Readback and corrected focused checks resolved them; no production operation,
 dependency repair, provider call or assertion weakening occurred. Production
 adoption remains separate, with unchanged SC30 rollback until then.
 
+## Protected saved-reader integration — October 13, 2026 UTC
+
+This slice builds on 6064ccfcfa4c7d9b45ed0b9fd515bead98a5e1f8, whose actual
+CI 38456197927 and Render dep-db78kp142hec738t9qlg passed; its external receipt is
+%TEMP%/gml-b-product-9a9924bf7465/delivery-receipt.json.
+
+The existing owner-bound strategy reader now captures A or B explicitly.
+B additionally validates its independent collection/model publication proof,
+current source retention and every saved original after SQL closes. Execution
+expiry does not renew authority or erase retained results. The protected BFF
+rechecks the session and current custody before returning the V2 projection.
+A remains on its prior schema-compatible queries. The current PDF model supports
+A only: B returns `pdf_unsupported` before acquiring a renderer, rather than
+exporting an incomplete report. Full B PDF support is still required below.
+
+Focused local feedback passed 66 cases covering detached reads, B proofs, release
+authorization/retention, A/no-strategy behavior, queue budgets and existing PDF
+HTTP paths. Five affected source/test owners passed strict typing; six Python
+files passed Ruff lint/format. Initial import/format diagnostics and PDF union
+narrowing were corrected. A focused mypy invocation omitted test import roots;
+the corrected invocation used both existing test roots without ignoring errors.
+Literal-edit boundary guards rejected insertion blocks before writing; widened
+exact blocks passed readback. Complete backend/dual-target typing/CLI remain
+material CI gates, not claimed local passes. No layout changed or live IO ran.
+
+The fresh PostgreSQL 18.6 fixture passed 13 cases, adding the real restricted
+service reader after execution expiry and cross-owner rejection without mutation.
+Its stopped task container and receipts are retained at
+%TEMP%/gml-b-product-76a7d97eb043/component-result.json,
+SHA256: 93b8e8e1c6993fdbe8bfdf1eb28f189203d480f6f3b05db21a8d0fb36ac9a678.
+No schema/config adoption occurred; production remains SC30.
+
 ## Remaining required work
 
-Protected saved completion, admission and the source/model orchestrator above are
-implemented. Complete runtime composition, saved-extension BFF routing,
-version-aware product reads and BFF/UI/report/Evidence/PDF acceptance before
-activation. Bind the prepared V2 timing to the complete running flow, current
+Protected saved completion, admission, source/model orchestration and version-aware
+service/BFF reads above are implemented within their stated acceptance bounds.
+Complete runtime composition, saved-extension BFF routing and
+UI/report/Evidence/PDF acceptance before activation. Bind the prepared V2 timing
+to the complete running flow, current
 session authorization, exact source permissions and complete accounting before
 production adoption. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read

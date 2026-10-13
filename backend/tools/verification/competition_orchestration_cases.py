@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import httpx
@@ -31,6 +31,7 @@ from game_market_intel.services.owned_competition_product import OwnedCompetitio
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
+from game_market_intel.services.owned_strategy import OwnedStrategyService
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.competition_history_source import (
     CompetitiveHistorySource,
@@ -157,6 +158,12 @@ def verify(resources, prepared, proof, service, original_ids):
             payload, receipt = u.strategy.read_product_snapshot(report, run)
             u.rollback()
         assert payload.validate(report, receipt) == completed.saved
+        reader = OwnedStrategyService(
+            factory, clock=lambda: receipt.plan.expires_at + timedelta(seconds=1)
+        )
+        view = reader.read(proof.owner, report, run_id=run)
+        assert view.saved == completed.saved and view.saved_receipt == receipt
+        assert view.original == originals[0]
         replay = service.begin_extension(context, report, "strategy")
         assert replay.replayed and replay.attempt == finished
     after = snapshot_data(admin)
@@ -171,9 +178,17 @@ def verify(resources, prepared, proof, service, original_ids):
     with authorization_scope(other), factory(other.owner) as u:
         assert u.strategy.read_product_snapshot(report, run) is None
         u.rollback()
+    with authorization_scope(other):
+        try:
+            reader.read(other.owner, report, run_id=run)
+        except (ResearchCostUnavailable, PersistenceError):
+            pass
+        else:
+            raise AssertionError("Saved product service crossed the owner boundary.")
     assert snapshot_data(admin) == after
     return [
         "sc32_admission_durable_source_turn_models_save_and_completion",
         "sc32_exact_readback_costs_and_readonly_replay",
+        "sc32_protected_service_reads_b_after_execution_expiry",
         "sc32_repeat_execution_and_cross_owner_read_do_not_mutate_or_dispatch",
     ]
