@@ -1,21 +1,20 @@
 # Python backend workspace
 
-This directory owns the Game Market Intelligence Agent Python modular monolith,
+This directory owns the GameMarketLens Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
-## Phase 6G — R5 research sessions and adopted V2
+## Session and deployment authority
 
-The [implementation and acceptance record](../docs/contracts/identity/phase_6g_r5_session_usability_implementation.md)
-owns post-lock idle/absolute admission, purpose-bound recent-auth intents and
-direct own-session revocation. Unconfigured defaults retain V1 compatibility;
-production has separately adopted V2/required and the schema chain through r5ae0025.
-See the [adopted runtime baseline](../docs/project/runtime-baseline.md) for exact
-observation dates,30m idle/4h absolute and continuing security limits. Joint
-research remains closed. Additive r5su0021 follows r4jg0020; installation never
-transitions the global policy automatically.
-The finite operator transition requires exact catalog/configuration, a closed and
-drained ledger, and a separate production authorization.
+The [runtime baseline](../docs/project/runtime-baseline.md) owns current adopted
+session policy, schema, access and platform facts. Do not infer the current
+deployment from historical V1/V2 examples below. The
+[session implementation record](../docs/contracts/identity/phase_6g_r5_session_usability_implementation.md)
+retains post-lock idle/absolute admission, purpose-bound recent-auth intents and
+direct own-session revocation. Compatible defaults and historical migrations
+remain available; installing code never transitions a global policy.
+An operator transition requires exact catalog/configuration, a closed and drained
+ledger, and separate production authorization.
 
 The [independent revalidation continuation](../docs/contracts/reports/phase_6g_r5_independent_revalidation.md)
 adds r5ir0022 and its four original optional `GMI_BFF_PASSWORD_REVALIDATION_*` inputs,

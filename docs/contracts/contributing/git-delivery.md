@@ -1,6 +1,11 @@
 # Git Delivery — Complete Segment
 
-Normative contributor rules, relocated without removing conditions or exceptions. MUST READ when the root AGENTS task-domain table applies. Source: AGENTS.md lines 1755–1938 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+Normative contributor rules. MUST READ when the root AGENTS task-domain table applies.
+Originally relocated from AGENTS.md lines 1755–1938 at
+`59c3ae5e5e6b532471ec951025f677d2f2bf13e7`. The October 13, 2026 user-approved
+[maintenance amendments](../../project/deployment-documentation-maintenance.md#rule-amendment-map)
+supersede only the named delivery/documentation obligations; independent safety,
+authority and evidence requirements remain binding.
 
 ## Change and Git discipline
 
@@ -109,33 +114,27 @@ approved new-worktree workflow.
   rejected push, remote divergence, or non-fast-forward merge.
 - Status documents record only facts that already happened. Never claim merge,
   push, tag, or status-correction state before the action succeeds.
-- Never invent a status-correction SHA before the commit exists. A final
-  status-maintenance commit is resolved from GitHub by the next session rather
-  than recursively recording its own SHA.
-- Keep post-push status correction docs/status-only and compact. Do not expand
-  this file with a per-slice narrative or duplicate milestone ledger.
+- Never invent a commit SHA or preclaim CI, deployment or acceptance. Resolve
+  the final pushed state directly; do not create a self-referential status loop.
+- Use a few logical commits. There is no fixed commit count or mandatory second
+  status-correction commit/push. Meaningful later facts or evidence may justify
+  an in-scope follow-up, subject to the same verification and native Git gates.
 
-When the direct fast-forward path is selected, the normal non-tag sequence is:
+The default direct non-tag path is:
 
 ```text
-implementation commit
--> fast-forward merge into main
--> push main
--> compact post-push status correction
--> status correction commit
--> push main again
+local feature branch -> verified material commit -> fast-forward main -> push
+-> actual CI and applicable deployment read-back
 ```
 
-When the pull-request path is selected, use the remote feature branch and pull
-request through its approved merge strategy; do not also directly deliver the
-same material commit. Apply a compact status correction after the merge when the
-slice contract requires it. Do not create a pull request after the direct path
-has already delivered the material change.
+A selected pull-request path uses its approved remote branch and merge strategy;
+do not also directly deliver the same material commit or create a PR afterward.
+A scope-limited tag/Release still follows its executable specification below.
 
-The status correction updates current material implementation state in
-`PROJECT_HANDOFF.md` and adds or updates one row in the milestone history. It
-does not add a full milestone narrative here and does not trigger a default
-Project Sources re-upload request.
+[Documentation maintenance](documentation-review.md) owns current snapshots,
+evidence placement and milestone criteria. Ordinary edits need neither a new
+ledger row nor a standalone acceptance document. No routine Project Sources
+re-upload is implied.
 
 ### Release follow-through and partial completion
 

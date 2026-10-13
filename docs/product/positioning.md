@@ -1,8 +1,8 @@
 # Product and portfolio positioning
 
-Game Market Intelligence Agent helps a reviewer research an explicitly selected game through source-backed reports, inspect evidence and limits, and reopen immutable saved originals. It separates observed facts, analysis and recommendations instead of presenting a model answer as verified market truth.
+GameMarketLens helps a reviewer research a selected game through source-backed reports, inspect evidence and limits, and reopen immutable saved originals. It separates observed facts, analysis and recommendations instead of presenting a model answer as verified market truth.
 
-The current launch scope is a noncommercial personal portfolio demo for its author and a few controlled reviewers. Hosted public registration and research remain closed at the last recorded observation. The engineering repository, local report-only app and explicit-root held-data maintenance are distinct surfaces. The legacy React workbench and its exclusive generation CLI/backend are retired; old formats, read/delete and custody duties remain.
+The current launch scope is a noncommercial personal portfolio demo for its author and a few controlled reviewers. Public registration and arbitrary-user research remain closed; approved reviewers use the controlled hosted application. The engineering repository, local report-only app and explicit-root held-data maintenance are distinct surfaces. The legacy React workbench and its exclusive generation CLI/backend are retired; old formats, read/delete and custody duties remain.
 
 The single Generate workflow supports typed source-family/report contracts. Joint14 sections make professional criticism and pricing first-class; implementation, synthetic acceptance and one controlled Hollow Knight live root exist. That root has partial coverage and incomplete original-response evidence, so wider quality and public use remain unaccepted. Earlier bounded personal source results remain useful but partial. [Source support](source-support.md) is the authoritative capability/evidence comparison.
 

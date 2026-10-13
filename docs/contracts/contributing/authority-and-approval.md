@@ -1,6 +1,11 @@
 # Authority And Approval — Complete Segment
 
-Normative contributor rules, relocated without removing conditions or exceptions. MUST READ when the root AGENTS task-domain table applies. Source: AGENTS.md lines 118–328 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+Normative contributor rules. MUST READ when the root AGENTS task-domain table applies.
+Originally relocated from AGENTS.md lines 118–328 at
+`59c3ae5e5e6b532471ec951025f677d2f2bf13e7`. The October 13, 2026 user-approved
+[maintenance amendments](../../project/deployment-documentation-maintenance.md#rule-amendment-map)
+supersede only the named delivery/documentation obligations; independent safety,
+authority and evidence requirements remain binding.
 
 ## Authority hierarchy
 
@@ -68,8 +73,8 @@ The default delivery envelope can authorize:
 - one or more material commits strictly scoped to the slice;
 - fast-forward merge of the verified material commit into `main`;
 - push of `main`;
-- the normal compact post-push status correction;
-- creation of the status-correction commit and a second push of `main`;
+- meaningful follow-up documentation/evidence corrections and their Git delivery
+  when needed within the approved scope (no mandatory second commit or push);
 - connector and native-Git read-back of the resulting authority state;
 - for a selected pull-request delivery path, push of the remote feature branch,
   creation or update of the pull request, and the approved merge strategy; and
@@ -90,8 +95,7 @@ local feature branch
 -> material commit
 -> fast-forward merge into main
 -> push main
--> compact status correction
--> second push
+-> actual CI and applicable deployment verification
 ```
 
 or:
@@ -103,7 +107,7 @@ feature branch
 -> push feature branch
 -> create or update pull request
 -> approved merge strategy
--> compact status correction when applicable
+-> actual CI and applicable deployment verification
 ```
 
 The paths are mutually exclusive for the same material change. Do not create a

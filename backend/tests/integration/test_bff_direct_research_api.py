@@ -15,6 +15,7 @@ from uuid import UUID
 
 import httpx
 import pytest
+import uvicorn
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 
@@ -933,7 +934,10 @@ def test_research_lifecycle_failures_are_not_silent(
     asyncio.run(run())
 
 
-def test_shutdown_drains_model_before_resource_close(key: rsa.RSAPrivateKey) -> None:
+@pytest.mark.parametrize("server_cancel", [False, True])
+def test_shutdown_drains_model_before_resource_close(
+    key: rsa.RSAPrivateKey, server_cancel: bool
+) -> None:
     async def run() -> None:
         memory, sources, model = DirectMemory(), SyntheticSources(), SyntheticModel()
         provider = ProtocolTransport(key, memory)
@@ -960,9 +964,29 @@ def test_shutdown_drains_model_before_resource_close(key: rsa.RSAPrivateKey) -> 
                 )
             )
             await asyncio.wait_for(started.wait(), 5)
-            shutdown = asyncio.create_task(lifetime.__aexit__(None, None, None))
+            draining = asyncio.Event()
+
+            class Lifespan:
+                async def shutdown(self) -> None:
+                    draining.set()
+                    await lifetime.__aexit__(None, None, None)
+
+            lifecycle = Lifespan()
+            if server_cancel:
+                # Exercise the installed server's actual cancellation-to-lifespan
+                # order without opening a socket or waiting 25 wall-clock seconds.
+                server = uvicorn.Server(
+                    uvicorn.Config(app, timeout_graceful_shutdown=0)
+                )
+                server.servers = []
+                server.lifespan = lifecycle
+                server.server_state.tasks.add(cast(asyncio.Task[None], task))
+                shutdown = asyncio.create_task(server.shutdown())
+            else:
+                shutdown = asyncio.create_task(lifecycle.shutdown())
             try:
-                await asyncio.sleep(0)
+                await asyncio.wait_for(draining.wait(), 5)
+                assert not task.done()
                 denied = await client.get("/api/v1/reports", headers=SAME_ORIGIN)
                 assert denied.status_code == 503 and not shutdown.done()
                 assert (
@@ -971,7 +995,12 @@ def test_shutdown_drains_model_before_resource_close(key: rsa.RSAPrivateKey) -> 
                 )
             finally:
                 release.set()
-            assert (await task).status_code == 200
+            if server_cancel:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            else:
+                response = await task
+                assert response.status_code == 200
             await shutdown
             assert memory.lifecycle.index("research.close") < memory.lifecycle.index(
                 "engines.close"

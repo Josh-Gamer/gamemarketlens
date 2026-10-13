@@ -350,8 +350,8 @@ def main() -> None:
         proxy_headers=False,
         forwarded_allow_ips="",
         access_log=False,
-        # Render defaults to a 30-second stop window; reserve time for cleanup.
-        # This request-drain budget does not bound the application's lifespan.
+        # Cancel remaining HTTP tasks after this wait, then drain owned resources.
+        # Lifespan/worker cleanup can outlive it; this is not a platform stop budget.
         timeout_graceful_shutdown=25,
     )
 

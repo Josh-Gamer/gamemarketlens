@@ -19,13 +19,14 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 The [private-access profile](../project/activated-feature-access.md) composes
 IGDB/Wikidata discovery, owner-specific membership and immutable selection
 manifests with joint research. The adopted [runtime baseline](../project/runtime-baseline.md)
-owns explicit authorization and shared source accounting. Central
-[account product policy](../project/test-account-product-policy.md) defaults ordinary
-accounts to five shared saved-report slots and exempts the eight designated test
-accounts from current and future public-account product limits. Authentication,
-owner isolation, actual usage accounting and supplier/service limits remain
-independent. Private access has no trial cutoff; saved reports remain until manual
-deletion. Provider-local exclusions
+owns actual authorization, session and platform settings. The
+[current daily product policy](../project/daily-product-admission.md) owns ordinary
+account limits and separately granted long-lived exemptions; the earlier
+[test-account policy](../project/test-account-product-policy.md) retains its dated
+scope. Saved reports remain until manual deletion, independently of daily
+successful-report and dispatched-request allowances. Authentication, owner
+isolation, usage accounting and supplier/service limits remain independent.
+Provider-local exclusions
 preserve partial evidence without weakening main-game/session checks. Finite
 image grants and caches retain separate custody. The compatible
 [A-only SC2 trial](../project/a-only-research-trial.md) remains available when
@@ -35,100 +36,62 @@ Read [reports and sources](reports-and-sources.md), [identity and data](identity
 
 ## Model execution and recovery
 
-The protected website creates one stored background model response per committed
-stage permit, then retrieves that same response within bounded polling. Operation,
-stage and canonical request digest correlate provider diagnostics. Finite labels
-distinguish model creation from polling and identify allowlisted provider failures;
-the pre-dispatch report-capacity read has separate timing/database diagnostics.
-Private inputs, error messages and SQL are excluded. Unknown usage retains its
-reservation. SC14 adds operator-only exact-state reconciliation of
-verified usage and precise availability reasons; it grants no accounts or source
-permissions. The compatible SC15 execution-evidence layer durably binds each
-request before dispatch and records exact remote termination independently of
-usage. Once the local operation is closed and every dispatched stage is proved
-terminal, it can release execution occupancy while retaining monetary holds.
-Late reviewed settlement cannot decrement a different task's slot. SC16 isolates
-locally closed unknown work under separate owner, exposure and monetary bounds.
-SC17 adds authenticated durable FIFO waiting, one active and one waiting request
-per owner, and restart fencing. Waiting holds no database connection or monetary
-reservation. Expiry refunds only undispatched stages; unknown dispatched work
-retains its full hold and risk occupancy. The SC18 successor makes execution-risk
-quarantine expire after60 seconds while preserving all monetary liability. Its
-public repeated-unknown cooldown lasts three hours; designated long-term members
-are exempt. Exact prior-attempt checks admit explicit replacement translations
-and analyses after isolation without permitting old-worker writes. This changes
-neither authorized platform spending nor the active-slot maximum. See
-[finite admission and limits](../project/finite-model-risk-admission.md).
-The queue is shared by protected root research, translation and strategy; saved
-reads and PDF have independent paths. Initial report generation releases its root
-model slot, confirms immutable publication, then enters the same queue for its
-selected language. The server retains the original session/credential proof and
-rechecks authorization; translation retains independent cost admission and
-settlement. Observed socket loss after root dispatch does not cancel this bounded
-continuation. The frontend reads the resulting language state without another
-automatic POST; a failure preserves the root and never silently retries. This is
-request-owner continuation, not process-restart recovery. See the
-[initial-language record](../project/server-owned-report-language.md).
-Scheduled root factories pass the durable queue flag through the bounded HTTP
-admission layer. SC22 retains the separate identity FIFO and whole-acquisition
-gate. SC23's [source scheduler](../project/source-acquisition-fairness.md) instead
-coordinates search, preparation and report provider lifecycles in short database
-transactions. It rotates eligible owners, admits at most two total/one per
-provider, and leaves blocked providers outside total execution capacity. Twelve
-waiting turns and six occupied turns per owner are finite safeguards. Each turn
-requires its parent's remaining service budget; provider HTTP waits hold no
-scheduling transaction. Source permits, byte/request accounting, late-worker
-fencing and uncertain-provider quarantine remain independent of model fees.
-The SC22 binary path remains available before the explicit SC23 migration.
-These layers require explicit schema and operator adoption; implementation does not
-change production capacity. See
-[recovery evidence](../project/model-cost-recovery.md) and
-[execution accounting](../project/durable-research-scheduling.md).
-Actual schema adoption belongs to the runtime baseline; startup cannot migrate.
-SC19 adds an operator-only, versioned [maximum-input cost calibration](../project/cost-input-calibration.md).
-It uses the documented922,000-token input ceiling with unchanged conservative
-rates and output limits. Old reservations/receipts remain frozen, and actual
-usage settlement is independent. Atomic policy transition requires closed,
-drained admission, preserves all balances and limits, and supplies idempotent
-receipt readback. Installing its schema does not adopt its policy.
-SC20 adds [bounded automatic cost recovery](../project/automatic-model-recovery.md):
-after execution isolation, at most four committed stored-response GET leases
-within24 hours may settle strictly bound terminal usage. Expiry classifies the
-full unresolved hold as a risk provision while preserving its platform liability.
-Late settlement is idempotent and does not affect another owner's execution slot.
-Resolved events stop contributing to the ordinary cooldown trigger. The worker
-uses short transactions, no connection during HTTP/waiting, deadline wakeups and
-six-hour idle reconciliation. Migration preserves old rows and starts disabled;
-operator enablement and production response reads need separate adoption.
-Recovery does not recreate or publish failed reports.
+The protected website binds one stored model response to each committed stage
+permit. Operation/stage/request digests correlate bounded diagnostics; private
+inputs and raw errors are excluded. Unknown usage retains its reservation.
+Execution occupancy, fee settlement and successful report publication have
+independent state transitions.
 
-SC21 adds [product-level coordination](../project/daily-product-admission.md).
-One owner-bound request freezes its required stages, immutable source/report
-bindings and operation identities before dispatch. Root and same-scope child
-research include enabled strategic synthesis/review before language presentation;
-standalone translation and analysis use the same journal. Verified saved output
-and reopening, rather than fee settlement alone, determine full success.
-Proven non-invocation, expired execution, late usage and partial publication have
-separate idempotent transitions. Personal daily policy remains separate from
-shared FIFO/execution and platform liabilities; public thresholds need explicit
-configuration and long-term members retain their exemption.
+Root research, strategy and translation share the durable model queue. Waiting
+holds no database connection or monetary reservation. Queue expiry, cancellation,
+unknown commits and late workers are fenced; recovering a provider response does
+not recreate or publish a failed report. See [execution accounting](../project/durable-research-scheduling.md),
+[automatic recovery](../project/automatic-model-recovery.md) and
+[product coordination](../project/daily-product-admission.md).
 
-The SC22 [queue-budget successor](../project/model-queue-deadline.md) sets a finite
-330-second waiting lease and checks the current plan's remaining execution,
-later queues and publication margins before dispatch. The application admits
-SC21 and SC22 independently; the longer durable wait begins only after its
-separate database adoption. Execution leases, two slots, fee liability and
-session deadlines are unchanged. Tracked browser requests observe the product's
-30-minute boundary plus a30-second response grace without resubmission.
-Future workflow or session changes require their own timing assessment.
+Initial selected-language work belongs to the original product request and can
+continue after socket loss while the process lives. Saved originals remain
+readable when a later language stage fails. Reopening reads status and does not
+silently resubmit work. This is not process-restart continuation; see
+[server-owned language](../project/server-owned-report-language.md).
 
-Model accounting acquires policy/configuration, shared fee and owner locks in
-that order. Source operations take owner before shared trial; saved reads avoid
-the shared fee lock. Ordinary/auth/pre-auth transactions have bounded database
-waits. Source/model/PDF work occurs outside those accounting locks. Browser
-reconnection reads the same durable request and never automatically resubmits.
-SC20 retains its previous path in the compatible binary; SC21 capabilities begin
-only after explicit schema adoption. Startup neither migrates nor enables them.
+Current scheduled source composition uses owner-fair, provider-scoped turns
+and short accounting transactions. Legacy exclusion remains for explicitly
+admitted predecessor/local fixtures. Exact principal/catalog admission precedes
+the central immutable [capability registry](../../backend/src/game_market_intel/api/bff_application_capabilities.py);
+it cannot admit unknown versions or replace privilege validation.
+[Runtime convergence](../project/runtime-capability-convergence.md) records
+completed consolidation and retained callers. [Source fairness](../project/source-acquisition-fairness.md)
+owns scheduling limits; the runtime baseline owns actual adoption.
+
+Finite plan and session budgets are checked before dispatch. Historical
+reservations, calibrated cost ceilings, source permissions, recovery leases and
+audit records keep their own versioned contracts. Startup neither migrates nor
+enables new policy. Do not interpret compatibility code as currently enabled
+production behavior.
+
+## Feature-to-code navigation
+
+These are principal entry points, not a second API catalog. Methods and paths
+come from [the protected transport](../../frontend/src/bffTransport.ts) and
+backend route registration. Current means available only within the configured
+controlled-access profile; conditional capabilities still require their own
+authorization. Existing detailed responsibility and source contracts remain
+authoritative.
+
+| Feature / state | Frontend entry | API method and path | Backend owner | Principal tests | External dependencies |
+| --- | --- | --- | --- | --- | --- |
+| Account / current | [AccountSessionBoundary](../../frontend/src/AccountSessionBoundary.tsx), [AccountSecurityPanel](../../frontend/src/AccountSecurityPanel.tsx) | GET /api/v1/session; GET /api/v1/sessions; POST /api/v1/auth/logout | [bff_session_http](../../backend/src/game_market_intel/api/bff_session_http.py), authentication/ | [session API](../../backend/tests/integration/test_bff_session_api.py), AccountSessionBoundary.test.tsx | Auth0, PostgreSQL |
+| Search and preparation / current | [ResearchPreparation](../../frontend/src/components/ResearchPreparation.tsx) | POST /api/v1/game-identities/matches/resolve; POST /api/v1/game-identities/trial/prepare | [direct HTTP](../../backend/src/game_market_intel/api/bff_direct_research_http.py), bff_trial_runtime | [direct API](../../backend/tests/integration/test_bff_direct_research_api.py), TrialResearchWorkspace.test.tsx | IGDB, Wikidata, admitted source bindings |
+| Generate / current | [JointReportWorkspace](../../frontend/src/JointReportWorkspace.tsx) | POST /api/v1/research-reports/available-sources; GET /api/v1/research-products/{request_id} | bff_direct_research_http, [joint_game_evidence](../../backend/src/game_market_intel/services/joint_game_evidence.py), owned_product_request | direct API, JointReportWorkspace.test.tsx | Source support matrix, OpenAI, PostgreSQL |
+| Library and reader / current | [RecentReportsWorkspace](../../frontend/src/RecentReportsWorkspace.tsx) | GET /api/v1/reports; GET or DELETE /api/v1/reports/{report_id} | [history HTTP](../../backend/src/game_market_intel/api/bff_report_history_http.py), report history adapters | [history API](../../backend/tests/integration/test_bff_report_history_api.py), RecentReportsWorkspace.test.tsx | PostgreSQL; no model call for reads |
+| Language / current | [ReportLanguagePanel](../../frontend/src/ReportLanguagePanel.tsx) | GET or POST /api/v1/reports/{report_id}/translation | [bff_report_translation](../../backend/src/game_market_intel/api/bff_report_translation.py) | [translation API](../../backend/tests/integration/test_bff_report_translation.py), ReportLanguagePanel.test.tsx | OpenAI only for admitted new translation; PostgreSQL |
+| PDF and artwork / current | JointReportWorkspace, protected transport pdf/presentation | POST /api/v1/reports/{report_id}/pdf or /presentation | history HTTP, image/cache owners | [PDF API](../../backend/tests/integration/test_bff_report_pdf.py), durable visual cache tests | PDF renderer; admitted IGDB media/cache; no model for export |
+| Strategy / conditionally enabled | [StrategyResearch](../../frontend/src/StrategyResearch.tsx), [StrategyReader](../../frontend/src/StrategyReader.tsx) | GET or POST /api/v1/reports/{report_id}/strategy | history HTTP, strategic research services | reportOwnedStrategy.test.tsx, strategyResearch.test.tsx | Admitted model work, PostgreSQL |
+| Administrator allowances / conditional grant | [AdministrationAccounts](../../frontend/src/AdministrationAccounts.tsx), [AdministrationAllowance](../../frontend/src/AdministrationAllowance.tsx) | POST /api/v1/administration/allowance/accounts, /read, /preview, /change | [allowance HTTP](../../backend/src/game_market_intel/api/bff_administration_allowance.py), administration identity | [allowance HTTP tests](../../backend/tests/unit/test_bff_administration_allowance.py), AdministrationAllowance.test.tsx | Restricted PostgreSQL role, recent Auth0 confirmation |
+| Notifications/review / conditional grant | [AdministrationIncidents](../../frontend/src/AdministrationIncidents.tsx), [AdministrationNotificationBatch](../../frontend/src/AdministrationNotificationBatch.tsx) | POST /api/v1/administration/incidents/notifications, /notification-prepare, /notification-apply | [incident HTTP](../../backend/src/game_market_intel/api/bff_administration_incidents.py), notification/recovery owners | [notification HTTP tests](../../backend/tests/unit/test_bff_administration_notifications.py), AdministrationNotifications.test.tsx | Restricted PostgreSQL role; separately admitted response lookup |
+| B collection / dormant foundation | No reachable product entry yet | No registered B product API | [competition_collection](../../backend/src/game_market_intel/services/competition_collection.py) | [B record](../project/competition-product-integration.md) owns focused and isolated suites | Candidate source/catalog budgets; not production-adopted |
+| Retained local records / historical formats, supported read/delete | No retired React workbench | Explicit-root local API/CLI only | [local_data_app](../../backend/src/game_market_intel/api/local_data_app.py), cli.py | [legacy guide](../guides/legacy/README.md) | Local filesystem; no restored generation/capture |
 
 ## Interface preferences
 

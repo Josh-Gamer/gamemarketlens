@@ -4,7 +4,10 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ### Milestone numbering convention
 
-- Name every material approved slice with its phase number and descriptive name.
+- When creating a material milestone, pair its phase number with a descriptive
+  name. This numbering convention does not require a new milestone, ledger row
+  or document for each edit; [documentation maintenance](documentation-review.md)
+  owns those criteria under the October 13, 2026 approved amendment.
 - Use the next integer C-number for a new primary user-facing capability, such
   as C12, C13, or C14.
 - Use a letter suffix for tightly related backend, frontend, or continuity

@@ -100,8 +100,22 @@ not real browser zoom. `390 px` is the retained mobile regression viewport.
 substitute nor proof that real Chrome page zoom was set to `200%`. Do not bind
 this stable rule to a viewport height, device model, or specific Chrome profile.
 
-Supporting `200%` text enlargement without loss of content or functionality
-remains the goal. Real browser page zoom at `200%` is a conditional
+**Batch by layout impact.** Pure backend or documentation work with no rendered
+layout/interaction change does not create a product UI acceptance gate. For a
+local UI change, cover its affected states, keyboard/focus and deterministic
+320/390/640 reflow. Shared layout changes require representative affected pages;
+the real-zoom triggers below and explicit Goal criteria still apply.
+
+Plan one batch of 100% checks and one batch of required 200% checks on the same
+approved tab/origin where possible. An explicit user confirmation remains valid
+within that unchanged browser zoom context; do not request it again merely
+because a slice, language or same-origin route changed. Record the context and
+recheck affected final layouts after edits. A changed tab/origin/zoom context or
+uncertain state needs fresh evidence. Reuse unchanged layout results with their
+exact scope; do not call old screenshots acceptance of a new layout.
+
+The acceptance objective remains `200%` text enlargement without loss of content
+or functionality. Real browser page zoom at `200%` is a conditional
 real-browser acceptance requirement and MUST be performed when a slice changes
 any of the following:
 

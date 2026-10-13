@@ -528,8 +528,13 @@ check-format passed70 changed/new Python files; focused strict typing passed87
 implementation/test owners. The exact editable-worktree preflight passed. The
 unchanged isolated PostgreSQL71-case collection and16-case deadline evidence
 above is reused within its original component scope, not relabeled as a new run.
-Complete backend, dual-platform typing and applicable business gates are owned
-by actual material CI and are not yet recorded as passed here.
+Material `d3cc257bff10f7d4f8006391519650565f45e564` was fast-forwarded and
+pushed to main. Actual [CI 38356873685](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38356873685),
+job 115161715988, passed complete backend, both typing targets, static and guarded
+CLI gates; frontend/extension were correctly excluded for backend-only scope.
+Render automatic deploy `dep-db6t3lvavr4c73bq03rg` was independently observed
+Live on that exact commit on October 13, 2026 around 06:42 UTC.
+No candidate SQL or B runtime activation followed from this code deployment.
 
 No frontend, browser route, language strings, PDF renderer or asset changed.
 There is no reachable B presentation path to accept visually in this foundation

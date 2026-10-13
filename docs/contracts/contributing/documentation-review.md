@@ -1,23 +1,66 @@
 # Documentation Review — Complete Segment
 
-Normative contributor rules, relocated without removing conditions or exceptions. MUST READ when the root AGENTS task-domain table applies. Source: AGENTS.md lines 1939–2056 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+Normative contributor rules. MUST READ when the root AGENTS task-domain table applies.
+Originally relocated from AGENTS.md lines 1939–2056 at
+`59c3ae5e5e6b532471ec951025f677d2f2bf13e7`. The October 13, 2026 user-approved
+[maintenance amendments](../../project/deployment-documentation-maintenance.md#rule-amendment-map)
+supersede only the named delivery/documentation obligations; independent safety,
+authority and evidence requirements remain binding.
 
 ## Documentation review policy
 
-Every implementation slice must review at least:
+Read AGENTS, the current handoff and docs index, then only the applicable
+mandatory modules and affected topic owners. Historical records are read on
+demand when their constraints, failures, custody or provenance matter. A filename
+under contracts is not permission to ignore its still-applicable rules; neither
+is it a requirement to read unrelated historical material for every task.
 
-- `AGENTS.md`;
-- `PROJECT_HANDOFF.md`;
-- `README.md`;
-- `docs/architecture.md`;
-- `docs/sample_report.md`;
-- `docs/project-positioning.md`;
-- `docs/demo_walkthrough.md`.
+Only affected documentation needs modification. Review public guides when their
+behavior, run commands, architecture, product boundaries or acceptance claims
+could change. The [sample guide](../../guides/samples-and-screenshots.md) replaces
+the obsolete docs/sample_report.md review pointer.
 
-Only affected documentation needs modification. Update docs in the same slice
-when behavior, CLI usage, delivery-surface ownership, FastAPI, React, report/export contracts,
-schema, providers, architecture, positioning, run commands, quality checks, or
-material milestone state changes.
+### Single-owner maintenance
+
+These requirements supersede the previous per-slice record/ledger and fixed
+post-push correction rules, as explicitly approved on October13,2026:
+
+1. Each current fact has one principal maintained location. Runtime adoption
+   belongs to the runtime baseline; source support to its matrix; work/blockers
+   to handoff; tests and adoption receipts to the affected topic. Link elsewhere.
+2. Update an existing topic first. A routine small fix does not automatically
+   create a document. Create a record only when a distinct decision, scope or
+   evidence set needs an owner.
+3. Replace handoff's current state. Completed work leaves the active snapshot
+   for its topic/history link; do not append complete delivery narratives.
+4. Ledger records material milestones, adoptions and decisions, not every edit.
+5. Keep each evidence set together, including failures and unknowns. Other
+   entries use short conclusions and links. Precise observation times, SHAs,
+   CI/deployment IDs and recovery receipts remain valid in their owning records.
+6. Determine must-read scope by task relevance. Historical approvals never
+   grant current operations.
+7. Use Git provenance for superseded committed prose instead of repeatedly
+   copying large files into archives. Independently retained evidence, fixed
+   proof inputs, custody and usable recovery manuals keep their own contracts.
+8. Review an entry for duplication or stale content above these maintenance
+   thresholds: README200 lines, handoff150, AGENTS250, docs index80. These are
+   review triggers, not hard deletion limits. Never remove valid constraints,
+   unknowns or unfinished obligations merely to reduce line count.
+9. Do not create records of records or recursive status commits. Meaningful
+   later evidence corrections are allowed; never preclaim a future CI, deploy,
+   merge, push or acceptance result to avoid such a correction.
+
+Keep document roles explicit: current guide, normative rule, implementation
+evidence, history or proposal. State exactly which portion is superseded.
+Safety, privacy, data, fees, authorization, truthful evidence and failed/unrun/
+user-omitted acceptance remain mandatory. Engineering and verification modules
+apply to their affected tasks; optional recommendations and dated reference
+material do not silently become new gates.
+
+When consolidating or deleting, identify the replacement owner, unique evidence
+and inbound references first. Check changed relative paths/anchors, known callers
+and current-state consistency. Separate inherited broken links from newly
+introduced defects; do not turn a bounded cleanup into a repository-wide rewrite.
 
 ### Public documentation lifecycle status
 
@@ -51,27 +94,16 @@ accurate descriptions of earlier commits, branches, tags, or Releases. Do not
 rewrite Git history, commit messages, Release history, milestone chronology, or
 correct historical facts merely to remove a search term.
 
-After complete Git follow-through under the automatic delivery envelope for an
-explicitly approved slice or under separately explicit Git delivery, and after
-every selected push and compact status correction succeeds, perform a read-only
-or static public-authority stale-wording audit before reporting complete
-closure. At minimum, inspect:
+After the selected Git delivery and actual verification, review the changed
+documents and known affected entry summaries for stale current claims. Inspect
+only relevant unchanged guides and linked owners. Compare delivery statements
+with actual pushed authority and CI/deployment observations; Git delivery alone
+does not prove business acceptance. Terms such as unmerged, unpushed, pending or
+local status are useful search clues, not automatic defects.
 
-- `AGENTS.md`;
-- `PROJECT_HANDOFF.md`;
-- `README.md`;
-- `docs/architecture.md`;
-- `docs/project-positioning.md`;
-- `docs/demo_walkthrough.md`;
-- `docs/history/milestone_history.md`.
-
-At minimum, search for `branch-local`, `approved feature branch`, `uncommitted`,
-`unmerged`, `unpushed`, `not yet pushed`, `Git integration`, `integration
-pending`, `push pending`, `pushed-main authority alignment`, `authority
-alignment pending`, `local status`, `approved local`, `remain pending`, and
-`remains pending`. Search commands are audit tools only and do not authorize
-regex, fuzzy, or bulk repository replacement; the Windows exact-edit protocol
-continues to govern every edit.
+This audit remains mandatory for affected current claims, with task-relevant
+scope instead of a fixed seven-file reading list. Search authorizes no fuzzy,
+regex or bulk replacement; the Windows exact-edit protocol still applies.
 
 The audit must classify its hits, compare current public wording with the final
 GitHub pushed state, confirm that no merged and pushed capability is still
@@ -83,13 +115,10 @@ If the final audit finds current public or reviewer wording that contradicts the
 final pushed authority:
 
 - do not report complete closure or dismiss the contradiction as immaterial;
-- do not silently add public documents to the default compact two-file status
-  correction or otherwise expand the approved scope;
-- preserve successful commits, merges, and pushes;
-- report partial completion accurately; and
-- request a separately approved, bounded docs-only public-authority alignment
-  scope decision. This is approval for expanded documentation content, not a
-  second request for the runtime slice's already-authorized Git delivery.
+- correct affected documents within existing authorization; ask only if the
+  necessary change would materially expand it;
+- preserve successful commits, merges and pushes; and
+- report partial completion accurately until the contradiction is resolved.
 
 Use this standard report sentence: `Git delivery succeeded, but public authority
 documentation remains unsynchronized.` If the approved primary implementation
@@ -97,11 +126,9 @@ scope already includes an affected public document, use stable wording there
 before its implementation commit; do not knowingly leave transient wording for
 a later status commit to repair.
 
-The normal compact post-push status correction remains limited to
-`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`. This audit does not
-make `README.md`, architecture, positioning, or walkthrough updates mandatory;
-those files may change only when already in the approved primary scope or when
-the user separately approves a bounded authority-alignment slice.
+There is no default two-file post-push correction. Update a fact at its owning
+topic and link it from current entries when needed. Unaffected public documents
+and the ledger do not need edits merely because a push completed.
 
 This audit applies to GitHub pushed repository documents and creates no routine
 Project Sources refresh or re-upload requirement. The existing GitHub-first and

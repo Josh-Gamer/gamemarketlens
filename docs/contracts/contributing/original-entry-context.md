@@ -1,6 +1,14 @@
 # Original Entry Context — Complete Segment
 
-Preserved entry and dated product pointers. The mandatory rules remain; current adopted deployment facts are owned by the runtime baseline, not the earlier Free-tier checkpoint below. Source: AGENTS.md lines 1–64 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+Role: historical entry context and compatibility anchors, not a second current
+execution checklist. Source: AGENTS.md lines 1–64 at
+`59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+Use [current AGENTS](../../../AGENTS.md) and its named modules for active rules.
+Their explicit later amendments supersede the corresponding duplicate guidance
+below, including retired frontend test projects and mechanical status commits.
+Independent safety and retained historical obligations are unchanged; current
+adopted deployment facts belong to the runtime baseline, not the Free-tier
+checkpoint below.
 
 # Contributor and Coding-Agent Contract
 

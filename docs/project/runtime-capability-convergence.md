@@ -2,7 +2,10 @@
 
 Role: implementation and dated offline acceptance evidence, October12,2026 UTC.
 This is the primary record for the user's approved old-runtime convergence slice.
-Delivery, actual CI and hosted readback are recorded in the current handoff.
+Original delivery, actual CI and hosted readback remain in the
+[frozen pre-maintenance handoff](https://github.com/Josh-Gamer/game-market-intelligence-agent/blob/d3cc257bff10f7d4f8006391519650565f45e564/PROJECT_HANDOFF.md).
+This record's October 12 schema/profile counts describe that checkpoint, not a
+new production observation.
 This slice does not complete the continuing A-D Goal.
 
 ## Baseline, supported environments and decision
@@ -34,7 +37,37 @@ No production latency conclusion is inferred from static lock names or old timeo
 constants. No source scheduler, provider limit, queue, fee, session, daily allowance,
 permission or notification acknowledgement behavior is changed.
 
-## Implementation and verification ownership
+## October 13 maintenance recheck — analysis only
+
+The recheck used pushed d3cc257b and the adopted SC30 baseline. It does not
+repeat the completed composition refactor, narrow accepted profiles or delete
+code. The [deployment maintenance record](deployment-documentation-maintenance.md)
+owns the new shutdown/environment observations and test results.
+
+- SourceAcquisitionGate still has direct callers in trial identity/runtime,
+  joint transport/evidence and the newly delivered competition collection/turn
+  adapters. Scheduled provider turns and the legacy lock are mutually exclusive:
+  acquire() rejects scheduled mode. The old lock is not evidence that current
+  scheduled collection is globally serialized.
+- BffApplicationResources selects admitted capabilities before injecting the
+  durable scheduler. Unscheduled predecessor fixtures and explicit local paths
+  still need the fallback. Before retiring it, enumerate supported fixtures and
+  public constructors, replace all callers, and prove predecessor-code recovery.
+- The centralized composition registry and exact database/privilege catalogs
+  have different duties. Catalog registration, migration tools and configured
+  application construction are entry points beyond direct imports; grep alone
+  cannot establish a safe minimum runtime version.
+- The local-data API and CLI remain reachable through explicit-root entry
+  points. Historical readers, sessions, unknown fees, image custody and audits
+  have independent retention/recovery lifecycles. No deletion candidate in
+  these groups has sufficient evidence for removal in this batch.
+
+SC30 does not imply permission to remove older catalogs or downgrade the
+database during rollback. Keep current compatible code rollback and each
+retained-data contract; investigate a specific obsolete branch only with its
+caller, supported-environment, exit-condition and recovery proof.
+
+## Original implementation and verification ownership
 
 The registry admits only explicitly named composition profiles; unknown successors,
 near matches and Alembic-only identifiers cannot inherit capabilities. Database

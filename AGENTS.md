@@ -10,7 +10,7 @@ Resolve authority in order: actual GitHub pushed main at an explicit SHA; this c
 
 Execute one explicitly approved coherent slice. Read-only/no-write/no-branch/no-commit/no-merge/no-push and other narrower scope wins. Discussion/review alone does not authorize changes. An approved repository-changing slice includes its Git delivery envelope; do not ask for each action again.
 
-Use one delivery path. Default direct delivery: local feature → verified material commit → fast-forward main → push → compact two-file status correction → second push. A selected PR path excludes direct delivery. No guessed tag/Release: an executable Release-qualified specification is required. No external services, live collection, credentials or production operations without explicit applicable authority.
+Use one delivery path. Default direct delivery: local feature → verified material commit → fast-forward main → push → actual CI and deployment read-back. Meaningful later evidence corrections are allowed; a second commit/push is not mandatory. A selected PR path excludes direct delivery. No guessed tag/Release: an executable Release-qualified specification is required. No external services, live collection, credentials or production operations without explicit applicable authority.
 
 Stop on unrelated dirty changes, branch/worktree conflicts, moved main/authority mismatch, failed required gates, incomplete mandatory native/browser200% acceptance, non-FF/rejected push/divergence, login/MFA/permission/secret risk, scope expansion or user revocation. Preserve completed work and failures. [Full approval/stop rules](docs/contracts/contributing/authority-and-approval.md) remain mandatory.
 
@@ -54,15 +54,29 @@ Directories named project/operations/history/archive are organization, not acces
 
 ## Current product authority
 
-[Runtime baseline](docs/project/runtime-baseline.md) owns adopted schema/session/platform facts. [Source support](docs/product/source-support.md) owns per-family implementation and live limits. [Responsibilities](docs/project/responsibilities.md) owns complete A–I/seven-workstream/R1–R8 navigation; it does not replace G17AH's sole34-row/DA authority.
+[Runtime baseline](docs/project/runtime-baseline.md) alone owns adopted schema,
+session, platform and dated production facts. [Source support](docs/product/source-support.md)
+owns per-family implementation and live limits. [Responsibilities](docs/project/responsibilities.md)
+owns complete A–I/seven-workstream/R1–R8 navigation without replacing G17AH's
+sole 34-row/DA authority. Consult the relevant topic for exact account grants,
+source/image bounds, retained-data compatibility and recovery receipts.
 
-G15/G17AK, G16A, G16H and later approved BFF/React/security/source contracts remain. G18I narrows commercial prerequisites for the controlled portfolio demo without passing them. September30 sustained private access is adopted for three exact existing members under r4pa0030/SC3 and gml-security-v3-private: no user cutoff or application cumulative monetary/generation cap, five shared root/child slots per owner and manual report retention. October1 account-preserving login-domain adoption advanced to r5ic0031/SC3; the later approved provider-native identity adoption advanced to r4ni0032 / gml-security-v4-native. The October1 Wikidata response-bound adoption advanced to r4wb0033 / gml-security-v5-wikidata, permitting only the primary Wikidata response up to 1.5 MiB. The native saved-artwork adoption advanced to r6nv0034 / gml-security-v6-native-visual; only native reports with a verified IGDB binding gain existing Web/PDF artwork. The later preparation-artwork adoption advanced to r6pv0035 with unchanged SC6 and a separate finite claim catalog. October2 discovery recovery adopted r7dr0036 / gml-security-v7-discovery-recovery with operator-only append-only recovery; the exact failed search was released after explicit acknowledgement, while original evidence, usage and unknown token cleanup remain. The later October2 native/alias correction adopted r8da0037 / gml-security-v8-discovery-alias, restoring native Steam and independent-source admission and permitting one bounded source-derived Wikidata lookup. Existing account bindings, private-access limits, saved reports, usage, recovery history and image custody are preserved. The runtime baseline owns these dated receipts. Public registration and arbitrary-user research remain closed; supplier, security, cost and separate image/custody limits remain. Joint/C17/V2 and subsequent private reports are implemented and evidenced within their dated bounds. The September26 Hollow Knight root and its missing original-response capture are historical evidence, not current inventory; later successful reports do not recover that response. Full joint/public acceptance remains open. No rebuild of completed foundations is implied.
+G15/G17AK, G16A, G16H and later approved BFF/React/security/source contracts
+remain binding. G18I narrows commercial prerequisites for the controlled
+portfolio demo without passing them. Public registration and arbitrary-user
+research remain closed; supplier, security, fee and image/custody limits remain.
+A later migration does not authorize deleting old reports, sessions, unknown
+fees or audit records. Dated successful reports do not recover the missing
+September 26 Hollow Knight original response or establish full public acceptance.
+Do not rebuild completed foundations.
 
-G17AG amended-byte final regression remains **OMITTED BY USER — NOT PASSED**; generic proof scheduled=0; no sixth generic native proof. DA/6a/6b/W8, applicable human/data/source/recovery/Release gates are not wholly closed.
+G17AG amended-byte final regression remains **OMITTED BY USER — NOT PASSED**;
+generic proof scheduled=0; no sixth generic native proof. DA/6a/6b/W8 and applicable
+human/data/source/recovery/Release gates are not wholly closed.
 
 ## Documentation maintenance
 
-Each slice has one primary record. Update the current handoff snapshot once, add one short ledger entry, and retain detailed failures in that record. Do not append full execution narratives to five entry files. Status corrections finish the same slice and never need their own self-referential SHA commit.
+Follow [documentation maintenance](docs/contracts/contributing/documentation-review.md). Current facts and each evidence set have one owner; reuse topic records, replace the handoff snapshot, and reserve ledger entries for material milestones or decisions. Small edits require neither a new record nor a second status commit. Read relevant contracts, not unrelated history; never preclaim CI, deployment or acceptance.
 
 State role and applicability: normative/current guide/implementation evidence/history/proposed. Record actual observation dates; editing docs does not refresh production evidence. A later date or different directory does not supersede a contract. State the exact superseded portion and preserve independent constraints/failed/unrun gates.
 

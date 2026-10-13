@@ -26,8 +26,10 @@ closed11:22:54Z after one CN retry, one TW addition and one Celeste English
 research request all completed/saved. Independent fee/daily journals reconciled
 USD0.0082665, active_count=0, unchanged historical holds; saved reopens and three
 native PDF downloads passed their recorded scope. Matching-language feedback
-was shown once in the inspected CN/English output. New Celeste recovered-reader
-Web artwork and short-note wrapping findings remain open, together with B.
+was shown once in the inspected CN/English output. The subsequent
+[short-note and recovered-artwork record](recovered-report-artwork.md) owns the
+delivered repair, the authorized replacement Celeste report and old-report
+deletion; those UI findings are no longer current blockers. B remains open.
 No additional model call, fee recovery, quota adjustment or policy change follows
 from this receipt; original failures remain retained.
 
@@ -422,7 +424,18 @@ research-closed startup04:17:16.975721Z. HTTPS readiness returned204/zero/no-sto
 at04:17:55.7203875Z. This closes the Node mismatch with system/project/CI; Auth0
 Action Node22 stays independent. It does not refresh other production evidence.
 
-The adopted platform is one **USD7/month Render instance**, one worker, with the existing Neon database. Common static-file caching, HTTP readiness and the safe Blueprint settings have been adopted; these are no longer pending recommendations. Keep 0.5 CPU / 512 MB, existing pool owners and 25-second application / 30-second platform drain distinctions from the [performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md). Free sleep describes the earlier deployment or separately applicable free components, not this paid service.
+The adopted platform is one **USD7/month Render instance**, one worker, with the
+existing Neon database. Preserve 0.5 CPU / 512 MB and existing pool owners.
+Common static caching and readiness were adopted in the
+[performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md).
+Its 30-second platform setting is dated evidence. The current code's 25-second
+Uvicorn timeout bounds request waiting, not the full application shutdown.
+The [October 13 deployment review](deployment-documentation-maintenance.md#deployment-observations-and-limits)
+owns current service/Blueprint readback, unresolved configuration values and the
+proposed adoption checklist. Blueprint synchronization remains paused; service
+auto-deploy remains check-gated. No shutdown configuration change is adopted by
+this documentation correction. Free sleep describes the earlier deployment or
+separately applicable free components, not this paid service.
 
 [GPT-6 Luna execution and ledger migration](../contracts/operations/phase_6g_gpt6_luna_migration.md) is completed within its bounded acceptance. Historical model prices, usage and operations are immutable. Global and account-A accounting represent the same spend and must not be added. Sustained research, future pricing, abuse policy and wider quality remain open.
 
