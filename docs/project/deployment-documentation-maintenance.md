@@ -131,7 +131,7 @@ one actual CI-gated automatic deployment, not a guarantee about every future run
 
 <a id="shutdown-adoption-proposal--not-applied"></a>
 
-## Shutdown setting — saved 300, deployment verification pending
+## Shutdown setting — saved 300; subsequent deployment verified
 
 The user separately approved this production setting and supplied the existing
 API access through local hidden input. On October 13, the authenticated GET at
@@ -167,9 +167,10 @@ Evidence boundaries:
 - Non-secret before/attempt/after/failure/recovery receipts and the restored
   filter screenshot are retained in the task-owned external adoption evidence.
   No API credential is stored in repository evidence.
-- This slice aligns render.yaml and its two exact assertions with the saved 300.
-  Its own Git/actual CI and normal automatic deployment remain pending until
-  independently observed. No complete service object or Blueprint sync is used.
+- Material commit 5d5993eddbbdcb53fd406bc963b5b0abf70dfcf9 aligns render.yaml
+  and its two exact assertions with the saved 300. Fresh native fetch, local refs,
+  direct remote and GitHub agreed after the push. No complete service object or
+  Blueprint sync was used.
 
 Keep Uvicorn request cancellation at **25**, Blueprint Auto Sync **No**,
 service auto-deploy **checksPass**, one instance and the existing plan.
@@ -180,15 +181,23 @@ can each consume 270 seconds, later stages can queue, and cleanup takes time.
 No fixed five-second cleanup margin is established. Forced termination still
 requires durable execution/fee recovery.
 
-Remaining verification:
-1. Let the ordinary business-classified declaration commit pass actual CI and
-   automatically deploy; verify its exact SHA, trigger, readiness and Live
-   record. Do not use the deploy API, manual restart or resume Blueprint sync.
-2. Inspect available old-process shutdown/startup logs. An idle deployment
-   cannot prove active multi-stage survival or exactly-once external calls.
-3. Reuse unchanged lifecycle/cancellation/recovery evidence below and run the
-   affected entry/configuration gates. Retain any unavailable API/log/read gate
-   as unverified; do not generate paid work just to exercise shutdown.
+The declaration's actual [CI 38371837744](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/38371837744)
+completed successfully at **09:03:28 UTC** (job 115210460473). All required
+backend/typing/CLI/frontend/extension checks ran and passed. Render then recorded
+**Auto-Deploy at 09:03:33 UTC**, deployment dep-db6v7p8jo6nc7387v290, on that exact
+commit. The new process logged application startup complete at **09:05:04 UTC**
+and service Live at **09:05:07 UTC**. The public /health/ready endpoint returned
+**204 at 09:05:37.9111225 UTC**. Render displayed EDT; those log times are converted
+to UTC. This verifies the normal checksPass delivery path after filter restoration.
+
+This is the first observed deployment after the saved setting, not a measurement
+of a 300-second active drain. The inspected deployment log showed startup but
+did not establish the outgoing process's shutdown duration. The post-restoration
+API read above and an active-work/forced-termination test remain **NOT RUN**.
+No paid workload was generated, no stored report was mutated, and no manual
+deploy, Blueprint synchronization or additional configuration PATCH was used.
+The unchanged lifecycle/cancellation/recovery tests below retain their bounded
+offline scope; they do not prove universal crash recovery.
 
 Recovery remains configuration-scoped. The recorded prior allowance is 30;
 if a later failure requires restoring it, first establish supported update

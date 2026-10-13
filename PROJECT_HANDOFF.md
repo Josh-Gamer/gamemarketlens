@@ -6,12 +6,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Current work
 
-The deployment/documentation maintenance material passed Git, CI and automatic
-deployment. Its [primary record](docs/project/deployment-documentation-maintenance.md)
-now records the approved 300-second shutdown save, the unexpected filter drift
-and verified Dashboard restoration. The declaration follow-up is being verified;
-no later deployment or active-work shutdown result is preclaimed. B publication
-drafts remain intact on codex/competition-publication. The overall Goal is active.
+The deployment/documentation maintenance and shutdown declaration follow-up
+passed Git, actual CI and automatic deployment. The [primary record](docs/project/deployment-documentation-maintenance.md)
+owns the saved 300-second setting, filter restoration, exact deployment and
+readiness evidence, and remaining verification limits. Blueprint Auto Sync stays
+paused; service deployment remains CI-gated. B publication drafts remain intact
+on codex/competition-publication. The overall Goal is active.
 
 ## Current state and next steps
 
@@ -20,16 +20,18 @@ has reached its independent Git/CI/automatic-deployment checkpoint. It remains
 dormant and does not complete B. The [runtime baseline](docs/project/runtime-baseline.md)
 owns adopted SC30, sessions, platform and controlled-access facts.
 
-1. Finish Git/actual CI and normal automatic-deployment verification for the
-   [saved shutdown setting](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied).
-   Keep Blueprint Auto Sync paused and CI-gated service deployment. Do not retry
-   the rejected recovery helper or repeat the PATCH that cleared build filters.
-2. Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work):
+1. Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work):
    durable collection publication, product orchestration, successor adoption and
    BFF/UI/Evidence/PDF acceptance. Keep its candidate SQL and budgets inactive.
-3. Continue C/D, the approved quality-workflow comparison, security/dependency
+   Publication fixture corrections still require a fresh isolated database run;
+   failed attempts and their stopped task containers are retained.
+2. Continue C/D, the approved quality-workflow comparison, security/dependency
    maintenance and final architecture assessment under the existing Goal.
    Do not repeat completed management, runtime-capability or reader repairs.
+
+The [shutdown receipt](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
+retains the unrun active-work shutdown and post-restoration API checks. Do not
+retry the rejected recovery helper or repeat the PATCH that cleared build filters.
 
 This maintenance batch has no authority for production database work, account
 changes, user-data deletion or new provider/model calls. Other drafts remain
