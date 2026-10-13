@@ -35,7 +35,7 @@ from tools.verification.session_idle60_pg import adoption
 READ = text("SELECT gmi.read_competition_product_authority(:owner)")
 
 
-def verify(resources, prepared):
+def verify(resources, prepared, *, orchestration_ids=None):
     admin, runtime, *_ = resources
     old, other, factory, run, report, plan = prepared
     service = OwnedProductRequestService(
@@ -297,4 +297,8 @@ def verify(resources, prepared):
     cases.append(
         "fenced_unstarted_products_close_without_dispatch_fees_or_report_changes"
     )
+    if orchestration_ids is not None:
+        from tools.verification.competition_orchestration_cases import verify as execute
+
+        cases += execute(resources, prepared, proof, service, orchestration_ids)
     return cases

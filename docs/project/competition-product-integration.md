@@ -854,13 +854,67 @@ close B admission and forward-repair; do not erase budgets or downgrade their
 audit/source/fee history. The final SC30-to-SC32 production plan must explicitly
 include both successors and the completed B flow before requesting adoption.
 
+## Admitted source/model orchestration — October 13, 2026 UTC
+
+The admission commit 079332a67af2baf46cca588593304b807efed366 passed
+[CI 38451556260](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38451556260),
+observed at 19:10:26 UTC. The existing Render service automatically deployed
+dep-db784fu0tbcc73bhksvg; readiness returned 204 at 19:12:43.6184651 UTC.
+The external delivery receipt remains at
+%TEMP%/gml-b-product-cceddfbba77b/delivery-receipt.json,
+SHA256: 083d8bdb0413b6fab6f9a08c61c6ef6d5e2ff5c1247d60e4eb542d238aafdf33.
+Production stayed SC30.
+
+[OwnedCompetitionProduct](../../backend/src/game_market_intel/services/owned_competition_product.py)
+now joins admitted products to the existing collection and model owners. Before
+binding its single strategic run, it checks the original product budget/deadline,
+current caller, exact catalog revision and model plan in a short transaction.
+It does not reset the lifetime, reacquire a new product reservation or retry
+unknown work. Collection finishes before model queue admission. A model client
+is created, used and closed by one worker, including cancellation during creation;
+cleanup failure cannot overwrite an unknown fee or commit outcome.
+
+The standard initial-generation continuation has an asynchronous B branch in
+[bff_initial_strategy](../../backend/src/game_market_intel/api/bff_initial_strategy.py).
+It builds the target from the saved original and server-selected plan, awaits
+B before language/completion, and never silently falls back to A when a B owner
+is missing. A retains its existing worker path. Runtime composition still leaves
+the B owner absent and B admission disabled. This is a tested integration seam,
+not an enabled production path, full HTTP B acceptance or finished UI integration.
+
+Local focused acceptance passed 82 source/model/product/initial-language cases;
+the final product-owner selection passed 15, including two added repeated-cancel
+binding cases. Ten affected source/test owners passed focused strict typing.
+Ten changed Python files passed Ruff lint/format. The complete backend, dual-target
+typing and offline CLI remain actual material CI gates, not claimed local passes.
+No frontend/PDF/layout changed; browser zoom checks are not applicable here.
+
+A fresh PostgreSQL 18.6 SC32 fixture passed 12 combined cases with restricted
+principals, the real durable source scheduler, one synthetic exact history
+response, two synthetic model responses, saved validation and product completion.
+Fees were 880 units, held risk zero; duplicate execution and cross-owner reads
+caused no further dispatch or mutation. This exercises an existing-report
+extension with three saved subjects; it is not a live-source/model quality test
+or the full new-report HTTP/UI path. The task database is stopped and retained.
+Evidence: %TEMP%/gml-b-product-9a9924bf7465/component-result.json,
+SHA256: 021924ff070cf2cdce8d5aa622acc5c3318b3c2f2850a41d3aca6d70843a8c5e.
+Earlier catalog rollback/deadline evidence remains applicable; it was not rerun
+as a new complete catalog acceptance.
+
+Local preparation caught exact-edit boundary/postcondition and relative read-path
+mistakes, formatting/import issues and nullable-cleanup/test-fixture typing errors.
+Readback and corrected focused checks resolved them; no production operation,
+dependency repair, provider call or assertion weakening occurred. Production
+adoption remains separate, with unchanged SC30 rollback until then.
+
 ## Remaining required work
 
-Protected saved completion, product admission and the combined component/migration
-checks above are implemented. Source-owner-to-model-owner orchestration through
-the protected BFF and full product acceptance remain. Bind the prepared V2 timing
-to the complete running flow, current session authorization, exact source
-permissions and complete accounting before production adoption. The former300-second
+Protected saved completion, admission and the source/model orchestrator above are
+implemented. Complete runtime composition, saved-extension BFF routing,
+version-aware product reads and BFF/UI/report/Evidence/PDF acceptance before
+activation. Bind the prepared V2 timing to the complete running flow, current
+session authorization, exact source permissions and complete accounting before
+production adoption. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read
 format only. Candidate33–53-minute report leases are bounded arithmetic, not
 observed latency, revised public policy or adopted runtime timeouts. Source

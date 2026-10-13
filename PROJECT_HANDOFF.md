@@ -7,11 +7,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-with source/model orchestration and protected BFF/UI/report/Evidence/PDF
-acceptance. Saved completion, standard product admission and SC31/SC32 migration
-preparation have bounded offline evidence at the B record. Production remains
-SC30; successors and B budgets are not adopted. Preserve the separate strategic
-drafts.
+with runtime composition, saved-extension routing and version-aware
+BFF/UI/report/Evidence/PDF acceptance. Admission, source/model orchestration,
+the initial-generation seam and SC31/SC32 preparation have bounded offline and
+isolated-database evidence at the B record. Production remains SC30; successors
+and B budgets are not adopted. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -22,9 +22,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Connect B's source/model owners to the prepared standard product admission,
-   retaining authorization, accounting, bounded timing and cancellation.
-   The [B record](docs/project/competition-product-integration.md) owns component
+1. Compose B's tested owners into the runtime and finish protected saved-extension
+   routing and version-aware reads, retaining the prepared admission, accounting,
+   bounded timing and cancellation. The
+   [B record](docs/project/competition-product-integration.md) owns component
    evidence, retained failures and remaining acceptance.
 2. Complete BFF/UI/report/Evidence/PDF acceptance and the exact SC30-to-SC32
    adoption checklist. Production adoption and live calls still require applicable

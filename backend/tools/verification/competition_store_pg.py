@@ -42,6 +42,7 @@ def main():
     mode.add_argument("--models", action="store_true")
     mode.add_argument("--saved", action="store_true")
     mode.add_argument("--product", action="store_true")
+    mode.add_argument("--orchestration", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -61,6 +62,7 @@ def main():
                 *(["--models"] if args.models else []),
                 *(["--saved"] if args.saved else []),
                 *(["--product"] if args.product else []),
+                *(["--orchestration"] if args.orchestration else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -75,11 +77,15 @@ def main():
             resources,
             args.output,
             register=args.publication or args.models,
-            publication_sources=args.publication or args.saved,
+            publication_sources=args.publication or args.saved or args.orchestration,
             successor=args.saved,
-            product=args.product,
+            product=args.product or args.orchestration,
         )
-        if args.product:
+        if args.orchestration:
+            from tools.verification.competition_product_cases import verify as product
+
+            cases = product(resources, prepared[:6], orchestration_ids=prepared[6])
+        elif args.product:
             from tools.verification.competition_product_cases import verify as product
 
             cases = verify_deadlines(resources, prepared, migrated=True)
@@ -97,7 +103,9 @@ def main():
             cases = registration_cases + verify(resources, prepared)
         result = dict(
             component=(
-                "competition-product-admission"
+                "competition-product-orchestration"
+                if args.orchestration
+                else "competition-product-admission"
                 if args.product
                 else "competition-product-deadline"
                 if args.deadlines
@@ -120,12 +128,14 @@ def main():
                 or args.models
                 or args.saved
                 or args.product
+                or args.orchestration
             ),
             finite_product_deadline_tested=args.deadlines or args.product,
             source_publication_tested=args.publication,
             source_model_binding_tested=args.models,
             python_saved_completion_tested=args.saved,
-            full_product_admission_tested=args.product,
+            full_product_admission_tested=args.product or args.orchestration,
+            product_orchestration_tested=args.orchestration,
             production_adoption=False,
             live_provider_calls=0,
         )

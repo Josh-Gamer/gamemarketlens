@@ -325,24 +325,55 @@ class OwnedCompetitionModels:
         request: CompetitionRequest,
         collected: CollectedCompetition,
         *,
-        client: OpenAIClient,
+        client: OpenAIClient | None = None,
+        client_factory: Callable[[], OpenAIClient] | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> CompletedCompetition:
+        if (client is None) == (client_factory is None):
+            raise ResearchCostUnavailable()
         stop = threading.Event()
-        task = asyncio.create_task(
-            self._executor.run(
-                lambda: self._execute(
+
+        def execute() -> CompletedCompetition:
+            def stopped() -> bool:
+                return stop.is_set() or cancelled()
+
+            if stopped():
+                raise ResearchCostUnavailable()
+            if client is not None:
+                selected = client
+            elif client_factory is not None:
+                selected = client_factory()
+            else:
+                raise ResearchCostUnavailable()
+            close = getattr(selected, "close", None)
+            if client_factory is not None and not callable(close):
+                raise ResearchCostUnavailable()
+            try:
+                result = self._execute(
                     report_id,
                     operation,
                     request,
                     collected,
-                    client,
-                    lambda: stop.is_set() or cancelled(),
+                    selected,
+                    stopped,
                     on_response,
                 )
-            )
-        )
+            except BaseException:
+                # Cleanup must not replace an unknown fee/commit outcome.
+                if client_factory is not None and callable(close):
+                    try:
+                        close()
+                    except Exception:
+                        pass
+                raise
+            # Creation/use/close share one worker. Cancellation cannot lose a
+            # newly created client between an await and assignment.
+            if client_factory is not None and callable(close):
+                close()
+            return result
+
+        task = asyncio.create_task(self._executor.run(execute))
         while True:
             try:
                 result = await asyncio.shield(task)

@@ -14,7 +14,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     BffDirectResearchRuntime,
     PreparedDirectReport,
 )
-from game_market_intel.api.bff_initial_strategy import execute_initial_strategy
+from game_market_intel.api.bff_initial_strategy import execute_initial_product_strategy
 from game_market_intel.api.bff_report_languages import LanguageSelection
 from game_market_intel.api.bff_report_translation import _translation
 from game_market_intel.api.bff_research_http_common import (
@@ -48,13 +48,8 @@ async def publish_with_initial_language(
     if published.status_code != 200:
         return published
     if product is not None and product.strategy_plan is not None:
-        await common.await_worker(
-            partial(
-                execute_initial_strategy,
-                runtime.history,
-                product,
-                prepared.result.run_metadata.report_id,
-            )
+        await execute_initial_product_strategy(
+            runtime.history, product, prepared.result.run_metadata.report_id
         )
     if (
         not isinstance(prepared.result, JointResult)

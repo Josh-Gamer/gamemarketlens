@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from functools import partial
+
+from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.request_diagnostics import diagnostic_provider_response
+from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.strategy_inputs import (
@@ -12,9 +17,9 @@ from game_market_intel.research_reports.strategy_inputs import (
 from game_market_intel.services.owned_product_request import ProductStart
 
 
-def execute_initial_strategy(
+def _initial_request(
     runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
-) -> None:
+) -> StrategyRequest:
     plan = product.strategy_plan
     strategy = runtime.strategy
     if product.replayed or plan is None or strategy is None:
@@ -26,7 +31,7 @@ def execute_initial_strategy(
     plan.require_current(owner, now)
     # Permissions come from the exact current explicit strategy plan. Existing
     # report custody alone never grants new-purpose model use.
-    request = StrategyRequest(
+    return StrategyRequest(
         purpose="Evidence-grounded market and product strategy for the selected game.",
         platform=original.descriptor.scope.price_platform,
         region=original.descriptor.scope.country,
@@ -40,8 +45,48 @@ def execute_initial_strategy(
             ),
         ),
     )
+
+
+async def execute_initial_product_strategy(
+    runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
+) -> None:
+    if product.competition_authority is None:
+        await await_worker(
+            partial(execute_initial_strategy, runtime, product, report_id)
+        )
+        return
+    strategy = runtime.strategy
+    if strategy is None or strategy.competition is None:
+        raise ResearchCostUnavailable()
+    request = await await_worker(partial(_initial_request, runtime, product, report_id))
+    competitive = CompetitionRequest.model_validate(
+        {**request.model_dump(), "version": "strategic-competition-request-v1"}
+    )
+    result = await strategy.competition.execute(
+        product,
+        report_id,
+        competitive,
+        client_factory=strategy.client_factory,
+        on_response=diagnostic_provider_response,
+    )
+    if (
+        result.model_receipt.state != "completed"
+        or result.model_receipt.plan != product.strategy_plan
+    ):
+        raise ResearchCostUnavailable()
+
+
+def execute_initial_strategy(
+    runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
+) -> None:
+    if product.competition_authority is not None:
+        raise ResearchCostUnavailable()
+    request = _initial_request(runtime, product, report_id)
+    strategy, plan = runtime.strategy, product.strategy_plan
+    if strategy is None or plan is None:
+        raise ResearchCostUnavailable()
     view = strategy.execute(
-        owner,
+        product.attempt.owner_user_id,
         report_id,
         request,
         prior=None,
