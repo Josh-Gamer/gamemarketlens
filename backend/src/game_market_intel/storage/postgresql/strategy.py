@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable
 from typing import Literal
@@ -273,6 +274,74 @@ class PostgresqlStrategyRepository:
         ):
             raise ResearchCostUnavailable()
         return receipt
+
+    def publish_collection(
+        self, expected: CompetitionCollectionRun, payload: bytes
+    ) -> CompetitionCollectionRun:
+        """Store an externally validated bundle against an exact source receipt."""
+        if (
+            expected.owner_user_id != self._owner
+            or expected.plan.version != "strategic-competition-plan-v2"
+            or expected.state not in {"collecting", "collected"}
+            or type(payload) is not bytes
+            or not 1 <= len(payload) <= 1_048_576
+        ):
+            raise ResearchCostUnavailable()
+        self._bound()
+        result = risk_command(
+            self._session,
+            text(
+                "SELECT gmi.publish_competition_collection("
+                ":owner,:report,:run,:binding,CAST(:plan AS jsonb),"
+                "CAST(:receipts AS jsonb),:payload)"
+            ),
+            {
+                "owner": self._owner,
+                "report": expected.report_id,
+                "run": expected.run_id,
+                "binding": expected.binding_sha256,
+                "plan": expected.plan.model_dump_json(),
+                "receipts": json.dumps(
+                    [
+                        row.model_dump(mode="json")
+                        for row in expected.collection_receipts
+                    ]
+                ),
+                "payload": payload,
+            },
+        )
+        if result == {"outcome": "authentication_required"}:
+            raise SessionAuthorizationRequired()
+        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        changed = {"state", "updated_at", "closed_at", "bundle_sha256"}
+        if (
+            receipt.state != "collected"
+            or receipt.bundle_sha256 != hashlib.sha256(payload).hexdigest()
+            or receipt.closed_at is None
+            or receipt.closed_at < expected.updated_at
+            or receipt.model_dump(exclude=changed)
+            != expected.model_dump(exclude=changed)
+            or (expected.state == "collected" and receipt != expected)
+        ):
+            raise ResearchCostUnavailable()
+        return receipt
+
+    def read_collection_bytes(self, report_id: str, run_id: UUID) -> bytes | None:
+        """Capture bounded bytes; validate their model after closing the transaction."""
+        require_report_id(report_id)
+        if type(run_id) is not UUID or not run_id.int:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        value = self._session.execute(
+            text("SELECT gmi.read_competition_collection(:owner,:report,:run)"),
+            {"owner": self._owner, "report": report_id, "run": run_id},
+        ).scalar_one()
+        if value is None:
+            return None
+        if type(value) is not bytes or not 1 <= len(value) <= 1_048_576:
+            raise ResearchCostUnavailable()
+        return value
 
     def read(
         self, report_id: str, run_id: UUID | None = None

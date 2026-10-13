@@ -548,9 +548,73 @@ The deployment/documentation/brand maintenance batch comes next after this
 foundation's actual Git/CI delivery. Then resume the remaining B work below.
 This boundary is not completion of B or the overall Goal.
 
+## B collection publication checkpoint — October 13, 2026 UTC
+
+The dormant worker adapter now validates detached evidence off the event loop,
+then publishes against the exact locked source receipt and fresh authorization.
+One transaction saves bounded canonical bytes, original hashes, the collected
+state and audit event. Unknown commit acknowledgement is not retried or closed
+as a known failure. Repeated cancellation drains the single committing worker.
+
+Candidate SQL rejects incomplete source settlement, changed bindings, disabled
+authority, stale authorization and expired work. Original rows are locked in
+stable order; actual time and grants are checked again after parsing and waits.
+Saved reads require current owner authorization, original integrity and content
+retention. Retiring any original or deleting its owner removes collection bytes,
+while source, fee and audit records remain. Runtime roles have no direct table
+access. No model admission, daily charge or complete-product success is added.
+
+Local feedback passed 126 tests across nine publication/accounting/binding/
+collection owners. Ruff lint and format checks passed seven files; focused
+strict typing passed ten implementation/test owners. The first typing selection
+omitted three transitive test imports; one guessed unit path also failed before
+execution. Adding their actual integration paths resolved selection without
+changing code, assertions or type rules. Complete backend, both typing targets
+and CLI remain material-CI-owned, not locally rerun.
+
+Fresh PostgreSQL 18.6 publication attempt9 passed 38 cases, including real
+two-connection replay, post-validation clock expiry, audit-fault rollback,
+cross-owner/session rejection, independent reads, retention refusal and
+constraint-valid synthetic retirement. A separate fresh cluster passed all 71
+existing registration/closure/scheduler cases with the candidate installed.
+Both prove installation rollback and preservation of unrelated synthetic data.
+No external provider/model call or production database operation ran.
+
+Earlier publication attempts remain failures: trigger-owner permission during
+candidate installation; selecting a legacy-family fixture; selecting seven
+instead of the exact at-most-six originals; an invalid parent revision update;
+using a nonexposed receipt field; invalid retired-report projection; inconsistent
+deleted-account status; and invoking the full current deletion entry against an
+additive candidate catalog. Each was corrected at its actual boundary. In
+particular, SC30 correctly rejects the changed catalog: the passing retirement
+case exercises the candidate trigger through a synthetic valid update, not full
+product deletion or successor-catalog acceptance.
+
+Logs and JSON receipts remain at %TEMP%/gml-competition-publication-44c4e8cf7a8c40f2b95e2593efd01f86.
+Publication result SHA256:
+8c9559121cd877c697fafa20866554e1d1d9a168c9e5d250ea86e0b6d682cb90.
+Publication log: d77e92123f33d96f786d96c62e65653316c1eda35bfe15fda866864b32a7b324.
+Registration result: 1d107ff5e5365a6abc0b0c484fbe4bd25d115883b0b3268f74fbd4497443d2c6.
+Registration log: 304a7a3593a17469a094bc3b90c948ad2a0827642deba83ce34d0f08b92ffd71.
+The passing task containers gmi-r6-e545ca66cebd and gmi-r6-b8a3f53f80fb,
+and all eight failed-attempt containers, are stopped and retained.
+
+This component is unreachable from the current product and is not installed on
+SC30. No route, UI, PDF or asset changed; browser/PDF acceptance is not applicable
+to this checkpoint. Code rollback remains compatible with unchanged SC30.
+Periodic content expiry cleanup, autonomous source recovery, orchestration,
+successor catalog/migration and full product acceptance remain required before
+activation. Git/CI/deployment for this checkpoint are pending.
+
+After its safe Git/CI/deployment checkpoint, the user's latest priority is actual
+old-document consolidation/deletion, substantive AGENTS simplification, then the
+authorized rename to Josh-Gamer/gamemarketlens. Blueprint synchronization remains
+paused. Entry shortening alone does not complete old-document cleanup. Resume
+the product work below after that bounded maintenance batch.
+
 ## Remaining required work
 
-Integrate the worker-owned accounting adapter into complete B orchestration,
+Complete B orchestration with the worker-owned accounting and publication adapter,
 including current authorization, daily/execution registration, model queue,
 cancellation and immutable saved reads. Add a versioned successor migration with exact
 collection-step source admission, least privileges and rollback/deploy order.

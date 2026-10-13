@@ -17,9 +17,14 @@ from game_market_intel.daily_product_usage import StageCharge
 from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.competition_budget import CompetitionBudget
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.sources.itad_history_contract import HistoryRequest
 from game_market_intel.storage.postgresql import (
     competition_collection_authority as authority,
+)
+from game_market_intel.storage.postgresql import (
+    competition_collection_publication as publication,
 )
 from game_market_intel.storage.postgresql import (
     competition_collection_registration as registration,
@@ -49,9 +54,11 @@ def install(connection):
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     connection.exec_driver_sql(store.DDL)
     connection.exec_driver_sql(registration.DDL)
+    connection.exec_driver_sql(publication.DDL)
     for statement in (
         *store.security_statements(),
         *registration.security_statements(),
+        *publication.security_statements(),
     ):
         connection.exec_driver_sql(statement)
     connection.exec_driver_sql(schedule.STEP_CONSTRAINT)
@@ -63,6 +70,9 @@ def install(connection):
         registration.CONFIGURE,
         store.COMMAND,
         registration.REGISTER,
+        publication.PUBLISH,
+        publication.READ,
+        publication.RETIRE,
         parent,
         command,
     ):
@@ -73,6 +83,9 @@ def install(connection):
         "validate_competition_plan(jsonb)",
         registration.CONFIGURE_SIGNATURE,
         registration.REGISTER_SIGNATURE,
+        publication.PUBLISH_SIGNATURE,
+        publication.READ_SIGNATURE,
+        "retire_competition_collection_bytes()",
     ):
         connection.exec_driver_sql(
             f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC"
@@ -88,6 +101,21 @@ def install(connection):
         f"GRANT EXECUTE ON FUNCTION gmi.{registration.REGISTER_SIGNATURE} "
         "TO gmi_authenticated_runtime"
     )
+    for signature in (publication.PUBLISH_SIGNATURE, publication.READ_SIGNATURE):
+        connection.exec_driver_sql(
+            f"GRANT EXECUTE ON FUNCTION gmi.{signature} TO gmi_authenticated_runtime"
+        )
+    connection.exec_driver_sql(
+        "GRANT EXECUTE ON FUNCTION gmi.retire_competition_collection_bytes() "
+        "TO gmi_schema_owner"
+    )
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+    connection.exec_driver_sql(publication.TRIGGERS)
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+    connection.exec_driver_sql(
+        "REVOKE EXECUTE ON FUNCTION gmi.retire_competition_collection_bytes() "
+        "FROM gmi_schema_owner"
+    )
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     connection.exec_driver_sql(
         "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner"
@@ -95,7 +123,7 @@ def install(connection):
     connection.exec_driver_sql("RESET ROLE")
 
 
-def prepare(resources, output, *, register=True):
+def prepare(resources, output, *, register=True, publication_sources=False):
     proofs, originals = bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, runtime, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -140,6 +168,17 @@ def prepare(resources, output, *, register=True):
     for use in (*document["profiles"], *(x["use"] for x in document["histories"])):
         use["expires_at"] = (now + timedelta(hours=1)).isoformat()
         use["retention_until"] = (now + timedelta(days=1)).isoformat()
+    if publication_sources:
+        original = JointReportExport.model_validate_json(originals[0])
+        assert original.pricing is not None
+        history = HistoryRequest(
+            binding=original.pricing.binding,
+            window_start=now - timedelta(days=30),
+            window_end=now,
+        )
+        document["profiles"][0]["igdb_id"] = 100
+        document["histories"][0]["request"] = history.model_dump(mode="json")
+        document["histories"][0]["use"]["request_sha256"] = history.sha256
     budget = CompetitionBudget(len(document["profiles"]), len(document["histories"]))
     document["deadline_seconds"] = budget.strategy_seconds
     plan = CompetitionPlan.model_validate_json(json.dumps(document))
@@ -202,7 +241,7 @@ def prepare(resources, output, *, register=True):
     with admin.begin() as c:
         install(c)
     after = snapshot_data(admin)
-    new_tables = (*store.TABLES, *registration.TABLES)
+    new_tables = (*store.TABLES, *registration.TABLES, *publication.TABLES)
     assert {k: v for k, v in after.items() if k not in new_tables} == before
     report = json.loads(originals[0])["report"]["report_id"]
     rows = [CollectionReceipt(call=call).model_dump(mode="json") for call in plan.calls]
@@ -235,4 +274,10 @@ def prepare(resources, output, *, register=True):
             )
             assert receipt.state == "collecting"
             u.commit()
-    return proof, proofs[1], factory, run, report, plan
+    prepared = (proof, proofs[1], factory, run, report, plan)
+    if publication_sources:
+        original_ids = tuple(
+            json.loads(raw)["report"]["report_id"] for raw in originals
+        )
+        return (*prepared, original_ids)
+    return prepared

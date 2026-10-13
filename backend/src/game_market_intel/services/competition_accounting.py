@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -14,6 +15,8 @@ from game_market_intel.research_reports.collection_receipt import (
     CollectionObservation,
     CollectionState,
 )
+from game_market_intel.research_reports.competition_bindings import collection_payload
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
 )
@@ -26,6 +29,7 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_versions import CollectionAction
 from game_market_intel.services.owned_strategy import StrategyUnitOfWork
 from game_market_intel.services.research_report_execution import (
@@ -228,3 +232,58 @@ class CompetitionCollectionAccounting:
         # One short transaction for at most30 finite rows. Returned/unknown work
         # is compared with its locked prior state and cannot become zero cost.
         await self._executor.run(lambda: self._command("release_unused"))
+
+    async def publish(
+        self,
+        bundle: CompetitionBundle,
+        *,
+        expected_base: StrategyBundle,
+        originals: Mapping[str, bytes],
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> CompetitionCollectionRun:
+        """Persist evidence without admitting or completing the model stage.
+
+        Immutable originals and the expected base belong to the authenticated
+        request's detached snapshot. Parsing runs off-loop with no open SQL
+        transaction. Publication then rechecks the exact receipt and current
+        authorization; no automatic retry or failure-close follows an unknown
+        commit or cancellation of the owned committing worker.
+        """
+        self._check()
+        receipt = await self._executor.run(lambda: self._command("inspect"))
+        original_bytes = dict(originals)
+        payload = await self._executor.run(
+            lambda: collection_payload(
+                bundle,
+                receipt,
+                expected_base=expected_base,
+                originals=original_bytes,
+                now=clock(),
+            )
+        )
+        return await self._executor.run(lambda: self._publish(receipt, payload))
+
+    def _publish(
+        self, expected: CompetitionCollectionRun, payload: bytes
+    ) -> CompetitionCollectionRun:
+        operation = self._operation
+        self._check()
+        commit_attempted = False
+        try:
+            with (
+                authorization_scope(operation.authorization),
+                completion_scope(False),
+                self._factory(operation.owner) as uow,
+            ):
+                uow.daily_products.lock_execution(
+                    required=operation.product is not None
+                )
+                receipt = uow.strategy.publish_collection(expected, payload)
+                self._check()
+                commit_attempted = True
+                uow.commit()
+                return receipt
+        except Exception:
+            if commit_attempted:
+                raise ResearchCostUncertain() from None
+            raise

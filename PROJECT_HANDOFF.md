@@ -6,27 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Current work
 
-The deployment/documentation maintenance and shutdown declaration follow-up
-passed Git, actual CI and automatic deployment. The [primary record](docs/project/deployment-documentation-maintenance.md)
-owns the saved 300-second setting, filter restoration, exact deployment and
-readiness evidence, and remaining verification limits. Blueprint Auto Sync stays
-paused; service deployment remains CI-gated. B publication drafts remain intact
-on codex/competition-publication. The overall Goal is active.
+The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
+has passed focused local and isolated-database checks on
+codex/competition-publication; material Git/CI/deployment remain pending. Its
+candidate SQL and product budgets stay inactive. The overall Goal is active.
 
 ## Current state and next steps
 
-The [B foundation](docs/project/competition-product-integration.md#b-foundation-delivery-boundary--october13-2026-utc)
-has reached its independent Git/CI/automatic-deployment checkpoint. It remains
-dormant and does not complete B. The [runtime baseline](docs/project/runtime-baseline.md)
-owns adopted SC30, sessions, platform and controlled-access facts.
+The [runtime baseline](docs/project/runtime-baseline.md) owns adopted SC30,
+sessions and platform facts. [Deployment maintenance](docs/project/deployment-documentation-maintenance.md)
+owns the verified shutdown setting and deployment receipt. Blueprint Auto Sync
+stays paused and service deployment remains CI-gated.
 
-1. Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work):
-   durable collection publication, product orchestration, successor adoption and
-   BFF/UI/Evidence/PDF acceptance. Keep its candidate SQL and budgets inactive.
-   Publication fixture corrections still require a fresh isolated database run;
-   failed attempts and their stopped task containers are retained.
-2. Continue C/D, the approved quality-workflow comparison, security/dependency
-   maintenance and final architecture assessment under the existing Goal.
+1. Deliver the B publication component to its safe Git/CI/deployment checkpoint.
+2. Complete the newly prioritized old-document batch: per-file consolidation,
+   justified deletion and substantive AGENTS simplification. Earlier entry
+   shortening is complete; actual old-document cleanup is not.
+3. Prepare and execute the authorized Josh-Gamer/gamemarketlens repository
+   rename, verifying native Git, actual CI and Render/Blueprint associations.
+   Required production connection changes need an exact diff, rollback and
+   separate approval; no automatic Blueprint sync is authorized.
+4. Resume [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work),
+   then C/D, quality-workflow comparison, security and architecture assessment.
    Do not repeat completed management, runtime-capability or reader repairs.
 
 The [shutdown receipt](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)

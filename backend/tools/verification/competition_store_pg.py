@@ -10,6 +10,9 @@ import sys
 from pathlib import Path
 
 from tools.verification.competition_deadline_cases import verify as verify_deadlines
+from tools.verification.competition_publication_cases import (
+    verify as verify_publication,
+)
 from tools.verification.competition_registration_cases import (
     verify as verify_registration,
 )
@@ -31,7 +34,9 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
-    parser.add_argument("--deadlines", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--deadlines", action="store_true")
+    mode.add_argument("--publication", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -47,6 +52,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--deadlines"] if args.deadlines else []),
+                *(["--publication"] if args.publication else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -57,9 +63,16 @@ def main():
     assert not args.output.exists()
     with installed_offline_cli_guards(), database(args.container) as resources:
         attest_offline_cli_guards()
-        prepared = prepare(resources, args.output, register=False)
+        prepared = prepare(
+            resources,
+            args.output,
+            register=args.publication,
+            publication_sources=args.publication,
+        )
         if args.deadlines:
             cases = verify_deadlines(resources, prepared)
+        elif args.publication:
+            cases = verify_publication(resources, prepared)
         else:
             registration_cases = verify_registration(resources, prepared)
             cases = registration_cases + verify(resources, prepared)
@@ -67,6 +80,8 @@ def main():
             component=(
                 "competition-product-deadline"
                 if args.deadlines
+                else "competition-source-publication"
+                if args.publication
                 else "competition-source-registration-command-and-scheduler"
             ),
             predecessor="gml-security-v30-bound-completion",
@@ -74,8 +89,9 @@ def main():
             cases=cases,
             passed=len(cases),
             candidate_rollback=True,
-            finite_catalog_registration_tested=not args.deadlines,
+            finite_catalog_registration_tested=not (args.deadlines or args.publication),
             finite_product_deadline_tested=args.deadlines,
+            source_publication_tested=args.publication,
             full_product_admission_tested=False,
             production_adoption=False,
             live_provider_calls=0,
