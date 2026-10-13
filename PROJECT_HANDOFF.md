@@ -7,10 +7,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-by connecting its source execution owner to model admission, synthesis/review and
-product completion. The owner now composes original reads, registration, scheduled
-collection and publication. These components, candidate SQL and B budgets remain
-unconfigured on production SC30. Preserve the separate strategic drafts.
+by connecting its source execution owner and verified candidate model binding to
+Python model scheduling, synthesis/review, product completion and saved reads.
+The source owner and SQL accounting components are available; their integrated
+product path, successor migration and acceptance remain. All candidate SQL and B
+budgets remain unconfigured on production SC30. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered

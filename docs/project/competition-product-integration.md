@@ -644,10 +644,52 @@ acceptance. Existing candidate SQL is unchanged; complete offline acceptance is
 owned by material CI. The owner remains unconfigured on SC30. Its product caller
 must preserve request idempotency and must not execute replayed product attempts.
 
+The source-owner commit ec3b797e7a35e5f44b2780159af214579b5b5fba passed actual
+[CI38422736221](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38422736221),
+job115384043644, including complete backend, strict typing and canonical offline
+CLI. Render automatically deployed dep-db752h6q1p3s73f1feag, independently
+observed Live on the exact commit around 15:43–15:45 UTC. No candidate installation
+or production configuration accompanied that code deployment.
+
+## Model accounting binding — October 13, 2026 UTC
+
+The candidate successor binds a collected B run to the existing strategic model
+ledger. Reserve, dispatch and publication recheck the exact product/session,
+original hashes, enabled plan, retained source bytes and total deadline. A B
+publication must contain the immutable collected bundle; A and B envelopes are
+not interchangeable. The existing model queue, two-role holds, settlement,
+unknown-fee fencing and A publication remain. The new helper is internal-only;
+no runtime table access or additional direct function grant was added.
+
+Fresh local PostgreSQL 18.6 passed 22 cases via competition_store_pg --models:
+installation rollback, queue prerequisite, cross-owner/binding/source rejection,
+retention and total expiry, two-role completion and saved read, one-winner
+concurrent reservation, and settlement/failure after source authority revocation.
+Independent admin readback confirms exactly 34 synthetic usd_nano spent and no
+remaining hold or occupancy for the committed two-role case. This is SQL-envelope
+and accounting acceptance, not full artifact validation or product completion.
+
+Three preceding attempts failed and remain preserved: an unparenthesized SQL
+CASE expression, a verifier read of a table unavailable to the runtime principal,
+and a verifier reservation without the mandatory queue permit. The syntax and
+verifier were corrected; permissions and queue guards were not relaxed. Attempt 4
+passed. All four task containers are stopped and retained. Logs/receipts remain
+at %TEMP%/gml-b-model-c9764de253cb4b98ae8291d145d3d.
+Result SHA256:3459bddfc31644cae748b670cc2058cc4c9a612b5813f709df7da635bb1f0492.
+Log SHA256:1b382ff72d7c8d95407370a71be749c7274ab5191f8e6e286a5f0d3715db316c.
+
+Local four-file publication/receipt/model-queue regressions passed, as did
+three-file Ruff lint/format and focused strict typing of the new SQL owner.
+Complete backend, both typing targets and canonical CLI remain material-CI-owned.
+This code is not installed by current migrations; SC30, production admission,
+UI and PDF are unchanged. No live source/model call or production SQL ran.
+Code rollback needs no database rollback while the candidate remains uninstalled.
+
 ## Remaining required work
 
-Connect the collection owner to B model queue/admission, exact collected-bundle
-synthesis/review, current product completion and immutable saved reads. Add a versioned successor migration with exact
+Connect the collection owner and candidate model binding to the Python model
+queue, exact collected-bundle synthesis/review, current product completion and
+immutable saved reads. Add a versioned successor migration with exact
 collection-step source admission, least privileges and rollback/deploy order.
 Integrate and validate the V2 timing candidate above with durable product
 registration/expiry, current session authorization, exact source permissions and

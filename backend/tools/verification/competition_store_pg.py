@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from tools.verification.competition_deadline_cases import verify as verify_deadlines
+from tools.verification.competition_model_cases import verify as verify_models
 from tools.verification.competition_publication_cases import (
     verify as verify_publication,
 )
@@ -37,6 +38,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--deadlines", action="store_true")
     mode.add_argument("--publication", action="store_true")
+    mode.add_argument("--models", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -53,6 +55,7 @@ def main():
                 "--child",
                 *(["--deadlines"] if args.deadlines else []),
                 *(["--publication"] if args.publication else []),
+                *(["--models"] if args.models else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -66,13 +69,15 @@ def main():
         prepared = prepare(
             resources,
             args.output,
-            register=args.publication,
+            register=args.publication or args.models,
             publication_sources=args.publication,
         )
         if args.deadlines:
             cases = verify_deadlines(resources, prepared)
         elif args.publication:
             cases = verify_publication(resources, prepared)
+        elif args.models:
+            cases = verify_models(resources, prepared)
         else:
             registration_cases = verify_registration(resources, prepared)
             cases = registration_cases + verify(resources, prepared)
@@ -82,6 +87,8 @@ def main():
                 if args.deadlines
                 else "competition-source-publication"
                 if args.publication
+                else "competition-source-model-binding"
+                if args.models
                 else "competition-source-registration-command-and-scheduler"
             ),
             predecessor="gml-security-v30-bound-completion",
@@ -89,9 +96,12 @@ def main():
             cases=cases,
             passed=len(cases),
             candidate_rollback=True,
-            finite_catalog_registration_tested=not (args.deadlines or args.publication),
+            finite_catalog_registration_tested=not (
+                args.deadlines or args.publication or args.models
+            ),
             finite_product_deadline_tested=args.deadlines,
             source_publication_tested=args.publication,
+            source_model_binding_tested=args.models,
             full_product_admission_tested=False,
             production_adoption=False,
             live_provider_calls=0,
