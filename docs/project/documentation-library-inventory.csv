@@ -510,7 +510,7 @@ docs/project/session-confirmation-read-recovery.md,18885,306,3,implementation,no
 docs/project/session-idle60-recovery.md,25546,375,4,implementation,not-reviewed,pending,section-review-required
 docs/project/session-reading-continuity.md,5513,86,5,implementation,not-reviewed,pending,section-review-required
 docs/project/signed-out-account-card.md,6969,100,2,history,reviewed,merged-deleted,Merged into interface preferences October11 section; retained 49-case and real zoom evidence plus PNG hash and exclusions; repaired both callers; Git afe79fc7 preserves original.
-docs/project/source-acquisition-fairness.md,98902,1497,3,implementation,not-reviewed,pending,section-review-required
+docs/project/source-acquisition-fairness.md,98902,1497,3,implementation,partial,condense-early-history,early-design-search-preparation-rotation-reviewed-and-condensed; adoption-receipt-retained-exact; later-durable-performance-browser-sections-await-review
 docs/project/source-identity-resolution.md,6810,113,3,implementation,not-reviewed,pending,section-review-required
 docs/project/source-validation-correction.md,5463,88,3,implementation,not-reviewed,pending,section-review-required
 docs/project/stable-loading-layout.md,11103,176,1,history,reviewed,shortened-retained,Retained independent status semantics and same-session protection; consolidated synthetic checks and failures; linked actual delivery; no fresh browser or runtime acceptance.

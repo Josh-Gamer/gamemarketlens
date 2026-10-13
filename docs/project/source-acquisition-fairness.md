@@ -1,294 +1,190 @@
 # Shared source scheduling and slow-provider isolation
 
-Status: implemented and SC23 adopted, October9 UTC; supplementary hosted
-saved-report/PDF readback awaits login. This primary evidence record covers
-the approved second concurrency slice, from pushed main98629ddc.
-Protected product and SC23 migration rehearsals, bounded synthetic capacity,
-six-source interactive overlap and source UI acceptance have passed within the
-scopes below. Saved-read timing failures are retained and classified in the
-final sections. The bounded attribution review is complete; its demonstrated
-repeated parsing has a scoped correction and one predeclared native regression,
-without relaxing2s/10s or replaying full acceptance until it passes. Native
-translated and historical-original PDFs and source/PDF desktop100% plus
-corrected user-confirmed PDF200% acceptance retain their stated fixture scope.
-The original material and two CI corrections were FF-pushed through a3f997e5;
-backend CI684 and complete CI685 passed. Source-entry/read materiala80ad49b
-passed its applicable CI686 and was followed by SC23 production adoption below.
-PROJECT_HANDOFF and the ledger own current Git and supplementary readback state. Earlier candidate sections
-preserve development history; later results supersede only their named gaps.
+Role: historical SC23 implementation, adoption and bounded acceptance evidence,
+October9,2026, starting at98629ddc. Current behavior belongs to
+[report/source architecture](../architecture/reports-and-sources.md); current
+schema/configuration belongs to the [runtime baseline](runtime-baseline.md).
+Dated candidate limits, task orders and approvals below are not current authority.
+
+The [production receipt](#october9-bounded-sc23-production-adoption) records SC23
+adoption after materiala80ad49b/CI686. Earlier material/corrections througha3f997e5
+passed backend CI684 and complete CI685. The
+[Steam-choice follow-up](steam-choice-request-recovery.md) supersedes the old
+awaiting-login readback status; it does not close strategic live acceptance.
+
+Six-source overlap, synthetic capacity, native translated/historical PDFs and
+actual100%/corrected user-confirmed PDF200% retain their exact scope below.
+Local saved-read timing failures and Render-performance unknowns remain evidence.
+Their bounded attribution led to a parsing correction, not relaxed2s/10s limits.
+The [pre-cleanup version](https://github.com/Josh-Gamer/gamemarketlens/blob/bea5c27900acebbb8073caf3d75808812b18ab8c/docs/project/source-acquisition-fairness.md)
+preserves the original development narration. This cleanup currently covers
+early local design/checkpoints; later section consolidation remains pending.
 
 ## Authority and retained boundaries
 
-SC23/r6ss0054 is adopted below. The predecessor SC22 queue330/remaining-plan/cancellation guards,
-two model slots, USD7 plan, old unknown fees, closed public registration,
-source permission/use/retention/request/byte caps and session rules remain.
-SC22 existing-report Chrome readback is complete in the
-[queue record](model-queue-deadline.md); no new generation was needed.
-This slice must finish the actual protected search/preparation/report paths,
-compatible versioned SQL, isolated migration/rollback and product/read/PDF
-acceptance before delivery. An unconnected scheduler is not the deliverable.
-On October9 the user authorized subsequent necessary database migrations and
-account login within this ongoing Goal, with Chrome saved credentials preferred.
-This supersedes repeated per-migration approval requests in earlier slice notes;
-concrete scope, compatibility, test/Git/CI gates, recovery and failure stops still
-apply. Credential reuse remains authorized. Other production configuration,
-external collection/model/image calls and scope expansion retain their distinct
-authority boundaries. The bounded SC23 production receipt below now applies.
+At the October9 adoption, SC23/r6ss0054 preserved predecessor SC22 queue330/
+remaining-plan/cancellation guards, two model slots, USD7, unknown fees, closed
+registration and source/session/use/retention/request/byte limits. SC22 existing-
+report Chrome readback is in the [queue record](model-queue-deadline.md).
+
+The approved slice required actual protected search/preparation/report integration,
+versioned SQL, isolated migration/rollback and product/read/PDF acceptance; an
+unconnected scheduler alone was insufficient. October9 standing migration/login
+and credential-reuse authority replaced repeated per-migration prompts only.
+Concrete scope, compatibility, verification, recovery and failure stops remained;
+production configuration and external model/source/image calls had separate
+boundaries. This records historical authority, not permission for another operation.
 
 ## Confirmed predecessor coupling
 
-The process SourceAcquisitionGate serializes a complete identity/preparation
-operation against the whole report acquisition. Reports already have at most
-two internal streams, but the outer gate excludes other accounts' searches.
-SC22 discovery and joint source SQL additionally reject cross-operation
-discovery activity; removing only the process gate would turn ordinary overlap
-into dispatch_unknown, not provide safe concurrency.
+In the SC22 predecessor, SourceAcquisitionGate serialized full identity/
+preparation against report acquisition. Two internal report streams did not
+permit another account's search. Durable discovery/joint admission also rejected
+cross-operation discovery, so removing only the process gate would yield
+dispatch_unknown rather than safe overlap. This is dated code-path evidence,
+not a current performance diagnosis or authority to delete legacy readers.
 
-The source entry lock order added in SC21 remains policy, owner, trial and
-applicable allowance/run; provider I/O occurs after committed short permits.
-IGDB token issuance/validation/query/revoke is a necessary bounded lifecycle.
-Wikidata and other independent provider work must not inherit its exclusion.
-Legacy and new unknown dispatch evidence, token-cleanup uncertainty and exact
-operator recovery receipts must remain distinguishable. Local release must
-never refund occupied source requests/bytes or assert remote termination.
+Source-entry lock order stayed policy, owner, trial and applicable allowance/run,
+with provider IO after short committed permits. IGDB token issuance/validation/
+query/revoke forms one bounded lifecycle; independent providers should not inherit
+its exclusion. Legacy/new unknown dispatch, token cleanup and operator receipts
+remain distinguishable. Local release never refunds occupied source requests/
+bytes or proves remote termination.
 
 ## Candidate local scheduler
 
-source_scheduler.py now provides a process-owned scheduling core and task-owned
-turn scope. JointGameEvidenceService has a candidate per-provider integration;
-only explicit offline injection enables it so far. Runtime construction still
-uses the SC22 gate. A single event loop grants total and provider capacity
-together: at most two active turns, one per provider,
-twelve waiting turns and six occupied turns per owner. IDs are UUIDs; counters
-retain no request text or response content. As of10:38UTC, owners rotate after
-each completed turn; within an owner the oldest provider-eligible turn runs.
-An eligible owner with no active turn precedes an owner already executing.
-New owners join behind existing owners, without task-type priority. A
-provider-blocked turn does not reserve total capacity. This supersedes the
-earlier per-turn FIFO candidate, which let a report's queued source burst get
-ahead of an independent account's one search.
+Historical local candidate, not then activated: source_scheduler.py and a
+task-owned turn scope were injected into JointGameEvidenceService while normal
+runtime still built the SC22 gate. One event loop granted total/provider capacity
+together:2 active,1/provider,12 waiting,6 occupied/owner; UUID counters retained
+no request/response prose. At10:38 owners rotated after each completion, choosing
+their oldest provider-eligible turn. An inactive owner precedes an already-active
+one; newcomers join behind existing owners without purpose priority. A provider-
+blocked turn reserves no total slot. This replaced the earlier per-turn FIFO
+that let one report's source burst delay another account's search.
 
-The revised candidate waits at most90s per turn, further shortened by the
-original parent deadline minus the full service allowance.90s allows two
-preceding44s lifecycles plus margin; it does not guarantee every full queue
-will succeed. Search has one120s deadline and preparation one300s deadline,
-shared by subsequent providers/edition steps. The earlier20s/60s wait and41s
-search prototype are superseded. Provider HTTP caps, legacy SC22 timing and
-report120s acquisition/240s execution remain unchanged. These candidate values
-still need whole-path load/SQL/cleanup/frontend coordination, not production
-adoption or a conclusion about the30-minute product deadline. The core accepts
-no service allowance above44s.
-Duplicate active/queued work and nested same-scheduler acquisition, including
-child-task inheritance, are rejected before callback invocation.
-Each callback runs once; its bounded cleanup unwinds before the local turn is
-released. A late value returned after timeout is rejected. No detached timer
-reassigns a still-unwinding turn, and no automatic provider retry is introduced.
+| Timing decision | Historical meaning |
+| --- | --- |
+|90s per-turn wait | Further bounded by original parent deadline minus full service allowance; accommodates two44s lifecycles plus margin, not a guarantee for a full queue. |
+|120s search /300s preparation | One parent deadline across providers/edition steps; supersedes20s/60s waits and41s search prototype. |
+| Unchanged limits | Provider HTTP caps, legacy SC22 timing,120s report acquisition/240s execution; candidate core rejects service allowances above44s. |
 
-Durable cross-process fencing, provider quarantine/expiry and quota checks,
-SC22-compatible activation and complete protected product wiring remain open.
-The11:04UTC checkpoint below adds accurate waiting reasons and report dispatch
-fences. The candidate alone does not establish worker-loss, supplier-rate or
-database concurrency acceptance.
+Duplicate queued/active and nested same-scheduler work, including child inheritance,
+reject before callback. Each callback runs once; owned cleanup finishes before
+release. Late timeout values reject and no detached timer reassigns an unwinding
+turn. No automatic provider retry. Whole-path SQL/cleanup/UI coordination,
+durable fences/quarantine/expiry/quota and activation remained open then. The
+11:04 checkpoint addresses waiting/dispatch gaps; this candidate alone did not
+prove worker-loss, supplier-rate, database or thirty-minute product acceptance.
 
 ## Verification ownership and current results
 
-Local focused owners: new scheduling core and its unit tests; subsequent changed
-BFF/transport/SQL owners get their relevant regression selections. Material CI
-will own complete applicable backend/type/CLI and affected frontend suites.
-Isolated PostgreSQL migration, permissions, locks, finite worker-loss cleanup
-and Windows browser/resource/PDF checks remain separate from ordinary pytest.
+Historical local evidence. Current suite selection belongs to the contributor
+[verification owner](../contracts/contributing/verification-selection.md).
+Focused checks, isolated PostgreSQL, actual material CI and browser/resource/
+PDF evidence remain distinct; synthetic event/clock tests are not provider latency.
 
-Current local worktree Setup schema2, editable import and interpreter authority
-passed; no dependency installation or environment configuration changed.
-Focused offline scheduling/gate/report tests:30 passed (22 core,4 legacy gate,
-4 candidate report-composition cases). Five-file strict mypy and Ruff lint/format
-passed. The10 affected existing report/source/language files also passed191
-cases. These event-driven ordering/cancellation tests and tiny deadline
-boundaries are not real provider-latency or resource measurements.
-They cover independent progress, shared2/one-provider limits, FIFO across all
-three purposes, duplicate/owner/global queue caps, cancel after grant before
-callback, cleanup holding its own turn, latest-start rejection, service timeout
-and late completion, nested acquisition, unknown-error preservation, malformed
-budgets and cross-event-loop rejection.
+| Checkpoint | Result, coverage and limit |
+| --- | --- |
+| Initial candidate |30 passed:22 core,4 legacy gate,4 report composition; five-file strict typing/lint/format. Ten existing files passed191 cases using the default legacy gate. Setup/interpreter passed without installation. |
+| Ordering/cancellation | Shared2/one-provider limits, initial FIFO across three purposes, duplicate/owner/global caps, cancel after grant, cleanup-held turn, latest-start/service timeout/late return, nested acquisition, malformed budgets and cross-loop rejection. Later owner rotation supersedes initial FIFO only. |
+| Report composition | Real six collectors/projections with synthetic model/storage for two owners. Held Steam allowed a third owner's Wikidata turn;429/503 excluded only Steam Store. Cancellation drained active/waiting turns, permitting a successor without retry; typed envelope round-trip passed. The third turn was not full BFF search, and no durable save/reopen was proved. |
+| Product defect | Async-generator context assignment replaced frozen IdentityServiceError with FrozenInstanceError. Explicit task-owned context preserved the original instance/reason, released only its turn and kept unknown semantics. Reproduced failure then22-core/30-focused pass; not a proven production incident cause. |
 
-The new report cases run the actual six collectors, projections and synthetic
-model composition for two distinct owners through one candidate gate. An event
-holds Steam while a third owner's independent Wikidata turn gets service; both
-reports finish after release. Separate429/503 cases exclude only the failed
-Steam Store stream. Cancellation drains the report's active/waiting turns and
-permits a subsequent Steam turn without retry. The report envelope round-trips
-through its typed JSON validator. This is not database save/reopen acceptance;
-SQL admission is a double, and the third interaction is still a scheduled turn,
-not the complete BFF search. Existing191-case regression uses the default legacy
-gate and remains applicable after the candidate-only context fix below.
-
-A regression using the real frozen IdentityServiceError found that an async
-generator context manager overwrote the original failure with FrozenInstanceError
-when assigning its traceback. The explicit task-owned context now preserves the
-original exception instance and reason, releases its own local turn and retains
-unknown semantics. The reproduced failure and corrected22-core/30-focused pass
-are both retained. This was found in the new local candidate, not claimed as a
-confirmed production incident root cause.
-
-Retained development failures: first format check identified three multiline
-comprehensions; literal corrections preserved behavior. Initial mypy found
-typeshed's heterogeneous gather result typed as a tuple versus a list equality;
-explicit list conversion preserved the exact expected values. A later added
-test name exceeded88 characters and was shortened before rerunning. The final
-affected tests/type/lint/format passed. One pre-write import replacement was
-rejected because the old literal survived in the new block; no bytes changed,
-then a larger unique exact context was used. A second helper insertion was also
-rejected before writing by that check and corrected using its preceding context.
-Later format/lint checks caught two long lines, three wrapping choices and one
-extra final blank line; all were corrected literally. Focused mypy initially
-could not resolve three existing integration-test fixture imports; a unit-only
-MYPYPATH did not resolve them. A command-local path containing the existing
-unit and integration directories resolved the actual modules, after which
-strict typing passed without ignores or configuration-file changes. Complete
-src/tests typing remains material-CI-owned. A PowerShell brace-path read failed
-to parse and a guessed tests/conftest.py read found no file; subsequent literal
-reads located the actual backend/conftest.py isolation boundary. No required
-failure was waived.
+Preparation failures were corrected without weaker checks: comprehension/wrapping/
+long-name formatting, heterogeneous gather tuple/list expectation and fixture
+import context. Strict typing used existing unit/integration paths without ignores
+or dependency repair. Literal-overlap guards rejected writes before wider contexts;
+invalid PowerShell brace paths and a guessed conftest path were corrected by
+inventory/literal reads. Complete src/tests typing remained CI-owned.
 
 ### Candidate BFF search and local dispatch fencing
 
-The October9 follow-up revalidated native fetch/FETCH_HEAD/local main/origin/main/
-direct remote and GitHub connector at98629ddc before edits. The same feature
-branch now wires the actual BffTrialResearch.search path under explicit candidate
-injection. IGDB and Wikidata each acquire one provider lifecycle before starting
-their original HTTP execution clock. The shared discovery operation remains
-accounted, while candidate request locks exclude only the same provider. The
-IGDB turn includes bounded revocation; alias discovery retains the same parent
-deadline and original durable key limits. Normal runtime construction still uses
-the legacy gate; preparation has not yet been converted or activated.
+October9 local follow-up at reconciled98629ddc wired real BffTrialResearch.search
+under candidate injection. IGDB/Wikidata turns precede their unchanged HTTP clocks;
+discovery accounting remained shared while candidate locks excluded only the
+same provider. IGDB included revocation; alias search kept the parent deadline/
+durable key limits. Normal runtime/preparation were still on the legacy gate.
 
-Local turn context is now bound to the owner, provider and source-step UUID.
-TrialIdentityTransport checks it both before the durable permit and immediately
-before transport dispatch. Child transport/cleanup tasks can use a live inherited
-turn; a closed, expired or different operation's turn cannot authorize a new
-request. A successor's same-provider slot does not reactivate an old context.
-This is a local fence only; cross-process SQL fencing, lease expiry and unknown
-outcome recovery still require the versioned implementation and isolated tests.
-No permit/byte allowance refund or remote-termination claim is introduced.
+TrialIdentityTransport fenced owner/provider/source-step UUID before durable
+permit and immediately before IO. Child/cleanup tasks could inherit a live turn;
+closed/expired/foreign contexts could not dispatch. A successor did not revive
+an old context. This local fence did not prove cross-process lease/SQL recovery,
+refund requests/bytes or establish remote termination.
 
-The initial8 search/fence cases plus22 core and4 report cases passed34 tests.
-After adding four cancellation-stage cases, the final12 search/fence cases passed.
-Nine existing identity/discovery/preparation files passed470 cases; the12 changed
-Python files passed strict mypy and Ruff lint/format. The new cases exercise the
-actual BFF search, matching, projections and permitted transport wrappers, with
-synthetic admission and HTTP doubles. A slow Steam report turn permits search
-completion; slow Wikidata still allows IGDB dispatch after the unchanged4s
-source-name wait. A30s advance of the injected provider clock while queued proves
-execution begins with its full original token cap, not real30s latency evidence.
-Cancellation at token/validate/games/revoke retains the provider until cleanup,
-then admits the successor without duplicate calls or leaked local occupancy.
+Initial8 search/fence +22 core +4 report cases passed34; final12 search/fence
+included token/validate/games/revoke cancellation with cleanup before successor.
+Nine existing identity/discovery/preparation files passed470;12 changed files
+passed static checks. Real BFF matching/projection/transport used synthetic IO/
+admission: slow Steam allowed search, slow Wikidata allowed IGDB after the4s
+source-name wait, and an injected30s queued-clock advance preserved the original
+token cap. This was not real30s latency evidence.
 
-The prototype41s aggregate search cap is NOT adopted or fully accepted: reserving
-24s for the IGDB lifecycle leaves at most17s for waiting, and therefore cannot
-accommodate every normal24s predecessor. Whole-path calibration must coordinate
-this bound, queue caps, preparation variants, cleanup and the frontend45s wait
-before activation. This known budget gap is not a passed slow-response gate.
+The then41s search prototype left only17s after a24s IGDB lifecycle, insufficient
+for every24s predecessor. It was **not adopted or fully accepted**; queue,
+preparation, cleanup and frontend45s coordination remained open. The later timing
+checkpoint supersedes it, without turning this failed budget design into a pass.
 
-Retained follow-up preparation failures: two guessed identity filenames and
-Windows literal wildcard paths were absent/invalid; corrected exact paths were
-read. A refreshed interpreter preflight initially used the wrong distribution
-name; reading pyproject.toml and using game-market-intelligence-agent passed the
-same exact editable-authority checks without installation. Several insertion
-attempts failed the old-literal-survives-new precondition before writing, then
-used distinct surrounding context. Lint/format found line wrapping/import issues;
-these were corrected literally. Focused mypy rejected an implicit fixture
-re-export; importing its actual module resolved it without ignores. All final
-applicable local checks above passed. This remains uncommitted work; no source
-slice CI, Git delivery, browser/SQL/resource/PDF or production pass is implied.
+Wrong filenames/wildcards, distribution-name preflight, overlap guards, style and
+implicit fixture re-export were corrected through exact paths/context/imports.
+No dependencies, ignores or permission changes. At this local checkpoint no
+Git/CI/browser/SQL/resource/PDF/production acceptance was claimed.
 
 ## Candidate preparation lifecycle integration
 
-October9 follow-up, still uncommitted from98629ddc. Native fetch/FETCH_HEAD/main/
-origin/direct remote and GitHub connector agreed. Actual preparation service and
-neutral/native/purchase helpers now forward one explicitly supplied parent
-deadline, including additional IGDB bundle/edition verification. Wikidata takes
-its turn before the unchanged8s HTTP cap. Steam/OpenCritic/ITAD binding transports
-acquire before durable begin and keep the turn through source parsing and owned
-transport cleanup. Candidate local service bounds14s/22s preserve their10s/18s
-HTTP bounds plus cleanup; these are not an adopted whole-request timing profile.
+October9 local follow-up from98629ddc threaded one explicit parent deadline through
+ordinary/neutral/native/purchase preparation and IGDB bundle/edition checks.
+Wikidata acquired before its8s HTTP cap. Steam/OpenCritic/ITAD turns preceded
+durable begin and lasted through parsing/owned transport cleanup. Candidate14s/
+22s service bounds retained10s/18s HTTP plus cleanup; no whole-request adoption.
 
-Binding dispatch checks owner/provider/operation before permit reservation and
-again immediately before I/O. Rejected post-permit dispatch still follows
-existing finish accounting, without allowance refund or a zero-cost claim.
-Waiting cancellation or insufficient remaining execution budget closes the
-unused transport without a discovery begin or request. Same-provider successors
-wait for cleanup; independent providers may progress within the total bound.
+Bindings fenced owner/provider/operation before permit and IO. A rejected
+post-permit dispatch still finished accounting without refund or zero-cost claim.
+Waiting cancellation/insufficient service budget closed unused transport without
+discovery begin or request; same-provider successors waited for cleanup while
+independent providers progressed.
 
-An actual BFF lifecycle test reproduced FrozenInstanceError: Python's generator
-context manager tried to change the traceback of immutable IdentityServiceError.
-Explicit IdentityDiscoverySession entry/exit preserves the original exception
-and existing durable close. No exception dataclass or unknown-token protection
-was weakened; this extends the earlier core exception fix to the actual BFF.
+The real BFF lifecycle reproduced FrozenInstanceError from generator-context
+traceback assignment. Explicit IdentityDiscoverySession entry/exit kept the
+immutable original exception and durable close; exception/unknown-token protection
+was unchanged.
 
-Offline evidence: the first86 preparation regressions had56 passes/30 fixture
-failures because SimpleNamespace doubles lacked source_gate. Adding the real
-legacy gate without changing assertions produced32 passes across the four
-affected files. The new lifecycle suite initially passed7 and reproduced the
-frozen-exception defect; after correction an affected five-file batch passed42.
-Final coverage adds9 preparation cases; the six-file batch including them
-passed88. It exercises real Steam/Wikidata preparation, native OpenCritic/ITAD
-projection, provider independence, cleanup, waiting cancellation/budget refusal
-and post-permit fencing using synthetic HTTP/storage. It is not PostgreSQL or
-real latency evidence. Strict mypy and Ruff lint/format passed26 changed Python
-files. Earlier search/core/report results retain only their recorded scope.
+| Local result | Preserved failure and scope |
+| --- | --- |
+| First86 regressions |56 passed/30 fixture failures because SimpleNamespace lacked source_gate. Real legacy-gate fixture fixed32 cases across four affected files without weaker assertions. |
+| Lifecycle | Initial7 passed and reproduced frozen exception; corrected five-file42 passed. Nine new preparation cases joined a six-file88 pass. |
+| Coverage/static | Real Steam/Wikidata and native OpenCritic/ITAD with synthetic HTTP/storage; independence, cleanup, wait cancellation/budget and post-permit fences.26-file strict typing/lint/format passed. Not PostgreSQL or real latency. |
 
-Other retained preparation/check failures: invalid literal Windows glob reads,
-pre-write literal overlap refusals, nine lint/style and three new-test typing
-findings, all corrected. Two edit-helper postconditions wrongly required an
-empty or already-existing replacement to occur once. Immediate full reads/diffs
-confirmed intended bytes. At that checkpoint the helper checked complete
-expected contents. This turn re-read the normative exact-edit contract and
-restored both old-literal zero/new-literal one assertions in addition to full
-expected-content comparison. Unique surrounding context now satisfies all
-three checks. No permission, dependency or retry setting changed.
-
-At the preceding checkpoint BffDirectResearchRuntime.prepare_trial still had
-the legacy whole-operation entry. The10:38UTC candidate now bypasses that
-wrapper only for a scheduled gate and supplies one parent deadline to native,
-purchase and ordinary preparation. Production still constructs the legacy
-gate; no source concurrency or timing setting was adopted.
+Invalid glob reads, nine style and three test-typing findings were corrected.
+Two helper postconditions wrongly demanded one empty/already-existing replacement;
+full readback/diff verified intended bytes, then the helper restored old-zero/
+new-one plus exact-content checks using unique context. No permission/dependency/
+retry change. The10:38 BffDirectResearchRuntime.prepare_trial candidate bypassed
+the whole-operation wrapper only for a scheduled gate and supplied one parent
+deadline to every entry. Production still used the legacy gate then.
 
 ## Owner rotation and standard entry evidence, October9 10:38UTC
 
-Three new ordering cases cover a third owner ahead of a finished report's
-remaining source burst, an older report receiving service despite a search
-burst and later owners, and cancellation removing owner-rotation history.
-The initial five-file candidate batch passed50. Formatting and one test
-literal-provider typing finding were corrected with unchanged behavior.
+Three ordering cases covered a third owner before a completed report's remaining
+burst, an older report progressing despite search/new-owner bursts, and cancellation
+removing rotation history. Initial five-file50 passed after format and literal-
+provider typing corrections.
 
-Four standard BFF preparation-entry cases use the actual direct/history
-builders, source parsing and synthetic storage/HTTP. Independent preparation
-continues while report IGDB is held; all steps retain one parent deadline.
-Disconnect drains the same operation with no replay. A latest-start rejection
-creates neither a discovery run nor a source request.
+Four standard BFF preparation cases used real direct/history builders/parsing
+with synthetic IO/storage. Independent preparation progressed while report IGDB
+was held; all steps shared one deadline. Disconnect drained without replay, and
+latest-start rejection created no discovery run/request. Initial49 passed/one
+failed: the fixture assumed only Steam. Corrected assertions required exactly
+Steam/OpenCritic/ITAD, three distinct operations, one deadline/published scope.
 
-The first entry batch had49 passes/one test assertion failure: the test assumed
-Steam preparation used only one provider turn. Actual preparation also checks
-OpenCritic and ITAD. The corrected assertion requires exactly those three
-providers, three distinct operation IDs, one shared deadline and one published
-scope, preserving the no-replay requirement.
-
-A real elapsed21s hold, with no mocked clock, exercises the actual BFF search
-entry and synthetic IGDB/Wikidata transports. Search still waits beyond the
-discarded20s candidate cap and41-24=17s latest start, then completes both
-providers with exactly token/validate/games/revoke and the unchanged4s token
-cap. The final six-file batch passed51. This is one boundary injection, not
-an actual supplier distribution, three-user load or resource acceptance.
-
-The affected direct runtime/HTTP/API and private-disconnect regression passed
-250 cases. Strict mypy and Ruff lint/format passed31 changed Python files.
-Earlier results retain only their recorded scope. Additional bounded reads
-used two incorrect guessed filenames; no command altered those absent files.
-All verification processes exited; there were no live provider/model calls.
-
-That10:38UTC checkpoint left source-wait presentation, frontend timing and
-report transport fences pending; the following checkpoint supersedes those
-implementation gaps only. Whole-path acceptance and SC23 remain open.
+A real21s hold without a mocked clock exercised BFF search and synthetic providers
+beyond the discarded20s/41−24=17s limits. Both providers completed with exactly
+token/validate/games/revoke and the unchanged4s token cap. Final six-file51 and
+250 existing runtime/HTTP/API/disconnect cases passed;31-file static checks passed.
+This one boundary injection was not a supplier distribution, three-user load or
+resource measurement. Wrong guessed reads made no writes; processes exited with
+no live calls. Waiting UI/frontend timing/report fences were still pending then,
+addressed next; whole-path and SC23 adoption were not yet accepted.
 
 ## Waiting semantics and dispatch fences, October9 11:04UTC
 
