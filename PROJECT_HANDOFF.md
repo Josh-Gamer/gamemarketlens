@@ -6,10 +6,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-from its delivered publication checkpoint. The collection accounting/publication
-components are dormant; candidate SQL, B budgets and successor adoption are not
-active on production SC30. Preserve the separate strategic drafts.
+Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
+by connecting its source execution owner to model admission, synthesis/review and
+product completion. The owner now composes original reads, registration, scheduled
+collection and publication. These components, candidate SQL and B budgets remain
+unconfigured on production SC30. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -20,9 +21,9 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Compose B with worker-owned source accounting/publication, fresh authorization,
-   current daily/execution registration, model scheduling, cancellation and
-   immutable saved reads. The [B record](docs/project/competition-product-integration.md)
+1. Connect B's collected source bundle to the existing model/product owners,
+   preserving fresh authorization, daily/execution accounting, model scheduling,
+   cancellation and immutable saved reads. The [B record](docs/project/competition-product-integration.md)
    owns exact component evidence, failures and remaining acceptance.
 2. Prepare its versioned successor migration and least-privilege/deploy/rollback
    plan, then complete protected BFF/UI/report/Evidence/PDF acceptance. Production

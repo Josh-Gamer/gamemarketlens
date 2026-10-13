@@ -619,11 +619,35 @@ repository rename. The user subsequently ended exhaustive documentation review;
 [handoff](../../PROJECT_HANDOFF.md#current-work) owns the current priority.
 Resume the product work below without reopening completed maintenance.
 
+## Source execution owner — October 13, 2026 UTC
+
+`OwnedCompetitionCollection` composes authenticated immutable-original reads,
+detached validation, exact product/source registration, fair source turns and
+publication. It preserves source expiry plus monotonic elapsed time; it does not
+reset the collection budget after registration. Repeated caller cancellation
+drains registration/publication and retains the actual outcome. A known
+registration cancelled before dispatch closes unused calls once; unknown commit
+acknowledgement is never retried or labelled a known failure.
+
+Local verification passed the eight-file collection/accounting/publication
+selection, including 15 new owner cases. Two-file Ruff/format and 15-file strict
+typing passed. The first interpreter probe used `schema` instead of the Setup
+marker's actual `schema_version`; the corrected exact-worktree preflight passed.
+Initial typing omitted three transitive integration fixtures; adding their
+existing paths resolved discovery. Initial test formatting and one exact-edit
+boundary check were corrected before delivery. No failed product assertion,
+dependency repair or live provider call occurred.
+
+These tests use real workers, scheduling and accounting with synthetic storage
+and sources. They are not new PostgreSQL, production, model, browser or PDF
+acceptance. Existing candidate SQL is unchanged; complete offline acceptance is
+owned by material CI. The owner remains unconfigured on SC30. Its product caller
+must preserve request idempotency and must not execute replayed product attempts.
+
 ## Remaining required work
 
-Complete B orchestration with the worker-owned accounting and publication adapter,
-including current authorization, daily/execution registration, model queue,
-cancellation and immutable saved reads. Add a versioned successor migration with exact
+Connect the collection owner to B model queue/admission, exact collected-bundle
+synthesis/review, current product completion and immutable saved reads. Add a versioned successor migration with exact
 collection-step source admission, least privileges and rollback/deploy order.
 Integrate and validate the V2 timing candidate above with durable product
 registration/expiry, current session authorization, exact source permissions and
