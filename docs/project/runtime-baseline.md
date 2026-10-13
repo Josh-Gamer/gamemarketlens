@@ -4,13 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October13 UTC: the separately approved Render shutdown allowance was saved from
-30 to 300 seconds and independently read through the API at 08:25:21 UTC.
+October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
-records unexpected build-filter clearing, the verified Dashboard restoration,
-and the missing API reread after that restoration. ChecksPass and paused
-Blueprint synchronization remain. Repository alignment and the first subsequent
-deployment are tracked there; no active-work shutdown acceptance is implied.
+retains the unexpected build-filter clearing and restoration. The later
+[name/sync readback](deployment-documentation-maintenance.md#production-name-adoption-and-remaining-blueprint-discrepancy)
+closed the missing post-restoration API read: 300 seconds, checksPass and the five
+ignored paths were preserved. Render service and Neon project are now
+gamemarketlens on their original resource IDs; GitHub is Josh-Gamer/gamemarketlens.
+[Actual CI and automatic deployment](deployment-documentation-maintenance.md#blueprint-resource-repair--one-sync-attempted-unresolved)
+passed through the new repository URL. Comparable declared service settings
+match the observed configuration. Blueprint Auto Sync remains paused; its empty
+resource mapping is unresolved and deferred, not a blocker to code delivery.
+No active-work shutdown or production resource-capacity acceptance is implied.
 
 October12 UTC: [SC30 bound-completion adoption](bound-product-completion.md#october12-sc30-adoption-receipt)
 advanced SC29/r6an0060 to SC30/r1bc0061 /

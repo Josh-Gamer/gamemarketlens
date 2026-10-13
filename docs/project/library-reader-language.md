@@ -138,4 +138,46 @@ No dependency, public registration, account policy, model price, slot count,
 session policy, permission, schema or hosting-plan change is part of this slice.
 The direct FF material delivery excludes all B drafts. Prior compatible code
 remains a rollback option on unchanged SC29; no database downgrade is needed.
-After delivery, update only the compact handoff/ledger receipt, then continue B.
+Later delivery and model-recovery observations remain dated evidence in their
+owning records; the current Goal and maintenance policy govern continuation.
+
+## October12 artwork loading alignment
+
+Historical evidence consolidated from artwork-loading-alignment.md; the
+[original record at 7f853b1b](https://github.com/Josh-Gamer/gamemarketlens/blob/7f853b1b5332f046cb17e4ebb0f8704907902322/docs/project/artwork-loading-alignment.md)
+preserves its full provenance. This paragraph supersedes its stale delivery
+pending statement, not its acceptance limits.
+
+The defect was a paragraph with adjacent ActivityIndicator/text and an inherited
+icon top margin. The scoped shrinkable flex text, centered icon and 10px gap
+corrected initial and saved-only artwork loading without request/cache/retry/
+permission/fee/schema changes. Preparation's separate ActivityStatus was unchanged.
+From base efc6cd72, 40 tests in privatePresentation/savedImageRecovery/
+libraryThumbnails and typecheck passed. The same user-confirmed Chrome tab passed
+EN/CN/TW at actual 100%/200%, light/dark and keyboard language focus; all nine
+320/390/640 CSS-pixel cases passed. Center difference was below .01px, no overflow;
+releasing the synthetic response loaded a 1200px image and removed the status,
+with no research/model request or console error. Full suites were CI-owned.
+
+Native PNG signatures, IHDR/chunks/IEND and disk hashes were checked:
+
+| Capture | Pixels / bytes | SHA256 |
+| --- | --- | --- |
+| Initial preview | 1920x869 / 173874 | dd8e9ea0e1f6af455cbbb14e4054667fcbd6bb6e85821f340706d1e407f236fc |
+| Final 100% Traditional | 1920x799 / 262241 | 9f135607174cd14b73135c494edd66cb74f01fe5040b5851c2fc296086535b97 |
+| Final 200% dark Simplified | 1920x799 / 176662 | 71d84f84420775ac0a411656fdcf3e7ec53da28e9a10aa02aac1a381c9969017 |
+
+Excluded preparation attempts remain failures: root-level npm listing returned
+ENOENT; the initial 3-second capture timed out before a bounded 15-second capture
+succeeded; a 200%-zoom viewport override measured 160px, not 320px; a desktop
+Theme locator was absent in the collapsed menu. Corrected directory, measured
+widths and actual Menu/Theme controls supplied final evidence.
+
+Material b720b0aa passed CI38206267285 (13134 backend/two configured skips,
+1542 frontend,162 extension and required static/typing/build/CLI).
+Render dep-db66rgc9v7es739oaa80 was Live October12 05:20:28 UTC. Hosted
+05:21–05:23 UTC existing Resident Evil Requiem original/translation/strategy/
+artwork reads and Evidence fallback passed; the 1920x1080 image decoded and
+loading cleared. Exact geometry remains offline evidence. No new PDF download,
+generation, model, DB/configuration or acknowledgement ran; SC29, PDF/source
+contracts, earlier deletion history and B's independent unfinished work remain.

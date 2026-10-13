@@ -41,7 +41,7 @@ missing steps, unexpected success/skip, failures, cancellation or inconsistent
 frontend/extension outputs. A skipped frontend group is not a new frontend pass.
 The fixed document exclusions and Render filters remain unchanged.
 
-[AGENTS](../../../AGENTS.md#local-feedback-and-ci-acceptance-ownership) now assigns
+[verification selection](../contributing/verification-selection.md#local-feedback-and-ci-acceptance-ownership) now assigns
 complete ordinary offline suites to the actual material CI, with local focused
 feedback. Explicit full-local requirements, concrete wider risks, unavailable
 CI, version/release acceptance and applicable Windows/PG/native/browser evidence

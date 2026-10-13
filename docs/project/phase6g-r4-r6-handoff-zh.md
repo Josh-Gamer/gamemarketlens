@@ -127,7 +127,7 @@ Denshattack 豪华版（IGDB 410845；本体 361826；Steam 2524850）完成选�
 
 使用已验证 cover，缺少时使用已验证 artwork，再缺少则统一居中占位。桌面 120×160、移动 84×112 CSS 像素，保留比例、来源约束和不额外生成报告的行为。
 
-早期线上只证明缓存图可读，旧“新封面 cache miss 待验收”已由后续有界证据收尾：SC12 后真实库中四张 264×352 图以 200 交付；另一次同一关联请求完整记录了 cache miss→获准取图→校验→持久写入→200。两份证据的关联范围分别说明于第 5 节，未捏造日志没有的 report ID。见[封面](library-cover-thumbnails.md)、[尺寸修正](popup-library-layout.md)。
+早期线上只证明缓存图可读，旧“新封面 cache miss 待验收”已由后续有界证据收尾：SC12 后真实库中四张 264×352 图以 200 交付；另一次同一关联请求完整记录了 cache miss→获准取图→校验→持久写入→200。两份证据的关联范围分别说明于第 5 节，未捏造日志没有的 report ID。见[封面](library-cover-thumbnails.md)、[尺寸修正](library-cover-thumbnails.md#october2-popup-and-cover-layout)。
 
 ### 22. 插件品牌、三语言与宽度
 

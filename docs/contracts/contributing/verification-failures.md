@@ -18,6 +18,14 @@ When Setup execution is authorized and needed, obtain its exact nonempty body
 through structured TOML parsing and verify identity before execution; extraction
 alone grants no execution permission.
 
+Treat known stable platform restrictions as environment constraints; do not
+deliberately reproduce them as test attempts. When applicable authority and the
+current tool permit the required execution context, use it directly. Known
+Windows examples include Vitest/esbuild or Vite `spawn EPERM`, TypeScript
+`.tsbuildinfo`, pytest temporary-directory cleanup and mypy cache writes.
+This consolidates the former Python-authority platform paragraph; it never
+authorizes bypassing a policy denial or changing Setup-owned dependencies.
+
 Give each operation a clear purpose, target and side effects. Prefer transparent
 operations without combining unrelated download, installation, execution,
 deletion and audit work. There is no magic command-length safety threshold:

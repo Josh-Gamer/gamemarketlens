@@ -84,7 +84,7 @@ B drafts excluded; SC29/configuration unchanged and the wider Goal remains activ
 
 ## October12 UTC — Private artwork loading alignment
 
-[Primary record](../project/artwork-loading-alignment.md): b720b0aa fixes the
+[Primary record](../project/library-reader-language.md#october12-artwork-loading-alignment): b720b0aa fixes the
 spinner/text gap and vertical alignment without changing request behavior.
 Focused40, actual three-language100%/200%, reflow/theme/keyboard and full actual
 CI38206267285 passed (13134 backend/two existing skips,1542 frontend,162 extension
@@ -384,7 +384,7 @@ and the existing Goal. Full A–D completion is not claimed.
 
 ## October9 UTC — Retention card and homepage note layout
 
-[Primary record](../project/retention-concept-layout.md): material c7f06402
+[Primary record](../project/gamemarketlens-interface-preferences.md#october9-retention-card-and-homepage-note): material c7f06402
 was fast-forwarded/pushed; local 38 tests/typing and final three-language
 100%/200%/320/390/640 CSSpx checks passed. Preparation/capture exclusions remain.
 [Full CI 37992412034](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37992412034)
@@ -1926,7 +1926,7 @@ unchanged. All23-item goal remains active.
 
 ## October2 — Popup width and Library cover scale
 
-[Primary record](../project/popup-library-layout.md): material636dc29ba20508c7bb5306c90ce306c3f67d0441,
+[Primary record](../project/library-cover-thumbnails.md#october2-popup-and-cover-layout): material636dc29ba20508c7bb5306c90ce306c3f67d0441,
 tree0b32734b0f89387316b2c28dc837e255c0281ba6, feature/FF/main.
 CI36966492994/job110711271794 passed10248 backend/two existing skips,902 frontend,
 155 extension,881-file Ruff,684-file Linux/win32 typing, CLI/builds. Render

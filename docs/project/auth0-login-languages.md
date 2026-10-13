@@ -1,8 +1,8 @@
 # Auth0 login languages and website preference
 
 Role: item29 implementation and acceptance record; current observations dated
-October5 2026. [Original scope and matrix](research-experience-backlog.md#item29--auth0-登录页三语言支持及网站语言同步)
-retains the original28 numbers and adds item29. Entry parity and image-lock
+October5 2026. The [historical task index](research-experience-backlog.md#item29--auth0-登录页三语言支持及网站语言同步)
+retains the original numbering and points to this topic for item29 behavior and evidence. Entry parity and image-lock
 adoption are complete; this record does not reopen item3 or cancelled batches.
 The separately dated [October10 brand/reset and native-theme receipt](auth0-brand-reset-return.md)
 owns later display-name, email-code wording, default return-route and theme

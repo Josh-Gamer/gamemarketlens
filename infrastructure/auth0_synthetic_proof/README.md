@@ -58,7 +58,7 @@ Reverse reconstruction binds all fourteen approved substitutions to the original
 AF blob; no unrelated edit is accepted. The contract is not a sixteenth source.
 
 The user subsequently explicitly approved assessing and amending the
-[AGENTS.md file-contention rule](../../AGENTS.md#transient-windows-file-contention-and-write-failures).
+[file-contention rule](../../docs/contracts/contributing/windows-exact-edits.md#transient-windows-file-contention-and-write-failures).
 It now distinguishes confirmed sharing/lock/mapped-file contention from access
 denial. An authorized identical text replacement may recover after verified
 unchanged bytes, with at most three additional attempts after 2/5/10 seconds;

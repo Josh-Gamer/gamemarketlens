@@ -9,11 +9,14 @@ authority and evidence requirements remain binding.
 
 ## Documentation review policy
 
-Read AGENTS, the current handoff and docs index, then only the applicable
-mandatory modules and affected topic owners. Historical records are read on
-demand when their constraints, failures, custody or provenance matter. A filename
-under contracts is not permission to ignore its still-applicable rules; neither
-is it a requirement to read unrelated historical material for every task.
+Read AGENTS for common boundaries and operation triggers. Read handoff's current
+work when continuing a task; use the docs index when navigation is needed.
+Read only triggered rule owners and affected topics. This replaces the former
+universal three-entry reading sequence. Privacy, authority and truthful-evidence
+duties always apply; their detailed procedures are consulted when relevant.
+Historical constraints, failures, custody and provenance are read on demand.
+A contracts path is neither a waiver of applicable rules nor a universal reading
+assignment. Recommendations remain distinct from mandatory conditions.
 
 Only affected documentation needs modification. Review public guides when their
 behavior, run commands, architecture, product boundaries or acceptance claims
@@ -29,8 +32,10 @@ post-push correction rules, as explicitly approved on October13,2026:
    belongs to the runtime baseline; source support to its matrix; work/blockers
    to handoff; tests and adoption receipts to the affected topic. Link elsewhere.
 2. Update an existing topic first. A routine small fix does not automatically
-   create a document. Create a record only when a distinct decision, scope or
-   evidence set needs an owner.
+   create a document. A new record needs an explicit purpose and maintenance
+   owner, and a reason an existing topic cannot reasonably hold it. Change docs
+   for changed behavior, interfaces, configuration, work or evidence, not as
+   mandatory companion edits.
 3. Replace handoff's current state. Completed work leaves the active snapshot
    for its topic/history link; do not append complete delivery narratives.
 4. Ledger records material milestones, adoptions and decisions, not every edit.
@@ -43,9 +48,12 @@ post-push correction rules, as explicitly approved on October13,2026:
    copying large files into archives. Independently retained evidence, fixed
    proof inputs, custody and usable recovery manuals keep their own contracts.
 8. Review an entry for duplication or stale content above these maintenance
-   thresholds: README200 lines, handoff150, AGENTS250, docs index80. These are
-   review triggers, not hard deletion limits. Never remove valid constraints,
-   unknowns or unfinished obligations merely to reduce line count.
+   thresholds: README200 lines and docs index80; aim for roughly100–120 readable
+   lines in AGENTS core and handoff. Report necessary compatibility appendices
+   separately and inspect total characters and actual task reading scope too.
+   These are review triggers, not hard limits. Merge duplication before splitting
+   another file; do not concatenate long lines or hide repeated rules to meet a
+   count. Preserve valid constraints, unknowns and unfinished obligations.
 9. Do not create records of records or recursive status commits. Meaningful
    later evidence corrections are allowed; never preclaim a future CI, deploy,
    merge, push or acceptance result to avoid such a correction.
@@ -57,9 +65,13 @@ user-omitted acceptance remain mandatory. Engineering and verification modules
 apply to their affected tasks; optional recommendations and dated reference
 material do not silently become new gates.
 
-When consolidating or deleting, identify the replacement owner, unique evidence
-and inbound references first. Check changed relative paths/anchors, known callers
-and current-state consistency. Separate inherited broken links from newly
+Replace obsolete current text or label it historical, rather than maintaining
+parallel current versions. At batch closure, check for newly duplicated facts,
+navigation and unnecessary records.
+
+When consolidating or deleting, first identify the replacement owner, unique
+evidence, inbound references and test/tool dependencies. Check changed relative
+paths/anchors, known callers and current-state consistency. Separate inherited broken links from newly
 introduced defects; do not turn a bounded cleanup into a repository-wide rewrite.
 
 ### Public documentation lifecycle status

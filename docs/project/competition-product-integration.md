@@ -604,7 +604,15 @@ SC30. No route, UI, PDF or asset changed; browser/PDF acceptance is not applicab
 to this checkpoint. Code rollback remains compatible with unchanged SC30.
 Periodic content expiry cleanup, autonomous source recovery, orchestration,
 successor catalog/migration and full product acceptance remain required before
-activation. Git/CI/deployment for this checkpoint are pending.
+activation. Material 7f853b1b5332f046cb17e4ebb0f8704907902322 was delivered
+through the feature branch and fast-forward main. Actual CI38379075173,
+job115234688351, passed at 09:58:52 UTC; backend Ruff/format, Linux/win32 strict
+typing, complete pytest and guarded CLI passed. The classifier correctly skipped
+unchanged frontend/extension gates, which are not new frontend acceptance.
+Render started automatically at 09:58:55 UTC; dep-db701ntbedkc73bk6h20 was Live
+at 10:00:26 UTC on that exact commit. Readiness returned204 at
+10:00:46.9692749 UTC. No manual deployment, Blueprint sync or candidate
+database/configuration adoption was performed.
 
 After its safe Git/CI/deployment checkpoint, the user's latest priority is actual
 old-document consolidation/deletion, substantive AGENTS simplification, then the

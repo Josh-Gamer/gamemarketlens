@@ -39,9 +39,10 @@ permission or notification acknowledgement behavior is changed.
 
 ## October 13 maintenance recheck — analysis only
 
-The recheck used pushed d3cc257b and the adopted SC30 baseline. It does not
-repeat the completed composition refactor, narrow accepted profiles or delete
-code. The [deployment maintenance record](deployment-documentation-maintenance.md)
+The initial recheck used pushed d3cc257b; the final maintenance review repeated
+only the affected call-site check at 7f853b1b, with SC30 still the adopted baseline.
+It does not repeat the completed composition refactor, narrow accepted profiles
+or delete code. The [deployment maintenance record](deployment-documentation-maintenance.md)
 owns the new shutdown/environment observations and test results.
 
 - SourceAcquisitionGate still has direct callers in trial identity/runtime,

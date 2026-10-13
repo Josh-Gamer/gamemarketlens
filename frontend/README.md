@@ -259,7 +259,7 @@ workers, isolation, retries and timeout policies are unchanged.
 
 Windows execution, fresh process inventory, default Vitest workers/isolation/
 retries and global timeouts, local cost-first timeout exceptions, and external
-wait budgets follow [AGENTS.md](../AGENTS.md#frontend-report-and-legacy-test-selection).
+wait budgets follow [verification selection](../docs/contracts/contributing/verification-selection.md#frontend-report-and-legacy-test-selection).
 Local and protected builds are both required. Unit tests and DOM-created
 captures do not establish native extension Send, browser Cookie behavior,
 actual 200% zoom, or downloaded disk bytes. The unpacked loopback extension,

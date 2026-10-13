@@ -2,14 +2,17 @@
 
 ## Read this first
 
-This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGENTS.md), [docs index](docs/README.md), [runtime baseline](docs/project/runtime-baseline.md), and the affected contract/obligation owner. There is no need to read the whole archive before an unrelated task.
+This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) for task/risk triggers, [docs index](docs/README.md) for navigation, and the affected fact/contract owner. Runtime work consults the [runtime baseline](docs/project/runtime-baseline.md). There is no need to read the whole archive before an unrelated task.
 
 ## Current work
 
 The [B publication checkpoint](docs/project/competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
-has passed focused local and isolated-database checks on
-codex/competition-publication; material Git/CI/deployment remain pending. Its
-candidate SQL and product budgets stay inactive. The overall Goal is active.
+reached its safe Git/CI/automatic-deployment node. Its candidate SQL and product
+budgets stay inactive. The current branch, codex/document-consolidation-rename,
+completes the bounded maintenance batch: three old documents merged/deleted,
+conditional contributor rules, feature navigation, resource review and branding.
+GitHub is now Josh-Gamer/gamemarketlens. Use the maintenance topic and actual
+commit checks for delivery evidence; the overall Goal remains active.
 
 ## Current state and next steps
 
@@ -18,21 +21,23 @@ sessions and platform facts. [Deployment maintenance](docs/project/deployment-do
 owns the verified shutdown setting and deployment receipt. Blueprint Auto Sync
 stays paused and service deployment remains CI-gated.
 
-1. Deliver the B publication component to its safe Git/CI/deployment checkpoint.
-2. Complete the newly prioritized old-document batch: per-file consolidation,
-   justified deletion and substantive AGENTS simplification. Earlier entry
-   shortening is complete; actual old-document cleanup is not.
-3. Prepare and execute the authorized Josh-Gamer/gamemarketlens repository
-   rename, verifying native Git, actual CI and Render/Blueprint associations.
-   Required production connection changes need an exact diff, rollback and
-   separate approval; no automatic Blueprint sync is authorized.
-4. Resume [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work),
+1. Complete [maintenance delivery verification](docs/project/deployment-documentation-maintenance.md):
+   relative links/anchors, retained evidence and actual CI. The renamed
+   repository's declaration commit has passed CI and automatic deployment.
+2. Continue [remaining B integration](docs/project/competition-product-integration.md#remaining-required-work),
    then C/D, quality-workflow comparison, security and architecture assessment.
    Do not repeat completed management, runtime-capability or reader repairs.
 
+Render/Neon names and the compared service settings are adopted and aligned.
+The [Blueprint association issue](docs/project/deployment-documentation-maintenance.md#blueprint-resource-repair--one-sync-attempted-unresolved)
+is deferred from the critical path under the user's latest direction. Auto Sync
+stays paused; CI-gated code deployment works. No support message was sent, and
+no further agent sync or repair follows from that deferral. Revisit the issue
+when a future approved platform change needs Blueprint adoption.
+
 The [shutdown receipt](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
-retains the unrun active-work shutdown and post-restoration API checks. Do not
-retry the rejected recovery helper or repeat the PATCH that cleared build filters.
+retains unrun active-work shutdown acceptance. The later name/sync reads closed
+the post-restoration API gap. Do not repeat the PATCH that cleared build filters.
 
 This maintenance batch has no authority for production database work, account
 changes, user-data deletion or new provider/model calls. Other drafts remain

@@ -90,12 +90,51 @@ authoritative.
 | Strategy / conditionally enabled | [StrategyResearch](../../frontend/src/StrategyResearch.tsx), [StrategyReader](../../frontend/src/StrategyReader.tsx) | GET or POST /api/v1/reports/{report_id}/strategy | history HTTP, strategic research services | reportOwnedStrategy.test.tsx, strategyResearch.test.tsx | Admitted model work, PostgreSQL |
 | Administrator allowances / conditional grant | [AdministrationAccounts](../../frontend/src/AdministrationAccounts.tsx), [AdministrationAllowance](../../frontend/src/AdministrationAllowance.tsx) | POST /api/v1/administration/allowance/accounts, /read, /preview, /change | [allowance HTTP](../../backend/src/game_market_intel/api/bff_administration_allowance.py), administration identity | [allowance HTTP tests](../../backend/tests/unit/test_bff_administration_allowance.py), AdministrationAllowance.test.tsx | Restricted PostgreSQL role, recent Auth0 confirmation |
 | Notifications/review / conditional grant | [AdministrationIncidents](../../frontend/src/AdministrationIncidents.tsx), [AdministrationNotificationBatch](../../frontend/src/AdministrationNotificationBatch.tsx) | POST /api/v1/administration/incidents/notifications, /notification-prepare, /notification-apply | [incident HTTP](../../backend/src/game_market_intel/api/bff_administration_incidents.py), notification/recovery owners | [notification HTTP tests](../../backend/tests/unit/test_bff_administration_notifications.py), AdministrationNotifications.test.tsx | Restricted PostgreSQL role; separately admitted response lookup |
-| B collection / dormant foundation | No reachable product entry yet | No registered B product API | [competition_collection](../../backend/src/game_market_intel/services/competition_collection.py) | [B record](../project/competition-product-integration.md) owns focused and isolated suites | Candidate source/catalog budgets; not production-adopted |
+| Optional Steam page supplement / current, explicit user action | [JointSteamSupplementPanel](../../frontend/src/JointSteamSupplementPanel.tsx), [extension popup](../../webextension/src/popup/main.ts) | POST /api/v1/research-reports/available-sources with finite steam_supplement actions; extension posts a paired capsule to the exact site tab, not directly to a new API | [bff_joint_supplement](../../backend/src/game_market_intel/api/bff_joint_supplement.py), direct research HTTP, [joint_steam_supplement](../../backend/src/game_market_intel/services/joint_steam_supplement.py) | [panel](../../frontend/src/JointSteamSupplementPanel.test.tsx), [extension orchestrator](../../webextension/tests/orchestrator.test.ts), [backend supplement](../../backend/tests/unit/test_joint_steam_supplement.py) | Chrome/Edge extension permission, active public Steam page, finite pairing; no background collection |
+| B collection / dormant foundation | No reachable product entry yet | No registered B product API | [competition_collection](../../backend/src/game_market_intel/services/competition_collection.py), collection publication | [B record](../project/competition-product-integration.md) owns focused and isolated suites | Candidate source/catalog budgets; not production-adopted |
 | Retained local records / historical formats, supported read/delete | No retired React workbench | Explicit-root local API/CLI only | [local_data_app](../../backend/src/game_market_intel/api/local_data_app.py), cli.py | [legacy guide](../guides/legacy/README.md) | Local filesystem; no restored generation/capture |
+
+## Suggested first five source files
+
+Read these in order for the standard controlled product path:
+
+1. [App.tsx](../../frontend/src/App.tsx): public/protected routing and workspace
+   composition; follow its session boundary before reading private UI state.
+2. [JointReportWorkspace.tsx](../../frontend/src/JointReportWorkspace.tsx):
+   preparation, generation, saved result and report presentation ownership.
+3. [bffTransport.ts](../../frontend/src/bffTransport.ts): finite method/path,
+   size and session-epoch contracts used by the workspace.
+4. [bff_direct_research_http.py](../../backend/src/game_market_intel/api/bff_direct_research_http.py):
+   authenticated route handling, admission and dispatch into the owned runtime.
+5. [joint_game_evidence.py](../../backend/src/game_market_intel/services/joint_game_evidence.py):
+   bounded source/evidence collection and report orchestration.
+
+Then consult [resource composition](../../backend/src/game_market_intel/api/bff_application_resources.py)
+for injected transports, pools and shutdown. This is a reading path, not a second
+inventory of every helper. Update the feature map only when entry points,
+registered routes or ownership actually change.
+
+## API grouping recommendation
+
+A future incremental grouping could use auth/session, research/continuation,
+reports/publication and administration subpackages, with application composition
+and cross-cutting HTTP errors outside those groups. Domain/services and storage
+must not import HTTP groups; composition injects their dependencies.
+
+Do not mechanically move files now. For example, report-history registration
+imports PDF/translation/presentation inside route handlers, while PDF imports
+history HTTP failure helpers lazily. Grouping those modules without extracting
+that shared boundary risks a circular import. String entry points, render_entry,
+CLI, OpenAPI registration, import-mocking tests, verifier scripts and the finite
+CI classifier also need explicit review. Preserve import-compatible facades and
+route tests during a separately approved migration, then remove facades only
+with proved callers and rollback coverage. This batch neither relocates APIs
+nor deletes code. [Runtime convergence](../project/runtime-capability-convergence.md#october-13-maintenance-recheck--analysis-only)
+owns the evidence-based retention candidates, separately from this recommendation.
 
 ## Interface preferences
 
-React language and appearance providers own public presentation preferences only.
+The React language and appearance providers own public presentation preferences only.
 Explicitly marked interface copy uses an exact translation catalog; interpolated
 game names and report/source originals are not translated. Preference changes do
 not remount the workspace or authorize private requests. Han fonts are bounded,

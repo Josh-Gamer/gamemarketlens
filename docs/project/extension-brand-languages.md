@@ -71,7 +71,7 @@ completed. The existing page zoom was not changed; temporary CDP viewport overri
 were cleared. Native Chrome/Edge installed-package appearance and hosted Send
 remain unaccepted; the old unpacked installation requires explicit local reload.
 Item22 could not be reported fully accepted from this fixture alone.
-The later [popup correction](popup-library-layout.md) and
+The later [popup correction](library-cover-thumbnails.md#october2-popup-and-cover-layout) and
 [October5 final audit](phase6g-r4-r6-handoff-zh.md) add installed Chrome width/
 three-language acceptance, the user's Edge three-language appearance confirmation,
 and actual installed Chrome Send followed by hosted report persistence.

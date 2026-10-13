@@ -1,9 +1,9 @@
 # Deployment, documentation and brand maintenance
 
 Role: current bounded maintenance record, started October13,2026 UTC.
-The user approved repository changes and Git/CI delivery, plus the exact GitHub
-About/Website update. Production configuration needs separate approval.
-No production database, account, deletion, model or data-provider operation is
+The user approved repository changes, Git/CI delivery, exact GitHub branding and
+the later rename to Josh-Gamer/gamemarketlens. Production configuration needs separate approval.
+No production database, account, user-data deletion, model or data-provider operation is
 part of this batch. Remaining B/C/D work resumes afterward.
 
 ## Baseline and independent B checkpoint
@@ -14,8 +14,9 @@ The [B foundation](competition-product-integration.md#b-foundation-delivery-boun
 is delivered, not activated. Its owning record retains the passed CI and
 unchanged PostgreSQL evidence. The exact automatic-deployment timeline below
 is the independent platform observation used by this maintenance audit.
-Candidate SQL is not registered or adopted. Remaining B persistence, publication,
-product orchestration, UI/PDF and successor adoption remain open.
+Candidate SQL is not registered or adopted. The later [B publication checkpoint](competition-product-integration.md#b-collection-publication-checkpoint--october-13-2026-utc)
+reached its safe delivery node at 7f853b1b before this consolidation branch.
+Product orchestration, UI/PDF and successor adoption remain open.
 The earlier strategic-comparison worktree and its drafts are untouched.
 
 [Runtime baseline](runtime-baseline.md) owns adopted SC30/session/platform facts.
@@ -37,7 +38,7 @@ rollback must remain compatible with the adopted schema and retained liabilities
 | Existing compatibility routers | Keep where current inbound links or fixed proof dependencies require them; assess redundant text separately. |
 | Old runtime code, database migrations and retained-data readers | Analysis only. No code deletion in this maintenance batch. |
 
-Entry inventory before/after: README 182/123 lines, AGENTS 231/245,
+The earlier entry-only pass (not old-document cleanup) measured README182/123 lines, AGENTS231/245,
 handoff 2698/129 and docs index 44/32 (excluding the final empty split element).
 The combined entry surface falls from 3,155 to 529 lines; mandatory applicable
 contracts still apply. AGENTS retains compatibility anchors, so its line count
@@ -47,10 +48,47 @@ The practical reduction is one current-work snapshot, one production-fact owner
 and one topic owner for each evidence set, instead of repeating receipts and
 stale versions in the README, handoff and architecture overview. The fixed
 seven-document final reading list becomes an affected-document review. No whole
-document was deleted or copied into a new archive: only proved duplicate/stale
-passages were removed, and unique historical evidence remains directly linked.
-Current source-support, responsibility, custody and recovery records were
-reviewed as applicable and retained because they own independent obligations.
+document was deleted or copied into a new archive in that earlier pass. The
+following second pass performs actual consolidation; it does not relabel the
+entry-only result as old-document cleanup.
+
+### Actual file consolidation at 7f853b1b
+
+The tracked docs Markdown inventory changes from445 to442 files. No archive
+copy or extra cleanup document is added. Existing topic owners carry the merged
+material, and frozen7f853b1b links preserve original prose provenance.
+
+| Candidate / role | Actual disposition, unique content and references |
+| --- | --- |
+| artwork-loading-alignment.md / dated UI acceptance | Deleted after merging into [reader/language](library-reader-language.md#october12-artwork-loading-alignment). Retains40 tests, browser matrix, three screenshot hashes, preparation failures, material/CI/deploy and hosted-read scope. Ledger link updated. |
+| popup-library-layout.md / dated extension and cover acceptance | Deleted after merging into [cover thumbnails](library-cover-thumbnails.md#october2-popup-and-cover-layout). Retains dimensions as historical, tests/CI/deploy, four screenshot hashes, real200% NOT VERIFIED, denied extension action, unknown404 references and Chrome/Edge distinctions. Ledger, extension guide and historical handoff links updated. |
+| retention-concept-layout.md / dated layout decision | Deleted after merging into [interface preferences](gamemarketlens-interface-preferences.md#october9-retention-card-and-homepage-note). Retains rejected balancing trial, accepted three-language layout, tests/browser checks, three screenshot hashes, failure and CI/deploy. Ledger link updated. |
+| research-experience-backlog.md / mixed historical queue and migration evidence | Reduced740→432 lines by replacing repeated items1–28 execution narratives with an English historical index and links. Cancelled batches, missing captures, unknown image outcomes and independent failures remain. The unique SC3/SC4 adoption/backup/restore tail is retained. Existing item29/30 anchors remain. |
+| AGENTS.md / normative entry plus historical link routers | Core reduced to81 lines; full file192 lines/15,755 characters versus245/19,873 before. All52 old anchor IDs and destinations remain for unknown external callers; three known repository callers now link directly to rule owners. No unproved broken external link was traded for a line target. |
+| python-authority.md / normative Python ownership | Reduced147→56 lines by removing duplicated frontend/platform instructions. Canonical frontend details now belong only to vitest-processes; known Windows limitations to verification-failures. Exact Python/Setup authority stays here. |
+| Runtime baseline, source support, responsibilities and custody | Retained: each owns independent adopted facts, source limits, unresolved responsibilities or exact retained-object obligations. They are not duplicate current-work diaries. |
+| report-language-translations.md, protected-administration-policy.md, saved-report-visual-live-acceptance.md | Retained in this bounded pass: language/management migrations, failure/fee recovery and image custody have distinct identities and authorization. Further section consolidation needs its own per-reference inventory. No wholesale deletion claim. |
+| Original rule-migration CSV, frozen archives and recovery manuals | Retained because they establish exact migration provenance or usable recovery instructions. Their dated content is reference, not an additional universal checklist. |
+
+Ten of ten screenshot hashes from the three deleted files remain in their new
+owners. Repository inbound links were inspected before removal; no test or tool
+uses those three files as fixed proof input. No actual screenshot, receipt,
+backup, provider response or retained private object was deleted.
+
+For an unrelated read-only discussion, the universal entry is now AGENTS common
+boundaries; handoff is for continuation and the docs index for navigation, not
+three compulsory full documents. A documentation mutation reads authority,
+Windows edits and the documentation owner; delivery adds Git, verification adds
+its two owners, and executing Python adds environment/Python authority. Vitest,
+browser, private-evidence, source fallback and historical modules trigger only
+when used. This replaces both the old universal entry sequence and Python's
+unrelated frontend checklist, without making safety or relevant gates optional.
+The moved rules reduce the combined Python/Vitest/failure modules from359 to313
+lines, rather than reproducing every old paragraph in another file.
+
+Remaining scope is explicitly bounded: the retained large topics above and
+unknown external deep links have not received an exhaustive historical audit.
+No old runtime code, migration, package, API or retained-data reader is deleted.
 
 ## Deployment observations and limits
 
@@ -229,8 +267,57 @@ design: freeze new stage admission, record handoff state, fence late workers,
 and retain fee/report publication invariants. That redesign and active-load
 SIGKILL testing are outside this bounded batch.
 
-## Brand and repository-name assessment
+## Offline resource supplement — October 13
 
+This is a bounded resource review at 7f853b1b, not production capacity acceptance.
+The existing single-render lease in [PdfEngine](../../backend/src/game_market_intel/publication/engine.py)
+rejects a second export immediately rather than queuing it. The BFF prepares
+assets under that lease and rechecks authorization before release. One child
+per process renders with a192MiB process limit, 12-second render timeout and
+bounded cancellation/kill cleanup; Linux also limits CPU to15seconds. The
+24-second preparation budget and Uvicorn25seconds are separate clocks.
+
+Image inputs are bounded to3MiB each,8MiB total and2.1million decoded pixels
+per image. RGB pixel storage alone can approach6.3MB per image before decoder,
+Python, copies and PDF buffers. JSON/base64 transport adds another copy and
+encoding overhead. Preparation caches at most eight single-image presentations
+and admits at most two active acquisitions. These local bounds are not a global
+service-memory reservation shared with the two model execution slots.
+
+The existing offline publication_limits verifier exercised one strict1MiB
+canonical input,300,000 publication characters and three seeded original
+2.1-million-pixel images. Current Windows/Python3.13.11 measurement, sampled
+every10ms: parent peak198,533,120bytes; child-tree peak154,415,104bytes; parent
+increment11,259,904bytes; render3.3347seconds;94pages; PDF2,849,548bytes.
+Image bytes were818,725 /817,860 /818,315. PDF SHA256:
+e54ea9d8173e66b263fe6911dd2de1824a000781269901f82978b866b67895c6.
+The synthetic PDF and measurements.json remain in the task-owned external
+maintenance-resource-20261013 directory. The [earlier maximum-input result](reader-facing-research-pdf.md#isolated-synthetic-final-files)
+remains separately dated, not overwritten.
+
+This measurement includes renderer font work and image decoding, but no live
+BFF baseline, concurrent research/translation, background recovery or Linux
+cgroup behavior. Peaks are independently sampled, not a simultaneous sum or
+a proved worst-case ceiling. Browser font shards live in the browser; PDF fonts
+are loaded by the child. The192MiB child bound does not cap the parent or full
+service. The existing512MiB plan may have limited headroom under overlapping
+work; no production OOM, safe concurrency or required upgrade is proved here.
+
+The focused PDF resource test passed real synthetic three-image export plus
+immediate409 pdf_busy and an available session read while the first export was
+held. CI/Render entry, README/demo identity boundaries, publication limits/assets
+and application-resource tests passed in the same seven-file focused selection.
+No runtime timeout, assertion or worker policy changed. Existing shutdown and
+source/model cancellation tests are reused for unchanged code.
+
+Next decision if measured production pressure emerges: add a shared bounded
+memory/admission budget or isolate PDF work, with explicit throughput/latency,
+512MiB cost and rollback comparison. A paid plan change or independent worker
+needs separate approval. Active-load shutdown, overlap capacity, arbitrary
+font/language worst cases and forced termination remain NOT RUN. The recovery
+worker join hazard above remains open; this resource sample does not resolve it.
+
+## Brand and repository-name assessment
 GitHub About now exactly reads:
 "Evidence-backed game market research with inspectable sources, multilingual reports, and saved research history. A controlled-access portfolio project."
 Website is `https://gamemarketlens.com/`. The saved fields were independently
@@ -239,23 +326,197 @@ read back through the repository connector and a reopened UI dialog on October
 package names, environment keys, database identifiers and historical names were
 not changed.
 
-Do not rename the repository in this batch. A later rename to `gamemarketlens`
-would improve the public entry but requires coordinated native remote updates
-for every worktree/clone, Render's Git-provider/Blueprint association and fresh
-CI/deploy verification. Inspect Actions reusable-workflow/action consumers,
-badges, release/raw links and external integrations first.
-[GitHub's rename documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
-describes redirects for repository web/Git access but not redirects for calls
-to an action hosted in the renamed repository. Do not rely on a redirect if
-the old name is reused. The current Git remote, Render link and repository URL
-remain unchanged. The current repository contains one Actions workflow using
-pinned checkout/setup-python/setup-node actions; no repository-hosted action or
-reusable-workflow reference was found in that workflow. Render visibly links
-the existing repository and main branch. Current docs contain repository links;
-rename redirects are not a substitute for updating maintained entry links,
-remote URLs and provider bindings. External consumers, GitHub Apps/webhooks and
-other clones were not inventoried. Recommend a separate rename window only
-after that inventory; no rename is needed for the approved brand text.
+### Authorized rename preflight — October 13
+
+The user's updated Goal supersedes the earlier assessment-only restriction.
+Target: **Josh-Gamer/gamemarketlens**, same private repository ID1276786507,
+owner, main branch and permissions. Connector readback confirms admin/push,
+the approved About/Website and main7f853b1b; native direct remote agrees.
+Before rename, the target API returned404; the Settings form subsequently
+accepted the exact name as recorded below.
+
+Current Settings show no repository webhooks and GitHub Pages disabled.
+Installed repository Apps are Render, Vercel, ChatGPT Codex Connector, Claude
+and Cursor; installation presence does not establish an active Vercel deployment.
+No App permission or unrelated project binding is changed. The sole Actions
+workflow uses pinned external actions; no self-hosted action/reusable workflow
+or maintained-entry badge depends on the old slug. Historical SHA/release links
+keep their provenance; maintained entry links will use the new URL.
+
+At rename preflight, Render service srv-daj0dkm7bikc73aac6g0 and paused
+Blueprint exs-dairu8p5efls73en668g both linked the old repository/main.
+Service Auto-Deploy remains After CI Checks Pass with the same five ignored
+paths. Their post-rename association and a fresh actual CI/automatic deploy
+must be checked independently; a redirect alone is insufficient.
+
+The checkout shares its common origin configuration with other task worktrees.
+extensions.worktreeConfig is already enabled. Use a new, worktree-only
+gamemarketlens remote and explicit new-URL delivery from the verified main
+checkout; leave shared origin and other task bindings unchanged. Native
+[Git documents](https://git-scm.com/docs/git-config#Documentation/git-config.txt-remoteurl)
+multiple URLs as first-fetch/all-push, so appending a second origin URL is not
+a safe override. Do not rename local directories, packages or database identities.
+
+Recovery: before any new push, a failed name/integration check stops rollout.
+The owner can rename this same repository back to the recorded old name only
+if it remains available; do not create a replacement repository at that name.
+Reverse only task-owned remote/current-link changes. A Render connection write,
+if needed, requires a field-level proposal, independent approval and readback;
+never resume Blueprint sync as recovery. After delivery, revert faulty code by
+a normal compatible forward commit, not force-push or database downgrade.
+[GitHub's rename rules](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
+preserve ordinary repository redirects but exclude hosted-action calls and
+project-site URLs. Unknown external consumers/clones remain outside this audit.
+
+### GitHub rename execution
+
+On October13 the GitHub Settings form accepted gamemarketlens and completed the
+rename. Connector readback returned the same repository ID1276786507, owner,
+private visibility, main branch, admin/push permission and exact approved
+About/Website. Native ls-remote and fetch through the **new URL** resolved
+7f853b1b5332f046cb17e4ebb0f8704907902322, equal to HEAD, FETCH_HEAD, main,
+origin/main and the new worktree-only gamemarketlens/main.
+
+The task's scoped remote uses the new URL; shared origin and other worktrees
+retain their prior configuration. Render service and Blueprint links both
+automatically changed to Josh-Gamer/gamemarketlens/main without a configuration
+write. The service still shows After CI Checks Pass and the same five ignored
+paths; the Blueprint remains Sync paused. Old deployment commit links remain
+historical. The later [declaration delivery](#blueprint-resource-repair--one-sync-attempted-unresolved)
+passed actual CI and automatic deployment under the new repository URL, closing
+the gate that metadata and redirect success alone could not establish.
+
+### Production name adoption and remaining Blueprint discrepancy
+
+The user independently approved these two exact fields and their readback:
+Render service Name and Neon Project name, both gmi-portfolio → gamemarketlens.
+During this name-only step, only the two Dashboard name forms were saved.
+No sync, replacement resource, database operation, account change or new paid
+workload was performed; the later separately approved sync is recorded below.
+
+For Render service srv-daj0dkm7bikc73aac6g0, the read-only API baseline at
+**10:48:43.5893112 UTC** and independent readback at **10:49:55.9169820 UTC**
+matched on every selected field except Name. Shutdown remained300seconds,
+checksPass stayed enabled, ignored paths retained the exact five exclusions,
+included paths stayed empty, plan0.5c-512mb/one instance/Oregon/Python and
+build/start/health commands were unchanged. This also closes the missing
+post-filter-restoration shutdown API read noted in the earlier receipt.
+The helper issued GET only, kept the credential in memory and disposed it on exit.
+
+Reloaded Dashboard showed gamemarketlens on the same service. Its default URL
+remained gmi-portfolio.onrender.com, internal address gmi-portfolio:10000, and
+custom domains gamemarketlens.com/www.gamemarketlens.com. The repository/main
+association remained Josh-Gamer/gamemarketlens. No default-domain migration ran.
+The matching render.yaml declaration changes only service name; no fromService
+reference exists there. Custom/www homes and /login returned200; custom/default
+readiness returned204. The shell response adapter did not expose a final
+redirect host, so those statuses do not prove the complete hosted login flow.
+
+**Blueprint resource mapping is NOT VERIFIED.** The service retains its
+Blueprint-managed link to exs-dairu8p5efls73en668g, but that Blueprint's Resources
+page showed no resources. An independent Blueprint GET at
+**10:54:28.1787813 UTC** confirmed resources=[], status=paused, autoSync=false,
+new repository/main and render.yaml path. Last sync remains
+2026-09-25T09:20:02.655542Z; its historical detail shows updates to gmi-portfolio.
+No pre-rename resource-list snapshot was captured, so this is not proof that the
+rename caused detachment. Service configuration readback passed, but the
+conflicting mapping observations prevent claiming full association acceptance.
+At that observation, configuration writes stopped without a sync or reattachment.
+The later separately approved sync and actual CI-gated deployment are recorded
+below; neither healthy service access nor a deployment repairs this discrepancy.
+
+Neon General settings were reloaded after saving Project name; they show
+gamemarketlens on unchanged project spring-water-72485860. Overview readback
+retains production branch br-square-heart-armkku0s, one database/compute,
+AWS us-west-2, PostgreSQL18, Launch plan,0.25–1CU and7-day restore history.
+No SQL, connection string, role, database or endpoint was read or modified.
+Auth0 read-only Dashboard verification found main Regular Web Application and
+tenant Friendly Name already **GameMarketLens**; no repeat write was needed.
+Tenant/application identities, connections, callbacks and internal apps remain.
+
+Name recovery is field-scoped: restore the affected Name to gmi-portfolio on
+the same resource only if proved necessary, and restore its YAML declaration
+through normal Git/CI. Stop on a failed mutation or recovery. Non-secret
+before/after/comparison receipts and screenshots remain under task-owned
+repository-rename.
+
+<a id="blueprint-resource-repair--prepared-not-applied"></a>
+
+### Blueprint resource repair — one sync attempted, unresolved
+
+The user's later request prioritizes repair of the empty list. The original
+service's Blueprint link and the original Blueprint Resources/API disagree.
+No before-rename resource-list snapshot exists, so rename causation is unknown.
+The official GET schema includes resources; the empty array is not an invented
+response field. The [public API](https://api-docs.render.com/reference/update-blueprint)
+has no resources-array write or association-only repair. The
+[documented existing-resource flow](https://render.com/docs/infrastructure-as-code#adding-an-existing-resource)
+uses a sync; no private endpoint, detach/recreate or replacement service was used.
+
+Declaration commit **d9a00a6091fdfbd8582c8bcb71d62161b3e981b0** changes only
+services[0].name to gamemarketlens. Native FF/push through the new URL and fresh
+native/connector main readback agreed. Both configuration test owners passed.
+[CI38387990328](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38387990328)
+completed successfully at11:19:52 UTC: backend13,553 passed/two configured skips,
+complete typing1,165 files on both targets, frontend133 files/1,582 tests,
+extension15 files/162 tests, CLI and all build/loader gates passed.
+Render [dep-db717oeq1p3s73erjhv0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db717oeq1p3s73erjhv0)
+shows Auto-Deploy at11:20:01 UTC and Live at11:21:28 UTC for that exact SHA.
+This closes the new-name native Git/actual CI/automatic-deployment gate.
+
+The user approved **one** controlled Manual sync after that delivery, while
+keeping Auto Sync No and the original service ID. Any creation, deletion,
+other resource or unapproved drift would stop it; a failed/unchanged outcome
+must not be retried. No new resource or change preview appeared.
+
+Preflight API at11:19:19.1536361Z confirmed the expected service settings and
+resources=[] / autoSync=false. Eleven declared service fields matched the
+independent read, including name, branch, runtime, plan, instance count,
+300seconds, health, checksPass, build/start and five ignored paths.
+Dashboard separately read NODE_VERSION24.21.0, PYTHON_VERSION3.13.11 and
+PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt, then hid each value again.
+No credential or unrelated variable was revealed. Mode/ingress remain
+sync:false and existing unlisted variables are unmanaged.
+
+The Manual sync button was clicked once after Live. It briefly showed Loading,
+then returned without a new plan or sync entry. One later page reload still
+showed only the historical syncs. Independent API at11:24:21.5051189Z found
+**resources=[]**, the same lastSync2026-09-25T09:20:02.655542Z, status=paused
+and autoSync=false. All selected service fields were unchanged, including
+300seconds, checksPass, filters, plan/instances, build/start/health and URL.
+No new sync ID was available. This is **UNRESOLVED**, not successful repair.
+No second agent-operated sync, configuration rollback or Auto Sync enablement ran.
+
+The read-only helper initially failed auto-review before creation/launch.
+After the user's explicit retry and managed permissions, its allowlisted GET
+script was created, syntax-checked and launched through reviewed escalation.
+The user supplied the existing key through hidden input; only non-secret fields
+were saved, the after-read completed, and the helper disposed its credential.
+Non-secret before/after/comparison receipts and screenshots remain under the
+task-owned repository-rename directory. No rejected command was disguised.
+
+The user declined external support contact and directed independent work to
+continue when the compared configuration agrees. No message was sent. The
+eleven service fields and three declared non-secret environment values agree;
+sync:false placeholders and other private variables were not verified.
+
+The user subsequently reported another Manual sync click. A fresh Dashboard
+read still showed the four historical sync entries and no new deployment.
+The user then renamed the Blueprint display name to **gamemarketlens**. Readback
+confirmed the original Blueprint ID, new repository/main, render.yaml path and
+Sync paused. Its display-name change did not change those observed bindings.
+The service's unchanged default URL is not a YAML service-name mismatch.
+These user actions are distinct from the single agent-operated sync above.
+
+Keep Auto Sync paused. The independently verified checksPass code deployment
+continues; future YAML changes need explicit adoption and readback. Per the
+[official manual-sync instructions](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync),
+Auto Sync No permits Manual Sync, so pausing alone does not explain the empty
+resource list. The association issue is unresolved and deferred from this
+delivery's critical path. No further agent sync, support contact, detach/recreation
+or automatic-sync enablement is authorized by that deferral. Revisit it when
+an approved platform change needs Blueprint adoption, with a concrete recovery
+plan. This disposition is not successful association repair.
 
 <a id="rule-amendment-map"></a>
 
@@ -281,9 +542,15 @@ The concrete clause replacements are:
    are unchanged; simulated width is still not real zoom.
 5. original-entry-context is explicitly historical navigation. Its copied
    wording cannot create a second conflicting mandatory checklist.
-6. The unchanged rules below retain their own applicability and exceptions;
-   reference material is not silently elevated to a new gate, and mandatory
-   modules are not collectively downgraded to recommendations.
+6. AGENTS replaces its unconditional three-entry reading sequence with common
+   boundaries, continuation-specific handoff and task-triggered owner modules.
+   Privacy, custody and historical records still apply when their risks arise.
+7. Python-authority's frontend execution rules move to the existing Vitest owner;
+   its platform-failure paragraph moves to verification-failures. Python-only
+   work no longer reads an unrelated frontend checklist. Operative conditions
+   remain; frozen history retains the old timing evidence without a second rule.
+8. Other owners retain their applicability and exceptions. Reference material
+   is not elevated to a gate; mandatory modules are not collectively downgraded.
 
 | Rule owner | Applicable classification / retained duty |
 | --- | --- |
@@ -366,6 +633,17 @@ handoff-edit command rejected before execution, and overly strict edit-helper
 postconditions when an inserted heading retained its old substring. Smaller
 literal edits and independent complete diff/readback checks confirmed the
 intended bytes; no failed command was relabeled as a test pass.
+
+Final consolidation verification at d9a00a60 plus this documentation diff:
+453 focused CI-contract, Render-entry and identity/static-boundary tests passed.
+The first probe used the wrong distribution name, and an initial pytest command
+used a unit-test path instead of its integration path (zero tests ran). Corrected
+repository-derived identities/paths passed; no dependency repair occurred.
+An inline link-audit invocation had a JavaScript quoting error before execution;
+the corrected read-only audit checked24 changed Markdown files with no broken
+relative path or anchor. All52 AGENTS IDs and all10 merged screenshot hashes
+remain. A trailing blank line found by diff --check was removed. Complete actual
+CI and deployment for this consolidation remain post-push gates, not local passes.
 
 No product layout changed, so no new zoom/keyboard/reflow acceptance is required.
 No new isolated PostgreSQL migration run, paid call or active-load SIGKILL test

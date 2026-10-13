@@ -128,4 +128,58 @@ is still required; the initial failed run remains history.
 
 ## Outstanding acceptance boundaries
 
-Earlier R6 and brand-copy evidence remains historical acceptance of its exact trees. This local acceptance record does not certify a production update. Earlier omitted/unrun gates remain, including G17AG amended-byte regression **OMITTED BY USER — NOT PASSED**, native Save As, live IGDB/PDF, and broader public/human/source acceptance. Temporary task evidence is retained outside the repository. No tag or Release contract applies.
+Earlier R6 and brand-copy evidence applies to its exact trees. The original
+G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**.
+Native Save As, live IGDB/PDF and broader public/human/source gates keep their
+dated scope; later layout evidence below does not close them. Temporary proof
+is retained outside Git. No tag or Release contract applies.
+
+## October9 retention card and homepage note
+
+Historical evidence consolidated from retention-concept-layout.md
+([original bytes at 7f853b1b](https://github.com/Josh-Gamer/gamemarketlens/blob/7f853b1b5332f046cb17e4ebb0f8704907902322/docs/project/retention-concept-layout.md)).
+This is a bounded presentation amendment, not new retention or research policy.
+
+Scoped heading/paragraph margin resets reduced the Library card's effective
+heading/body gap from28px to12px with16px padding (Simplified height127.81→95.81px).
+A balanced-retention-text trial produced unnecessarily short lines and was
+rejected; pretty wrapping retained width without a one-character tail.
+The homepage concept note was shortened in all three languages to disclose
+original fictional art for visual reference, with no research claims. It stays
+in the desktop two-column heading, right aligned with the third illustration
+(within .02px), one line at observed100% and two at200%; below760px it is left
+aligned in the existing stacked layout. No nowrap, smaller font, forced break,
+fixed height, Methodology-introduction or column/breakpoint change.
+
+Final typecheck and38tests/four files passed in14.56s; earlier14-case iterations
+do not replace final evidence. User-confirmed100%/200% in the same Chrome tab
+was renewed after the final wrap/alignment/copy changes. EN/CN/TW, all18
+page/language/320/390/640 cells and subsequent nine-cell homepage matrices
+passed with full text, no overflow, working keyboard/menu focus and empty console.
+Fixture traffic was session/confirmation/capacity/list/saved-image reads only.
+Viewport overrides were reset. No live provider or generation ran.
+Native PNG validation and external retained hashes:
+
+| Final Simplified capture | Pixels | SHA256 |
+| --- | --- | --- |
+| Library100% | 1585x149 | 2f5e508bb20a6cb494a4a24a596b79f9ef7cff0d5bd55fcb78a9fd2262780c00 |
+| Homepage100% | 1830x920 | 96ab690a7af5a2734bd36554faa4e19acdf6c79bf3cdb69415b65ed005c34ad9 |
+| Homepage200% | 1806x328 | c332139b42ed300910c6e0718e8e254e4db2f4f352b81f184b67ccf7e9963d71 |
+
+Preserved preparation failures: wrong Python distribution-name probe; two
+rejected exact-edit anchors; Vite's unrelated old finite-risk fixture importing
+removed StrategyResearch (not accepted); absent desktop-language locator in
+compact200% menu and ineffective pointer menu action (keyboard passed).
+OS scaling was initially mistaken for page zoom in a crop; two narrow crops
+omitted the heading;160/195px viewport attempts and a kicker-as-paragraph
+geometry probe were excluded. Corrected full-area captures and measured
+geometry supplied acceptance; no environment repair or test weakening occurred.
+
+Material c7f06402, from base6df2d55f, passed CI37992412034:12411 backend/two skips,
+1421 frontend,162 extension and applicable typing/static/build/CLI. Render
+Auto-Deploy dep-db4louek1f9s7386sdcg was Live21:29:51 UTC October9; hosted
+homepage/card readback passed. Intermittent connector/browser reads recovered;
+an optional heading-key scroll failed while independent geometry succeeded.
+SC23/source/fee/two-slot/USD7 hosting boundaries were unchanged at that date.
+PDF/native download, DB migration and live generation were **NOT RUN** for this
+presentation slice; ordinary-account/data-exit/recovery/Release duties remain.

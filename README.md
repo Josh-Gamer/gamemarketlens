@@ -68,7 +68,7 @@ records its paused state and proposed configuration work.
 | Find a feature's code and tests | [Architecture and feature navigation](docs/architecture/overview.md) |
 | Maintain or continue work | [AGENTS](AGENTS.md), [current handoff](PROJECT_HANDOFF.md), [documentation index](docs/README.md) |
 | Operate or recover retained data | [Operations](docs/operations/README.md), [custody](docs/project/custody.md), [local data maintenance](docs/guides/legacy/README.md) |
-| Inspect a dated decision or release | [History](docs/history/milestone_history.md); the existing [v0.9 release](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research) retains its original evidence scope |
+| Inspect a dated decision or release | [History](docs/history/milestone_history.md); the existing [v0.9 release](https://github.com/Josh-Gamer/gamemarketlens/releases/tag/v0.9-provider-neutral-game-research) retains its original evidence scope |
 
 ## Local quick start
 

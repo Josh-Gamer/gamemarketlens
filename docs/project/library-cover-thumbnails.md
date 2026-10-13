@@ -104,5 +104,55 @@ source permission or quota change is part of this slice.
 Workflow and backlog describe the new behavior. AGENTS, architecture, root README,
 positioning, source support, runtime baseline and sample classification were
 reviewed unchanged: this is presentation, not research evidence or public-use
-acceptance. Other approved items remain open, including translated reports/PDF,
-Steam decisions, edition pricing and extension branding.
+acceptance. The pending items here describe the October1 checkpoint; later
+acceptance is linked from the historical task index.
+
+## October2 popup and cover layout
+
+Historical evidence consolidated from popup-library-layout.md
+([original bytes at 7f853b1b](https://github.com/Josh-Gamer/gamemarketlens/blob/7f853b1b5332f046cb17e4ebb0f8704907902322/docs/project/popup-library-layout.md)).
+These dimensions are the October2 checkpoint; the later
+[reader amendment](library-reader-language.md#approved-scope-and-baseline) owns
+current cover/loading layout. Extension behavior remains owned by
+[extension branding](extension-brand-languages.md).
+
+From ddf06c58, popup width became 400px with a percentage maximum, removing the
+100vw intrinsic-autosizing dependency. Covers changed from 68/48px to 120/84px
+at the existing 640px breakpoint; 3:4 containment and finite image permissions
+were preserved. Missing-icon grid tracks were centered with a 32px icon.
+Both typechecks, six Library tests/two files, 33 popup/language tests/two files
+and extension build passed without retries or dependency repair.
+Synthetic EN/CN/TW, 320/390/640 and desktop checks passed: 84x112/120x160 tiles,
+center delta zero, lineage/Manage/Open-to-Delete focus, popup Enter Check/Send
+and focus return; ordinary compact preparation was unchanged. No console
+warnings/errors or live source/model/database work occurred.
+Actual Chrome 200% was **NOT VERIFIED**; ordinary-page width was not installed
+popup proof. User reload later confirmed normal installed Chrome width.
+Earlier denied extension-manager access was not retried or bypassed.
+
+Native PNG signature/chunk/IEND, disk hash and visual review:
+
+| File (external gml-popup-library-6fa647fc-c418-48c4-9298-300a8ed77f3c) | Pixels | SHA256 |
+| --- | --- | --- |
+| library-390.png | 390x1200 | 0b674ab438b26f061006e3f69b8170870ab707df5b8dceb46ea58496d69658f5 |
+| library-desktop.png | 1100x1100 | f94962469d8b956e5072c501ac7643619e546a619c5440b516ae0abbd886e84c |
+| popup-400.png | 400x1080 | 3ea85fcaf2e1ee75c2e5de3da9163dafad9153e0d01391ccfdefb6422e0988ea |
+| library-account-a.png | 1920x1850 | c6331cc43a880d9fc1de13ce6dcb2ef0dae4d23842b3d73405cb181211abcc8b |
+
+Material636dc29 passed CI36966492994/job110711271794:10248 backend/two skips,
+902 frontend,155 extension,881-file Ruff,684-file Linux/win32 typing, CLI/builds.
+Render Auto-Deploy dep-davjn1ojo6nc738lv600 was Live October2.
+Hosted renewed account A showed3/5 reports, 120x160 tiles at1536px, icon center
+delta below .001px and stable lineage. Two cached 1920px Genshin images loaded;
+Hollow Knight retained its missing-image state. Two presentation404s remain
+historical unknowns:65ea2156-556f-49cf-9a6f-984bcfc19e5e and
+64915633-f985-4f3b-8c65-69eabc5a3a6c. This was not a clean console or fresh
+acquisition proof. No report was generated/deleted. Two fixture servers/tabs
+stopped; viewport reset and user tabs preserved.
+
+The [October5 final audit](phase6g-r4-r6-handoff-zh.md) subsequently accepted
+bounded saved-image miss/acquisition/store/200, separately observed264x352
+covers, installed Chrome Send with saved publication and user-confirmed Edge
+three-language appearance. It closes only those pending dispositions; the old
+404s, unverified zoom and lack of Edge Send evidence remain. The missing retired
+sample path was resolved to docs/guides/legacy without claiming a product test.
