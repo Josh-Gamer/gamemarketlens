@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October13 UTC: the separately approved Render shutdown allowance was saved from
+30 to 300 seconds and independently read through the API at 08:25:21 UTC.
+The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
+records unexpected build-filter clearing, the verified Dashboard restoration,
+and the missing API reread after that restoration. ChecksPass and paused
+Blueprint synchronization remain. Repository alignment and the first subsequent
+deployment are tracked there; no active-work shutdown acceptance is implied.
+
 October12 UTC: [SC30 bound-completion adoption](bound-product-completion.md#october12-sc30-adoption-receipt)
 advanced SC29/r6an0060 to SC30/r1bc0061 /
 gml-security-v30-bound-completion in the separately approved10:33:45-10:51:02Z

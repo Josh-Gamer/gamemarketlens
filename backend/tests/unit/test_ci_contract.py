@@ -480,7 +480,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert service["plan"] == "0.5c-512mb" and service["branch"] == "main"
     assert service["numInstances"] == 1
     assert service["healthCheckPath"] == "/health/ready"
-    assert service["maxShutdownDelaySeconds"] == 30
+    assert service["maxShutdownDelaySeconds"] == 300
     env = {v["key"]: v for v in service["envVars"]}
     for key in ("GMI_BFF_MODE", "GMI_RENDER_INGRESS"):
         assert env[key] == {"key": key, "sync": False}

@@ -54,6 +54,9 @@ reviewed as applicable and retained because they own independent obligations.
 
 ## Deployment observations and limits
 
+The following audit predates the approved configuration write. The shutdown
+receipt below supersedes its unconfirmed allowance; other bounded findings remain.
+
 Sources checked October13:
 [Render deploy lifecycle](https://render.com/docs/deploys),
 [Blueprint specification](https://render.com/docs/blueprint-spec), and
@@ -92,8 +95,10 @@ do not establish survival of active work across platform-forced termination.
 
 ## Repository and live configuration comparison
 
-Only non-secret settings were inspected. "Unconfirmed" is not a mismatch and
-must not be silently filled from repository defaults or an old receipt.
+This table preserves the pre-write audit, when render.yaml declared 30 seconds.
+The later shutdown receipt supersedes that row with the saved 300 and records
+the filter incident/recovery. Other unconfirmed values are not mismatches and
+must not be silently filled from defaults or old receipts.
 
 | Setting | render.yaml | October 13 independent observation |
 | --- | --- | --- |
@@ -124,86 +129,74 @@ shows **Auto-Deploy** at **06:38:15 UTC** and its live log at **06:39:43 UTC**.
 The dashboard displays EDT; these times are converted to UTC. This demonstrates
 one actual CI-gated automatic deployment, not a guarantee about every future run.
 
-## Shutdown adoption proposal — NOT APPLIED
+<a id="shutdown-adoption-proposal--not-applied"></a>
 
-Proposed scope: only service `srv-daj0dkm7bikc73aac6g0` field
-`serviceDetails.maxShutdownDelaySeconds` to **300**. The public
-[Update service schema](https://api-docs.render.com/openapi/render-public-api-1.json)
-places this field inside serviceDetails for web services. The exact proposed
-request is PATCH /v1/services/srv-daj0dkm7bikc73aac6g0 with only this JSON body:
+## Shutdown setting — saved 300, deployment verification pending
 
-```json
-{"serviceDetails":{"maxShutdownDelaySeconds":300}}
-```
+The user separately approved this production setting and supplied the existing
+API access through local hidden input. On October 13, the authenticated GET at
+**08:24:05.0624906 UTC** established the original value **30** for service
+`srv-daj0dkm7bikc73aac6g0`. Main/FETCH_HEAD/direct remote and GitHub agreed on
+43247d01; material cfd3d8f was Live with no deployment in progress.
 
-The authenticated GET of that same service must first establish S at
-serviceDetails.maxShutdownDelaySeconds. Do not read or print unrelated fields.
-The [Update service reference](https://api-docs.render.com/reference/update-service)
-separates saving configuration from deploying it: a successful PATCH alone
-does not prove the running instance adopted the change. No authenticated
-request or configuration write was made while checking this public schema.
-Keep Uvicorn request cancellation at **25**, Blueprint Auto Sync **No** and
-service auto-deploy **checksPass**. No migration, new worker, scaling, environment
-replacement, model call or source acquisition is included. The repository's
-30-second declaration remains unchanged until the separately approved adoption
-can record the exact current platform value and its restoration path.
+At **08:25:08.5593853 UTC**, one PATCH submitted only
+`{"serviceDetails":{"maxShutdownDelaySeconds":300}}`. Independent GET at
+**08:25:21.4516006 UTC** confirmed **300**, but also exposed unexpected
+`buildFilter: null`. Other selected service fields were unchanged. The helper
+stopped at its drift check without retry, disposed its in-memory credential,
+and did not deploy. This is a failed preservation check, not a clean adoption.
 
-300 seconds is the documented platform ceiling and a bounded mitigation for
-already-owned work, not a claim that the longest product request can drain.
-A remaining research or translation operation can consume 270 seconds, later
-stages can require another queue, and recovery/client/database cleanup also
-takes time. No fixed five-second cleanup margin is established. Forced
-termination must still retain durable execution and monetary liabilities.
-Increasing the allowance can lengthen old-instance overlap; it does not add
-normal service capacity or grant a plan/budget change.
+A recovery helper's creation and launch were rejected before execution by
+automatic approval review with only "blocked by policy". It was not reformulated
+or executed. Under the user's direct Dashboard-recovery instruction, the original
+five ignored paths were restored through the existing Settings form:
+AGENTS.md, PROJECT_HANDOFF.md, PROJECT_PHASE_CONTEXT.md, README.md and docs/**;
+included paths remain empty. Reloaded Dashboard readback confirmed those paths,
+After CI Checks Pass, and Blueprint Sync paused. The recovery observation was
+recorded at **08:36:19 UTC**; Live remained cfd3d8f / dep-db6tsm4s728c739ag56g,
+with no additional deployment observed. The user clarified that 300 remains
+the approved target. It was not rolled back to 30 or patched a second time.
 
-Preconditions and exact change:
-1. Obtain a non-secret authoritative service read of the existing shutdown
-   value, call it S, and preserve that value with observation time. Do not infer
-   S=30 from the YAML. If unavailable, stop before any write.
-2. Reconcile current main, passed material CI and Live commit. Confirm no
-   deployment is in progress. Re-read the fields above and check supported
-   update semantics. Use existing authorized access only; no new API key or
-   permission is implied.
-3. After the user's separate production approval, send only the nested
-   field-scoped PATCH shown above; never submit the entire Blueprint or a full
-   service/environment object. If existing authenticated access cannot perform
-   that operation, stop for a specific operator-assisted alternative.
-4. Independently GET the service and confirm 300 plus preserved sync/deploy/
-   build/start/health/plan/branch values. Treat this as saved configuration,
-   not deployed-instance proof. The API write does not itself trigger a deploy.
-5. Update the corresponding YAML declaration and its exact contract assertion
-   through normal Git/CI. That business-classified commit uses the existing
-   checksPass automatic deployment; verify its exact SHA and Live result.
-   Do not call the deploy API, manually restart, or resume Blueprint sync.
-   If automatic deployment does not occur, stop and request a specific remedy.
-   Record the first confirmed deployment using the saved configuration; do not
-   assert it retroactively protected the outgoing old instance.
+Evidence boundaries:
+- Last independent API shutdown value: 300 at the timestamp above. The Dashboard
+  has no shutdown field; another API GET after its filter restoration was
+  **NOT RUN**. Dashboard restoration is not that missing API read.
+- The prior field-only PATCH is retained as incident evidence, not a safe recipe
+  to repeat. Omitted build filters were not preserved in this observed call;
+  the exact upstream cause is unknown.
+- Non-secret before/attempt/after/failure/recovery receipts and the restored
+  filter screenshot are retained in the task-owned external adoption evidence.
+  No API credential is stored in repository evidence.
+- This slice aligns render.yaml and its two exact assertions with the saved 300.
+  Its own Git/actual CI and normal automatic deployment remain pending until
+  independently observed. No complete service object or Blueprint sync is used.
 
-Verification after adoption:
-- Confirm an ordinary authorized business commit still waits for its actual CI,
-  then automatically deploys; check exact SHA, trigger and health/live records.
-- Observe old-process shutdown/startup logs when available. No new paid work is
-  created merely to test deployment. An idle restart cannot establish that an
-  active multi-stage request survives SIGKILL.
-- Reuse the offline cancellation, admission, resource-order, queue, recovery
-  and saved-read gates below. If an independently authorized active-work test
-  becomes necessary, specify its request, cost and failure recovery separately.
-- Check existing reports/readiness without mutation. Preserve unknown fees,
-  audit history and distinct execution/report outcomes.
+Keep Uvicorn request cancellation at **25**, Blueprint Auto Sync **No**,
+service auto-deploy **checksPass**, one instance and the existing plan.
+No migration, environment replacement, worker, scaling or paid test is included.
+300 seconds is the documented platform ceiling and a bounded mitigation, not
+a guarantee that a full multi-stage request can drain. Research/translation
+can each consume 270 seconds, later stages can queue, and cleanup takes time.
+No fixed five-second cleanup margin is established. Forced termination still
+requires durable execution/fee recovery.
 
-Restoration:
-- On unexpected field drift or failed validation, stop further adoption.
-  Restore only serviceDetails.maxShutdownDelaySeconds to the recorded S with
-  the same nested PATCH and independently GET it. Restoration of saved
-  configuration is distinct from confirmed instance adoption; use the normal
-  CI-gated configuration-declaration commit for the required deployment.
-- Keep Auto Sync No and checksPass throughout. Do not use whole Blueprint sync
-  as rollback. A compatible code rollback is separate from configuration
-  restoration and must not downgrade the database or erase held fees.
-- If YAML was updated, restore its declaration to S with normal Git/CI; if the
-  platform restoration cannot be independently read, report UNKNOWN and do
-  not open another adoption attempt automatically.
+Remaining verification:
+1. Let the ordinary business-classified declaration commit pass actual CI and
+   automatically deploy; verify its exact SHA, trigger, readiness and Live
+   record. Do not use the deploy API, manual restart or resume Blueprint sync.
+2. Inspect available old-process shutdown/startup logs. An idle deployment
+   cannot prove active multi-stage survival or exactly-once external calls.
+3. Reuse unchanged lifecycle/cancellation/recovery evidence below and run the
+   affected entry/configuration gates. Retain any unavailable API/log/read gate
+   as unverified; do not generate paid work just to exercise shutdown.
+
+Recovery remains configuration-scoped. The recorded prior allowance is 30;
+if a later failure requires restoring it, first establish supported update
+semantics that preserve the five filters and obtain independent readback.
+Do not blindly reuse the incident PATCH, bypass the rejected helper, sync the
+whole Blueprint, or downgrade the database. Saved configuration and deployed
+instance behavior remain distinct. Restore the repository declaration through
+normal Git/CI only when the platform restoration is actually established.
 
 ## Shutdown lifecycle findings
 
@@ -305,6 +298,24 @@ The concrete clause replacements are:
 
 ## Offline verification and delivery boundary
 
+The October 13 declaration follow-up passed **451 focused tests** with the
+canonical pytest options: CI contract, Render entry, both installed-Uvicorn/
+lifespan shutdown paths and saved-history resource draining. Ruff format/check
+passed both changed test files. No lifecycle code changed, so the broader
+maintenance cancellation/queue/recovery evidence below remains applicable.
+Complete typing/backend/frontend/CLI acceptance belongs to this material CI;
+no new UI zoom, PostgreSQL migration or paid workload is required for this
+declaration change.
+
+The first attempt failed fixture setup because its new basetemp parent was
+absent. Creating that task-owned parent resolved the preparation error.
+An intermediate successful run cleared addopts for verbosity, also enabling
+pytest cache; it is excluded from canonical acceptance. The final run retained
+the repository's no-cache option and passed 451 in 4.39 seconds. Neither test
+assertions nor timeout/worker policy changed. Initial sandboxed Git status/diff
+could not treat the external active checkout as a worktree; normal reviewed
+execution in that same checkout succeeded without moving its drafts.
+
 - The revised shutdown integration test passed both paths: normal lifespan
   draining and the installed Uvicorn Server.shutdown cancellation path. A
   blocked synthetic model retains its resources until completion, new reads
@@ -351,4 +362,5 @@ No product layout changed, so no new zoom/keyboard/reflow acceptance is required
 No new isolated PostgreSQL migration run, paid call or active-load SIGKILL test
 was performed. Existing bounded migration/reader evidence is retained at its
 owner. Task-owned external test/proof artifacts remain available; nonessential
-cleanup was not performed. Production shutdown adoption is still NOT APPLIED.
+cleanup was not performed. The later shutdown receipt records the saved setting
+and recovery; deployment and active-work acceptance are separate observations.

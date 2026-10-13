@@ -7,7 +7,7 @@
       "plan": "0.5c-512mb",
       "numInstances": 1,
       "healthCheckPath": "/health/ready",
-      "maxShutdownDelaySeconds": 30,
+      "maxShutdownDelaySeconds": 300,
       "branch": "main",
       "autoDeployTrigger": "checksPass",
       "buildFilter": {

@@ -337,7 +337,7 @@ def test_blueprint_is_one_paid_service_preserving_runtime_environment() -> None:
     # Paid-instance declarative state matches the adopted readiness/drain contract.
     # Sync false preserves existing mode/origin wiring; fresh setup remains explicit.
     assert service["healthCheckPath"] == "/health/ready"
-    assert service["maxShutdownDelaySeconds"] == 30
+    assert service["maxShutdownDelaySeconds"] == 300
     env = {item["key"]: item for item in service["envVars"]}
     for key in ("GMI_BFF_MODE", "GMI_RENDER_INGRESS"):
         assert env[key] == {"key": key, "sync": False}

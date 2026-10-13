@@ -6,12 +6,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Current work
 
-The deployment, documentation, rule and brand maintenance material passed
-Git, actual CI and automatic deployment. Its
-[primary record](docs/project/deployment-documentation-maintenance.md) owns
-verification, configuration differences and the unapplied production proposal.
-B product integration resumes after the proposal clarification is delivered;
-the overall Goal remains active. No mechanical second push or per-edit record applies.
+The deployment/documentation maintenance material passed Git, CI and automatic
+deployment. Its [primary record](docs/project/deployment-documentation-maintenance.md)
+now records the approved 300-second shutdown save, the unexpected filter drift
+and verified Dashboard restoration. The declaration follow-up is being verified;
+no later deployment or active-work shutdown result is preclaimed. B publication
+drafts remain intact on codex/competition-publication. The overall Goal is active.
 
 ## Current state and next steps
 
@@ -20,9 +20,10 @@ has reached its independent Git/CI/automatic-deployment checkpoint. It remains
 dormant and does not complete B. The [runtime baseline](docs/project/runtime-baseline.md)
 owns adopted SC30, sessions, platform and controlled-access facts.
 
-1. Deliver the [field-scoped shutdown proposal](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied).
-   Blueprint Auto Sync stays paused; service deployment remains CI-gated.
-   Its actual old setting must be read before separately approved adoption.
+1. Finish Git/actual CI and normal automatic-deployment verification for the
+   [saved shutdown setting](docs/project/deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied).
+   Keep Blueprint Auto Sync paused and CI-gated service deployment. Do not retry
+   the rejected recovery helper or repeat the PATCH that cleared build filters.
 2. Resume [B product integration](docs/project/competition-product-integration.md#remaining-required-work):
    durable collection publication, product orchestration, successor adoption and
    BFF/UI/Evidence/PDF acceptance. Keep its candidate SQL and budgets inactive.
