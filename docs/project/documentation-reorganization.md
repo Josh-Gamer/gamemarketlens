@@ -2,84 +2,71 @@
 
 ## Current systematic review
 
-**PARTIAL — inventory established; section review and cleanup continue.**
-Baseline: pushed b9ce26e24c4c5771232e4093d31e780cc82b7138, October 13, 2026.
-The user requested a full-library inventory and staged actual cleanup after the
-candidate-analysis delivery. Earlier entry shortening and three merged files
-remain completed first-batch work, not whole-library acceptance.
+**PARTIAL — inventory complete; section review and planned cleanup continue.**
+Frozen start: pushed b9ce26e24c4c5771232e4093d31e780cc82b7138, October 13, 2026.
+Earlier entry shortening and three file merges remain first-batch work,
+not whole-library acceptance. [The register](documentation-library-inventory.csv)
+distinguishes reviewed dispositions, partial review and not-reviewed objects.
 
-[Current inventory](documentation-library-inventory.csv) covers every tracked
-docs/** object plus repository Markdown/RST/AsciiDoc outside docs: **534 objects**,
-including 455 Markdown, 30 historical text parts, three CSV indexes, nine JSON
-manifests and 37 images. Baseline totals: 210,917 text lines and 20,884,601 bytes,
-including supporting indexes and image bytes. Lines use splitlines on UTF-8
-text; binary images contribute bytes, not lines. Runtime prompts, examples,
-licenses and untracked/private material outside that document scope are excluded;
-they are not silently deleted or treated as reviewed documentation.
+### Scope and measurement
 
-The generated inventory fixes baseline bytes/lines per path; review/decision
-columns change only after content and dependency review. Role hints are
-directory-based triage, **not verified authority or validity**. not-reviewed
-means no section-level decision; reviewed/retain requires a specific reason.
-Inline relative Markdown inbound counts identify potential callers; they do
-not cover all reference definitions, fixed proof hashes, scripts or external
-deep links. Each edit still checks its actual callers and test/tool dependencies.
-No low count or old date proves a document disposable.
+The baseline contains **534 objects**: every tracked docs/** object plus
+repository Markdown/RST/AsciiDoc elsewhere. It includes 455 Markdown, 30 historical
+text parts, three CSV indexes, nine JSON manifests and 37 images: **210,917 text
+lines / 20,884,601 bytes**. Count UTF-8 splitlines; binary objects add bytes only.
+Runtime prompts, examples/licenses and untracked/private material outside this
+documentation scope are excluded, not disposed of or accepted as reviewed.
 
-### First systematic batch
+The generated register fixes baseline metadata and records section/dependency
+review decisions. Its own added row uses zero baseline bytes/lines; current size
+is measured separately, avoiding a self-updating record. Directory role hints
+are triage, not verified authority. Relative inline-link counts omit reference
+definitions, fixed proof inputs, scripts and external links; edits still inspect
+actual callers. Age or low inbound count does not establish disposability.
 
-| Owner | Actual treatment / reason |
+Compare the same scope at the frozen baseline and each delivered commit:
+files/lines/bytes, gross additions/removals and net change, Markdown separately
+from support evidence, and README/AGENTS/handoff/docs-index reading volume.
+Include every addition, including this register. No physical-evidence copying
+or private-material read is required by the census.
+
+### Completed treatment and remaining scope
+
+| File / group | Disposition and retained material |
 | --- | --- |
-| deployment-documentation-maintenance.md | Substantively shorten repeated initial plans, configuration tables, rename preflight, failed-sync narrative and verification diary. Keep current independent-management instructions, exact incident/recovery dates, original IDs, hashes, CI/deploy links, policy rejections and unrun risks. Headings/compatibility anchors remain. |
-| documentation-review.md | Retain single normative owner; add a mixed-purpose/large-topic review trigger and placement decision before long records. No universal reading requirement or weakened safety gate. |
-| This record | Separate current review status from September25 migration evidence below; repair its stale historical handoff link with an exact committed reference. Preserve reconstruction counts and unresolved acceptance. |
-| docs index / handoff | Update review navigation and current priority only. Other completed feature, brand and entry work is not repeated. |
-| New inventory CSV | Necessary per-file review register, not another narrative or copy of old documentation. It intentionally adds bytes; final comparison includes that overhead. The older inventory remains dated migration evidence, not a competing current census. |
+| deployment-documentation-maintenance.md | 721→550 lines,53,035→40,428 bytes. Removed duplicate plans/configuration/preflight/sync/verification prose. Retains independent-management runbook, exact filter-loss/restoration incident, failed sync, hashes/IDs, resource measurements, rule supersession and unrun shutdown hazards. All headings/anchors remain. |
+| documentation-review.md / AGENTS | Existing normative owner now requires review of large/mixed topics and placement before long additions. AGENTS's conditional reading and52 compatibility routes were reviewed/retained; no new parallel rule module or universal historical-reading gate. |
+| activated-feature-access.md | Section-reviewed and shortened. Date-labels obsolete current-facing five-slot/delivery instructions; current facts link their maintained owners. Preserves SC2→SC3 failure/rollback/admission, clock-skew proof, selected-product boundaries, failed/partial reports, immutable-reader recovery, costs/custody limits and exact receipts. |
+| methodology-chinese-wrap.md | Deleted after merging unique October1 layout, keyboard/reflow, four hashes and NOT VERIFIED real200% into [interface evidence](gamemarketlens-interface-preferences.md#october1-methodology-chinese-introduction); ledger link repaired. |
+| research-search-clarity.md | Deleted after merging hint-removal rationale, compatibility,64-test result, trilingual real zoom/reflow, bounded network evidence, one hash and failures into [interface evidence](gamemarketlens-interface-preferences.md#october9-search-form-clarity); ledger link repaired. |
+| Handoff / docs index / this record | Current priority/navigation replaced; this review is separated from September25 evidence below. The stale historical handoff link now uses an immutable version. Handoff's retained-duty overlap still needs review. |
+| Interface evidence / ledger | Only relevant introduction, merged sections and callers were consolidated. Remaining original sections and ledger duplication are not marked fully cleaned. |
+| New inventory | Necessary per-file register; its added bytes count against net reduction. The September25 manifest remains historical relocation/reconstruction evidence, not today's census. |
 
-No whole file is deleted in this first systematic batch. Superseded prose is
-recoverable from the baseline Git version; no full copy is added to archive.
-Deployment remains a large retained topic because it contains the unique
-filter-loss/restoration incident, failed Blueprint sync, accepted fallback,
-resource measurement, exact supersession and unresolved shutdown hazards.
-This does not exempt its individual sections from later consolidation.
+Current register: **8 reviewed baseline objects,3 partially reviewed,523 not
+reviewed**, plus the reviewed new register. A retained large topic is not exempt
+from later section consolidation. Superseded prose stays recoverable through
+exact Git versions; no complete archive duplicate was created. The two removed
+files had no detected code/test/fixed-proof callers; all five image hashes remain at the
+new owner. Their new links point to dated evidence, not refreshed acceptance.
 
-### First-batch checks and limits
+First delivery53b3ea4c passed [actual CI38399431665](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38399431665)
+with the proper docs exclusion. Local checks cover links/anchors, UTF-8/LF,
+whitespace, baseline metadata, preserved evidence identifiers and static CI/Render
+filter parity. The count helper initially rejected blank binary-line fields;
+the calculation now treats these as zero, not image text. Exact-edit insertion
+postconditions were corrected with changed boundaries and complete readback/diff.
+No document change refreshes runtime, browser, database or provider acceptance;
+unchanged runtime/zoom suites are not rerun. Later CI must be observed on its
+actual commit, never inferred from this earlier run.
 
-Five baseline objects have completed section review; handoff is partially
-reviewed, with its historical duty overlap still to assess. The other 528 objects
-remain not-reviewed. This is a coverage denominator, not an acceptance score.
-
-Deployment prose falls from 721 to 550 lines and 53,035 to 40,428 bytes. Its headings,
-explicit anchors, full commit/hash values and resource/deployment IDs survive.
-The inventory is a new 535-line register; its added size and this record's growth
-must be included in the final net comparison, not hidden behind prose savings.
-
-Changed Markdown links/anchors, UTF-8/LF, whitespace and baseline inventory
-metadata are checked locally. The first count helper rejected blank binary
-line fields; interpreting them as zero text lines fixes the calculation without
-treating images as text. No affected test fixes these document bodies as proof
-inputs. CI document classification and Render ignored paths remain aligned;
-README/demo environment-loading requirements and shutdown behavior are unchanged.
-Runtime, browser, database and live-provider gates are therefore not rerun.
-Actual CI belongs to the delivered commit/run, not an advance claim here.
-
-### Review queue and completion gate
-
-Next: report-language-translations, source-acquisition-fairness,
-protected-administration-policy, activated-feature-access and the milestone
-ledger, ordered with their actual callers and unique evidence. Then review the
-remaining rule/contract, current-guide, historical and uncertain groups.
-Frozen Auth0 proof inputs and raw archive/manifest sets require their explicit
-hash/custody dependencies to be checked before any change. Their current
-not-reviewed state is not an approval to preserve every paragraph indefinitely.
-
-All 534 baseline rows must receive justified dispositions; new documents join
-the accounting, and planned consolidation/link work must finish before this
-item becomes complete. For every delivered batch compare the same scope at
-baseline and final SHA: gross additions/deletions, net files/lines/bytes,
-Markdown versus supporting evidence, and root README/AGENTS/handoff/docs-index
-reading volume. Report unfinished rows explicitly; inventory coverage is not
-semantic-review completion. No new production, provider or private-data scope.
+Next review: report-language-translations, source-acquisition-fairness,
+protected-administration-policy, remaining interface/ledger/handoff sections,
+then remaining guides/contracts/history/uncertain groups. Frozen Auth0 inputs
+and archive/manifest sets require hash/custody dependency review first.
+**Completion requires every baseline/addition to have a justified disposition,
+planned cleanup and reference repair finished, and unresolved items explicit.**
+Inventory coverage alone is insufficient. No new production or paid-call scope.
 
 ## Historical September 25 reorganization
 

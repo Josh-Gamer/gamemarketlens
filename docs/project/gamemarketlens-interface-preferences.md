@@ -1,6 +1,6 @@
 # GameMarketLens interface preferences — implementation and acceptance
 
-Role: dated implementation and bounded acceptance record. Scope: the explicitly approved EN/简体中文 interface, Han typography, subsequent user-approved brand, theme/navigation and price presentation additions. Observation date: 2026-09-28. Local evidence is recorded below; current material CI and delivery are owned by the handoff.
+Role: historical interface decisions and bounded acceptance, September 28 and the later dated sections below. Current use is described by the [report workflow](../guides/report-workflow.md#interface-preferences); dated fonts, languages and selectors here are not a second current specification. This record owns retained layout evidence; linked ledger entries identify its historical deliveries.
 
 This supplements the [R6 record](gamemarketlens-website-redesign.md), including its delivered GMI-copy correction. It does not supersede security, source, cost, retention, PDF or public-access contracts. Base: `e5a92f26a70d22a29f5ec4cdd31583982f851bb6`.
 
@@ -181,5 +181,84 @@ Auto-Deploy dep-db4louek1f9s7386sdcg was Live21:29:51 UTC October9; hosted
 homepage/card readback passed. Intermittent connector/browser reads recovered;
 an optional heading-key scroll failed while independent geometry succeeded.
 SC23/source/fee/two-slot/USD7 hosting boundaries were unchanged at that date.
-PDF/native download, DB migration and live generation were **NOT RUN** for this
-presentation slice; ordinary-account/data-exit/recovery/Release duties remain.
+This presentation slice ran no PDF/native download, DB migration or live
+generation acceptance. Ordinary-account/data-exit/recovery/Release duties remain.
+
+## October1 Methodology Chinese introduction
+
+Historical evidence merged from methodology-chinese-wrap.md; see
+[original record](https://github.com/Josh-Gamer/gamemarketlens/blob/53b3ea4c730e23a617fd4844225f22dee5524a91/docs/project/methodology-chinese-wrap.md).
+This was a paragraph-only change at base e453af4a927624ad5ababd444570581dc8aa1a0e:
+43em→46em and balanced wrapping removed a Chinese orphan tail. Wording, fonts,
+English and other pages were unchanged; no forced break/nowrap. It is not a
+current selector specification: later Methodology decisions supersede that
+styling; it supplies no translation or Traditional-Chinese acceptance.
+
+Typecheck passed. Synthetic actual-app320/390/640 reflow had scroll/client
+widths305/375/625. Desktop1825 override reported1826, with772.8px paragraph and
+one28.55px line. Keyboard heading/menu/Escape/contents navigation and English
+wrapping passed. Reload observed149 requests/no failures and no new console
+errors; the earlier02:11 fixture-import error remained historical. Viewport reset;
+no live research, accounts or download actions. Full local suites/builds were
+NOT RERUN; no CSS-mirroring test was added. Real200% was NOT VERIFIED and was not
+a conditional trigger for this paragraph-only change; narrow reflow is not zoom.
+
+The first unclipped screenshot suffered compositor scaling/clipping. Final
+explicit CSS clips passed native PNG signature/IHDR/chunk bounds/SHA checks and
+visual review; desktop proof was shared. Retained external hashes (author-owned
+retention): desktop773ef3827b70f63df0753fb6b6885368170f8841aaa46173b3ab704267e03bb6;
+320px0d6630bf301e0a0cc73928111e5962fffde458a42e8dd8bd9b90b5f6673325f1;
+390pxa37b796b74fe72f18c58fafc7452fa85223fcd6e9a5ebf62900b105088480aef;
+640px2346693633914e0050365a32394d79995f64f77b426cabf13afc04808f40523f.
+The [dated ledger](../history/milestone_history.md#october1--methodology-chinese-introduction-wrapping)
+owns e47ffb4/CI36817825827 and deployment evidence. No tag/Release was specified.
+
+## October9 search form clarity
+
+Historical evidence merged from research-search-clarity.md; see
+[original record](https://github.com/Josh-Gamer/gamemarketlens/blob/53b3ea4c730e23a617fd4844225f22dee5524a91/docs/project/research-search-clarity.md).
+Base03430ef3 was reconciled before the approved codex/research-search-clarity
+slice. The form's global78ch cap caused610/693px copy widths in a1212px container.
+Scoped helper/disclosure rules removed that cap; mobile flow, fonts, report
+prose and the restored Methodology introduction stayed unchanged.
+
+The user approved removing Platform, Region and Release/edition fields: they
+were IGDB ranking hints, not strict filters or price-region controls. The ordinary
+form sends title/language without fabricated hints and suggests complete names
+or known aliases in EN/CN/TW. Optional API fields/validation remain compatible;
+explicit selection, ID/edition verification and source exclusions retain authority.
+Changed owners were GameResearchWorkspace/styles, two dictionaries, two UI tests
+and the workflow guide. No backend/schema/dependency/provider/fee/scheduler/slot
+change or generation was involved; SC23 described that dated adoption.
+
+Five focused frontend files passed64 tests in43.24s and typecheck passed after
+managed Setup/Node24.21.0 and zero-Vitest preflight (two existing Vite servers).
+Coverage: input guards, three languages/nine name-language combinations, title-only
+payload, selection/joint-source guards and optional wire validation. Complete
+suites/builds were CI-owned; no assertions/workers/timeouts/isolation were weakened.
+
+User-confirmed100% and200% in one Chrome tab passed trilingual actual-component
+checks; nine320/390/640 cells had no overflow/clipped controls. Keyboard order,
+empty Enter/no search, result focus, cancellation ignoring a late result, explicit
+reselection/preparation and Clear→Search passed. No Generate. Synthetic transport
+was session/reports/search/prepare only;155 loopback/data requests were observed,
+but the truncated CDP buffer is not complete network proof. Console was empty,
+viewport reset and user zoom left unchanged.
+
+Final native PNGs passed signature/IHDR/chunk/hash and visual checks. Initial
+200% crops used unscaled coordinates and are excluded; corrected clips used
+observed zoom without conversion/stitching. Accepted Simplified200%:
+1820x898,112575 bytes,
+1433d289344a4156a9e7300fe7c8219de313a818e1f72f2d46da5d148d284244.
+Artifacts stay outside Git. A substring-count edit postcondition failed because
+.actions also occurred in .form > .actions; full diff/context confirmed intended
+bytes without rewriting. A Performance API probe was unavailable; supported CDP
+provided the bounded observation above. Neither failure is product acceptance.
+
+Only the workflow guide needed a public-document change; other entry/sample/
+architecture/positioning boundaries were retained. PDF/download/database gates
+were NOT RERUN. The [dated ledger](../history/milestone_history.md#october9-utc--search-form-clarity)
+owns material0a3a782e, full CI37988297356/job114015714600 and hosted readback.
+Its historical fixed status-correction workflow is superseded by the current
+documentation policy. This slice closes neither A–D nor ordinary-account,
+data-exit/recovery, public-use or Release duties; no PR/tag/Release was created.

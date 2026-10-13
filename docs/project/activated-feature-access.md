@@ -1,10 +1,21 @@
 # Private research access and complete search
 
-Status: sustained private access, approved product types and verified Steam editions adopted; Remake six-stream generation/save/reopen passed bounded live acceptance.
-Primary record for the current feature-access slice, based on pushed main
-`90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
-[Vampire preparation incident](trial-preparation-failure.md) is closed separately;
-its successful retry and limitations remain unchanged.
+Role: historical implementation, authorization and acceptance evidence from
+September 29–30, 2026. The original work began at
+90ad5476048737070a3ac1a1023f9bf5598cb5cc. This record is not today's account
+inventory or operating policy. Current access/session/adoption facts belong to
+[runtime baseline](runtime-baseline.md); ordinary-account budgets to
+[daily product admission](daily-product-admission.md); usage instructions to
+[report workflow](../guides/report-workflow.md).
+
+The dated decisions below superseded only their named predecessor boundaries.
+Later native search, manual retention and daily-policy amendments have their own
+owners. Five-slot values and temporary delivery instructions describe the
+September acceptance, not renewed authority. The separate
+[Vampire preparation incident](trial-preparation-failure.md) retains its retry
+and limits. Original detailed prose is recoverable at
+[53b3ea4c](https://github.com/Josh-Gamer/gamemarketlens/blob/53b3ea4c730e23a617fd4844225f22dee5524a91/docs/project/activated-feature-access.md);
+no full archive copy or private evidence is added.
 
 ## Current direction
 
@@ -55,9 +66,11 @@ independent custody dates or any previously failed/unrun acceptance.
 
 ## Delivery and evidence
 
-One direct delivery path: reviewed material commit, fast-forward/push main,
-actual CI, compatible Render/Neon adoption and current-scope live validation,
-then compact handoff/ledger correction. No tag or Release specification exists.
+Historical delivery used native feature/fast-forward/main, actual CI and
+separately authorized adoption. No tag or Release was specified. The former
+mandatory handoff/ledger correction is superseded by the current
+[documentation policy](../contracts/contributing/documentation-review.md).
+The following evidence requirements describe this original acceptance:
 
 Required evidence includes isolated A/B report read/download/delete/task denial,
 disabled and unauthorized-account denial, use after the former cutoff, five-slot
@@ -66,110 +79,68 @@ missing-provider and true-identity-conflict behavior, plus applicable UI
 keyboard/focus/reflow checks. Live credentials will be supplied only through
 hidden local input if required; none are copied into this record.
 
-Local implementation now includes explicit private membership, owner-specific
-cost attribution, manual report retention, Wikidata discovery, combined identity
-verification and removal of the user-facing trial cutoff. Bounded game-identity
-and source receipts still expire independently of account access.
+The implementation separated private membership from expiring game/source
+receipts: owner-specific cost attribution, manual retention, Wikidata discovery
+and combined identity verification. Local tests used synthetic accounts,
+credentials, provider/model responses and task PostgreSQL; production SQL and
+real provider/model calls were zero.
 
-Local evidence on September 30, 2026: eight focused frontend tests and frontend
-typecheck passed. Task PostgreSQL migrated from SC2 to SC3 without automatic
-memberships; both profiles passed their application/password/operator consumers.
-Two synthetic accounts (not the three real accounts) passed search, preparation,
-publication, cross-owner read/download denial and foreign-delete no-op checks,
-five-slot capacity, deletion and regeneration after synthetic receipt expiry.
-Provider/model calls and production SQL in these tests were zero.
+| September 30 checkpoint | Evidence and bounded result |
+| --- | --- |
+| Initial SC2→SC3 flow | No automatic memberships. Both profiles passed application/password/operator consumers. Synthetic A/B search, preparation, publication, foreign read/download denial, foreign-delete no-op, five-slot capacity, deletion and regeneration after identity expiry passed. Frontend eight tests/typecheck passed. |
+| 02:48:03.930554Z production preflight | Read-only hidden input confirmed three unique existing active, non-deleted mappings; no creation/reactivation or writes. Private identifiers/receipt remain outside Git; the input process cleared credentials. |
+| 03:40:26Z expanded task flow | Added C17 begin/cancel/submit/replay denial, independent memberships and expired-identity regeneration. Injected ITAD401/network preparation failures and ITAD401 collection saved/exported partial JSON/Markdown, denied the other owner and allowed both to search afterward. Durable request/byte counters increased without poisoned completed discovery work. |
+| Focused feedback | 17 discovery-failure,58 partial-source/export/preparation,23 frontend tests and tsc passed; later222 discovery/source/ITAD/Reviews tests,39-file strict typing and lint passed. A remaining verifier format correction was local at that checkpoint. |
 
-The first HTTP checks exposed two defects: null manual-retention source uses were
-not admitted by predecessor SQL, and the root owner's in-memory parent receipt
-rejected the second owner after successful publication. Both were corrected and
-the complete affected PostgreSQL HTTP flow then passed. A verifier assertion
-initially expected foreign deletion to return 404; the existing API deliberately
-returns a non-enumerating 200 no-op, now verified by the owner's intact artifacts.
-Focused frontend payload/type assertions were corrected for the selected QID and
-required fixture message. Literal-edit precondition failures wrote no bytes;
-formatting/read command preparation errors grant no acceptance.
+Retained failures: predecessor SQL rejected null manual-retention source uses;
+the root owner's in-memory parent receipt rejected the second owner after
+publication. Both were fixed and the affected HTTP flow passed. A foreign-delete
+test incorrectly expected404; the established200 non-enumerating no-op was
+verified against intact owner artifacts. Frontend QID/message expectations and
+five strict-IGDB fixture failures were corrected without weaker assertions.
+C17's frozen-exception/context-manager failure was fixed by closing its owned
+child runtime in finally. Earlier typing/format findings, literal preconditions
+(no writes) and read/command preparation errors are not passed runs.
 
-The September30 02:48:03.930554Z hidden-input Neon preflight confirmed three
-unique existing subject/owner mappings, all active and not deleted. It executed
-zero writes; no account creation/reactivation is needed. Identifiers and the
-minimal private receipt remain outside Git. That credential process cleared its
-inputs; no reusable migration/operator credential is assumed.
+The pre-image catalog fingerprint
+71294c7b746861ceb7b7d4910e8ffe05abbff10c5d9571fc64caf49c3d795f4b
+covered seven tables,54 columns,99 constraints,nine indexes,seven policies and
+eight functions. Image-aware adoption below superseded this catalog snapshot.
 
-The expanded September30 03:40:26Z task-PostgreSQL flow passed SC2-to-SC3
-migration without automatic membership grants, independent A/B membership and
-five-slot ownership, expired-identity regeneration, and dynamic C17 Steam
-supplement begin/cancel/submit/replay denial. It also injected an ITAD401 and
-network interruption during preparation, then an ITAD401 during collection:
-the partial report saved and exported as JSON/Markdown, denied the other owner,
-and both owners could search afterward. Durable request/byte counters increased;
-ordinary completed failures left no poisoned discovery operation.
-The pre-image SC3 catalog fingerprint was
-`71294c7b746861ceb7b7d4910e8ffe05abbff10c5d9571fc64caf49c3d795f4b`
-(seven tables,54 columns,99 constraints,nine indexes,seven policies,eight functions).
-All data, credentials, provider calls and model responses in that flow were
-synthetic; production SQL and real supplier/model calls were zero.
-
-Focused follow-up evidence:17 discovery-failure tests,58 partial-source/export/
-preparation tests,23 frontend tests and actual frontend `tsc -b` passed.
-After the typed compatibility correction,222 focused discovery/source/ITAD/Steam
-review tests passed. Strict typing of39 changed source/test files and changed-file
-Ruff lint passed; the new verifier's remaining formatter correction is local.
-Earlier typing/format findings are corrected implementation feedback, not passed
-runs. The first discovery tests used an incompatible healthy IGDB fixture; five
-failures were corrected by supplying the strict identity projection, without
-weakening assertions. C17 initially exposed a frozen-exception/context-manager
-failure; returning the owned child runtime and closing it in `finally` corrected
-the affected HTTP flow.
-
-The final image-aware SC3 catalog is
-`f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4`
+The image-aware SC3 fingerprint was
+f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4
 (seven tables,54 columns,99 constraints,nine indexes,seven policies,ten functions).
-Private saved reports admit owner-bound images automatically through the existing
-durable v2 cache: one-hour acquisition,30-day display, separate Web/PDF claims.
-Closed or expired grants are never reopened; text-only PDF remains available.
-A bounded expiry worker clears only expired private cache bytes, preserving
-claims and report originals. Manual report retention does not extend image custody.
+Its v2 cache bound one-hour acquisition and30-day display to the owner, with
+separate Web/PDF claims. Closed/expired grants did not reopen; text-only PDF
+remained available. Expiry cleanup removed only eligible private cache bytes,
+preserving claims/originals; manual retention did not extend image custody.
 
-The final expanded task-PostgreSQL HTTP flow passed September30 after04:07Z
-(private run suffix7b8dca99ab57), including all preceding A/B/C17/failure cases.
-Both owners obtained three Web images and PDF images; fresh delivery objects
-reused durable bytes with zero additional source IO. Cross-owner and revoked-member
-access returned404 without source IO; explicit regrant reused existing cache.
-Closed grants stayed closed. Exact expired-cache cleanup cleared one target,
-preserved claims and other caches, and report JSON remained unchanged. This
-specific private-wrapper run did not restart a process; predecessor durable-cache
-restart acceptance remains separately recorded. No real supplier/model calls
-or production SQL occurred.
+Expanded task-PostgreSQL HTTP acceptance after04:07Z (suffix7b8dca99ab57)
+covered prior A/B/C17/failure cases plus three Web images per owner and PDF images.
+Fresh delivery objects reused durable bytes without source IO; foreign/revoked
+access returned404 without IO; explicit regrant reused cache. Exact expiry
+cleanup cleared one target and left other caches, claims and report JSON intact.
+This private-wrapper run did not restart a process; earlier durable-cache restart
+proof is separate. Real supplier/model calls and production SQL were zero.
 
-Two expanded-flow failures are retained: the combined catalog's old bounded
-column limit truncated370 columns, then lowercase igdb mismatched the canonical
-IGDB report identity and returned image503. The corrected catalog uses explicit
-39-table/370-column/73-function expectations with one-row sentinels; both Python
-and SQL check canonical IGDB. Temporary diagnostic tracing was removed.
-The final standalone catalog probe (suffix0cc425309fcf) independently passed.
+The old catalog bound truncated370 columns, and lowercase igdb mismatched
+canonical IGDB, producing image503. Corrected explicit39-table/370-column/
+73-function expectations with sentinels and canonical identities passed;
+diagnostic tracing was removed. Standalone probe suffix0cc425309fcf passed.
+Final focused results:237 BFF/visual tests, nine frontend tests/two files,
+frontend typecheck,45-file strict typing and52-file Ruff/format. Complete suites
+were CI-owned, not duplicated locally.
 
-Latest focused acceptance:237 BFF/visual wiring tests; nine frontend tests in
-two files; actual frontend typecheck; strict typing of45 changed Python files;
-Ruff lint and format on52 changed Python files. Complete applicable suites belong
-to actual material CI and were not duplicated locally.
-
-The injected offline Chrome fixture uses actual workspace/session/preparation
-components. Keyboard search/selection moved focus to their result headings;
-empty-search validation, identity-detail expansion, Generate focus and clear
-selection worked. Chinese copy showed separate OpenCritic ID-conflict and ITAD
-permission exclusions, manual retention/five slots and no trial cutoff.
-Observed CSS viewport widths320/390/640 had no horizontal document overflow;
-screenshots and visible focus were inspected, and console warnings/errors were
-empty. An initial fixture supplied exclusions out of canonical order and was
-corrected without changing the production validator. Real Chrome200% was not
-independently established; this slice changed no global typography, navigation,
-breakpoints or other mandatory200% trigger. No live requests used that fixture.
-
-Current public README/index, architecture, report workflow and source support were
-aligned with private access and separate image custody. AGENTS, positioning and
-sample classifications were reviewed without changes: their independent limits
-and historical samples remain accurate. The legacy sample path is now under
-docs/guides/legacy. No unrelated documentation or generated report was changed.
+Synthetic Chrome used actual workspace/session/preparation components. Keyboard
+search/selection focused result headings; validation, details, Generate focus
+and clearing worked. Chinese source exclusions and dated private policy were
+visible. Widths320/390/640 had no document overflow, focus/screenshots were
+inspected and console warnings/errors were empty. Fixture exclusion order was
+corrected without changing production validation. Real200% was NOT VERIFIED;
+no then-applicable global typography/navigation/breakpoint trigger changed.
+No live requests ran. README/index/architecture/workflow/source guidance was
+aligned; independent AGENTS/positioning/sample limits were retained. No report
+or unrelated documentation was changed.
 
 Material6315d00693922f69e0a911a342c6646b1d48bbb4 was delivered by native
 feature/FF/main-only push. CI36668510498/job109738276149 passed Ruff and complete
@@ -280,18 +251,14 @@ is now60 seconds; the provider acquisition20-second limit and all byte/privacy/
 session guards remain. This addresses the observed early client cutoff, not the
 unexplained second failure. No schema/configuration change is required.
 
-Local regression initially passed83 frontend cases with four old-copy failures;
-the corrected Steam handoff owning-file rerun passed34 without weakening its
-no-replay assertions. Backend focus passed79 with one new diagnostic fixture
-using an invalid StopReason; fixing the fixture to identity_conflict passed all
-eight diagnostic cases. Changed Python Ruff/format and strict typing passed.
-The subsequent download-owner regression passed55; frontend typecheck passed.
-Complete offline/backend/platform typing/frontend/extension/build gates are
-NOT RERUN locally - actual material CI owns them. No live providers were used by
-tests. The offline UI fixture verified English/Chinese copy, keyboard focus and
-no document overflow at observed320/390/640 CSS pixels. A byte-verified JPEG
-screenshot remains outside Git. Real200% was not independently established;
-no global typography/navigation/breakpoint trigger changed. The private fixture used synthetic data only; viewport overrides were restored.
+Local diagnostic feedback:83 frontend passes/four old-copy failures; corrected
+Steam owner34 passed with no-replay assertions intact. Backend79 passed/one
+invalid StopReason fixture; identity_conflict corrected all eight diagnostic
+cases. Download-owner55, frontend typecheck, changed Python Ruff/format/typing
+passed. Complete suites remained CI-owned. Synthetic English/Chinese keyboard
+and320/390/640 checks had no overflow; external screenshot bytes were JPEG.
+Real200% was NOT VERIFIED (no then-applicable layout trigger). No live providers
+ran; viewport overrides were restored.
 
 Diagnostics material ec3c461b906d1274e64f23e1fd06c974d383f5c2 passed complete
 CI36682103496/job109779604390:9624 backend/two existing skips,596-file typing
@@ -386,34 +353,19 @@ The existing SC3/r4pa0030 JSON scope storage needs no migration; no credentials
 or production database changes are part of this correction. Additive report
 schema enums are regenerated; old scopes and originals remain readable.
 
-Local verification: focused preparation/collector/policy/observation regression
-passed68; the first complete synthetic product/source-failure/export group
-passed64; the final product/source-failure group passed56 after adding the
-Steam-dependent Wikidata exclusion. Actual collectors, immutable JSON roundtrip,
-own-ID/edition preservation, auxiliary no-dispatch and substantive-only generation
-were exercised with synthetic HTTP/model transports. Changed13 Python files
-passed Ruff/format and focused strict mypy. Frontend typecheck passed after
-correcting a new fixture's named-reference key. Initial frontend focus passed31
-with six new inspection assertions incorrectly expecting an undisplayed parent
-title; correction asserts the visible original ID/type, and all16 owning tests
-passed. The unchanged provider-status/report-schema files had already passed21.
-Full backend, Linux/win32 typing, frontend/extension/build and offline CLI gates
-are NOT RERUN locally - the actual material CI owns them.
+| Selected-product local acceptance | Result / retained failure |
+| --- | --- |
+| Preparation/collection/export | 68 focused,64 synthetic product/source-failure/export, then56 final cases after dependent-Wikidata exclusion. Actual collectors, immutable JSON, own-ID/edition attribution, auxiliary no-dispatch and substantive-only generation used synthetic transports. |
+| Frontend | Typecheck passed after named-reference fixture correction. Initial31 passed/six incorrect undisplayed-parent assertions; corrected16 owner tests plus earlier21 provider-status/report-schema tests passed, retaining visible ID/type checks. |
+| Static | 13 changed Python files passed Ruff/format and focused strict mypy. Full backend/platform/frontend/extension/build/CLI remained CI-owned. |
+| Synthetic Chrome | Widths320/390/640, documents305/375/625, no overflow; search focus, disabled bundles, Enter inspection, enabled remake and readable Chinese error. Accepted fixture console clean. |
 
-Chrome synthetic browser acceptance used the actual workspace and theme at
-320/390/640 CSS pixels; document widths305/375/625 had no horizontal overflow.
-Keyboard search moved focus to results, bundle selection was disabled, Enter
-expanded original records, remake selection remained enabled, and the finite
-Chinese unsupported error remained readable with focus on its trigger.
-Console warnings/errors were empty for the accepted fixture. The external
-fixture's initial Windows ESM path, resolver-order and missing-theme setup
-failures were corrected before acceptance; they are not product passes.
-The loopback fixture made no provider/model calls, was stopped afterward, and
-its viewport override was reset. The retained screenshot is byte-verified JPEG
-outside Git. Real200% was not independently verified; no conditional zoom trigger,
-new dialog, global typography or breakpoint changed. Task-PG was not rerun:
-no DDL, database command or privilege boundary changed. These checks do not close
-wider live quality, Release or previously failed/unrun gates.
+External-fixture ESM-path, resolver-order and missing-theme failures were corrected
+before acceptance, not recorded as product passes. No provider/model calls.
+The loopback server stopped, viewport reset and JPEG proof stayed outside Git.
+Real200% was NOT VERIFIED; no then-applicable dialog/typography/breakpoint trigger.
+No task-PG rerun because DDL/commands/privileges were unchanged. Wider live
+quality, Release and earlier failed/unrun obligations remained open.
 
 Complete material CI36690042091/job109804822003 passed on
 ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02 (tree5c735ddf4ae084547e02417c4a03f5cb72bdeea7,
@@ -490,38 +442,26 @@ Steam1462040 product is Intergrade. This is discovery context, not fresh live
 acceptance of the new collector. The rule does not guarantee complete upstream
 relationships or coverage for every game.
 
-Focused local acceptance included 74 bundle-related checks, 86 source/private
-identity checks, 67 consumer/export/product/failure checks, corrected seven
-preparation scenarios and the final affected frontend31. The earlier corrected
-six-file frontend group passed87. Changed26 Python files passed Ruff/format,
-focused strict mypy passed12 roots and frontend typecheck passed. Synthetic
-transports exercise real service ownership, cleanup, independent critic evidence,
-edition ID/title attribution, old canonical exports and long titles. No live
-provider/model call is part of these offline tests.
+Local edition acceptance passed74 bundle,86 identity,67 consumer/export/product/
+failure and corrected seven preparation cases. Frontend final31 and earlier
+corrected87/six files passed. Python26-file Ruff/format,12-root strict mypy and
+frontend typecheck passed. Synthetic transports exercised owner-bound cleanup,
+independent critic evidence, edition attribution, old exports and long titles.
 
-Retained local failures: preparation fixtures initially omitted required slugs;
-one consumer assertion used the wrong projection field; one test expected a
-generic reason instead of invalid_upstream_response. Each owning focused rerun
-passed after correction. The frontend's new optional field first broke old-scope
-validation; its explicit optional-field rule was corrected and the87-test group
-passed. Initial strict typing and line-format failures were corrected. No failed
-assertion, source-identity check, worker count or retry policy was weakened.
+Fixtures initially omitted slugs, used a wrong projection field/reason, or
+rejected old scopes missing the new optional field. Their owning reruns passed
+after correction; typing/format feedback was corrected. Identity assertions,
+timeouts, workers and retries were not weakened.
 
-Chrome acceptance used the actual preparation/report components with invented
-data at320/390/640 CSS pixels (document widths305/375/625, no horizontal overflow).
-Keyboard Enter opened the report and the Pricing link focused its named section;
-Chinese edition/price notes remained readable. Two temporary probe hot-update
-createRoot warnings were retained; a clean reload emitted no new warning.
-One attempted read-only Performance API check was unavailable in the browser
-sandbox; no network-inspection pass is claimed from it. The synthetic fixture
-contained no provider/model transport. The JPEG screenshot is outside Git,
-viewport restored, server stopped and temporary entry files removed.
-Real200% was not independently verified; no new dialog/global typography/
-breakpoint conditional trigger was introduced. No native PDF/download gate
-was claimed. Full backend, Linux/win32 typing, frontend/extension/build and CLI
-suites are NOT RERUN locally; actual material CI owns them. Task-PG was not rerun:
-static inspection found no DDL, privilege or database command change, and the
-existing SC3/r4pa0030 JSON object storage admits this optional scope descriptor.
+Chrome actual components with invented data passed320/390/640 (document widths
+305/375/625), Enter report navigation, Pricing focus and readable Chinese notes.
+Two hot-update createRoot warnings remained recorded; clean reload emitted none.
+The sandbox disallowed a read-only Performance API check: no network-inspection
+pass is inferred. JPEG proof stayed outside Git; viewport/server/temp entries
+were cleaned up. Real200% was NOT VERIFIED; no conditional layout trigger.
+No native PDF/download acceptance or task-PG rerun (no DDL/privilege/command
+change; SC3 JSON storage admits the optional field). Complete suites were
+CI-owned; synthetic fixtures had no live provider/model transport.
 
 Initial material CI36701129286/job109840563995 on97134ad failed full610-file
 mypy: bff_private_identity inferred a zero/one-element tuple before appending the

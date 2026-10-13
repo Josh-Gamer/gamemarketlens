@@ -398,7 +398,7 @@ fairness and the existing Goal. No tag or Release specification applies.
 
 ## October9 UTC — Search form clarity
 
-[Primary record](../project/research-search-clarity.md): author-approved removal
+[Primary record](../project/gamemarketlens-interface-preferences.md#october9-search-form-clarity): author-approved removal
 of three optional search hints and correction of two premature short-copy wraps.
 Local64tests/typing and three-language100%/200%/320/390/640CSSpx acceptance passed;
 synthetic search/selection/cancellation preserved identity and source guards.
@@ -2280,7 +2280,7 @@ and the other explicitly retained UX items remain open; no PR/tag/Release.
 
 ## October1 — Methodology Chinese introduction wrapping
 
-[Wrapping record](../project/methodology-chinese-wrap.md): a local Chinese
+[Wrapping record](../project/gamemarketlens-interface-preferences.md#october1-methodology-chinese-introduction): a local Chinese
 paragraph max-width/balanced-wrap rule removes the desktop orphan line.
 Material e47ffb4 delivered native feature/FF/main; CI36817825827 passed9926 backend/
 two skips,629-file typing per platform,787 frontend,129 extension and all gates.

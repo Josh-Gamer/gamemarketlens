@@ -355,7 +355,7 @@ docs/guides/legacy/sample_report.md,15594,236,2,guide,not-reviewed,pending,secti
 docs/guides/local-development.md,5018,76,5,guide,not-reviewed,pending,section-review-required
 docs/guides/report-workflow.md,33280,416,4,guide,not-reviewed,pending,section-review-required
 docs/guides/samples-and-screenshots.md,1738,14,4,guide,not-reviewed,pending,section-review-required
-docs/history/milestone_history.md,190515,2669,17,history,not-reviewed,pending,section-review-required
+docs/history/milestone_history.md,190515,2669,17,history,partial,repair-two-callers,Two merged-record links updated; chronological adoption/failure receipts retained; remaining ledger sections not reviewed.
 docs/history/records/README.md,885,17,5,history,not-reviewed,pending,section-review-required
 docs/history/records/acceptance/README.md,1555,12,1,history,not-reviewed,pending,section-review-required
 docs/history/records/acceptance/igdb_real_data_product_checkpoint_result.md,32651,610,8,history,not-reviewed,pending,section-review-required
@@ -413,7 +413,7 @@ docs/project-positioning.md,717,7,0,unknown,not-reviewed,pending,section-review-
 docs/project/a-only-research-trial.md,23726,86,4,implementation,not-reviewed,pending,section-review-required
 docs/project/account-login-experience.md,27628,413,5,implementation,not-reviewed,pending,section-review-required
 docs/project/account-restoration-allowance.md,20888,314,4,implementation,not-reviewed,pending,section-review-required
-docs/project/activated-feature-access.md,61159,883,9,implementation,not-reviewed,pending,section-review-required
+docs/project/activated-feature-access.md,61159,883,9,history,reviewed,shorten-and-date-scope,"Full section review; preserve unique SC3 rollback/admission, image-clock, product binding and immutable-reader recovery evidence; shorten repeated verification; current policy points to owners."
 docs/project/administration-notifications.md,26905,406,4,implementation,not-reviewed,pending,section-review-required
 docs/project/auth0-account-domain-migration.md,11441,180,6,implementation,not-reviewed,pending,section-review-required
 docs/project/auth0-brand-reset-return.md,12121,197,7,implementation,not-reviewed,pending,section-review-required
@@ -432,6 +432,7 @@ docs/project/dependency-security-repair.md,10323,163,2,implementation,not-review
 docs/project/deployment-documentation-maintenance.md,53035,721,9,implementation,reviewed,shorten,"Duplicate plans/configuration/rename/sync/verification prose condensed; unique restoration incident, IDs, hashes, failures, current runbook and unrun hazards retained."
 docs/project/discovery-alias-native-regression.md,12413,200,5,implementation,not-reviewed,pending,section-review-required
 docs/project/documentation-inventory.csv,722844,332,3,evidence,not-reviewed,pending,section-review-required
+docs/project/documentation-library-inventory.csv,0,0,0,implementation,reviewed,new-review-register,Added after frozen baseline; generated schema/baseline metadata validated; current size counted separately to avoid recursive self-metadata.
 docs/project/documentation-reorganization.md,15363,91,2,implementation,reviewed,separate-current-history,"Current census separated from dated September25 move/split proof; stale link repaired; unique reconstruction, frozen-input and omitted-gate evidence retained."
 docs/project/durable-research-scheduling.md,26992,392,4,implementation,not-reviewed,pending,section-review-required
 docs/project/durable-saved-report-visual-cache.md,25146,361,10,implementation,not-reviewed,pending,section-review-required
@@ -441,7 +442,7 @@ docs/project/execution-wait-budget.md,5787,98,2,implementation,not-reviewed,pend
 docs/project/extension-brand-languages.md,6399,98,4,implementation,not-reviewed,pending,section-review-required
 docs/project/finite-model-risk-admission.md,14381,221,3,implementation,not-reviewed,pending,section-review-required
 docs/project/frontend-brand-brief.md,6909,41,7,implementation,not-reviewed,pending,section-review-required
-docs/project/gamemarketlens-interface-preferences.md,23162,185,10,implementation,not-reviewed,pending,section-review-required
+docs/project/gamemarketlens-interface-preferences.md,23162,185,10,history,partial,consolidate-layout-evidence,Merged two bounded leaf records; current guide separated from dated evidence; remaining original rule/verification prose still needs deduplication review.
 docs/project/gamemarketlens-research-pdf.md,32938,491,6,implementation,not-reviewed,pending,section-review-required
 docs/project/gamemarketlens-website-redesign.md,50095,657,11,implementation,not-reviewed,pending,section-review-required
 docs/project/generation-entry-fairness.md,15892,255,2,implementation,not-reviewed,pending,section-review-required
@@ -458,7 +459,7 @@ docs/project/library-artwork-scheduling.md,6773,111,4,implementation,not-reviewe
 docs/project/library-cover-thumbnails.md,10367,158,6,implementation,not-reviewed,pending,section-review-required
 docs/project/library-reader-language.md,11895,183,7,implementation,not-reviewed,pending,section-review-required
 docs/project/login-library-research-ux.md,10451,156,3,implementation,not-reviewed,pending,section-review-required
-docs/project/methodology-chinese-wrap.md,2841,45,1,implementation,not-reviewed,pending,section-review-required
+docs/project/methodology-chinese-wrap.md,2841,45,1,history,reviewed,merge-delete,Merged unique October1 evidence and four hashes into gamemarketlens-interface-preferences.md#october1-methodology-chinese-introduction; ledger repaired; original bytes in53b3ea4c.
 docs/project/model-cost-recovery.md,21462,339,5,implementation,not-reviewed,pending,section-review-required
 docs/project/model-queue-deadline.md,18137,274,4,implementation,not-reviewed,pending,section-review-required
 docs/project/model-wait-disconnect-preservation.md,13829,208,4,implementation,not-reviewed,pending,section-review-required
@@ -491,7 +492,7 @@ docs/project/report-list-read-contention.md,7200,123,2,implementation,not-review
 docs/project/report-owned-strategy-reading.md,8533,137,3,implementation,not-reviewed,pending,section-review-required
 docs/project/research-concurrency-acceptance.md,31295,477,3,implementation,not-reviewed,pending,section-review-required
 docs/project/research-experience-backlog.md,32143,432,12,implementation,not-reviewed,pending,section-review-required
-docs/project/research-search-clarity.md,5745,100,1,implementation,not-reviewed,pending,section-review-required
+docs/project/research-search-clarity.md,5745,100,1,history,reviewed,merge-delete,"Merged October9 hint decision, request compatibility, zoom/reflow, failures and hash into gamemarketlens-interface-preferences.md#october9-search-form-clarity; ledger repaired; original in53b3ea4c."
 docs/project/resident-evil7-identity-followup.md,7830,122,3,implementation,not-reviewed,pending,section-review-required
 docs/project/responsibilities.md,24090,249,26,implementation,not-reviewed,pending,section-review-required
 docs/project/rule-migration.csv,5926,29,3,evidence,not-reviewed,pending,section-review-required
