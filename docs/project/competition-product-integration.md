@@ -963,15 +963,41 @@ were corrected without suppressions. Full backend/dual-target typing/CLI remain
 material-CI gates. No layout changed; no live IO, production SQL/configuration
 or dependency repair occurred. SC30 rollback remains unchanged.
 
+## Protected saved-extension routing — October 13, 2026 UTC
+
+Runtime composition commit 2eacc1ee60e6c939c45277695e01085f02cd9ce3 passed
+[CI 38462952298](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38462952298)
+and Render Auto-Deploy dep-db79cknavr4c73f10aqg. Readiness returned 204 at
+20:38:57.6330871 UTC; its external receipt remains in
+%TEMP%/gml-b-composition-9468187b8eb24ce183b5e389b1cb774c/delivery-receipt.json.
+
+The existing protected strategy endpoint now selects explicit B requests while
+preserving legacy A request hashes. It binds the original authenticated session,
+product admission, saved original and prior terminal run; B never falls back to A.
+Replay does not dispatch or settle again. Worker admission and cleanup drain under
+repeated cancellation; paid work retains its existing completion ownership.
+Final release rechecks the session, credential, expiry and current report custody.
+
+Focused feedback passed 111 cases, including real ASGI login/CSRF/owner boundaries,
+semantic selection, stale prior/original refusal, replay, quota/unknown-fee failure,
+disconnect and repeated cancellation. Ten changed Python files passed Ruff and
+strict typing. Initial failures were test-fixture type/value and CSRF expectation
+errors; corrected fixtures retained the existing security expectations. Exact-edit,
+import/format and typing preparation errors were resolved with readback. No
+assertion weakening, dependency repair or live IO occurred.
+
+This is synthetic HTTP/worker acceptance, not a new restricted-database or live
+product test. SQL is unchanged; the existing 13-case SC32 evidence remains scoped
+as recorded above. Full backend/dual-target typing/CLI belong to material CI.
+No layout changed. Production remains SC30; B activation is still separate.
+
 ## Remaining required work
 
-Protected completion, admission, source/model orchestration, saved reads and
-runtime composition are implemented within their stated acceptance bounds.
-Complete saved-extension BFF routing and UI/report/Evidence/PDF acceptance
-before activation. Bind the prepared V2 timing
-to the complete running flow, current
-session authorization, exact source permissions and complete accounting before
-production adoption. The former300-second
+Protected completion, admission, source/model orchestration, saved reads,
+runtime composition and saved-extension routing are implemented within their
+stated acceptance bounds. Complete UI/report/Evidence/PDF acceptance before
+activation, including the complete running flow's session, source permission,
+timing and accounting boundaries. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read
 format only. Candidate33–53-minute report leases are bounded arithmetic, not
 observed latency, revised public policy or adopted runtime timeouts. Source

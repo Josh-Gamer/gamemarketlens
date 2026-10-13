@@ -116,6 +116,7 @@ class OwnedCompetitionProduct:
         request: CompetitionRequest,
         *,
         client_factory: Callable[[], OpenAIClient],
+        prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> CompletedCompetition:
@@ -151,6 +152,7 @@ class OwnedCompetitionProduct:
             request,
             collected,
             client_factory=client_factory,
+            prior=prior,
             cancelled=cancelled,
             on_response=on_response,
         )

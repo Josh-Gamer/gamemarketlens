@@ -7,6 +7,7 @@ import threading
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
+from uuid import UUID
 
 import httpx
 import pytest
@@ -154,10 +155,26 @@ class ProductOwner(ModelOwner):
             )
 
 
-def test_one_product_collects_then_models_and_cannot_repeat_dispatch() -> None:
+@pytest.mark.parametrize("prior", [None, UUID(int=787)])
+def test_one_product_collects_then_models_and_cannot_repeat_dispatch(
+    prior: UUID | None,
+) -> None:
     async def run() -> None:
         db = ProductOwner()
-        result = await db.run()
+        with authorization_scope(db.proof), product_execution_scope(db.product):
+            result = await db.service.execute(
+                db.start,
+                db.current.report_id,
+                db.request,
+                client_factory=db.client,
+                prior=prior,
+            )
+        reserve = next(
+            call
+            for call in db.strategy.command.call_args_list
+            if call.args[2] == "reserve"
+        )
+        assert reserve.kwargs["prior"] == prior
         assert result is not None and db.model is not None
         assert db.model.state == "completed" and db.saved_bytes is not None
         assert len(db.transport.requests) == 2 and db.history_calls == 1

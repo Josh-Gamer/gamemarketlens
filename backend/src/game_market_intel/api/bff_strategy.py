@@ -16,11 +16,7 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
-from game_market_intel.api.bff_product_extension import (
-    execute_extension,
-    extension_request_id,
-)
-from game_market_intel.api.bff_product_runtime import product_request_context
+from game_market_intel.api.bff_product_extension import extension_request_id
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.request_diagnostics import diagnostic_result_failure
@@ -36,9 +32,8 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
-from game_market_intel.research_reports.cost_policy import (
-    ResearchCostUnavailable,
-)
+from game_market_intel.research_reports.competition_inputs import CompetitionRequest
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.model_dispatch_scope import (
     begin_dispatch_scope,
     end_dispatch_scope,
@@ -55,7 +50,7 @@ from game_market_intel.storage.persistence_errors import PersistenceNotFoundErro
 
 
 class ExecuteStrategy(Closed):
-    request: StrategyRequest
+    request: StrategyRequest | CompetitionRequest
     prior_attempt: UUID | None = None
 
 
@@ -143,6 +138,40 @@ def response(
     )
 
 
+def authorize_strategy(
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    *,
+    execute: bool,
+    activity: bool,
+) -> SafeAuthenticatedSessionContext | Response:
+    from game_market_intel.api.bff_report_history_http import _failure
+
+    session = runtime.authentication.session
+    if execute:
+        result = session.mutation_guard.authorize(metadata, business_activity=activity)
+        if type(result) is not SessionMutationAuthorizationResult:
+            raise ValueError("Strategic authorization is unavailable.")
+        if result.outcome != "authorized":
+            return _failure(result.outcome, result.cookie_disposition)
+        context = result.context
+    else:
+        resolution = session.current_session.resolve(
+            metadata.session_cookie,
+            correlation_id=metadata.correlation_id,
+            business_activity=activity,
+        )
+        if type(resolution) is not CurrentSessionResolution:
+            raise ValueError("Strategic authentication is unavailable.")
+        if resolution.outcome != "authenticated":
+            return _failure(resolution.outcome, resolution.cookie_disposition)
+        context = resolution.context
+    if type(context) is not SafeAuthenticatedSessionContext:
+        raise ValueError("Strategic authentication is unavailable.")
+    bind_session(context)
+    return context
+
+
 def _strategy(
     runtime: BffReportHistoryRuntime,
     metadata: SessionMutationRequestMetadata,
@@ -150,41 +179,15 @@ def _strategy(
     execution: ExecuteStrategy | None,
     cancelled: threading.Event,
     *,
-    product_request_id: UUID | None = None,
     expected_plan_sha256: str | None = None,
+    expected_original: bytes | None = None,
 ) -> Response:
-    from game_market_intel.api.bff_report_history_http import (
-        _failure,
-        safe_report_error,
-    )
-
-    session = runtime.authentication.session
+    from game_market_intel.api.bff_report_history_http import safe_report_error
 
     def authorize(activity: bool) -> SafeAuthenticatedSessionContext | Response:
-        if execution is not None:
-            result = session.mutation_guard.authorize(
-                metadata, business_activity=activity
-            )
-            if type(result) is not SessionMutationAuthorizationResult:
-                raise ValueError("Strategic authorization is unavailable.")
-            if result.outcome != "authorized":
-                return _failure(result.outcome, result.cookie_disposition)
-            context = result.context
-        else:
-            resolution = session.current_session.resolve(
-                metadata.session_cookie,
-                correlation_id=metadata.correlation_id,
-                business_activity=activity,
-            )
-            if type(resolution) is not CurrentSessionResolution:
-                raise ValueError("Strategic authentication is unavailable.")
-            if resolution.outcome != "authenticated":
-                return _failure(resolution.outcome, resolution.cookie_disposition)
-            context = resolution.context
-        if type(context) is not SafeAuthenticatedSessionContext:
-            raise ValueError("Strategic authentication is unavailable.")
-        bind_session(context)
-        return context
+        return authorize_strategy(
+            runtime, metadata, execute=execution is not None, activity=activity
+        )
 
     try:
         context = authorize(True)
@@ -200,38 +203,12 @@ def _strategy(
 
         view = read(context.user_id)
         if execution is not None:
-            if strategy is None or cancelled.is_set():
+            if (
+                strategy is None
+                or isinstance(execution.request, CompetitionRequest)
+                or cancelled.is_set()
+            ):
                 return safe_report_error(503, "service_unavailable")
-            if product_request_id is not None:
-                if runtime.products is None:
-                    raise RuntimeError("Product coordination is unavailable.")
-                product = product_request_context(
-                    context.user_id,
-                    product_request_id,
-                    f"strategy:{report_id}",
-                    execution,
-                )
-                return execute_extension(
-                    runtime.products,
-                    product,
-                    report_id,
-                    "strategy",
-                    None,
-                    lambda start: _strategy(
-                        runtime,
-                        metadata,
-                        report_id,
-                        execution,
-                        cancelled,
-                        expected_plan_sha256=(
-                            start.strategy_plan.sha256
-                            if start.strategy_plan is not None
-                            else None
-                        ),
-                    ),
-                    context,
-                    lambda: authorize(False),
-                )
             try:
                 view = strategy.execute(
                     context.user_id,
@@ -257,7 +234,11 @@ def _strategy(
         ):
             return safe_report_error(401, "authentication_required", clear=True)
         final = read(current.user_id)
-        if final.original != view.original or cancelled.is_set():
+        if (
+            final.original != view.original
+            or (expected_original is not None and final.original != expected_original)
+            or cancelled.is_set()
+        ):
             return safe_report_error(503, "service_unavailable")
         available = False
         if strategy is not None:
@@ -272,34 +253,40 @@ def _strategy(
             closed=strategy is None,
             now=runtime.pdf_clock(),
         )
-    except SessionAuthorizationRequired:
+    except Exception as error:
+        return strategy_failure(error)
+
+
+def strategy_failure(error: Exception) -> Response:
+    from game_market_intel.api.bff_report_history_http import safe_report_error
+
+    if isinstance(error, SessionAuthorizationRequired):
         return safe_report_error(401, "authentication_required", clear=True)
-    except PersistenceNotFoundError:
+    if isinstance(error, PersistenceNotFoundError):
         return safe_report_error(404, "report_not_found")
-    except ModelQueueUnavailable as error:
+    if isinstance(error, ModelQueueUnavailable):
         if error.reason == "queue_full":
             return safe_report_error(409, "research_queue_full")
         if error.reason == "queue_duplicate":
             return safe_report_error(409, "research_queue_duplicate")
         return safe_report_error(409, "research_queue_expired")
-    except ResearchCostUnavailable as risk_error:
-        diagnostic_result_failure(risk_error)
-        if risk_error.reason == "owner_risk_cooldown":
+    if isinstance(error, ResearchCostUnavailable):
+        diagnostic_result_failure(error)
+        if error.reason == "owner_risk_cooldown":
             return safe_report_error(429, "research_owner_risk_cooldown")
-        if risk_error.reason == "owner_risk_rate_limit":
+        if error.reason == "owner_risk_rate_limit":
             return safe_report_error(429, "research_owner_risk_rate_limit")
-        if risk_error.reason == "risk_cooldown":
+        if error.reason == "risk_cooldown":
             return safe_report_error(429, "research_risk_cooldown")
-        if risk_error.reason == "risk_budget":
+        if error.reason == "risk_budget":
             return safe_report_error(409, "research_risk_budget")
-        if risk_error.reason == "owner_risk_pending":
+        if error.reason == "owner_risk_pending":
             return safe_report_error(409, "research_owner_risk_pending")
-        if risk_error.reason == "risk_capacity":
+        if error.reason == "risk_capacity":
             return safe_report_error(409, "research_risk_capacity")
         return safe_report_error(503, "service_unavailable")
-    except Exception as error:
-        diagnostic_result_failure(error)
-        return safe_report_error(503, "service_unavailable")
+    diagnostic_result_failure(error)
+    return safe_report_error(503, "service_unavailable")
 
 
 async def strategy_request(
@@ -321,19 +308,19 @@ async def strategy_request(
         await common.bounded_body(request, length, mutation=False)
     cancelled = threading.Event()
     dispatched, token = begin_dispatch_scope()
-    task = asyncio.create_task(
-        common.await_worker(
-            partial(
-                _strategy,
-                runtime,
-                metadata,
-                report_id,
-                execution,
-                cancelled,
-                product_request_id=product_id,
-            )
+    if execution is not None and product_id is not None:
+        from game_market_intel.api.bff_competition_extension import (
+            execute_strategy_product,
         )
-    )
+
+        operation = execute_strategy_product(
+            runtime, metadata, report_id, execution, cancelled, product_id
+        )
+    else:
+        operation = common.await_worker(
+            partial(_strategy, runtime, metadata, report_id, execution, cancelled)
+        )
+    task = asyncio.create_task(operation)
 
     async def observe_disconnect() -> None:
         while not task.done():

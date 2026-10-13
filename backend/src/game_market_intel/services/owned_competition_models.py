@@ -140,6 +140,7 @@ class OwnedCompetitionModels:
         request: CompetitionRequest,
         receipt: CompetitionCollectionRun,
         check: Callable[[], None],
+        prior: UUID | None,
     ) -> None:
         committing = False
         try:
@@ -150,6 +151,7 @@ class OwnedCompetitionModels:
                     receipt.report_id,
                     receipt.run_id,
                     "reserve",
+                    prior=prior,
                     binding=receipt.binding_sha256,
                     plan=receipt.plan.model_plan,
                     request=request,
@@ -183,6 +185,7 @@ class OwnedCompetitionModels:
         client: OpenAIClient,
         cancelled: Callable[[], bool],
         on_response: Callable[[ProviderResponseMetadata], None] | None,
+        prior: UUID | None,
     ) -> CompletedCompetition:
         # Reparse nested frozen models: model_copy is not validation.
         receipt = CompetitionCollectionRun.model_validate_json(
@@ -245,7 +248,7 @@ class OwnedCompetitionModels:
                 bundle = self._read(
                     operation, request, CollectedCompetition(bundle, receipt), check
                 )
-                self._reserve(operation, request, receipt, check)
+                self._reserve(operation, request, receipt, check, prior)
             except Exception:
                 # This releases only the queue permit, never an uncertain fee.
                 try:
@@ -327,6 +330,7 @@ class OwnedCompetitionModels:
         *,
         client: OpenAIClient | None = None,
         client_factory: Callable[[], OpenAIClient] | None = None,
+        prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> CompletedCompetition:
@@ -358,6 +362,7 @@ class OwnedCompetitionModels:
                     selected,
                     stopped,
                     on_response,
+                    prior,
                 )
             except BaseException:
                 # Cleanup must not replace an unknown fee/commit outcome.

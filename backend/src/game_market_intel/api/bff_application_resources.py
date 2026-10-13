@@ -871,7 +871,13 @@ class BffApplicationResources:
 
                 products = BffProductRuntime(
                     OwnedProductRequestService(
-                        product_uow, clock=self._factories.utc_clock
+                        product_uow,
+                        clock=self._factories.utc_clock,
+                        competition_enabled=(
+                            self._competition_product_schema
+                            and strategy is not None
+                            and strategy.competition is not None
+                        ),
                     ),
                     OwnedProductCompletionService(product_uow),
                 )

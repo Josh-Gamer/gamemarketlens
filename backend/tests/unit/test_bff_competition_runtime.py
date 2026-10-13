@@ -108,8 +108,12 @@ def test_application_composes_b_only_for_exact_capability_and_open_mode(
             assert (competition is not None) == (
                 enabled and "competition_product" in capabilities
             )
+            assert runtime.products is not None
+            assert runtime.products.requests._competition_enabled == (
+                competition is not None
+            )
             if competition is not None:
-                # Shared scheduling and accounting are the real composed owners,
+                # Shared scheduling and accounting use the composed owners,
                 # not an unprotected per-request fallback.
                 assert competition._collection._gate is owner._source_gate
                 assert owner._source_gate.scheduled

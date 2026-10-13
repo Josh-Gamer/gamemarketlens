@@ -92,8 +92,15 @@ def execute_extension(
                 final = runtime.requests.close_unfinished(context)
         result.headers["X-GML-Product-Request"] = str(final.attempt_id)
         result.headers["X-GML-Product-State"] = product_status(final).state
-    # A replay is subject to the same current permission and session checks.
-    current = authorize()
+    return release_extension(result, initial, authorize())
+
+
+def release_extension(
+    result: Response,
+    initial: SafeAuthenticatedSessionContext,
+    current: SafeAuthenticatedSessionContext | Response,
+) -> Response:
+    """Replays and fresh results share the same current-session release fence."""
     if isinstance(current, Response):
         return current
     if (
