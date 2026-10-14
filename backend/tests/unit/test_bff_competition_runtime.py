@@ -78,6 +78,7 @@ def configuration(enabled: bool = True) -> BffApplicationConfiguration:
         "gml-security-v31-competition",
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
+        "gml-security-v34-report-custody",
     ],
 )
 @pytest.mark.parametrize("enabled", [False, True])

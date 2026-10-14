@@ -143,7 +143,11 @@ class CompetitionBundle(Closed):
                 subject is None
                 or subject.identity != identity
                 or source.use.synthetic != self.synthetic
-                or not source.retrieved_at <= scope.as_of < source.use.retention_until
+                or source.retrieved_at > scope.as_of
+                or (
+                    source.use.retention_until is not None
+                    and scope.as_of >= source.use.retention_until
+                )
                 or source.request.window_end > scope.as_of
                 or source.request.window_end - source.request.window_start
                 > timedelta(days=scope.history_days)
@@ -243,7 +247,11 @@ class CompetitionBundle(Closed):
         for source in self.all_profiles:
             source.require_retained(now)
         if any(
-            not row.snapshot.retrieved_at <= now < row.snapshot.use.retention_until
+            row.snapshot.retrieved_at > now
+            or (
+                row.snapshot.use.retention_until is not None
+                and now >= row.snapshot.use.retention_until
+            )
             for row in self.histories
         ):
             raise ValueError("Competitive history retention is unavailable.")

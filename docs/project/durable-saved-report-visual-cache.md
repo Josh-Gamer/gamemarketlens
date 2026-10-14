@@ -7,6 +7,14 @@ This record supersedes only the process-memory limitation of
 [automatic visuals](security-contract-visual-automation.md); its security contract,
 prior real-image receipts, failures and closed permissions remain unchanged.
 
+## Later report-custody amendment
+
+The October14 user-approved [report-custody change](competition-product-integration.md#policy-lifetime-and-report-custody)
+supersedes the internal 30-day ceiling only for newly admitted v3 images after
+SC34 adoption. Its implementation/database acceptance status is maintained there.
+Existing v1/v2 records, acquisition limits, revocation, cleanup and audit retain
+their original rules; this historical receipt does not renew old data.
+
 ## Authority and scope
 
 Started from native/GitHub verified1345753891723f45a53b0f8e2bd75d6c16816704,

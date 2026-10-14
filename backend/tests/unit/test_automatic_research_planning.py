@@ -172,6 +172,52 @@ def test_future_eligible_accounts_and_new_games_need_no_catalog_row(
     assert result.sha256 != compile(shared, owner=owner, game=(game + 1) % 2).sha256
 
 
+def test_manual_retention_keeps_finite_execution_and_binding() -> None:
+    finite = policy()
+    assert finite.profile_permission and finite.history_permission
+    manual = policy(
+        version="uniform-research-policy-v2",
+        profile_permission={
+            **finite.profile_permission.model_dump(),
+            "retention_until": None,
+        },
+        history_permission={
+            **finite.history_permission.model_dump(),
+            "retention_until": None,
+        },
+    )
+    execution = compile(manual)
+    first = target(execution)
+    second = bind_discovered_candidates(
+        execution, context(), manual, first, discovery(first), now=NOW
+    )
+    assert first.plan and second.plan
+    assert second.plan.version == "strategic-competition-plan-v3"
+    assert second.plan.source_calls == 17
+    assert all(
+        p.version == "strategic-igdb-profile-use-v2" for p in second.plan.profiles
+    )
+    assert all(p.retention_until is None for p in second.plan.profiles)
+    assert second.plan.histories[0].use.version == "strategic-itad-history-use-v2"
+    assert second.plan.histories[0].use.retention_until is None
+    assert second.plan.model_plan.expires_at == finite.expires_at
+    assert execution.reserved_usd_nano == compile(finite).reserved_usd_nano
+    assert execution.deadline_seconds == compile(finite).deadline_seconds
+    assert execution.sha256 != compile(finite).sha256
+    with pytest.raises(ValueError):
+        second.plan.require_current(UUID(int=1), finite.expires_at)
+    with pytest.raises(ValueError):
+        manual.model_plan(UUID(int=1), finite.expires_at)
+    with pytest.raises(ValidationError):
+        policy(profile_permission=manual.profile_permission)
+    with pytest.raises(ValidationError):
+        policy(version="uniform-research-policy-v2")
+    with pytest.raises(ValidationError):
+        type(second.plan).model_validate(
+            {**second.plan.model_dump(), "version": "strategic-competition-plan-v2"}
+        )
+
+
 def test_acceptance_audience_is_explicit_and_cannot_masquerade_as_formal() -> None:
     limited = policy(audience="acceptance", acceptance_owners=(UUID(int=1),))
     compile(limited)

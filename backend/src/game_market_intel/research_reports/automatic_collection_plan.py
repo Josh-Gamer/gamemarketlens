@@ -72,6 +72,8 @@ def _plan(
     histories: tuple[PlannedHistory, ...],
 ) -> CompetitionPlan | None:
     policy = execution.policy
+    profile_permission = execution.collection_permission("profile")
+    history_permission = execution.collection_permission("history")
     if not profiles and not histories:
         return None
     if (
@@ -79,13 +81,12 @@ def _plan(
         or len(histories) > policy.maximum_histories
         or policy.source_charge is None
         or any(
-            policy.profile_permission is None
-            or use != policy.profile_permission.profile(use.igdb_id)
+            profile_permission is None or use != profile_permission.profile(use.igdb_id)
             for use in profiles
         )
         or any(
-            policy.history_permission is None
-            or row.use != policy.history_permission.history(row.request)
+            history_permission is None
+            or row.use != history_permission.history(row.request)
             or row.request.window_end != execution.created_at
             or row.request.window_start
             != execution.created_at - timedelta(days=policy.history_days)
@@ -95,7 +96,10 @@ def _plan(
     ):
         raise ValueError("Automatic collection exceeds the frozen execution budget.")
     return CompetitionPlan(
-        version="strategic-competition-plan-v2",
+        version="strategic-competition-plan-v3"
+        if any(use.retention_until is None for use in profiles)
+        or any(row.use.retention_until is None for row in histories)
+        else "strategic-competition-plan-v2",
         model_plan=execution.model_plan,
         collection_authorization_reference=policy.authorization_reference,
         source_charge=policy.source_charge,
@@ -141,17 +145,19 @@ def bind_target_collection(
     histories: tuple[PlannedHistory, ...] = ()
     limitations: list[str] = []
     policy = execution.policy
+    profile_permission = execution.collection_permission("profile")
+    history_permission = execution.collection_permission("history")
     binding = next((b for b in scope.bindings if b.stream == "igdb"), None)
-    if policy.profile_permission:
+    if profile_permission:
         if (
             binding is not None
             and scope.base_for("igdb") is None
             and int(binding.provider_id) <= 2_147_483_647
         ):
-            profiles = (policy.profile_permission.profile(int(binding.provider_id)),)
+            profiles = (profile_permission.profile(int(binding.provider_id)),)
         else:
             limitations.append("No independently bound IGDB target for discovery.")
-    if policy.history_permission:
+    if history_permission:
         pricing = original.pricing
         if pricing is not None and scope.base_for("itad") is None:
             request = HistoryRequest(
@@ -162,7 +168,7 @@ def bind_target_collection(
             )
             histories = (
                 PlannedHistory(
-                    request=request, use=policy.history_permission.history(request)
+                    request=request, use=history_permission.history(request)
                 ),
             )
         else:
@@ -199,7 +205,7 @@ def bind_discovered_candidates(
     initial = target.plan
     profiles = initial.profiles if initial else ()
     histories = initial.histories if initial else ()
-    permission = execution.policy.profile_permission
+    permission = execution.collection_permission("profile")
     if initial and (
         initial.model_plan != execution.model_plan
         or len(profiles) > 1

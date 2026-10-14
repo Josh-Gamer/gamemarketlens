@@ -54,7 +54,7 @@ class CompetitionCollectionRun(Closed):
         )
         if (
             not self.run_id.int
-            or self.plan.version != "strategic-competition-plan-v2"
+            or not self.plan.supports_collection_lifecycle
             or self.deadline_at - self.created_at
             > timedelta(seconds=self.collection_seconds)
             or self.owner_user_id != self.plan.model_plan.owner_user_id

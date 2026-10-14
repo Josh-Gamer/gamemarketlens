@@ -115,18 +115,34 @@ class CompetitiveProfileContent(Closed):
 
 
 class CompetitiveProfileUse(Closed):
-    version: Literal["strategic-igdb-profile-use-v1"] = "strategic-igdb-profile-use-v1"
+    version: Literal[
+        "strategic-igdb-profile-use-v1", "strategic-igdb-profile-use-v2"
+    ] = "strategic-igdb-profile-use-v1"
     igdb_id: int = Field(gt=0, le=2_147_483_647)
     authorization_reference: str = Field(min_length=1, max_length=160)
     expires_at: datetime
-    retention_until: datetime
+    # An explicit v2 null grants report-bound manual retention, never new IO.
+    retention_until: datetime | None
     collection: bool
     storage: bool
     model_text: bool
     display: bool
     export: bool
     synthetic: bool
-    _utc = field_validator("expires_at", "retention_until")(utc)
+    _utc = field_validator("expires_at")(utc)
+
+    @field_validator("retention_until")
+    @classmethod
+    def retention_utc(cls, value: datetime | None) -> datetime | None:
+        return utc(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def versioned_retention(self) -> Self:
+        if (self.retention_until is None) != (
+            self.version == "strategic-igdb-profile-use-v2"
+        ):
+            raise ValueError("Profile retention must match its explicit use version.")
+        return self
 
     def authorize(self, igdb_id: int, now: datetime) -> None:
         utc(now)
@@ -134,7 +150,8 @@ class CompetitiveProfileUse(Closed):
             igdb_id != self.igdb_id
             or not self.collection
             or not self.storage
-            or now >= min(self.expires_at, self.retention_until)
+            or now >= self.expires_at
+            or (self.retention_until is not None and now >= self.retention_until)
         ):
             raise ValueError("Current exact profile authority is unavailable.")
 
@@ -156,7 +173,9 @@ class RetainedCompetitiveProfile(Closed):
 
     def require_retained(self, now: datetime) -> None:
         utc(now)
-        if not self.content.retrieved_at <= now < self.use.retention_until:
+        if now < self.content.retrieved_at or (
+            self.use.retention_until is not None and now >= self.use.retention_until
+        ):
             raise ValueError("Competitive profile retention is unavailable.")
 
     @classmethod

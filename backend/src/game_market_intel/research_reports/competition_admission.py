@@ -38,10 +38,7 @@ def competition_collection_window(
     """
     require_utc(now)
     require_utc(product_deadline)
-    if (
-        plan.version != "strategic-competition-plan-v2"
-        or type(translation_required) is not bool
-    ):
+    if not plan.supports_collection_lifecycle or type(translation_required) is not bool:
         raise ResearchCostUnavailable()
     owner = plan.model_plan.owner_user_id
     budget = CompetitionBudget(len(plan.profiles), len(plan.histories))

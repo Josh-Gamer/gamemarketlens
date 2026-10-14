@@ -75,6 +75,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v31-competition",
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
+        "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",

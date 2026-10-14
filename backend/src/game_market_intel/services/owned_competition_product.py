@@ -82,7 +82,7 @@ class OwnedCompetitionProduct:
             or product.attempt.execution_budget != authority.budget
             or model is None
             or authority.plan.model_plan != model
-            or authority.plan.version != "strategic-competition-plan-v2"
+            or not authority.plan.supports_collection_lifecycle
             or proof is None
             or proof.owner != owner
             or current_product_execution(owner) != product.context

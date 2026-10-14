@@ -263,7 +263,11 @@ def _release_presentation(
     if visual is not None:
         headers.update(visual_headers(visual, image.data))
     if saved_read is not None:
-        headers.update(saved_image_headers(saved_read, image.data))
+        headers.update(
+            saved_image_headers(
+                saved_read, image.data, expires=presentation.expires_at()
+            )
+        )
     headers["X-GML-Image-Report-SHA256"] = digest
     headers.update(
         {

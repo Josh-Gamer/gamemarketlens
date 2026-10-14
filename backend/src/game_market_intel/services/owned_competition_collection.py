@@ -207,7 +207,7 @@ class OwnedCompetitionCollection:
             or current_product_execution(operation.owner) != operation.product
             or operation.execution is None
             or operation.policy != plan.model_plan.cost
-            or plan.version != "strategic-competition-plan-v2"
+            or not plan.supports_collection_lifecycle
             or request.selections[0].report_id != report_id
             or type(translation_required) is not bool
             or not self._gate.scheduled

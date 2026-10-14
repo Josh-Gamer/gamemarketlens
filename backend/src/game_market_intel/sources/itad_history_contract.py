@@ -56,25 +56,42 @@ class HistoryRequest(Closed):
 
 
 class HistoryUse(Closed):
-    version: Literal["strategic-itad-history-use-v1"] = "strategic-itad-history-use-v1"
+    version: Literal[
+        "strategic-itad-history-use-v1", "strategic-itad-history-use-v2"
+    ] = "strategic-itad-history-use-v1"
     request_sha256: Hash
     authorization_reference: str = Field(min_length=1, max_length=160)
     expires_at: datetime
-    retention_until: datetime
+    # Explicit v2 report retention does not renew this finite collection permit.
+    retention_until: datetime | None
     collection: bool
     storage: bool
     model_metrics: bool
     display: bool
     export: bool
     synthetic: bool
-    _utc = field_validator("expires_at", "retention_until")(utc)
+    _utc = field_validator("expires_at")(utc)
+
+    @field_validator("retention_until")
+    @classmethod
+    def retention_utc(cls, value: datetime | None) -> datetime | None:
+        return utc(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def versioned_retention(self) -> Self:
+        if (self.retention_until is None) != (
+            self.version == "strategic-itad-history-use-v2"
+        ):
+            raise ValueError("History retention must match its explicit use version.")
+        return self
 
     def authorize(self, request: HistoryRequest, now: datetime) -> None:
         if (
             self.request_sha256 != request.sha256
             or not self.collection
             or not self.storage
-            or min(self.expires_at, self.retention_until) <= now
+            or self.expires_at <= now
+            or (self.retention_until is not None and self.retention_until <= now)
             or request.window_end > now
         ):
             raise ValueError("Current exact history authority is unavailable.")

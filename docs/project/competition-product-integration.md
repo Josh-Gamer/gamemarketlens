@@ -1375,15 +1375,14 @@ support its stages. No quota/configuration change is made by this review.
 
 #### Adoption and recovery checklist
 
-The exact migration chain is SC30/r1bc0061 → SC31/r6bc0062 →
-SC32/r6bp0063 → SC33/r6ar0064. The frozen SC33 fingerprint is
-974af15e8f77283e25817749efdbc2e6cbbf1a5b2afd5a2290c61e75d397dd74.
-The isolated atomic rehearsal below preserves96 prior tables, adds14 empty
-tables and35 functions:13 granted to the existing authenticated runtime,
-two operator-only configuration functions and20 internal functions. It adds no
-application table access, PUBLIC execution or login role; existing affected
-function definitions are verified by the complete catalog. Nothing seeds or
-enables an automatic policy.
+The candidate migration chain is SC30/r1bc0061 → SC31/r6bc0062 →
+SC32/r6bp0063 → SC33/r6ar0064 → SC34/r6rc0065. The final frozen catalog and
+whole-chain rehearsal are in [report custody](#candidate-implementation-and-isolated-acceptance).
+The rehearsal preserves96 prior tables and adds14 empty tables. Relative to SC30,
+36 functions are added:13 for the existing authenticated runtime, two
+operator-only configuration functions and21 internal functions. No application
+table access, PUBLIC execution or login role is added; affected definitions and
+grants are verified by the complete catalog. No policy is seeded or enabled.
 
 1. Before an approved window, verify actual pushed/Live compatible code,
    SC30 catalog, recovery availability and current grants/admission. Read only
@@ -1392,7 +1391,7 @@ enables an automatic policy.
 2. Capture prior settings; close new research admission, confirm no unfinished
    executions/collections/recovery work, then stop the service. Use the existing
    migration role, one outer transaction and the migrations' locks/timeouts.
-   Verify the whole SC33 catalog before commit; roll back any precommit error.
+   Verify the whole SC34 catalog before commit; roll back any precommit error.
 3. Independently read revision/security/catalog/grants and unchanged policy/data
    through separate permitted connections. Start compatible code, verify
    readiness and protected reads, and restore the recorded ordinary admission.
@@ -1401,14 +1400,15 @@ enables an automatic policy.
    and independently verify the formal all-admitted policy and ordinary-account
    use. Keep disabled-account/cross-owner protection. A narrow test audience is
    not final delivery.
-5. After commit retain SC33-compatible code; do not downgrade through retained
+5. After commit retain SC34-compatible code; do not downgrade through retained
    history. Disable the current automatic policy to stop new A/B admission,
    preserve in-flight recovery/reports/fees/audit, and use forward repair.
    Every failed production step stops its window; do not automatically retry.
 
-Compatible f4b31d5b serves both SC30 and SC33; the new rehearsal/test-only slice
-does not change production behavior. Source-use/retention approvals, precise
-activation payloads and actual live acceptance remain open. This checklist is
+Existing deployed code supports SC30/SC33; SC34-compatible code must first pass
+material CI and become Live. The user-approved continuing internal policy and new
+image custody do not renew old finite permissions. Exact activation payloads,
+the production window and actual live acceptance remain open. This checklist is
 preparation, not authorization for production SQL or paid calls.
 
 #### Planning-component evidence
@@ -2094,3 +2094,100 @@ pytest accounts for62.9 minutes. This is measured job time, not the account's
 monthly billable total; the user's approximately90% period usage was not
 independently available through repository endpoints. Keep workflow and paid
 budget unchanged; batch related local work before the next main push.
+
+### Policy lifetime and report custody
+
+Status: October14 user-approved product rule; implementation and acceptance in
+progress on the adoption-readiness branch, not production adoption. This applies
+to the whole selected-game, research, translation, saved-reader, Evidence and PDF
+flow, including later stages. It supersedes this proposal's assumption that
+formal internal policy/source permission must have a fixed calendar expiry.
+Acceptance windows and old finite authorizations are not extended.
+
+Formal internal policy stays effective until explicit revision, disablement or
+revocation. Derive bounded, owner/request/subject-bound execution permissions from
+the currently enabled policy; do not require periodic account/game/stage renewal
+or encode permanence as a distant date. Each execution still checks admission,
+source purposes, session, quota, budget and task deadline. A genuine external
+deadline retains its reference and impact. A new request cannot revive an old
+expired grant, reset an existing request, or authorize a disabled account.
+
+Reports and the normalized snapshots needed for reading, charts and evidence
+inspection follow manual report deletion. Execution expiry is not saved-data
+expiry. Old finite snapshots keep their original limits; raw responses, caches,
+artwork release credentials, diagnostics, security/fee audit and backups retain
+their separate custody contracts.
+
+| Current path / expiry class | Disposition |
+| --- | --- |
+| Joint private membership and source configuration | Already continuous: private membership, trial closure, source enabled/revoked state and current checks control access. The locally derived 24-hour receipt is a finite execution/identity boundary; historical trial timestamps are not rewritten. Preserve it. |
+| Uniform strategy/collection policy | Candidate v3 explicitly has no internal expiry and applies to all admitted accounts. It derives finite request permissions from the original request timestamp; v1/v2 and finite acceptance semantics remain. |
+| Competitive normalized profile/history artifacts | Candidate v3 plans and explicit manual uses retain actual saved snapshots until report deletion. Old finite bytes/limits and report/account retirement triggers remain. |
+| Saved artwork | User approved removing the internal 30-day code ceiling for new records after source review. Candidate saved-report-visual-v3 has explicit null display cutoff; finite acquisition/release capabilities, close/delete/revocation and old v1/v2 deadlines remain. No existing admission is renewed. The [earlier contract](durable-saved-report-visual-cache.md#standard-entry-and-exact-permission) still governs those old records. |
+| Authentication, password freshness, identity/preparation, browser supplement, queues, provider turns, tasks and recovery claims | Retain finite freshness/lease/session/timeout checks. These are not formal policy lifetimes. Settlement and recovery still record actual dispatch/unknown fees. |
+| Saved original/strategy/translation reader and PDF | Recheck owner, active report, hash and applicable data-use rights. Do not require a live generation grant merely to read already lawful saved material. Verify the complete path after successor installation. |
+| Temporary acceptance, one-root catalogs, old trial/retention objects | Retain exact old version/window, no conversion or implicit renewal. Their dates do not become the new product default. |
+| External source/license deadline | Retain only with a concrete source/reference and scope. Absence of an internal date is not new supplier permission. |
+
+Targeted public-source review: [IGDB FAQ questions3/5](https://api-docs.igdb.com/#business-related-faq)
+permit storing/caching API data and retaining it after partnership termination.
+The [Twitch developer agreement](https://legal.twitch.com/legal/developer-agreement)
+contains a generic storage limit unless otherwise authorized; IGDB's specific
+permission supports this change within the existing approved private Web/PDF
+scope. Attribution, takedown, revocation and third-party rights remain.
+The [ITAD terms](https://raw.githubusercontent.com/IsThereAnyDeal/API/master/TERMS_OF_SERVICE.md)
+specify use/attribution restrictions but no fixed saved-snapshot lifetime.
+Neither source establishes this application's arbitrary 30-day image or one-day
+test-snapshot ceiling. Existing source-use approvals and media/player-text rights
+remain governed by [source support](../product/source-support.md#permissions-provenance-and-truthful-outputs);
+this is not a universal perpetual-content license.
+
+#### Candidate implementation and isolated acceptance
+
+SC34/r6rc0065 adds explicit continuing policy and report-owned snapshot/image
+custody. Its frozen catalog is
+4aab1f150a8f10b4e11710a3587fcd4e71c116b44c10a2bd207cf99b2d91ebc1.
+No old row, permission deadline, account entitlement or policy activation is
+rewritten. New image responses still carry a separately bounded one-hour lease.
+The normal reader uses that lease even though stored custody has no deadline.
+
+All following cases used labeled isolated PostgreSQL18.6 and mock providers;
+production SQL and actual provider/model calls were zero:
+
+| Verifier / task suffix | Result and boundary |
+| --- | --- |
+| Continuing collection components / e184343f9a51 | 86 cases: rollback, strict version/null validation, immutable Python/SQL plan parity including a ten-year future request, owner/session/ACL guards, bounded execution, replay and publication. This does not time-travel a production database. |
+| SC34 migration / c664d3ff7411 | Independently installed frozen Alembic revision, exact catalog/startup consumers, drift rejection and unchanged old rows/ACLs;15 automatic-admission cases include administrator, ordinary and long-term accounts. |
+| Atomic adoption / daaa97b6372b | SC30→SC34 whole-chain rollback and two independent postcommit connections passed;96 prior tables preserved,14 new tables empty, no policy seeded. |
+| Image custody / 9ee33929965e | Restricted Web/PDF acquisition and fresh-pool reopening passed after40-day fictional timestamp displacement. Old v2 expires and alone is cleaned. Foreign owner/mid-read revocation deny, explicit close and actual report deletion clear bytes without resetting claims or fees. |
+| Normal HTTP / cf31a0e1bb08 | Administrator/en, ordinary/zh-CN, long-term/zh-TW and partial translation failure passed through real protected routes and PostgreSQL. Saved reports, strategy and history figures remain readable after generation-policy disablement; replay/foreign-owner protection and structural PDF checks pass. Browser rendering and live-model quality are not established by this verifier. |
+
+External image result report-visual-retention.json has
+SHA25610c786799fc6c6650f1048f5f886b74efa2b1339868a5082eea09d3e68ef15ca;
+normal HTTP automatic-product-pipeline.json has
+SHA256665f67a87b6ef5d6c9ae3f0188e659b8a9cafae486df3481b1cfee723d9132fc.
+Their task roots use gml-manual-images- and gml-continuing-http- respectively.
+Existing earlier component/rollback evidence is not a new production receipt.
+
+Failed isolated attempts remain retained:4374053059c6/7f27ef0f323e (predecessor
+selection/driver placeholder),0f7d5f4f3b94/76ac93069c86 (SQL CASE/column alias),
+88ebdcbe5042 (missed Python v3 lifecycle gate),8b6210a6dccf (fixture schema
+lookup),ce4825689004/73aaba5253a1 (image fixture identity/revision),
+4142346d3c5e (unfrozen catalog correctly rejected deletion),2d3bdd05a966
+(HTTP verifier used a history field shape for a profile). Corrections preserve
+the guards; failed/unrun scopes are not converted to passes.
+
+Focused Python regressions pass in bounded runs; the first migration-head
+assertions omitted a predecessor/count and were corrected without changing old
+migration bytes. Complete local win32 typing passes1234 source files;
+Ruff/format passes83 changed Python files. Typing also exposed the historical
+expiry-cleanup tool's finite-cutoff assumption: it now explicitly rejects
+manual-custody records before connecting, with a zero-connection regression.
+All86 local links/anchors in the three changed documents resolve. Full backend
+and both typing targets remain material-CI owned; no unchanged browser layout
+or live-provider acceptance is claimed.
+
+Material CI, production migration/activation and live saved-image/user-path
+acceptance remain pending. The isolated database result is complete for the
+listed image cases; it does not claim a production image has aged40 days.
+This coherent batch includes the prior local response-loss checkpoint.

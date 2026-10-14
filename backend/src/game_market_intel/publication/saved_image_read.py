@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -123,7 +123,10 @@ class SavedImageRead:
         config = self.configuration
         if config is None:
             return self.state
-        if self._clock() >= config.release_ends_at:
+        if (
+            config.release_ends_at is not None
+            and self._clock() >= config.release_ends_at
+        ):
             self.state = "expired"
             return self.state
         with visual_step("release"):
@@ -142,9 +145,7 @@ class SavedImageRead:
             raise ValueError("Saved Web image is unavailable.")
         now = self._clock()
         return WebPresentation(
-            CachedVisualRelease(
-                config, now, min(now + timedelta(hours=1), config.release_ends_at)
-            ),
+            CachedVisualRelease(config, now, config.release_deadline(now)),
             self.bundle,
         )
 

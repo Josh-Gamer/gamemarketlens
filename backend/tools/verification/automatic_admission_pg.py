@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--report-custody", action="store_true")
     parser.add_argument("--child", action="store_true")
     args = parser.parse_args()
     if not args.child:
@@ -43,6 +44,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--capture"] if args.capture else []),
+                *(["--report-custody"] if args.report_custody else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -56,10 +58,15 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
+        selected_catalog = catalog
+        if args.report_custody:
+            from tools.verification.report_custody_catalog_cases import verify
+
+            selected_catalog = verify
         prepared = prepare(
             resources,
             args.output,
-            schema_preparation=partial(catalog, capture=args.capture),
+            schema_preparation=partial(selected_catalog, capture=args.capture),
             approved_costs=not args.capture,
         )
         if not args.capture:

@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v33-automatic-research":
+    if revision == "gml-security-v34-report-custody":
+        from game_market_intel.storage.postgresql.report_custody_catalog import (
+            report_custody_snapshot,
+        )
+
+        return report_custody_snapshot(connection)
+    elif revision == "gml-security-v33-automatic-research":
         from game_market_intel.storage.postgresql.automatic_research_catalog import (
             automatic_research_snapshot,
         )
@@ -405,7 +411,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v33-automatic-research":
+    if revision == "gml-security-v34-report-custody":
+        from game_market_intel.storage.postgresql.report_custody_catalog import (
+            admit_report_custody_catalog,
+        )
+
+        admit_report_custody_catalog(connection)
+        return
+    elif revision == "gml-security-v33-automatic-research":
         from game_market_intel.storage.postgresql.automatic_research_catalog import (
             admit_automatic_research_catalog,
         )

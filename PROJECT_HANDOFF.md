@@ -28,7 +28,7 @@ A/B, three languages, structural PDF exports, replay, isolation and partial
 language failure. Production stays SC30; these checks do not establish live
 multi-account or full browser-flow acceptance.
 
-The atomic SC30→SC33 isolated rehearsal now covers whole-chain rollback,
+The candidate SC30→SC34 isolated rehearsal covers whole-chain rollback,
 independent catalog/data readback and restricted startup consumers. Read-only
 account evidence identifies the existing primary (admin plus long-term exemption)
 and ordinary B as the minimum live set. The
@@ -44,9 +44,15 @@ adoption-readiness changes remain batched locally; do not push each small test
 or documentation increment. Complete actual CI and checksPass deployment remain
 required when the coherent batch is delivered; no workflow/budget change is made.
 
-Next close remaining fault/concurrency scope, freeze exact source-use and
-retention/expiry permissions, and finish distinct bounded live-acceptance and
-formal all-admitted payloads. Production/live gates and the full user path remain
+The local [policy lifetime and report custody implementation](docs/project/competition-product-integration.md#policy-lifetime-and-report-custody)
+has isolated SC34 migration, normal HTTP and saved-image reopening evidence.
+New image custody has no arbitrary30-day cutoff; old finite records are not
+renewed, and acquisition/release credentials remain bounded. Material CI and
+production adoption are still pending. The whole-flow rule keeps formal
+internal policies effective until explicit revision/disablement/revocation.
+Next finish remaining fault/concurrency scope and distinct bounded live-
+acceptance/formal all-admitted payloads; reuse completed evidence.
+Production/live gates and the full user path remain
 open; formal operation needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.

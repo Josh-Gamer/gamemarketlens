@@ -284,7 +284,7 @@ class OwnedCompetitionModels:
             != (operation.owner, operation.operation_id, report_id)
             or request.selections[0].report_id != report_id
             or receipt.state != "collected"
-            or plan.version != "strategic-competition-plan-v2"
+            or not plan.supports_collection_lifecycle
             or operation.policy != plan.model_plan.cost
             or bundle.synthetic != plan.model_plan.cost.synthetic
             or bundle.sha256 != receipt.bundle_sha256

@@ -148,7 +148,7 @@ async def _collect_competition(
     if plan.histories and history is None:
         raise ValueError("Planned history service is unavailable.")
     if candidate_expansion is not None and (
-        plan.version != "strategic-competition-plan-v2"
+        not plan.supports_collection_lifecycle
         or len(plan.profiles) > 1
         or request.choices
     ):

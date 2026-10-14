@@ -26,6 +26,9 @@ class SavedVisualExpiry:
     ) -> None:
         self.engine, self.config = engine, config
         self.closed = threading.Event()
+        self.timer: threading.Timer | None = None
+        if config.release_ends_at is None:
+            return
         delay = max(0.0, (config.release_ends_at - clock()).total_seconds())
         self.timer = threading.Timer(delay, self.expire)
         self.timer.daemon = True
@@ -48,6 +51,7 @@ class SavedVisualExpiry:
 
     def close(self) -> None:
         self.closed.set()
-        self.timer.cancel()
+        if self.timer is not None:
+            self.timer.cancel()
         # Existing finite DB connection/statement bounds govern an in-flight cleanup.
         # A deployment stop preserves unexpired bytes; it must never close permission.

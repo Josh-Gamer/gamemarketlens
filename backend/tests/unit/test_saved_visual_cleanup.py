@@ -100,7 +100,9 @@ def test_success_and_minimized_receipt() -> None:
     assert "synthetic" not in raw and "backend_pid" not in raw
 
 
-@pytest.mark.parametrize("change", ["future", "ended", "early", "long", "v1", "short"])
+@pytest.mark.parametrize(
+    "change", ["future", "ended", "early", "long", "v1", "short", "manual"]
+)
 def test_invalid_or_outside_window_has_zero_connections(change: str) -> None:
     value = order()
     if change == "future":
@@ -115,6 +117,13 @@ def test_invalid_or_outside_window_has_zero_connections(change: str) -> None:
         value = replace(value, ends_at=value.starts_at + timedelta(hours=2))
     elif change == "short":
         value = replace(value, ends_at=datetime.now(UTC) + timedelta(seconds=14))
+    elif change == "manual":
+        value = replace(
+            value,
+            config=replace(
+                value.config, version="saved-report-visual-v3", display_ends_at=None
+            ),
+        )
     else:
         value = replace(
             value, config=replace(value.config, version="saved-report-visual-v1")

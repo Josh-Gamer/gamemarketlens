@@ -106,7 +106,9 @@ def test_service_rejects_changed_or_expired_b(saved: ModelOwner, change: str) ->
             report_json_bytes=b"changed original"
         )
     elif change == "retention":
-        now = saved.current.plan.profiles[0].retention_until
+        retained_until = saved.current.plan.profiles[0].retention_until
+        assert retained_until is not None
+        now = retained_until
         expected = ValueError
     else:
         uow.rollback.side_effect = RuntimeError("Synthetic cleanup failure.")

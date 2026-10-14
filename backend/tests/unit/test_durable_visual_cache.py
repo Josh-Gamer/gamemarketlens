@@ -69,10 +69,14 @@ def test_v2_windows_do_not_expand_acquisition_or_v1() -> None:
 
 
 @pytest.mark.parametrize("first_use", ["web", "pdf"])
+@pytest.mark.parametrize("manual", [False, True])
 def test_rebuild_and_current_session_release_without_new_network(
     first_use: str,
+    manual: bool,
 ) -> None:
     c = durable_config()
+    if manual:
+        c = replace(c, version="saved-report-visual-v3", display_ends_at=None)
     clock = [NOW]
     scenario = VisualScenario()
     secrets = MagicMock(return_value=("synthetic-client", "synthetic-secret"))
@@ -136,7 +140,7 @@ def test_rebuild_and_current_session_release_without_new_network(
     first.close()
     calls = tuple(scenario.calls)
     assert scenario.calls.count("metadata") == 2 and scenario.calls.count("cdn") == 6
-    clock[0] = NOW + timedelta(days=2)
+    clock[0] = NOW + timedelta(days=3650 if manual else 2)
     rebuilt = owner()
     try:
         for use in order:
@@ -170,10 +174,41 @@ def test_rebuild_and_current_session_release_without_new_network(
         clock[0] = NOW
         assert not prepare(rebuilt)[0].images
         assert tuple(scenario.calls) == calls and secrets.call_count == 2
-        clock[0] = c.release_ends_at
-        assert not prepare(rebuilt, "pdf")[0].images
+        if manual:
+            clock[0] = NOW + timedelta(days=36500)
+            assert prepare(rebuilt, "pdf")[0].images
+        else:
+            assert c.release_ends_at is not None
+            clock[0] = c.release_ends_at
+            assert not prepare(rebuilt, "pdf")[0].images
     finally:
         rebuilt.close()
+
+
+def test_manual_custody_is_explicit_and_response_lease_stays_finite() -> None:
+    c = replace(
+        durable_config(), version="saved-report-visual-v3", display_ends_at=None
+    )
+    document = c.document()
+    assert document["display_ends_at"] is None
+    assert load_visual_configuration({VISUAL_KEY: json.dumps(document)}) == c
+    later = NOW + timedelta(days=36500)
+    assert c.release_ends_at is None
+    assert c.release_deadline(later) == later + timedelta(hours=1)
+    assert not c.permits(
+        c.owner_user_id, c.report_id, c.canonical_sha256, c.game_id, "web", later
+    )
+    assert c.permits_release(
+        c.owner_user_id, c.report_id, c.canonical_sha256, c.game_id, "web", later
+    )
+    for changed in (
+        {k: v for k, v in document.items() if k != "display_ends_at"},
+        document | {"version": "saved-report-visual-v2"},
+        document | {"display_ends_at": "2099-01-01T00:00:00Z"},
+        document | {"display_ends_at": "infinity"},
+    ):
+        with pytest.raises(ValueError):
+            load_visual_configuration({VISUAL_KEY: json.dumps(changed)})
 
 
 def test_codec_rejects_unbounded_untrusted_or_changed_bytes() -> None:

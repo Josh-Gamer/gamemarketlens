@@ -56,7 +56,14 @@ from tools.verification.automatic_root_fixture import complete_root
 from tools.verification.native_identity_pg import snapshot_data
 
 
-def verify(resources, output, *, history_only=False):
+def verify(
+    resources,
+    output,
+    *,
+    history_only=False,
+    manual_retention=False,
+    continuing_policy=False,
+):
     proofs, originals, policy, cost, admission = prepare(resources, output)
     historical = originals[0]
     originals = list(originals)
@@ -96,6 +103,14 @@ def verify(resources, output, *, history_only=False):
     assert all(after[name] == rows for name, rows in before.items())
     assert after["automatic_collection_targets"] == []
     passed.append("atomic installation rollback and existing data preservation")
+    if manual_retention:
+        from tools.verification.report_retention_cases import install_and_validate
+
+        policy = install_and_validate(resources, policy, passed)
+    if continuing_policy:
+        from tools.verification.continuing_policy_cases import install_and_validate
+
+        policy = install_and_validate(resources, policy, passed)
 
     def rejected(label, action, *, states=("P0001",), message=None):
         prior = snapshot_data(admin)
@@ -410,7 +425,9 @@ def verify(resources, output, *, history_only=False):
         production_sql=0,
         live_calls=0,
         candidate_append="PERSISTED IN ISOLATED COMPONENT",
-        normal_product_integration="NOT YET CONNECTED",
+        manual_retention=manual_retention,
+        continuing_policy=continuing_policy,
+        normal_product_integration="NOT EXERCISED BY THIS COMPONENT VERIFIER",
     )
     (output / "automatic-collection.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"

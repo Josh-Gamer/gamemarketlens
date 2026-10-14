@@ -58,7 +58,7 @@ class CompetitionCollectionAccounting:
         check: Callable[[], None],
     ) -> None:
         if (
-            plan.version != "strategic-competition-plan-v2"
+            not plan.supports_collection_lifecycle
             or operation.owner != plan.model_plan.owner_user_id
             or operation.policy != plan.model_plan.cost
             or operation.authorization is None

@@ -48,7 +48,7 @@ from tools.verification.research_trial_http import PREPARE, SEARCH
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output):
+def verify(resources, output, *, continuing=False):
     install(resources, output)
     admin, runtime, *_, owners = resources
     sources = Sources()
@@ -59,7 +59,7 @@ def verify(resources, output):
         session_policy=V3,
         all_accounts=True,
     )
-    policy = activate(resources)
+    policy = activate(resources, continuing=continuing)
 
     def counts():
         with admin.connect() as c:
@@ -86,7 +86,9 @@ def verify(resources, output):
         async with diagnostic_lifespan(app):
             with admin.connect() as c:
                 assert c.scalar(text("SELECT gmi.security_contract_version()")) == (
-                    "gml-security-v33-automatic-research"
+                    "gml-security-v34-report-custody"
+                    if continuing
+                    else "gml-security-v33-automatic-research"
                 )
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
@@ -249,6 +251,20 @@ def verify(resources, output):
                         1951,
                     ]
                     assert len(collection.plan["histories"]) == 1
+                    if continuing:
+                        assert execution.policy.expires_at is None
+                        assert (
+                            collection.plan["version"]
+                            == "strategic-competition-plan-v3"
+                        )
+                        assert all(
+                            p["retention_until"] is None
+                            for p in collection.plan["profiles"]
+                        )
+                        assert all(
+                            h["use"]["retention_until"] is None
+                            for h in collection.plan["histories"]
+                        )
                     assert len(collection.collection_receipts) == 9
                     assert all(
                         row["state"] == "settled"
@@ -368,6 +384,24 @@ def verify(resources, output):
                     json=body,
                 )
                 assert closed.status_code == 503, closed.text
+                if continuing:
+                    # Disabling generation authority must not withdraw lawful
+                    # saved report/evidence access; ordinary owner guards remain.
+                    for result in results:
+                        account = (
+                            2
+                            if result["account"] == "long-term"
+                            else (1 if result["account"] == "ordinary" else 0)
+                        )
+                        path = "/api/v1/reports/" + result["report_id"]
+                        for suffix in ("", "/artifacts/json", "/strategy"):
+                            saved = await client.get(
+                                path + suffix, headers=headers[account]
+                            )
+                            assert saved.status_code == 200, saved.text
+                        saved_strategy = saved.json()["data"]
+                        assert saved_strategy["state"] == "completed"
+                        assert saved_strategy["analysis"]["history_figures"]
                 assert counts() == before
                 return results
 
@@ -381,7 +415,9 @@ def verify(resources, output):
         results = asyncio.run(run())
     assert all(client.closed for client in clients)
     result = dict(
-        scope="SC33 protected HTTP + real PostgreSQL + synthetic provider transports",
+        scope=("SC34 continuing policy" if continuing else "SC33 finite policy")
+        + " protected HTTP + real PostgreSQL + synthetic provider transports",
+        saved_reads_after_policy_disabled=continuing,
         cases=results,
         disabled_policy_no_dispatch=True,
         newly_eligible_ordinary_without_ab_configuration=True,
@@ -401,6 +437,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
+    parser.add_argument("--continuing", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -415,6 +452,7 @@ def main():
                 "--output",
                 str(args.output),
                 "--child",
+                *(["--continuing"] if args.continuing else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -428,7 +466,7 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
-        verify(resources, args.output)
+        verify(resources, args.output, continuing=args.continuing)
 
 
 if __name__ == "__main__":

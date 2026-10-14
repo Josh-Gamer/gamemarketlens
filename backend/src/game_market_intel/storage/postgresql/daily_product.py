@@ -313,6 +313,7 @@ class PostgresqlDailyProductRepository:
                 not in {
                     "gml-security-v32-competition-product",
                     "gml-security-v33-automatic-research",
+                    "gml-security-v34-report-custody",
                 }
             ):
                 raise PersistenceValidationError()
@@ -395,7 +396,10 @@ class PostgresqlDailyProductRepository:
         if context.owner_user_id != self._owner:
             raise PersistenceValidationError()
         with self._locked(maintenance=True) as profile:
-            if profile != "gml-security-v33-automatic-research":
+            if profile not in {
+                "gml-security-v33-automatic-research",
+                "gml-security-v34-report-custody",
+            }:
                 raise PersistenceValidationError()
             if self._read(context.attempt_id) is not None:
                 raise PersistenceConflictError()
@@ -526,6 +530,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v31-competition",
                         "gml-security-v32-competition-product",
                         "gml-security-v33-automatic-research",
+                        "gml-security-v34-report-custody",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -619,6 +624,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v31-competition",
                     "gml-security-v32-competition-product",
                     "gml-security-v33-automatic-research",
+                    "gml-security-v34-report-custody",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

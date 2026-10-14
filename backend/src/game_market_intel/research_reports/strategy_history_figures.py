@@ -172,7 +172,9 @@ def history_figure(
     omission never removes a point or invents a continuous interval.
     """
     utc(now)
-    if not snapshot.retrieved_at <= now < snapshot.use.retention_until:
+    if now < snapshot.retrieved_at or (
+        snapshot.use.retention_until is not None and now >= snapshot.use.retention_until
+    ):
         raise ValueError("History retention is unavailable.")
     if not snapshot.use.display or not snapshot.use.export:
         return None

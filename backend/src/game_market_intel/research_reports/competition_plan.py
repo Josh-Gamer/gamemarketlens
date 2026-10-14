@@ -88,7 +88,9 @@ class CompetitionPlan(Closed):
     """
 
     version: Literal[
-        "strategic-competition-plan-v1", "strategic-competition-plan-v2"
+        "strategic-competition-plan-v1",
+        "strategic-competition-plan-v2",
+        "strategic-competition-plan-v3",
     ] = "strategic-competition-plan-v1"
     model_plan: StrategyPlan
     collection_authorization_reference: str = Field(min_length=1, max_length=160)
@@ -100,7 +102,8 @@ class CompetitionPlan(Closed):
     source_concurrency: Literal[1] = 1
     source_retries: Literal[0] = 0
     # V1 retains its historical300-second value for exact saved-data parsing.
-    # V2 explicitly separates collection from queue/role execution; no fallback.
+    # V2 separates collection from queue/role execution; V3 adds explicit
+    # report-bound retention without changing those execution deadlines.
     deadline_seconds: int = Field(default=300, ge=300, le=1806)
 
     @model_validator(mode="after")
@@ -111,13 +114,18 @@ class CompetitionPlan(Closed):
         )
         if (
             not uses
+            or (self.version == "strategic-competition-plan-v3")
+            != any(row.retention_until is None for row in uses)
             or len({row.igdb_id for row in self.profiles}) != len(self.profiles)
             or len({row.request.sha256 for row in self.histories})
             != len(self.histories)
             or any(
                 row.synthetic != self.model_plan.cost.synthetic
                 or row.expires_at > self.model_plan.expires_at
-                or row.retention_until <= row.expires_at
+                or (
+                    row.retention_until is not None
+                    and row.retention_until <= row.expires_at
+                )
                 or not row.collection
                 or not row.storage
                 for row in uses
@@ -135,6 +143,14 @@ class CompetitionPlan(Closed):
         if self.deadline_seconds != expected:
             raise ValueError("Competition plan deadline does not match its version.")
         return self
+
+    @property
+    def supports_collection_lifecycle(self) -> bool:
+        """Format capability only; owner, live authority and deadlines still apply."""
+        return self.version in {
+            "strategic-competition-plan-v2",
+            "strategic-competition-plan-v3",
+        }
 
     def require_current(self, owner: UUID, now: datetime) -> None:
         self.model_plan.require_current(owner, now)

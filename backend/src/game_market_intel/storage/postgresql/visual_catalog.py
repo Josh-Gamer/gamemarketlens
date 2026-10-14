@@ -29,6 +29,9 @@ VISUAL_CATALOG_SHA256 = (
 DURABLE_VISUAL_CATALOG_SHA256 = (
     "2354ec8e95c6ed3525e588d64dfb87a19698657d95e52826ea72c7d44e83f664"
 )
+REPORT_BOUND_VISUAL_CATALOG_SHA256 = (
+    "c569cccdca25254592252e4052c3f736c004cf40ef3f7bbeae9526605927885b"
+)
 VISUAL_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 12, 28, 3, 2, 6)._asdict())
 
 
@@ -49,7 +52,7 @@ def admit_visual_catalog(
     durable: bool = False,
 ) -> None:
     digest = catalog_fingerprint(visual_catalog_snapshot(connection))
-    accepted = {DURABLE_VISUAL_CATALOG_SHA256}
+    accepted = {DURABLE_VISUAL_CATALOG_SHA256, REPORT_BOUND_VISUAL_CATALOG_SHA256}
     if not durable:
         accepted.add(VISUAL_CATALOG_SHA256)
     if application_inventory:

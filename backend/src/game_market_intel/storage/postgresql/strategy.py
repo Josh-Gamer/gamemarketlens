@@ -274,7 +274,7 @@ class PostgresqlStrategyRepository:
         if (
             product.owner_user_id != self._owner
             or plan.model_plan.owner_user_id != self._owner
-            or plan.version != "strategic-competition-plan-v2"
+            or not plan.supports_collection_lifecycle
             or type(run_id) is not UUID
             or not run_id.int
             or type(translation_required) is not bool
@@ -346,7 +346,7 @@ class PostgresqlStrategyRepository:
             }
             or type(run_id) is not UUID
             or run_id.int == 0
-            or plan.version != "strategic-competition-plan-v2"
+            or not plan.supports_collection_lifecycle
             or plan.model_plan.owner_user_id != self._owner
             or len(binding) != 64
             or any(char not in "0123456789abcdef" for char in binding)
@@ -405,7 +405,7 @@ class PostgresqlStrategyRepository:
         """Store an externally validated bundle against an exact source receipt."""
         if (
             expected.owner_user_id != self._owner
-            or expected.plan.version != "strategic-competition-plan-v2"
+            or not expected.plan.supports_collection_lifecycle
             or expected.state not in {"collecting", "collected"}
             or type(payload) is not bytes
             or not 1 <= len(payload) <= 1_048_576

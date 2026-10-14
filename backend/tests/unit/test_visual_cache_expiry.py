@@ -25,6 +25,20 @@ def test_expiry_schedules_once_and_close_preserves_unexpired_cache() -> None:
         engine.begin.assert_not_called()
 
 
+def test_manual_custody_schedules_no_expiry() -> None:
+    now = datetime(2026, 9, 28, tzinfo=UTC)
+    config = MagicMock(release_ends_at=None)
+    engine = MagicMock()
+    with patch(
+        "game_market_intel.storage.postgresql.visual_cache_expiry.threading.Timer"
+    ) as timer:
+        expiry = SavedVisualExpiry(engine, config, lambda: now)
+        assert expiry.timer is None
+        expiry.close()
+        timer.assert_not_called()
+        engine.begin.assert_not_called()
+
+
 def test_expired_startup_uses_exact_id_and_failure_is_sanitized(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

@@ -13,6 +13,7 @@ FUNCTION = "read_saved_report_image"
 SIGNATURE = FUNCTION + "(uuid,text,text,integer,text,boolean)"
 # Filled only from the reviewed restricted PostgreSQL acceptance, never at runtime.
 CATALOG_SHA256 = "1825ad6918267ceb8c819fe905ed850e7d21a8095cee344f3cca749ce0b00e0e"
+REPORT_BOUND_SHA256 = "48bf6660ae55575d62ddb9dd6db5b0d2306ef9cf02e9bcb409d4f04dcfc36054"
 CATALOG_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(1, 1, 1, 1, 1, 2)._asdict())
 DDL = """
 CREATE FUNCTION gmi.read_saved_report_image(
@@ -73,10 +74,10 @@ def snapshot(connection: Connection) -> object:
 
 
 def admit(connection: Connection) -> None:
-    if (
-        not CATALOG_SHA256
-        or catalog_fingerprint(snapshot(connection)) != CATALOG_SHA256
-    ):
+    if catalog_fingerprint(snapshot(connection)) not in {
+        CATALOG_SHA256,
+        REPORT_BOUND_SHA256,
+    }:
         raise ValueError("Saved image read catalog is incompatible.")
 
 
@@ -106,6 +107,7 @@ def install(connection: Connection) -> None:
         "gml-security-v31-competition",
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
+        "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",
     }:

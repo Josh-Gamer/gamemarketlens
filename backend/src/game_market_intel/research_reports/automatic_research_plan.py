@@ -23,6 +23,7 @@ from game_market_intel.research_reports.product_execution import ProductExecutio
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.uniform_research_policy import (
+    CollectionPermission,
     UniformResearchPolicy,
 )
 from game_market_intel.sources.itad_projection import Closed
@@ -68,12 +69,31 @@ class AutomaticResearchPlan(Closed):
             raise ValueError("Automatic execution has inconsistent stage costs.")
         for cost in costs:
             cost.check_execution()
-        self.model_plan.require_current(self.owner_user_id, self.deadline_at)
+        if self.policy.continuing:
+            if any(
+                expiry < self.deadline_at
+                for expiry in (
+                    self.model_plan.expires_at,
+                    *(grant.expires_at for grant in self.model_plan.source_grants),
+                )
+            ):
+                raise ValueError("External authority cannot cover the execution.")
+        else:
+            self.model_plan.require_current(self.owner_user_id, self.deadline_at)
         for permission in (
             self.policy.profile_permission,
             self.policy.history_permission,
         ):
-            if permission and permission.expires_at <= self.deadline_at:
+            if permission is None:
+                continue
+            if self.policy.continuing:
+                bound = permission.for_execution(self.deadline_at)
+                if bound.expires_at != self.deadline_at:
+                    raise ValueError("External source expires before completion.")
+            elif (
+                permission.expires_at is None
+                or permission.expires_at <= self.deadline_at
+            ):
                 raise ValueError("Source permission cannot cover the execution budget.")
         return self
 
@@ -93,6 +113,19 @@ class AutomaticResearchPlan(Closed):
     @property
     def deadline_at(self) -> datetime:
         return self.created_at + timedelta(seconds=self.deadline_seconds)
+
+    def collection_permission(
+        self, kind: Literal["profile", "history"]
+    ) -> CollectionPermission | None:
+        """Materialize a source lease once from this immutable execution."""
+        permission = (
+            self.policy.profile_permission
+            if kind == "profile"
+            else self.policy.history_permission
+        )
+        if permission is not None and self.policy.continuing:
+            return permission.for_execution(self.deadline_at)
+        return permission
 
     @property
     def stages(self) -> tuple[StageCharge, ...]:

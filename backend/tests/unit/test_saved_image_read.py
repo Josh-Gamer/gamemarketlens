@@ -47,11 +47,15 @@ def payload() -> bytes:
 
 @pytest.mark.parametrize("use", ["web", "pdf"])
 @pytest.mark.parametrize("cached", [False, True])
+@pytest.mark.parametrize("manual", [False, True])
 def test_read_never_acquires_even_when_original_claim_is_unused(
     use: VisualUse,
     cached: bool,
+    manual: bool,
 ) -> None:
     c = durable_config()
+    if manual:
+        c = replace(c, version="saved-report-visual-v3", display_ends_at=None)
     admission = MagicMock()
     admission.cache.side_effect = lambda config, purpose, action: (
         (b"\x01" if action == "check" else payload()) if cached else None
@@ -69,7 +73,11 @@ def test_read_never_acquires_even_when_original_claim_is_unused(
             assert len(read.bundle.images) == 1 and read.bundle.requests == ()
             receipt = json.loads(
                 base64.urlsafe_b64decode(
-                    saved_image_headers(read, b"safe")["X-GML-Visual-Receipt"],
+                    saved_image_headers(
+                        read,
+                        b"safe",
+                        expires=c.release_deadline(NOW).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    )["X-GML-Visual-Receipt"],
                 )
             )
             assert receipt["consumed"] is False and receipt["cache_reused"] is True
@@ -136,6 +144,7 @@ def test_final_release_rechecks_identity_permission_and_time(change: str) -> Non
     )
     assert read.load() == "available"
     if change == "expired":
+        assert c.release_ends_at is not None
         clock[0] = c.release_ends_at
     elif change == "revoked":
         current[0] = SavedImageSnapshot("denied")

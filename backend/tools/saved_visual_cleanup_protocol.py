@@ -30,7 +30,8 @@ class CleanupOrder:
     starts_at: datetime
     ends_at: datetime
 
-    def validate(self) -> None:
+    def validate(self) -> datetime:
+        cutoff = self.config.release_ends_at
         parsed = load_visual_configuration(
             {VISUAL_KEY: json.dumps(self.config.document())}
         )
@@ -40,9 +41,11 @@ class CleanupOrder:
             or self.starts_at.tzinfo != UTC
             or self.ends_at.tzinfo != UTC
             or not 0 < (self.ends_at - self.starts_at).total_seconds() <= 3600
-            or self.starts_at < self.config.release_ends_at
+            or cutoff is None
+            or self.starts_at < cutoff
         ):
             raise ValueError("Invalid cleanup order.")
+        return cutoff
 
     def permits(self, now: datetime) -> bool:
         return self.starts_at <= now < self.ends_at
@@ -173,7 +176,7 @@ class SavedVisualCleanup:
             "verified_cleared": False,
         }
         try:
-            order.validate()
+            cutoff = order.validate()
             if mode not in ("close", "readback"):
                 raise ValueError("Invalid cleanup mode.")
             c = order.config
@@ -181,7 +184,7 @@ class SavedVisualCleanup:
                 admission_id=str(c.admission_id),
                 report_id=c.report_id,
                 canonical_sha256=c.canonical_sha256,
-                cutoff=c.release_ends_at.isoformat(),
+                cutoff=cutoff.isoformat(),
                 window_starts_at=order.starts_at.isoformat(),
                 window_ends_at=order.ends_at.isoformat(),
                 visual_catalog_sha256=DURABLE_VISUAL_CATALOG_SHA256,

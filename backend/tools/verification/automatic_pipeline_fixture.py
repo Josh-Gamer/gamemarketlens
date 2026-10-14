@@ -82,7 +82,7 @@ def qualify_ordinary(resources, *, enabled, admission_enabled):
         session.commit()
 
 
-def activate(resources):
+def activate(resources, *, continuing=False):
     admin, runtime, url, roles, *_, owners = resources
     root = calibrated_cost_policy()
 
@@ -99,7 +99,9 @@ def activate(resources):
     )
     try:
         with migration.connect() as connection:
-            pg._run_alembic(connection, "upgrade", "r6ar0064")
+            pg._run_alembic(
+                connection, "upgrade", "r6rc0065" if continuing else "r6ar0064"
+            )
     finally:
         migration.dispose()
     apply(
@@ -135,6 +137,14 @@ def activate(resources):
         history_permission=permission,
         source_charge="explicitly-included-no-incremental-charge",
     )
+    if continuing:
+        data = policy.model_dump(mode="json")
+        data.update(version="uniform-research-policy-v3", expires_at=None)
+        for grant in data["source_grants"]:
+            grant.update(version="strategic-source-permission-v2", expires_at=None)
+        for field in ("profile_permission", "history_permission"):
+            data[field].update(expires_at=None, retention_until=None)
+        policy = UniformResearchPolicy.model_validate_json(json.dumps(data))
     with runtime.operator_engine.begin() as connection:
         assert connection.scalar(
             text("SELECT gmi.configure_strategy(:o,CAST(:p AS jsonb),false)"),

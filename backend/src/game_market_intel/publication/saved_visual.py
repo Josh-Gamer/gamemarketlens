@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import httpx
@@ -94,9 +94,7 @@ class VisualPreparation:
         c = self.owner.config
         if c.durable:
             now = self.owner.clock()
-            return CachedVisualRelease(
-                c, now, min(now + timedelta(hours=1), c.release_ends_at)
-            )
+            return CachedVisualRelease(c, now, c.release_deadline(now))
         return self.visual_admission()
 
     def visual_admission(self) -> VisualAdmission:
@@ -291,7 +289,7 @@ class SavedVisualDelivery:
             c = self.config
             if self.closed.is_set() or not c.durable:
                 return SavedImageSnapshot("denied")
-            if self.clock() >= c.release_ends_at:
+            if c.release_ends_at is not None and self.clock() >= c.release_ends_at:
                 return SavedImageSnapshot("expired")
             if not c.permits_release(user, report, digest, game, use, self.clock()):
                 return SavedImageSnapshot("denied")

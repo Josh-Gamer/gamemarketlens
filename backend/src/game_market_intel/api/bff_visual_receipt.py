@@ -24,7 +24,9 @@ def visual_headers(
     )
 
 
-def saved_image_headers(read: SavedImageRead, delivered: bytes) -> dict[str, str]:
+def saved_image_headers(
+    read: SavedImageRead, delivered: bytes, *, expires: str
+) -> dict[str, str]:
     if read.configuration is None:
         raise ValueError("Saved image receipt is unavailable.")
     return _headers(
@@ -32,7 +34,7 @@ def saved_image_headers(read: SavedImageRead, delivered: bytes) -> dict[str, str
         read.use,
         False,
         True,
-        read.configuration.release_ends_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        expires,
         delivered,
     )
 

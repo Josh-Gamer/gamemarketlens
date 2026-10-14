@@ -23,6 +23,7 @@ from game_market_intel.research_reports.strategy_contract import (
     StrategyBundle,
     StrategySynthesisContent,
 )
+from game_market_intel.research_reports.strategy_history_figures import history_figure
 from game_market_intel.sources.competitive_snapshots import (
     CompetitiveProfileUse,
     RetainedCompetitiveProfile,
@@ -179,6 +180,82 @@ def test_retained_source_identity_survives_json_round_trip() -> None:
     assert source == again and source.content_sha256 == again.content.sha256
     assert source.content.candidates[2].igdb_id == 103
     assert source.content.profile.summary is not None
+
+
+def test_manual_snapshots_outlive_dispatch_without_extending_finite_data() -> None:
+    finite = bundle()
+    data = finite.model_dump()
+    for profile in (data["discovery"], *data["profiles"]):
+        profile["use"]["version"] = "strategic-igdb-profile-use-v2"
+        profile["use"]["retention_until"] = None
+    data["histories"][0]["snapshot"]["use"].update(
+        version="strategic-itad-history-use-v2", retention_until=None
+    )
+    manual = CompetitionBundle.model_validate(data)
+    later = NOW + timedelta(days=3650)
+    manual.require_retained(later)
+    figure = history_figure(
+        manual.histories[0].snapshot,
+        subject_id="subject-0",
+        evidence_id="e-history-subject-0",
+        now=later,
+    )
+    original_figure = history_figure(
+        finite.histories[0].snapshot,
+        subject_id="subject-0",
+        evidence_id="e-history-subject-0",
+        now=NOW,
+    )
+    assert figure is not None and original_figure is not None
+    assert figure.points == original_figure.points
+    with pytest.raises(ValueError):
+        history_figure(
+            finite.histories[0].snapshot,
+            subject_id="subject-0",
+            evidence_id="e-history-subject-0",
+            now=later,
+        )
+    assert manual.discovery and finite.discovery
+    assert manual.discovery.content_sha256 == finite.discovery.content_sha256
+    assert (
+        manual.histories[0].snapshot.response_sha256
+        == finite.histories[0].snapshot.response_sha256
+    )
+    with pytest.raises(ValueError):
+        manual.discovery.use.authorize(100, later)
+    with pytest.raises(ValueError):
+        manual.histories[0].snapshot.use.authorize(
+            manual.histories[0].snapshot.request, later
+        )
+    with pytest.raises(ValueError):
+        finite.require_retained(NOW + timedelta(days=1))
+    with pytest.raises(ValueError):
+        manual.require_retained(NOW - timedelta(seconds=1))
+    assert CompetitionBundle.model_validate_json(manual.model_dump_json()) == manual
+
+
+@pytest.mark.parametrize("kind", ["profile", "history"])
+@pytest.mark.parametrize("change", ["implicit_null", "missing", "finite_v2"])
+def test_retention_needs_explicit_version_and_value(kind: str, change: str) -> None:
+    source = bundle()
+    use = (
+        source.profiles[0].use
+        if kind == "profile"
+        else source.histories[0].snapshot.use
+    )
+    data = use.model_dump()
+    if change == "missing":
+        del data["retention_until"]
+    elif change == "implicit_null":
+        data["retention_until"] = None
+    else:
+        data["version"] = (
+            "strategic-igdb-profile-use-v2"
+            if kind == "profile"
+            else "strategic-itad-history-use-v2"
+        )
+    with pytest.raises(ValidationError):
+        type(use).model_validate(data)
 
 
 def test_selection_reuses_only_target_and_retains_unselected_reason() -> None:

@@ -147,7 +147,7 @@ class CompetitionSourceTurns:
             self._acquiring
             or self._profiles_closed
             or self._profiles_expanded
-            or prior.version != "strategic-competition-plan-v2"
+            or not prior.supports_collection_lifecycle
             or len(prior.profiles) != 1
             or f"igdb-{prior.profiles[0].igdb_id}" in self._remaining
             or plan.profiles[:1] != prior.profiles

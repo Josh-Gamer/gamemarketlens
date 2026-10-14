@@ -40,7 +40,7 @@ class CompetitionProductAuthority(Closed):
     ) -> None:
         utc(now)
         if (
-            self.plan.version != "strategic-competition-plan-v2"
+            not self.plan.supports_collection_lifecycle
             or self.plan.model_plan != model_plan
         ):
             raise ValueError("Competitive product authority differs.")

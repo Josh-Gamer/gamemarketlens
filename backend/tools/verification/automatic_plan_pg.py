@@ -443,12 +443,21 @@ def main():
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--collection-targets", action="store_true")
     parser.add_argument("--history-only", action="store_true")
+    parser.add_argument("--manual-retention", action="store_true")
+    parser.add_argument("--continuing-policy", action="store_true")
     parser.add_argument("--original-only", action="store_true")
+    parser.add_argument("--manual-images", action="store_true")
     args = parser.parse_args()
+    if args.manual_images and (args.original_only or args.collection_targets):
+        parser.error("--manual-images is a separate component check")
     if args.original_only and args.collection_targets:
         parser.error("--original-only and --collection-targets are exclusive")
     if args.history_only and not args.collection_targets:
         parser.error("--history-only requires --collection-targets")
+    if args.manual_retention and not args.collection_targets:
+        parser.error("--manual-retention requires --collection-targets")
+    if args.continuing_policy and not args.manual_retention:
+        parser.error("--continuing-policy requires --manual-retention")
     if not args.child:
         result = subprocess.run(
             [
@@ -464,7 +473,10 @@ def main():
                 "--child",
                 *(["--collection-targets"] if args.collection_targets else []),
                 *(["--history-only"] if args.history_only else []),
+                *(["--manual-retention"] if args.manual_retention else []),
+                *(["--continuing-policy"] if args.continuing_policy else []),
                 *(["--original-only"] if args.original_only else []),
+                *(["--manual-images"] if args.manual_images else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -475,14 +487,26 @@ def main():
     assert not args.output.exists()
     with installed_offline_cli_guards(), database(args.container) as resources:
         attest_offline_cli_guards()
-        if args.original_only:
+        if args.manual_images:
+            from tools.verification.report_visual_retention_cases import (
+                verify as images,
+            )
+
+            images(resources, args.output)
+        elif args.original_only:
             from tools.verification.automatic_original_pg import verify as original
 
             original(resources, args.output)
         elif args.collection_targets:
             from tools.verification.automatic_collection_pg import verify as targets
 
-            targets(resources, args.output, history_only=args.history_only)
+            targets(
+                resources,
+                args.output,
+                history_only=args.history_only,
+                manual_retention=args.manual_retention,
+                continuing_policy=args.continuing_policy,
+            )
         else:
             verify(resources, args.output)
 
