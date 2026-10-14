@@ -12,32 +12,25 @@ and browser acceptance, actual CI and Render automatic deployment passed within
 their recorded scope. Production adoption and live A/B acceptance remain open;
 code delivery is not feature activation. Preserve the separate strategic drafts.
 
-The explicitly approved [eight-mode retirement](docs/project/runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress)
-has passed focused and isolated-database acceptance. The first pushed material's
-CI found one obsolete cancellation-fixture reference; its scoped correction
-passes locally, while corrected CI/deployment verification remains pending.
-Production keeps joint_trial;
-joint_selected remains the current internal binding. Current local-page APIs,
-shared sources, CLI services and historical report/session/fee-recovery/audit
-compatibility remain. Acceptance includes joint partial/one-source/no-evidence
-behavior, local development, explicit stale-configuration refusal and unchanged
-API authority. No production configuration change is part of this slice.
+The approved [eight-mode retirement](docs/project/runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress)
+has completed focused/isolated acceptance, corrected actual CI and Render
+automatic deployment. Retained joint research covers partial/one-source/
+no-evidence cases; current local APIs/CLI and historical custody remain.
+The first CI failure and exact corrected delivery are preserved at that owner.
 
-After that slice, complete the [A/B adoption prerequisites](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
-Reuse completed evidence. Formal A/B enablement must automatically cover every
-current and future account meeting existing research admission, including
-ordinary accounts, through normal game selection. The current owner-bound A
-plan and owner/game-bound B catalog are acceptance mechanisms, not final product
-configuration. Implement a uniform versioned policy and automatic request plans
-before formal adoption, preserving each execution's owner, subjects, request,
-source permissions, fees and audit binding. Verify administrator/ordinary use,
-future eligible accounts, concurrent games and isolation without per-account or
-per-game operator setup. Quotas/exemptions, disabled accounts and closed public
-registration remain unchanged. Prepare separate bounded live acceptance and
-formal activation payloads, with exact sources/calls/cost limits/recovery and
-only the missing approvals. No production migration or new collection/model
-call has started. This order supersedes the earlier requirement to finish all B
-adoption before old-mode retirement.
+Current work is the [uniform A/B product path](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
+Formal operation must cover every current/future research-eligible account
+through normal game selection, without account/game operator rows. Pure policy
+and automatic execution/collection planning now pass focused local verification;
+material delivery is pending. Durable request binding and normal-flow integration
+are still implementation gaps, not configuration chores or completed enablement.
+Keep each execution's owner, subjects, request, source permissions, fees and audit
+binding. Verify administrator/ordinary use, future accounts, concurrent games,
+replay and isolation before formal adoption. Existing quotas/exemptions, disabled
+accounts and closed public registration remain. Prepare distinct bounded live
+acceptance and formal activation payloads with exact calls/costs/recovery and
+only missing approvals. No production migration or new provider/model call has
+started. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -48,8 +41,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Complete bounded old-mode retirement after proving each removal's scope;
-   keep uncertain candidates with specific callers, unknowns and exit criteria.
+1. Complete uniform-policy persistence and normal-flow A/B planning, preserving
+   request-scoped concurrency, replay, source and accounting protections.
 2. Complete A/B production adoption, enablement and actual user-path acceptance,
    including generation, saving, reopening, applicable language/PDF, accounting
    and owner isolation. Prepare missing exact approval items as one bounded set.

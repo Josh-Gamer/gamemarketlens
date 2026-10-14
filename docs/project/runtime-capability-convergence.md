@@ -161,11 +161,10 @@ The [B delivery record](competition-product-integration.md#reader-delivery-and-a
 owns the preceding code/CI/Render evidence. This slice precedes A/B production
 adoption and does not repeat earlier capability-registry consolidation.
 
-**Checkpoint:** implementation, focused offline and isolated compatibility
-acceptance are complete. Material 1bc34f32 was pushed, but actual CI failed one
-obsolete test-fixture reference; corrected CI/Render acceptance remains pending.
-No production configuration, database, account, source collection or model call
-is included.
+**Checkpoint:** implementation, focused/isolated acceptance and corrected material
+CI/Render delivery are complete at 35518fb74924cdecd3ff4d54eef79d15b743bf54.
+The first material failure remains recorded below. No production configuration,
+database, account, source collection or model call is included.
 
 ### Removed and retained owners
 
@@ -319,14 +318,23 @@ All 43 affected Store/continuation cases, Ruff and complete local src/tests typi
 pass. An initial test-only mypy selection lacked its source/peer discovery roots;
 the canonical src/tests invocation resolves those preparation errors without
 suppression. CLI and downstream CI steps were skipped after the failed run and
-are not passed. Fresh corrected material CI remains required.
+are not passed for that failed run.
+
+Corrected material 35518fb74924cdecd3ff4d54eef79d15b743bf54 passed
+[CI run38513910964/job115688303894](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38513910964):
+Ruff/format, complete Linux/win32 typing, 13,588 backend tests (two skipped),
+canonical offline CLI and the required final assertion. Unchanged frontend and
+extension suites were skipped by the backend-only classifier, not newly passed.
+Original Render service srv-daj0dkm7bikc73aac6g0 automatically deployed that exact
+SHA as dep-db7gpgm0tbcc73brv5mg; Live was observed around05:03UTC on October14.
+The public /health/ready returned204 at2026-10-14T05:03:25.5613755Z. No manual
+deployment or configuration write was used.
 
 Frontend files are unchanged. Reuse B's recorded reader, keyboard, real zoom,
-narrow-screen and PDF evidence; no new browser layout claim is made. Verify
-actual Render revision/readiness after CI. Do not investigate GitHub Deployment
-display. Once delivery is safe, freeze that binary and continue the separately
-bounded A/B migration, configuration and real-use acceptance. Retirement does
-not complete the original Goal.
+narrow-screen and PDF evidence; no new browser layout claim is made. GitHub
+Deployment display was not investigated. Continue the separately bounded A/B
+uniform-policy implementation and adoption. Retirement does not complete the
+original Goal.
 
 ## Original implementation and verification ownership
 

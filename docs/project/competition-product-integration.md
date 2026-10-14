@@ -1160,55 +1160,104 @@ lifecycles.
 
 ### Next production proposal — prerequisites, not authorization
 
-The current code separates schema preparation from owner-specific B activation.
-Use this sequence to prepare the eventual approval request; it is not an
-executable production window:
+**Current implementation gap:** the user requires A/B for every current and future
+account admitted to joint research, including ordinary accounts, from normal
+game selection. The existing owner-bound A plan and owner/game-bound B catalog
+are bounded acceptance mechanisms. They cannot be the final operating policy.
+This replaces only the earlier proposal to complete adoption with fixed-owner
+catalog configuration; the SC31/SC32 evidence, protections and recovery duties
+above remain.
 
-1. Reuse the completed material delivery and reader acceptance above. After the
-   bounded old-mode slice, recheck only affected compatibility and freeze the
-   then-current supported binary. The synthetic new-report HTTP evidence covers
-   initial generation, B collection/models, language, completion, reopening and
-   PDF; it does not replace approved live acceptance.
-2. Freeze a compatible delivery SHA and recovery binary, then re-read the actual
-   production predecessor and admission state within the separately approved
-   window. The proposed migration chain is
-   [r6bc0062](../../backend/alembic/versions/r6bc0062_competition_collection.py)
-   followed by
-   [r6bp0063](../../backend/alembic/versions/r6bp0063_competition_product.py).
-   Both require exact predecessor/catalog validation and quiescence. Use one
-   atomic transaction and independently admit the final catalog before restoring
-   the recorded prior admission. The existing SC31/SC32 receipts above supply
-   the rehearsed catalog and preservation checks, not a fresh production read.
-3. Migration alone enables no collection plan. Runtime composition requires the
-   SC32 capability, existing controlled joint mode and complete source/model
-   resources; it adds no new Render environment switch. With no enabled
-   owner-specific collection catalog, products retain their previously admitted
-   base/A flow; A itself also needs an enabled owner model plan. An enabled but
-   invalid/expired B catalog fails instead of silently falling back to A.
-4. Prepare a separate exact activation payload before requesting approval:
-   stable owner identity; matching model plan; finite IGDB profiles and history
-   request hashes; source use/storage/display/retention permissions and deadlines;
-   source authorization reference; exact call receipts; model/token/fee limits;
-   and independently bounded live samples/calls/window. Compute product timing
-   from that inventory with the existing budget owner. Confirm enough remaining
-   session/password/grant time and ordinary daily-risk headroom. None of these
-   production values is selected by the synthetic fixture or approved here.
-5. The operator-only
-   [configure_competition_collection](../../backend/src/game_market_intel/storage/postgresql/competition_collection_registration.py)
-   writes the plan and its append-only revision. Independently read back the
-   owner, exact plan/receipts, enabled state and new revision before any approved
-   dispatch. Preserve the existing two slots, daily policy and all unrelated
-   accounts/configuration; no provider/model call belongs to schema verification.
-6. Before commit, an error rolls back the migration transaction. After commit,
-   retain SC32-compatible code and forward-repair; both migrations reject
-   downgrade. To close B admission, use the same recorded plan/receipts with
-   enabled=false through the operator function, preserving source/fee/audit
-   records. Disabling advances the revision and does not cancel or settle
-   dispatched work. Re-enabling is a new current revision, not permission to
-   replay an old attempt. Any failed production step stops its window.
+The new internal [uniform policy](../../backend/src/game_market_intel/research_reports/uniform_research_policy.py)
+distinguishes a temporary acceptance audience from all_admitted operation.
+Formal policy has no account list, administrator exception or game allowlist.
+The [execution compiler](../../backend/src/game_market_intel/research_reports/automatic_research_plan.py)
+freezes the policy, owner, attempt, request, selected object, source permissions,
+model limits, maximum calls and deadline before collection. The
+[collection binder](../../backend/src/game_market_intel/research_reports/automatic_collection_plan.py)
+derives exact target/history calls from the guarded saved original, then appends
+bounded candidate calls from retained target discovery. Existing calls keep
+their identities; there is no recursive report generation, replacement search
+or automatic retry. Missing auxiliary bindings become explicit limitations.
 
-Complete the applicable offline/isolated/browser/Git/actual-CI gates and obtain
-the exact outstanding production/live authority. Preserve source permissions,
-historical data/session/fee recovery and audit compatibility. Then continue C/D,
-the selected quality workflow and the remaining original Goal; completed
-manager/runtime convergence is not scheduled again.
+These are pure planning components, not dispatch authority or a completed
+product path. The following work remains required before formal activation:
+
+1. Persist the selected uniform revision and immutable execution plan atomically
+   with existing daily-risk admission. Preserve the current eligibility, account
+   status, source, session/password, quota/exemption and fee checks. Bind replay
+   to the original attempt without recollection, model work or policy refresh.
+2. Persist each exact collection phase and its discovery provenance before its
+   calls. Add request-scoped storage rather than overwriting an owner's fixed
+   catalog. The database must independently verify owner/original linkage,
+   current policy, maximum inventory, receipts and append-only phase transitions.
+   Revocation stops new dispatch while settlement/recovery keeps its own scope.
+3. Connect this path to normal game selection and the existing A/B orchestration,
+   model roles, saved publication, language and PDF reading. An eligible new
+   account/game must need no operator row. Preserve historical catalogs and
+   saved artifacts without using them as formal admission defaults.
+4. Validate administrators, ordinary and future eligible accounts; different
+   games/concurrent requests; cross-owner denial; disabled/nonmember refusal;
+   unchanged daily limits/exemptions; expired/revised policy and replay;
+   source failure, unknown charges, cancellation and restart recovery. Verify
+   normal generation/save/reopen and applicable languages/PDF. Reuse existing
+   browser evidence unless the actual layout changes.
+
+#### Bounded acceptance versus formal operation
+
+The recommended candidate policy attempts at most three discovered comparisons:
+one target plus three profiles (four provider calls each), and one independently
+bound target history request: at most17 additional B source calls. Candidate
+order comes from bounded discovery, not operator-entered game IDs; qualification
+still belongs to the existing comparison rules. The target history window is
+365days with the existing30-day baseline allowance. Comparators without their
+own verified price binding remain explicitly unavailable for price comparison.
+These are proposed limits, not newly approved collection rights.
+
+A/B uses the same two strategic model stages. With the currently frozen model
+policies, a complete translated product has five model calls and a
+USD1.203188 reservation; an English product has four calls and USD0.948112.
+The suggested bounded live acceptance is one administrator and one ordinary
+eligible account, two normally selected games (English and Simplified Chinese),
+plus one Traditional Chinese translation: at most10 model calls and
+USD2.406376 combined model risk. B adds at most34 source calls for the two
+products. Base joint/preparation/search calls and exact supplier-purpose,
+retention and expiry permissions still need a complete inventory before the
+production approval request; these figures alone are not a complete live-call
+authorization. Reuse valid prior authority only where its exact scope matches.
+
+Formal operation uses the same planner with all_admitted audience. It retains
+the existing ordinary five-success/eight-dispatch/USD10 daily policy,
+exemptions, two execution slots, disabled-account treatment and closed public
+registration. No per-account/per-game activation is required. The candidate
+four-profile/one-history budget is2400seconds from the existing timing model,
+not observed latency or permission to extend session, password or source grants.
+
+#### Adoption and recovery still to prepare
+
+Reuse the delivered B reader and old-mode evidence. Complete request-scoped
+persistence/integration, then freeze the exact migration/catalog, compatible
+binary and recovery checklist. The prepared
+[r6bc0062](../../backend/alembic/versions/r6bc0062_competition_collection.py) and
+[r6bp0063](../../backend/alembic/versions/r6bp0063_competition_product.py) remain
+predecessor steps, not sufficient formal adoption. No new successor identifier
+or production payload is frozen here.
+
+Within an accurately authorized window, preflight actual schema/admission and
+quiescence, migrate atomically, independently verify grants/catalog and restore
+recorded admission. Keep acceptance and formal policy payloads separate.
+Before commit, roll back errors; after commit, retain compatible code and use
+forward repair. Closing new A/B admission must preserve receipts, unsettled
+costs, existing reports and audit. Failed production steps stop the window;
+schema verification performs no provider/model call.
+
+#### Planning-component evidence
+
+The focused automatic-planning and existing binding/admission/collection/budget/
+source-input tests pass locally (98cases), as do Ruff, formatting and complete
+local src/tests typing (1187files). Tests cover three synthetic owners and two
+games, staged immutable bindings, finite calls/costs, authority expiry,
+tampering and missing auxiliary evidence. They do not establish database
+atomicity, current account eligibility, HTTP integration or live acceptance.
+Actual material CI and deployment remain pending for this component slice.
+Public product guides remain unchanged because no running feature is enabled.

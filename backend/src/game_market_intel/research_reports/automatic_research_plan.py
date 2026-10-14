@@ -1,0 +1,159 @@
+"""Pure planning for the normal selected-game flow; no I/O or dispatch permits."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import field_validator, model_validator
+
+from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
+    SessionAuthorizationRequired,
+)
+from game_market_intel.research_reports.competition_budget import CompetitionBudget
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.models import ResearchObject
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
+from game_market_intel.research_reports.strategy_plan import StrategyPlan
+from game_market_intel.research_reports.uniform_research_policy import (
+    UniformResearchPolicy,
+)
+from game_market_intel.sources.itad_projection import Closed
+
+
+class AutomaticResearchPlan(Closed):
+    """Immutable policy, request, subject and cost snapshot for one execution.
+
+    A/B do not bypass existing account admission. The authenticated transaction
+    must select the policy, reserve daily risk/slots and persist this plan before
+    dispatch. Parsing this value alone neither admits nor resumes an execution.
+    """
+
+    version: Literal["automatic-research-plan-v1"] = "automatic-research-plan-v1"
+    policy: UniformResearchPolicy
+    owner_user_id: UUID
+    attempt_id: UUID
+    request_sha256: Hash
+    selected_object_sha256: Hash
+    created_at: datetime
+    model_plan: StrategyPlan
+    root_cost: ResearchCostPolicy
+    translation_cost: ResearchCostPolicy | None = None
+    _utc = field_validator("created_at")(utc)
+
+    @model_validator(mode="after")
+    def exact_execution(self) -> Self:
+        ProductExecutionContext(
+            self.owner_user_id, self.attempt_id, self.request_sha256
+        )
+        if self.model_plan != self.policy.model_plan(
+            self.owner_user_id, self.created_at
+        ):
+            raise ValueError("Automatic model plan differs from the selected policy.")
+        costs: tuple[ResearchCostPolicy, ...] = (self.root_cost, self.model_plan.cost)
+        if self.translation_cost is not None:
+            costs += (self.translation_cost,)
+            if self.translation_cost.translation_output is None:
+                raise ValueError("Language stage needs an explicit translation bound.")
+        if self.root_cost.translation_output is not None or any(
+            c.synthetic != self.model_plan.cost.synthetic for c in costs
+        ):
+            raise ValueError("Automatic execution has inconsistent stage costs.")
+        for cost in costs:
+            cost.check_execution()
+        self.model_plan.require_current(self.owner_user_id, self.deadline_at)
+        for permission in (
+            self.policy.profile_permission,
+            self.policy.history_permission,
+        ):
+            if permission and permission.expires_at <= self.deadline_at:
+                raise ValueError("Source permission cannot cover the execution budget.")
+        return self
+
+    @property
+    def deadline_seconds(self) -> int:
+        if not self.policy.maximum_source_calls:
+            return 1800
+        return CompetitionBudget(
+            self.policy.maximum_profiles, self.policy.maximum_histories
+        ).report_deadline_seconds
+
+    @property
+    def deadline_at(self) -> datetime:
+        return self.created_at + timedelta(seconds=self.deadline_seconds)
+
+    @property
+    def model_calls(self) -> int:
+        return 4 + int(self.translation_cost is not None)
+
+    @property
+    def reserved_usd_nano(self) -> int:
+        return (
+            self.root_cost.reserve("extraction")
+            + self.root_cost.reserve("synthesis")
+            + self.model_plan.reservation_usd_nano
+            + (
+                self.translation_cost.reserve("translation")
+                if self.translation_cost is not None
+                else 0
+            )
+        )
+
+    @property
+    def sha256(self) -> Hash:
+        return fingerprint(self.model_dump(mode="json"))
+
+    def require_bound(
+        self,
+        context: ProductExecutionContext,
+        policy: UniformResearchPolicy,
+        now: datetime,
+    ) -> None:
+        utc(now)
+        if (
+            context.owner_user_id != self.owner_user_id
+            or context.attempt_id != self.attempt_id
+            or context.request_sha256 != self.request_sha256
+            or policy != self.policy
+            or not self.created_at <= now < self.deadline_at
+        ):
+            raise ValueError("Automatic execution binding is no longer current.")
+        self.policy.model_plan(self.owner_user_id, now)
+
+
+def compile_research_plan(
+    policy: UniformResearchPolicy,
+    context: ProductExecutionContext,
+    selected: ResearchObject,
+    root_cost: ResearchCostPolicy,
+    *,
+    translation_cost: ResearchCostPolicy | None,
+    authorization: BusinessSessionAuthorization | None,
+    now: datetime,
+) -> AutomaticResearchPlan:
+    """Used after normal admission, before durable reservation or provider work.
+
+    The existing authenticated owner/admission repository remains authoritative
+    for enabled membership, exemptions and source access. No browser payload
+    can supply this policy. No session/credential material enters the plan.
+    """
+    if authorization is None or authorization.owner != context.owner_user_id:
+        raise SessionAuthorizationRequired()
+    plan = AutomaticResearchPlan(
+        policy=policy,
+        owner_user_id=context.owner_user_id,
+        attempt_id=context.attempt_id,
+        request_sha256=context.request_sha256,
+        selected_object_sha256=fingerprint(selected.model_dump(mode="json")),
+        created_at=now,
+        model_plan=policy.model_plan(context.owner_user_id, now),
+        root_cost=root_cost,
+        translation_cost=translation_cost,
+    )
+    if authorization.admission_deadline < plan.deadline_at:
+        raise SessionAuthorizationRequired()
+    return plan
