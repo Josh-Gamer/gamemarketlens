@@ -1,0 +1,203 @@
+"""Offline collection graph using the owned adapter and synthetic transactions."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any, cast
+from unittest.mock import Mock
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from game_market_intel.research_reports.automatic_collection_plan import (
+    append_candidate_receipts,
+)
+from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
+)
+from game_market_intel.research_reports.collection_receipt import (
+    CollectionReceipt,
+    CollectionState,
+)
+from game_market_intel.research_reports.competition_receipt import collection_unresolved
+from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
+from game_market_intel.services.competition_collection import collect_competition
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_scheduler import SourceScheduler
+from game_market_intel.sources.competition_history_source import (
+    CompetitiveHistorySource,
+)
+from game_market_intel.storage.postgresql.automatic_candidates import (
+    AutomaticCollectionPhase,
+)
+
+if TYPE_CHECKING:
+    from test_automatic_collection_accounting import Transactions
+    from test_competition_collection import ProfileFixture, setup
+    from test_strategy_core import NOW
+else:
+    from tests.unit.test_automatic_collection_accounting import Transactions
+    from tests.unit.test_competition_collection import ProfileFixture, setup
+    from tests.unit.test_strategy_core import NOW
+
+
+class CollectionTransactions(Transactions):
+    """Stateful receipt double; real SQL is covered by the isolated PG runner."""
+
+    def __init__(self, *, lost_append: bool) -> None:
+        super().__init__()
+        self.current = replace(
+            self.current,
+            receipt=self.current.receipt.model_copy(
+                update=dict(
+                    collection_receipts=tuple(
+                        CollectionReceipt(call=c)
+                        for c in self.current.receipt.plan.calls
+                    )
+                )
+            ),
+        )
+        self.lost_append = lost_append
+
+    def append(
+        self, execution: Any, target: Any, prior: Any, source: Any, **kwargs: Any
+    ) -> AutomaticCollectionPhase:
+        self.event("append")
+        assert prior == self.current.receipt
+        assert self.operation.product is not None
+        binding, rows = append_candidate_receipts(
+            execution,
+            self.operation.product,
+            execution.policy,
+            target,
+            prior.collection_receipts,
+            source,
+            now=kwargs["now"],
+        )
+        self.pending = AutomaticCollectionPhase(
+            binding,
+            AutomaticCollectionRun.model_validate_json(
+                prior.model_copy(
+                    update=dict(
+                        plan=binding.plan,
+                        binding_sha256=binding.sha256,
+                        collection_receipts=rows,
+                    )
+                ).model_dump_json()
+            ),
+        )
+        if self.lost_append:
+            self.fail_commit = "after"
+        return self.pending
+
+    def command(
+        self, report: str, run: Any, action: str, **kwargs: Any
+    ) -> AutomaticCollectionRun:
+        self.event(action)
+        prior = self.current.receipt
+        assert (report, run, kwargs["binding"], kwargs["plan"]) == (
+            prior.report_id,
+            prior.run_id,
+            prior.binding_sha256,
+            prior.plan,
+        )
+        if action == "inspect":
+            return prior
+        updates: dict[str, Any] = {}
+        if action in {"fail", "expire", "release_unused"}:
+            rows = tuple(
+                row.advance("released") if row.state == "reserved" else row
+                for row in prior.collection_receipts
+            )
+            if action != "release_unused":
+                updates.update(
+                    state="uncertain" if collection_unresolved(rows) else "failed",
+                    closed_at=prior.closed_at or NOW,
+                )
+        else:
+            states: dict[str, CollectionState] = {
+                "source_dispatch": "dispatched",
+                "source_return": "returned",
+                "source_settle": "settled",
+                "source_release": "released",
+            }
+            rows = tuple(
+                row.advance(states[action], observation=kwargs.get("observation"))
+                if row.call == kwargs["call"]
+                else row
+                for row in prior.collection_receipts
+            )
+        receipt = AutomaticCollectionRun.model_validate_json(
+            prior.model_copy(
+                update=dict(collection_receipts=rows, **updates)
+            ).model_dump_json()
+        )
+        self.pending = replace(self.current, receipt=receipt)
+        return receipt
+
+
+@pytest.mark.parametrize("lost_append", [False, True])
+def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
+    lost_append: bool,
+) -> None:
+    async def run() -> None:
+        db = CollectionTransactions(lost_append=lost_append)
+        adapter = db.adapter()
+        initial = db.current.receipt
+        profiles, scheduler = ProfileFixture(), SourceScheduler()
+        base, request, _ = setup(maximum=db.execution.policy.maximum_comparisons)
+        calls: list[httpx.Request] = []
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            assert not db.open
+            calls.append(request)
+            return httpx.Response(200, json=[])
+
+        history = CompetitiveHistorySource(
+            SecretStr("synthetic-history"),
+            transport=httpx.MockTransport(handle),
+            utc_clock=lambda: NOW,
+        )
+        task = collect_competition(
+            request,
+            base,
+            initial.plan,
+            adapter,
+            profiles=profiles,
+            history=history,
+            history_subjects={initial.plan.histories[0].request.sha256: "subject-0"},
+            source_gate=SourceAcquisitionGate(scheduler=scheduler),
+            operation=initial.run_id,
+            source_deadline=asyncio.get_running_loop().time() + 600,
+            clock=lambda: NOW,
+            check=db.check,
+            candidate_expansion=adapter,
+        )
+        if lost_append:
+            with pytest.raises(ResearchCostUncertain):
+                await task
+            assert profiles.called == [100] and not calls
+            assert db.current.receipt.state == "failed"
+            assert all(
+                row.state == "released"
+                for row in db.current.receipt.collection_receipts
+                if row.call not in initial.plan.calls[:4]
+            )
+        else:
+            result = await task
+            assert profiles.called == [100, 101, 102, 103] and len(calls) == 1
+            assert result.base == base and result.discovery and result.histories
+            assert len(result.profiles) == 3
+            assert all(
+                row.state == "settled" for row in db.current.receipt.collection_receipts
+            )
+        assert db.strategy.append_automatic_phase.call_count == 1
+        assert db.current.receipt.automatic_budget == initial.automatic_budget
+        assert db.current.receipt.deadline_at == initial.deadline_at
+        assert scheduler.state.active == scheduler.state.waiting == 0
+        assert not db.open and db.operation.execution
+        assert cast(Mock, db.operation.execution).mock_calls == []
+
+    asyncio.run(run())

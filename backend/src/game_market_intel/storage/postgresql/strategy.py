@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -14,8 +15,15 @@ from sqlalchemy.orm import Session
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
+from game_market_intel.research_reports.automatic_collection_plan import (
+    AutomaticCollectionBinding,
+)
 from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
     parse_collection_run,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.competition_collection_run import (
@@ -44,7 +52,12 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyStage,
 )
 from game_market_intel.research_reports.strategy_versions import CollectionAction
+from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.postgresql import automatic_candidates
+from game_market_intel.storage.postgresql.automatic_candidates import (
+    AutomaticCollectionPhase,
+)
 from game_market_intel.storage.postgresql.model_risk_errors import (
     risk_command,
 )
@@ -104,6 +117,35 @@ class PostgresqlStrategyRepository:
         if result.plan.model_plan.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
         return result
+
+    def read_automatic_phase(
+        self,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        run_id: UUID,
+    ) -> AutomaticCollectionPhase:
+        if execution.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_candidates.read_phase(self._session, execution, target, run_id)
+
+    def append_automatic_phase(
+        self,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        prior: AutomaticCollectionRun,
+        discovery: RetainedCompetitiveProfile | None,
+        *,
+        now: datetime,
+    ) -> AutomaticCollectionPhase:
+        if execution.owner_user_id != self._owner or prior.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_candidates.append_candidates(
+            self._session, execution, target, prior, discovery, now=now
+        )
 
     def command(
         self,

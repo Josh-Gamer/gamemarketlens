@@ -1458,9 +1458,38 @@ relaxed. The original failed local logs remain outside the repository.
 
 These are synthetic component checks: completed root stages are fixture inputs,
 not real generation, billing or daily-quota admission proof. Imports install
-nothing; no successor migration or production activation is included. The async
-persistence adapter, successor catalog, daily-quota integration, normal HTTP
-composition and administrator/ordinary/long-term live acceptance remain open.
-No production SQL/configuration or provider/model call occurred. Browser checks
-are inapplicable to this backend-only change; full backend/Linux typing/CLI
-acceptance is owned by actual material CI, still pending at this record's edit.
+nothing; no successor migration or production activation is included.
+Material 38ee0cbe43b9d523d5b2bafdc8f279392ba37a0e passed
+[GMI CI 800 / job 115757715225](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38535637577):
+13,687 backend tests (two skipped), Linux/win32 typing (1205 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7jvt942hec7399l06g, observed Live; /health/ready returned 204 at
+2026-10-14T08:43:43.2385204Z. No production SQL/configuration or provider/model
+call occurred; browser layout acceptance was inapplicable.
+
+#### Automatic asynchronous accounting
+
+The [owned adapter](../../backend/src/game_market_intel/services/automatic_collection_accounting.py)
+connects the acknowledged candidate append to the existing collector and draining
+worker. Owner/session-scoped repository methods retain transaction authorization.
+A successful commit switches the active binding without renewing the budget.
+An unknown acknowledgement or cancellation stops dispatch; closure reads the
+persisted phase once and retains actual prior calls and unresolved costs. It
+does not repeat the append, resume acquisition, or mark the product successful.
+
+On October 14, 2026, 106 focused adapter/transition/accounting/lifecycle tests
+passed, including the complete synthetic source graph, one target acquisition,
+bounded candidates, lost acknowledgement, repeated cancellation during commit,
+failed reconciliation, authorization revocation and cross-request/owner guards.
+Local complete win32 typing passed for 1208 src/tests files. Two initial fixture
+failures used a candidate count different from the frozen policy and reached an
+existing owner check earlier than intended; both fixtures were corrected without
+weakening assertions or production guards. SQL definitions are unchanged, so the
+76 isolated component checks above are reused, not claimed as a new run.
+
+Owned registration/publication composition, successor-schema catalog admission,
+daily-quota integration, normal HTTP flow and administrator/ordinary/long-term
+live acceptance remain open. No production SQL/configuration, source/model call
+or UI change is included. Actual material CI/deployment remain pending at this
+record's edit; full backend/Linux typing/CLI acceptance belongs to that CI.

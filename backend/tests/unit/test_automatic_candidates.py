@@ -12,6 +12,9 @@ from uuid import UUID
 import pytest
 from sqlalchemy.orm import Session
 
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
     append_candidate_receipts,
@@ -38,6 +41,7 @@ from game_market_intel.storage.postgresql.competition_collection_publication imp
     PUBLISH,
     RETIRE,
 )
+from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 
 if TYPE_CHECKING:
     from test_automatic_collection_registration import receipt
@@ -100,6 +104,42 @@ def prepared() -> tuple[
             receipt=current.model_dump(mode="json"),
         ),
     )
+
+
+@pytest.mark.parametrize("action", ["read", "append"])
+@pytest.mark.parametrize("denied", ["owner", "session", "inactive"])
+def test_repository_phase_operations_preserve_owner_session_and_scope(
+    action: str,
+    denied: str,
+) -> None:
+    execution, initial, prior, source, _ = prepared()
+    session = Mock(spec=Session)
+    active = Mock()
+    if denied == "inactive":
+        active.side_effect = ResearchCostUnavailable()
+    repo = PostgresqlStrategyRepository(
+        session, UUID(int=99) if denied == "owner" else execution.owner_user_id, active
+    )
+    with (
+        patch(
+            "game_market_intel.storage.postgresql.strategy."
+            "require_transaction_authorization",
+            side_effect=SessionAuthorizationRequired(),
+        ) as authorization,
+        patch(
+            "game_market_intel.storage.postgresql.automatic_candidates.risk_command"
+        ) as command,
+        pytest.raises((ResearchCostUnavailable, SessionAuthorizationRequired)),
+    ):
+        if action == "read":
+            repo.read_automatic_phase(execution, initial, prior.run_id)
+        else:
+            repo.append_automatic_phase(execution, initial, prior, source, now=NOW)
+    command.assert_not_called()
+    session.commit.assert_not_called()
+    if denied != "session":
+        authorization.assert_not_called()
+        session.execute.assert_not_called()
 
 
 def test_append_and_read_do_not_commit_or_renew_the_execution() -> None:

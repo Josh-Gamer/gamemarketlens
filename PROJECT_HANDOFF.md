@@ -27,8 +27,10 @@ component and the shared target-to-candidates handoff. The
 [target registration component](docs/project/competition-product-integration.md#automatic-target-registration)
 has also passed actual CI and automatic deployment. The
 [candidate persistence component](docs/project/competition-product-integration.md#automatic-candidate-phase-persistence)
-passes isolated PostgreSQL checks for atomic append, replay, publication and
-source custody; its material CI/deployment are pending. Async persistence
+has passed isolated PostgreSQL checks, actual CI and automatic deployment.
+The [asynchronous accounting adapter](docs/project/competition-product-integration.md#automatic-asynchronous-accounting)
+passes focused collection/cancellation/accounting tests and local typing;
+its material CI/deployment are pending. Owned registration/publication
 composition, successor-schema admission, daily-quota repository integration and
 the normal product path remain implementation gaps, not configuration chores
 or completed enablement.
