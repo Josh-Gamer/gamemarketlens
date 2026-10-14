@@ -1,7 +1,8 @@
 # Competition product integration
 
-Role: in-progress implementation evidence, updated October13, 2026 UTC. This is not
-product acceptance, a production adoption, or completion of the A-D Goal.
+Role: implementation and delivery evidence, updated October14, 2026 UTC.
+Production enablement and actual A/B acceptance remain open; this is not
+completion of the A-D Goal.
 
 ## Preserved baseline and scope
 
@@ -1106,16 +1107,56 @@ At this pre-delivery checkpoint, material Git/actual-CI and deployment were stil
 open; local acceptance does not preclaim them. No live collection, model call
 or production write occurred.
 
+## Reader delivery and activation inventory
+
+Observed October14,2026 UTC. Material
+[cab60f176035533ed05cd857ab41d5acf216f6f4](https://github.com/Josh-Gamer/gamemarketlens/commit/cab60f176035533ed05cd857ab41d5acf216f6f4)
+was fast-forwarded and pushed through native Git.
+[GMI CI791](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38500527358),
+job115646140223, passed all28 required steps, including full backend/frontend/
+extension, typing, build and offline CLI gates. Render's existing service
+srv-daj0dkm7bikc73aac6g0 automatically deployed that exact material as
+dep-db7elsugekts73dqq72g, observed Live. Readiness /health/ready returned204 at
+02:44:38Z. An initial probe used the nonexistent /readyz path and returned404;
+that was a probe-path error, not a failed readiness check.
+
+Targeted read-only production observations at02:36–02:38Z found no B control
+relation and zero A strategy plans, attempts or artifacts. The existing SQL
+principal's BYPASSRLS attribute was independently read back, so those zero counts
+were not treated as an owner-filtered empty view. No role or RLS setting changed.
+Research admission, the existing public-five-stage-2026-10-10-v1 daily selector,
+automatic recovery and manual fee review were enabled. Those existing policies
+need no repeated adoption. This audit does not imply that historical reports
+executed all five model stages.
+
+| Capability | Verified state / next condition |
+| --- | --- |
+| A synthesis/review | Implemented and offline accepted; no production owner plan or real strategic-quality acceptance |
+| B collection/reader/PDF | Code delivered; SC31/SC32 and exact source/model plans still unadopted |
+| Daily policy and automatic/manual recovery | Already enabled; preserve their current settings |
+| Other experimental research modes, C/D and workflow candidates | Not blanket activation targets; require their own implementation/acceptance evidence |
+
+No new provider/model call, production mutation or migration occurred in this
+read-only inventory. The task-local SC32 controller adaptation is preparation
+only: no production window or controller rehearsal has started. Existing
+SC31/SC32 migration and full synthetic-product receipts above remain applicable.
+Runtime/browser/PDF suites are not rerun for this evidence-only update.
+
 ## Remaining required work
 
-The protected lifecycle is implemented within the previously stated bounds.
-Complete the current UI/report/Evidence/PDF acceptance and delivery before
-activation, including the complete running flow's session, source permission,
-timing and accounting boundaries. The former300-second
-candidate has been rejected for maximum B work; it remains a historical read
-format only. Candidate33–53-minute report leases are bounded arithmetic, not
-observed latency, revised public policy or adopted runtime timeouts. Source
-uncertainty, execution occupancy and fee risk retain distinct lifecycles.
+The reader's applicable offline, isolated, browser and code-delivery gates above
+are complete within their stated bounds; actual A/B production use is not.
+Under the user's revised order, first complete bounded obsolete-mode retirement,
+then prioritize the exact A/B migration, enablement and live acceptance proposal.
+Production keeps joint research. API retirement or narrowing supported runtime
+environments requires its concrete impact/recovery approval; shared sources and
+historical reports, sessions, fee recovery and audit remain protected.
+
+The former300-second candidate has been rejected for maximum B work; it remains
+a historical read format only. Candidate33–53-minute report leases are bounded
+arithmetic, not observed latency, revised public policy or adopted runtime
+timeouts. Source uncertainty, execution occupancy and fee risk retain distinct
+lifecycles.
 
 ### Next production proposal — prerequisites, not authorization
 
@@ -1123,10 +1164,11 @@ The current code separates schema preparation from owner-specific B activation.
 Use this sequence to prepare the eventual approval request; it is not an
 executable production window:
 
-1. Finish material Git/actual-CI delivery after the completed reader acceptance.
-   The new-report HTTP acceptance above supplements saved-report extension evidence with initial
-   generation, B collection/models, language, completion, reopening and PDF.
-   It remains synthetic and cannot substitute for an approved live sample.
+1. Reuse the completed material delivery and reader acceptance above. After the
+   bounded old-mode slice, recheck only affected compatibility and freeze the
+   then-current supported binary. The synthetic new-report HTTP evidence covers
+   initial generation, B collection/models, language, completion, reopening and
+   PDF; it does not replace approved live acceptance.
 2. Freeze a compatible delivery SHA and recovery binary, then re-read the actual
    production predecessor and admission state within the separately approved
    window. The proposed migration chain is
@@ -1140,8 +1182,9 @@ executable production window:
 3. Migration alone enables no collection plan. Runtime composition requires the
    SC32 capability, existing controlled joint mode and complete source/model
    resources; it adds no new Render environment switch. With no enabled
-   owner-specific collection catalog, new products retain A. An enabled but
-   invalid/expired catalog fails instead of silently falling back to A.
+   owner-specific collection catalog, products retain their previously admitted
+   base/A flow; A itself also needs an enabled owner model plan. An enabled but
+   invalid/expired B catalog fails instead of silently falling back to A.
 4. Prepare a separate exact activation payload before requesting approval:
    stable owner identity; matching model plan; finite IGDB profiles and history
    request hashes; source use/storage/display/retention permissions and deadlines;

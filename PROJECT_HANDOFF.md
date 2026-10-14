@@ -6,16 +6,24 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-with the in-progress unified reader/Evidence/PDF slice. Its local implementation,
-focused regression, formal-PDF files and synthetic downloads are recorded in the
-B topic. Local review, the isolated full new-report pipeline and three-language
-browser acceptance passed within their recorded scope, including user-confirmed
-100%/200%, keyboard/Evidence navigation and 320/390/640 CSS-pixel reflow.
-Complete material Git/actual-CI delivery, then prepare the exact production
-proposal. Preserve the separate strategic drafts. Protected lifecycle and
-SC31/SC32 preparation evidence remain valid within their stated bounds.
-Production remains SC30; successor schemas and B budgets are not adopted.
+The [B reader/Evidence/PDF slice](docs/project/competition-product-integration.md#reader-delivery-and-activation-inventory)
+has reached its code-delivery checkpoint: applicable local, isolated-database
+and browser acceptance, actual CI and Render automatic deployment passed within
+their recorded scope. Production adoption and live A/B acceptance remain open;
+code delivery is not feature activation. Preserve the separate strategic drafts.
+
+Next, execute the user-approved bounded retirement of obsolete research modes
+from evidence of callers, supported environments and rollback use. Production
+keeps joint research. Preserve shared source components and historical report,
+session, fee-recovery and audit compatibility. API retirement, a narrower
+supported environment or production configuration changes require a concrete
+impact/recovery proposal under the existing authority boundary.
+
+After that slice, complete the [A/B adoption prerequisites](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
+Reuse completed evidence; prepare any missing exact permissions, owner/source/model
+plans, budgets and bounded live acceptance together. No production migration or
+new collection/model call has started. This order supersedes the earlier
+requirement to finish all B adoption before old-mode retirement.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -26,12 +34,11 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Deliver the verified B reader/Evidence/PDF slice, preserving A and historical
-   reads. The [B record](docs/project/competition-product-integration.md) owns
-   component evidence, retained failures and remaining production acceptance.
-2. Complete end-to-end acceptance and the exact SC30-to-SC32 adoption checklist.
-   Production adoption and live calls still require applicable independent
-   authority.
+1. Complete bounded old-mode retirement after proving each removal's scope;
+   keep uncertain candidates with specific callers, unknowns and exit criteria.
+2. Complete A/B production adoption, enablement and actual user-path acceptance,
+   including generation, saving, reopening, applicable language/PDF, accounting
+   and owner isolation. Prepare missing exact approval items as one bounded set.
 3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, reader fixes, branding or repository renaming.
