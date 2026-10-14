@@ -103,6 +103,7 @@ class CompetitionSourceTurns:
         }
         self._acquiring = False
         self._profiles_closed = False
+        self._profiles_expanded = False
 
     def _work(
         self, step: str, provider: SourceProvider, service_seconds: float
@@ -134,6 +135,41 @@ class CompetitionSourceTurns:
         work.validate()
         return work
 
+    def append_profiles(self, plan: CompetitionPlan) -> None:
+        """Adopt an acknowledged candidate inventory without resetting timing.
+
+        Only one target-to-candidates append is allowed, between provider turns.
+        The caller owns durable binding; this scheduler preserves the original
+        deadline, consumed target and unchanged price-history turns.
+        """
+        prior = self._plan
+        if (
+            self._acquiring
+            or self._profiles_closed
+            or self._profiles_expanded
+            or prior.version != "strategic-competition-plan-v2"
+            or len(prior.profiles) != 1
+            or f"igdb-{prior.profiles[0].igdb_id}" in self._remaining
+            or plan.profiles[:1] != prior.profiles
+            or plan.model_dump(exclude={"profiles", "deadline_seconds"})
+            != prior.model_dump(exclude={"profiles", "deadline_seconds"})
+            or any(
+                use.model_dump(exclude={"igdb_id"})
+                != prior.profiles[0].model_dump(exclude={"igdb_id"})
+                for use in plan.profiles[1:]
+            )
+        ):
+            raise ResearchCostUnavailable()
+        self._check()
+        self._remaining.update(
+            {
+                f"igdb-{use.igdb_id}": OVERALL_TIMEOUT_SECONDS + 4.0
+                for use in plan.profiles[1:]
+            }
+        )
+        self._plan = plan
+        self._profiles_expanded = True
+
     def finish_profiles(self) -> None:
         """Release only unused timing allowance after candidate selection ends."""
         if self._acquiring:
@@ -148,7 +184,13 @@ class CompetitionSourceTurns:
     async def profile(
         self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
     ) -> RetainedCompetitiveProfile:
-        if self._profiles_closed or use not in self._plan.profiles:
+        if (
+            self._profiles_closed
+            or use not in self._plan.profiles
+            or (
+                self._profiles_expanded and f"igdb-{use.igdb_id}" not in self._remaining
+            )
+        ):
             raise ResearchCostUnavailable()
         work = self._work(f"igdb-{use.igdb_id}", "igdb", OVERALL_TIMEOUT_SECONDS + 4.0)
         calls = tuple(

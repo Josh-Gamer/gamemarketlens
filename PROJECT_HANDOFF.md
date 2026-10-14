@@ -22,11 +22,12 @@ Current work is the [uniform A/B product path](docs/project/competition-product-
 Formal operation must cover every current/future research-eligible account
 through normal game selection, without account/game operator rows. Pure policy
 and automatic execution/collection planning passed local/actual CI verification
-and Render automatic deployment. The candidate request-binding component has
-passed focused and isolated-database checks; its material delivery is pending.
-Successor-schema admission, daily-quota repository integration, collection-phase
-persistence and the normal product flow remain implementation gaps, not
-configuration chores or completed enablement.
+and Render automatic deployment, including the candidate request-binding
+component. The shared collector now supports the bounded target-to-candidates
+handoff; focused checks passed, with its material CI/deployment pending.
+The production persistence adapter, successor-schema admission, daily-quota
+repository integration and normal product flow remain implementation gaps,
+not configuration chores or completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

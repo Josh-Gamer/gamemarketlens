@@ -31,6 +31,20 @@ from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceErr
 from game_market_intel.sources.itad_prices import ItadSourceError
 
 
+class CandidateExpansion(Protocol):
+    """Commit one bounded append after target cleanup, before candidate calls.
+
+    Implementations must atomically bind the observed target, derived plan and
+    unchanged prior receipts. Return only after an acknowledged commit; a lost
+    acknowledgement or cancellation must stop dispatch and retain recovery state.
+    The fixed-plan path does not use this interface.
+    """
+
+    async def freeze(
+        self, discovery: RetainedCompetitiveProfile | None
+    ) -> CompetitionPlan: ...
+
+
 class CollectionRun(CollectionAccounting, Protocol):
     async def require_known(self) -> None: ...
     async def release_reserved(self) -> None: ...
@@ -51,6 +65,7 @@ async def collect_competition(
     source_deadline: float,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    candidate_expansion: CandidateExpansion | None = None,
 ) -> CompetitionBundle:
     """Collect for an already registered source run and own failure closure.
 
@@ -71,6 +86,7 @@ async def collect_competition(
             source_deadline=source_deadline,
             clock=clock,
             check=check,
+            candidate_expansion=candidate_expansion,
         )
     except (Exception, asyncio.CancelledError) as failure:
         # Own one cleanup task even when cancellation arrives before the
@@ -110,6 +126,7 @@ async def _collect_competition(
     source_deadline: float,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    candidate_expansion: CandidateExpansion | None,
 ) -> CompetitionBundle:
     check()
     plan.require_current(plan.model_plan.owner_user_id, clock())
@@ -130,6 +147,14 @@ async def _collect_competition(
         raise ValueError("Competitive discovery lacks exact target authority.")
     if plan.histories and history is None:
         raise ValueError("Planned history service is unavailable.")
+    if candidate_expansion is not None and (
+        plan.version != "strategic-competition-plan-v2"
+        or len(plan.profiles) != 1
+        or request.choices
+    ):
+        raise ValueError(
+            "Automatic expansion requires one target and no fixed choices."
+        )
 
     async def acquire_profile(igdb_id: int) -> RetainedCompetitiveProfile | None:
         if profiles is None:
@@ -147,6 +172,24 @@ async def _collect_competition(
     if target_id in uses:
         assert target_id is not None
         discovery = await acquire_profile(target_id)
+    if candidate_expansion is not None:
+        await accounting.require_known()
+        expanded = await candidate_expansion.freeze(discovery)
+        check()
+        expanded.require_current(expanded.model_plan.owner_user_id, clock())
+        expected_ids = (
+            tuple(
+                row.igdb_id
+                for row in discovery.content.candidates[: request.maximum_comparisons]
+            )
+            if discovery is not None
+            else ()
+        )
+        if tuple(use.igdb_id for use in expanded.profiles[1:]) != expected_ids:
+            raise ValueError("Candidate inventory differs from bounded discovery.")
+        turns.append_profiles(expanded)
+        plan = expanded
+        uses = {row.igdb_id: row for row in plan.profiles}
     if discovery is not None:
         choices = {row.igdb_id: row for row in request.choices}
         candidates = discovery.content.candidates

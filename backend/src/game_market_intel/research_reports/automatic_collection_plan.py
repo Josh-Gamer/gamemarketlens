@@ -16,11 +16,13 @@ from pydantic import Field, model_validator
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.competition_budget import CompetitionBudget
 from game_market_intel.research_reports.competition_plan import (
     CompetitionPlan,
     PlannedHistory,
 )
+from game_market_intel.research_reports.competition_receipt import collection_unresolved
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.models import ReportId
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
@@ -234,3 +236,59 @@ def bind_discovered_candidates(
         plan=_plan(execution, profiles, histories),
         limitations=limitations,
     )
+
+
+def append_candidate_receipts(
+    execution: AutomaticResearchPlan,
+    context: ProductExecutionContext,
+    current_policy: UniformResearchPolicy,
+    target: AutomaticCollectionBinding,
+    receipts: tuple[CollectionReceipt, ...],
+    discovery: RetainedCompetitiveProfile | None,
+    *,
+    now: datetime,
+) -> tuple[AutomaticCollectionBinding, tuple[CollectionReceipt, ...]]:
+    """Derive the only candidate append permitted by this target observation.
+
+    The repository must supply the locked target binding and current receipts,
+    and atomically persist the result before any added call is dispatched.
+    This pure calculation neither acknowledges a commit nor grants dispatch.
+    Previously dispatched calls retain their exact observations and charges.
+    """
+    calls = target.plan.calls if target.plan else ()
+    if (
+        tuple(row.call for row in receipts) != calls
+        or collection_unresolved(receipts)
+        or any(
+            row.state != "reserved"
+            if row.call.stage == "history"
+            else row.state not in {"settled", "released"}
+            for row in receipts
+        )
+    ):
+        raise ValueError("Target collection is unresolved or its inventory differs.")
+    if discovery is not None and any(
+        row.state != "settled"
+        or row.observation is None
+        or row.observation.status_code != 200
+        or not row.observation.body_complete
+        for row in receipts
+        if row.call.stage != "history"
+    ):
+        raise ValueError("Discovery lacks successful, complete target receipts.")
+    candidate = bind_discovered_candidates(
+        execution, context, current_policy, target, discovery, now=now
+    )
+    known = {row.call.call_id: row for row in receipts}
+    candidate_calls = candidate.plan.calls if candidate.plan else ()
+    if any(
+        known[call.call_id].call != call
+        for call in candidate_calls
+        if call.call_id in known
+    ):
+        raise ValueError("Candidate expansion changed an existing call.")
+    revised = tuple(
+        known[call.call_id] if call.call_id in known else CollectionReceipt(call=call)
+        for call in candidate_calls
+    )
+    return candidate, revised

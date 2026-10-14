@@ -1354,5 +1354,41 @@ The component intentionally fails the existing SC32 catalog admission after
 installation until a complete successor is frozen. Runtime composition, HTTP
 flow, collection-phase persistence and production adoption remain open. No
 browser layout changed, and no real source/model call or production SQL ran.
-Material Git/actual CI/automatic deployment are pending at this record's edit;
-this component must not be described as A/B enablement.
+Material commit 5342c4e82434f2a89d617562fb8d02ab61408518 passed
+[GMI CI 797 / job 115711434902](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38521323300):
+Ruff/format, complete Linux/win32 typing (1193 files), 13,643 backend tests
+(two skipped), canonical offline CLI and final required-step assertion.
+Original Render service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA
+as dep-db7i1me0tbcc73bt45p0, observed Live; /health/ready returned 204 at
+2026-10-14T06:29:23.1628924Z. Frontend/extension were correctly skipped for this
+backend-only slice. This is component delivery, not A/B enablement.
+
+#### Automatic collection handoff
+
+The shared collector can now acquire the target once, await the exact candidate
+append's acknowledged commit, and continue on the original source deadline.
+The pure transition derives candidates from that retained discovery and frozen
+policy, preserving existing receipt bytes/charges and reserved history calls.
+Unknown dispatch or cleanup, changed owners/permissions/history, repeated
+expansion and changed inventories stop further calls. The fixed-plan path keeps
+its existing uncertainty classification and protections.
+
+On October 14, 2026, 127 focused planning/collection/lifecycle/scheduler/owned-run/
+publication tests passed, including two concurrent synthetic owners, rejected
+or unknown append acknowledgement, cancellation, target ordinary failure with
+independent history, immutable prior receipts and unchanged timing. Ruff/format
+and complete `mypy src tests` typing (1194 files) passed. Initial failures were a missing synthetic
+exception constructor argument, then an overbroad repeat guard changing two
+existing uncertainty classifications; the guard was narrowed to the new
+expanded flow, retaining those original assertions. A redundant interpreter
+probe initially used the wrong distribution name; the corrected exact editable
+preflight passed without environment changes.
+
+These are offline in-memory handoff checks, not PostgreSQL phase-persistence
+acceptance. The SQL adapter, append-only provenance/retention journal, schema
+admission, daily-quota and normal HTTP composition remain required. No production
+caller supplies the new expansion interface yet; it grants no current live
+permission. SQL, browser and provider/model checks were not rerun for unchanged
+surfaces. Actual material CI and automatic deployment remain pending at this
+record's edit. Gamalytic implementation belongs to C; B retains unknown
+commercial metrics and does not wait for that separate integration.
