@@ -1747,7 +1747,7 @@ and collected registration, dispatch and publication reuse it; a historical
 same-owner/same-game report or another run cannot substitute. Exact replay and
 known-fee settlement retain their separate authority and recovery behavior.
 
-October 14 local acceptance passed 168 focused tests, including 64 new first/
+October 14 local acceptance passed 168 focused tests, including 32 new first/
 second-read rejection cases, Ruff/format and focused strict typing. Fresh isolated
 PostgreSQL 18.6 passed 38 original-only, 78 collection and 23 history-only cases,
 including rollback, restricted ACLs, concurrent replay, two-role completion and
@@ -1761,4 +1761,13 @@ These are synthetic component checks, not full automatic-entry SQL admission or
 normal selected-game HTTP acceptance. Existing public behavior and production
 schema are unchanged; successor-schema/allowance admission and live account
 adoption remain open. No production SQL/configuration or real provider/model call
-was performed. Material CI and automatic deployment are pending for this change.
+was performed. Material 7bceec13c49c310ba6de3c0004b5fa1049c3e8ec passed
+[GMI CI 809 / job 115868841320](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38568974472):
+13,912 backend tests (two skipped), Linux/win32 typing (1221 files), Ruff/format,
+canonical offline CLI and the required-step assertion. Render automatically
+deployed that SHA on the original service as dep-db7o07qvcj2c73ebitj0, observed
+Live; /health/ready returned 204 at 2026-10-14T13:16:13.4826122Z. The first push
+command used a remote alias absent from the main checkout and made no remote
+write; the assigned worktree's previously verified remote completed the push.
+No Git configuration changed. This follow-up corrects the new-case count
+from 64 to 32 and records observed delivery; executable bytes are unchanged.
