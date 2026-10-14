@@ -121,6 +121,24 @@ class PostgresqlStrategyRepository:
             raise ResearchCostUnavailable()
         return result
 
+    def read_automatic_plan_bytes(
+        self, product: ProductExecutionContext
+    ) -> bytes | None:
+        """Capture the immutable request plan; parse outside the transaction."""
+        if product.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        value = self._session.execute(
+            text("SELECT gmi.read_automatic_research_plan(:owner,:attempt)"),
+            {"owner": self._owner, "attempt": product.attempt_id},
+        ).scalar_one()
+        if value is None:
+            return None
+        if type(value) is not bytes or not 1 <= len(value) <= 65536:
+            raise ResearchCostUnavailable()
+        return value
+
     def register_automatic_target(
         self,
         execution: AutomaticResearchPlan,

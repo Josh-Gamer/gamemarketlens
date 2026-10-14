@@ -43,6 +43,7 @@ from tools.verification.automatic_candidate_cases import verify as candidate_cas
 from tools.verification.automatic_candidate_publication import verify_history_only
 from tools.verification.automatic_collection_cases import legacy
 from tools.verification.automatic_collection_cases import verify as source_cases
+from tools.verification.automatic_model_cases import verify as model_cases
 from tools.verification.automatic_plan_fixture import canonical, prepare
 from tools.verification.automatic_plan_pg import (
     BIND,
@@ -192,6 +193,11 @@ def verify(resources, output, *, history_only=False):
         passed.extend(
             verify_history_only(
                 admin, runtime, proofs[0], execution, target, originals[0], args["run"]
+            )
+        )
+        passed.extend(
+            model_cases(
+                admin, runtime, proofs[0], execution, target, args["run"], admission
             )
         )
         result = dict(cases=passed, production_sql=0, live_calls=0)

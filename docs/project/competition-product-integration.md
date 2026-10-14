@@ -1544,9 +1544,39 @@ phase freeze, unchanged frozen limits, write-free lost-acknowledgement replay,
 and independent limited-evidence read-back. This uses synthetic retained original
 evidence and releases an unused history call; it does not prove live history
 collection, model generation or billing. The 76 earlier SQL checks are reused
-for unchanged definitions. Corrective material CI/deployment remain pending.
+for unchanged definitions. Material 3f743c5603674c0366ed05cd43443147518ca1de
+passed [GMI CI 803 / job 115792226666](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38546041861):
+13,748 backend tests (two skipped), Linux/win32 typing (1209 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. The original Render
+service automatically deployed that SHA as dep-db7l8atbedkc738o1nu0, observed Live;
+/health/ready returned 204 at 2026-10-14T10:08:21.0170510Z.
 
-This component neither starts models nor finishes a daily product. The normal
-HTTP path, automatic model/recovery authority, daily-quota integration and
-successor-schema admission remain required before account/live acceptance.
-No production SQL/configuration, UI change or real source/model call is included.
+#### Automatic model execution and recovery
+
+The [shared model owner](../../backend/src/game_market_intel/services/owned_competition_models.py)
+now accepts the immutable request plan and frozen candidate phase, revalidates
+them after queue admission, and runs both existing model roles without a legacy
+per-account catalog. The [candidate SQL extension](../../backend/src/game_market_intel/storage/postgresql/automatic_model_install.py)
+binds admission to that execution, its session, original reports, saved bundle
+and current uniform policy. It preserves the existing queue, fee ledger,
+deadlines, publication guards and unknown-commit handling. Policy closure blocks
+new dispatch even when an old owner catalog is enabled; known settlement and
+idempotent operator recovery remain available without erasing unknown fees.
+
+On October 14, 2026, 118 focused owned-model/product/collection/accounting tests
+passed. Fresh isolated PostgreSQL runs passed 76 existing collection cases and
+21 history-only/model/recovery cases, including atomic installation rollback,
+no-catalog completion, concurrent reservation, bundle tampering, queue/ACL
+rejection, revocation, unknown fees and exact recovery replay. Ruff/format and
+complete local win32 typing passed (1211 src/tests files). Initial failures
+exposed a canonical SQL-signature lookup and two unparenthesized SQL CASE
+expressions; fixtures also required canonical bundle bytes and legacy admission
+before the same owner's active-model test. These were corrected without
+loosening queue or safety guards. Original failed logs remain outside Git.
+
+These are synthetic component checks, not live generation or billing acceptance.
+Material CI/deployment for this extension are pending. A-only automatic execution
+without collection is explicitly refused until its original-binding path exists.
+Normal HTTP composition, daily-quota integration and successor-schema admission
+also remain required before account/live acceptance. No production SQL/config,
+UI change or real source/model call is included.

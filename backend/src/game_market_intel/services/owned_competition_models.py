@@ -23,6 +23,16 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     completion_scope,
 )
+from game_market_intel.research_reports.automatic_collection_plan import (
+    AutomaticCollectionBinding,
+)
+from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
+    parse_collection_run,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_collection_run import (
@@ -85,6 +95,8 @@ class OwnedCompetitionModels:
         request: CompetitionRequest,
         collected: CollectedCompetition,
         check: Callable[[], None],
+        execution: AutomaticResearchPlan | None,
+        target: AutomaticCollectionBinding | None,
     ) -> CompetitionBundle:
         receipt = collected.receipt
         check()
@@ -100,7 +112,19 @@ class OwnedCompetitionModels:
             payload = uow.strategy.read_collection_bytes(
                 receipt.report_id, receipt.run_id
             )
-            model_plan = uow.strategy.plan()
+            if execution is None:
+                model_plan = uow.strategy.plan()
+                frozen = None
+            else:
+                if target is None or operation.product is None:
+                    raise ResearchCostUnavailable()
+                frozen = uow.strategy.read_automatic_plan_bytes(operation.product)
+                phase = uow.strategy.read_automatic_phase(
+                    execution, target, receipt.run_id
+                )
+                if phase.receipt != receipt or phase.binding.phase != "candidates":
+                    raise ResearchCostUnavailable()
+                model_plan = execution.model_plan
             prior = uow.strategy.command(receipt.report_id, receipt.run_id, "inspect")
             snapshots = {
                 row.report_id: uow.automatic_reports.read_active_snapshot(row.report_id)
@@ -115,6 +139,11 @@ class OwnedCompetitionModels:
             or payload is None
             or not 0 < len(payload) <= 1_048_576
             or hashlib.sha256(payload).hexdigest() != receipt.bundle_sha256
+        ):
+            raise ResearchCostUnavailable()
+        if execution is not None and (
+            frozen is None
+            or AutomaticResearchPlan.model_validate_json(frozen) != execution
         ):
             raise ResearchCostUnavailable()
         bundle = CompetitionBundle.model_validate_json(payload)
@@ -186,15 +215,42 @@ class OwnedCompetitionModels:
         cancelled: Callable[[], bool],
         on_response: Callable[[ProviderResponseMetadata], None] | None,
         prior: UUID | None,
+        execution: AutomaticResearchPlan | None,
+        target: AutomaticCollectionBinding | None,
     ) -> CompletedCompetition:
         # Reparse nested frozen models: model_copy is not validation.
-        receipt = CompetitionCollectionRun.model_validate_json(
-            collected.receipt.model_dump_json()
-        )
+        receipt = parse_collection_run(collected.receipt.model_dump_json())
         request = CompetitionRequest.model_validate_json(request.model_dump_json())
         bundle = CompetitionBundle.model_validate_json(
             collected.bundle.model_dump_json()
         )
+        if (execution is None) != (target is None) or (
+            isinstance(receipt, AutomaticCollectionRun) != (execution is not None)
+        ):
+            raise ResearchCostUnavailable()
+        if execution is not None and target is not None:
+            execution = AutomaticResearchPlan.model_validate_json(
+                execution.model_dump_json()
+            )
+            target = AutomaticCollectionBinding.model_validate_json(
+                target.model_dump_json()
+            )
+            if (
+                not isinstance(receipt, AutomaticCollectionRun)
+                or receipt.automatic_budget != execution.budget
+                or receipt.created_at < execution.created_at
+                or receipt.plan.model_plan != execution.model_plan
+                or target.phase != "target"
+                or target.execution_sha256 != execution.sha256
+                or len(request.selections) != 1
+                or request.selections[0].report_id != target.original_report_id
+                or request.selections[0].original_sha256 != target.original_sha256
+                or request.choices
+                or request.maximum_comparisons != execution.policy.maximum_comparisons
+                or request.history_days != execution.policy.history_days
+                or request.as_of < execution.created_at
+            ):
+                raise ResearchCostUnavailable()
         proof, plan = operation.authorization, receipt.plan
         if (
             proof is None
@@ -211,13 +267,22 @@ class OwnedCompetitionModels:
             or operation.policy != plan.model_plan.cost
             or bundle.synthetic != plan.model_plan.cost.synthetic
             or bundle.sha256 != receipt.bundle_sha256
-            or receipt.binding_sha256
-            != fingerprint(
-                [str(operation.owner), request.model_dump(mode="json"), plan.sha256]
+            or (
+                execution is None
+                and receipt.binding_sha256
+                != fingerprint(
+                    [str(operation.owner), request.model_dump(mode="json"), plan.sha256]
+                )
             )
         ):
             raise ResearchCostUnavailable()
         total_end = receipt.created_at + timedelta(seconds=plan.deadline_seconds)
+        if execution is not None:
+            total_end = min(
+                execution.deadline_at,
+                receipt.created_at
+                + timedelta(seconds=receipt.collection_seconds + 480),
+            )
         remaining = (total_end - self._clock()).total_seconds()
         deadline = time.monotonic() + remaining
 
@@ -230,6 +295,12 @@ class OwnedCompetitionModels:
             )
 
         def check() -> None:
+            if operation.product is None:
+                raise ResearchCostUnavailable()
+            if execution is not None:
+                execution.require_bound(
+                    operation.product, execution.policy, self._clock()
+                )
             plan.require_current(operation.owner, self._clock())
             bundle.require_retained(self._clock())
             if stopped():
@@ -246,7 +317,12 @@ class OwnedCompetitionModels:
             )
             try:
                 bundle = self._read(
-                    operation, request, CollectedCompetition(bundle, receipt), check
+                    operation,
+                    request,
+                    CollectedCompetition(bundle, receipt),
+                    check,
+                    execution,
+                    target,
                 )
                 self._reserve(operation, request, receipt, check, prior)
             except Exception:
@@ -265,7 +341,7 @@ class OwnedCompetitionModels:
                 if time.monotonic() >= model_deadline:
                     raise ResearchCostUnavailable()
 
-            execution = StrategyModelExecution(
+            model_execution = StrategyModelExecution(
                 self._factory,
                 report_id,
                 receipt.binding_sha256,
@@ -279,7 +355,7 @@ class OwnedCompetitionModels:
                 model_check()
                 bounded = StrategyCostClient(
                     client,
-                    execution,
+                    model_execution,
                     operation,
                     plan.model_plan,
                     check=model_check,
@@ -298,7 +374,7 @@ class OwnedCompetitionModels:
                 payload = saved.model_dump_json().encode("utf-8")
                 if saved.artifact.bundle != bundle or len(payload) > 1_048_576:
                     raise ResearchCostUnavailable()
-                completed = execution.command("complete", payload=payload)
+                completed = model_execution.command("complete", payload=payload)
                 if (
                     completed.state != "completed"
                     or completed.artifact_sha256 != hashlib.sha256(payload).hexdigest()
@@ -315,7 +391,7 @@ class OwnedCompetitionModels:
                 ):
                     raise bounded.failure from None
                 try:
-                    failed = execution.command("fail")
+                    failed = model_execution.command("fail")
                 except Exception:
                     raise ResearchCostUncertain() from None
                 raise StrategyExecutionFailed(failed) from None
@@ -333,12 +409,14 @@ class OwnedCompetitionModels:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        execution: AutomaticResearchPlan | None = None,
+        target: AutomaticCollectionBinding | None = None,
     ) -> CompletedCompetition:
         if (client is None) == (client_factory is None):
             raise ResearchCostUnavailable()
         stop = threading.Event()
 
-        def execute() -> CompletedCompetition:
+        def work() -> CompletedCompetition:
             def stopped() -> bool:
                 return stop.is_set() or cancelled()
 
@@ -363,6 +441,8 @@ class OwnedCompetitionModels:
                     stopped,
                     on_response,
                     prior,
+                    execution,
+                    target,
                 )
             except BaseException:
                 # Cleanup must not replace an unknown fee/commit outcome.
@@ -378,7 +458,7 @@ class OwnedCompetitionModels:
                 close()
             return result
 
-        task = asyncio.create_task(self._executor.run(execute))
+        task = asyncio.create_task(self._executor.run(work))
         while True:
             try:
                 result = await asyncio.shield(task)

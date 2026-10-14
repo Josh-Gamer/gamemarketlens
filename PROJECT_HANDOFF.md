@@ -31,9 +31,10 @@ has passed isolated PostgreSQL checks, actual CI and automatic deployment.
 The [asynchronous accounting adapter](docs/project/competition-product-integration.md#automatic-asynchronous-accounting)
 has passed actual CI and automatic deployment. The
 [owned collection composition](docs/project/competition-product-integration.md#automatic-owned-collection)
-passed actual CI and automatic deployment. A subsequent history-only phase gap
-is corrected and passes focused tests, isolated PostgreSQL checks and local
-typing; corrective material CI/deployment are pending. Automatic model/recovery authority,
+and its history-only phase correction passed actual CI and automatic deployment.
+The [automatic model/recovery component](docs/project/competition-product-integration.md#automatic-model-execution-and-recovery)
+passes focused tests, isolated PostgreSQL checks and local typing; its material
+CI/deployment are pending. A-only automatic execution without collection,
 successor-schema admission, daily-quota integration and the normal product path
 remain implementation gaps, not configuration chores or completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
