@@ -33,6 +33,33 @@ The old September 25–October 3 finite deadlines have passed; no deletion or
 extension is inferred. The original 30 completed items and cancelled research
 batches are outside this slice.
 
+## Common account coverage for A through E
+
+The October14,2026 user clarification makes the formal product audience common
+to A–E: every current and future account meeting existing research admission,
+including administrators, ordinary accounts and designated long-term accounts.
+Each adopted capability must be available through its normal product workflow
+without per-account or per-game operator activation. Administrator privileges,
+saved-report capacity and personal quota exemptions remain separate attributes;
+none grants additional source, session, execution or fee authority.
+
+Preserve current eligibility, effective allowances/exemptions, owner isolation,
+disabled-account treatment and closed public registration. New capabilities
+reuse these checks rather than adding a privileged-account allowlist. Formal
+acceptance covers the relevant normal user paths and protections for each
+account case, including new eligible accounts without feature-specific rows.
+
+This supersedes only fixed owner/game catalogs as the final activation model.
+Per-execution owner, subject, request, source-use, deadline, fee and audit
+bindings remain mandatory. Limited-account real acceptance is transitional.
+E remains the finite real-pilot/quality milestone: its bounded samples do not
+restrict the resulting product's formal audience. This audience requirement
+does not itself run E, enable unfinished C/D, grant live source/model rights or
+change monitoring, production-configuration and fee approval boundaries.
+The current [A/B integration and acceptance plan](competition-product-integration.md#next-production-proposal--prerequisites-not-authorization)
+owns implementation gaps and its concrete account matrix; apply the same
+audience requirement to later C–E work.
+
 ## Exact prospective supersession
 
 For the new `strategic_research_v1` extension only, this contract supersedes
@@ -469,7 +496,7 @@ production SQL ran. This retry does not imply A–D or E completion.
 | Package | Status |
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Core implemented and accepted offline; full material CI passed; handoff owns delivery; real model/new-source acceptance remains open |
-| B — multi-subject acquisition and price history | Approved, not started |
+| B — multi-subject acquisition and price history | Reader code delivered; uniform product integration, production adoption and real acceptance remain open; see the [current B record](competition-product-integration.md#remaining-required-work) |
 | C — events, web material and commercial adapters | Approved, not started |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |

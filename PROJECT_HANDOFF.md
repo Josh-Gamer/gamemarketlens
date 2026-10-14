@@ -21,14 +21,18 @@ The first CI failure and exact corrected delivery are preserved at that owner.
 Current work is the [uniform A/B product path](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
 Formal operation must cover every current/future research-eligible account
 through normal game selection, without account/game operator rows. Pure policy
-and automatic execution/collection planning now pass focused local verification;
-material delivery is pending. Durable request binding and normal-flow integration
+and automatic execution/collection planning passed local/actual CI verification
+and Render automatic deployment. Durable request binding and normal-flow integration
 are still implementation gaps, not configuration chores or completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
-binding. Verify administrator/ordinary use, future accounts, concurrent games,
-replay and isolation before formal adoption. Existing quotas/exemptions, disabled
-accounts and closed public registration remain. Prepare distinct bounded live
-acceptance and formal activation payloads with exact calls/costs/recovery and
+binding. Verify normal A/B generation/save/reopen for administrators, ordinary
+and designated long-term accounts, plus future eligible accounts, concurrent
+games, replay and isolation before formal adoption. This same
+[formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
+C–E keep their own implementation, acceptance and production/live gates.
+Existing quotas/exemptions, disabled accounts and closed public registration
+remain. Prepare distinct bounded live acceptance and formal activation payloads
+with exact calls/costs/recovery and
 only missing approvals. No production migration or new provider/model call has
 started. Preserve the separate strategic drafts.
 

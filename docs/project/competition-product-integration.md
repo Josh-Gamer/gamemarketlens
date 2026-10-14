@@ -1196,12 +1196,43 @@ product path. The following work remains required before formal activation:
    model roles, saved publication, language and PDF reading. An eligible new
    account/game must need no operator row. Preserve historical catalogs and
    saved artifacts without using them as formal admission defaults.
-4. Validate administrators, ordinary and future eligible accounts; different
+4. Validate administrators, ordinary accounts, designated long-term accounts
+   with unlimited saved-report capacity, and future eligible accounts; different
    games/concurrent requests; cross-owner denial; disabled/nonmember refusal;
    unchanged daily limits/exemptions; expired/revised policy and replay;
    source failure, unknown charges, cancellation and restart recovery. Verify
    normal generation/save/reopen and applicable languages/PDF. Reuse existing
    browser evidence unless the actual layout changes.
+
+#### Account coverage required for formal activation
+
+Every eligible account must reach A/B through the same selected-game product
+flow, including generation, saving, reopening and applicable language/PDF use.
+The following are acceptance cases, not three mutually exclusive account roles:
+
+| Account case | Required A/B behavior | Existing boundary to preserve |
+| --- | --- | --- |
+| Administrator | The normal research flow includes A/B without operator configuration | Administrative capabilities do not themselves waive research admission, personal limits or fee checks |
+| Ordinary eligible account | The same A/B flow, within its effective allowance | Existing saved-report capacity, daily allowance/adjustments and owner isolation; no access to administration |
+| Designated long-term account | The same A/B flow with its existing unlimited saved-report capacity | Only independently established personal exemptions apply; shared source, execution, session and fee protections remain |
+| Newly eligible account | Automatically inherits the formal policy on its first normal request | No A/B account/game row; existing membership, disabled-account and registration rules still govern eligibility |
+
+[Account product policy](../../backend/src/game_market_intel/product_policy.py)
+owns personal exemptions; the
+[daily repository](../../backend/src/game_market_intel/storage/postgresql/daily_product.py)
+and [saved history repository](../../backend/src/game_market_intel/storage/postgresql/report_history_repositories.py)
+apply the separate daily and storage rules. These source observations are not
+fresh production entitlement reads. An administrator may also be a designated
+long-term account; record both verified attributes without treating either as
+the other. Do not infer unlimited daily/model use from a storage label.
+
+Reuse the smallest existing-account set that covers these cases after read-only
+entitlement verification. If the administrator is also long-term, that account
+and an ordinary account can cover the three existing-account cases. Otherwise
+include an existing long-term account as a third sample. Do not create accounts
+or change entitlements merely to simplify the test matrix. Offline tests must
+also cover a newly eligible account without an A/B-specific configuration row.
+Planning tests alone do not satisfy this normal-flow/live acceptance requirement.
 
 #### Bounded acceptance versus formal operation
 
@@ -1217,13 +1248,19 @@ These are proposed limits, not newly approved collection rights.
 A/B uses the same two strategic model stages. With the currently frozen model
 policies, a complete translated product has five model calls and a
 USD1.203188 reservation; an English product has four calls and USD0.948112.
-The suggested bounded live acceptance is one administrator and one ordinary
-eligible account, two normally selected games (English and Simplified Chinese),
-plus one Traditional Chinese translation: at most10 model calls and
-USD2.406376 combined model risk. B adds at most34 source calls for the two
-products. Base joint/preparation/search calls and exact supplier-purpose,
-retention and expiry permissions still need a complete inventory before the
-production approval request; these figures alone are not a complete live-call
+The proposed live matrix uses the existing accounts identified above and at
+least two normally selected games. If two accounts cover all three account
+cases, retain the English and Simplified Chinese products plus one Traditional
+Chinese translation: at most10 model calls, USD2.406376 model risk and34
+additional B source calls. If a distinct long-term account is necessary, add
+one normal Traditional Chinese product on that account: at most15 model calls,
+USD3.609564 model risk and51 additional B source calls in total. Those are
+computed reservation ceilings, not expected charges or permission for retries.
+Select the smaller verified matrix before requesting the final bounded window.
+
+Base joint/preparation/search calls and exact supplier-purpose, retention and
+expiry permissions still need a complete inventory before the production
+approval request; these figures alone are not a complete live-call
 authorization. Reuse valid prior authority only where its exact scope matches.
 
 Formal operation uses the same planner with all_admitted audience. It retains
@@ -1259,5 +1296,14 @@ local src/tests typing (1187files). Tests cover three synthetic owners and two
 games, staged immutable bindings, finite calls/costs, authority expiry,
 tampering and missing auxiliary evidence. They do not establish database
 atomicity, current account eligibility, HTTP integration or live acceptance.
-Actual material CI and deployment remain pending for this component slice.
-Public product guides remain unchanged because no running feature is enabled.
+Material6a40b93aabd3b3fcd51fda62e8e8352fd00bd1a0 passed
+[GMI CI795/job115695715220](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38516287293):
+Ruff/format, complete Linux/win32 typing (1187files),13,625 backend tests
+(two skipped), canonical offline CLI and final required-step assertion.
+Frontend/extension checks were correctly skipped for backend-only scope,
+not newly passed. Original Render service srv-daj0dkm7bikc73aac6g0
+automatically deployed that exact SHA as dep-db7h7e67bikc73d142fg, observed Live;
+public /health/ready returned204 at2026-10-14T05:33:05.3044804Z.
+No production configuration, database or real provider/model work occurred.
+Public product guides remain unchanged because the planner is not yet connected
+to the running product flow.
