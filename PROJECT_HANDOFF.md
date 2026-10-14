@@ -39,11 +39,13 @@ has passed focused/shared-journal PostgreSQL checks, actual CI and automatic
 deployment. The [automatic product orchestration](docs/project/competition-product-integration.md#automatic-product-orchestration)
 has also passed actual CI and automatic deployment. The
 [original-only binding](docs/project/competition-product-integration.md#automatic-original-only-binding)
-now supports permitted substantive evidence without a fabricated collection
-receipt; focused tests and isolated SQL accounting/recovery checks passed, with
-material CI/deployment pending. Its service owner, full automatic-entry SQL
-acceptance, successor-schema/allowance admission and selected-game HTTP/composition
-remain implementation gaps, not completed enablement.
+passed focused/isolated checks, actual CI and automatic deployment. Its
+[service/product path](docs/project/competition-product-integration.md#automatic-original-only-service)
+now reuses guarded input, queue, two-role accounting and drained worker ownership
+without a fabricated collection receipt; 142 focused checks passed, with material
+CI/deployment pending. Full automatic-entry SQL acceptance, successor-schema/
+allowance admission and selected-game HTTP/composition remain implementation
+gaps, not completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

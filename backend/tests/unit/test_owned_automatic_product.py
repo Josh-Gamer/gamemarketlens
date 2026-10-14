@@ -172,12 +172,14 @@ class AutomaticProductOwner(AutomaticOwner):
 
     async def run(self) -> CompletedCompetition:
         with authorization_scope(self.proof), product_execution_scope(self.product):
-            return await self.service.execute(
+            result = await self.service.execute(
                 self.start,
                 self.target.original_report_id,
                 self.request,
                 client_factory=self.client,
             )
+            assert isinstance(result, CompletedCompetition)
+            return result
 
     def assert_no_dispatch(self) -> None:
         assert not self.open and not self.model_db.open

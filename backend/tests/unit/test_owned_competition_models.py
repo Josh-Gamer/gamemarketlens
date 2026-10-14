@@ -32,6 +32,8 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.strategy_contract import (
     StrategySynthesisContent,
 )
+from game_market_intel.research_reports.strategy_inputs import StrategyRequest
+from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.services.owned_competition_collection import CollectedCompetition
 from game_market_intel.services.owned_competition_models import (
@@ -125,6 +127,15 @@ class ModelOwner(CollectionOwner):
         if self.last_model_action == self.fail_action:
             raise RuntimeError("Synthetic lost model commit acknowledgement.")
 
+    def model_inputs(self) -> tuple[str, UUID, str, StrategyPlan, StrategyRequest]:
+        return (
+            self.current.report_id,
+            self.current.run_id,
+            self.current.binding_sha256,
+            self.current.plan.model_plan,
+            self.request,
+        )
+
     def model_command(
         self,
         report: str,
@@ -133,23 +144,23 @@ class ModelOwner(CollectionOwner):
         **kwargs: Any,
     ) -> StrategyReceipt | None:
         assert self.open
-        assert (report, run) == (self.current.report_id, self.current.run_id)
+        expected_report, expected_run, binding, plan, request = self.model_inputs()
+        assert (report, run) == (expected_report, expected_run)
         self.last_model_action = action
         self.model_actions.append((action, completing_only(), threading.get_ident()))
         if action == self.reject_action:
             raise ResearchCostUnavailable()
         if action == "inspect":
             return self.model
-        assert kwargs["binding"] == self.current.binding_sha256
-        assert kwargs["plan"] == self.current.plan.model_plan
+        assert kwargs["binding"] == binding
+        assert kwargs["plan"] == plan
         if action == "reserve":
-            assert kwargs["request"] == self.request and self.model is None
-            plan = self.current.plan.model_plan
+            assert kwargs["request"] == request and self.model is None
             self.pending_model = StrategyReceipt(
                 run_id=run,
                 owner_user_id=self.operation.owner,
                 report_id=report,
-                binding_sha256=self.current.binding_sha256,
+                binding_sha256=binding,
                 plan=plan,
                 state="reserved",
                 synthesis_state="reserved",

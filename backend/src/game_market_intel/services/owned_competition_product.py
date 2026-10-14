@@ -34,6 +34,7 @@ from game_market_intel.research_reports.product_execution import (
     current_product_execution,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.services.owned_automatic_original import CompletedOriginal
 from game_market_intel.services.owned_competition_collection import (
     OwnedCompetitionCollection,
     _drain,
@@ -181,10 +182,6 @@ class OwnedCompetitionProduct:
             original_bytes=original.report_json_bytes,
             now=self._clock(),
         )
-        if target.plan is None:
-            # Original-only A needs its own bound execution owner. Do not fall
-            # back to a legacy account plan or claim this request completed.
-            raise ResearchCostUnavailable()
         check()
         run_id = self._new_id()
         recorder = self._execution_factory(run_id, owner, proof)
@@ -206,8 +203,8 @@ class OwnedCompetitionProduct:
             if committing:
                 raise ResearchCostUncertain() from None
             raise
-        # Collection registration independently verifies current policy, session,
-        # the root report link and source permissions before any external call.
+        # Registration independently verifies current policy, session, selected
+        # original and source permissions before any external call.
         return (
             ResearchCostOperation(
                 run_id,
@@ -229,7 +226,7 @@ class OwnedCompetitionProduct:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> CompletedCompetition:
+    ) -> CompletedCompetition | CompletedOriginal:
         # Revalidate nested copied values before any durable binding.
         request = CompetitionRequest.model_validate_json(request.model_dump_json())
         if request.selections[0].report_id != report_id or cancelled():
@@ -255,6 +252,17 @@ class OwnedCompetitionProduct:
         if cancelled():
             raise ResearchCostUnavailable()
         if execution is not None and target is not None:
+            if target.plan is None:
+                return await self._models.execute_original(
+                    operation,
+                    execution,
+                    target,
+                    request,
+                    client_factory=client_factory,
+                    prior=prior,
+                    cancelled=cancelled,
+                    on_response=on_response,
+                )
             collected = await self._collection.execute_automatic(
                 operation, request, execution, target, cancelled=cancelled
             )

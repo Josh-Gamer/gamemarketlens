@@ -7,9 +7,7 @@ are separate responsibilities of the eventual integrated product path.
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
-import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -53,20 +51,19 @@ from game_market_intel.research_reports.product_execution import (
     product_execution_scope,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
-from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.strategy_inputs import build_bundle
-from game_market_intel.research_reports.strategy_provider import StrategyCostClient
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
-from game_market_intel.services.owned_competition_collection import CollectedCompetition
-from game_market_intel.services.owned_strategy import (
-    StrategyExecutionFailed,
-    StrategyModelExecution,
-    StrategyUnitOfWork,
+from game_market_intel.services.owned_automatic_original import (
+    CompletedOriginal,
+    OwnedAutomaticOriginal,
 )
+from game_market_intel.services.owned_competition_collection import CollectedCompetition
+from game_market_intel.services.owned_strategy import StrategyUnitOfWork
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
+from game_market_intel.services.strategy_model_work import execute_roles, model_worker
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 
@@ -88,6 +85,30 @@ class OwnedCompetitionModels:
     ) -> None:
         self._factory, self._executor, self._queue = factory, executor, queue
         self._clock = clock
+        self._original = OwnedAutomaticOriginal(factory, executor, queue, clock=clock)
+
+    async def execute_original(
+        self,
+        operation: ResearchCostOperation,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        request: CompetitionRequest,
+        *,
+        client_factory: Callable[[], OpenAIClient],
+        prior: UUID | None = None,
+        cancelled: Callable[[], bool] = lambda: False,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+    ) -> CompletedOriginal:
+        return await self._original.execute(
+            operation,
+            execution,
+            target,
+            request,
+            client_factory=client_factory,
+            prior=prior,
+            cancelled=cancelled,
+            on_response=on_response,
+        )
 
     def _read(
         self,
@@ -341,60 +362,21 @@ class OwnedCompetitionModels:
                 if time.monotonic() >= model_deadline:
                     raise ResearchCostUnavailable()
 
-            model_execution = StrategyModelExecution(
+            saved, completed = execute_roles(
                 self._factory,
+                self._clock,
                 report_id,
+                operation,
                 receipt.binding_sha256,
                 plan.model_plan,
-                operation,
-                before_transport=model_check,
+                bundle,
+                client,
+                check=model_check,
+                deadline=model_deadline,
+                on_response=on_response,
             )
-            bounded: StrategyCostClient | None = None
-            try:
-                # Fresh role deadline and caller cancellation fence dispatch.
-                model_check()
-                bounded = StrategyCostClient(
-                    client,
-                    model_execution,
-                    operation,
-                    plan.model_plan,
-                    check=model_check,
-                    on_response=on_response,
-                    execution_deadline=model_deadline,
-                )
-                saved = generate_strategy(
-                    bundle,
-                    client=bounded,
-                    model=plan.model_plan.cost.model,
-                    run_id=receipt.run_id,
-                    clock=self._clock,
-                    check=model_check,
-                )
-                model_check()
-                payload = saved.model_dump_json().encode("utf-8")
-                if saved.artifact.bundle != bundle or len(payload) > 1_048_576:
-                    raise ResearchCostUnavailable()
-                completed = model_execution.command("complete", payload=payload)
-                if (
-                    completed.state != "completed"
-                    or completed.artifact_sha256 != hashlib.sha256(payload).hexdigest()
-                ):
-                    raise ResearchCostUncertain()
-            except ResearchCostUncertain:
-                # Never overwrite an unknown dispatch, settlement or publication.
-                raise
-            except Exception:
-                # The provider facade wraps domain exceptions; its typed failure
-                # retains unknown fee/commit evidence across that boundary.
-                if bounded is not None and isinstance(
-                    bounded.failure, ResearchCostUncertain
-                ):
-                    raise bounded.failure from None
-                try:
-                    failed = model_execution.command("fail")
-                except Exception:
-                    raise ResearchCostUncertain() from None
-                raise StrategyExecutionFailed(failed) from None
+            if not isinstance(saved, SavedCompetition):
+                raise ResearchCostUncertain()
             return CompletedCompetition(saved, receipt, completed)
 
     async def execute(
@@ -412,67 +394,21 @@ class OwnedCompetitionModels:
         execution: AutomaticResearchPlan | None = None,
         target: AutomaticCollectionBinding | None = None,
     ) -> CompletedCompetition:
-        if (client is None) == (client_factory is None):
-            raise ResearchCostUnavailable()
-        stop = threading.Event()
-
-        def work() -> CompletedCompetition:
-            def stopped() -> bool:
-                return stop.is_set() or cancelled()
-
-            if stopped():
-                raise ResearchCostUnavailable()
-            if client is not None:
-                selected = client
-            elif client_factory is not None:
-                selected = client_factory()
-            else:
-                raise ResearchCostUnavailable()
-            close = getattr(selected, "close", None)
-            if client_factory is not None and not callable(close):
-                raise ResearchCostUnavailable()
-            try:
-                result = self._execute(
-                    report_id,
-                    operation,
-                    request,
-                    collected,
-                    selected,
-                    stopped,
-                    on_response,
-                    prior,
-                    execution,
-                    target,
-                )
-            except BaseException:
-                # Cleanup must not replace an unknown fee/commit outcome.
-                if client_factory is not None and callable(close):
-                    try:
-                        close()
-                    except Exception:
-                        pass
-                raise
-            # Creation/use/close share one worker. Cancellation cannot lose a
-            # newly created client between an await and assignment.
-            if client_factory is not None and callable(close):
-                close()
-            return result
-
-        task = asyncio.create_task(self._executor.run(work))
-        while True:
-            try:
-                result = await asyncio.shield(task)
-                break
-            except asyncio.CancelledError:
-                if task.cancelled():
-                    raise
-                stop.set()
-            except ResearchCostUncertain:
-                raise
-            except Exception:
-                if stop.is_set():
-                    raise asyncio.CancelledError() from None
-                raise
-        if stop.is_set():
-            raise asyncio.CancelledError()
-        return result
+        return await model_worker(
+            self._executor,
+            lambda selected, stopped: self._execute(
+                report_id,
+                operation,
+                request,
+                collected,
+                selected,
+                stopped,
+                on_response,
+                prior,
+                execution,
+                target,
+            ),
+            client=client,
+            client_factory=client_factory,
+            cancelled=cancelled,
+        )

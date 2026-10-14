@@ -1692,7 +1692,42 @@ granting privileges. Formatting failures were corrected; failed output is retain
 
 These are synthetic component checks, including synthetic completed root stages
 and model-command payloads. The component is not installed by production
-migrations. Material CI/deployment are pending. The original-only service owner,
-normal HTTP flow, frozen successor catalog, full automatic-entry SQL admission
-and live account adoption are still required; no production SQL/configuration or
-real provider/model call was performed.
+migrations. Material 828be6969eb9032b17d35b738f332a911a56aa05 passed
+[GMI CI / job 115841005265](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38560777114):
+13,851 backend tests (two skipped), Linux/win32 typing (1217 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7n2lcs728c73dbtf70, displayed Live on October 14 at 08:12 America/New_York
+(minute precision); /health/ready returned 204 at 2026-10-14T12:13:17.8007893Z.
+
+#### Automatic original-only service
+
+The [service owner](../../backend/src/game_market_intel/services/owned_automatic_original.py)
+now handles the no-auxiliary-call branch of the admitted product owner.
+It captures the frozen plan and active original outside model IO, registers the
+exact input before queue admission, then rechecks authority, retention and input
+after waiting. It reserves and runs the same two strategic roles and saves the
+existing original-only artifact format; no collection receipt is fabricated.
+Collected and original-only paths share
+[role execution and drained worker ownership](../../backend/src/game_market_intel/services/strategy_model_work.py).
+Cancellation settles known responses, preserves unknown fees/commit outcomes,
+releases unstarted work and never restarts the product.
+
+October 14 local acceptance: 142 focused tests passed, including 29 new service/
+product cases with real workers and synthetic storage/transport. Three owner IDs,
+one/multiple substantive sources and optional language-stage plans do not require
+fixed catalogs. Checks cover saved payload/receipt binding, replay, no eligible
+evidence, queue-time authority/input changes, retention expiry, commit ambiguity,
+cleanup failure and repeated cancellation. The initial retention fixture changed
+only descriptor permissions and failed original fact/qualifier integrity checks
+(2 failed, 140 passed); generating matching synthetic source projections resolved
+both cases without weakening validation. Focused typing required an explicit
+test-scope import instead of an implicit fixture-module re-export.
+
+SQL definitions are unchanged; the preceding isolated component evidence is
+reused, not a service-to-PostgreSQL or full automatic-entry pass. Complete offline
+suites and Linux/win32 typing remain owned by material CI; current CI/deployment
+are pending. No UI/layout change requires fresh browser zoom acceptance.
+Normal selected-game HTTP/composition, full automatic-entry SQL admission,
+successor-schema/allowance admission and live account adoption remain open.
+No production SQL/configuration or real provider/model call was performed.
