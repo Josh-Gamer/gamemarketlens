@@ -1,8 +1,8 @@
-"""Explicit candidate component installation, not a production migration.
+"""SC33 plan components, installed only by an admitted migration transaction.
 
-A future frozen successor must call this only after predecessor admission and
-quiescence checks. Component acceptance uses an isolated SC32 database. Existing
-versions stay rejected by runtime composition until that successor is complete.
+The successor upgrade owns predecessor verification and quiescence. Isolated
+component verifiers can also install over SC32 without admitting that altered
+catalog as a supported runtime. Installation does not activate policy data.
 """
 
 from sqlalchemy import text

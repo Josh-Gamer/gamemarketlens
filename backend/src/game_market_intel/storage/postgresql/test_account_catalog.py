@@ -46,6 +46,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v29-administration-notifications'::text",
         "SELECT 'gml-security-v31-competition'::text",
         "SELECT 'gml-security-v32-competition-product'::text",
+        "SELECT 'gml-security-v33-automatic-research'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (

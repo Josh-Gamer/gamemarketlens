@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 47
+    assert len(profiles) == 48
     for profile in profiles:
         selected = application_capabilities(profile)
         assert isinstance(selected, frozenset)
@@ -39,6 +39,9 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert application_capabilities(
         "gml-security-v32-competition-product"
     ) == latest | {"competition_product"}
+    assert application_capabilities(
+        "gml-security-v33-automatic-research"
+    ) == application_capabilities("gml-security-v32-competition-product")
 
 
 @pytest.mark.parametrize(

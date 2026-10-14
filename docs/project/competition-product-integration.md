@@ -1771,3 +1771,36 @@ command used a remote alias absent from the main checkout and made no remote
 write; the assigned worktree's previously verified remote completed the push.
 No Git configuration changed. This follow-up corrects the new-case count
 from 64 to 32 and records observed delivery; executable bytes are unchanged.
+
+#### Automatic schema and real service admission
+
+SC33 / `r6ar0064` installs the previously tested automatic components only from
+exact SC32 with closed, drained admission. It seeds no policy or account grant.
+The frozen PostgreSQL catalog is
+`974af15e8f77283e25817749efdbc2e6cbbf1a5b2afd5a2290c61e75d397dd74`.
+Application, password, operator, allowance and accounting readers explicitly admit
+that catalog; older versions keep their existing paths. HTTP feature composition
+is not activated by the new schema marker.
+
+October14 local acceptance: the [isolated verifier](../../backend/tools/verification/automatic_admission_pg.py)
+passed atomic migration/rollback, unchanged historical rows, role/catalog admission
+and five ACL/RLS/trigger drift refusals. Fifteen real service/UOW/SQL cases passed:
+administrator/ordinary/long-term plans; exact immutable bytes; atomic precommit
+failure; concurrent replay; owner isolation; administrator and ordinary daily
+limits; long-term exemption; day-scoped allowance; and policy closure without
+losing replay. Fictional accounts use frozen approved cost parameters under offline
+network guards. No model/source dispatch, execution slot or fixed account/game
+A/B catalog is created.
+
+The 207 selected unit regressions passed after correcting three migration-graph
+expectations (204 initially passed; all15 tests in the affected files then passed).
+Ruff/format and focused strict typing passed. Earlier PostgreSQL attempts1–5
+failed on fixture byte/field access, the retired direct daily-policy setter,
+two-owner fixture sizing and synthetic prices rejected by the public cost guard.
+The final attempt6 uses the current controlled-policy API, three owners and the
+approved price envelope; production permissions and fee guards were not relaxed.
+The precommit probe also now distinguishes its exact injected exception from
+persistence failures. Logs and task databases remain outside Git under
+`gml-automatic-admission-1791986000`; no production SQL or configuration ran.
+Full offline suites remain actual-material-CI owned; normal selected-game HTTP,
+live A/B use and production adoption remain open.

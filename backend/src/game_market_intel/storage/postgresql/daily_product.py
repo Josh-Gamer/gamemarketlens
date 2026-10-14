@@ -309,7 +309,11 @@ class PostgresqlDailyProductRepository:
         with self._locked(maintenance=True) as profile:
             if execution_budget is not None and (
                 type(execution_budget) is not CompetitionProductBudget
-                or profile != "gml-security-v32-competition-product"
+                or profile
+                not in {
+                    "gml-security-v32-competition-product",
+                    "gml-security-v33-automatic-research",
+                }
             ):
                 raise PersistenceValidationError()
             prior = self._read(attempt_id)
@@ -384,10 +388,9 @@ class PostgresqlDailyProductRepository:
     ) -> DailyProductReservation:
         """Bind the server policy and reserve its exact stages atomically.
 
-        The successor profile must be admitted first. Until its frozen catalog
-        and migration exist, existing databases refuse this candidate entry.
-        No caller timestamp, account catalog or independently chosen budget is
-        accepted; every failure rolls back the nested transaction.
+        The exact SC33 profile must be admitted first; predecessor databases
+        refuse this entry. No caller timestamp, account catalog or independently
+        chosen budget is accepted; failures roll back the nested transaction.
         """
         if context.owner_user_id != self._owner:
             raise PersistenceValidationError()
@@ -522,6 +525,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v30-bound-completion",
                         "gml-security-v31-competition",
                         "gml-security-v32-competition-product",
+                        "gml-security-v33-automatic-research",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -614,6 +618,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v30-bound-completion",
                     "gml-security-v31-competition",
                     "gml-security-v32-competition-product",
+                    "gml-security-v33-automatic-research",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

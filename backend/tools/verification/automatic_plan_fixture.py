@@ -43,7 +43,7 @@ def canonical(value):
     ).encode("utf-8")
 
 
-def prepare(resources, output):
+def prepare(resources, output, *, schema_preparation=None, approved_costs=False):
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, runtime, url, roles, _, _, owners = resources
     migration = pg.create_postgresql_engine(
@@ -57,13 +57,31 @@ def prepare(resources, output):
             )
         with migration.connect() as c:
             pg._run_alembic(c, "upgrade", "r6bp0063")
-        _, originals, strategy, _ = prepare_strategy(resources)
+        root_cost = None
+        configure_cost = configure_synthetic_cost
+        if approved_costs:
+            from game_market_intel.public_product_configuration import (
+                APPROVED_STAGE_POLICIES,
+            )
+            from tools.verification.daily_product_pipeline_setup import (
+                configure_local_cost,
+            )
+
+            root_cost = APPROVED_STAGE_POLICIES["extraction"]
+            configure_cost = configure_local_cost
+        _, originals, strategy, _ = prepare_strategy(
+            resources, root_cost=root_cost, cost_configure=configure_cost
+        )
         cost = strategy.cost
 
         def admission(enabled):
             with Session(runtime.operator_engine) as s:
-                configure_synthetic_cost(
-                    s, cost, limit=1000000, concurrent=2, enabled=enabled
+                configure_cost(
+                    s,
+                    root_cost or cost,
+                    limit=1000000,
+                    concurrent=2,
+                    enabled=enabled,
                 )
                 s.commit()
 
@@ -95,27 +113,30 @@ def prepare(resources, output):
                 )
             )
         before = snapshot_data(admin)
-        with migration.connect() as c:
-            admit_competition_product_catalog(c)
-            c.rollback()
-            tx = c.begin()
-            install_components(c)
-            tx.rollback()
-            admit_competition_product_catalog(c)
-        assert snapshot_data(admin) == before
-        with migration.begin() as c:
-            admit_competition_product_catalog(c)
-            install_components(c)
-        with admin.connect() as c:
-            try:
+        if schema_preparation is not None:
+            schema_preparation(resources, output)
+        else:
+            with migration.connect() as c:
                 admit_competition_product_catalog(c)
-            except ValueError:
-                pass
-            else:
-                raise AssertionError("Unfrozen component admitted as SC32.")
-        after = snapshot_data(admin)
-        assert all(after[name] == rows for name, rows in before.items())
-        assert all(not after[name] for name in after.keys() - before.keys())
+                c.rollback()
+                tx = c.begin()
+                install_components(c)
+                tx.rollback()
+                admit_competition_product_catalog(c)
+            assert snapshot_data(admin) == before
+            with migration.begin() as c:
+                admit_competition_product_catalog(c)
+                install_components(c)
+            with admin.connect() as c:
+                try:
+                    admit_competition_product_catalog(c)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Unfrozen component admitted as SC32.")
+            after = snapshot_data(admin)
+            assert all(after[name] == rows for name, rows in before.items())
+            assert all(not after[name] for name in after.keys() - before.keys())
         now = datetime.now(UTC)
         permission = CollectionPermission(
             authorization_reference="synthetic-automatic-collection",
@@ -125,7 +146,7 @@ def prepare(resources, output):
             model_metrics=True,
             display=True,
             export=True,
-            synthetic=True,
+            synthetic=cost.synthetic,
         )
         policy = UniformResearchPolicy(
             revision=1,
