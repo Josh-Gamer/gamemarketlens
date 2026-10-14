@@ -28,10 +28,19 @@ A/B, three languages, structural PDF exports, replay, isolation and partial
 language failure. Production stays SC30; these checks do not establish live
 multi-account or full browser-flow acceptance.
 
-Next reconcile remaining fault/concurrency evidence and prepare distinct bounded
-live-acceptance and formal all-admitted adoption payloads with exact source
-permissions, calls/costs, deadlines and recovery. Formal operation needs no A/B
-account/game rows. This same
+The atomic SC30→SC33 isolated rehearsal now covers whole-chain rollback,
+independent catalog/data readback and restricted startup consumers. Read-only
+account evidence identifies the existing primary (admin plus long-term exemption)
+and ordinary B as the minimum live set. The
+[stage-aware quota/risk review](docs/project/competition-product-integration.md#stage-aware-quota-and-risk-review)
+is mandatory before A/B and later C–E formal activation. Current A/B arithmetic
+and focused accounting tests support retaining the baseline limits conditionally;
+future unfrozen plans are not accepted by that result.
+
+Next reconcile remaining fault/concurrency scope, freeze exact source-use and
+retention/expiry permissions, and finish distinct bounded live-acceptance and
+formal all-admitted payloads. Production/live gates and the full user path remain
+open; formal operation needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.
 Existing quotas/exemptions, disabled accounts and closed public registration

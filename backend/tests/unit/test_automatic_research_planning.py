@@ -14,9 +14,18 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
 )
+from game_market_intel.daily_product_usage import (
+    DailyUsage,
+    DailyWindow,
+    ProductAttempt,
+    VerifiedProductResult,
+)
+from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.public_product_configuration import (
     APPROVED_STAGE_POLICIES,
     FULL_PRODUCT_RESERVE,
+    PUBLIC_DAILY_LIMITS,
+    PUBLIC_POLICY_VERSION,
 )
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
@@ -315,7 +324,7 @@ def test_a_only_policy_has_no_implicit_source_acquisition() -> None:
     assert result.deadline_seconds == 1800 and result.model_calls == 4
 
 
-def test_frozen_real_stage_limits_fit_existing_daily_risk_envelope() -> None:
+def frozen_real_plan() -> AutomaticResearchPlan:
     data = policy().model_dump()
     data["strategy_cost"] = APPROVED_STAGE_POLICIES["strategic_synthesis"]
     for grant in data["source_grants"]:
@@ -335,12 +344,85 @@ def test_frozen_real_stage_limits_fit_existing_daily_risk_envelope() -> None:
         ),
         now=NOW,
     )
+    return result
+
+
+def test_frozen_real_stage_limits_fit_existing_daily_risk_envelope() -> None:
+    result = frozen_real_plan()
     assert result.reserved_usd_nano == FULL_PRODUCT_RESERVE == 1_203_188_000
     assert result.model_plan.reservation_usd_nano == 479_432_000
     assert result.policy.maximum_source_calls == 17
     # Valid budget arithmetic is not authority to mix synthetic source content.
     with pytest.raises(ValueError, match="target differs"):
         target(result)
+
+
+@pytest.mark.parametrize("extra", ["settled_failure", "unknown_fee", "translation"])
+def test_automatic_plan_daily_budget_preserves_five_successes_and_three_extras(
+    extra: str,
+) -> None:
+    plan = frozen_real_plan()
+    owner, day = plan.owner_user_id, DailyWindow.containing(NOW)
+    account = AccountProductPolicy(owner, False)
+    history: list[ProductAttempt] = []
+    # This projects personal limits; cooldown and shared permits remain separate.
+    for seed in range(1, 9):
+        translating = seed <= 3 and extra == "translation"
+        value = ProductAttempt(
+            owner_user_id=owner,
+            attempt_id=UUID(int=seed),
+            request_sha256=f"{seed:064x}",
+            policy_version=PUBLIC_POLICY_VERSION,
+            kind="translation" if translating else "report",
+            window=day,
+            created_at=NOW,
+            stages=plan.stages[-1:] if translating else plan.stages,
+        )
+        counted = DailyUsage.from_attempts(owner, day, history)
+        assert counted.refusal(account, PUBLIC_DAILY_LIMITS, value) is None
+        if seed == 8:
+            pending = DailyUsage.from_attempts(owner, day, (*history, value))
+            expected = 6_781_168_000 if extra == "translation" else 9_625_504_000
+            assert pending.spent_units + pending.held_units == expected
+            assert pending.reserved_reports == pending.reserved_attempts == 1
+            assert pending.successful_reports == 4
+            assert pending.paid_attempts == 7
+        for stage in value.stages:
+            value = value.dispatch(stage.stage, NOW)
+            if seed <= 3 and extra == "unknown_fee" and stage.stage == "language":
+                break
+            value = value.settle(stage.stage, stage.reserved_units, NOW)
+        if seed <= 3 and not translating:
+            value = value.fail_after_fencing(NOW)
+        else:
+            result = VerifiedProductResult(
+                owner_user_id=owner,
+                attempt_id=value.attempt_id,
+                report_id=f"report-{seed:012x}",
+                content_sha256=f"{seed:064x}",
+                verified_at=NOW,
+            )
+            value = value.bind_original(
+                result.report_id, result.content_sha256, NOW
+            ).complete(result, NOW)
+        history.append(value)
+    counted = DailyUsage.from_attempts(owner, day, history)
+    assert counted.successful_reports == 5
+    assert counted.paid_attempts == 8
+    assert counted.reserved_reports == counted.reserved_attempts == 0
+    assert counted.held_units == (765_228_000 if extra == "unknown_fee" else 0)
+    assert counted.spent_units + counted.held_units <= PUBLIC_DAILY_LIMITS.risk_units
+    ninth = ProductAttempt(
+        owner_user_id=owner,
+        attempt_id=UUID(int=9),
+        request_sha256="9" * 64,
+        policy_version=PUBLIC_POLICY_VERSION,
+        kind="translation",
+        window=day,
+        created_at=NOW,
+        stages=plan.stages[-1:],
+    )
+    assert counted.refusal(account, PUBLIC_DAILY_LIMITS, ninth) == "daily_attempts"
 
 
 @pytest.mark.parametrize("proof_owner", [None, 2])

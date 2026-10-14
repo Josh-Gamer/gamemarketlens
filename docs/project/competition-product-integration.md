@@ -1146,10 +1146,10 @@ Runtime/browser/PDF suites are not rerun for this evidence-only update.
 
 The reader's applicable offline, isolated, browser and code-delivery gates above
 are complete within their stated bounds; actual A/B production use is not.
-Under the user's revised order, first complete bounded obsolete-mode retirement,
-then prioritize the exact A/B migration, enablement and live acceptance proposal.
-Production keeps joint research. API retirement or narrowing supported runtime
-environments requires its concrete impact/recovery approval; shared sources and
+The approved [obsolete-mode retirement](runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress)
+has reached its delivery checkpoint; reuse that evidence. Prioritize the A/B
+migration, uniform activation and live acceptance proposal below, including the
+stage-aware quota/risk gate. Production keeps joint research; shared sources,
 historical reports, sessions, fee recovery and audit remain protected.
 
 The former300-second candidate has been rejected for maximum B work; it remains
@@ -1222,71 +1222,193 @@ fresh production entitlement reads. An administrator may also be a designated
 long-term account; record both verified attributes without treating either as
 the other. Do not infer unlimited daily/model use from a storage label.
 
-Reuse the smallest existing-account set that covers these cases after read-only
-entitlement verification. If the administrator is also long-term, that account
-and an ordinary account can cover the three existing-account cases. Otherwise
-include an existing long-term account as a third sample. Do not create accounts
-or change entitlements merely to simplify the test matrix. Offline tests must
-also cover a newly eligible account without an A/B-specific configuration row.
-Planning tests alone do not satisfy this normal-flow/live acceptance requirement.
+Read-only administration observations at2026-10-14T15:24:33Z establish the
+smallest existing-account set: the primary account has administrative access
+and an independently displayed long-term personal-limit exemption; B is an
+ordinary account with effective5-success/8-dispatch/USD10 limits for that UTC
+day. No entitlement was changed. Use these two accounts to cover all three
+attributes; recheck current eligibility and effective adjustments at adoption.
+The newly eligible account case has isolated normal-flow evidence above.
 
 #### Bounded acceptance versus formal operation
 
-The recommended candidate policy attempts at most three discovered comparisons:
-one target plus three profiles (four provider calls each), and one independently
-bound target history request: at most17 additional B source calls. Candidate
-order comes from bounded discovery, not operator-entered game IDs; qualification
-still belongs to the existing comparison rules. The target history window is
-365days with the existing30-day baseline allowance. Comparators without their
-own verified price binding remain explicitly unavailable for price comparison.
-These are proposed limits, not newly approved collection rights.
+The candidate attempts at most three discovered comparisons: one target plus
+three profiles (four provider calls each), and one independently bound target
+history request, at most17 additional B calls. Discovery supplies candidates;
+qualification still uses the comparison rules. History covers365days plus the
+existing30-day baseline allowance. Missing comparator price bindings remain
+unavailable. These limits are not newly approved collection rights.
 
-A/B uses the same two strategic model stages. With the currently frozen model
-policies, a complete translated product has five model calls and a
-USD1.203188 reservation. Four calls/USD0.948112 apply only when the language
-stage can be skipped with valid native-language evidence; selecting English
-alone does not prove that condition.
+For one search, one preparation and one new base-game product, the audited
+maximum HTTP inventory is:
 
-The proposed live matrix uses the existing accounts identified above and at
-least two normally selected games. If two accounts cover all three account
-cases, use English and Simplified Chinese products plus one Traditional Chinese
-translation: at most11 model calls, USD2.661452 model risk and34 additional B
-source calls. If a distinct long-term account is necessary, instead use three
-normal products, one per language/account: at most15 model calls, USD3.609564
-model risk and51 additional B source calls. Both ceilings include five calls
-per product and, in the two-account case, one USD0.255076 language call.
-They are reservation ceilings, not expected charges or permission for retries.
-Select the smaller verified matrix before requesting the final bounded window.
+| Purpose | Maximum requests | Bound / owner |
+| --- | ---: | --- |
+| Game search | 7 | IGDB token/validate/games/revoke4; Wikidata search/one source-name alias/enrichment at most3 |
+| Selected base-game preparation | 10 | IGDB4, Wikidata1, OpenCritic2, ITAD3 |
+| Original joint research | 17 | IGDB4, Wikidata2, Steam store1/reviews4, OpenCritic3, ITAD3 |
+| Additional B profiles/history | 17 | Four IGDB profiles at4 each, one ITAD history call |
+| Content subtotal | 51 | No retries, repeated searches or recursive reports |
+| Optional existing artwork path | 19 | One preparation claim up to5, one saved-Web claim up to7, one PDF claim up to7 |
 
-Base joint/preparation/search calls and exact supplier-purpose, retention and
-expiry permissions still need a complete inventory before the production
-approval request; these figures alone are not a complete live-call
-authorization. Reuse valid prior authority only where its exact scope matches.
+This is a code-derived ceiling, not observed usage. The selected-game/runtime
+composition in [bff_trial_runtime](../../backend/src/game_market_intel/api/bff_trial_runtime.py),
+[joint contract](../../backend/src/game_market_intel/research_reports/joint_contract.py)
+and [automatic collection planner](../../backend/src/game_market_intel/research_reports/automatic_collection_plan.py)
+owns content calls. Existing artwork grants and finite claims remain separate;
+cached reads can avoid calls but are not assumed in this ceiling. A non-base
+edition proof can add one IGDB lifecycle (four requests); use verified base
+games for the bounded matrix. UI/health/Auth0 requests are not provider
+collection or model calls. Further user searches are separate operations,
+not secretly covered by this one-search bound.
 
-Formal operation uses the same planner with all_admitted audience. It retains
-the existing ordinary five-success/eight-dispatch/USD10 daily policy,
-exemptions, two execution slots, disabled-account treatment and closed public
-registration. No per-account/per-game activation is required. The candidate
-four-profile/one-history budget is2400seconds from the existing timing model,
-not observed latency or permission to extend session, password or source grants.
+The two-account live proposal is two normally selected base-game products
+(English and Simplified Chinese) plus one independent Traditional Chinese
+translation: at most11 model calls, USD2.661452 model risk,102 content-source
+requests and up to38 separately permitted artwork requests. This includes five
+model calls per product and one USD0.255076 translation. A/B uses the same two
+strategic model stages, not another pair per comparison. These are protection
+ceilings, not expected charges, retry permission or a complete live
+authorization. Exact sample identities, supplier-purpose/retention/expiry,
+current supplier quotas and the live window remain to be frozen.
 
-#### Adoption and recovery still to prepare
+Formal operation uses the same planner with all_admitted audience, no
+per-account/per-game activation and a2400-second candidate whole-product budget
+for four profiles/one history. That is a bound from the timing model, not
+observed latency or permission to extend sessions, passwords or source grants.
+The following review must pass before formal activation; retaining the current
+daily parameters is a conditional recommendation, not inherited final approval.
 
-Reuse the delivered B reader and old-mode evidence. Complete request-scoped
-persistence/integration, then freeze the exact migration/catalog, compatible
-binary and recovery checklist. The prepared
-[r6bc0062](../../backend/alembic/versions/r6bc0062_competition_collection.py) and
-[r6bp0063](../../backend/alembic/versions/r6bp0063_competition_product.py) remain
-predecessor steps, not sufficient formal adoption. No new successor identifier
-or production payload is frozen here.
+#### Stage-aware quota and risk review
 
-Within an accurately authorized window, preflight actual schema/admission and
-quiescence, migrate atomically, independently verify grants/catalog and restore
-recorded admission. Keep acceptance and formal policy payloads separate.
-Before commit, roll back errors; after commit, retain compatible code and use
-forward repair. Closing new A/B admission must preserve receipts, unsettled
-costs, existing reports and audit. Failed production steps stop the window;
-schema verification performs no provider/model call.
+**Mandatory adoption gate, added by the user October14:** review the final
+automatic plan before A/B and each later C–E activation. Reuse calculations only
+while stage/model/input/output/source-purpose bounds still match. Do not raise
+production limits or reduce quality/protections merely to fit the old quota.
+
+Current A/B calculation uses the actual compiler and frozen
+[stage policies](../../backend/src/game_market_intel/public_product_configuration.py).
+The October14 read of official [pricing](https://developers.openai.com/api/docs/pricing)
+and [GPT-6 Luna limits](https://developers.openai.com/api/docs/models/gpt-6-luna)
+matches the stored Standard/global schedule. The conservative reservation uses
+922,000 input tokens at USD0.25/million (long-context cache-write maximum) and
+all output, including reasoning, at USD0.75/million. Settlement uses verified
+actual token categories and the applicable short/long schedule, not that maximum.
+
+| Internal stage | Maximum model calls | Output token cap | Maximum USD risk |
+| --- | ---: | ---: | ---: |
+| Original extraction | 1 | 4,096 | 0.233572 |
+| Original synthesis | 1 | 6,144 | 0.235108 |
+| A/B strategic synthesis | 1 | 16,384 | 0.242788 |
+| A/B strategic review | 1 | 8,192 | 0.236644 |
+| Requested report language | 1 | 32,768 | 0.255076 |
+| Full product | 5 | Per-stage limits above | 1.203188 |
+| Product with verified native-language skip | 4 | Language stage omitted by evidence | 0.948112 |
+| Independent translation | 1 | 32,768 | 0.255076 |
+
+Selecting English alone does not establish a native-language skip. Independent
+translation makes no new source acquisition; an export can still use its
+separately allowed artwork claim. The B source ceiling above has no incremental
+monetary charge only under an explicit matching supplier/use grant. Paid-source
+overage, regional pricing, other model tiers/tools, C–E or a changed stage cap
+invalidate this monetary envelope and need a new calculation and approval.
+
+For a fresh ordinary UTC day with no other personal reservations:
+
+- Five maximum-cost successes reserve/spend at most USD6.015940.
+- Five successes plus three maximum-cost failed products fit USD9.625504,
+  leaving USD0.374496 below USD10. Failed products do not count as successes.
+- Five successes plus three independent translations fit USD6.781168, but use
+  all eight product attempts. Translation and failed products share the three
+  spare attempts; they are not three extras of each kind.
+- At this ceiling the current8-attempt/USD10 pair is coordinated: the personal
+  risk limit alone does not force fewer than five successes plus three failures.
+  USD10/8=USD1.25 is an arithmetic threshold, not a safe budget for an arbitrary
+  later pipeline. Source fees, other retained risks and shared gates still apply.
+
+**Recommendation for the frozen A/B plan:** retain5/8/USD10; there is no
+demonstrated need to increase it. No expected mean/p95 spend or failure frequency
+has been established for live automatic A/B. The bounded live matrix will record
+actual calls, tokens, costs, holds and refusals, but cannot by itself establish
+a population distribution. Review actual user-path results before finalizing
+formal operation. Future C–E values remain **NOT CALCULATED — plan not frozen**,
+not implicitly accepted by the matching A/B arithmetic.
+
+Product requests and internal stages use separate counts. Before dispatch the
+whole product reserves one attempt, one report position where applicable, and
+its full planned risk. Each dispatched internal stage remains within that same
+product attempt. A full success requires all necessary stages and verified saved
+results; a partially saved original is not a complete success. Reopen/replay,
+existing-language reads and export add no model attempt.
+
+Failure/recovery preserves distinct lifecycles:
+
+| State | Personal accounting / risk | Execution and recovery |
+| --- | --- | --- |
+| No invocation, proven fenced | No paid attempt/success; release unused reservations | Release only after fencing, no invented zero-usage receipt |
+| Bound claim, invocation unconfirmed | Keep that stage's maximum risk; do not invent a paid-attempt receipt | No blind retry; later invocation evidence belongs to the original product |
+| Dispatched failure/unknown fee | One product attempt, no success; keep unsettled dispatched risk plus settled actual cost; cancel unused future stages after fencing | Slot release does not prove remote termination or fee settlement |
+| Verified settlement / recovery | Replace the exact hold with verified actual cost, idempotently | Do not reopen failed publication or dispatch the product again |
+| UTC rollover | Counters belong to the original UTC day; old risk is not erased | Owner/shared fee guards and audit survive rollover |
+
+Three distinct dispatched unresolved products in one hour can still trigger
+the existing three-hour cooldown. Unconfirmed claims can hold risk without
+consuming a confirmed attempt. Therefore neither eight available attempts nor
+an unused report quota guarantees immediate admission. These are intentional
+independent protections, not grounds to silently clear risk or increase limits.
+
+Administrator authority is not an exemption. The primary account's verified
+long-term designation, rather than its admin role, exempts personal daily
+limits. B remains ordinary. Unlimited storage alone grants no daily exemption.
+Both retain shared slots, source rights, session/execution checks and fee guards.
+Current per-owner/shared risk occupancy and exact source quotas must be read
+again during preflight; the account page does not prove those independent gates.
+
+If a later plan no longer fits, propose versioned success/attempt/risk/model
+limits together with evidence, failure allowance, source fees and user impact.
+Do not infer expected spend from the upper bound. Capture the prior active
+policy and restore it for future admission through the existing audited
+configuration operation if approved; preserve old attempts, holds, entitlements
+and audit. Disable new capability admission if the previous budget cannot
+support its stages. No quota/configuration change is made by this review.
+
+#### Adoption and recovery checklist
+
+The exact migration chain is SC30/r1bc0061 → SC31/r6bc0062 →
+SC32/r6bp0063 → SC33/r6ar0064. The frozen SC33 fingerprint is
+974af15e8f77283e25817749efdbc2e6cbbf1a5b2afd5a2290c61e75d397dd74.
+The isolated atomic rehearsal below preserves96 prior tables, adds14 empty
+tables and35 functions:13 granted to the existing authenticated runtime,
+two operator-only configuration functions and20 internal functions. It adds no
+application table access, PUBLIC execution or login role; existing affected
+function definitions are verified by the complete catalog. Nothing seeds or
+enables an automatic policy.
+
+1. Before an approved window, verify actual pushed/Live compatible code,
+   SC30 catalog, recovery availability and current grants/admission. Read only
+   minimal account, source, risk/queue and configuration facts. Freeze distinct
+   acceptance and all-admitted payloads, exact expiration/retention and hashes.
+2. Capture prior settings; close new research admission, confirm no unfinished
+   executions/collections/recovery work, then stop the service. Use the existing
+   migration role, one outer transaction and the migrations' locks/timeouts.
+   Verify the whole SC33 catalog before commit; roll back any precommit error.
+3. Independently read revision/security/catalog/grants and unchanged policy/data
+   through separate permitted connections. Start compatible code, verify
+   readiness and protected reads, and restore the recorded ordinary admission.
+4. Adopt only the separately authorized acceptance policy. Complete the bounded
+   normal-path generation/save/reopen/language/PDF/accounting checks; then adopt
+   and independently verify the formal all-admitted policy and ordinary-account
+   use. Keep disabled-account/cross-owner protection. A narrow test audience is
+   not final delivery.
+5. After commit retain SC33-compatible code; do not downgrade through retained
+   history. Disable the current automatic policy to stop new A/B admission,
+   preserve in-flight recovery/reports/fees/audit, and use forward repair.
+   Every failed production step stops its window; do not automatically retry.
+
+Compatible f4b31d5b serves both SC30 and SC33; the new rehearsal/test-only slice
+does not change production behavior. Source-use/retention approvals, precise
+activation payloads and actual live acceptance remain open. This checklist is
+preparation, not authorization for production SQL or paid calls.
 
 #### Planning-component evidence
 
@@ -1885,3 +2007,50 @@ four-stage English expectation). Corrections changed only fixtures/expectations,
 not product guards. Ruff/format pass; complete offline suites remain owned by
 actual material CI. Production stays SC30, with zero live calls or production
 SQL/configuration writes in this slice.
+
+Material f4b31d5bea74fc8ea8c79ca42a8baa4df7cf918a passed
+[GMI CI813/job115925722928](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38585342619):
+13,926 backend tests (two skipped), complete Linux/win32 typing (1224files),
+Ruff/format, canonical offline CLI and required-step validation.
+Frontend/extension were inapplicable and skipped, not newly accepted. Render
+automatically deployed that SHA as dep-db7pmg2jnfac73dkb230 on the existing
+service; readiness returned204 at2026-10-14T15:15:09.3042202Z.
+
+### Atomic adoption and quota rehearsal
+
+October14 isolated evidence; no production migration/activation or live calls.
+[automatic_adoption_pg](../../backend/tools/verification/automatic_adoption_pg.py)
+runs the complete SC30→SC33 chain inside a caller-owned transaction, proves
+whole-chain rollback/catalog/data equality, then commits and independently
+admits the exact frozen catalog through two connections. All96 prior gmi tables
+retain their rows;14 additions are empty. Restricted runtime/authentication/
+preauthentication/password/operator startup consumers pass. No policy is seeded.
+
+The successful task ae5c0edf-c92d-4ef2-8b40-97e8c979eb8a retains
+automatic-adoption.json under external gml-automatic-adoption-ae5c0edfc92d/run
+(SHA256238fe306c6b0167fc0769aae4a9c48501685db2657a43859881a9fc9e2153bab).
+Its printed table counter incorrectly subtracts one for an Alembic table that
+is not in the gmi snapshot: the artifact says95, while its catalog contains96
+and the row-equality assertion checked every prior table. The runner's metadata
+counter is corrected to96; assertions/catalog are unchanged, so the expensive
+database run is not repeated for that display-only correction.
+The earlier task8a9ff0ba-1879-4f46-9f76-dd4e7b390cae failed after migration because
+the verifier used the migration principal for a direct application-function
+read. It now uses permitted independent administrative connections and separately
+tests restricted consumers; no privilege was broadened. Both containers are
+stopped and retained with their logs.
+
+[Automatic-planning quota cases](../../backend/tests/unit/test_automatic_research_planning.py)
+use the real frozen plan's stages with synthetic clocks/settlements. They
+check five full successes plus three maximum-charge failures, unresolved
+language fees or separate translations, the eighth pending reservation and
+ninth-attempt refusal. Unknown holds remain counted; these are personal-budget
+projections, not permission to bypass cooldown/shared gates. Together with
+existing daily/configuration/exemption cases,117 focused tests pass.
+Ruff/format and focused typing pass. Two initial focused-mypy invocations
+omitted source/test import roots (100 then3 import errors); supplying the
+current src, unit and integration roots resolved them without changing code,
+dependencies or type-check rules. Full offline/typing/CLI remain
+actual-material-CI gates.
+Unchanged UI/PDF layouts and existing component fault evidence are reused
+within their original scope; no new browser or live quality pass is claimed.

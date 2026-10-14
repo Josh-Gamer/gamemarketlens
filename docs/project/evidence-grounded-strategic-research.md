@@ -60,6 +60,15 @@ The current [A/B integration and acceptance plan](competition-product-integratio
 owns implementation gaps and its concrete account matrix; apply the same
 audience requirement to later C–E work.
 
+Before A/B or any later C–E formal activation, complete the
+[stage-aware quota and risk review](competition-product-integration.md#stage-aware-quota-and-risk-review)
+against that capability's final automatic execution plan. The existing daily
+limits are a baseline, not blanket approval for added stages, source uses or
+models. Reuse still-applicable calculations and preserve separate product/stage
+counts, exact exemptions, failure/unknown-risk holds and shared protections.
+Changes need concrete recommendations, impact/recovery and applicable approval;
+unfrozen future plans remain uncalculated, never implicitly passed.
+
 ## Exact prospective supersession
 
 For the new `strategic_research_v1` extension only, this contract supersedes
