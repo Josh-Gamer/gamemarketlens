@@ -6,7 +6,6 @@ import asyncio
 import json
 import subprocess
 import sys
-from datetime import timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -16,7 +15,6 @@ import pytest
 from openai import OpenAI
 from pydantic import SecretStr, ValidationError
 
-from game_market_intel.api.bff_opencritic_config import opencritic_configuration
 from game_market_intel.api.igdb_opencritic_report import (
     opencritic_run_data,
     opencritic_save_request,
@@ -24,13 +22,10 @@ from game_market_intel.api.igdb_opencritic_report import (
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.research_reports.controlled_research import (
-    CURRENT_POLICY_VERSION,
-    ControlledResearchAdmission,
     current_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
-    ResearchCostUnavailable,
 )
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
 from game_market_intel.research_reports.opencritic_evidence import (
@@ -94,31 +89,6 @@ def binding(fixture: CriticFixture) -> OpenCriticBinding:
         opencritic_game_id=fixture.game_id,
         selection_revision=1,
     )
-
-
-def profile_inputs(fixture: CriticFixture) -> dict[str, str]:
-    return {
-        "GMI_BFF_RESEARCH_MODE": "opencritic_selected",
-        "GMI_BFF_REPORT_MODEL": LUNA_MODEL,
-        "GMI_BFF_RESEARCH_OPENCRITIC": json.dumps(
-            {
-                "owner": str(OWNER),
-                "start": NOW.isoformat().replace("+00:00", "Z"),
-                "end": (NOW + timedelta(minutes=30)).isoformat().replace("+00:00", "Z"),
-                "policy": CURRENT_POLICY_VERSION,
-                "query": fixture.title,
-                "language": "en",
-                "selected_title": fixture.title,
-                "critic": {
-                    "binding": binding(fixture).model_dump(mode="json"),
-                    "provider_plan": "ULTRA",
-                    "use_authorization": "attributed-excerpts-and-agent-opinion-v1",
-                    "max_generations": 2,
-                    "max_source_requests": 6,
-                },
-            }
-        ),
-    }
 
 
 def service(
@@ -287,24 +257,6 @@ def test_conflicting_identity_never_calls_model(change: dict[str, Any]) -> None:
     with pytest.raises(OpenCriticSourceError, match="identity"):
         asyncio.run(service(fixture, model).run(selected(fixture)))
     assert len(fixture.requests) == 1 and model.calls == []
-
-
-def test_author_window_owner_revision_and_attempt_budget() -> None:
-    fixture = CriticFixture()
-    config = opencritic_configuration(profile_inputs(fixture))
-    gate = ControlledResearchAdmission(config, lambda: NOW)
-    request = selected(fixture)
-    gate.select(OWNER, "igdb_opencritic_critic_evidence", request)
-    for owner, selection in (
-        (UUID(int=2), request),
-        (OWNER, request.model_copy(update={"research_object_revision": 2})),
-    ):
-        with pytest.raises(ResearchCostUnavailable):
-            gate.select(owner, "igdb_opencritic_critic_evidence", selection)
-    gate.consume_source_attempt(OWNER)
-    gate.consume_source_attempt(OWNER)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.consume_source_attempt(OWNER)
 
 
 def test_opinion_must_reference_selected_quotes_and_cannot_claim_consensus() -> None:

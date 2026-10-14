@@ -25,11 +25,16 @@ from game_market_intel.storage.postgresql.cost_input_schema import (
 )
 
 if TYPE_CHECKING:
-    from test_controlled_research import IGDB_ID, OWNER, START, configuration
+    from test_controlled_research import OWNER, START, configuration, selected
     from test_research_cost_luna import luna_response
     from test_research_cost_provider import request
 else:
-    from tests.unit.test_controlled_research import IGDB_ID, OWNER, START, configuration
+    from tests.unit.test_controlled_research import (
+        OWNER,
+        START,
+        configuration,
+        selected,
+    )
     from tests.unit.test_research_cost_luna import luna_response
     from tests.unit.test_research_cost_provider import request
 
@@ -136,7 +141,7 @@ def test_full_request_bounds_and_source_authority_remain() -> None:
         with pytest.raises(ResearchCostUnavailable):
             new.check_request("extraction", {**value, **changes})
     gate = ControlledResearchAdmission(configuration(), lambda: START)
-    execution = gate.igdb(OWNER, IGDB_ID, "Hades", 1)
+    execution = gate.select(OWNER, "joint_game_evidence", selected())
     gate.check(execution, OWNER, new)
     with pytest.raises(ResearchCostUnavailable):
         gate.check(execution, uuid4(), new)

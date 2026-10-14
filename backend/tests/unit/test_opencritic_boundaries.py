@@ -204,7 +204,7 @@ def test_ingress_rejects_wrong_critic_family(families: tuple[str, ...]) -> None:
         RenderFreeIngress(
             child,
             host="synthetic.example",
-            research_mode="opencritic_selected",
+            research_mode="joint_selected",
             research_families=families,
         )
 
@@ -216,8 +216,8 @@ def test_ingress_unified_generate_and_same_scope_child_only() -> None:
     ingress = RenderFreeIngress(
         child,
         host="synthetic.example",
-        research_mode="opencritic_selected",
-        research_families=("igdb_opencritic_critic_evidence",),
+        research_mode="joint_selected",
+        research_families=("joint_game_evidence",),
     )
     for path in [
         "/api/v1/research-reports/available-sources",

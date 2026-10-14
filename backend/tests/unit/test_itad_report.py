@@ -3,31 +3,20 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from uuid import UUID
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
-from game_market_intel.api.bff_itad_config import itad_configuration, itad_key
 from game_market_intel.api.igdb_itad_price_report import (
     itad_run_data,
     itad_save_request,
 )
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.service import IdentityCredentials
-from game_market_intel.research_reports.controlled_research import (
-    CURRENT_POLICY_VERSION,
-    ControlledResearchAdmission,
-)
-from game_market_intel.research_reports.cost_policy import (
-    LUNA_MODEL,
-    ResearchCostUnavailable,
-)
 from game_market_intel.research_reports.published_results import (
     OPERATION_REPORT_FAMILY,
     AutomaticReportHistoryLineageRequest,
@@ -61,31 +50,6 @@ if TYPE_CHECKING:
     from test_bff_direct_research_runtime import SyntheticModel
 else:
     from tests.unit.test_bff_direct_research_runtime import SyntheticModel
-
-
-def profile_inputs() -> dict[str, str]:
-    return {
-        "GMI_BFF_RESEARCH_MODE": "itad_price_selected",
-        "GMI_BFF_REPORT_MODEL": LUNA_MODEL,
-        "GMI_BFF_ITAD_API_KEY": KEY,
-        "GMI_BFF_RESEARCH_ITAD_PRICE_SNAPSHOT": json.dumps(
-            {
-                "owner": "00000000-0000-4000-8000-000000000001",
-                "start": NOW.isoformat().replace("+00:00", "Z"),
-                "end": (NOW + timedelta(minutes=30)).isoformat().replace("+00:00", "Z"),
-                "policy": CURRENT_POLICY_VERSION,
-                "query": "Synthetic Quest",
-                "language": "en",
-                "igdb": {"id": "1942", "title": "Synthetic Quest", "revision": "1"},
-                "steam_app_id": "1145360",
-                "country": "US",
-                "shops": ["61", "35"],
-                "platform": "Windows",
-                "vouchers": "false",
-                "contract": "selected_igdb_itad_price_snapshot_v1",
-            }
-        ),
-    }
 
 
 def selected() -> SelectedIgdbResearchReportRequest:
@@ -195,27 +159,3 @@ def test_unavailable_or_changed_mapping_never_calls_model() -> None:
     with pytest.raises(ItadSourceError, match="itad_identity_mismatch"):
         asyncio.run(service(fixture, model).run(selected()))
     assert not model.calls and len(fixture.requests) == 2
-
-
-def test_profile_owner_revision_window_and_bounded_attempts() -> None:
-    config = itad_configuration(profile_inputs())
-    gate = ControlledResearchAdmission(config, lambda: NOW)
-    owner = UUID("00000000-0000-4000-8000-000000000001")
-    execution = gate.select(owner, "igdb_itad_price_snapshot", selected())
-    assert execution.igdb_id == 1942
-    gate.check(execution, owner)
-    for bad in (
-        selected().model_copy(update={"research_object_revision": 2}),
-        selected().model_copy(update={"igdb_id": 2}),
-    ):
-        with pytest.raises(ResearchCostUnavailable):
-            gate.select(owner, "igdb_itad_price_snapshot", bad)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.select(UUID(int=2), "igdb_itad_price_snapshot", selected())
-    gate.consume_source_attempt(owner)
-    gate.consume_source_attempt(owner)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.consume_source_attempt(owner)
-    inputs = profile_inputs()
-    del inputs["GMI_BFF_ITAD_API_KEY"]
-    assert itad_key(inputs, config) is None

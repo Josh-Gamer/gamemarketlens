@@ -313,10 +313,12 @@ collectors without invoking one IGDB report per source. The joint service reuses
 research_report_execution and both provider stages; fact_budgets, source_projection,
 synthesis and opencritic_evidence retain their trust responsibilities.
 published_results/regeneration_descriptors, report_generation publication/history/
-export and PostgreSQL report repositories own immutable storage. bff_opencritic_runtime,
-bff_itad_config and the unified available-sources route are reference composition
-owners, not three parallel entry points. React reportWorkflow, bffWire,
-AutomaticResearchReportResult, ProfessionalCriticEvidence, ITAD presentation and
+export and PostgreSQL report repositories own immutable storage. The historical
+bff_opencritic_runtime and bff_itad_config composition examples were removed by
+[old-mode retirement](../../project/runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress).
+The unified available-sources route remains the current joint entry. React
+reportWorkflow, bffWire, AutomaticResearchReportResult, ProfessionalCriticEvidence,
+ITAD presentation and
 RecentReportsWorkspace own the one report journey.
 
 Minimum implementation: one family/schema/descriptor, one collector/outcome manifest,

@@ -20,6 +20,7 @@ from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.protected_web_app import create_protected_web_app
 from game_market_intel.api.web_bundle import WEB_BUNDLE_ROOT
 from game_market_intel.api.web_cache import PRIVATE_CACHE_HEADERS
+from game_market_intel.research_reports.controlled_modes import CONTROLLED_MODES
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
@@ -65,59 +66,11 @@ class RenderFreeIngress:
         ready: Callable[[], bool] | None = None,
     ) -> None:
         if (
-            research_mode
-            not in {
-                "closed",
-                "search_only",
-                "igdb_only",
-                "metadata_search",
-                "metadata_selected",
-                "steam_store_selected",
-                "steam_feedback_selected",
-                "itad_price_selected",
-                "opencritic_selected",
-                "joint_selected",
-                "joint_trial",
-            }
+            type(research_mode) is not str
+            or research_mode not in CONTROLLED_MODES
             or type(research_families) is not tuple
-            or any(type(family) is not str for family in research_families)
-            or len(set(research_families)) != len(research_families)
-            or (
-                research_mode == "steam_store_selected"
-                and research_families not in (("steam",), ("steam", "steam_browser"))
-            )
-            or (
-                research_mode == "steam_feedback_selected"
-                and research_families
-                not in (("feedback",), ("feedback", "feedback_browser"))
-            )
-            or (
-                research_mode == "itad_price_selected"
-                and research_families != ("igdb_itad_price_snapshot",)
-            )
-            or (
-                research_mode == "opencritic_selected"
-                and research_families != ("igdb_opencritic_critic_evidence",)
-            )
-            or (
-                research_mode in {"joint_selected", "joint_trial"}
-                and research_families != ("joint_game_evidence",)
-            )
-            or (
-                research_mode
-                not in {
-                    "steam_store_selected",
-                    "steam_feedback_selected",
-                    "itad_price_selected",
-                    "opencritic_selected",
-                    "joint_selected",
-                    "joint_trial",
-                }
-                and (
-                    not set(research_families) <= {"igdb", "wikidata", "combined"}
-                    or (research_mode == "metadata_selected") != bool(research_families)
-                )
-            )
+            or research_families
+            != (() if research_mode == "closed" else ("joint_game_evidence",))
         ):
             raise RenderPreparationError()
         self.app = app
@@ -143,46 +96,8 @@ class RenderFreeIngress:
             "/api/v1/game-identities/trial/presentation",
         }:
             return self.research_mode == "joint_trial"
-        families = (
-            ("igdb",) if self.research_mode == "igdb_only" else self.research_families
-        )
-        routes = {
-            "igdb": "/api/v1/research-reports/igdb-game-profile",
-            "igdb_itad_price_snapshot": (
-                "/api/v1/research-reports/igdb-itad-price-snapshot"
-            ),
-            "igdb_opencritic_critic_evidence": (
-                "/api/v1/research-reports/available-sources"
-            ),
-            "wikidata": "/api/v1/research-reports/wikidata-game-profile",
-            "joint_game_evidence": "/api/v1/research-reports/available-sources",
-            "combined": "/api/v1/research-reports/igdb-wikidata-game-profile",
-            "steam": "/api/v1/research-reports/igdb-steam-store-profile",
-            "steam_browser": (
-                "/api/v1/research-reports/igdb-steam-store-profile/user-page"
-            ),
-            "feedback": "/api/v1/research-reports/igdb-steam-store-player-feedback",
-            "feedback_browser": (
-                "/api/v1/research-reports/igdb-steam-store-player-feedback/user-page"
-            ),
-        }
-        for family in ("steam_browser", "feedback_browser"):
-            if family in families and path == routes[family].replace(
-                "/research-reports/", "/research-reports/regeneration-intents/"
-            ):
-                return True
-        return bool(families) and (
-            (
-                path == "/api/v1/research-reports/available-sources"
-                and self.research_mode
-                in {
-                    "igdb_only",
-                    "metadata_selected",
-                    "itad_price_selected",
-                    "opencritic_selected",
-                }
-            )
-            or path in {routes[family] for family in families}
+        return (
+            path == "/api/v1/research-reports/available-sources"
             or path == "/api/v1/research-reports/regeneration-intents/run"
             or re.fullmatch(
                 r"/api/v1/reports/report-[0-9a-f]{12}/regeneration-intents",

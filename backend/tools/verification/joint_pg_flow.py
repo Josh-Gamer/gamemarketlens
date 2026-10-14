@@ -35,7 +35,7 @@ from game_market_intel.storage.postgresql.joint_registry import (
 from tests.unit.test_joint_game_evidence import scope
 from tools.verification import postgresql_foundation as pg
 from tools.verification.itad_fixtures import KEY as ITAD_KEY
-from tools.verification.joint_fixtures import JointFixtures, JointSdkMock
+from tools.verification.joint_fixtures import JointFixtures
 from tools.verification.opencritic_pg_flow import (
     GENERATE,
     RUN,
@@ -44,6 +44,7 @@ from tools.verification.opencritic_pg_flow import (
     ledger,
     values_for,
 )
+from tools.verification.password_revalidation_joint import MockModel
 from tools.verification.password_session_scenarios import CONFIG
 
 
@@ -99,7 +100,7 @@ async def exercise_joint(
     )
     configure(runtime, owner)
     fixture = JointFixtures()
-    selected = scope(STREAMS)
+    selected = scope(STREAMS, at=now)
     manifest = JointIdentityManifest(
         manifest_id=uuid4(),
         scope=selected,
@@ -149,8 +150,7 @@ async def exercise_joint(
             ),
         )
         session.commit()
-    values = values_for(url, roles, receiver, fixture.critic, owner, "joint_selected")
-    values.pop("GMI_BFF_RESEARCH_OPENCRITIC")
+    values = values_for(url, roles, receiver, "joint_selected")
     values.update(
         {
             "GMI_BFF_IGDB_CLIENT_ID": "synthetic-client",
@@ -207,7 +207,8 @@ async def exercise_joint(
         raise AssertionError("Unexpected synthetic authentication HTTP request")
 
     for action in ("root", "child"):
-        model = JointSdkMock()
+        # Reuse current wire assertions without violating SDK-construction isolation.
+        model = MockModel()
         if action == "child":
             fixture.failures["wikidata"] = 503
         factories = BffApplicationFactories(
@@ -374,7 +375,7 @@ async def exercise_joint(
                     )
         assert model.closed
         gates.append(
-            "joint_" + action + "_protected_PG_save_reopen_two_originals_SDK_mock"
+            "joint_" + action + "_protected_PG_save_reopen_two_originals_isolated_wire"
         )
         print(gates[-1] + ": PASS", flush=True)
     (output / "joint_report_receipts.json").write_text(

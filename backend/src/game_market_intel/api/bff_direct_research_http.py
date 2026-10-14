@@ -465,7 +465,6 @@ async def _authorized_operation(
                         cast(DirectRequest, request),
                         owner=context.user_id,
                         handoff_coordinator=handoff,
-                        available_sources=using_available,
                         **supplement_options,
                     )
                     if isinstance(

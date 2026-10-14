@@ -55,12 +55,7 @@ def available_report_target(
     if type(selected) is SelectedNeutralResearchRequest:
         return "joint_game_evidence", selected
     if type(selected) is SelectedIgdbWikidataResearchReportRequest:
-        if mode in (
-            "itad_price_selected",
-            "opencritic_selected",
-            "igdb_only",
-            "joint_selected",
-        ):
+        if mode == "joint_selected":
             if (
                 selected.selected_match_id != _expected_match_id(selected)
                 or selected.selected_title != selected.igdb_member.selected_record_title
@@ -82,10 +77,5 @@ def available_report_target(
     if type(selected) is SelectedIgdbResearchReportRequest:
         if mode in {"joint_selected", "joint_trial"}:
             return "joint_game_evidence", selected
-        if mode == "opencritic_selected":
-            return "igdb_opencritic_critic_evidence", selected
-        return (
-            "igdb_itad_price_snapshot" if mode == "itad_price_selected" else "igdb",
-            selected,
-        )
+        return "igdb", selected
     return "wikidata", selected

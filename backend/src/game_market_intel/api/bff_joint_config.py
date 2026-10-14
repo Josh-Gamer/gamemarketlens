@@ -67,30 +67,14 @@ class JointKeySource:
 
 
 def joint_configuration(source: Mapping[str, str]) -> ControlledResearchConfiguration:
-    from game_market_intel.api.bff_application_config import (
-        CONTROLLED_RESEARCH_KEYS,
-        FEEDBACK_CONFIGURATION_KEY,
-        METADATA_CONFIGURATION_KEY,
-        STEAM_CONFIGURATION_KEY,
-        _invalid,
-        _object,
-        _time,
+    from game_market_intel.api.bff_application_config import _invalid, _object, _time
+    from game_market_intel.research_reports.controlled_modes import (
+        require_current_research_inputs,
     )
-    from game_market_intel.api.bff_itad_config import ITAD_CONFIGURATION_KEY
-    from game_market_intel.api.bff_opencritic_config import OPENCRITIC_CONFIGURATION_KEY
 
     try:
-        if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL or any(
-            key in source
-            for key in (
-                *CONTROLLED_RESEARCH_KEYS[1:],
-                FEEDBACK_CONFIGURATION_KEY,
-                METADATA_CONFIGURATION_KEY,
-                STEAM_CONFIGURATION_KEY,
-                ITAD_CONFIGURATION_KEY,
-                OPENCRITIC_CONFIGURATION_KEY,
-            )
-        ):
+        require_current_research_inputs(source, source.get("GMI_BFF_RESEARCH_MODE"))
+        if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:
             raise ValueError
         raw = source.get(JOINT_CONFIGURATION_KEY)
         if type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 65536:

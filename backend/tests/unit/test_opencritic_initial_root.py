@@ -9,37 +9,20 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from pydantic import ValidationError
 
-from game_market_intel.api.bff_opencritic_config import opencritic_configuration
 from game_market_intel.api.igdb_opencritic_report import opencritic_run_data
-from game_market_intel.research_reports.controlled_research import (
-    ControlledResearchAdmission,
-)
-from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticBinding,
     OpenCriticInitialScope,
     OpenCriticSourceError,
 )
-from tools.verification.opencritic_fixtures import NOW, CriticFixture, CriticModel
+from tools.verification.opencritic_fixtures import CriticFixture, CriticModel
 
 if TYPE_CHECKING:
     from test_opencritic_boundaries import NoCrossIdFixture
-    from test_opencritic_report import (
-        OWNER,
-        binding,
-        profile_inputs,
-        selected,
-        service,
-    )
+    from test_opencritic_report import binding, selected, service
 else:
     from tests.unit.test_opencritic_boundaries import NoCrossIdFixture
-    from tests.unit.test_opencritic_report import (
-        OWNER,
-        binding,
-        profile_inputs,
-        selected,
-        service,
-    )
+    from tests.unit.test_opencritic_report import binding, selected, service
 
 
 def initial_scope(fixture: CriticFixture) -> OpenCriticInitialScope:
@@ -49,18 +32,6 @@ def initial_scope(fixture: CriticFixture) -> OpenCriticInitialScope:
         opencritic_game_id=fixture.game_id,
         selection_method="resolve_from_detail",
     )
-
-
-def initial_inputs(fixture: CriticFixture) -> dict[str, str]:
-    values = profile_inputs(fixture)
-    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
-    profile["critic"].update(
-        binding=initial_scope(fixture).model_dump(mode="json"),
-        max_generations=1,
-        max_source_requests=3,
-    )
-    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
-    return values
 
 
 @pytest.mark.parametrize("missing", ["neither", "igdb", "opencritic", "both"])
@@ -143,69 +114,6 @@ def test_initial_scope_is_not_a_child_binding_or_stored_provenance() -> None:
     assert not fixture.queries and not fixture.requests and not model.calls
     with pytest.raises(ValidationError):
         OpenCriticBinding.model_validate_json(scope.model_dump_json(), strict=True)
-
-
-def test_configuration_accepts_actual_selection_once_and_freezes_it() -> None:
-    fixture = CriticFixture()
-    values = initial_inputs(fixture)
-    config = opencritic_configuration(values)
-    gate = ControlledResearchAdmission(config, lambda: NOW)
-    gate.search(OWNER, fixture.title, "en", (None, None, None))
-    request = selected(fixture).model_copy(update={"research_object_revision": 9})
-    execution = gate.select(OWNER, "igdb_opencritic_critic_evidence", request)
-    assert execution.revision == 9
-    gate.consume_source_attempt(OWNER)
-    gate.check_selection(execution, "igdb_opencritic_critic_evidence", request)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.check_selection(
-            execution,
-            "igdb_opencritic_critic_evidence",
-            request.model_copy(update={"research_object_revision": 10}),
-        )
-    with pytest.raises(ResearchCostUnavailable):
-        gate.consume_source_attempt(OWNER)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.select(
-            OWNER,
-            "igdb_opencritic_critic_evidence",
-            request.model_copy(update={"igdb_id": 999}),
-        )
-    with pytest.raises(ResearchCostUnavailable):
-        gate.search(OWNER, "Another game", "en", (None, None, None))
-    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
-    profile["critic"].update(max_generations=4, max_source_requests=12)
-    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
-    with pytest.raises(ValueError):
-        opencritic_configuration(values)
-
-
-@pytest.mark.parametrize("attempts", [2, 3])
-def test_explicit_initial_retry_count_stops_at_configured_limit(attempts: int) -> None:
-    fixture = CriticFixture()
-    values = initial_inputs(fixture)
-    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
-    profile["critic"].update(max_generations=attempts, max_source_requests=attempts * 3)
-    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
-    gate = ControlledResearchAdmission(opencritic_configuration(values), lambda: NOW)
-    for _ in range(attempts):
-        gate.consume_source_attempt(OWNER)
-    with pytest.raises(ResearchCostUnavailable):
-        gate.consume_source_attempt(OWNER)
-    assert not fixture.requests and not fixture.queries
-
-
-def test_successful_initial_publication_stops_remaining_attempts() -> None:
-    fixture = CriticFixture()
-    values = initial_inputs(fixture)
-    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
-    profile["critic"].update(max_generations=3, max_source_requests=9)
-    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
-    gate = ControlledResearchAdmission(opencritic_configuration(values), lambda: NOW)
-    gate.consume_source_attempt(OWNER)
-    gate.remember_parent(OWNER, OWNER, "report-0123456789ab", "synthetic-scope")
-    with pytest.raises(ResearchCostUnavailable):
-        gate.consume_source_attempt(OWNER)
-    assert not fixture.requests and not fixture.queries
 
 
 def test_initial_scope_rejects_guessed_revision_and_missing_method() -> None:

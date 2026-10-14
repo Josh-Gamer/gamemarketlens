@@ -35,7 +35,9 @@ async def verify(
     assert search.status_code == 200, search.text
     candidate = search.json()["data"]["steam_candidate"]
     assert candidate["binding"]["provider_id"] == str(fixture.store.app_id)
-    assert candidate["source_url"].startswith("https://www.igdb.com/")
+    assert candidate["source_url"] == (
+        f"https://store.steampowered.com/app/{fixture.store.app_id}/"
+    )
     begin = {
         "selection": selection,
         "steam_supplement": {

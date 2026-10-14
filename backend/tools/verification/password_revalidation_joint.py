@@ -47,6 +47,7 @@ class MockModel:
 
     def __init__(self):
         self.requests = []
+        self.background = True
         self.responses = self
         self.closed = False
 
@@ -135,13 +136,10 @@ def verify(
             ),
         )
         database.commit()
-    values = values_for(
-        url, roles, receiver.url, fixture.critic, owner, "joint_selected"
-    )
+    values = values_for(url, roles, receiver.url, "joint_selected")
     report_model = values["GMI_BFF_REPORT_MODEL"]
     values.update(configured_values(url, roles, receiver, checker))
     values["GMI_BFF_REPORT_MODEL"] = report_model
-    values.pop("GMI_BFF_RESEARCH_OPENCRITIC")
     values["GMI_BFF_RESEARCH_MODE"] = "joint_selected"
     values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
     values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
@@ -216,6 +214,9 @@ def verify(
                         expire()
                         expired[0] = True
                     response = await client.post(path, headers=headers, json=body)
+                    if response.status_code >= 400:
+                        # Only safe envelope codes from this fictional verifier.
+                        print(path, response.status_code, response.text, flush=True)
                     if is_submit and response.status_code == 200:
                         assert len(calls) > before
                         passed(
@@ -233,6 +234,9 @@ def verify(
                         }
                     },
                 )
+                if root.status_code != 200:
+                    # This verifier contains only fictional, task-owned inputs.
+                    print(root.status_code, root.text, flush=True)
                 assert root.status_code == 200
                 root_id = root.json()["data"]["history_capture"]["report_id"]
                 detail = await client.get("/api/v1/reports/" + root_id, headers=headers)

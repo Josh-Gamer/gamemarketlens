@@ -175,7 +175,7 @@ def test_identity_only_never_turns_limits_into_substantive_evidence() -> None:
                         {
                             "id": 1950,
                             "name": "Clockwork Orchard",
-                            "game_type": 0,
+                            "game_type": {"type": "Main Game"},
                             "url": "https://www.igdb.com/games/clockwork-orchard",
                         }
                     ],
@@ -186,6 +186,10 @@ def test_identity_only_never_turns_limits_into_substantive_evidence() -> None:
 
     value, admission, model = run_fixture(fixture, ("igdb",), transport=transport)
     assert isinstance(value, JointInsufficientResult)
+    assert next(row for row in value.outcomes if row.stream == "igdb").reason == (
+        "identity_only"
+    )
+    assert all(row.reason == "not_requested" for row in value.outcomes[1:])
     assert not model.calls and "model" not in admission.actions
     assert admission.actions[-1] == "close"
 

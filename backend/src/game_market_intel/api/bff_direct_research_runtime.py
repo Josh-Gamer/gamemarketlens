@@ -134,12 +134,8 @@ from game_market_intel.services.source_budgets import PREPARATION_SCOPE_SECONDS
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffCoordinator,
 )
-from game_market_intel.sources.itad_prices import ItadPriceSource
 from game_market_intel.sources.itad_projection import ItadBinding
-from game_market_intel.sources.opencritic_critic import (
-    OpenCriticBinding,
-    OpenCriticCriticSource,
-)
+from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
 from game_market_intel.storage.postgresql.research_cost import (
     ResearchCostAdmission,
@@ -179,10 +175,6 @@ class BffDirectResearchRuntime:
     _observation: BffResearchObservation | None
     _settings: AppSettings
     _igdb: IgdbGameProfileSource
-    _itad_igdb: IgdbGameProfileSource | None
-    _itad: ItadPriceSource | None
-    _opencritic: OpenCriticCriticSource | None
-    _opencritic_igdb: IgdbGameProfileSource | None
     _wikidata: WikidataGameProfileSource
     _steam: SteamStoreProductPageSource
     _reviews: SteamUserReviewsService
@@ -334,7 +326,6 @@ class BffDirectResearchRuntime:
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
         expected_opencritic_binding: OpenCriticBinding | None = None,
-        available_sources: bool = False,
         steam_supplement: PreparedSteamSupplement | None = None,
         steam_access_decision: SteamAccessDecision | None = None,
         report_language: ReportLanguage | None = None,
@@ -393,30 +384,11 @@ class BffDirectResearchRuntime:
             or handoff_coordinator is not None
         ):
             raise ResearchCostUnavailable()
-        if family == "igdb_opencritic_critic_evidence":
-            gate = self.controlled_research
-            critic = None if gate is None else gate.config.opencritic
-            if (
-                gate is None
-                or gate.config.mode != "opencritic_selected"
-                or critic is None
-                or self._opencritic is None
-                or self._opencritic_igdb is None
-                or self._cost_admission is None
-                or (
-                    expected_opencritic_binding is not None
-                    and expected_opencritic_binding != critic.binding
-                )
-            ):
-                raise ResearchCostUnavailable()
-        elif expected_opencritic_binding is not None:
+        if family in {"igdb_opencritic_critic_evidence", "igdb_itad_price_snapshot"}:
+            # These protected executions belonged exclusively to retired profiles.
+            # Keep route/descriptor decoding; reject before reserve or source IO.
             raise ResearchCostUnavailable()
-        if family == "igdb_itad_price_snapshot" and (
-            (not available_sources and (self._itad is None or self._itad_igdb is None))
-            or (available_sources and expected_itad_binding is not None)
-            or self.controlled_research is None
-            or self.controlled_research.config.mode != "itad_price_selected"
-        ):
+        if expected_opencritic_binding is not None or expected_itad_binding is not None:
             raise ResearchCostUnavailable()
         execution = None
         gate = self.controlled_research
@@ -448,8 +420,6 @@ class BffDirectResearchRuntime:
                 family,
                 request,
                 handoff_coordinator=handoff_coordinator,
-                expected_itad_binding=expected_itad_binding,
-                available_sources=available_sources,
                 steam_supplement=steam_supplement,
                 steam_access_decision=steam_access_decision,
                 report_language=report_language,
@@ -461,8 +431,6 @@ class BffDirectResearchRuntime:
         request: DirectRequest,
         *,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
-        expected_itad_binding: ItadBinding | None = None,
-        available_sources: bool = False,
         steam_supplement: PreparedSteamSupplement | None = None,
         steam_access_decision: SteamAccessDecision | None = None,
         report_language: ReportLanguage | None = None,
@@ -500,79 +468,7 @@ class BffDirectResearchRuntime:
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)
-        if (
-            family == "igdb_opencritic_critic_evidence"
-            and type(request) is SelectedIgdbResearchReportRequest
-        ):
-            from game_market_intel.api.bff_opencritic_runtime import run_opencritic
-
-            data, descriptor = await run_opencritic(self, request, settings)
-        elif (
-            family == "igdb_itad_price_snapshot"
-            and type(request) is SelectedIgdbResearchReportRequest
-        ):
-            from game_market_intel.api.igdb_itad_price_report import itad_run_data
-            from game_market_intel.services.available_itad_report import (
-                PARTIAL_PRICE_MESSAGES,
-                run_available_itad,
-                with_price_limitation,
-            )
-            from game_market_intel.services.selected_igdb_itad_report import (
-                SelectedIgdbItadReportService,
-                SelectedIgdbItadResult,
-            )
-            from game_market_intel.services.selected_igdb_research_report import (
-                SelectedIgdbResearchReportResult,
-            )
-
-            if (
-                self.controlled_research is None
-                or self.controlled_research.config.steam_app_id is None
-            ):
-                raise ResearchCostUnavailable()
-            price_message = None
-            available_result: SelectedIgdbItadResult | SelectedIgdbResearchReportResult
-            if self._itad is None or self._itad_igdb is None:
-                if not available_sources:
-                    raise ResearchCostUnavailable()
-                price_message = PARTIAL_PRICE_MESSAGES["itad_not_configured"]
-                available_result = with_price_limitation(
-                    await SelectedIgdbResearchReportService(
-                        self._igdb,
-                        settings,
-                        openai_client=self._client,
-                        executor=self._executor,
-                    ).run(request),
-                    price_message,
-                )
-            else:
-                itad_service = SelectedIgdbItadReportService(
-                    self._itad_igdb,
-                    self._itad,
-                    settings,
-                    steam_app_id=self.controlled_research.config.steam_app_id,
-                    openai_client=self._client,
-                    executor=self._executor,
-                )
-                if available_sources:
-                    available_result, price_message = await run_available_itad(
-                        itad_service, request
-                    )
-                else:
-                    available_result = await itad_service.run(
-                        request, expected_binding=expected_itad_binding
-                    )
-            if isinstance(available_result, SelectedIgdbItadResult):
-                data, descriptor = itad_run_data(request, available_result)
-            else:
-                data = selected_igdb_research_report_run_data(request, available_result)
-                descriptor = build_igdb_game_profile_descriptor(request)
-                family = "igdb"
-                assert price_message is not None
-                warnings = (
-                    ResearchWarning(code="partial_price_source", message=price_message),
-                )
-        elif family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
+        if family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
             igdb = SelectedIgdbResearchReportService(
                 self._igdb,
                 settings,
@@ -729,7 +625,7 @@ class _PaidResearchExecution:
                 partial(runtime.history.reports.require_capacity, self.owner)
             )
         if runtime.controlled_research is not None:
-            runtime.controlled_research.consume_source_attempt(self.owner)
+            runtime.controlled_research.check_window(self.owner, paid=True)
 
         # Stop a queued reservation on disconnect, but drain a racing commit and
         # retain its receipt so cleanup releases only the undispatched reservation.
@@ -802,10 +698,6 @@ def build_direct_research_runtime(
     review_source_service: SteamUserReviewsService,
     monotonic_clock: Callable[[], float],
     cost_admission: ResearchCostAdmission | None = None,
-    itad_source_service: ItadPriceSource | None = None,
-    itad_igdb_source_service: IgdbGameProfileSource | None = None,
-    opencritic_source_service: OpenCriticCriticSource | None = None,
-    opencritic_igdb_source_service: IgdbGameProfileSource | None = None,
     controlled_research: ControlledResearchAdmission | None = None,
     observation: BffResearchObservation | None = None,
     openai_client: OpenAIClient | None = None,
@@ -876,10 +768,6 @@ def build_direct_research_runtime(
         ("_observation", observation),
         ("_settings", snapshot),
         ("_igdb", igdb_source_service),
-        ("_itad", itad_source_service),
-        ("_itad_igdb", itad_igdb_source_service),
-        ("_opencritic", opencritic_source_service),
-        ("_opencritic_igdb", opencritic_igdb_source_service),
         ("_wikidata", wikidata_source_service),
         ("_steam", steam_source_service),
         ("_reviews", review_source_service),

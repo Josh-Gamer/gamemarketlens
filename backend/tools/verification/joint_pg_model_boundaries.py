@@ -1,4 +1,4 @@
-"""Joint-specific expiry and raw-usage failures through real PG/SDK owners."""
+"""Joint expiry and raw-usage failures through real PG and isolated model wire."""
 
 from __future__ import annotations
 
@@ -32,11 +32,12 @@ from game_market_intel.storage.postgresql.joint_sources import (
     JointSourceAdmission,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
-from tools.verification.joint_fixtures import JointFixtures, JointSdkMock
+from tools.verification.joint_fixtures import JointFixtures
 from tools.verification.joint_pg_admission import make_case
 from tools.verification.offline_isolation import installed_offline_cli_guards
 from tools.verification.opencritic_fixtures import KEY
 from tools.verification.opencritic_pg_flow import ledger
+from tools.verification.password_revalidation_joint import MockModel
 
 
 def verify(admin: Any, runtime: Any, gates: list[str]) -> None:
@@ -47,7 +48,7 @@ def verify(admin: Any, runtime: Any, gates: list[str]) -> None:
 async def _verify(admin: Any, runtime: Any, gates: list[str]) -> None:
     for seed, mode in enumerate(("model_deadline", "publication_expiry", "usage"), 140):
         case = make_case(admin, runtime, seed, 3, 786432)
-        fixture, sdk = JointFixtures(), JointSdkMock()
+        fixture, sdk = JointFixtures(), MockModel()
         admission = JointSourceAdmission(case.factory)
         costs = ResearchCostAdmission(case.factory)
         stamp = [datetime.now(UTC)]

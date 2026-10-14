@@ -1,5 +1,16 @@
 # Phase 6G — R4: Existing-Source Support Matrix and Controlled Wikidata / IGDB+Wikidata Enablement
 
+## Current startup support
+
+The [approved old-mode exit](../../project/runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress)
+supersedes only the standalone controlled startup profiles, their configuration
+parsers and exclusive verification commands described below. Their dated runs
+remain historical evidence; shared source/API/CLI services, retained report
+reading and all independent identity, permission, cost and custody constraints
+remain. Removed command bytes are available at the
+[preceding implementation](https://github.com/Josh-Gamer/gamemarketlens/tree/86f4e674bc51fa513a299dcd3ebf395735aa5d78/backend/tools/verification).
+Use the current joint verification owners in the exit record for new checks.
+
 Execution date: 2026-09-17 UTC. Release-roadmap group R4; no new G18N or R4.2
 milestone is invented. This approved backend slice reuses the existing metadata
 pipelines. [Seven-family support matrix](../../v1_source_support_matrix.md) is the

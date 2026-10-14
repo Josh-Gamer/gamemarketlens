@@ -21,22 +21,11 @@ from game_market_intel.api.bff_administration_config import (
 from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationHttpConfig,
 )
-from game_market_intel.api.bff_itad_config import (
-    ITAD_CONFIGURATION_KEY,
-    ITAD_KEY,
-    itad_configuration,
-    itad_key,
-)
 from game_market_intel.api.bff_joint_config import (
     IGDB_KEYS,
     JOINT_CONFIGURATION_KEY,
     JointKeySource,
     joint_configuration,
-)
-from game_market_intel.api.bff_opencritic_config import (
-    OPENCRITIC_CONFIGURATION_KEY,
-    OpenCriticKeySource,
-    opencritic_configuration,
 )
 from game_market_intel.api.bff_password_config import (
     PASSWORD_CONFIGURATION_LIMITS,
@@ -76,6 +65,10 @@ from game_market_intel.publication.visual_configuration import (
     SavedReportVisualConfiguration,
     load_visual_configuration,
 )
+from game_market_intel.research_reports.controlled_modes import (
+    RETIRED_RESEARCH_KEYS,
+    require_current_research_inputs,
+)
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
@@ -107,30 +100,13 @@ INPUT_LIMITS = {
     "GMI_BFF_OPENAI_API_KEY": 4096,
     "GMI_BFF_REPORT_MODEL": 255,
 }
-CONTROLLED_RESEARCH_KEYS = (
-    "GMI_BFF_RESEARCH_MODE",
-    "GMI_BFF_RESEARCH_OWNER",
-    "GMI_BFF_RESEARCH_START",
-    "GMI_BFF_RESEARCH_END",
-    "GMI_BFF_RESEARCH_POLICY",
-    "GMI_BFF_RESEARCH_QUERY",
-    "GMI_BFF_RESEARCH_LANGUAGE",
-    "GMI_BFF_RESEARCH_IGDB_ID",
-)
-METADATA_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_METADATA"
-STEAM_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_STEAM_STORE"
-FEEDBACK_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_STEAM_FEEDBACK"
 BFF_CONFIGURATION_KEYS = (
     *INPUT_LIMITS,
-    *CONTROLLED_RESEARCH_KEYS,
-    METADATA_CONFIGURATION_KEY,
-    STEAM_CONFIGURATION_KEY,
-    FEEDBACK_CONFIGURATION_KEY,
-    ITAD_CONFIGURATION_KEY,
-    ITAD_KEY,
+    "GMI_BFF_RESEARCH_MODE",
+    *RETIRED_RESEARCH_KEYS,
+    "GMI_BFF_ITAD_API_KEY",
     JOINT_CONFIGURATION_KEY,
     TRIAL_CONFIGURATION_KEY,
-    OPENCRITIC_CONFIGURATION_KEY,
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
@@ -372,9 +348,7 @@ class BffApplicationConfiguration:
     login_credential: OidcTokenClientCredential
     research: AppSettings
     controlled_research: ControlledResearchConfiguration | None = None
-    itad_key: SecretStr | None = None
     password_recovery: PasswordRecoveryConfiguration | None = None
-    opencritic_key_source: OpenCriticKeySource | None = None
     joint_key_source: JointKeySource | None = None
     password_revalidation: PasswordRevalidationConfiguration | None = None
     saved_visual: SavedReportVisualConfiguration | None = None
@@ -385,213 +359,27 @@ class BffApplicationConfiguration:
         return "BffApplicationConfiguration()"
 
 
-def _metadata_research(
-    source: Mapping[str, str], mode: str
-) -> ControlledResearchConfiguration:
-    from uuid import UUID
-
-    from game_market_intel.research_reports.metadata_configuration import (
-        METADATA_JSON_BYTES,
-    )
-
-    try:
-        # Legacy R3 fields can never silently activate or widen a new profile.
-        if any(key in source for key in CONTROLLED_RESEARCH_KEYS[1:]):
-            raise ValueError
-        if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:
-            raise ValueError
-        raw = source.get(METADATA_CONFIGURATION_KEY)
-        if (
-            type(raw) is not str
-            or not 1 <= len(raw.encode("utf-8")) <= METADATA_JSON_BYTES
-        ):
-            raise ValueError
-        data = _json(raw)  # Existing lexical depth=4, nodes=128, unique keys/strings.
-        common = {"owner", "start", "end", "policy", "query", "language"}
-        families: tuple[str, ...] = ()
-        igdb: dict[str, Any] = {}
-        wikidata: dict[str, Any] = {}
-        if mode == "metadata_selected":
-            if type(data) is not dict:
-                raise ValueError
-            families = tuple(_records(data.get("families"), 3))
-            fields = common | {"families"}
-            if set(families) & {"igdb", "combined"}:
-                fields.add("igdb")
-                igdb = _object(data.get("igdb"), {"id", "title"})
-                if re.fullmatch(r"[1-9][0-9]{0,15}", igdb["id"]) is None:
-                    raise ValueError
-            if set(families) & {"wikidata", "combined"}:
-                fields.add("wikidata")
-                wikidata = _object(data.get("wikidata"), {"qid", "title"})
-            _object(data, fields)
-        else:
-            _object(data, common)
-        owner = UUID(data["owner"])
-        if str(owner) != data["owner"]:
-            raise ValueError
-        return ControlledResearchConfiguration(
-            mode=cast(Any, mode),
-            owner=owner,
-            starts_at=_time(data["start"]),
-            ends_at=_time(data["end"]),
-            policy_version=data["policy"],
-            query=data["query"],
-            language=data["language"],
-            families=families,
-            igdb_id=int(igdb["id"]) if igdb else None,
-            igdb_title=igdb.get("title"),
-            wikidata_qid=wikidata.get("qid"),
-            wikidata_title=wikidata.get("title"),
-        )
-    except Exception:
-        raise _invalid(METADATA_CONFIGURATION_KEY) from None
-
-
-def _steam_research(
-    source: Mapping[str, str], mode: str
-) -> ControlledResearchConfiguration:
-    from uuid import UUID
-
-    key, other = (
-        (STEAM_CONFIGURATION_KEY, FEEDBACK_CONFIGURATION_KEY)
-        if mode == "steam_store_selected"
-        else (FEEDBACK_CONFIGURATION_KEY, STEAM_CONFIGURATION_KEY)
-    )
-    try:
-        if (
-            METADATA_CONFIGURATION_KEY in source
-            or other in source
-            or any(field in source for field in CONTROLLED_RESEARCH_KEYS[1:])
-            or source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL
-        ):
-            raise ValueError
-        raw = source.get(key)
-        if type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 4096:
-            raise ValueError
-        data = _object(
-            _json(raw),
-            {
-                "owner",
-                "start",
-                "end",
-                "policy",
-                "query",
-                "language",
-                "families",
-                "igdb",
-                "steam",
-            },
-        )
-        igdb = _object(data["igdb"], {"id", "title"})
-        steam = _object(data["steam"], {"app_id", "title"})
-        if (
-            re.fullmatch(r"[1-9][0-9]{0,15}", igdb["id"]) is None
-            or re.fullmatch(r"[1-9][0-9]{0,9}", steam["app_id"]) is None
-        ):
-            raise ValueError
-        owner = UUID(data["owner"])
-        if str(owner) != data["owner"]:
-            raise ValueError
-        return ControlledResearchConfiguration(
-            mode=cast(Any, mode),
-            owner=owner,
-            starts_at=_time(data["start"]),
-            ends_at=_time(data["end"]),
-            policy_version=data["policy"],
-            query=data["query"],
-            language=data["language"],
-            families=tuple(_records(data["families"], 2)),
-            igdb_id=int(igdb["id"]),
-            igdb_title=igdb["title"],
-            steam_app_id=int(steam["app_id"]),
-            steam_title=steam["title"],
-        )
-    except Exception:
-        raise _invalid(key) from None
-
-
 def load_controlled_research(
     source: Mapping[str, str],
 ) -> ControlledResearchConfiguration | None:
-    from uuid import UUID
-
-    if not any(
-        key in source
-        for key in (
-            *CONTROLLED_RESEARCH_KEYS,
-            METADATA_CONFIGURATION_KEY,
-            STEAM_CONFIGURATION_KEY,
-            FEEDBACK_CONFIGURATION_KEY,
-            ITAD_CONFIGURATION_KEY,
-            JOINT_CONFIGURATION_KEY,
-            TRIAL_CONFIGURATION_KEY,
-            OPENCRITIC_CONFIGURATION_KEY,
-        )
-    ):
-        return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
+    try:
+        require_current_research_inputs(source, mode)
+    except ValueError:
+        raise _invalid("GMI_BFF_RESEARCH_MODE") from None
     if mode == "closed":
         return ControlledResearchConfiguration()
     if mode == "joint_trial":
         return trial_configuration(source)
     if TRIAL_CONFIGURATION_KEY in source:
         raise _invalid(TRIAL_CONFIGURATION_KEY)
-    if mode in {"joint_selected"}:
+    if mode == "joint_selected":
         return joint_configuration(source)
     if JOINT_CONFIGURATION_KEY in source:
         raise _invalid(JOINT_CONFIGURATION_KEY)
-    if mode == "opencritic_selected":
-        return opencritic_configuration(source)
-    if OPENCRITIC_CONFIGURATION_KEY in source:
-        raise _invalid(OPENCRITIC_CONFIGURATION_KEY)
-    if mode == "itad_price_selected":
-        return itad_configuration(source)
-    if ITAD_CONFIGURATION_KEY in source:
-        raise _invalid(ITAD_CONFIGURATION_KEY)
-    if type(mode) is str and mode in (
-        "steam_store_selected",
-        "steam_feedback_selected",
-    ):
-        return _steam_research(source, mode)
-    for key in (STEAM_CONFIGURATION_KEY, FEEDBACK_CONFIGURATION_KEY):
-        if key in source:
-            raise _invalid(key)
-    if type(mode) is str and mode in {"metadata_search", "metadata_selected"}:
-        return _metadata_research(source, mode)
-    if METADATA_CONFIGURATION_KEY in source:
-        raise _invalid(METADATA_CONFIGURATION_KEY)
-    if type(mode) is not str or mode not in {"search_only", "igdb_only"}:
+    if "GMI_BFF_RESEARCH_MODE" in source:
         raise _invalid("GMI_BFF_RESEARCH_MODE")
-    if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:
-        raise _invalid("GMI_BFF_REPORT_MODEL")
-    values: dict[str, str] = {}
-    for key in CONTROLLED_RESEARCH_KEYS[1:7]:
-        value = source.get(key)
-        if type(value) is not str or not 1 <= len(value) <= 80:
-            raise _invalid(key)
-        values[key] = value
-    owner = UUID(values["GMI_BFF_RESEARCH_OWNER"])
-    if str(owner) != values["GMI_BFF_RESEARCH_OWNER"]:
-        raise _invalid("GMI_BFF_RESEARCH_OWNER")
-    raw_id = source.get("GMI_BFF_RESEARCH_IGDB_ID")
-    igdb_id = None
-    if mode == "igdb_only":
-        if type(raw_id) is not str or re.fullmatch(r"[1-9][0-9]{0,15}", raw_id) is None:
-            raise _invalid("GMI_BFF_RESEARCH_IGDB_ID")
-        igdb_id = int(raw_id)
-    elif raw_id is not None:
-        raise _invalid("GMI_BFF_RESEARCH_IGDB_ID")
-    return ControlledResearchConfiguration(
-        mode=cast(Any, mode),
-        owner=owner,
-        starts_at=_time(values["GMI_BFF_RESEARCH_START"]),
-        ends_at=_time(values["GMI_BFF_RESEARCH_END"]),
-        policy_version=values["GMI_BFF_RESEARCH_POLICY"],
-        query=values["GMI_BFF_RESEARCH_QUERY"],
-        language=values["GMI_BFF_RESEARCH_LANGUAGE"],
-        igdb_id=igdb_id,
-    )
+    return None
 
 
 def _research(values: Mapping[str, str]) -> AppSettings:
@@ -649,7 +437,9 @@ def load_bff_application_configuration(
             field in source and controlled_account_activation == public_signup
         ):
             raise _invalid(field)
-        values = {}
+        field = "GMI_BFF_RESEARCH_MODE"
+        controlled = load_controlled_research(source)
+        values: dict[str, str] = {}
         for field in tuple(INPUT_LIMITS)[1:]:
             if source.get("GMI_BFF_RESEARCH_MODE") in {
                 "closed",
@@ -658,8 +448,6 @@ def load_bff_application_configuration(
             } and (field in IGDB_KEYS):
                 continue
             values[field] = _text(source, field)
-        field = "GMI_BFF_RESEARCH_MODE"
-        controlled = load_controlled_research(source)
         field = "GMI_BFF_PASSWORD_RECOVERY_MODE"
         recovery = password_configuration(source, values)
         field = REVALIDATION_KEYS[0]
@@ -754,17 +542,11 @@ def load_bff_application_configuration(
             credential,
             research,
             controlled,
-            itad_key(source, controlled),
             recovery,
             password_revalidation=revalidation,
             administration=administration,
             saved_visual=visual,
             visual_keys=JointKeySource(source) if visual is not None else None,
-            opencritic_key_source=(
-                OpenCriticKeySource(source)
-                if controlled is not None and controlled.mode == "opencritic_selected"
-                else None
-            ),
             joint_key_source=(
                 JointKeySource(source)
                 if controlled is not None

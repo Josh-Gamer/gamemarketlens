@@ -3,6 +3,11 @@
 from collections.abc import Iterable, Iterator, Mapping
 from types import MappingProxyType
 
+from game_market_intel.research_reports.controlled_modes import (
+    CONTROLLED_MODES,
+    require_current_research_inputs,
+)
+
 _IMAGE_KEYS = frozenset({"GMI_BFF_IGDB_CLIENT_ID", "GMI_BFF_IGDB_CLIENT_SECRET"})
 
 
@@ -15,7 +20,8 @@ class BffInputSnapshot(Mapping[str, str]):
         default_research_mode: str | None = None,
     ) -> None:
         mode = source.get("GMI_BFF_RESEARCH_MODE", default_research_mode)
-        lazy = mode in {"closed", "joint_selected", "joint_trial"}
+        require_current_research_inputs(source, mode)
+        lazy = mode in CONTROLLED_MODES
         values: dict[str, str] = {}
         deferred: set[str] = set()
         for key in fields:

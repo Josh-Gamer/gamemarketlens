@@ -331,7 +331,7 @@ def verify_source_budget(
         request.session_token_hash,
         issued.absolute_expires_at,
     )
-    selected = scope(("opencritic",))
+    selected = scope(("opencritic",), at=now)
     manifest = JointIdentityManifest(
         manifest_id=uuid4(),
         scope=selected,

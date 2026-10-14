@@ -109,6 +109,7 @@ def test_each_substantive_stream_alone_is_limited(stream: Stream) -> None:
     assert value.coverage == "limited"
     assert {s.stream for s in value.report.source_records} == {stream}
     assert len(value.report.sections) == 14
+    assert any(s.status == "insufficient_evidence" for s in value.report.sections)
     assert len(model.calls) == 2
     assert admission.actions[-1] == "close"
     assert JointReportExport.model_validate_json(value.model_dump_json()) == value

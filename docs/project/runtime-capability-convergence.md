@@ -150,9 +150,172 @@ owns the separate import/cycle/tooling proposal. This analysis changes no code,
 database object, support floor or production configuration. Referenced tests
 explain the coverage being retained; their presence is not new live acceptance.
 
+<a id="october-14-old-mode-exit--approved-implementation-in-progress"></a>
+## October 14 old-mode retirement
+
+Approved scope: retire eight controlled startup profiles while retaining joint
+production research, current local-page APIs and CLI/shared services. Baseline
+pushed main was 86f4e674bc51fa513a299dcd3ebf395735aa5d78; native fetch,
+FETCH_HEAD/main, gamemarketlens/main, direct remote and GitHub agreed.
+The [B delivery record](competition-product-integration.md#reader-delivery-and-activation-inventory)
+owns the preceding code/CI/Render evidence. This slice precedes A/B production
+adoption and does not repeat earlier capability-registry consolidation.
+
+**Checkpoint:** implementation, focused offline and isolated compatibility
+acceptance are complete; material Git/CI/Render delivery is pending. No production
+configuration, database, account, source collection or model call is included.
+
+### Removed and retained owners
+
+| Retired startup modes | Removed exclusive implementation |
+| --- | --- |
+| search_only, igdb_only | Fixed R3 activation parsing, admission and source-specific Render ingress |
+| metadata_search, metadata_selected | Metadata startup parser and fixed-selection branches |
+| steam_store_selected, steam_feedback_selected | Steam startup parser and exclusive controlled selections |
+| itad_price_selected, opencritic_selected | Dedicated BFF configuration/runtime composition and fixed-source execution |
+
+Seven source modules were removed: api/bff_itad_config.py,
+api/bff_opencritic_config.py, api/bff_opencritic_runtime.py, and the four
+research_reports/{metadata,steam,itad,opencritic}_configuration.py modules.
+Caller review found their consumers confined to these retired profiles, except
+for stale-key rejection, which now belongs to controlled_modes.py.
+
+Six exclusive PostgreSQL drivers were removed: r3_postgresql,
+metadata_research_postgresql, steam_store_research_postgresql, itad_postgresql,
+itad_saved_parent_postgresql and opencritic_postgresql. Five exclusive profile
+test files were removed; mixed files retain independent source parsing,
+identity/citation, custody, session, cost and publication assertions under
+current joint or generic fixtures. Dated results are historical, not rerun.
+[Predecessor code and commands](https://github.com/Josh-Gamer/gamemarketlens/tree/86f4e674bc51fa513a299dcd3ebf395735aa5d78/backend)
+remain available through Git; no runtime archive was created.
+
+The shared opencritic_pg_flow module remains: GENERATE/RUN, issue, ledger,
+configure and values_for have current joint, competition, private-access and
+password-revalidation callers. Only its retired exercise was removed;
+values_for now receives an explicit current mode. Provider key readers,
+sources, service-layer reports and immutable historical cost policies remain.
+
+Current controlled profiles are closed, joint_trial and joint_selected.
+joint_selected is constructed for current admitted selections by
+BffTrialResearch.controlled_for_selection; it is not an obsolete single-source
+mode. Generic/local composition remains separately supported when controlled
+configuration is absent. All eight old values and all twelve old setting names
+are explicitly rejected before private values or provider clients are read.
+There is no fallback to unrestricted or joint research. Disabled BFF composition
+still ignores inactive configuration, as before.
+
+The retained local caller is concrete: main.tsx selects App; its /research route
+mounts lazy/ResearchEntry and GameResearchWorkspace in
+GameMatchTechnicalPreviewWorkspace.tsx. Current actions use reportWorkflow and
+api.ts for local IGDB, Wikidata, combined and Steam endpoints in api/app.py.
+The [local development guide](../guides/local-development.md) still supports
+this FastAPI/Vite flow. This is current-page reachability, not just old tests.
+CLI commands invoke shared service functions directly, not those HTTP endpoints.
+Keeping these supported interfaces does not require keeping old hosted profiles.
+
+Historical formats/descriptors, migrations, sessions, fees/recovery and audit
+retain separate lifecycles. New test_retired_report_reading verifies exact old
+ITAD/critic JSON and Markdown after resource reconstruction, owner isolation
+and closed-generation refusal. It does not authorize historical regeneration.
+Current joint continuations and explicit Steam supplements remain supported.
+
+### Evidence sufficiency and independent protection
+
+Insufficient evidence means **no usable substantive evidence**. Source count,
+an ordinary source failure, or missing information in individual sections cannot
+by themselves reject the whole report. Verified identity alone is not
+substantive evidence. The retained joint orchestration owns all cases:
+
+| Offline case | Required and observed behavior |
+| --- | --- |
+| One ordinary source fails | Other valid sources remain; partial report saves with explicit failed-source outcome and coverage gap |
+| Only one substantive source remains | Limited report saves with fourteen sections, including explicit insufficient-evidence sections |
+| All sources fail | No generation-model dispatch, successful saved report or full-success count |
+| Only valid identity fields remain | identity_only outcome; no generation-model dispatch, successful saved report or full-success count |
+
+The six-stream unit matrix checks each substantive stream alone and each
+ordinary failure independently. Identity, application permission, session,
+unknown dispatch and fee hard stops remain distinct. Auxiliary provider failures
+follow their existing private-joint exclusion policy; they do not widen
+application permissions.
+
+joint_fault_custody adds the missing protected HTTP/accounting boundary on fresh
+SC32 PostgreSQL, with canonical socket isolation and fictional source/model
+transports. Its four cases verify reservations, slots, source turns, model queue,
+actual synthetic fees, successful-report counters, saved artifacts and cross-owner
+404. Both successful cases settle five model stages; both empty-evidence cases
+have zero model dispatch/spend, no saved report and no full-success increment.
+Final receipt: %TEMP%/gml-retired-modes-faults-20261014-4/joint-fault-custody.json,
+SHA-256 e85e96632fa861276a7be820940d7c03d8c0c3fcbee136d272bf608ca87beb97.
+
+Failed/intermediate fixture runs are retained, not relabelled: run1 hit the
+unchanged three-requests/minute guard; the fixture now waits for that window.
+Run2 passed but its identity-only case used an obsolete IGDB game_type shape,
+so it proved invalid-response handling, not identity-only sufficiency.
+The unit fixture and PG fixture now use the valid taxonomy and assert the exact
+identity_only reason. Run3 exposed missing cross-source identity bindings in the
+fixture; run4 retains verified external IDs while stripping substantive facts.
+No production guard was relaxed. Related synthetic logs/containers are retained
+for diagnosis; these are not provider responses or production data.
+
+### Compatibility, recovery and remaining delivery
+
+October14 read-only inspection of original Render service
+srv-daj0dkm7bikc73aac6g0 confirmed joint_trial and absence of the twelve stale
+setting names. Only the non-secret mode value was revealed and hidden again.
+This does not inventory unknown external checkouts. An external user of an old
+startup profile must remain on the prior compatible binary or migrate explicitly.
+
+Before A/B adoption, recovery is the already-live
+cab60f176035533ed05cd857ab41d5acf216f6f4 binary with unchanged joint_trial on
+SC30. It already contains SC31/SC32 compatibility. After a future migration,
+recheck exact catalog/binary compatibility; do not downgrade the database.
+Revert only this slice's code through the normal branch/CI path if needed.
+
+All 554 focused configuration, admission, resources, joint source and continuation
+tests pass. The earlier 126-test local/API/service selection and historical read
+checks pass. Full B protected SC32 pipeline acceptance passes for successful and
+translation-failure products, saved reopening, PDF, no redispatch and owner
+isolation (%TEMP%/gml-retired-modes-b-pipeline-20261014). Seven changed Markdown
+files have no missing paths or newly broken anchors. Ruff and formatting pass;
+complete local mypy src/tests passed before the final assertion-only additions.
+Full current material CI owns the complete backend, both typing platforms and
+canonical CLI gate. Current password-revalidation compatibility passes all 39
+gates on task PostgreSQL, including root/PDF publication, expired observation
+refresh, Steam supplement saving, unchanged originals, replay refusal, ordinary
+session continuity, provider failures and exact restricted-principal checks.
+Receipt: %TEMP%/gml-retired-modes-session-20261014-5/gates.json.
+
+Earlier shared-fixture failures are preserved in the numbered temp logs:
+removing the old profile exposed an inherited historical model default; the
+mock lacked the current background flag and then asserted its obsolete false
+value; a supplement still expected an IGDB URL instead of its bound Steam URL.
+values_for now explicitly selects LUNA_MODEL and the offline wire asserts the
+current request/address contract. No runtime model or validation rule changed.
+
+The complementary C17 root/child suite exposed fixed September retention dates
+and SDK construction incompatible with canonical offline guards. Its active
+synthetic scopes now use the current test timestamp and reuse the existing
+no-SDK response facade, preserving request/usage assertions and socket guards.
+All 33 C17 gates now pass, including root/child publication, supplement,
+concurrent admission, actual synthetic session expiry, unknown-usage refusal,
+revoke/rotation ordering and catalog-drift rollback. The verifier reported zero
+real source/model calls and zero production SQL. Receipt:
+%TEMP%/gml-retired-modes-c17-20261014-4/evidence.json; catalog SHA-256
+05f6079bb2059a6482be1876b828aab0e511afd16cf5d2e9aa1cddd755e485dc.
+The original expired fixtures and blocked SDK attempts remain failed evidence,
+not production failures or live calls. Task PostgreSQL containers are stopped.
+
+Frontend files are unchanged. Reuse B's recorded reader, keyboard, real zoom,
+narrow-screen and PDF evidence; no new browser layout claim is made. Verify
+actual Render revision/readiness after CI. Do not investigate GitHub Deployment
+display. Once delivery is safe, freeze that binary and continue the separately
+bounded A/B migration, configuration and real-use acceptance. Retirement does
+not complete the original Goal.
+
 ## Original implementation and verification ownership
 
-The registry admits only explicitly named composition profiles; unknown successors,
+The earlier registry admits only explicitly named composition profiles; unknown successors,
 near matches and Alembic-only identifiers cannot inherit capabilities. Database
 metadata, fingerprints, least-privilege checks and exact administration profile
 equality still run independently. Returned capability sets are immutable.

@@ -210,17 +210,5 @@ def validate_joint_configuration(config: ControlledResearchConfiguration) -> Non
         or config.language != scope.locale
         or len(set(joint.configured_streams)) != len(joint.configured_streams)
         or not set(joint.configured_streams).issubset(scope.requested_streams)
-        or any(
-            value is not None
-            for value in (
-                config.opencritic,
-                config.saved_parent,
-                config.itad_revision,
-                config.wikidata_qid,
-                config.wikidata_title,
-                config.steam_app_id,
-                config.steam_title,
-            )
-        )
     ):
         raise ResearchCostUnavailable()

@@ -1,25 +1,20 @@
-"""Controlled Store through actual HTTPX classification, session and cost seams."""
+"""Local Store through actual HTTPX classification, session and cost seams."""
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from game_market_intel.research_reports.controlled_research import (
-    ControlledResearchAdmission,
-)
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
 )
 from game_market_intel.sources.steam_store_transport import HttpxSteamStoreTransport
-from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
 if TYPE_CHECKING:
     import test_bff_direct_research_runtime as fixtures
@@ -40,26 +35,9 @@ async def store_client(
     async with controlled_client(key, monkeypatch) as values:
         client, memory, sources, model, owner, headers, old, now, probe = values
         monkeypatch.setattr(fixtures, "TITLE", "Synthetic Quest")
-        gate = ControlledResearchAdmission(
-            replace(
-                old.config,
-                mode="steam_store_selected",
-                query="Synthetic Quest",
-                igdb_title="Synthetic Quest",
-                steam_app_id=1145360,
-                steam_title="Synthetic Quest",
-                families=("steam", "steam_browser") if browser else ("steam",),
-            ),
-            lambda: now[0],
-        )
+        gate = None
         direct = memory.direct
         assert direct is not None
-        object.__setattr__(direct, "controlled_research", gate)
-        object.__setattr__(
-            direct,
-            "_cost_admission",
-            ResearchCostAdmission(cast(Any, lambda owner: probe), controlled=gate),
-        )
         state: dict[str, Any] = {"case": "ok", "arrivals": 0}
 
         def handle(request: httpx.Request) -> httpx.Response:
@@ -228,14 +206,14 @@ def test_direct_browser_roots_and_children(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("case", ["redirect", "429", "content", "direct_only"])
+@pytest.mark.parametrize("case", ["redirect", "429", "content"])
 def test_no_false_eligibility(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
     async def run() -> None:
-        async with store_client(key, monkeypatch, case != "direct_only") as values:
+        async with store_client(key, monkeypatch) as values:
             client, _, sources, model, _, headers, _, _, probe, state = values
-            state["case"] = "age" if case == "direct_only" else case
+            state["case"] = case
             request = fixtures.selected_request("steam")
             response = await client.post(
                 base.PATHS["steam"], headers=headers, json=request

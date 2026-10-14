@@ -1,29 +1,19 @@
-"""Controlled feedback roots/children use real BFF, G10B and publication owners."""
+"""Local feedback roots/children use real BFF, G10B and publication owners."""
 
 from __future__ import annotations
 
 import asyncio
-import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
-from uuid import UUID
 
 import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from game_market_intel.api.bff_direct_research_http import validate_json_body
-from game_market_intel.research_reports.controlled_research import (
-    ControlledResearchAdmission,
-)
-from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.services.steam_browser_handoff import (
     PAIRING_TTL_SECONDS,
-    SteamBrowserHandoffCoordinator,
 )
-from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
 if TYPE_CHECKING:
     import test_bff_direct_research_runtime as fixtures
@@ -45,23 +35,7 @@ async def feedback_client(
 ) -> AsyncIterator[tuple[Any, ...]]:
     async with store_client(key, monkeypatch) as values:
         client, memory, sources, model, owner, headers, old, now, probe, state = values
-        gate = ControlledResearchAdmission(
-            replace(
-                old.config,
-                mode="steam_feedback_selected",
-                families=("feedback", "feedback_browser") if browser else ("feedback",),
-            ),
-            lambda: now[0],
-        )
-        direct = memory.direct
-        assert direct is not None
-        object.__setattr__(direct, "controlled_research", gate)
-        object.__setattr__(
-            direct,
-            "_cost_admission",
-            ResearchCostAdmission(cast(Any, lambda owner: probe), controlled=gate),
-        )
-        yield client, memory, sources, model, owner, headers, gate, now, probe, state
+        yield (*values[:6], None, now, probe, state)
 
 
 def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
@@ -142,7 +116,7 @@ def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
             assert probe.calls[-4:] == ["reserve", "commit", "close", "commit"]
             assert (
                 await post(base.STORE, dict(request, handoff_stage="begin"))
-            ).status_code == 503
+            ).status_code == 409
             paired = await post(base.FEEDBACK, dict(request, handoff_stage="begin"))
             assert paired.status_code == 200, paired.text
             original_commit = probe.commit
@@ -197,40 +171,31 @@ def test_feedback_direct_browser_roots_children_and_claim_across_ttl(
                 == 16
             )
 
-            direct = memory.direct
-            assert direct is not None
-            selected = validate_json_body(json.dumps(request).encode(), "feedback")
             denied_before = list(probe.calls), list(sources.calls)
-            with pytest.raises(ResearchCostUnavailable):
-                await direct.generate(
-                    "feedback",
-                    cast(Any, selected),
-                    owner=owner,
-                    handoff_coordinator=SteamBrowserHandoffCoordinator(),
+            for denied_headers in (
+                {**headers, "X-GMI-CSRF": "invalid"},
+                {**headers, "Origin": "https://other.invalid"},
+            ):
+                response = await client.post(
+                    base.PATHS["feedback"], headers=denied_headers, json=request
                 )
-            with pytest.raises(ResearchCostUnavailable):
-                await direct.generate(
-                    "feedback", cast(Any, selected), owner=UUID(int=991)
-                )
+                assert response.status_code == 403
             assert denied_before == (probe.calls, sources.calls)
-            gate._parents.clear()
-            assert (
-                await post(base.CREATE.replace("{report_id}", browser_root), {})
-            ).status_code != 200
+            assert gate is None  # No retired startup profile is needed.
 
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("case", ["redirect", "429", "content", "direct_only"])
+@pytest.mark.parametrize("case", ["redirect", "429", "content"])
 def test_feedback_rejects_false_age_gate(
     key: rsa.RSAPrivateKey,
     monkeypatch: pytest.MonkeyPatch,
     case: str,
 ) -> None:
     async def run() -> None:
-        async with feedback_client(key, monkeypatch, case != "direct_only") as values:
+        async with feedback_client(key, monkeypatch) as values:
             client, _, sources, model, _, headers, _, _, probe, state = values
-            state["case"] = "age" if case == "direct_only" else case
+            state["case"] = case
             request = fixtures.selected_request("feedback")
             failed = await client.post(
                 base.PATHS["feedback"], headers=headers, json=request

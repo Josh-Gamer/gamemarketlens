@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from threading import Lock
-from typing import Literal
 from uuid import UUID
 
+from game_market_intel.research_reports.controlled_modes import (
+    CONTROLLED_MODES,
+    ControlledMode,
+)
 from game_market_intel.research_reports.cost_policy import (
     HISTORIC_MODEL,
     HISTORIC_PRICING,
@@ -20,16 +23,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostPolicy,
     ResearchCostUnavailable,
 )
-from game_market_intel.research_reports.itad_configuration import (
-    ItadSavedParentConfiguration,
-)
 from game_market_intel.research_reports.joint_configuration import (
     JointConfiguration,
     validate_joint_configuration,
-)
-from game_market_intel.research_reports.opencritic_configuration import (
-    OpenCriticConfiguration,
-    validate_opencritic_configuration,
 )
 from game_market_intel.research_reports.trial_policy import ResearchTrialConfiguration
 
@@ -97,19 +93,7 @@ def calibrated_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
 class ControlledResearchConfiguration:
     """Source/window authority is independent of the adopted cost receipt."""
 
-    mode: Literal[
-        "closed",
-        "search_only",
-        "igdb_only",
-        "metadata_search",
-        "metadata_selected",
-        "steam_store_selected",
-        "steam_feedback_selected",
-        "itad_price_selected",
-        "opencritic_selected",
-        "joint_selected",
-        "joint_trial",
-    ] = "closed"
+    mode: ControlledMode = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
     ends_at: datetime | None = None
@@ -119,30 +103,11 @@ class ControlledResearchConfiguration:
     igdb_id: int | None = None
     families: tuple[str, ...] = ()
     igdb_title: str | None = None
-    wikidata_qid: str | None = None
-    wikidata_title: str | None = None
-    steam_app_id: int | None = None
-    steam_title: str | None = None
-    itad_revision: int | None = None
-    saved_parent: ItadSavedParentConfiguration | None = None
-    opencritic: OpenCriticConfiguration | None = None
     joint: JointConfiguration | None = None
     trial: ResearchTrialConfiguration | None = None
 
     def __post_init__(self) -> None:
-        if type(self.mode) is not str or self.mode not in {
-            "closed",
-            "search_only",
-            "igdb_only",
-            "metadata_search",
-            "metadata_selected",
-            "steam_store_selected",
-            "steam_feedback_selected",
-            "itad_price_selected",
-            "opencritic_selected",
-            "joint_selected",
-            "joint_trial",
-        }:
+        if type(self.mode) is not str or self.mode not in CONTROLLED_MODES:
             raise ResearchCostUnavailable()
         if self.mode == "joint_trial":
             if (
@@ -159,80 +124,16 @@ class ControlledResearchConfiguration:
                         self.language,
                         self.igdb_id,
                         self.igdb_title,
-                        self.wikidata_qid,
-                        self.wikidata_title,
-                        self.steam_app_id,
-                        self.steam_title,
-                        self.itad_revision,
-                        self.saved_parent,
-                        self.opencritic,
                         self.joint,
                     )
                 )
             ):
                 raise ResearchCostUnavailable()
-            return
-        if self.trial is not None:
+        elif self.trial is not None:
             raise ResearchCostUnavailable()
-        if self.mode == "joint_selected":
+        elif self.mode == "joint_selected":
             validate_joint_configuration(self)
-            return
-        if self.joint is not None:
-            raise ResearchCostUnavailable()
-        if self.mode == "closed":
-            return
-        if self.mode == "opencritic_selected":
-            validate_opencritic_configuration(self)
-            return
-        if self.opencritic is not None:
-            raise ResearchCostUnavailable()
-        if self.mode == "itad_price_selected":
-            from game_market_intel.research_reports.itad_configuration import (
-                validate_itad_configuration,
-            )
-
-            validate_itad_configuration(self)
-            return
-        if self.itad_revision is not None or self.saved_parent is not None:
-            raise ResearchCostUnavailable()
-        if self.mode in {"steam_store_selected", "steam_feedback_selected"}:
-            from game_market_intel.research_reports.steam_configuration import (
-                validate_steam_configuration,
-            )
-
-            validate_steam_configuration(self)
-            return
-        if self.steam_app_id is not None or self.steam_title is not None:
-            raise ResearchCostUnavailable()
-        if self.mode in {"metadata_search", "metadata_selected"}:
-            from game_market_intel.research_reports.metadata_configuration import (
-                validate_metadata_configuration,
-            )
-
-            validate_metadata_configuration(self)
-            return
-        if self.families or any(
-            value is not None
-            for value in (self.igdb_title, self.wikidata_qid, self.wikidata_title)
-        ):
-            raise ResearchCostUnavailable()
-        if (
-            type(self.owner) is not UUID
-            or self.owner.int == 0
-            or type(self.starts_at) is not datetime
-            or type(self.ends_at) is not datetime
-            or self.starts_at.tzinfo is not UTC
-            or self.ends_at.tzinfo is not UTC
-            or not timedelta(0) < self.ends_at - self.starts_at <= timedelta(hours=1)
-            or self.policy_version != CURRENT_POLICY_VERSION
-            or self.query != "Hades"
-            or self.language != "en"
-            or (self.mode == "search_only" and self.igdb_id is not None)
-            or (
-                self.mode == "igdb_only"
-                and (type(self.igdb_id) is not int or self.igdb_id <= 0)
-            )
-        ):
+        elif self.joint is not None:
             raise ResearchCostUnavailable()
 
 
@@ -243,7 +144,6 @@ class ControlledResearchExecution:
     authority: object
     owner: UUID
     igdb_id: int | None
-    wikidata_qid: str | None
     language: str
     family: str
     selection_json: str
@@ -272,8 +172,6 @@ class ControlledResearchAdmission:
         # A confirmed response receipt, not a persistent operation-count quota.
         # A restart loses this receipt and cannot reconstruct a consumed intent.
         self._parents: list[tuple[UUID, UUID, str, str]] = []
-        self._itad_attempts = 0
-        self._opencritic_attempts = 0
 
     def __repr__(self) -> str:
         return "ControlledResearchAdmission()"
@@ -285,19 +183,7 @@ class ControlledResearchAdmission:
             if (
                 config is not self._configuration
                 or config.mode == "closed"
-                or (
-                    paid
-                    and config.mode
-                    not in {
-                        "igdb_only",
-                        "metadata_selected",
-                        "steam_store_selected",
-                        "steam_feedback_selected",
-                        "itad_price_selected",
-                        "opencritic_selected",
-                        "joint_selected",
-                    }
-                )
+                or (paid and config.mode != "joint_selected")
                 or type(owner) is not UUID
                 or owner != config.owner
                 or type(now) is not datetime
@@ -325,21 +211,6 @@ class ControlledResearchAdmission:
         ):
             raise ResearchCostUnavailable()
 
-    def igdb(
-        self, owner: UUID, igdb_id: int, title: str, revision: int
-    ) -> ControlledResearchExecution:
-        from game_market_intel.services.selected_igdb_research_report import (
-            SelectedIgdbResearchReportRequest,
-        )
-
-        try:
-            request = SelectedIgdbResearchReportRequest(
-                igdb_id=igdb_id, selected_title=title, research_object_revision=revision
-            )
-            return self.select(owner, "igdb", request)
-        except ValueError:
-            raise ResearchCostUnavailable() from None
-
     def select(
         self, owner: UUID, family: str, request: object
     ) -> ControlledResearchExecution:
@@ -357,30 +228,7 @@ class ControlledResearchAdmission:
             ("owner", owner),
             ("family", family),
             ("selection_json", selection),
-            (
-                "igdb_id",
-                config.igdb_id
-                if family
-                in {
-                    "igdb",
-                    "combined",
-                    "igdb_itad_price_snapshot",
-                    "igdb_opencritic_critic_evidence",
-                    "joint_game_evidence",
-                }
-                else None,
-            ),
-            (
-                "wikidata_qid",
-                config.wikidata_qid
-                if family
-                not in {
-                    "igdb",
-                    "igdb_itad_price_snapshot",
-                    "igdb_opencritic_critic_evidence",
-                }
-                else None,
-            ),
+            ("igdb_id", config.igdb_id),
             ("language", config.language),
             ("revision", revision),
             ("starts_at", config.starts_at),
@@ -404,53 +252,18 @@ class ControlledResearchAdmission:
             or execution.owner != owner
             or execution.configuration is not config
             or execution.language != config.language
-            or execution.family
-            not in (("igdb",) if config.mode == "igdb_only" else config.families)
-            or execution.igdb_id
-            != (
-                config.igdb_id
-                if execution.family
-                in {
-                    "igdb",
-                    "combined",
-                    "igdb_itad_price_snapshot",
-                    "igdb_opencritic_critic_evidence",
-                    "joint_game_evidence",
-                }
-                else None
-            )
-            or execution.wikidata_qid
-            != (
-                config.wikidata_qid
-                if execution.family
-                not in {
-                    "igdb",
-                    "igdb_itad_price_snapshot",
-                    "igdb_opencritic_critic_evidence",
-                }
-                else None
-            )
+            or execution.family not in config.families
+            or execution.igdb_id != config.igdb_id
             or execution.starts_at != config.starts_at
             or execution.ends_at != config.ends_at
             or execution.policy_version != config.policy_version
             or (
                 policy is not None
                 and policy not in (current_cost_policy(), calibrated_cost_policy())
-                and not (
-                    config.mode
-                    in {
-                        "metadata_selected",
-                        "steam_store_selected",
-                        "steam_feedback_selected",
-                        "itad_price_selected",
-                        "opencritic_selected",
-                        "joint_selected",
-                    }
-                    and policy
-                    in (
-                        current_cost_policy(synthetic=True),
-                        calibrated_cost_policy(synthetic=True),
-                    )
+                and policy
+                not in (
+                    current_cost_policy(synthetic=True),
+                    calibrated_cost_policy(synthetic=True),
                 )
             )
         ):
@@ -477,27 +290,6 @@ class ControlledResearchAdmission:
         ):
             raise ResearchCostUnavailable()
 
-    def consume_source_attempt(self, owner: UUID) -> None:
-        self.check_window(owner, paid=True)
-        if self.config.mode == "itad_price_selected":
-            with self._lock:
-                if self._itad_attempts >= 2:
-                    raise ResearchCostUnavailable()
-                self._itad_attempts += 1
-        if self.config.mode == "opencritic_selected":
-            critic = self.config.opencritic
-            with self._lock:
-                if (
-                    critic is None
-                    or self._opencritic_attempts >= critic.max_generations
-                    or (
-                        critic.binding.selection_method == "resolve_from_detail"
-                        and bool(self._parents)
-                    )
-                ):
-                    raise ResearchCostUnavailable()
-                self._opencritic_attempts += 1
-
     def remember_parent(
         self, owner: UUID, session: UUID, report_id: str, scope: str
     ) -> None:
@@ -505,11 +297,10 @@ class ControlledResearchAdmission:
         if owner != self.config.owner or self.config is not self._configuration:
             raise ResearchCostUnavailable()
         receipt = (owner, session, report_id, scope)
-        limit = 1 if self.config.mode == "igdb_only" else 5
         with self._lock:
             # Capacity never revises confirmed publication, evicts a receipt or
             # reconstructs permission from persisted reports after a restart.
-            if receipt not in self._parents and len(self._parents) < limit:
+            if receipt not in self._parents and len(self._parents) < 5:
                 self._parents.append(receipt)
 
     def check_parent(

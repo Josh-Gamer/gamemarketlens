@@ -145,7 +145,7 @@ def test_closed_bff_old_model_loads_and_active_old_model_denies() -> None:
     with pytest.raises(ValueError):
         load_controlled_research(
             {
-                "GMI_BFF_RESEARCH_MODE": "igdb_only",
+                "GMI_BFF_RESEARCH_MODE": "joint_selected",
                 "GMI_BFF_REPORT_MODEL": HISTORIC_MODEL,
             }
         )

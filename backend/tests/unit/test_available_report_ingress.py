@@ -16,17 +16,8 @@ _PATH = "/api/v1/research-reports/available-sources"
     ("mode", "families", "allowed"),
     [
         ("closed", (), False),
-        ("search_only", (), False),
-        ("metadata_search", (), False),
-        ("igdb_only", (), True),
-        ("metadata_selected", ("igdb",), True),
-        ("metadata_selected", ("wikidata",), True),
-        ("metadata_selected", ("combined",), True),
-        ("itad_price_selected", ("igdb_itad_price_snapshot",), True),
-        ("steam_store_selected", ("steam",), False),
-        ("steam_store_selected", ("steam", "steam_browser"), False),
-        ("steam_feedback_selected", ("feedback",), False),
-        ("steam_feedback_selected", ("feedback", "feedback_browser"), False),
+        ("joint_selected", ("joint_game_evidence",), True),
+        ("joint_trial", ("joint_game_evidence",), True),
     ],
 )
 def test_available_report_hosted_ingress_keeps_exact_scope_and_body_boundary(

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchAdmission,
+    ControlledResearchConfiguration,
+)
 from game_market_intel.storage.persistence_errors import PersistenceConflictError
 
 if TYPE_CHECKING:
@@ -76,7 +79,7 @@ def test_feedback_capture_truthfulness(
                 capture = response.json()["data"]["history_capture"]
                 assert capture["status"] == status and capture["detail_path"] is None
             assert bool(memory.saved) is durable
-            assert not gate._parents
+            assert gate is None  # Generic local flow has no startup profile.
             assert sum(c[0] == "report_publish" for c in memory.report_calls) == 1
             assert model.calls == ["extraction", "selection"]
             assert probe.calls.count("settle") == 2
@@ -93,12 +96,12 @@ def test_feedback_capture_truthfulness(
 
 
 @pytest.mark.parametrize("closed", [False, True])
-def test_feedback_cancel_after_window_or_profile_closure_has_no_dispatch(
+def test_feedback_cancel_in_local_or_closed_profile_has_no_dispatch(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch, closed: bool
 ) -> None:
     async def run() -> None:
         async with feedback_client(key, monkeypatch) as values:
-            client, _, sources, model, _, headers, gate, now, probe, state = values
+            client, memory, sources, model, _, headers, gate, now, probe, state = values
             state["case"] = "age"
             request = fixtures.selected_request("feedback")
             assert (
@@ -112,9 +115,14 @@ def test_feedback_cancel_after_window_or_profile_closure_has_no_dispatch(
             assert paired.status_code == 200
             issue = paired.json()["data"]
             if closed:
-                gate.config = replace(gate.config, mode="closed")
-            else:
-                now[0] = gate.config.ends_at
+                assert memory.direct is not None
+                object.__setattr__(
+                    memory.direct,
+                    "controlled_research",
+                    ControlledResearchAdmission(
+                        ControlledResearchConfiguration(), lambda: memory.now
+                    ),
+                )
             before = list(probe.calls), list(sources.calls), list(model.calls)
             cancel = dict(
                 request,
@@ -125,9 +133,12 @@ def test_feedback_cancel_after_window_or_profile_closure_has_no_dispatch(
                     for name in ("pairing_id", "pairing_token", "bridge_nonce")
                 },
             )
-            assert (
-                await client.post(base.FEEDBACK, headers=headers, json=cancel)
-            ).status_code == 200
+            cancelled = await client.post(base.FEEDBACK, headers=headers, json=cancel)
+            # Closing a profile rejects its control surface; local cancellation
+            # still consumes only the original owner/session-bound pairing.
+            assert cancelled.status_code == (503 if closed else 200), cancelled.text
+            if closed:
+                assert cancelled.json()["errors"][0]["code"] == "service_unavailable"
             assert before == (probe.calls, sources.calls, model.calls)
             assert (
                 await client.post(

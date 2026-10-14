@@ -115,7 +115,7 @@ def make_case(
         issued.session_policy_version,
         issued.idle_expires_at,
     )
-    selected = scope(("opencritic",))
+    selected = scope(("opencritic",), at=now)
     manifest = JointIdentityManifest(
         manifest_id=uuid4(),
         scope=selected,

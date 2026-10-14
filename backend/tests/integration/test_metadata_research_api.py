@@ -7,31 +7,24 @@ import hashlib
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from game_market_intel.research_reports.controlled_research import (
-    ControlledResearchAdmission,
-)
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
 from game_market_intel.storage.persistence_errors import PersistenceConflictError
-from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
 if TYPE_CHECKING:
     import test_bff_direct_research_runtime as fixtures
     import test_bff_report_continuation_api as base
     from test_bff_report_continuation_api import key as key
     from test_controlled_research_api import controlled_client
-    from test_metadata_research import configuration
 else:
     from tests.integration import test_bff_report_continuation_api as base
     from tests.integration.test_bff_report_continuation_api import key as key
     from tests.integration.test_controlled_research_api import controlled_client
     from tests.unit import test_bff_direct_research_runtime as fixtures
-    from tests.unit.test_metadata_research import configuration
 
 
 @asynccontextmanager
@@ -41,20 +34,7 @@ async def metadata_client(
     async with controlled_client(key, monkeypatch) as values:
         client, memory, sources, model, owner, headers, old, now, probe = values
         monkeypatch.setattr(fixtures, "TITLE", "Synthetic Quest")
-        config = replace(
-            configuration(),
-            owner=owner,
-            starts_at=old.config.starts_at,
-            ends_at=old.config.ends_at,
-        )
-        gate = ControlledResearchAdmission(config, lambda: now[0])
-        object.__setattr__(memory.direct, "controlled_research", gate)
-        object.__setattr__(
-            memory.direct,
-            "_cost_admission",
-            ResearchCostAdmission(cast(Any, lambda owner: probe), controlled=gate),
-        )
-        yield client, memory, sources, model, owner, headers, gate, now, probe
+        yield values
 
 
 def assert_provenance(export: dict[str, Any], family: str) -> None:
@@ -258,7 +238,7 @@ def test_metadata_capture_truthful(
                 assert response.status_code == 200, response.text
                 capture = response.json()["data"]["history_capture"]
                 assert capture["status"] == status and capture["detail_path"] is None
-            assert gate._parents == []
+            assert gate is None  # Local APIs never create controlled-mode receipts.
             assert probe.calls.count("settle") == len(model.requests)
             assert probe.calls.count("close") == 1
 

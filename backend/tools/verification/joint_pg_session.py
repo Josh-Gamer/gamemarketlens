@@ -31,11 +31,12 @@ from game_market_intel.storage.postgresql.joint_sources import (
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from tools.verification import postgresql_foundation as pg
-from tools.verification.joint_fixtures import JointFixtures, JointSdkMock
+from tools.verification.joint_fixtures import JointFixtures
 from tools.verification.joint_pg_admission import make_case, occupied
 from tools.verification.offline_isolation import installed_offline_cli_guards
 from tools.verification.opencritic_fixtures import KEY
 from tools.verification.opencritic_pg_flow import ledger
+from tools.verification.password_revalidation_joint import MockModel
 
 
 def verify(admin: Any, runtime: Any, gates: list[str]) -> None:
@@ -55,7 +56,7 @@ async def _verify(
             admin, runtime, 120 + index, 3, 786432, session_policy=session_policy
         )
         fixture = JointFixtures()
-        sdk = JointSdkMock()
+        sdk = MockModel()
         admission = JointSourceAdmission(case.factory)
         costs = ResearchCostAdmission(case.factory)
         invalidated = False
@@ -191,7 +192,7 @@ async def _verify(
     # PG's real clock and unchanged active policy independently own transaction gates.
     case = make_case(admin, runtime, 126, 3, 786432, session_policy=session_policy)
     fixture = JointFixtures()
-    sdk = JointSdkMock()
+    sdk = MockModel()
     stamp = [datetime.now(UTC)]
 
     def cross_deadline() -> None:
