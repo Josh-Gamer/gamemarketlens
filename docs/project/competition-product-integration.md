@@ -1655,6 +1655,44 @@ preparation used an incorrect extension-directory/test filename; the latter
 collected no tests. Focused typing also needed the existing test fixture search
 directories and an explicit optional-binding type to avoid a mypy inference
 error. Corrected checks preserved guards and assertions; no dependency or
-configuration repair occurred. Material CI/deployment for this orchestration
-change are pending. Normal selected-game HTTP/composition, original-only A,
-successor-schema/allowance admission and formal adoption remain open.
+configuration repair occurred. Material 4758e41e209898e40f764fd65d7c4b03cb8957b5
+passed [GMI CI / job 115827369409](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38556654587):
+13,834 backend tests (two skipped), Linux/win32 typing (1213 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7mhhks728c73db6jg0, Live at 2026-10-14T11:36:01Z; /health/ready returned
+204 at 2026-10-14T11:36:19.7551821Z. Normal selected-game HTTP/composition,
+original-only A execution, successor-schema/allowance admission and formal
+adoption remain open.
+
+#### Automatic original-only binding
+
+The [pure input builder](../../backend/src/game_market_intel/research_reports/automatic_strategy_inputs.py)
+prepares one owner-read original outside SQL locks when the frozen policy/identity
+has no auxiliary calls. One substantive source is sufficient; unavailable
+discovery/history remains an explicit limitation. Missing permitted evidence
+refuses before registration or models. Eligible auxiliary calls cannot be
+silently discarded. No empty collection receipt or legacy catalog grants access.
+
+The [candidate SQL component](../../backend/src/game_market_intel/storage/postgresql/automatic_original_schema.py)
+stores binding metadata and an input digest, without another source-content copy.
+It independently checks the owner/session, immutable request, selected subject,
+active original, source-use grant, cutoff and current policy. Existing strategic
+queue, attempts, inputs, artifacts and recovery remain authoritative. Publication
+must retain the registered input digest; replay cannot refresh deadlines.
+
+October 14 verification passed 131 focused tests (17 new), Ruff/format and focused
+strict typing. Fresh isolated PostgreSQL 18.6 passed 35 original-only cases and
+21 existing history/model cases: rollback, ACLs, cross-owner rejection, changed
+evidence, concurrent replay/reservation, two-role completion without fixed owner
+catalogs, policy closure, unknown fees and exact recovery. The first SQL harness
+used a schema-resolving lookup after rollback under a restricted migration role;
+switching that assertion to the existing catalog view fixed the harness without
+granting privileges. Formatting failures were corrected; failed output is retained.
+
+These are synthetic component checks, including synthetic completed root stages
+and model-command payloads. The component is not installed by production
+migrations. Material CI/deployment are pending. The original-only service owner,
+normal HTTP flow, frozen successor catalog, full automatic-entry SQL admission
+and live account adoption are still required; no production SQL/configuration or
+real provider/model call was performed.

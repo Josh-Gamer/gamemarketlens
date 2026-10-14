@@ -443,7 +443,10 @@ def main():
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--collection-targets", action="store_true")
     parser.add_argument("--history-only", action="store_true")
+    parser.add_argument("--original-only", action="store_true")
     args = parser.parse_args()
+    if args.original_only and args.collection_targets:
+        parser.error("--original-only and --collection-targets are exclusive")
     if args.history_only and not args.collection_targets:
         parser.error("--history-only requires --collection-targets")
     if not args.child:
@@ -461,6 +464,7 @@ def main():
                 "--child",
                 *(["--collection-targets"] if args.collection_targets else []),
                 *(["--history-only"] if args.history_only else []),
+                *(["--original-only"] if args.original_only else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -471,7 +475,11 @@ def main():
     assert not args.output.exists()
     with installed_offline_cli_guards(), database(args.container) as resources:
         attest_offline_cli_guards()
-        if args.collection_targets:
+        if args.original_only:
+            from tools.verification.automatic_original_pg import verify as original
+
+            original(resources, args.output)
+        elif args.collection_targets:
             from tools.verification.automatic_collection_pg import verify as targets
 
             targets(resources, args.output, history_only=args.history_only)

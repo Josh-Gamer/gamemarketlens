@@ -10,6 +10,7 @@ catalog checks; an automatic operation can never fall back to that catalog.
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from game_market_intel.storage.postgresql import automatic_original_schema as original
 from game_market_intel.storage.postgresql.competition_model_commands import (
     COMMAND_SIGNATURE,
     GUARD_SIGNATURE,
@@ -20,7 +21,7 @@ from game_market_intel.storage.postgresql.source_schedule_upgrade import body
 SIGNATURE = "automatic_strategy_allowed(uuid,text,uuid,jsonb)"
 AUTHORITY = """
 CREATE FUNCTION gmi.automatic_strategy_allowed(p_owner uuid,p_report text,p_run uuid,p_plan jsonb)
-RETURNS boolean LANGUAGE plpgsql STABLE PARALLEL SAFE SECURITY INVOKER
+RETURNS boolean LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY INVOKER
 SET search_path=pg_catalog,gmi,pg_temp AS $automatic_strategy$
 DECLARE execution gmi.automatic_research_plans%ROWTYPE;
     collected gmi.competition_collection_runs%ROWTYPE;
@@ -33,8 +34,7 @@ BEGIN
             AND EXISTS(SELECT 1 FROM gmi.strategy_control
                 WHERE owner_user_id=p_owner AND enabled AND plan=p_plan);
     END IF;
-    -- A-only automatic execution needs its own bound-original path. Until that
-    -- integration exists it is refused, even if a legacy owner catalog exists.
+    IF gmi.automatic_original_allowed(p_owner,p_report,p_run,p_plan) THEN RETURN true; END IF;
     SELECT * INTO collected FROM gmi.competition_collection_runs
         WHERE owner_user_id=p_owner AND run_id=p_run AND report_id=p_report;
     RETURN collected.product_attempt_id=execution.attempt_id
@@ -53,11 +53,18 @@ $automatic_strategy$;
 
 
 def command_body(previous: str) -> str:
-    return replace_once(
+    value = replace_once(
         previous,
         """        IF configuration.owner_user_id IS NULL OR NOT configuration.enabled
            OR configuration.plan IS DISTINCT FROM p_plan""",
         """        IF gmi.automatic_strategy_allowed(p_owner,p_report,p_run,p_plan) IS DISTINCT FROM true""",
+    )
+    return replace_once(
+        value,
+        """        competition:=gmi.competition_model_guard(""",
+        """        PERFORM gmi.automatic_original_guard(
+            p_owner,p_report,p_run,p_action,p_binding,p_inputs,p_payload);
+        competition:=gmi.competition_model_guard(""",
     )
 
 
@@ -98,6 +105,9 @@ def recovery_body(previous: str) -> str:
 def install_components(connection: Connection) -> None:
     """After automatic candidate persistence, in the same admitted transaction."""
     definitions = (
+        original.ALLOWED,
+        original.REGISTER,
+        original.GUARD,
         AUTHORITY,
         command_body(body(connection, COMMAND_SIGNATURE)),
         guard_body(body(connection, GUARD_SIGNATURE)),
@@ -106,11 +116,24 @@ def install_components(connection: Connection) -> None:
         ),
     )
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+    connection.exec_driver_sql(original.DDL)
     connection.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
     connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     for definition in definitions:
         connection.execute(text(definition))
-    connection.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{SIGNATURE} FROM PUBLIC")
+    for signature in (
+        SIGNATURE,
+        original.ALLOWED_SIGNATURE,
+        original.REGISTER_SIGNATURE,
+        original.GUARD_SIGNATURE,
+    ):
+        connection.exec_driver_sql(
+            f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC"
+        )
+    connection.exec_driver_sql(
+        f"GRANT EXECUTE ON FUNCTION gmi.{original.REGISTER_SIGNATURE} "
+        "TO gmi_authenticated_runtime"
+    )
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     connection.exec_driver_sql(
         "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner"

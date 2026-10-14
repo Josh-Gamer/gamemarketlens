@@ -20,7 +20,7 @@ from tools.verification.model_risk_cases import CONFIGURE as QUEUE
 from tools.verification.native_identity_pg import snapshot_data
 
 
-def verify(admin, runtime, proof, execution, target, run, admission):
+def verify(admin, runtime, proof, execution, target, run, admission, *, original=None):
     passed = []
     owner, report = proof.owner, target.original_report_id
     admission(False)
@@ -47,15 +47,19 @@ def verify(admin, runtime, proof, execution, target, run, admission):
         )
     with transaction(runtime, proof) as s:
         repo = PostgresqlStrategyRepository(s, owner, lambda: None)
-        phase = repo.read_automatic_phase(execution, target, run)
-        payload = repo.read_collection_bytes(report, run)
-        assert payload
+        if original is None:
+            phase = repo.read_automatic_phase(execution, target, run)
+            payload = repo.read_collection_bytes(report, run)
+            assert payload
+            binding = phase.receipt.binding_sha256
+        else:
+            payload = original.bundle.model_dump_json().encode("utf-8")
+            binding = original.target.sha256
         assert repo.read_automatic_plan_bytes(
             ProductExecutionContext(
                 owner, execution.attempt_id, execution.request_sha256
             )
         ) == canonical(execution)
-    receipt = phase.receipt
     inputs = json.dumps(
         [dict(report_id=report, original_sha256=target.original_sha256)]
     )
@@ -67,7 +71,7 @@ def verify(admin, runtime, proof, execution, target, run, admission):
             run=run,
             action=action,
             stage=None,
-            binding=receipt.binding_sha256,
+            binding=binding,
             plan=execution.model_plan.model_dump_json(),
             inputs=inputs if action == "reserve" else None,
             amount=None,
@@ -105,9 +109,16 @@ def verify(admin, runtime, proof, execution, target, run, admission):
             command(s, "settle", stage=role, amount=17)
         bundle = json.loads(payload)
         if changed:
-            bundle["collection_limitations"] = ["Altered"]
+            if original is None:
+                bundle["collection_limitations"] = ["Altered"]
+            else:
+                bundle["evidence"][0]["statement"] = "Altered"
         document = dict(
-            schema_version="saved_strategic_research_v2",
+            schema_version=(
+                "saved_strategic_research_v2"
+                if original is None
+                else "saved_strategic_research_v1"
+            ),
             artifact=dict(analysis_id="strategy-" + run.hex, bundle=bundle),
         )
         raw = json.dumps(document).encode("utf-8")

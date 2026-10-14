@@ -25,6 +25,9 @@ from game_market_intel.research_reports.automatic_collection_run import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticOriginalInput,
+)
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
@@ -57,6 +60,7 @@ from game_market_intel.storage.competition_snapshot import StoredCompetitionSnap
 from game_market_intel.storage.postgresql import (
     automatic_candidates,
     automatic_collection,
+    automatic_original,
 )
 from game_market_intel.storage.postgresql.automatic_candidates import (
     AutomaticCollectionPhase,
@@ -153,6 +157,15 @@ class PostgresqlStrategyRepository:
         return automatic_collection.register_target(
             self._session, execution, target, original_bytes, run_id
         )
+
+    def register_automatic_original(
+        self, prepared: AutomaticOriginalInput, run_id: UUID
+    ) -> str:
+        if prepared.execution.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_original.register_original(self._session, prepared, run_id)
 
     def read_automatic_phase(
         self,
