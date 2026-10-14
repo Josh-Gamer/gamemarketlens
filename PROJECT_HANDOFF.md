@@ -23,11 +23,13 @@ Formal operation must cover every current/future research-eligible account
 through normal game selection, without account/game operator rows. Pure policy
 and automatic execution/collection planning passed local/actual CI verification
 and Render automatic deployment, including the candidate request-binding
-component. The shared collector now supports the bounded target-to-candidates
-handoff; focused checks passed, with its material CI/deployment pending.
-The production persistence adapter, successor-schema admission, daily-quota
-repository integration and normal product flow remain implementation gaps,
-not configuration chores or completed enablement.
+component and the shared target-to-candidates handoff. The
+[target registration component](docs/project/competition-product-integration.md#automatic-target-registration)
+now passes isolated PostgreSQL acceptance with a frozen maximum source budget,
+exact request/session binding, replay and legacy receipt/deadline checks. Its
+material CI/deployment are pending. Candidate-append persistence, successor-schema
+admission, daily-quota repository integration and normal product composition
+remain implementation gaps, not configuration chores or completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

@@ -40,6 +40,12 @@ class CompetitionCollectionRun(Closed):
     def closed_utc(cls, value: datetime | None) -> datetime | None:
         return None if value is None else utc(value)
 
+    @property
+    def collection_seconds(self) -> int:
+        return CompetitionBudget(
+            len(self.plan.profiles), len(self.plan.histories)
+        ).collection_seconds
+
     @model_validator(mode="after")
     def lifecycle(self) -> Self:
         unresolved = collection_unresolved(self.collection_receipts)
@@ -50,11 +56,7 @@ class CompetitionCollectionRun(Closed):
             not self.run_id.int
             or self.plan.version != "strategic-competition-plan-v2"
             or self.deadline_at - self.created_at
-            > timedelta(
-                seconds=CompetitionBudget(
-                    len(self.plan.profiles), len(self.plan.histories)
-                ).collection_seconds
-            )
+            > timedelta(seconds=self.collection_seconds)
             or self.owner_user_id != self.plan.model_plan.owner_user_id
             or tuple(row.call for row in self.collection_receipts) != self.plan.calls
             or not self.created_at < self.deadline_at

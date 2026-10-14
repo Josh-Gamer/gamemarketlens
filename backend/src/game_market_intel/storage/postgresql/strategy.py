@@ -14,6 +14,9 @@ from sqlalchemy.orm import Session
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
+from game_market_intel.research_reports.automatic_collection_run import (
+    parse_collection_run,
+)
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
@@ -213,7 +216,7 @@ class PostgresqlStrategyRepository:
         )
         if result == {"outcome": "authentication_required"}:
             raise SessionAuthorizationRequired()
-        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        receipt = parse_collection_run(json.dumps(result))
         if (
             receipt.owner_user_id != self._owner
             or receipt.report_id != report_id
@@ -294,7 +297,7 @@ class PostgresqlStrategyRepository:
         )
         if result == {"outcome": "authentication_required"}:
             raise SessionAuthorizationRequired()
-        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        receipt = parse_collection_run(json.dumps(result))
         if (
             receipt.owner_user_id != self._owner
             or receipt.report_id != report_id
@@ -342,7 +345,7 @@ class PostgresqlStrategyRepository:
         )
         if result == {"outcome": "authentication_required"}:
             raise SessionAuthorizationRequired()
-        receipt = CompetitionCollectionRun.model_validate_json(json.dumps(result))
+        receipt = parse_collection_run(json.dumps(result))
         changed = {"state", "updated_at", "closed_at", "bundle_sha256"}
         if (
             receipt.state != "collected"
@@ -396,9 +399,7 @@ class PostgresqlStrategyRepository:
             or set(value) != {"receipt", "product_attempt_id", "product_request_sha256"}
         ):
             raise ResearchCostUnavailable()
-        collection = CompetitionCollectionRun.model_validate_json(
-            json.dumps(value["receipt"])
-        )
+        collection = parse_collection_run(json.dumps(value["receipt"]))
         product = ProductExecutionContext(
             self._owner,
             UUID(value["product_attempt_id"]),

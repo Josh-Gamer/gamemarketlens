@@ -1389,6 +1389,47 @@ acceptance. The SQL adapter, append-only provenance/retention journal, schema
 admission, daily-quota and normal HTTP composition remain required. No production
 caller supplies the new expansion interface yet; it grants no current live
 permission. SQL, browser and provider/model checks were not rerun for unchanged
-surfaces. Actual material CI and automatic deployment remain pending at this
-record's edit. Gamalytic implementation belongs to C; B retains unknown
-commercial metrics and does not wait for that separate integration.
+surfaces. Material 32066cdcd5c7dbdaf17e2932c84f5698167db914 passed
+[GMI CI 798 / job 115722277507](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38524728334):
+13,667 backend tests (two skipped), complete Linux/win32 typing (1194 files),
+Ruff/format, canonical offline CLI and the final required-step assertion.
+The original Render service automatically deployed that SHA as
+dep-db7ihm4s728c73d6jlag, observed Live; /health/ready returned 204 at
+2026-10-14T07:04:03.5251357Z. Gamalytic implementation belongs to C; B retains
+unknown commercial metrics and does not wait for that separate integration.
+
+#### Automatic target registration
+
+The candidate [installer](../../backend/src/game_market_intel/storage/postgresql/automatic_collection_install.py)
+and [repository boundary](../../backend/src/game_market_intel/storage/postgresql/automatic_collection.py)
+register immutable target metadata against the request plan and its already-bound
+product operation. Original report identity, source permissions, history window,
+call inventory, session and exact replay are checked before registration. The
+maximum source inventory was frozen at request admission; target-only registration
+does not truncate it to the first game. Subsequent phases cannot renew that
+deadline. Existing collection receipts, source turns and failure/late-settlement
+rules remain the owners of execution and costs. Automatic attempts never fall
+back to an enabled legacy account catalog; the legacy path keeps its own shape
+and deadline.
+
+On October 14, 2026, the offline runner with `--collection-targets` passed 44
+isolated PostgreSQL checks, including installation rollback/data preservation,
+runtime ACLs, concurrent owners/games, lost-acknowledgement replay, source-turn
+guards, policy closure, unknown-result settlement and actual legacy registration.
+The final focused registration/accounting/read/publication suite passed 99 tests;
+Ruff, formatting and complete local src/tests typing (1200 files) passed.
+Initial runs retained one SQL JSON-operator
+parenthesis defect and fixture errors concerning metadata privileges, policy
+reopening, prerequisite operation binding and commit-before-execution. A deadline
+tampering test was corrected to assert the earlier identity rejection; it is
+not evidence of natural expiry. No production guard was relaxed.
+
+The synthetic completed root stages are fixture inputs, not live generation,
+billing or daily-quota admission proof. Candidate append/provenance persistence,
+publication of an evolved plan, successor catalog, normal HTTP composition and
+administrator/ordinary/long-term live acceptance remain open. These components
+install nothing on import and are not a migration or activation. No production
+SQL/configuration or provider/model call occurred. Browser checks are not
+applicable to this backend-only slice. Complete backend/Linux typing/CLI suites
+were not duplicated locally; actual material CI owns those gates. Material CI
+and automatic deployment remain pending at this record's edit.
