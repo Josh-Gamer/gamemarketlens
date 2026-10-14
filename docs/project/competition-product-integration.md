@@ -1347,6 +1347,7 @@ Failure/recovery preserves distinct lifecycles:
 | --- | --- | --- |
 | No invocation, proven fenced | No paid attempt/success; release unused reservations | Release only after fencing, no invented zero-usage receipt |
 | Bound claim, invocation unconfirmed | Keep that stage's maximum risk; do not invent a paid-attempt receipt | No blind retry; later invocation evidence belongs to the original product |
+| HTTP failure before the linked operation is fenced | Keep the open product/report reservation, unsettled stage risk and unused future-stage reservations | A failed HTTP response does not authorize closure; replay only reads the existing attempt until bounded fencing/recovery |
 | Dispatched failure/unknown fee | One product attempt, no success; keep unsettled dispatched risk plus settled actual cost; cancel unused future stages after fencing | Slot release does not prove remote termination or fee settlement |
 | Verified settlement / recovery | Replace the exact hold with verified actual cost, idempotently | Do not reopen failed publication or dispatch the product again |
 | UTC rollover | Counters belong to the original UTC day; old risk is not erased | Owner/shared fee guards and audit survive rollover |
@@ -2054,3 +2055,42 @@ dependencies or type-check rules. Full offline/typing/CLI remain
 actual-material-CI gates.
 Unchanged UI/PDF layouts and existing component fault evidence are reused
 within their original scope; no new browser or live quality pass is claimed.
+
+The preceding material f2aeb6d5 passed
+[GMI CI814](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38592300060):
+13,929 backend tests, two existing skips, complete Linux/win32 typing,
+Ruff/format and canonical offline CLI. Automatic Render deployment
+dep-db7qck6i0phs739fiei0 reached Live; readiness returned204 at
+2026-10-14T15:59:16.1023669Z. This does not accept later branch changes.
+
+### Automatic response-loss checkpoint
+
+October14 local checkpoint; main delivery/actual CI are deferred to the coherent
+adoption-readiness batch under the user's CI-budget instruction. The new
+[HTTP verifier](../../backend/tools/verification/automatic_fault_pipeline.py)
+uses SC33 task PostgreSQL, real restricted services and simulated providers.
+A strategic synthesis response loss leaves one paid attempt, zero successes,
+the report reservation and USD0.734508 of unsettled/future-stage risk. The
+operation is not yet fenced: current HTTP status is202/running, not successful,
+settled or safely closed. A clean shutdown followed by a fresh application
+instance and database pools preserves the immutable plan, risk and original.
+Two status/replay/read cycles dispatch nothing; cross-owner reads are404.
+Disabling the uniform policy blocks a new request but preserves old reads.
+
+The passing task f0fa636e-575a-4458-9981-342cb083613d has exit0 and retains
+automatic-fault-pipeline.json in external gml-automatic-fault-f0fa636e575a/run,
+SHA256828412a83128b4f21039966fe42c6f2be6cde5a868209b0d5f5b4ed7459dff85.
+Earlier tasks bd5f8bc3e0f8 and e43552973597 remain as failed verifier evidence:
+the first omitted seeded-fixture capacity cleanup; the second incorrectly
+expected immediate closure before the existing SQL fence. Corrected assertions
+test the documented pre-fence behavior without changing product protections.
+All three containers are stopped and retained. Ruff/format pass. No live call,
+production write, OS process-kill test or new fee-settlement acceptance is claimed.
+Existing expiry/settlement/component receipts keep their exact original scope.
+
+Read-only CI review at the same checkpoint found10 main runs805–814 with
+80.9 runner minutes: nine complete backend runs and one document-only run;
+pytest accounts for62.9 minutes. This is measured job time, not the account's
+monthly billable total; the user's approximately90% period usage was not
+independently available through repository endpoints. Keep workflow and paid
+budget unchanged; batch related local work before the next main push.

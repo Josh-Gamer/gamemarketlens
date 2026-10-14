@@ -156,6 +156,7 @@ def prepare(
     browser_revalidation=False,
     session_policy=V2,
     all_accounts=False,
+    app_factory_sink=None,
 ):
     assert session_policy in (V2, V3)
     admin, runtime, url, roles, receiver, checker, owners = resources
@@ -349,7 +350,12 @@ def prepare(
         joint_synthetic=False,
         model_client=model,
     )
-    app = create_protected_app(
-        values, factories=factories, controlled_account_activation=True
-    )
-    return app, headers, fixtures, observations, clients, faults
+
+    def create_application():
+        return create_protected_app(
+            values, factories=factories, controlled_account_activation=True
+        )
+
+    if app_factory_sink is not None:
+        app_factory_sink.append(create_application)
+    return create_application(), headers, fixtures, observations, clients, faults

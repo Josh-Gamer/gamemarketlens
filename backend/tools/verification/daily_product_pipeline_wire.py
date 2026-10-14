@@ -50,6 +50,8 @@ class ProductWire(JointSdkMock):
         assert request["store"] and request["background"]
         assert request["tools"] == [] and request["tool_choice"] == "none"
         self._assert_database_available()
+        if self.fault == "unknown:" + name:
+            raise httpx.ReadTimeout("Synthetic lost model response.")
         if name in {"JointExtractionContent", "JointSynthesisContent"}:
             response = self.wire(
                 httpx.Request(

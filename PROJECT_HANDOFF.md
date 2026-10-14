@@ -37,7 +37,14 @@ is mandatory before A/B and later C–E formal activation. Current A/B arithmeti
 and focused accounting tests support retaining the baseline limits conditionally;
 future unfrozen plans are not accepted by that result.
 
-Next reconcile remaining fault/concurrency scope, freeze exact source-use and
+The current local branch adds a [response-loss/reconstruction checkpoint](docs/project/competition-product-integration.md#automatic-response-loss-checkpoint):
+unknown risk and the saved original survive fresh application ownership without
+redispatch. It does not establish OS-kill or fee-settlement acceptance. Related
+adoption-readiness changes remain batched locally; do not push each small test
+or documentation increment. Complete actual CI and checksPass deployment remain
+required when the coherent batch is delivered; no workflow/budget change is made.
+
+Next close remaining fault/concurrency scope, freeze exact source-use and
 retention/expiry permissions, and finish distinct bounded live-acceptance and
 formal all-admitted payloads. Production/live gates and the full user path remain
 open; formal operation needs no A/B account/game rows. This same

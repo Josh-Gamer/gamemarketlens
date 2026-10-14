@@ -58,12 +58,20 @@ platform tests; a complete local suite needs a concrete wider risk, unavailable
 CI, an explicit full-local requirement, or version/release acceptance. Linux
 win32 typing is not Windows runtime, and ordinary pytest is not task-PG.
 
-Once focused checks pass, commit/push through the approved delivery contract and
-await the real required CI. Failures still require diagnosis and a scoped fix;
-do not retry unchanged failures or relax assertions. After a fix, rerun affected
-local checks and let the corrected material CI own its complete gate. Record
-unrun local suites as NOT RERUN - CI-owned, never as local passes. Existing
-historical failures and explicit slice requirements remain unchanged.
+For related work, collect locally checked changes on the feature branch into a
+reviewable, reversible batch before advancing and pushing main. A local checkpoint
+is not delivered or CI-accepted. Do not push each small verification/documentation
+increment merely to obtain another complete run. Reuse still-applicable evidence;
+keep actual material CI and checksPass deployment gates at batch delivery. Workflow
+changes require an evidence-backed scoped proposal; do not add paid budget.
+
+Once the coherent batch passes focused checks, commit/push through the approved
+delivery contract and await the real required CI. Failures still require diagnosis
+and a scoped fix; do not retry unchanged failures or relax assertions. After a
+fix, rerun affected local checks and let the corrected material CI own its
+complete gate. Record unrun local suites as NOT RERUN - CI-owned, never as local
+passes. Existing historical failures and explicit slice requirements remain
+unchanged.
 
 ### Frontend report and legacy test selection
 
