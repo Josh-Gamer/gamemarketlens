@@ -1575,8 +1575,42 @@ before the same owner's active-model test. These were corrected without
 loosening queue or safety guards. Original failed logs remain outside Git.
 
 These are synthetic component checks, not live generation or billing acceptance.
-Material CI/deployment for this extension are pending. A-only automatic execution
-without collection is explicitly refused until its original-binding path exists.
-Normal HTTP composition, daily-quota integration and successor-schema admission
-also remain required before account/live acceptance. No production SQL/config,
-UI change or real source/model call is included.
+Material 5a0030cdabc1609b9d32fcbbfd8f197a04e65a7b passed
+[GMI CI 804 / job 115807014703](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38550502168):
+13,761 backend tests (two skipped), Linux/win32 typing (1211 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. The original Render
+service automatically deployed that SHA as dep-db7lom2vcj2c73e8m7dg, observed Live;
+/health/ready returned 204 at 2026-10-14T10:43:41.2531637Z.
+
+#### Automatic product admission
+
+The candidate [owned request entry](../../backend/src/game_market_intel/services/owned_product_request.py)
+now reserves the immutable automatic plan and its four/five exact model stages
+through the [existing daily journal](../../backend/src/game_market_intel/storage/postgresql/daily_product.py).
+Compilation uses the database clock; plan binding and daily reservation share
+the owner lock/savepoint. Existing quotas, effective daily adjustments, exact
+public-cost approval and designated exemptions use the same reservation helper.
+A failed binding, quota decision or journal write cannot grant execution; only
+a successful enclosing commit returns a new start. Replay returns the original
+attempt without reading another policy, extending a deadline or granting work.
+The selected subject, owner, request, costs, stage inventory and budget are
+checked before commit. No per-account strategic catalog supplies this path.
+
+October 14 local verification passed 114 focused planning/admission/journal tests,
+Ruff/format and complete win32 typing (1212 src/tests files). Fresh PostgreSQL 18.6
+daily-product operations acceptance passed the existing quota, concurrency,
+atomic journal rollback, operation binding and lock/recovery cases against the
+refactored shared reservation path. The first new unit run used the wrong refusal
+code in its assertion; a later oversized-input fixture produced an unbounded
+test ID and setup/teardown errors. Correcting the assertion and giving that fixture
+a short explicit ID preserved its input size and checks. Formatting and test
+annotations were also corrected. Original failures remain tool evidence.
+
+The new automatic-entry tests substitute database responses and verify savepoint
+exception propagation; they do not prove automatic-plan SQL rollback. Its exact
+successor-catalog admission and full transaction tests remain open. Current
+SC30/SC32 databases explicitly reject this entry, and normal runtime composition
+does not enable it. Material CI/deployment for this admission change are pending.
+A-only execution without collection, successor-schema/allowance admission and
+normal HTTP orchestration remain required before account/live acceptance.
+No production SQL/config, UI change or real source/model call is included.

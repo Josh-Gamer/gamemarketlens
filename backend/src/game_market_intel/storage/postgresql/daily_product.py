@@ -40,6 +40,13 @@ from game_market_intel.daily_product_usage import (
 )
 from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.public_product_configuration import require_approved_public_plan
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+    compile_research_plan,
+)
 from game_market_intel.research_reports.competition_product_budget import (
     CompetitionProductBudget,
 )
@@ -55,13 +62,18 @@ from game_market_intel.research_reports.model_execution import (
     ExecutionKind,
     ModelRequestBinding,
 )
+from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.uniform_research_policy import (
+    UniformResearchPolicy,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,
     PersistenceUnavailableError,
     PersistenceValidationError,
 )
+from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.daily_product_admission import (
     admit_product_transaction,
 )
@@ -121,6 +133,7 @@ class DailyProductSnapshot:
 class DailyProductReservation:
     attempt: ProductAttempt
     replayed: bool
+    automatic_plan: AutomaticResearchPlan | None = None
 
 
 type JournalAction = Literal[
@@ -316,35 +329,106 @@ class PostgresqlDailyProductRepository:
                     raise PersistenceConflictError()
                 return DailyProductReservation(existing, True)
             now = self._now()
-            window = DailyWindow.containing(now)
-            account, limits = self._policy(window, profile)
-            if limits is None and not account.designated_test_account:
-                raise DailyProductNotConfigured()
-            value = ProductAttempt(
-                owner_user_id=self._owner,
-                attempt_id=attempt_id,
-                request_sha256=request_sha256,
-                policy_version=limits.version if limits else _EXEMPT_VERSION,
-                kind=kind,
-                window=window,
-                created_at=now,
-                stages=stages,
-                execution_budget=execution_budget,
+            value = self._reserve_new(
+                attempt_id, request_sha256, kind, stages, execution_budget, now, profile
             )
-            if any(s.state != "planned" for s in stages):
-                raise PersistenceValidationError()
-            if not account.designated_test_account:
-                try:
-                    require_approved_public_plan(value.policy_version, stages)
-                except ValueError:
-                    raise PersistenceValidationError() from None
-            usage = self._day(value.window)
-            if limits is not None:
-                refusal = usage.refusal(account, limits, value)
-                if refusal is not None:
-                    raise DailyProductRefused(refusal, value.window.resets_at)
-            self._save(None, value, 0, usage, "reserve", now)
             return DailyProductReservation(value, False)
+
+    def _reserve_new(
+        self,
+        attempt_id: UUID,
+        request_sha256: str,
+        kind: ProductKind,
+        stages: tuple[StageCharge, ...],
+        execution_budget: CompetitionProductBudget | AutomaticProductBudget | None,
+        now: datetime,
+        profile: str,
+    ) -> ProductAttempt:
+        """Shared quota and exemption rules; caller holds the owner/savepoint."""
+        window = DailyWindow.containing(now)
+        account, limits = self._policy(window, profile)
+        if limits is None and not account.designated_test_account:
+            raise DailyProductNotConfigured()
+        value = ProductAttempt(
+            owner_user_id=self._owner,
+            attempt_id=attempt_id,
+            request_sha256=request_sha256,
+            policy_version=limits.version if limits else _EXEMPT_VERSION,
+            kind=kind,
+            window=window,
+            created_at=now,
+            stages=stages,
+            execution_budget=execution_budget,
+        )
+        if any(s.state != "planned" for s in stages):
+            raise PersistenceValidationError()
+        if not account.designated_test_account:
+            try:
+                require_approved_public_plan(value.policy_version, stages)
+            except ValueError:
+                raise PersistenceValidationError() from None
+        usage = self._day(value.window)
+        if limits is not None:
+            refusal = usage.refusal(account, limits, value)
+            if refusal is not None:
+                raise DailyProductRefused(refusal, value.window.resets_at)
+        self._save(None, value, 0, usage, "reserve", now)
+        return value
+
+    def reserve_automatic(
+        self,
+        context: ProductExecutionContext,
+        selected: ResearchObject,
+        root: ResearchCostPolicy,
+        translation: ResearchCostPolicy | None,
+    ) -> DailyProductReservation:
+        """Bind the server policy and reserve its exact stages atomically.
+
+        The successor profile must be admitted first. Until its frozen catalog
+        and migration exist, existing databases refuse this candidate entry.
+        No caller timestamp, account catalog or independently chosen budget is
+        accepted; every failure rolls back the nested transaction.
+        """
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        with self._locked(maintenance=True) as profile:
+            if profile != "gml-security-v33-automatic-research":
+                raise PersistenceValidationError()
+            if self._read(context.attempt_id) is not None:
+                raise PersistenceConflictError()
+            raw = self._session.scalar(
+                text("SELECT gmi.read_uniform_research_policy(:owner)"),
+                {"owner": self._owner},
+            )
+            if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
+                raise PersistenceValidationError()
+            policy = UniformResearchPolicy.model_validate_json(raw)
+            now = self._now()
+            execution = compile_research_plan(
+                policy,
+                context,
+                selected,
+                root,
+                translation_cost=translation,
+                authorization=current_authorization(),
+                now=now,
+            )
+            bound = self._session.scalar(
+                text("SELECT gmi.bind_automatic_research_plan(:owner,:plan)"),
+                {"owner": self._owner, "plan": canonical(execution)},
+            )
+            if bound != execution.sha256:
+                raise PersistenceConflictError()
+            value = self._reserve_new(
+                context.attempt_id,
+                context.request_sha256,
+                "report",
+                execution.stages,
+                execution.budget,
+                now,
+                profile,
+            )
+            return DailyProductReservation(value, False, execution)
 
     def _change(
         self,

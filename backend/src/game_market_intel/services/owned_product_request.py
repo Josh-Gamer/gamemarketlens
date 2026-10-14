@@ -13,6 +13,9 @@ from game_market_intel.daily_product_usage import (
     ProductStage,
     StageCharge,
 )
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.competition_product_authority import (
     CompetitionProductAuthority,
 )
@@ -20,8 +23,10 @@ from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
 )
+from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
@@ -38,6 +43,7 @@ class ProductStart:
     replayed: bool
     strategy_plan: StrategyPlan | None
     competition_authority: CompetitionProductAuthority | None = None
+    automatic_plan: AutomaticResearchPlan | None = None
 
     @property
     def context(self) -> ProductExecutionContext:
@@ -89,11 +95,13 @@ class OwnedProductRequestService:
         *,
         clock: Callable[[], datetime],
         competition_enabled: bool = False,
+        automatic_enabled: bool = False,
     ) -> None:
-        if type(competition_enabled) is not bool:
+        if type(competition_enabled) is not bool or type(automatic_enabled) is not bool:
             raise PersistenceValidationError()
         self._factory, self._clock = factory, clock
         self._competition_enabled = competition_enabled
+        self._automatic_enabled = automatic_enabled
 
     def read(self, owner: UUID, attempt_id: UUID) -> ProductAttempt | None:
         """Owned status only: no cleanup, policy refresh, write or dispatch."""
@@ -149,6 +157,7 @@ class OwnedProductRequestService:
         *,
         language: ReportLanguage | None,
         strategy_enabled: bool,
+        selected: ResearchObject | None = None,
     ) -> ProductStart:
         """Only a newly committed attempt grants this caller permission to run.
 
@@ -170,6 +179,41 @@ class OwnedProductRequestService:
                 return ProductStart(prior, True, None)
             root = uow.research_cost.policy()
             root.check_execution()
+            if self._automatic_enabled:
+                if not strategy_enabled or selected is None:
+                    raise PersistenceValidationError()
+                translation = (
+                    uow.report_translation.policy() if language is not None else None
+                )
+                reserved = uow.daily_products.reserve_automatic(
+                    context, selected, root, translation
+                )
+                execution = reserved.automatic_plan
+                if (
+                    reserved.replayed
+                    or execution is None
+                    or execution.owner_user_id != context.owner_user_id
+                    or execution.attempt_id != context.attempt_id
+                    or execution.request_sha256 != context.request_sha256
+                    or execution.selected_object_sha256
+                    != fingerprint(selected.model_dump(mode="json"))
+                    or execution.root_cost != root
+                    or execution.translation_cost != translation
+                    or reserved.attempt.owner_user_id != context.owner_user_id
+                    or reserved.attempt.attempt_id != context.attempt_id
+                    or reserved.attempt.request_sha256 != context.request_sha256
+                    or reserved.attempt.created_at != execution.created_at
+                    or reserved.attempt.stages != execution.stages
+                    or reserved.attempt.execution_budget != execution.budget
+                ):
+                    raise PersistenceConflictError()
+                uow.commit()
+                return ProductStart(
+                    reserved.attempt,
+                    False,
+                    execution.model_plan,
+                    automatic_plan=execution,
+                )
             stages = [
                 _charge("extraction", "extraction", root),
                 _charge("synthesis", "synthesis", root),

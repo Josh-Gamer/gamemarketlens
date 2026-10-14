@@ -12,10 +12,11 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
 )
+from game_market_intel.daily_product_usage import ProductStage, StageCharge
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
-from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.cost_policy import CostStage, ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
@@ -92,6 +93,35 @@ class AutomaticResearchPlan(Closed):
     @property
     def deadline_at(self) -> datetime:
         return self.created_at + timedelta(seconds=self.deadline_seconds)
+
+    @property
+    def stages(self) -> tuple[StageCharge, ...]:
+        """The exact fee inventory persisted with this request, before dispatch."""
+        inventory: tuple[tuple[ProductStage, ResearchCostPolicy, CostStage], ...] = (
+            ("extraction", self.root_cost, "extraction"),
+            ("synthesis", self.root_cost, "synthesis"),
+            ("strategic_synthesis", self.model_plan.cost, "extraction"),
+            ("strategic_review", self.model_plan.cost, "synthesis"),
+        )
+        stages = [
+            StageCharge(
+                stage=name,
+                state="planned",
+                reserved_units=cost.reserve(kind),
+                cost_policy=cost,
+            )
+            for name, cost, kind in inventory
+        ]
+        if self.translation_cost is not None:
+            stages.append(
+                StageCharge(
+                    stage="language",
+                    state="planned",
+                    reserved_units=self.translation_cost.reserve("translation"),
+                    cost_policy=self.translation_cost,
+                )
+            )
+        return tuple(stages)
 
     @property
     def model_calls(self) -> int:

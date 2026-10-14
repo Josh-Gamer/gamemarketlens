@@ -39,7 +39,7 @@ else:
 
 
 def setup(
-    *, competition_enabled: bool = False
+    *, competition_enabled: bool = False, automatic_enabled: bool = False
 ) -> tuple[OwnedProductRequestService, MagicMock, ProductExecutionContext]:
     context = ProductExecutionContext(OWNER, uuid4(), "b" * 64)
     uow = MagicMock(spec=PostgresqlAuthenticatedPersistenceUnitOfWork)
@@ -84,6 +84,7 @@ def setup(
         ),
         clock=lambda: NOW,
         competition_enabled=competition_enabled,
+        automatic_enabled=automatic_enabled,
     )
     return service, uow, context
 

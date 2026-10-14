@@ -33,10 +33,13 @@ has passed actual CI and automatic deployment. The
 [owned collection composition](docs/project/competition-product-integration.md#automatic-owned-collection)
 and its history-only phase correction passed actual CI and automatic deployment.
 The [automatic model/recovery component](docs/project/competition-product-integration.md#automatic-model-execution-and-recovery)
-passes focused tests, isolated PostgreSQL checks and local typing; its material
-CI/deployment are pending. A-only automatic execution without collection,
-successor-schema admission, daily-quota integration and the normal product path
-remain implementation gaps, not configuration chores or completed enablement.
+has passed focused/isolated checks, actual CI and automatic deployment. The
+[candidate daily admission](docs/project/competition-product-integration.md#automatic-product-admission)
+now binds planning to the existing quota journal and successful commit, with
+focused tests and shared-journal PostgreSQL acceptance passed; its material
+CI/deployment are pending. Automatic-entry SQL acceptance, A-only execution
+without collection, successor-schema/allowance admission and normal HTTP
+orchestration remain implementation gaps, not completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent
