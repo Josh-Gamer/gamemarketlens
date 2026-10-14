@@ -37,21 +37,23 @@ is mandatory before A/B and later C–E formal activation. Current A/B arithmeti
 and focused accounting tests support retaining the baseline limits conditionally;
 future unfrozen plans are not accepted by that result.
 
-The current local branch adds a [response-loss/reconstruction checkpoint](docs/project/competition-product-integration.md#automatic-response-loss-checkpoint):
-unknown risk and the saved original survive fresh application ownership without
-redispatch. It does not establish OS-kill or fee-settlement acceptance. Related
-adoption-readiness changes remain batched locally; do not push each small test
-or documentation increment. Complete actual CI and checksPass deployment remain
-required when the coherent batch is delivered; no workflow/budget change is made.
+The [policy lifetime and report custody implementation](docs/project/competition-product-integration.md#policy-lifetime-and-report-custody)
+passed actual CI and automatic deployment, with isolated SC34 migration, normal
+HTTP and saved-image reopening evidence. New image custody has no arbitrary
+30-day cutoff; old finite records are not renewed, and access credentials remain
+bounded. Production migration/activation is still open.
 
-The local [policy lifetime and report custody implementation](docs/project/competition-product-integration.md#policy-lifetime-and-report-custody)
-has isolated SC34 migration, normal HTTP and saved-image reopening evidence.
-New image custody has no arbitrary30-day cutoff; old finite records are not
-renewed, and acquisition/release credentials remain bounded. Material CI and
-production adoption are still pending. The whole-flow rule keeps formal
-internal policies effective until explicit revision/disablement/revocation.
-Next finish remaining fault/concurrency scope and distinct bounded live-
-acceptance/formal all-admitted payloads; reuse completed evidence.
+The local [continuing-policy follow-up](docs/project/competition-product-integration.md#concurrent-and-response-loss-acceptance-on-continuing-policy)
+passes protected HTTP/PostgreSQL concurrency across accounts/games, queued
+cancellation/re-entry and saved/replay isolation. Fresh application ownership
+retains unknown model risk without redispatch. These are simulated-provider
+checks, not hosted capacity, OS-kill, fee-settlement or live-model acceptance.
+Batch these verified tools with the remaining adoption preparation before the
+next main push; do not make a separate status-correction push. Complete material
+CI and checksPass remain required for the eventual coherent batch.
+Next freeze distinct bounded live-acceptance/formal all-admitted payloads,
+reconcile remaining exact fault evidence and consolidate missing production
+permissions/source-purpose/cost approvals; reuse completed checks.
 Production/live gates and the full user path remain
 open; formal operation needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);

@@ -438,6 +438,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--continuing", action="store_true")
+    parser.add_argument("--concurrent", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -453,6 +454,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--continuing"] if args.continuing else []),
+                *(["--concurrent"] if args.concurrent else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -466,7 +468,14 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
-        verify(resources, args.output, continuing=args.continuing)
+        if args.concurrent:
+            from tools.verification.automatic_concurrent_pipeline import (
+                verify as concurrency,
+            )
+
+            concurrency(resources, args.output)
+        else:
+            verify(resources, args.output, continuing=args.continuing)
 
 
 if __name__ == "__main__":

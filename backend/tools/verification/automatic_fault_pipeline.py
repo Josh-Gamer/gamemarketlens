@@ -1,4 +1,4 @@
-"""SC33 lost-model-response and fresh-app replay on isolated PostgreSQL only."""
+"""Lost-model-response and fresh-app replay on isolated SC33/34 PostgreSQL."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from tools.verification.research_trial_http import PREPARE, SEARCH
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output):
+def verify(resources, output, *, continuing=False):
     install(resources, output)
     admin, runtime, *_, owners = resources
     factories = []
@@ -50,7 +50,7 @@ def verify(resources, output):
         all_accounts=True,
         app_factory_sink=factories,
     )
-    policy = activate(resources)
+    policy = activate(resources, continuing=continuing)
     identity = uuid4()
 
     def state():
@@ -217,7 +217,8 @@ def verify(resources, output):
                 assert rejected.status_code == 503, rejected.text
                 assert calls() == before and state() == (first, plan_sha)
         return dict(
-            scope="SC33 protected HTTP, real task PostgreSQL, synthetic providers",
+            scope=("SC34 continuing policy" if continuing else "SC33 finite policy")
+            + " protected HTTP, real task PostgreSQL, synthetic providers",
             simulated_failure="strategy synthesis response lost after invocation",
             model_stages=observations,
             paid_attempts=1,
@@ -256,6 +257,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
+    parser.add_argument("--continuing", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -270,6 +272,7 @@ def main():
                 "--output",
                 str(args.output),
                 "--child",
+                *(["--continuing"] if args.continuing else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -283,7 +286,7 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
-        verify(resources, args.output)
+        verify(resources, args.output, continuing=args.continuing)
 
 
 if __name__ == "__main__":

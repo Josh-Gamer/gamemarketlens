@@ -1405,8 +1405,8 @@ grants are verified by the complete catalog. No policy is seeded or enabled.
    preserve in-flight recovery/reports/fees/audit, and use forward repair.
    Every failed production step stops its window; do not automatically retry.
 
-Existing deployed code supports SC30/SC33; SC34-compatible code must first pass
-material CI and become Live. The user-approved continuing internal policy and new
+SC34-compatible code is Live with the material CI receipt below; production
+still uses SC30. The user-approved continuing internal policy and new
 image custody do not renew old finite permissions. Exact activation payloads,
 the production window and actual live acceptance remain open. This checklist is
 preparation, not authorization for production SQL or paid calls.
@@ -2097,8 +2097,8 @@ budget unchanged; batch related local work before the next main push.
 
 ### Policy lifetime and report custody
 
-Status: October14 user-approved product rule; implementation and acceptance in
-progress on the adoption-readiness branch, not production adoption. This applies
+Status: October14 user-approved product rule; implementation passed material CI
+and automatic deployment. Production adoption is still open. This applies
 to the whole selected-game, research, translation, saved-reader, Evidence and PDF
 flow, including later stages. It supersedes this proposal's assumption that
 formal internal policy/source permission must have a fixed calendar expiry.
@@ -2187,7 +2187,48 @@ All86 local links/anchors in the three changed documents resolve. Full backend
 and both typing targets remain material-CI owned; no unchanged browser layout
 or live-provider acceptance is claimed.
 
-Material CI, production migration/activation and live saved-image/user-path
-acceptance remain pending. The isolated database result is complete for the
-listed image cases; it does not claim a production image has aged40 days.
-This coherent batch includes the prior local response-loss checkpoint.
+Material1a7916f793207cb488784417e1c3f6de372e797d passed
+[GMI CI815](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38610133031):
+13,963 backend tests passed, two skipped; Ruff/format and complete Linux/win32
+typing passed. Canonical offline CLI ran both required paths with zero live
+calls. Unchanged frontend/extension checks were correctly not applicable.
+Render automatically deployed the exact commit as dep-db7shijtqb8s73bq53tg;
+Live was observed2026-10-14T18:25:57Z and public readiness returned204 at
+18:26:50.5938459Z. This delivered batch includes the earlier response-loss
+checkpoint. Production SC34 migration/activation and live saved-image/user-path
+acceptance remain pending; isolated40-day displacement is not real production age.
+
+#### Concurrent and response-loss acceptance on continuing policy
+
+The local follow-up reuses the normal-flow runner with --concurrent and the
+response-loss runner with --continuing. No product code, production configuration
+or existing test assertion is relaxed. All IO is simulated; actual SQL uses
+separate labeled PostgreSQL18.6 task databases.
+
+- Task07ff0da39fef: three eligible accounts and two games complete15 model stages
+  with maximum overlap2. Two held model calls put the third request in the real
+  queue. Cancelling it before invocation closes its plan without paid-attempt,
+  success, cost or risk occupancy; replay stays terminal. A new request queues
+  and completes without changing the cancelled plan. Each saved original matches
+  its exact owner/request/selected-object plan; strategy, replay and foreign-owner
+  checks pass. Aggregate settled cost equals the three journals and holds/slots/
+  queue return to zero. This is concurrency correctness, not hosted capacity.
+- Task9fb90c64de2a: SC34/v3 loses strategic-synthesis response after invocation.
+  Fresh application/pools retain the original, one attempt, zero complete
+  successes, one reserved report and734508000 usd_nano risk. Repeated status/
+  replay and policy disablement do not redispatch or erase uncertainty.
+  This is clean application reconstruction, not OS-kill or verified settlement.
+- Retained failed fixture attempts: ba969d531c37 supplied an unrequested slug in
+  the alternate game's root profile; aa0bf7ff4f22 wrongly expected the same
+  cross-owner research-object hash. The corrected verifier checks each saved
+  object's exact plan binding and canonical game. Runtime guards are unchanged.
+
+External automatic-concurrent-pipeline.json SHA256:
+217dd5339aa0ccdb6957584fa6cceecd639d73946f9343576f0d494ff7e0a1cf;
+automatic-fault-pipeline.json SHA256:
+f882a3359ab5936b3e3ada6864be66e3539baa4df9ee29b1ae92015f955cc941.
+Task roots are gml-automatic-concurrent- and gml-continuing-fault- plus suffix.
+Containers are stopped and evidence retained. Ruff/format pass the three changed
+verifiers. These follow-up changes are locally verified and await the coherent
+adoption-readiness delivery; CI815 applies to the preceding material, not them.
+Do not repeat that full CI or push a status-only increment merely for this receipt.
