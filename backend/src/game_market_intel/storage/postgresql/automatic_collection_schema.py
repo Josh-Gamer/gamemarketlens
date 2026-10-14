@@ -63,6 +63,8 @@ BEGIN
         WHERE t.owner_user_id=p_owner AND t.attempt_id=p_attempt AND t.run_id=p_run
             AND t.binding->'plan'=p_plan AND t.binding->>'execution_sha256'=execution.sha256
             AND p.policy=execution.plan->'policy'
+            AND gmi.automatic_product_original(p_owner,p_attempt,
+                t.binding->>'original_report_id',t.binding->>'original_sha256')
             AND p_plan->'model_plan'=execution.plan->'model_plan'
             AND (p.policy->>'starts_at')::timestamptz<=statement_timestamp()
             AND (p.policy->>'expires_at')::timestamptz>statement_timestamp());

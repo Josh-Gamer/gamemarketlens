@@ -1724,10 +1724,41 @@ only descriptor permissions and failed original fact/qualifier integrity checks
 both cases without weakening validation. Focused typing required an explicit
 test-scope import instead of an implicit fixture-module re-export.
 
-SQL definitions are unchanged; the preceding isolated component evidence is
-reused, not a service-to-PostgreSQL or full automatic-entry pass. Complete offline
-suites and Linux/win32 typing remain owned by material CI; current CI/deployment
-are pending. No UI/layout change requires fresh browser zoom acceptance.
-Normal selected-game HTTP/composition, full automatic-entry SQL admission,
-successor-schema/allowance admission and live account adoption remain open.
-No production SQL/configuration or real provider/model call was performed.
+SQL definitions were unchanged; the preceding isolated component evidence was
+reused, not a service-to-PostgreSQL or full automatic-entry pass. Material
+074f6b10183d2d9adbc8684d99401bf750d9e85f passed
+[GMI CI 808 / job 115853553334](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38564484301):
+13,880 backend tests (two skipped), Linux/win32 typing (1220 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7ngm7avr4c73fgn4l0, observed Live; /health/ready returned 204 at
+2026-10-14T12:43:05.2141287Z. Normal selected-game HTTP/composition, full
+automatic-entry SQL admission, successor-schema/allowance admission and live
+account adoption remain open. No production SQL/configuration or real
+provider/model call was performed.
+
+#### Automatic root publication binding
+
+The service now reads the current product journal before and after preparing
+automatic inputs. Its owner/request, settled root stages and saved original ID/
+digest must match. The [internal SQL predicate](../../backend/src/game_market_intel/storage/postgresql/automatic_research_commands.py)
+also binds that active artifact to this product's root operation. Original-only
+and collected registration, dispatch and publication reuse it; a historical
+same-owner/same-game report or another run cannot substitute. Exact replay and
+known-fee settlement retain their separate authority and recovery behavior.
+
+October 14 local acceptance passed 168 focused tests, including 64 new first/
+second-read rejection cases, Ruff/format and focused strict typing. Fresh isolated
+PostgreSQL 18.6 passed 38 original-only, 78 collection and 23 history-only cases,
+including rollback, restricted ACLs, concurrent replay, two-role completion and
+policy-closure/unknown-fee recovery. The new fixture initially bound the original
+before settling root stages, then used a nonexistent publication digest property;
+corrected fixture order and hashing resolved both failures without relaxing
+runtime validation. Setup/test-name preparation errors and failed outputs remain
+in the external execution evidence; no dependency repair occurred.
+
+These are synthetic component checks, not full automatic-entry SQL admission or
+normal selected-game HTTP acceptance. Existing public behavior and production
+schema are unchanged; successor-schema/allowance admission and live account
+adoption remain open. No production SQL/configuration or real provider/model call
+was performed. Material CI and automatic deployment are pending for this change.

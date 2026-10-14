@@ -38,6 +38,7 @@ from tools.verification.automatic_plan_pg import (
     product,
     transaction,
 )
+from tools.verification.automatic_root_fixture import complete_root
 from tools.verification.native_identity_pg import snapshot_data
 from tools.verification.strategy_fixtures import request_for
 
@@ -86,7 +87,7 @@ def verify(resources, output):
     admission(True)
     proof = proofs[0]
 
-    def new(game):
+    def new(game, *, wrong_run=False):
         raw = originals[game]
         original = JointReportExport.model_validate_json(raw)
         run = uuid4()
@@ -108,18 +109,10 @@ def verify(resources, output):
             )
             parent = product(execution)
             insert_parent(s, parent)
+        raw = complete_root(admin, runtime, proof, parent, raw, wrong_run=wrong_run)
+        original = JointReportExport.model_validate_json(raw)
         with transaction(runtime, proof) as s:
-            # Completed root stages are synthetic fixture input, not normal HTTP
-            # generation or quota-admission acceptance.
-            for stage in ("extraction", "synthesis"):
-                parent = parent.dispatch(stage, now).settle(stage, 0, now)
-            s.execute(
-                text(
-                    "UPDATE gmi.daily_product_attempts SET state=CAST(:s AS jsonb),"
-                    "revision=revision+1 WHERE owner_user_id=:o AND attempt_id=:a"
-                ),
-                dict(s=parent.model_dump_json(), o=proof.owner, a=context.attempt_id),
-            )
+            now = s.scalar(text("SELECT clock_timestamp()"))
             assert s.scalar(
                 text("SELECT gmi.daily_product_operation(:o,:a,:h,'strategy',:r,true)"),
                 dict(
@@ -162,8 +155,39 @@ def verify(resources, output):
         assert snapshot_data(admin) == before, label
         passed.append(label)
 
+    _, _, other_run = new(2, wrong_run=True)
+    rejected("root publication belongs to another run", lambda: register(other_run))
     single, run, args = new(2)
     assert len(single.original.report.source_records) == 1
+    old = JointReportExport.model_validate_json(originals[2])
+    old_target = bind_target_collection(
+        single.execution,
+        ProductExecutionContext(
+            proof.owner, single.execution.attempt_id, single.execution.request_sha256
+        ),
+        policy,
+        report_id=old.report.report_id,
+        original_sha256=hashlib.sha256(originals[2]).hexdigest(),
+        original_bytes=originals[2],
+        now=single.request.as_of,
+    )
+    old_prepared = prepare_original(
+        single.execution,
+        old_target,
+        request_for((originals[2],), single.request.as_of),
+        originals[2],
+        now=single.request.as_of,
+    )
+    rejected(
+        "same-owner same-game historical original is not this product",
+        lambda: register(
+            {
+                **args,
+                "binding": canonical(old_target),
+                "bundle": old_prepared.bundle.model_dump_json(),
+            }
+        ),
+    )
     for field, value in (
         ("owner", proofs[1].owner),
         ("attempt", uuid4()),
@@ -222,6 +246,7 @@ def verify(resources, output):
 
     for statement in (
         "SELECT count(*) FROM gmi.automatic_strategy_originals",
+        "SELECT gmi.automatic_product_original(NULL,NULL,NULL,NULL)",
         "DELETE FROM gmi.automatic_strategy_originals",
         "UPDATE gmi.automatic_strategy_originals SET bundle_digest=repeat('a',64)",
     ):

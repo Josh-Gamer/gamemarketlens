@@ -52,11 +52,14 @@ from tools.verification.automatic_plan_pg import (
     product,
     transaction,
 )
+from tools.verification.automatic_root_fixture import complete_root
 from tools.verification.native_identity_pg import snapshot_data
 
 
 def verify(resources, output, *, history_only=False):
     proofs, originals, policy, cost, admission = prepare(resources, output)
+    historical = originals[0]
+    originals = list(originals)
     if history_only:
         policy = policy.model_copy(
             update=dict(profile_permission=None, maximum_comparisons=0)
@@ -114,7 +117,7 @@ def verify(resources, output, *, history_only=False):
     configure(True)
     admission(True)
 
-    def new(proof=proofs[0], game=0):
+    def new(proof=proofs[0], game=0, *, wrong_run=False):
         raw = originals[game]
         original = JointReportExport.model_validate_json(raw)
         run = uuid4()
@@ -136,19 +139,11 @@ def verify(resources, output, *, history_only=False):
             )
             parent = product(execution)
             insert_parent(s, parent)
+        raw = complete_root(admin, runtime, proof, parent, raw, wrong_run=wrong_run)
+        originals[game] = raw
+        original = JointReportExport.model_validate_json(raw)
         with transaction(runtime, proof) as s:
-            # The immutable plan and planned parent must commit before execution.
-            # Synthetic completed root stages are fixture input, not proof of
-            # normal product execution, quota admission or provider billing.
-            for stage in ("extraction", "synthesis"):
-                parent = parent.dispatch(stage, now).settle(stage, 0, now)
-            s.execute(
-                text(
-                    "UPDATE gmi.daily_product_attempts SET state=CAST(:s AS jsonb),"
-                    "revision=revision+1 WHERE owner_user_id=:o AND attempt_id=:a"
-                ),
-                dict(s=parent.model_dump_json(), o=proof.owner, a=context.attempt_id),
-            )
+            now = s.scalar(text("SELECT clock_timestamp()"))
             assert s.scalar(
                 text("SELECT gmi.daily_product_operation(:o,:a,:h,'strategy',:r,true)"),
                 dict(
@@ -188,7 +183,25 @@ def verify(resources, output, *, history_only=False):
         with transaction(runtime, proof) as s:
             return s.scalar(REGISTER, args)
 
+    _, _, other_run = new(wrong_run=True)
+    rejected("root publication belongs to another run", lambda: submit(other_run))
     execution, target, args = new()
+    old = JointReportExport.model_validate_json(historical)
+    old_target = bind_target_collection(
+        execution,
+        ProductExecutionContext(
+            proofs[0].owner, execution.attempt_id, execution.request_sha256
+        ),
+        policy,
+        report_id=old.report.report_id,
+        original_sha256=hashlib.sha256(historical).hexdigest(),
+        original_bytes=historical,
+        now=execution.created_at,
+    )
+    rejected(
+        "same-owner same-game historical original is not this product",
+        lambda: submit(args | dict(binding=canonical(old_target))),
+    )
     if history_only:
         passed.extend(
             verify_history_only(

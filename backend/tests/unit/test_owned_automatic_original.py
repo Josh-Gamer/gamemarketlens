@@ -149,6 +149,12 @@ class OriginalOwner(ModelOwner):
         self.registered: list[AutomaticOriginalInput] = []
         self.client_threads: list[int] = []
         self.close_threads: list[int] = []
+        parent = self.start.attempt
+        for stage in ("extraction", "synthesis"):
+            parent = parent.dispatch(stage, self.clock).settle(stage, 0, self.clock)
+        self.daily_products.read.return_value = parent.bind_original(
+            self.target.original_report_id, self.target.original_sha256, self.clock
+        )
         self.daily_products.operation.side_effect = self.bind
         self.strategy.read_automatic_plan_bytes.return_value = (
             execution.model_dump_json().encode("utf-8")

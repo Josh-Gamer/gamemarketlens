@@ -41,11 +41,11 @@ has also passed actual CI and automatic deployment. The
 [original-only binding](docs/project/competition-product-integration.md#automatic-original-only-binding)
 passed focused/isolated checks, actual CI and automatic deployment. Its
 [service/product path](docs/project/competition-product-integration.md#automatic-original-only-service)
-now reuses guarded input, queue, two-role accounting and drained worker ownership
-without a fabricated collection receipt; 142 focused checks passed, with material
-CI/deployment pending. Full automatic-entry SQL acceptance, successor-schema/
-allowance admission and selected-game HTTP/composition remain implementation
-gaps, not completed enablement.
+also passed actual CI and automatic deployment. Current work binds both automatic
+paths to the [current product's root publication](docs/project/competition-product-integration.md#automatic-root-publication-binding);
+focused and isolated checks passed, with material CI/deployment pending.
+Full automatic-entry SQL acceptance, successor-schema/allowance admission and
+selected-game HTTP/composition remain implementation gaps, not completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

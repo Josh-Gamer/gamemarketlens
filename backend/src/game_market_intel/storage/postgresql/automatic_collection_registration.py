@@ -61,6 +61,9 @@ BEGIN
         RETURN gmi.competition_collection_command(p_owner,binding->>'original_report_id',
             p_run,'inspect',NULL,prior.sha256,plan,NULL);
     END IF;
+    IF gmi.automatic_product_original(p_owner,p_attempt,
+        binding->>'original_report_id',binding->>'original_sha256') IS DISTINCT FROM true
+    THEN RAISE EXCEPTION 'Automatic collection root publication differs.'; END IF;
     PERFORM gmi.validate_competition_plan(plan);
     PERFORM gmi.competition_receipts_validate(p_rows);
     SELECT a.* INTO original FROM gmi.automatic_report_artifacts a

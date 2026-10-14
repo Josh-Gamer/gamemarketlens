@@ -20,6 +20,7 @@ _INTERNAL = (
     "validate_automatic_strategy(uuid,jsonb)",
     commands.SECONDS_SIGNATURE,
     commands.STATE_SIGNATURE,
+    commands.ORIGINAL_SIGNATURE,
     "automatic_research_parent_guard()",
 )
 _RUNTIME = (authority.READ_SIGNATURE, commands.BIND_SIGNATURE, commands.READ_SIGNATURE)
@@ -73,6 +74,7 @@ def install_components(connection: Connection) -> None:
         commands.BIND,
         commands.STATE,
         commands.READ,
+        commands.ORIGINAL,
         schema.PARENT_GUARD,
         deadline,
         guard,

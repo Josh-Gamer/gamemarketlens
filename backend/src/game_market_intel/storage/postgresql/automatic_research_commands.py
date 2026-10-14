@@ -7,6 +7,33 @@ BIND_SIGNATURE = "bind_automatic_research_plan(uuid,bytea)"
 READ_SIGNATURE = "read_automatic_research_plan(uuid,uuid)"
 SECONDS_SIGNATURE = "automatic_product_seconds(jsonb)"
 STATE_SIGNATURE = "validate_automatic_product_state(jsonb)"
+ORIGINAL_SIGNATURE = "automatic_product_original(uuid,uuid,text,text)"
+
+ORIGINAL = """
+CREATE FUNCTION gmi.automatic_product_original(p_owner uuid,p_attempt uuid,p_report text,p_sha text)
+RETURNS boolean LANGUAGE sql STABLE PARALLEL SAFE SECURITY INVOKER
+SET search_path=pg_catalog,gmi,pg_temp AS $automatic_product_original$
+    -- Identity of the current product's root publication, not a fresh policy
+    -- grant. Dispatch/publication callers retain their own live guards; known
+    -- fee settlement and exact replay inspection do not use this predicate.
+    SELECT EXISTS(
+        SELECT 1 FROM gmi.automatic_research_plans e
+        JOIN gmi.daily_product_attempts a USING(owner_user_id,attempt_id)
+        JOIN gmi.daily_product_operations o USING(owner_user_id,attempt_id)
+        JOIN gmi.automatic_reports r ON r.owner_user_id=e.owner_user_id AND r.report_id=p_report
+        JOIN gmi.automatic_report_artifacts j ON j.owner_user_id=r.owner_user_id AND j.report_id=r.report_id
+        WHERE e.owner_user_id=p_owner AND e.attempt_id=p_attempt
+            AND a.state->>'kind'='report' AND a.state->>'request_sha256'=e.request_sha256
+            AND a.state#>>'{original,report_id}'=p_report
+            AND a.state#>>'{original,content_sha256}'=p_sha
+            AND o.kind='research' AND o.operation_id::text=r.safe_operation_metadata->>'run_id'
+            AND r.lifecycle_state='active' AND r.report_family='joint_game_evidence'
+            AND j.artifact_kind='json' AND j.sha256=p_sha
+            AND (SELECT count(*) FROM jsonb_array_elements(a.state->'stages') s
+                WHERE s->>'stage' IN ('extraction','synthesis') AND s->>'state'='settled')=2
+    );
+$automatic_product_original$;
+"""
 
 SECONDS = """
 CREATE FUNCTION gmi.automatic_product_seconds(p_budget jsonb)

@@ -49,6 +49,8 @@ SET search_path=pg_catalog,gmi,pg_temp AS $original_allowed$
         WHERE b.owner_user_id=p_owner AND b.run_id=p_run
             AND o.kind='strategy' AND o.operation_id=p_run
             AND b.binding->>'original_report_id'=p_report
+            AND gmi.automatic_product_original(p_owner,b.attempt_id,
+                p_report,b.binding->>'original_sha256')
             AND b.binding->>'execution_sha256'=e.sha256
             AND p_plan=e.plan->'model_plan' AND p.policy=e.plan->'policy'
             AND a.state->>'closed_at' IS NULL AND a.state->>'kind'='report'
@@ -115,6 +117,9 @@ BEGIN
         THEN RAISE EXCEPTION 'Automatic original replay differs.'; END IF;
         RETURN prior.sha256;
     END IF;
+    IF gmi.automatic_product_original(p_owner,p_attempt,
+        binding->>'original_report_id',binding->>'original_sha256') IS DISTINCT FROM true
+    THEN RAISE EXCEPTION 'Automatic original root publication differs.'; END IF;
     IF gmi.daily_product_operation(p_owner,p_attempt,execution.request_sha256,'strategy',p_run,false) IS DISTINCT FROM true
        OR EXISTS(SELECT 1 FROM gmi.competition_collection_runs WHERE run_id=p_run)
        OR EXISTS(SELECT 1 FROM gmi.strategy_attempts WHERE run_id=p_run)

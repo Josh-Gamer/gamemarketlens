@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
     bind_target_collection,
@@ -151,6 +152,30 @@ class OwnedCompetitionProduct:
                 raise ResearchCostUnavailable()
             execution.require_bound(product.context, execution.policy, self._clock())
 
+        def check_parent(parent: ProductAttempt | None) -> None:
+            if (
+                parent is None
+                or parent.owner_user_id != owner
+                or parent.attempt_id != product.context.attempt_id
+                or parent.request_sha256 != product.context.request_sha256
+                or parent.kind != "report"
+                or parent.closed_at is not None
+                or parent.execution_budget != execution.budget
+                or parent.created_at != execution.created_at
+                or self._clock() >= parent.expires_at
+                or parent.original is None
+                or parent.original.report_id != report_id
+                or parent.original.content_sha256
+                != request.selections[0].original_sha256
+                or sum(
+                    stage.stage in {"extraction", "synthesis"}
+                    and stage.state == "settled"
+                    for stage in parent.stages
+                )
+                != 2
+            ):
+                raise ResearchCostUnavailable()
+
         check()
         if (
             len(request.selections) != 1
@@ -163,6 +188,7 @@ class OwnedCompetitionProduct:
             raise ResearchCostUnavailable()
         with self._factory(owner) as uow:
             uow.daily_products.lock_execution(required=True)
+            check_parent(uow.daily_products.read(product.context.attempt_id))
             frozen = uow.strategy.read_automatic_plan_bytes(product.context)
             snapshot = uow.automatic_reports.read_active_snapshot(report_id)
             uow.rollback()
@@ -191,6 +217,7 @@ class OwnedCompetitionProduct:
         try:
             with self._factory(owner) as uow:
                 uow.daily_products.lock_execution(required=True)
+                check_parent(uow.daily_products.read(product.context.attempt_id))
                 if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
                     raise ResearchCostUnavailable()
                 uow.daily_products.operation(
