@@ -10,6 +10,9 @@ from game_market_intel.storage.postgresql import (
     automatic_collection_registration as registration,
 )
 from game_market_intel.storage.postgresql import automatic_collection_schema as schema
+from game_market_intel.storage.postgresql.automatic_candidate_install import (
+    install_components as install_candidates,
+)
 from game_market_intel.storage.postgresql.competition_collection_publication import (
     PUBLISH_SIGNATURE,
 )
@@ -146,3 +149,4 @@ def install_components(connection: Connection) -> None:
         "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner"
     )
     connection.exec_driver_sql("RESET ROLE")
+    install_candidates(connection)

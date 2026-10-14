@@ -1424,12 +1424,43 @@ reopening, prerequisite operation binding and commit-before-execution. A deadlin
 tampering test was corrected to assert the earlier identity rejection; it is
 not evidence of natural expiry. No production guard was relaxed.
 
-The synthetic completed root stages are fixture inputs, not live generation,
-billing or daily-quota admission proof. Candidate append/provenance persistence,
-publication of an evolved plan, successor catalog, normal HTTP composition and
-administrator/ordinary/long-term live acceptance remain open. These components
-install nothing on import and are not a migration or activation. No production
-SQL/configuration or provider/model call occurred. Browser checks are not
-applicable to this backend-only slice. Complete backend/Linux typing/CLI suites
-were not duplicated locally; actual material CI owns those gates. Material CI
-and automatic deployment remain pending at this record's edit.
+Material eaea92ce213256b81cd6ded1399a93756e825188 passed
+[GMI CI 799 / job 115741264949](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38530590383):
+13,677 backend tests (two skipped), complete Linux/win32 typing (1200 files),
+Ruff/format, canonical offline CLI and the final required-step assertion.
+Original Render service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA
+as dep-db7jal2jnfac73dbqf30, Live at 2026-10-14T07:56:28Z; /health/ready returned
+204 at 2026-10-14T07:58:53.7726859Z. Remaining integration is tracked below.
+
+#### Automatic candidate phase persistence
+
+The [candidate repository](../../backend/src/game_market_intel/storage/postgresql/automatic_candidates.py)
+and [installer](../../backend/src/game_market_intel/storage/postgresql/automatic_candidate_install.py)
+atomically append one candidate phase derived from the retained target discovery.
+They retain the original receipt inventory, charges, maximum budget and deadlines.
+Concurrent exact appends commit one phase; replay and phase read reconcile a lost
+acknowledgement without dispatch or renewal. Source bytes have separate retention
+and report/account retirement cleanup; immutable phase hashes and audit remain.
+Publication must carry the frozen discovery. The shared payload validator now
+accepts both automatic and legacy run shapes without dropping their protections.
+
+On October 14, 2026, the same offline runner with `--collection-targets` passed
+76 isolated PostgreSQL checks, covering rollback, tampering, owner/session
+isolation, active source turns, exact replay, evolved-plan dispatch/publication,
+source expiry/retirement, policy closure and legacy behavior. The focused
+planning/registration/transition/publication/accounting suite passed 126 tests;
+Ruff/format and complete local win32 typing passed for 1205 src/tests files.
+Initial failures exposed strict JSON parsing, a SQL JSON-operator parenthesis,
+duplicate-install guards and a missing list annotation. Fixture corrections
+covered an adapter instance call and the account deletion state constraint.
+All corrected gates passed; no assertion, permission or retention guard was
+relaxed. The original failed local logs remain outside the repository.
+
+These are synthetic component checks: completed root stages are fixture inputs,
+not real generation, billing or daily-quota admission proof. Imports install
+nothing; no successor migration or production activation is included. The async
+persistence adapter, successor catalog, daily-quota integration, normal HTTP
+composition and administrator/ordinary/long-term live acceptance remain open.
+No production SQL/configuration or provider/model call occurred. Browser checks
+are inapplicable to this backend-only change; full backend/Linux typing/CLI
+acceptance is owned by actual material CI, still pending at this record's edit.

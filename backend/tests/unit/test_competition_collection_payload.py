@@ -9,6 +9,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
+)
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
 from game_market_intel.research_reports.collection_receipt import (
     CollectionObservation,
     CollectionReceipt,
@@ -117,8 +123,23 @@ def prepared() -> tuple[CompetitionBundle, CompetitionCollectionRun, dict[str, b
     )
 
 
-def test_canonical_payload_binds_source_graph_without_mutating_inputs() -> None:
+@pytest.mark.parametrize("automatic", [False, True])
+def test_canonical_payload_binds_source_graph_without_mutating_inputs(
+    automatic: bool,
+) -> None:
     collected, run, originals = prepared()
+    if automatic:
+        budget = AutomaticProductBudget(
+            policy_revision=1, plan_sha256="a" * 64, profiles=6, histories=1
+        )
+        run = AutomaticCollectionRun.model_validate(
+            {
+                **run.model_dump(),
+                "automatic_budget": budget,
+                "deadline_at": run.created_at
+                + timedelta(seconds=budget.collection_seconds),
+            }
+        )
     before = (collected.model_dump_json(), run.model_dump_json(), dict(originals))
     payload = collection_payload(
         collected, run, expected_base=collected.base, originals=originals, now=NOW

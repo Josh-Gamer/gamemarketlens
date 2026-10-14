@@ -1,0 +1,179 @@
+"""Acknowledgement, replay and exact predecessor guards; no live source access."""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Callable
+from copy import deepcopy
+from typing import TYPE_CHECKING, Any
+from unittest.mock import Mock, patch
+from uuid import UUID
+
+import pytest
+from sqlalchemy.orm import Session
+
+from game_market_intel.research_reports.automatic_collection_plan import (
+    AutomaticCollectionBinding,
+    append_candidate_receipts,
+)
+from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
+from game_market_intel.storage.postgresql.automatic_candidate_install import (
+    authority_body,
+    publication_body,
+    retirement_body,
+)
+from game_market_intel.storage.postgresql.automatic_candidates import (
+    append_candidates,
+    read_phase,
+)
+from game_market_intel.storage.postgresql.automatic_collection_schema import AUTHORITY
+from game_market_intel.storage.postgresql.competition_collection_publication import (
+    PUBLISH,
+    RETIRE,
+)
+
+if TYPE_CHECKING:
+    from test_automatic_collection_registration import receipt
+    from test_automatic_collection_transition import finished
+    from test_automatic_research_planning import (
+        compile,
+        context,
+        discovery,
+        policy,
+        target,
+    )
+    from test_strategy_core import NOW
+else:
+    from tests.unit.test_automatic_collection_registration import receipt
+    from tests.unit.test_automatic_collection_transition import finished
+    from tests.unit.test_automatic_research_planning import (
+        compile,
+        context,
+        discovery,
+        policy,
+        target,
+    )
+    from tests.unit.test_strategy_core import NOW
+
+
+def prepared() -> tuple[
+    AutomaticResearchPlan,
+    AutomaticCollectionBinding,
+    AutomaticCollectionRun,
+    RetainedCompetitiveProfile,
+    dict[str, Any],
+]:
+    execution = compile(policy())
+    initial = target(execution)
+    prior = receipt().model_copy(update=dict(collection_receipts=finished(initial)))
+    source = discovery(initial)
+    binding, rows = append_candidate_receipts(
+        execution,
+        context(),
+        execution.policy,
+        initial,
+        prior.collection_receipts,
+        source,
+        now=NOW,
+    )
+    current = prior.model_copy(
+        update=dict(
+            binding_sha256=binding.sha256,
+            plan=binding.plan,
+            collection_receipts=rows,
+        )
+    )
+    return (
+        execution,
+        initial,
+        prior,
+        source,
+        dict(
+            binding=binding.model_dump(mode="json"),
+            receipt=current.model_dump(mode="json"),
+        ),
+    )
+
+
+def test_append_and_read_do_not_commit_or_renew_the_execution() -> None:
+    execution, initial, prior, source, result = prepared()
+    session = Mock(spec=Session)
+    with patch(
+        "game_market_intel.storage.postgresql.automatic_candidates.risk_command",
+        return_value=result,
+    ) as command:
+        phase = append_candidates(session, execution, initial, prior, source, now=NOW)
+        values = command.call_args.args[2]
+        assert values["target"] == initial.sha256
+        assert values["run"] == prior.run_id
+        assert source.content.sha256 == hashlib.sha256(values["source"]).hexdigest()
+        assert len(values["requests"]) == len(phase.receipt.plan.profiles)
+        assert read_phase(session, execution, initial, prior.run_id) == phase
+    assert phase.receipt.deadline_at == prior.deadline_at
+    assert phase.receipt.automatic_budget == execution.budget
+    session.commit.assert_not_called()
+    session.rollback.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("owner_user_id", str(UUID(int=2))),
+        ("run_id", str(UUID(int=99))),
+        ("report_id", "report-ffffffffffff"),
+        ("binding_sha256", "b" * 64),
+    ],
+)
+def test_changed_receipt_is_not_a_phase_acknowledgement(field: str, value: str) -> None:
+    execution, initial, prior, source, result = prepared()
+    altered = deepcopy(result)
+    altered["receipt"][field] = value
+    with (
+        patch(
+            "game_market_intel.storage.postgresql.automatic_candidates.risk_command",
+            return_value=altered,
+        ),
+        pytest.raises(ResearchCostUnavailable),
+    ):
+        append_candidates(
+            Mock(spec=Session), execution, initial, prior, source, now=NOW
+        )
+
+
+def test_wrong_phase_parent_cannot_reconcile_a_lost_acknowledgement() -> None:
+    execution, initial, prior, _, result = prepared()
+    result["binding"]["parent_sha256"] = "f" * 64
+    with (
+        patch(
+            "game_market_intel.storage.postgresql.automatic_candidates.risk_command",
+            return_value=result,
+        ),
+        pytest.raises(ResearchCostUnavailable),
+    ):
+        read_phase(Mock(spec=Session), execution, initial, prior.run_id)
+
+
+@pytest.mark.parametrize(
+    "transform,source",
+    [
+        (authority_body, AUTHORITY),
+        (publication_body, PUBLISH),
+        (retirement_body, RETIRE),
+    ],
+    ids=["authority", "publication", "retirement"],
+)
+def test_component_requires_exact_predecessor_and_cannot_install_twice(
+    transform: Callable[[str], str], source: str
+) -> None:
+    revised = transform(source)
+    with pytest.raises(ValueError):
+        transform(revised)
+    with pytest.raises(ValueError):
+        transform("unrecognized predecessor")

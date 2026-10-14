@@ -1,0 +1,87 @@
+"""Evolved-plan publication against an isolated database and invented evidence."""
+
+from __future__ import annotations
+
+import json
+
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from game_market_intel.research_reports.competition_bindings import collection_payload
+from game_market_intel.research_reports.competition_bundle import (
+    CandidateDecision,
+    CompetitionBundle,
+)
+from game_market_intel.research_reports.strategy_inputs import build_bundle
+from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
+from tools.verification.automatic_plan_pg import transaction
+from tools.verification.native_identity_pg import snapshot_data
+from tools.verification.strategy_fixtures import request_for
+
+
+def verify(admin, runtime, proof, phase, source, raw, command):
+    initial = snapshot_data(admin)
+    with transaction(runtime, proof) as s:
+        receipt = command(s, proof, phase.receipt, "release_unused")
+        now = s.scalar(text("SELECT clock_timestamp()"))
+        originals = {receipt.report_id: raw}
+        base = build_bundle(
+            request_for((raw,), now),
+            originals,
+            receipt.plan.model_plan.source_grants,
+            now=now,
+        )
+        bundle = CompetitionBundle(
+            base=base,
+            collected_at=now,
+            discovery=source,
+            decisions=tuple(
+                CandidateDecision(
+                    igdb_id=c.igdb_id,
+                    role=None,
+                    reason="Synthetic candidate acquisition unavailable.",
+                )
+                for c in source.content.candidates
+            ),
+            profiles=(),
+            histories=(),
+            collection_limitations=phase.binding.limitations,
+        )
+        payload = collection_payload(
+            bundle,
+            receipt,
+            expected_base=base,
+            originals=originals,
+            now=now,
+        )
+        repo = PostgresqlStrategyRepository(s, proof.owner, lambda: None)
+        saved = repo.publish_collection(receipt, payload)
+        assert saved.state == "collected" and saved.bundle_sha256 == bundle.sha256
+        assert saved.deadline_at == receipt.deadline_at
+        assert saved.collection_receipts == receipt.collection_receipts
+        assert repo.read_collection_bytes(receipt.report_id, receipt.run_id) == payload
+        assert repo.publish_collection(receipt, payload) == saved
+        s.rollback()
+    assert snapshot_data(admin) == initial
+    for change in ("omitted", "changed"):
+        try:
+            with transaction(runtime, proof) as s:
+                receipt = command(s, proof, phase.receipt, "release_unused")
+                altered = json.loads(payload)
+                if change == "omitted":
+                    altered["discovery"] = None
+                    altered["decisions"] = []
+                else:
+                    altered["discovery"]["content"]["candidates"][0]["name"] = "Changed"
+                repo = PostgresqlStrategyRepository(s, proof.owner, lambda: None)
+                repo.publish_collection(receipt, json.dumps(altered).encode())
+        except DBAPIError as error:
+            assert error.orig.sqlstate == "P0001"
+            assert "Automatic publication discovery differs." in str(error.orig)
+        else:
+            raise AssertionError(change + " discovery was published")
+        assert snapshot_data(admin) == initial
+    return [
+        "evolved candidate bundle validates, publishes, reads and replays atomically",
+        "omitted or changed frozen discovery cannot be published",
+    ]

@@ -7,6 +7,9 @@ import json
 from collections.abc import Mapping
 from datetime import datetime
 
+from game_market_intel.research_reports.automatic_collection_run import (
+    parse_collection_run,
+)
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
@@ -71,7 +74,7 @@ def collection_payload(
     """
     utc(now)
     bundle = CompetitionBundle.model_validate_json(bundle.model_dump_json())
-    receipt = CompetitionCollectionRun.model_validate_json(receipt.model_dump_json())
+    receipt = parse_collection_run(receipt.model_dump_json())
     if (
         bundle.base != expected_base
         or bundle.base.scope.subjects[0].original_report_id != receipt.report_id
