@@ -1488,8 +1488,42 @@ existing owner check earlier than intended; both fixtures were corrected without
 weakening assertions or production guards. SQL definitions are unchanged, so the
 76 isolated component checks above are reused, not claimed as a new run.
 
-Owned registration/publication composition, successor-schema catalog admission,
-daily-quota integration, normal HTTP flow and administrator/ordinary/long-term
-live acceptance remain open. No production SQL/configuration, source/model call
-or UI change is included. Actual material CI/deployment remain pending at this
-record's edit; full backend/Linux typing/CLI acceptance belongs to that CI.
+Material 2c078830011d30c6a656bdd5318acdbee4263a15 passed
+[GMI CI 801 / job 115766191051](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38538203114):
+13,707 backend tests (two skipped), Linux/win32 typing (1208 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7k94ei0phs7396u1r0, observed Live; /health/ready returned 204 at
+2026-10-14T09:05:57.0790670Z. No production SQL/configuration, source/model call
+or UI change occurred.
+
+#### Automatic owned collection
+
+The [owned collection service](../../backend/src/game_market_intel/services/owned_competition_collection.py)
+now composes guarded original reads, target registration, acknowledged candidate
+expansion and atomic publication. It reconstructs the target from the retained
+original, checks the frozen execution and source inventory, and shares the
+fixed-plan lifecycle instead of duplicating cancellation or publication rules.
+Registration and publication drain their exact worker result; unknown commits
+neither restart collection nor trigger a failure refund. The maximum source
+budget and original deadline survive expansion. No legacy per-owner catalog
+lookup supplies automatic authority.
+
+On October 14, 2026, 97 focused owned-flow/adapter/publication tests passed with
+real workers and synthetic transports. Coverage includes three synthetic owners,
+profile-only/history-only/both inventories, translated/untranslated budgets,
+wrong request/owner/session, changed originals, prior dispatch, elapsed
+registration, repeated cancellation, unknown source fees and uncertain commits.
+Complete local win32 typing passed for 1209 src/tests files; Ruff/format passed.
+Initial fixture failures retained a nonzero comparison limit without profile
+permission and an internally inconsistent operation owner; corrected fixtures
+preserved all guards. An interpreter probe initially used the wrong distribution
+name; the exact editable-install check passed without environment changes.
+
+The unchanged SQL definitions reuse the 76 isolated checks above, not a new run.
+This component neither starts models nor finishes a daily product. The normal
+HTTP path, automatic model/recovery authority, daily-quota integration and
+successor-schema admission remain required before account/live acceptance.
+No production SQL/configuration, UI change or real source/model call is included.
+Actual material CI/deployment are pending at this edit; complete backend/Linux
+typing/CLI acceptance belongs to that CI.

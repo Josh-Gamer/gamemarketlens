@@ -20,6 +20,16 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     completion_scope,
 )
+from game_market_intel.research_reports.automatic_collection_plan import (
+    AutomaticCollectionBinding,
+    bind_target_collection,
+)
+from game_market_intel.research_reports.automatic_collection_run import (
+    AutomaticCollectionRun,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.competition_bindings import history_subject
 from game_market_intel.research_reports.competition_budget import CompetitionBudget
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
@@ -41,10 +51,16 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.research_reports.strategy_inputs import build_bundle
+from game_market_intel.services.automatic_collection_accounting import (
+    AutomaticCollectionAccounting,
+)
 from game_market_intel.services.competition_accounting import (
     CompetitionCollectionAccounting,
 )
-from game_market_intel.services.competition_collection import collect_competition
+from game_market_intel.services.competition_collection import (
+    CandidateExpansion,
+    collect_competition,
+)
 from game_market_intel.services.owned_strategy import StrategyUnitOfWork
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
@@ -242,6 +258,40 @@ class OwnedCompetitionCollection:
                 )
             )
         )
+        return await self._collect_registered(
+            operation,
+            request,
+            plan,
+            accounting,
+            receipt,
+            base,
+            originals,
+            subjects,
+            started=started,
+            source_seconds=source_seconds,
+            was_cancelled=was_cancelled,
+            check=check,
+        )
+
+    async def _collect_registered(
+        self,
+        operation: ResearchCostOperation,
+        request: CompetitionRequest,
+        plan: CompetitionPlan,
+        accounting: CompetitionCollectionAccounting,
+        receipt: CompetitionCollectionRun,
+        base: StrategyBundle,
+        originals: dict[str, bytes],
+        subjects: dict[str, str],
+        *,
+        started: float,
+        source_seconds: int,
+        was_cancelled: bool,
+        check: Callable[[], None],
+        candidate_expansion: CandidateExpansion | None = None,
+    ) -> CollectedCompetition:
+        # Both fixed and automatic plans share cancellation, deadlines and
+        # publication. Registration does not create a second product lifecycle.
         if was_cancelled:
             await _drain(asyncio.create_task(accounting.close()))
             raise asyncio.CancelledError()
@@ -273,6 +323,7 @@ class OwnedCompetitionCollection:
             source_deadline=asyncio.get_running_loop().time() + remaining,
             clock=self._clock,
             check=check,
+            candidate_expansion=candidate_expansion,
         )
         # Collector owns failure closure through provider cleanup. From here we
         # own publication: drain cancellation, and never close an unknown save.
@@ -295,3 +346,147 @@ class OwnedCompetitionCollection:
         if was_cancelled:
             raise asyncio.CancelledError()
         return CollectedCompetition(bundle, saved)
+
+    def _register_automatic(
+        self,
+        operation: ResearchCostOperation,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        original: bytes,
+        check: Callable[[], None],
+    ) -> AutomaticCollectionRun:
+        product = operation.product
+        if product is None:
+            raise ResearchCostUnavailable()
+        check()
+        committing = False
+        try:
+            with (
+                authorization_scope(operation.authorization),
+                product_execution_scope(product),
+                completion_scope(False),
+                self._factory(operation.owner) as uow,
+            ):
+                uow.daily_products.lock_execution(required=True)
+                receipt = uow.strategy.register_automatic_target(
+                    execution, target, original, operation.operation_id
+                )
+                if receipt.state != "collecting" or any(
+                    row.state != "reserved" for row in receipt.collection_receipts
+                ):
+                    raise ResearchCostUnavailable()
+                check()
+                committing = True
+                uow.commit()
+            return receipt
+        except Exception:
+            if committing:
+                raise ResearchCostUncertain() from None
+            raise
+
+    async def execute_automatic(
+        self,
+        operation: ResearchCostOperation,
+        request: CompetitionRequest,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        *,
+        cancelled: Callable[[], bool] = lambda: False,
+    ) -> CollectedCompetition:
+        """Compose an admitted automatic source phase, without model admission.
+
+        The product owner must persist the execution before calling this path.
+        SQL rechecks that journal, current policy, original, session and budget;
+        a supplied plan alone cannot authorize collection or resume a prior run.
+        """
+        proof, product, plan = current_authorization(), operation.product, target.plan
+        if (
+            proof is None
+            or proof != operation.authorization
+            or proof.owner != operation.owner
+            or product is None
+            or current_product_execution(operation.owner) != product
+            or operation.execution is None
+            or operation.policy != execution.model_plan.cost
+            or target.phase != "target"
+            or target.execution_sha256 != execution.sha256
+            or plan is None
+            or plan.model_plan != execution.model_plan
+            or len(request.selections) != 1
+            or request.selections[0].report_id != target.original_report_id
+            or request.selections[0].original_sha256 != target.original_sha256
+            or request.choices
+            or request.maximum_comparisons != execution.policy.maximum_comparisons
+            or request.history_days != execution.policy.history_days
+            or request.as_of < execution.created_at
+            or not self._gate.scheduled
+            or (bool(plan.profiles) and self._profiles is None)
+            or (bool(plan.histories) and self._history is None)
+        ):
+            raise ResearchCostUnavailable()
+
+        def check() -> None:
+            execution.require_bound(product, execution.policy, self._clock())
+            plan.require_current(operation.owner, self._clock())
+            if cancelled() or self._clock() >= proof.admission_deadline:
+                raise ResearchCostUnavailable()
+
+        def prepare() -> tuple[StrategyBundle, dict[str, bytes], dict[str, str]]:
+            base, originals, subjects = self._prepare(operation, request, plan, check)
+            expected = bind_target_collection(
+                execution,
+                product,
+                execution.policy,
+                report_id=target.original_report_id,
+                original_sha256=target.original_sha256,
+                original_bytes=originals[target.original_report_id],
+                now=self._clock(),
+            )
+            if target != expected:
+                raise ResearchCostUnavailable()
+            return base, originals, subjects
+
+        check()
+        base, originals, subjects = await self._executor.run(prepare)
+        started = asyncio.get_running_loop().time()
+        source_seconds = CompetitionBudget(
+            execution.budget.profiles, execution.budget.histories
+        ).source_work_seconds
+        receipt, was_cancelled = await _drain(
+            asyncio.create_task(
+                self._executor.run(
+                    lambda: self._register_automatic(
+                        operation,
+                        execution,
+                        target,
+                        originals[target.original_report_id],
+                        check,
+                    )
+                )
+            )
+        )
+        accounting = AutomaticCollectionAccounting(
+            self._factory,
+            self._executor,
+            execution,
+            target,
+            receipt,
+            operation,
+            check=check,
+            clock=self._clock,
+        )
+        return await self._collect_registered(
+            operation,
+            request,
+            plan,
+            accounting,
+            receipt,
+            base,
+            originals,
+            subjects,
+            started=started,
+            source_seconds=source_seconds,
+            was_cancelled=was_cancelled,
+            check=check,
+            candidate_expansion=accounting if plan.profiles else None,
+        )

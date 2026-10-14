@@ -29,11 +29,12 @@ has also passed actual CI and automatic deployment. The
 [candidate persistence component](docs/project/competition-product-integration.md#automatic-candidate-phase-persistence)
 has passed isolated PostgreSQL checks, actual CI and automatic deployment.
 The [asynchronous accounting adapter](docs/project/competition-product-integration.md#automatic-asynchronous-accounting)
-passes focused collection/cancellation/accounting tests and local typing;
-its material CI/deployment are pending. Owned registration/publication
-composition, successor-schema admission, daily-quota repository integration and
-the normal product path remain implementation gaps, not configuration chores
-or completed enablement.
+has passed actual CI and automatic deployment. The
+[owned collection composition](docs/project/competition-product-integration.md#automatic-owned-collection)
+passes focused registration/collection/publication tests and local typing;
+its material CI/deployment are pending. Automatic model/recovery authority,
+successor-schema admission, daily-quota integration and the normal product path
+remain implementation gaps, not configuration chores or completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

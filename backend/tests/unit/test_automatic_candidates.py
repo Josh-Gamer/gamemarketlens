@@ -106,7 +106,7 @@ def prepared() -> tuple[
     )
 
 
-@pytest.mark.parametrize("action", ["read", "append"])
+@pytest.mark.parametrize("action", ["register", "read", "append"])
 @pytest.mark.parametrize("denied", ["owner", "session", "inactive"])
 def test_repository_phase_operations_preserve_owner_session_and_scope(
     action: str,
@@ -131,7 +131,9 @@ def test_repository_phase_operations_preserve_owner_session_and_scope(
         ) as command,
         pytest.raises((ResearchCostUnavailable, SessionAuthorizationRequired)),
     ):
-        if action == "read":
+        if action == "register":
+            repo.register_automatic_target(execution, initial, b"unread", prior.run_id)
+        elif action == "read":
             repo.read_automatic_phase(execution, initial, prior.run_id)
         else:
             repo.append_automatic_phase(execution, initial, prior, source, now=NOW)

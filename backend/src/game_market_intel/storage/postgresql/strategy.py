@@ -54,7 +54,10 @@ from game_market_intel.research_reports.strategy_receipt import (
 from game_market_intel.research_reports.strategy_versions import CollectionAction
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
-from game_market_intel.storage.postgresql import automatic_candidates
+from game_market_intel.storage.postgresql import (
+    automatic_candidates,
+    automatic_collection,
+)
 from game_market_intel.storage.postgresql.automatic_candidates import (
     AutomaticCollectionPhase,
 )
@@ -117,6 +120,21 @@ class PostgresqlStrategyRepository:
         if result.plan.model_plan.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
         return result
+
+    def register_automatic_target(
+        self,
+        execution: AutomaticResearchPlan,
+        target: AutomaticCollectionBinding,
+        original_bytes: bytes,
+        run_id: UUID,
+    ) -> AutomaticCollectionRun:
+        if execution.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_collection.register_target(
+            self._session, execution, target, original_bytes, run_id
+        )
 
     def read_automatic_phase(
         self,
