@@ -40,6 +40,7 @@ from game_market_intel.storage.postgresql.source_schedule_upgrade import body
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from tools.verification import postgresql_foundation as pg
 from tools.verification.automatic_candidate_cases import verify as candidate_cases
+from tools.verification.automatic_candidate_publication import verify_history_only
 from tools.verification.automatic_collection_cases import legacy
 from tools.verification.automatic_collection_cases import verify as source_cases
 from tools.verification.automatic_plan_fixture import canonical, prepare
@@ -53,8 +54,12 @@ from tools.verification.automatic_plan_pg import (
 from tools.verification.native_identity_pg import snapshot_data
 
 
-def verify(resources, output):
+def verify(resources, output, *, history_only=False):
     proofs, originals, policy, cost, admission = prepare(resources, output)
+    if history_only:
+        policy = policy.model_copy(
+            update=dict(profile_permission=None, maximum_comparisons=0)
+        )
     admin, runtime, url, roles, *_ = resources
     passed = []
     migration = pg.create_postgresql_engine(
@@ -183,6 +188,18 @@ def verify(resources, output):
             return s.scalar(REGISTER, args)
 
     execution, target, args = new()
+    if history_only:
+        passed.extend(
+            verify_history_only(
+                admin, runtime, proofs[0], execution, target, originals[0], args["run"]
+            )
+        )
+        result = dict(cases=passed, production_sql=0, live_calls=0)
+        (output / "automatic-history-only.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(result), flush=True)
+        return
     for field, value in (
         ("owner", proofs[1].owner),
         ("attempt", uuid4()),

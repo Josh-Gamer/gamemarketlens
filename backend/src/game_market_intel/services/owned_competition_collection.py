@@ -488,5 +488,5 @@ class OwnedCompetitionCollection:
             source_seconds=source_seconds,
             was_cancelled=was_cancelled,
             check=check,
-            candidate_expansion=accounting if plan.profiles else None,
+            candidate_expansion=accounting,
         )

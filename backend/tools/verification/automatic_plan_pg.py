@@ -442,7 +442,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--collection-targets", action="store_true")
+    parser.add_argument("--history-only", action="store_true")
     args = parser.parse_args()
+    if args.history_only and not args.collection_targets:
+        parser.error("--history-only requires --collection-targets")
     if not args.child:
         result = subprocess.run(
             [
@@ -457,6 +460,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--collection-targets"] if args.collection_targets else []),
+                *(["--history-only"] if args.history_only else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -470,7 +474,7 @@ def main():
         if args.collection_targets:
             from tools.verification.automatic_collection_pg import verify as targets
 
-            targets(resources, args.output)
+            targets(resources, args.output, history_only=args.history_only)
         else:
             verify(resources, args.output)
 

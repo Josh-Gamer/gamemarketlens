@@ -149,6 +149,7 @@ class AutomaticOwner(CollectionTransactions):
     ) -> AutomaticCollectionRun:
         self.event("publish")
         assert not completing_only() and expected == self.current.receipt
+        assert self.current.binding.phase == "candidates"
         updated = AutomaticCollectionRun.model_validate_json(
             expected.model_copy(
                 update=dict(
@@ -218,9 +219,7 @@ def test_owner_flow_reads_registers_collects_and_publishes_once(
             [] if sources == "history" else [100, 101, 102, 103]
         )
         assert db.history_calls == int(sources != "profiles")
-        assert db.strategy.append_automatic_phase.call_count == int(
-            sources != "history"
-        )
+        assert db.strategy.append_automatic_phase.call_count == 1
         assert all(t != loop_thread for t in db.validations)
         assert all(t != loop_thread for _, _, t in db.events)
         assert (
@@ -264,12 +263,12 @@ def test_unknown_commit_never_restarts_collection_or_refunds(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("where", ["register", "publish"])
+@pytest.mark.parametrize("where", ["register", "append", "publish"])
 def test_repeated_cancellation_drains_exact_registration_or_publication(
     where: str,
 ) -> None:
     async def run() -> None:
-        db = AutomaticOwner()
+        db = AutomaticOwner(sources="history" if where == "append" else "both")
         loop = asyncio.get_running_loop()
         entered, release = asyncio.Event(), threading.Event()
 
@@ -294,13 +293,42 @@ def test_repeated_cancellation_drains_exact_registration_or_publication(
         assert (
             not db.open and db.scheduler.state.active == db.scheduler.state.waiting == 0
         )
-        if where == "register":
+        if where != "publish":
             assert db.current.receipt.state == "failed"
             assert db.action_names().count("fail") == 1
-            assert db.profiles.called == []
+            assert db.profiles.called == [] and db.history_calls == 0
         else:
             assert db.current.receipt.state == "collected"
             assert "fail" not in db.action_names()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("failure", ["before", "after"])
+def test_unknown_empty_phase_commit_stops_before_history_dispatch(
+    failure: Literal["before", "after"],
+) -> None:
+    async def run() -> None:
+        db = AutomaticOwner(sources="history")
+
+        def fail() -> None:
+            if db.action_names()[-1] == "append":
+                db.fail_commit = failure
+
+        db.before_commit = fail
+        with pytest.raises(ResearchCostUncertain):
+            await db.execute()
+        assert db.action_names().count("append") == 1
+        assert db.current.binding.phase == (
+            "candidates" if failure == "after" else "target"
+        )
+        assert db.history_calls == 0 and db.profiles.called == []
+        assert db.current.receipt.state == "failed"
+        assert all(
+            r.state == "released" for r in db.current.receipt.collection_receipts
+        )
+        db.strategy.publish_collection.assert_not_called()
+        assert not db.open and db.scheduler.state.active == 0
 
     asyncio.run(run())
 

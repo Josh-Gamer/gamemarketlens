@@ -1520,10 +1520,33 @@ permission and an internally inconsistent operation owner; corrected fixtures
 preserved all guards. An interpreter probe initially used the wrong distribution
 name; the exact editable-install check passed without environment changes.
 
-The unchanged SQL definitions reuse the 76 isolated checks above, not a new run.
+Material 673d3238cb96aa3e2d32e3134eba2caa0ae9215e passed
+[GMI CI 802 / job 115786111810](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38544207328):
+13,745 backend tests (two skipped), Linux/win32 typing (1209 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7l1cmgekts73e169k0, observed Live; /health/ready returned 204 at
+2026-10-14T09:54:27.5720241Z. A probe of the wrong /ready route returned 404;
+that route is not the readiness contract.
+
+Subsequent SQL comparison exposed a history-only gap in that material version:
+the in-memory publication fixture omitted the required frozen candidate phase.
+Adding the real phase assertion first reproduced the failure. Automatic collection
+now freezes an empty candidate phase even without profile authority, preserving
+history inventory, budget and deadline; it cannot add source authority. Unknown
+append commits and repeated cancellation stop before history dispatch.
+
+The corrected flow passed 105 focused tests and complete local win32 typing
+(1209 files), plus Ruff/format after one formatting-only correction. The existing
+isolated PostgreSQL runner with `--collection-targets --history-only` passed six
+checks: installation rollback, no-profile registration, atomic rejection before
+phase freeze, unchanged frozen limits, write-free lost-acknowledgement replay,
+and independent limited-evidence read-back. This uses synthetic retained original
+evidence and releases an unused history call; it does not prove live history
+collection, model generation or billing. The 76 earlier SQL checks are reused
+for unchanged definitions. Corrective material CI/deployment remain pending.
+
 This component neither starts models nor finishes a daily product. The normal
 HTTP path, automatic model/recovery authority, daily-quota integration and
 successor-schema admission remain required before account/live acceptance.
 No production SQL/configuration, UI change or real source/model call is included.
-Actual material CI/deployment are pending at this edit; complete backend/Linux
-typing/CLI acceptance belongs to that CI.

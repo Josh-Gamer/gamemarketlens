@@ -149,11 +149,11 @@ async def _collect_competition(
         raise ValueError("Planned history service is unavailable.")
     if candidate_expansion is not None and (
         plan.version != "strategic-competition-plan-v2"
-        or len(plan.profiles) != 1
+        or len(plan.profiles) > 1
         or request.choices
     ):
         raise ValueError(
-            "Automatic expansion requires one target and no fixed choices."
+            "Automatic expansion permits at most one target and no fixed choices."
         )
 
     async def acquire_profile(igdb_id: int) -> RetainedCompetitiveProfile | None:
@@ -187,7 +187,10 @@ async def _collect_competition(
         )
         if tuple(use.igdb_id for use in expanded.profiles[1:]) != expected_ids:
             raise ValueError("Candidate inventory differs from bounded discovery.")
-        turns.append_profiles(expanded)
+        if plan.profiles:
+            turns.append_profiles(expanded)
+        elif expanded != plan:
+            raise ValueError("An empty discovery phase cannot add source authority.")
         plan = expanded
         uses = {row.igdb_id: row for row in plan.profiles}
     if discovery is not None:
