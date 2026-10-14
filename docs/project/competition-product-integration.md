@@ -1180,13 +1180,16 @@ bounded candidate calls from retained target discovery. Existing calls keep
 their identities; there is no recursive report generation, replacement search
 or automatic retry. Missing auxiliary bindings become explicit limitations.
 
-These are pure planning components, not dispatch authority or a completed
-product path. The following work remains required before formal activation:
+The planning layer and the candidate request-binding database component below
+are not dispatch authority or a completed product path. The following work
+remains required before formal activation:
 
-1. Persist the selected uniform revision and immutable execution plan atomically
-   with existing daily-risk admission. Preserve the current eligibility, account
-   status, source, session/password, quota/exemption and fee checks. Bind replay
-   to the original attempt without recollection, model work or policy refresh.
+1. Freeze/admit the successor schema and connect the candidate immutable plan
+   journal to the existing daily-risk repository in one admission transaction.
+   The isolated component proves database binding and rollback; it does not yet
+   prove normal-flow quota admission. Preserve eligibility, account status,
+   source, session/password, quota/exemption and fee checks. Bind replay to the
+   original attempt without recollection, model work or policy refresh.
 2. Persist each exact collection phase and its discovery provenance before its
    calls. Add request-scoped storage rather than overwriting an owner's fixed
    catalog. The database must independently verify owner/original linkage,
@@ -1307,3 +1310,49 @@ public /health/ready returned204 at2026-10-14T05:33:05.3044804Z.
 No production configuration, database or real provider/model work occurred.
 Public product guides remain unchanged because the planner is not yet connected
 to the running product flow.
+
+#### Request-binding component evidence
+
+The candidate [installer](../../backend/src/game_market_intel/storage/postgresql/automatic_research_install.py)
+adds versioned uniform policies, append-only control events and immutable
+owner/attempt plans. A deferred parent constraint commits each plan only with
+its exact, still-planned daily product. SQL checks the policy revision, request,
+selected-object hash, source inventory, model stages, fee reservation and
+remaining authority/session time. The strategic validator is derived from the
+actually admitted SC32 predecessor, retaining its later cost amendments.
+Runtime roles receive only guarded functions, with no direct table access.
+Disabling the current policy stops new bindings while retaining existing plans;
+replacement requires closed admission and no unfinished automatic products.
+
+Offline component acceptance on October 14, 2026:
+
+- 112 focused automatic-planning/budget/daily-usage tests passed; complete local
+  src/tests typing passed for 1193 files, with Ruff and formatting checks.
+- The [isolated PostgreSQL runner](../../backend/tools/verification/automatic_plan_pg.py)
+  passed 36 named checks against a synthetic SC32 predecessor. Coverage includes
+  installation rollback, owner/session isolation, disabled/ineligible owners,
+  malformed policy rejection, all 14 source-inventory timing combinations,
+  hash/stage/fee tampering, missing-parent and premature-execution rollback,
+  concurrent owners/games, same-request replay, and policy replacement/disable.
+  An eligible owner without a legacy per-owner strategic catalog can bind a
+  plan. These are component checks, not administrator/ordinary/long-term live
+  product acceptance or complete daily-quota repository integration.
+- The first SQL installation failed at an unparenthesized CASE expression and
+  rolled back. Five initial unit expectations omitted the existing 30-second
+  collection-finalization allowance; correcting those expectations did not
+  extend any budget. An incorrectly narrowed typing invocation could not
+  resolve existing test helper roots; the canonical complete typing run passed.
+  Final corrected runs passed; the original local failures were retained.
+
+Run the existing offline guard with the exact worktree interpreter:
+`python -X utf8 -m tools.verification.automatic_plan_pg --container <isolated-container> --output <external-evidence-directory>`
+from backend. The container must satisfy the existing isolated-database runner
+contract; this command has no production or provider/model scope.
+
+Imports install nothing, seed no policy and grant no production permission.
+The component intentionally fails the existing SC32 catalog admission after
+installation until a complete successor is frozen. Runtime composition, HTTP
+flow, collection-phase persistence and production adoption remain open. No
+browser layout changed, and no real source/model call or production SQL ran.
+Material Git/actual CI/automatic deployment are pending at this record's edit;
+this component must not be described as A/B enablement.

@@ -12,7 +12,9 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
 )
-from game_market_intel.research_reports.competition_budget import CompetitionBudget
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.models import ResearchObject
@@ -75,12 +77,17 @@ class AutomaticResearchPlan(Closed):
         return self
 
     @property
+    def budget(self) -> AutomaticProductBudget:
+        return AutomaticProductBudget(
+            policy_revision=self.policy.revision,
+            plan_sha256=self.sha256,
+            profiles=self.policy.maximum_profiles,
+            histories=self.policy.maximum_histories,
+        )
+
+    @property
     def deadline_seconds(self) -> int:
-        if not self.policy.maximum_source_calls:
-            return 1800
-        return CompetitionBudget(
-            self.policy.maximum_profiles, self.policy.maximum_histories
-        ).report_deadline_seconds
+        return self.budget.lease_seconds("report")
 
     @property
     def deadline_at(self) -> datetime:

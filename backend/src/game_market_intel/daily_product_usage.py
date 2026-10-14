@@ -19,6 +19,9 @@ from game_market_intel.product_policy import (
     PRODUCT_USAGE,
     AccountProductPolicy,
 )
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
 from game_market_intel.research_reports.competition_product_budget import (
     CompetitionProductBudget,
 )
@@ -296,7 +299,7 @@ class ProductAttempt(StrictRecord):
     window: DailyWindow
     created_at: datetime
     stages: tuple[StageCharge, ...] = Field(min_length=1, max_length=5)
-    execution_budget: CompetitionProductBudget | None = Field(
+    execution_budget: CompetitionProductBudget | AutomaticProductBudget | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     closed_at: datetime | None = None
@@ -340,9 +343,13 @@ class ProductAttempt(StrictRecord):
             self.kind not in {"report", "strategy"}
             or "strategic_synthesis" not in names
             or "strategic_review" not in names
+            or (
+                isinstance(self.execution_budget, AutomaticProductBudget)
+                and self.kind != "report"
+            )
         ):
             raise ValueError(
-                "Competition budget requires the strategic product stages."
+                "Execution budget requires its original strategic product stages."
             )
         if self.closed_at is not None:
             require_utc(self.closed_at)
