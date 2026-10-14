@@ -1,4 +1,4 @@
-"""Store capture truthfulness and cleanup with controlled execution still active."""
+"""Local Store capture truthfulness and bounded pairing cleanup."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from game_market_intel.services.steam_browser_handoff import PAIRING_TTL_SECONDS
 from game_market_intel.storage.persistence_errors import PersistenceConflictError
 
 if TYPE_CHECKING:
@@ -85,12 +86,13 @@ def test_controlled_capture_truthfulness(
     asyncio.run(run())
 
 
-def test_cancel_after_window_expiry_only_cleans_flow(
-    key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("expired", [False, True])
+def test_local_cancel_has_no_research_effects(
+    key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch, expired: bool
 ) -> None:
     async def run() -> None:
         async with store_client(key, monkeypatch) as values:
-            client, _, sources, model, _, headers, gate, now, probe, state = values
+            client, memory, sources, model, _, headers, _, _, probe, state = values
             state["case"] = "age"
             request = fixtures.selected_request("steam")
             assert (
@@ -101,7 +103,8 @@ def test_cancel_after_window_expiry_only_cleans_flow(
             )
             assert paired.status_code == 200
             issue = paired.json()["data"]
-            now[0] = gate.config.ends_at
+            if expired:
+                memory.monotonic += PAIRING_TTL_SECONDS
             before = (
                 list(probe.calls),
                 list(sources.calls),
@@ -117,9 +120,10 @@ def test_cancel_after_window_expiry_only_cleans_flow(
                     for name in ("pairing_id", "pairing_token", "bridge_nonce")
                 },
             )
-            assert (
-                await client.post(base.STORE, headers=headers, json=cancel)
-            ).status_code == 200
+            cancelled = await client.post(base.STORE, headers=headers, json=cancel)
+            assert cancelled.status_code == (409 if expired else 200)
+            if not expired:
+                assert cancelled.json()["data"]["cancelled"] is True
             assert before == (
                 probe.calls,
                 sources.calls,
@@ -130,6 +134,13 @@ def test_cancel_after_window_expiry_only_cleans_flow(
                 await client.post(
                     base.STORE, headers=headers, json=base.submit_body(issue, sources)
                 )
-            ).status_code != 200
+            ).status_code == 409
+            assert before == (
+                probe.calls,
+                sources.calls,
+                model.calls,
+                state["arrivals"],
+            )
+            assert not memory.saved
 
     asyncio.run(run())

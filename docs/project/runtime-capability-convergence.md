@@ -162,8 +162,10 @@ owns the preceding code/CI/Render evidence. This slice precedes A/B production
 adoption and does not repeat earlier capability-registry consolidation.
 
 **Checkpoint:** implementation, focused offline and isolated compatibility
-acceptance are complete; material Git/CI/Render delivery is pending. No production
-configuration, database, account, source collection or model call is included.
+acceptance are complete. Material 1bc34f32 was pushed, but actual CI failed one
+obsolete test-fixture reference; corrected CI/Render acceptance remains pending.
+No production configuration, database, account, source collection or model call
+is included.
 
 ### Removed and retained owners
 
@@ -305,6 +307,19 @@ real source/model calls and zero production SQL. Receipt:
 05f6079bb2059a6482be1876b828aab0e511afd16cf5d2e9aa1cddd755e485dc.
 The original expired fixtures and blocked SDK attempts remain failed evidence,
 not production failures or live calls. Task PostgreSQL containers are stopped.
+
+The first material CI run38512499659/job115683956317 passed formatting, lint
+and both complete typing targets; backend pytest reported 13,586 passed, two
+skipped and one failure. The retained local Store cancellation test still read
+gate.config.ends_at after its obsolete controlled-mode fixture had been removed.
+The correction tests the actual retained pairing lifecycle: active cancellation
+succeeds, expiry refuses it, and either path plus rejected resubmission performs
+no provider/model/fee work or save. It does not restore an old runtime mode.
+All 43 affected Store/continuation cases, Ruff and complete local src/tests typing
+pass. An initial test-only mypy selection lacked its source/peer discovery roots;
+the canonical src/tests invocation resolves those preparation errors without
+suppression. CLI and downstream CI steps were skipped after the failed run and
+are not passed. Fresh corrected material CI remains required.
 
 Frontend files are unchanged. Reuse B's recorded reader, keyboard, real zoom,
 narrow-screen and PDF evidence; no new browser layout claim is made. Verify

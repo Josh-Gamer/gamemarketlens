@@ -13,8 +13,10 @@ their recorded scope. Production adoption and live A/B acceptance remain open;
 code delivery is not feature activation. Preserve the separate strategic drafts.
 
 The explicitly approved [eight-mode retirement](docs/project/runtime-capability-convergence.md#october-14-old-mode-exit--approved-implementation-in-progress)
-has passed focused and isolated-database acceptance; Git/CI and deployment
-verification remain pending. Production keeps joint_trial;
+has passed focused and isolated-database acceptance. The first pushed material's
+CI found one obsolete cancellation-fixture reference; its scoped correction
+passes locally, while corrected CI/deployment verification remains pending.
+Production keeps joint_trial;
 joint_selected remains the current internal binding. Current local-page APIs,
 shared sources, CLI services and historical report/session/fee-recovery/audit
 compatibility remain. Acceptance includes joint partial/one-source/no-evidence
@@ -22,10 +24,20 @@ behavior, local development, explicit stale-configuration refusal and unchanged
 API authority. No production configuration change is part of this slice.
 
 After that slice, complete the [A/B adoption prerequisites](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
-Reuse completed evidence; prepare any missing exact permissions, owner/source/model
-plans, budgets and bounded live acceptance together. No production migration or
-new collection/model call has started. This order supersedes the earlier
-requirement to finish all B adoption before old-mode retirement.
+Reuse completed evidence. Formal A/B enablement must automatically cover every
+current and future account meeting existing research admission, including
+ordinary accounts, through normal game selection. The current owner-bound A
+plan and owner/game-bound B catalog are acceptance mechanisms, not final product
+configuration. Implement a uniform versioned policy and automatic request plans
+before formal adoption, preserving each execution's owner, subjects, request,
+source permissions, fees and audit binding. Verify administrator/ordinary use,
+future eligible accounts, concurrent games and isolation without per-account or
+per-game operator setup. Quotas/exemptions, disabled accounts and closed public
+registration remain unchanged. Prepare separate bounded live acceptance and
+formal activation payloads, with exact sources/calls/cost limits/recovery and
+only the missing approvals. No production migration or new collection/model
+call has started. This order supersedes the earlier requirement to finish all B
+adoption before old-mode retirement.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
