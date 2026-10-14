@@ -35,11 +35,13 @@ and its history-only phase correction passed actual CI and automatic deployment.
 The [automatic model/recovery component](docs/project/competition-product-integration.md#automatic-model-execution-and-recovery)
 has passed focused/isolated checks, actual CI and automatic deployment. The
 [candidate daily admission](docs/project/competition-product-integration.md#automatic-product-admission)
-now binds planning to the existing quota journal and successful commit, with
-focused tests and shared-journal PostgreSQL acceptance passed; its material
+has passed focused/shared-journal PostgreSQL checks, actual CI and automatic
+deployment. The [automatic product orchestration](docs/project/competition-product-integration.md#automatic-product-orchestration)
+now connects the frozen request to existing collection/model owners and the
+initial-report handoff, with local regression/typing checks passed; its material
 CI/deployment are pending. Automatic-entry SQL acceptance, A-only execution
-without collection, successor-schema/allowance admission and normal HTTP
-orchestration remain implementation gaps, not completed enablement.
+without collection, successor-schema/allowance admission and selected-game
+HTTP/composition remain implementation gaps, not completed enablement.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

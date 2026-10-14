@@ -1610,7 +1610,51 @@ The new automatic-entry tests substitute database responses and verify savepoint
 exception propagation; they do not prove automatic-plan SQL rollback. Its exact
 successor-catalog admission and full transaction tests remain open. Current
 SC30/SC32 databases explicitly reject this entry, and normal runtime composition
-does not enable it. Material CI/deployment for this admission change are pending.
-A-only execution without collection, successor-schema/allowance admission and
-normal HTTP orchestration remain required before account/live acceptance.
-No production SQL/config, UI change or real source/model call is included.
+does not enable it. Material 9d1a0d8fb30844865963d468d5bb3ed9264f824b passed
+[GMI CI 805 / job 115817185712](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38553600682):
+13,785 backend tests (two skipped), Linux/win32 typing (1212 files), Ruff/format,
+canonical offline CLI and the final required-step assertion. Original Render
+service srv-daj0dkm7bikc73aac6g0 automatically deployed that SHA as
+dep-db7m6r5bedkc738p5ls0, Live at 2026-10-14T11:13:13Z; /health/ready returned
+204 at 2026-10-14T11:13:43.6542226Z. A-only execution without collection,
+successor-schema/allowance admission and normal HTTP orchestration remain
+required before account/live acceptance. No production SQL/config, UI change
+or real source/model call is included.
+
+#### Automatic product orchestration
+
+The [product owner](../../backend/src/game_market_intel/services/owned_competition_product.py)
+now connects the committed automatic start to the existing collection/model
+owners. It validates the owner, attempt, request, exact stages/costs, deadline and
+saved original, derives the target outside SQL locks, and independently rereads
+the immutable plan before binding the one strategic operation. The collection
+registration retains current-policy, original-link and source-permission checks.
+Cancellation drains binding; an unknown commit stops before external work.
+No second daily reservation or product-success mark is created by this owner.
+
+The [initial report handoff](../../backend/src/game_market_intel/api/bff_initial_strategy.py)
+routes automatic starts with frozen comparison/history limits. Missing automatic
+runtime cannot fall back to a fixed per-account A catalog. Existing fixed-plan
+flows remain supported. An original-only automatic target still requires its
+bound A execution branch; the temporary refusal here is an implementation gap,
+not a new evidence-sufficiency rule or permission to enable an incomplete flow.
+
+October 14 local verification passed 129 focused product, initial-handoff,
+collection, model and admission tests, including 49 new cases. Real owners and
+workers used synthetic source/model transports and transaction doubles. Coverage
+includes three owners, profile/history/both inventories, language reservations,
+changed plans/originals, replay, expired sessions/deadlines, cancellation and
+unknown binding/source/model outcomes without repeat dispatch. These checks do
+not replace automatic-entry PostgreSQL or live account acceptance. SQL and UI
+definitions are unchanged; their existing component evidence is reused.
+
+Ruff/format and focused strict typing passed for the four changed Python files;
+complete backend, Linux/win32 typing and canonical CLI gates remain material-CI
+owned. Formatting and two explicit type annotations were corrected. Initial
+preparation used an incorrect extension-directory/test filename; the latter
+collected no tests. Focused typing also needed the existing test fixture search
+directories and an explicit optional-binding type to avoid a mypy inference
+error. Corrected checks preserved guards and assertions; no dependency or
+configuration repair occurred. Material CI/deployment for this orchestration
+change are pending. Normal selected-game HTTP/composition, original-only A,
+successor-schema/allowance admission and formal adoption remain open.

@@ -50,7 +50,7 @@ def _initial_request(
 async def execute_initial_product_strategy(
     runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
 ) -> None:
-    if product.competition_authority is None:
+    if product.competition_authority is None and product.automatic_plan is None:
         await await_worker(
             partial(execute_initial_strategy, runtime, product, report_id)
         )
@@ -59,9 +59,14 @@ async def execute_initial_product_strategy(
     if strategy is None or strategy.competition is None:
         raise ResearchCostUnavailable()
     request = await await_worker(partial(_initial_request, runtime, product, report_id))
-    competitive = CompetitionRequest.model_validate(
-        {**request.model_dump(), "version": "strategic-competition-request-v1"}
-    )
+    payload = {**request.model_dump(), "version": "strategic-competition-request-v1"}
+    if product.automatic_plan is not None:
+        policy = product.automatic_plan.policy
+        payload.update(
+            maximum_comparisons=policy.maximum_comparisons,
+            history_days=policy.history_days,
+        )
+    competitive = CompetitionRequest.model_validate(payload)
     result = await strategy.competition.execute(
         product,
         report_id,
@@ -79,7 +84,7 @@ async def execute_initial_product_strategy(
 def execute_initial_strategy(
     runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
 ) -> None:
-    if product.competition_authority is not None:
+    if product.competition_authority is not None or product.automatic_plan is not None:
         raise ResearchCostUnavailable()
     request = _initial_request(runtime, product, report_id)
     strategy, plan = runtime.strategy, product.strategy_plan

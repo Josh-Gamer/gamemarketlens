@@ -14,7 +14,10 @@ from starlette.responses import Response
 from game_market_intel.api.bff_initial_report_language import (
     publish_with_initial_language,
 )
-from game_market_intel.api.bff_initial_strategy import execute_initial_product_strategy
+from game_market_intel.api.bff_initial_strategy import (
+    execute_initial_product_strategy,
+    execute_initial_strategy,
+)
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_strategy_runtime import BffStrategyRuntime
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
@@ -23,8 +26,10 @@ from game_market_intel.services.owned_competition_product import OwnedCompetitio
 from game_market_intel.services.owned_strategy import OwnedStrategyService
 
 if TYPE_CHECKING:
+    from test_owned_automatic_product import AutomaticProductOwner
     from test_owned_competition_product import ProductOwner
 else:
+    from tests.unit.test_owned_automatic_product import AutomaticProductOwner
     from tests.unit.test_owned_competition_product import ProductOwner
 
 
@@ -66,6 +71,72 @@ def test_initial_b_uses_saved_original_and_never_runs_a_in_addition() -> None:
         history.reports.read.assert_called_once_with(
             db.product.owner_user_id, db.current.report_id
         )
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("sources", ["both", "profiles", "history"])
+def test_automatic_initial_request_uses_frozen_limits_and_no_legacy_owner(
+    sources: str,
+) -> None:
+    async def run() -> None:
+        db = AutomaticProductOwner(sources=sources)
+        report = db.target.original_report_id
+        history = Mock(spec=BffReportHistoryRuntime)
+        competition = Mock(spec=OwnedCompetitionProduct)
+        competition.execute = AsyncMock(
+            return_value=SimpleNamespace(
+                model_receipt=SimpleNamespace(
+                    state="completed", plan=db.execution.model_plan
+                )
+            )
+        )
+        history.reports.read.return_value = SimpleNamespace(
+            report_json_bytes=db.originals[report],
+            json_sha256=db.target.original_sha256,
+        )
+        history.pdf_clock.return_value = db.clock
+        legacy, client = Mock(spec=OwnedStrategyService), Mock()
+        history.strategy = BffStrategyRuntime(legacy, client, competition)
+        await execute_initial_product_strategy(history, db.start, report)
+        args, kwargs = competition.execute.call_args
+        assert args[:2] == (db.start, report)
+        request = args[2]
+        assert isinstance(request, CompetitionRequest)
+        assert request.maximum_comparisons == db.execution.policy.maximum_comparisons
+        assert request.history_days == db.execution.policy.history_days
+        assert len(request.selections) == 1 and request.choices == ()
+        assert request.selections[0].original_sha256 == db.target.original_sha256
+        assert kwargs["client_factory"] is client
+        legacy.execute.assert_not_called()
+        client.assert_not_called()
+        history.reports.read.assert_called_once_with(db.execution.owner_user_id, report)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("missing", ["strategy", "competition", "direct_legacy"])
+def test_automatic_request_cannot_fall_back_to_a_fixed_account_plan(
+    missing: str,
+) -> None:
+    async def run() -> None:
+        db = AutomaticProductOwner()
+        history = Mock(spec=BffReportHistoryRuntime)
+        legacy = Mock(spec=OwnedStrategyService)
+        history.strategy = (
+            None if missing == "strategy" else BffStrategyRuntime(legacy, Mock())
+        )
+        with pytest.raises(ResearchCostUnavailable):
+            if missing == "direct_legacy":
+                execute_initial_strategy(
+                    history, db.start, db.target.original_report_id
+                )
+            else:
+                await execute_initial_product_strategy(
+                    history, db.start, db.target.original_report_id
+                )
+        history.reports.read.assert_not_called()
+        legacy.execute.assert_not_called()
 
     asyncio.run(run())
 

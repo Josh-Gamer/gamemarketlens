@@ -13,6 +13,13 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.research_reports.automatic_collection_plan import (
+    AutomaticCollectionBinding,
+    bind_target_collection,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
@@ -109,6 +116,109 @@ class OwnedCompetitionProduct:
             run_id, owner, model.cost, authorization=proof, execution=recorder
         )
 
+    def _bind_automatic(
+        self,
+        product: ProductStart,
+        report_id: str,
+        request: CompetitionRequest,
+    ) -> tuple[ResearchCostOperation, AutomaticCollectionBinding]:
+        """Bind one committed request, never a mutable per-account catalog."""
+        execution, proof = product.automatic_plan, current_authorization()
+        owner = product.attempt.owner_user_id
+        if execution is None or proof is None:
+            raise ResearchCostUnavailable()
+        execution = AutomaticResearchPlan.model_validate_json(
+            execution.model_dump_json()
+        )
+
+        def check() -> None:
+            if (
+                product.replayed
+                or product.attempt.kind != "report"
+                or product.attempt.closed_at is not None
+                or product.competition_authority is not None
+                or product.strategy_plan != execution.model_plan
+                or product.attempt.execution_budget != execution.budget
+                or product.attempt.created_at != execution.created_at
+                or product.attempt.stages != execution.stages
+                or proof is None
+                or current_authorization() != proof
+                or proof.owner != owner
+                or current_product_execution(owner) != product.context
+                or self._clock() >= proof.admission_deadline
+            ):
+                raise ResearchCostUnavailable()
+            execution.require_bound(product.context, execution.policy, self._clock())
+
+        check()
+        if (
+            len(request.selections) != 1
+            or request.selections[0].report_id != report_id
+            or request.choices
+            or request.maximum_comparisons != execution.policy.maximum_comparisons
+            or request.history_days != execution.policy.history_days
+            or not execution.created_at <= request.as_of <= self._clock()
+        ):
+            raise ResearchCostUnavailable()
+        with self._factory(owner) as uow:
+            uow.daily_products.lock_execution(required=True)
+            frozen = uow.strategy.read_automatic_plan_bytes(product.context)
+            snapshot = uow.automatic_reports.read_active_snapshot(report_id)
+            uow.rollback()
+        # Snapshot parsing and deterministic planning must not retain SQL locks.
+        if (
+            frozen is None
+            or AutomaticResearchPlan.model_validate_json(frozen) != execution
+        ):
+            raise ResearchCostUnavailable()
+        original = snapshot.validate()
+        target = bind_target_collection(
+            execution,
+            product.context,
+            execution.policy,
+            report_id=report_id,
+            original_sha256=request.selections[0].original_sha256,
+            original_bytes=original.report_json_bytes,
+            now=self._clock(),
+        )
+        if target.plan is None:
+            # Original-only A needs its own bound execution owner. Do not fall
+            # back to a legacy account plan or claim this request completed.
+            raise ResearchCostUnavailable()
+        check()
+        run_id = self._new_id()
+        recorder = self._execution_factory(run_id, owner, proof)
+        if not isinstance(recorder, ProductModelExecutionRecorder):
+            raise ResearchCostUnavailable()
+        committing = False
+        try:
+            with self._factory(owner) as uow:
+                uow.daily_products.lock_execution(required=True)
+                if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
+                    raise ResearchCostUnavailable()
+                uow.daily_products.operation(
+                    product.context, "strategy", run_id, bind=True
+                )
+                check()
+                committing = True
+                uow.commit()
+        except Exception:
+            if committing:
+                raise ResearchCostUncertain() from None
+            raise
+        # Collection registration independently verifies current policy, session,
+        # the root report link and source permissions before any external call.
+        return (
+            ResearchCostOperation(
+                run_id,
+                owner,
+                execution.model_plan.cost,
+                authorization=proof,
+                execution=recorder,
+            ),
+            target,
+        )
+
     async def execute(
         self,
         product: ProductStart,
@@ -124,26 +234,44 @@ class OwnedCompetitionProduct:
         request = CompetitionRequest.model_validate_json(request.model_dump_json())
         if request.selections[0].report_id != report_id or cancelled():
             raise ResearchCostUnavailable()
-        operation, was_cancelled = await _drain(
-            asyncio.create_task(self._executor.run(lambda: self._bind(product)))
-        )
+        execution = product.automatic_plan
+        target: AutomaticCollectionBinding | None = None
+        if execution is None:
+            operation, was_cancelled = await _drain(
+                asyncio.create_task(self._executor.run(lambda: self._bind(product)))
+            )
+        else:
+            (operation, target), was_cancelled = await _drain(
+                asyncio.create_task(
+                    self._executor.run(
+                        lambda: self._bind_automatic(product, report_id, request)
+                    )
+                )
+            )
         if was_cancelled:
             # Only an operation link exists. The product owner closes unfinished
             # work; no source/model receipt exists to retry or invent settlement.
             raise asyncio.CancelledError()
-        authority = product.competition_authority
-        if authority is None or cancelled():
+        if cancelled():
             raise ResearchCostUnavailable()
-        collected = await self._collection.execute(
-            report_id,
-            operation,
-            request,
-            authority.plan,
-            translation_required=any(
-                stage.stage == "language" for stage in product.attempt.stages
-            ),
-            cancelled=cancelled,
-        )
+        if execution is not None and target is not None:
+            collected = await self._collection.execute_automatic(
+                operation, request, execution, target, cancelled=cancelled
+            )
+        else:
+            authority = product.competition_authority
+            if authority is None:
+                raise ResearchCostUnavailable()
+            collected = await self._collection.execute(
+                report_id,
+                operation,
+                request,
+                authority.plan,
+                translation_required=any(
+                    stage.stage == "language" for stage in product.attempt.stages
+                ),
+                cancelled=cancelled,
+            )
         if cancelled():
             raise ResearchCostUnavailable()
         return await self._models.execute(
@@ -155,4 +283,6 @@ class OwnedCompetitionProduct:
             prior=prior,
             cancelled=cancelled,
             on_response=on_response,
+            execution=execution,
+            target=target,
         )
