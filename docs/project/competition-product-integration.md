@@ -1262,15 +1262,86 @@ games for the bounded matrix. UI/health/Auth0 requests are not provider
 collection or model calls. Further user searches are separate operations,
 not secretly covered by this one-search bound.
 
-The two-account live proposal is two normally selected base-game products
-(English and Simplified Chinese) plus one independent Traditional Chinese
-translation: at most11 model calls, USD2.661452 model risk,102 content-source
-requests and up to38 separately permitted artwork requests. This includes five
-model calls per product and one USD0.255076 translation. A/B uses the same two
-strategic model stages, not another pair per comparison. These are protection
-ceilings, not expected charges, retry permission or a complete live
-authorization. Exact sample identities, supplier-purpose/retention/expiry,
-current supplier quotas and the live window remain to be frozen.
+The concrete live proposal below supersedes the earlier two-product estimate.
+It adds one ordinary-account product after switching to formal operation, so
+acceptance under a temporary audience is not presented as proof of the final
+policy. At most three products plus one independent translation mean 16 model
+calls, USD3.864640 model risk, 153 content-source requests and up to 57 separately
+permitted artwork requests. These are ceilings, not expected charges or retry
+permission. A/B uses two strategic stages per product, not per comparison.
+Current supplier quotas and exact source-use references remain preflight gates.
+
+##### Proposed adoption package
+
+Status: prepared for separate production/source-purpose/live-cost approval;
+nothing in this package is executed or activated by documentation. Reuse the
+existing primary administrator with its independently established long-term
+exemption and ordinary B; do not create accounts or alter their grants.
+
+| Step | Account / normal product action | Policy / maximum new work |
+| --- | --- | --- |
+| Bounded acceptance | Primary: select Celeste (IGDB26226), generate English; B: select Hollow Knight (IGDB14593), generate Simplified Chinese | Revision1, uniform-research-policy-v2, acceptance audience containing only their freshly verified stable owner IDs; two products, at most10 model calls/USD2.406376 |
+| Language acceptance | Primary: add Traditional Chinese to its new Celeste report | One independent translation, at most1 model call/USD0.255076; no new content collection |
+| Formal operation and confirmation | After both products and translation pass, adopt revision2/all_admitted; B selects Celeste and generates Simplified Chinese through the same normal flow | Uniform-research-policy-v3, no account/game list or calendar expiry; one confirmation product, at most5 model calls/USD1.203188 |
+| Saved use | Reopen all new reports, language/Evidence/charts and Web/PDF artwork; export the inspected language versions and compare counts, hashes and ownership | No model call or renewed content collection; artwork remains within the three-report allowance |
+
+The sample IDs come from the existing
+[Celeste acceptance](recovered-report-artwork.md#october12-authorized-celeste-replacement)
+and [Hollow Knight binding](joint-live-acceptance.md).
+Reconfirm each base-game identity through the approved normal search/preparation;
+do not silently substitute another game, repeat a failed request or regenerate
+an old report. Existing reports remain untouched. New reports remain until the
+user deletes them; the acceptance window does not become their retention limit.
+
+Proposed timing: one migration/configuration window of at most30 minutes, followed
+by one live-acceptance window of at most3 hours from its recorded start T0.
+Revision1 starts at T0 and expires at T0+3h; its source execution grants use that
+same endpoint, while normalized saved snapshots use explicit null retention.
+Each product still has its immutable2400-second deadline; admission requires
+enough remaining policy, session and password authority. The live window stops
+new test actions at its end, not by fabricating completion or zero fees.
+Revision2 starts at its actual adoption timestamp, uses strategic-source-permission-v2
+grants and null policy/source/normalized-retention cutoffs. Existing finite
+records and their independent expiry/cleanup remain unchanged.
+
+The agent constructs and validates both exact payloads; the user does not fill
+internal fields. Before any write, capture current source-use versions and
+permission flags, map each of the six admitted streams to the exact version,
+resolve the two owners through existing identity records, and record canonical
+payload hashes outside the repository. Require an empty uniform-policy catalog
+after the SC30-to-SC34 migration; an unexpected revision or source-use mismatch
+stops adoption. Use the frozen strategic-core-gpt6-v2 cost policy, three maximum
+comparisons/four IGDB profiles, one target ITAD history,365 days plus30 baseline
+days, and explicitly included/no-incremental source charges. No Render variable,
+model, subscription, daily limit or per-account/game catalog is changed.
+
+The added purposes needing confirmation are strategic model/display/export reuse
+of the six currently permitted source streams, four bounded IGDB profiles and
+one ITAD target history. Preserve each original stream's text/metric restrictions;
+do not turn denied fields on. Profile use permits normalized text and metrics;
+history supplies normalized metrics, not new review/article text. Both retain
+attribution, exact identity, saved evidence, revocation and deletion duties.
+Check the existing IGDB/ITAD/OpenCritic accounts' current quota and zero-overage
+conditions before collection; existing personal permission is reused, not
+treated as new commercial rights. An unknown quota, extra charge or conflicting
+supplier condition stops the affected live step. The prior image-license review
+and approved private Web/PDF scope apply to new image records only.
+
+Before revision1 and revision2, close new admission and drain bound work; use
+the existing operator-only configure function and independently read its bytes,
+hash, enabled revision and audit event. Reopen only the captured prior admission.
+Keep the current5/8/USD10 daily rule, exact exemptions, two shared slots,
+registration closure and disabled-account boundaries. Formal ordinary-account
+generation plus isolated newly eligible-account evidence establishes the uniform
+rule; no new real account is created merely to repeat that test.
+
+Recovery before migration commit is transaction rollback. After commit, retain
+SC34-compatible code and the migrated schema. Disable the exact current uniform
+policy, preserve all reports/claims/fees/unknown risk, and use forward repair.
+This stops new selected-game research, not only its A/B portion; saved reading
+remains available. Do not restore a lower immutable policy revision or downgrade
+the database. Each failed production step stops that window without automatic
+retry; remaining call/cost allowance is not retry authorization.
 
 Formal operation uses the same planner with all_admitted audience, no
 per-account/per-game activation and a2400-second candidate whole-product budget

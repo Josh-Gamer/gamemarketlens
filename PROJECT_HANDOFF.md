@@ -48,12 +48,14 @@ passes protected HTTP/PostgreSQL concurrency across accounts/games, queued
 cancellation/re-entry and saved/replay isolation. Fresh application ownership
 retains unknown model risk without redispatch. These are simulated-provider
 checks, not hosted capacity, OS-kill, fee-settlement or live-model acceptance.
-Batch these verified tools with the remaining adoption preparation before the
-next main push; do not make a separate status-correction push. Complete material
-CI and checksPass remain required for the eventual coherent batch.
-Next freeze distinct bounded live-acceptance/formal all-admitted payloads,
-reconcile remaining exact fault evidence and consolidate missing production
-permissions/source-purpose/cost approvals; reuse completed checks.
+The [concrete adoption package](docs/project/competition-product-integration.md#proposed-adoption-package)
+separates bounded two-account acceptance from formal all-admitted operation and
+an ordinary-account confirmation after the switch. Its three-product/one-
+translation ceiling is USD3.864640; no live call is authorized by that proposal.
+Deliver these local tools and the package as one coherent batch with actual CI,
+then request the missing exact production/source-purpose/cost approval together.
+Resolve current source-use versions, owner identities, quotas and payload hashes
+during preflight; reuse completed checks. No status-only second push is required.
 Production/live gates and the full user path remain
 open; formal operation needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
