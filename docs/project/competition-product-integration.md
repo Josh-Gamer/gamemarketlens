@@ -991,11 +991,125 @@ product test. SQL is unchanged; the existing 13-case SC32 evidence remains scope
 as recorded above. Full backend/dual-target typing/CLI belong to material CI.
 No layout changed. Production remains SC30; B activation is still separate.
 
+## Unified B reader and formal PDF — October 13, 2026 UTC
+
+**Implementation and pre-delivery evidence; production adoption is separate.**
+Based on pushed main 7a0ec85c2080c197335043a6b46d8c050197b996, the reader accepts the closed B
+projection within the existing 14-section report and Evidence navigation.
+Candidate decisions, profile provenance, all history observations and unresolved
+price differences are retained. History uses the same validated coordinates in
+SVG and vector PDF, with no interpolation or missing-as-zero substitution.
+A and ordinary PDFs retain their existing versions; B uses template v24 and
+rechecks saved identity, session and source retention before releasing bytes.
+
+Local code review and focused feedback are complete. The final A/B reader and
+report-ownership checks passed 75 cases across four files. Earlier related
+backend checks passed 47 cases and formal-PDF checks passed 13 cases; the final
+numeric-boundary review also passed all 19 strategy-core cases. The PDF checks
+cover 512 retained rows, repeated page context, long titles, exact decimals,
+missing/zero distinction, searchable text, complete links and immutable originals.
+Changed Python owners passed focused strict typing and Ruff; frontend typecheck
+and production build passed. Full suites remain actual-CI gates.
+
+Retained failures: a negative reader test exposed a missing discovery-target
+hash/time binding, now checked. Pydantic's valid scientific Decimal encoding also
+required a bounded exact-integer history parser. The final review reproduced the
+same valid scientific notation in shared price bars and a valid relative
+percentage beyond the old 13-digit limit. Both now remain readable within bounded
+numeric domains; backend source validation and frontend rendering tests retain
+tiny values, complete percentages and missing/zero distinctions. The PDF
+price-disagreement block split across pages, now kept together for the normal
+case. Fixture receipt expectations, decorative-circle counting, strict-model
+construction, test scroll mocks, Ruff formatting and focused-mypy source/import
+scope were corrected without weakening production guards.
+A stale development hot-reload closure initially downloaded English bytes under
+the Chinese fixture name; a full fixture reload corrected the binding. The failed
+file is preserved separately from the three verified downloads. The fixture's
+missing brand-font root and two unstyled B navigation controls were corrected
+before final reflow checks. Incremental fixture-edit/HMR errors are retained as
+development failures; a clean reload produced no new console warnings/errors.
+A repeated external build output collided with the intentionally exclusive bundle
+descriptor; a fresh task-owned output directory passed without changing that guard.
+
+The three downloaded PDFs matched the generated files by bytes/SHA-256 in the
+resolved Windows Downloads Known Folder: English 200025 bytes/19 pages,
+Simplified Chinese 294959/20, Traditional Chinese 306163/20. This exercises the
+actual browser download UI with a synthetic loopback PDF adapter, not production
+export or native Save As. Normal, long-title and dense/grayscale samples were
+visually inspected. Three-language Chrome reflow at 320/390/640 CSS-pixel viewport
+overrides passed with loaded brand fonts, no page overflow, keyboard Evidence
+entry/focus return, unknown-version PDF refusal and unchanged report reopening.
+Light/dark samples were inspected. A separate Chrome accessibility-tree check
+retained the named history table, column/row semantics and every observation,
+including unknown versus zero, in all three languages. Reduced-motion emulation
+kept scrolling immediate and transitions bounded to 0.01 ms; its initial
+zero-active-animation probe observed those finite transitions, not sustained
+motion. The viewport/media overrides were cleared and English restored.
+These checks do not establish OS screen-reader speech. Actual Chrome 100% and
+200% were subsequently confirmed by the user in the same fixture tab. All three
+languages passed history/comparison layout, complete observations, Evidence
+entry and keyboard focus return without page overflow or clipped controls.
+Unknown and zero remained distinct; console warnings/errors were absent.
+An initial screenshot probe used integer innerHeight and differed by 1.5 pixels
+at 200%; fractional visualViewport height agreed with the native 1920x799 PNG.
+A row-count probe after Evidence return encountered the closed disclosure;
+counts taken while each table was open retained its header and four observations.
+Neither issue required a product change or substituted viewport size for zoom.
+
+One serial, no-artwork synthetic report measured B rendering at 1.396–1.413 seconds
+under tracemalloc, with 10.97–11.96 MB traced peak allocation. The whole measuring
+process peaked at 239992832 working-set bytes, including fixtures and extraction.
+The first original-only render initializes fonts, so it is not a like-for-like
+speed comparison or a production-capacity result. Isolated minified reader/wire
+bundles grew by 20413 bytes (4744 gzip) against the exact baseline, with installed
+dependencies held constant. The complete Vite build took 5.77 seconds; no dependency
+or license was added. Existing large-chunk and dictionary duplicate-key warnings
+remain separate from this change.
+
+The new-report gap is now covered by
+[competition_pipeline](../../backend/tools/verification/competition_pipeline.py)
+and its bounded synthetic fixture. On October13 at 22:37 UTC, fresh task
+PostgreSQL18.6/SC32 and the actual protected ASGI application passed two paths:
+a complete five-stage new report, and a translation-correspondence failure
+after B completed. Both preserved the original and B analysis/history; only the
+complete product counted as a successful report. Both settled all model stages,
+released held fees/occupancy, and retained three history observations including
+unknown and zero. Status reads, idempotent replay, reopening and the successful
+Chinese PDF export made no extra model/source calls. Other-owner report,
+strategy, artifact, product-status and PDF access returned404. The PDF was
+297210 bytes/20 pages, with bound analysis hash and reference annotations.
+This is transport-synthetic persistence acceptance, not model quality, production
+capacity or actual browser zoom.
+
+Retained preparation failures: the first full-flow fixture used the predecessor
+V2 idle30 session and was correctly refused before dispatch because the B budget
+exceeded its remaining session. The corrected fixture uses the existing V3
+idle60 adoption/sign-in helper. The second attempt reached collection but its
+default HTTPX transport alias was not intercepted; the canonical offline guard
+blocked outbound access before DNS. The scoped fixture now intercepts that
+default constructor as well; socket isolation, application authorization and
+database checks remain unchanged. The third fresh-container run passed, exit0.
+Initial new-verifier Ruff line-length/format findings were corrected and both
+files passed. All three labelled task containers are stopped and retained.
+No production code or schema guard was changed to obtain this acceptance.
+
+Task-local receipts are under
+%TEMP%/gml-b-reader-2506ab12709d4741a6c2c22cefc4c0a2:
+download-receipt.json, pdf-resource-receipt.json, bundle-comparison.json,
+reflow-receipt.json, accessibility-motion-receipt.json, zoom100-receipt.json,
+zoom200-receipt.json and new-report-pipeline-3/competition-pipeline.json
+(SHA-256 34f2cff64cbdc7186bf2db45618645f0060010dd413b4c90f013df9484ef39ee).
+The new-report-pipeline-1/2/3 logs retain every attempt; expected injected-failure
+and owner-denial diagnostics remain in the passing log. Native fetch, FETCH_HEAD,
+local main, the direct remote and GitHub main agreed on the baseline above.
+At this pre-delivery checkpoint, material Git/actual-CI and deployment were still
+open; local acceptance does not preclaim them. No live collection, model call
+or production write occurred.
+
 ## Remaining required work
 
-Protected completion, admission, source/model orchestration, saved reads,
-runtime composition and saved-extension routing are implemented within their
-stated acceptance bounds. Complete UI/report/Evidence/PDF acceptance before
+The protected lifecycle is implemented within the previously stated bounds.
+Complete the current UI/report/Evidence/PDF acceptance and delivery before
 activation, including the complete running flow's session, source permission,
 timing and accounting boundaries. The former300-second
 candidate has been rejected for maximum B work; it remains a historical read
@@ -1003,9 +1117,55 @@ format only. Candidate33–53-minute report leases are bounded arithmetic, not
 observed latency, revised public policy or adopted runtime timeouts. Source
 uncertainty, execution occupancy and fee risk retain distinct lifecycles.
 
-Finish standard protected BFF/UI/report/Evidence/PDF integration and applicable
-offline/isolated/browser/Git/actual-CI gates. Live and production adoption remain
-subject to their independent bounds. Preserve all source permissions, historical
-data/session/fee recovery and audit compatibility. Then continue C/D, the selected
-quality workflow and the remaining original Goal; completed manager/runtime
-convergence is not scheduled again.
+### Next production proposal — prerequisites, not authorization
+
+The current code separates schema preparation from owner-specific B activation.
+Use this sequence to prepare the eventual approval request; it is not an
+executable production window:
+
+1. Finish material Git/actual-CI delivery after the completed reader acceptance.
+   The new-report HTTP acceptance above supplements saved-report extension evidence with initial
+   generation, B collection/models, language, completion, reopening and PDF.
+   It remains synthetic and cannot substitute for an approved live sample.
+2. Freeze a compatible delivery SHA and recovery binary, then re-read the actual
+   production predecessor and admission state within the separately approved
+   window. The proposed migration chain is
+   [r6bc0062](../../backend/alembic/versions/r6bc0062_competition_collection.py)
+   followed by
+   [r6bp0063](../../backend/alembic/versions/r6bp0063_competition_product.py).
+   Both require exact predecessor/catalog validation and quiescence. Use one
+   atomic transaction and independently admit the final catalog before restoring
+   the recorded prior admission. The existing SC31/SC32 receipts above supply
+   the rehearsed catalog and preservation checks, not a fresh production read.
+3. Migration alone enables no collection plan. Runtime composition requires the
+   SC32 capability, existing controlled joint mode and complete source/model
+   resources; it adds no new Render environment switch. With no enabled
+   owner-specific collection catalog, new products retain A. An enabled but
+   invalid/expired catalog fails instead of silently falling back to A.
+4. Prepare a separate exact activation payload before requesting approval:
+   stable owner identity; matching model plan; finite IGDB profiles and history
+   request hashes; source use/storage/display/retention permissions and deadlines;
+   source authorization reference; exact call receipts; model/token/fee limits;
+   and independently bounded live samples/calls/window. Compute product timing
+   from that inventory with the existing budget owner. Confirm enough remaining
+   session/password/grant time and ordinary daily-risk headroom. None of these
+   production values is selected by the synthetic fixture or approved here.
+5. The operator-only
+   [configure_competition_collection](../../backend/src/game_market_intel/storage/postgresql/competition_collection_registration.py)
+   writes the plan and its append-only revision. Independently read back the
+   owner, exact plan/receipts, enabled state and new revision before any approved
+   dispatch. Preserve the existing two slots, daily policy and all unrelated
+   accounts/configuration; no provider/model call belongs to schema verification.
+6. Before commit, an error rolls back the migration transaction. After commit,
+   retain SC32-compatible code and forward-repair; both migrations reject
+   downgrade. To close B admission, use the same recorded plan/receipts with
+   enabled=false through the operator function, preserving source/fee/audit
+   records. Disabling advances the revision and does not cancel or settle
+   dispatched work. Re-enabling is a new current revision, not permission to
+   replay an old attempt. Any failed production step stops its window.
+
+Complete the applicable offline/isolated/browser/Git/actual-CI gates and obtain
+the exact outstanding production/live authority. Preserve source permissions,
+historical data/session/fee recovery and audit compatibility. Then continue C/D,
+the selected quality workflow and the remaining original Goal; completed
+manager/runtime convergence is not scheduled again.

@@ -5,7 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
-from game_market_intel.research_reports.strategy_figures import StrategyFigure
+from game_market_intel.research_reports.strategy_figures import (
+    StrategyFigure,
+)
+from game_market_intel.research_reports.strategy_presentation import (
+    CompetitionPresentation,
+)
 
 if TYPE_CHECKING:
     from game_market_intel.publication.renderer import _Layout
@@ -126,6 +131,12 @@ def section(layout: _Layout, section_id: str) -> None:
     for figure in value.figures:
         if figure.section == section_id:
             _figure(layout, figure)
+    if isinstance(value, CompetitionPresentation):
+        from game_market_intel.publication.competition import (
+            section as competition_section,
+        )
+
+        competition_section(layout, section_id, value)
 
 
 def _figure(layout: _Layout, figure: StrategyFigure) -> None:
@@ -262,6 +273,12 @@ def evidence(layout: _Layout) -> None:
             subject.title + " / " + subject.role + " / " + subject.selection_reason,
             size=9,
         )
+    if isinstance(value, CompetitionPresentation):
+        from game_market_intel.publication.competition import (
+            evidence as competition_evidence,
+        )
+
+        competition_evidence(layout, value)
     for row in value.evidence:
         subject = next(
             s for s in value.scope.subjects if s.subject_id == row.subject_id
@@ -289,6 +306,10 @@ def evidence(layout: _Layout) -> None:
         layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
         layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)
         layout.paragraph("Content SHA-256: " + row.content_sha256, size=7)
+        if isinstance(value, CompetitionPresentation):
+            from game_market_intel.publication.competition import evidence_returns
+
+            evidence_returns(layout, value, row.evidence_id)
         for finding in value.findings:
             if row.evidence_id in (
                 *finding.finding.supports,

@@ -44,6 +44,26 @@ it("allows an explicitly offered isolated replacement only with a released execu
 });
 
 describe("saved strategic evidence and figures", () => {
+  it.each([
+    ["1E-12", "2E-12", 500, "100.00"],
+    ["1E-12", "1000000000", 0, "99999999999999999999900.00"],
+  ])("retains backend Decimal prices %s / %s without losing the saved reader", (target, peer, extent, relative) => {
+    const value = fixture().analysis!, bar = value.figures.find(f => f.kind === "price_bars")!;
+    bar.axis_max = peer;
+    bar.rows[0] = { ...bar.rows[0], value: target, extent };
+    bar.rows[1] = { ...bar.rows[1], value: peer, relative_to_target_percent: relative };
+    expect(isStrategyPresentation(value)).toBe(true);
+    render(<StrategySection value={value} language="en" prefix="decimal" section="pricing_and_promotions" onInspect={vi.fn()} />);
+    const rows = within(screen.getByRole("table")).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent(target);
+    expect(rows[2]).toHaveTextContent(peer);
+    expect(rows[2]).toHaveTextContent(relative + "%");
+    expect(rows[3]).not.toHaveTextContent("0.00");
+    for (const invalid of ["NaN", "Infinity", "1E+99", "1E-99", "0E+99", "1E+13", "1.234567891234567891234E-12"]) {
+      bar.axis_max = invalid;
+      expect(isStrategyPresentation(value)).toBe(false);
+    }
+  });
   it("decodes the actual HTTP receipt and preserves known costs and rejected findings", () => {
     const data = fixture(), value = data.analysis!;
     expect(value.figures).toHaveLength(2);

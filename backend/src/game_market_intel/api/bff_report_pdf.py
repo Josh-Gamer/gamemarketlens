@@ -96,11 +96,8 @@ def _pdf(
             if runtime.strategy is not None
             else None
         )
-        # The current publication schema renders A only. Never silently omit B's
-        # source/history/discovery projection while its PDF integration is pending.
+        # Bind the complete versioned projection, including B source/history data.
         saved_strategy = strategic.saved if strategic is not None else None
-        if isinstance(saved_strategy, SavedCompetition):
-            return safe_report_error(422, "pdf_unsupported")
         current_hash = (
             saved_strategy.analysis_sha256 if saved_strategy is not None else "none"
         )
@@ -117,9 +114,13 @@ def _pdf(
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
-                strategy=present_strategy(saved_strategy)
-                if saved_strategy is not None
-                else None,
+                strategy=(
+                    present_strategy(saved_strategy, now=runtime.pdf_clock())
+                    if isinstance(saved_strategy, SavedCompetition)
+                    else present_strategy(saved_strategy)
+                    if saved_strategy is not None
+                    else None
+                ),
             )
             visual = None
             if runtime.saved_visual is not None and publication.igdb_id is not None:
@@ -176,7 +177,12 @@ def _pdf(
                     or current_strategy.saved_receipt != strategic.saved_receipt
                 ):
                     raise PdfCancelled()
-            if selection is not None and translated is not None:
+                if isinstance(current_strategy.saved, SavedCompetition):
+                    # Source custody must remain valid when bytes are released.
+                    current_strategy.saved.artifact.bundle.require_retained(
+                        runtime.pdf_clock()
+                    )
+            if translated is not None and selection is not None:
                 assert runtime.translation is not None
                 selected = runtime.translation.read(
                     current.user_id,

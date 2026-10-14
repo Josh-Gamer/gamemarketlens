@@ -1143,7 +1143,19 @@ class _Layout:
                 "strategy-finding-" + row.finding.finding_id
                 for row in self.p.strategy.findings
             }
-        if not expected <= self.anchors:
+        if (
+            self.p.strategy is not None
+            and self.p.strategy.version == "strategy-reader-v2"
+        ):
+            expected |= {"competition-scope", "competition-discovery"}
+            expected |= {
+                "strategy-" + f.figure_id for f in self.p.strategy.history_figures
+            }
+            expected |= {
+                "strategy-data-" + f.figure_id for f in self.p.strategy.history_figures
+            }
+            expected |= {"strategy-" + c.conflict_id for c in self.p.strategy.conflicts}
+        if not expected.issubset(self.anchors):
             raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()
         data = self.out.getvalue()

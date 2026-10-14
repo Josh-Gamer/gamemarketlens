@@ -23,9 +23,16 @@ from game_market_intel.authentication.current_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
 )
-from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.publication.model import Publication
+from game_market_intel.research_reports.competition_artifact import (
+    SavedCompetition,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.strategy_presentation import (
+    CompetitionPresentation,
+    present_strategy,
+)
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
 
 if TYPE_CHECKING:
@@ -190,8 +197,11 @@ def test_bff_rechecks_authorization_and_retention_before_release(
     owner.strategy.execute.assert_not_called()
 
 
-def test_current_pdf_refuses_b_instead_of_exporting_an_incomplete_analysis(
-    saved: ModelOwner, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "change", ["none", "retention", "receipt", "session", "cancel"]
+)
+def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
+    saved: ModelOwner, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     assert saved.model is not None
     owner = runtime(saved)
@@ -201,8 +211,12 @@ def test_current_pdf_refuses_b_instead_of_exporting_an_incomplete_analysis(
     )
     raw = saved.originals[saved.current.report_id]
     original = JointReportExport.model_validate_json(raw)
-    owner.reports.read.return_value = SimpleNamespace(report_json_bytes=raw)
+    owner.reports.read.return_value = SimpleNamespace(
+        report_json_bytes=raw, report_markdown_bytes=b"Synthetic original"
+    )
     owner.translation = None
+    owner.saved_visual = None
+    owner.pdf = MagicMock()
     owner.strategy.service.read = Mock(
         return_value=StrategyView(
             raw,
@@ -218,11 +232,61 @@ def test_current_pdf_refuses_b_instead_of_exporting_an_incomplete_analysis(
         "report_detail",
         lambda *_: SimpleNamespace(json_export=original),
     )
+    analysis = owner.strategy.service.read.return_value.saved
+    assert isinstance(analysis, SavedCompetition)
+    cancelled = threading.Event()
+    captured: list[object] = []
+
+    def render(publication: object, *_: object, **__: object) -> bytes:
+        captured.append(publication)
+        if change == "retention":
+            owner.pdf_clock.return_value = saved.current.plan.profiles[
+                0
+            ].retention_until
+        elif change == "receipt":
+            prior = owner.strategy.service.read.return_value
+            owner.strategy.service.read.return_value = replace(
+                prior, saved_receipt=None
+            )
+        elif change == "session":
+            owner.authentication.session.mutation_guard.authorize.return_value = (
+                SessionMutationAuthorizationResult(
+                    "authorized",
+                    "retain_cookie",
+                    replace(current, session_id=UUID(int=456)),
+                )
+            )
+        elif change == "cancel":
+            cancelled.set()
+        return b"%PDF-1.7 synthetic complete B"
+
+    owner.pdf.render.side_effect = render
     with authorization_scope(None):
         response = bff_report_pdf._pdf(
-            owner, Mock(), saved.current.report_id, threading.Event()
+            owner,
+            Mock(),
+            saved.current.report_id,
+            cancelled,
+            strategy_hash=analysis.analysis_sha256,
         )
-    assert response.status_code == 422
-    assert b"pdf_unsupported" in bytes(response.body)
-    owner.pdf.lease.assert_not_called()
-    owner.pdf.render.assert_not_called()
+    assert len(captured) == 1
+    publication = captured[0]
+    assert isinstance(publication, Publication)
+    assert publication.template_version == "gamemarketlens-joint-a4-v24"
+    assert isinstance(publication.strategy, CompetitionPresentation)
+    assert publication.strategy == present_strategy(analysis, now=saved.clock)
+    assert publication.strategy.history_figures
+    assert publication.strategy.discovery is not None
+    assert len(publication.sections) == 14
+    if change == "none":
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/pdf"
+        assert response.headers["x-gml-strategy-sha256"] == analysis.analysis_sha256
+        assert response.headers["cache-control"] == "no-store"
+        assert bytes(response.body).startswith(b"%PDF")
+    else:
+        assert response.status_code == (401 if change == "session" else 503)
+        assert b"%PDF" not in bytes(response.body)
+    owner.pdf.lease.assert_called_once_with(cancelled)
+    owner.pdf.render.assert_called_once()
+    owner.strategy.execute.assert_not_called()

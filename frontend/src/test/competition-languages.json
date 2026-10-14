@@ -1,0 +1,101 @@
+{
+  "en": {
+    "version": "joint-report-translation-v2",
+    "language": "en",
+    "translations": [
+      {
+        "unit_id": "fact-d17e9fab061d",
+        "original_sha256": "705e4e0b8eae2693332a314a3c8b87f3e9063a5539a74b4c4aad7edeba8ea32c",
+        "text": "IGDB lists developers: Fictional Studio."
+      },
+      {
+        "unit_id": "fact-76d0185f7bff",
+        "original_sha256": "76eecf8373b467e927e7b4c49f94ceb3c7b8835cf98618097930b0c6a9ab750d",
+        "text": "IGDB lists platforms: PC (Microsoft Windows)."
+      },
+      {
+        "unit_id": "fact-4318efd18f51",
+        "original_sha256": "f418f11fc8e4f6d5efa2c28dbf5073fd7466e194dcda7f789db5adc2640a64f8",
+        "text": "IGDB lists genres: Puzzle. IGDB reports game_type: Main Game."
+      },
+      {
+        "unit_id": "fact-154a20edc3e5",
+        "original_sha256": "ead35557b1d1dabf3c5193e78222b269c57fca5bd67dd8185e8ab750a4efab4c",
+        "text": "IGDB lists game_modes: Co-operative."
+      },
+      {
+        "unit_id": "fact-5c2f0c667e6d",
+        "original_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "text": "A cooperative orchard puzzle with short sessions."
+      }
+    ],
+    "untranslated_unit_ids": [],
+    "coverage": "complete"
+  },
+  "zh-CN": {
+    "version": "joint-report-translation-v2",
+    "language": "zh-CN",
+    "translations": [
+      {
+        "unit_id": "fact-d17e9fab061d",
+        "original_sha256": "705e4e0b8eae2693332a314a3c8b87f3e9063a5539a74b4c4aad7edeba8ea32c",
+        "text": "IGDB 列出的开发者：Fictional Studio。"
+      },
+      {
+        "unit_id": "fact-76d0185f7bff",
+        "original_sha256": "76eecf8373b467e927e7b4c49f94ceb3c7b8835cf98618097930b0c6a9ab750d",
+        "text": "IGDB 列出的平台：PC (Microsoft Windows)。"
+      },
+      {
+        "unit_id": "fact-4318efd18f51",
+        "original_sha256": "f418f11fc8e4f6d5efa2c28dbf5073fd7466e194dcda7f789db5adc2640a64f8",
+        "text": "IGDB 列出的类型：解谜。IGDB 报告的游戏类型：本体游戏。"
+      },
+      {
+        "unit_id": "fact-154a20edc3e5",
+        "original_sha256": "ead35557b1d1dabf3c5193e78222b269c57fca5bd67dd8185e8ab750a4efab4c",
+        "text": "IGDB 列出的游戏模式：合作。"
+      },
+      {
+        "unit_id": "fact-5c2f0c667e6d",
+        "original_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "text": "一款单次游玩时间较短的合作果园解谜游戏。"
+      }
+    ],
+    "untranslated_unit_ids": [],
+    "coverage": "complete"
+  },
+  "zh-TW": {
+    "version": "joint-report-translation-v2",
+    "language": "zh-TW",
+    "translations": [
+      {
+        "unit_id": "fact-d17e9fab061d",
+        "original_sha256": "705e4e0b8eae2693332a314a3c8b87f3e9063a5539a74b4c4aad7edeba8ea32c",
+        "text": "IGDB 列出的開發者：Fictional Studio。"
+      },
+      {
+        "unit_id": "fact-76d0185f7bff",
+        "original_sha256": "76eecf8373b467e927e7b4c49f94ceb3c7b8835cf98618097930b0c6a9ab750d",
+        "text": "IGDB 列出的平台：PC (Microsoft Windows)。"
+      },
+      {
+        "unit_id": "fact-4318efd18f51",
+        "original_sha256": "f418f11fc8e4f6d5efa2c28dbf5073fd7466e194dcda7f789db5adc2640a64f8",
+        "text": "IGDB 列出的類型：解謎。IGDB 報告的遊戲類型：本體遊戲。"
+      },
+      {
+        "unit_id": "fact-154a20edc3e5",
+        "original_sha256": "ead35557b1d1dabf3c5193e78222b269c57fca5bd67dd8185e8ab750a4efab4c",
+        "text": "IGDB 列出的遊戲模式：合作。"
+      },
+      {
+        "unit_id": "fact-5c2f0c667e6d",
+        "original_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "text": "一款單次遊玩時間較短的合作果園解謎遊戲。"
+      }
+    ],
+    "untranslated_unit_ids": [],
+    "coverage": "complete"
+  }
+}

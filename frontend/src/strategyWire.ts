@@ -1,5 +1,7 @@
-import { keys, reportId, utc, uuid, type Guard } from "./bffWire";
+import { instant, keys, reportId, utc, uuid, type Guard } from "./bffWire";
 import { JOINT_SECTIONS } from "./jointReport";
+import { competitionScope, competitionExtras, competitionRelations, type CompetitionPresentation } from "./competitionWire";
+import { text, key, hash, integer, one, list, ids, decimal, wording } from "./strategyWirePrimitives";
 
 export type Wording = { en: string; zh_cn: string; zh_tw: string };
 export type StrategyRole = "target" | "direct_competitor" | "experience_reference" | "commercial_reference";
@@ -42,14 +44,16 @@ export interface StrategyFigure {
   method: string; rows: StrategyFigureRow[]; axis_max: string | null;
   dataset_sha256: string; specification_sha256: string;
 }
-export interface StrategyPresentation {
+export interface StrategyPresentationV1 {
   version: "strategy-reader-v1"; analysis_id: string; analysis_sha256: string; generated_at: string;
   synthetic: boolean; scope: StrategyScope; findings: ReviewedFinding[]; executive_finding_ids: string[];
   figures: StrategyFigure[]; evidence: StrategyEvidence[]; excluded_findings: number;
   role_input_hashes: [string, string]; role_output_hashes: [string, string];
 }
+export type StrategyPresentation = StrategyPresentationV1 | CompetitionPresentation;
 export interface StrategyData {
-  report_id: string; original_sha256: string;
+  report_id: string;
+  original_sha256: string;
   state: "closed" | "not_requested" | "reserved" | "running" | "completed" | "failed" | "uncertain";
   attempt_id: string | null; saved_attempt_id: string | null; execution_available: boolean;
   analysis: StrategyPresentation | null;
@@ -60,23 +64,9 @@ export interface StrategyRequest {
   purpose: string; platform: "Windows"; region: "US"; as_of: string; recent_days: number; history_days: number;
   selections: { report_id: string; original_sha256: string; role: StrategyRole; selection_reason: string }[];
 }
-const text = (v: unknown, max = 1600): v is string => typeof v === "string" && v.length > 0 && v.length <= max;
-const key = (v: unknown): v is string => typeof v === "string" && /^[a-z][a-z0-9_-]{0,79}$/.test(v);
-const hash = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
-const integer = (v: unknown, min: number, max: number): v is number => Number.isSafeInteger(v) && Number(v) >= min && Number(v) <= max;
-const one = (v: unknown, values: readonly unknown[]) => values.includes(v);
-const list = <T>(v: unknown, guard: Guard<T>, min: number, max: number): v is T[] =>
-  Array.isArray(v) && v.length >= min && v.length <= max && v.every(guard);
-const ids = (v: unknown, min = 0, max = 192): v is string[] => list(v, key, min, max) && new Set(v).size === v.length;
 const section = (v: unknown) => one(v, JOINT_SECTIONS);
 const confidence = (v: unknown) => one(v, ["limited", "moderate", "strong"]);
 const nullableText = (v: unknown, max = 1600) => v === null || text(v, max);
-const decimal = (v: unknown): v is string => typeof v === "string" &&
-  /^-?\d{1,13}(?:\.\d{1,20})?$/.test(v) && Number.isFinite(Number(v));
-const wording = (v: unknown): v is Wording => keys(v, ["en", "zh_cn", "zh_tw"]) &&
-  text(v.en) && text(v.zh_cn) && text(v.zh_tw) &&
-  [v.zh_cn, v.zh_tw].every(s => JSON.stringify(s.match(/[0-9]+(?:[.,][0-9]+)*/g)) ===
-    JSON.stringify((v.en as string).match(/[0-9]+(?:[.,][0-9]+)*/g)));
 const subject = (v: unknown): v is StrategySubject => keys(v, ["subject_id", "title", "role",
   "original_sha256", "original_report_id", "identity", "selection_reason"]) && key(v.subject_id) &&
   text(v.title, 300) && one(v.role, ["target", "direct_competitor", "experience_reference", "commercial_reference"]) &&
@@ -126,7 +116,8 @@ const row = (v: unknown): v is StrategyFigureRow => keys(v, ["subject_id", "labe
   key(v.subject_id) && text(v.label, 300) && ids(v.evidence_ids) && (v.metric_id === null || key(v.metric_id)) &&
   (v.value === null || decimal(v.value) && Number(v.value) >= 0) && nullableText(v.text, 6000) &&
   nullableText(v.missing_reason, 300) && (v.extent === null || integer(v.extent, 0, 1000)) &&
-  (v.relative_to_target_percent === null || decimal(v.relative_to_target_percent));
+  // Source bounds allow a 1E-12 target and a 1E9 peer; keep the full percentage.
+  (v.relative_to_target_percent === null || decimal(v.relative_to_target_percent, 24));
 const figure = (v: unknown): v is StrategyFigure => keys(v, ["figure_id", "kind", "section", "title",
   "caption", "limitations", "unit", "scope", "method", "rows", "axis_max", "dataset_sha256",
   "specification_sha256"]) && key(v.figure_id) && wording(v.title) && wording(v.caption) &&
@@ -142,22 +133,32 @@ const figure = (v: unknown): v is StrategyFigure => keys(v, ["figure_id", "kind"
       v.rows.every(r => r.value === null && r.extent === null && (r.text === null) === (r.missing_reason !== null)));
 export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is StrategyPresentation => {
   if (!keys(v, ["version", "analysis_id", "analysis_sha256", "generated_at", "synthetic", "scope",
-    "findings", "executive_finding_ids", "figures", "evidence", "excluded_findings", "role_input_hashes", "role_output_hashes"]) ||
-    v.version !== "strategy-reader-v1" || !key(v.analysis_id) || !hash(v.analysis_sha256) ||
-    !utc(v.generated_at) || typeof v.synthetic !== "boolean" || !scope(v.scope) ||
+    "findings", "executive_finding_ids", "figures", "evidence", "excluded_findings", "role_input_hashes", "role_output_hashes",
+    ...(typeof v === "object" && v !== null && "version" in v && v.version === "strategy-reader-v2" ?
+      ["history_figures", "discovery", "conflicts"] : [])]) ||
+    !one(v.version, ["strategy-reader-v1", "strategy-reader-v2"]) || !key(v.analysis_id) || !hash(v.analysis_sha256) ||
+    !utc(v.generated_at) || typeof v.synthetic !== "boolean" ||
+    !((v.version === "strategy-reader-v2" && competitionScope(v.scope, subject)) ||
+      (v.version === "strategy-reader-v1" && scope(v.scope))) ||
     !list(v.findings, reviewed, 0, 16) || !ids(v.executive_finding_ids, 0, 3) ||
     !list(v.figures, figure, 0, 2) || !list(v.evidence, evidence, 0, 192) ||
     !integer(v.excluded_findings, 0, 16) || !list(v.role_input_hashes, hash, 2, 2) ||
     !list(v.role_output_hashes, hash, 2, 2)) return false;
   const selectedScope = v.scope;
-  const subjects = new Map(selectedScope.subjects.map(s => [s.subject_id, s]));
+  if (v.version === "strategy-reader-v2" && (!competitionExtras(v) || !competitionRelations({
+    scope: selectedScope, evidence: v.evidence, history_figures: v.history_figures, discovery: v.discovery, conflicts: v.conflicts
+  }))) return false;
+  const subjects = new Map<string, StrategySubject | import("./competitionWire").CollectedSubject>(selectedScope.subjects.map(s => [s.subject_id, s]));
   const facts = new Map(v.evidence.map(e => [e.evidence_id, e]));
   const findings = new Set(v.findings.map(f => f.finding.finding_id));
   return facts.size === v.evidence.length && findings.size === v.findings.length &&
     new Set(v.figures.map(f => f.figure_id)).size === v.figures.length &&
     v.executive_finding_ids.every(id => findings.has(id)) &&
-    v.evidence.every(e => subjects.get(e.subject_id)?.original_sha256 === e.original_sha256 &&
-      Date.parse(e.retrieved_at) <= Date.parse(selectedScope.as_of)) &&
+    v.evidence.every(e => {
+      const s = subjects.get(e.subject_id);
+      return s && (v.version === "strategy-reader-v2" || "original_sha256" in s && s.original_sha256 === e.original_sha256) &&
+        instant(e.retrieved_at)! <= instant(selectedScope.as_of)!;
+    }) &&
     v.findings.every(({ finding: f }) => f.subject_ids.every(id => subjects.has(id)) &&
       [...f.supports, ...f.counterevidence].every(id => {
         const e = facts.get(id); return e?.model_allowed && f.subject_ids.includes(e.subject_id);

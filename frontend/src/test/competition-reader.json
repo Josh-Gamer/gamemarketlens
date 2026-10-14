@@ -1,0 +1,492 @@
+{
+  "version": "strategy-reader-v2",
+  "analysis_id": "strategy-00000000000000000000000000000388",
+  "analysis_sha256": "68c8b8cc06f43c90b4b2be14b253e01d1d7bde8634aadffb0abb736bcf329353",
+  "generated_at": "2026-10-05T18:00:00Z",
+  "synthetic": true,
+  "scope": {
+    "purpose": "Evaluate a short cooperative puzzle for a publisher discussion",
+    "platform": "Windows",
+    "region": "US",
+    "as_of": "2026-10-05T18:00:00Z",
+    "recent_days": 90,
+    "history_days": 365,
+    "subjects": [
+      {
+        "subject_id": "subject-0",
+        "title": "Orchard Relay",
+        "role": "target",
+        "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+        "original_report_id": "report-19cdc094695a",
+        "identity": "IGDB:100",
+        "selection_reason": "Selected for puzzle play; demand remains unmeasured."
+      },
+      {
+        "origin": "direct_source_collection",
+        "subject_id": "igdb-101",
+        "title": "Original invented profile 101",
+        "role": "direct_competitor",
+        "identity": "IGDB:101",
+        "selection_reason": "Shared mechanics",
+        "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+        "discovery_locator": "/similar_games/0"
+      },
+      {
+        "origin": "direct_source_collection",
+        "subject_id": "igdb-102",
+        "title": "Original invented profile 102",
+        "role": "experience_reference",
+        "identity": "IGDB:102",
+        "selection_reason": "Session reference",
+        "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+        "discovery_locator": "/similar_games/1"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "finding": {
+        "finding_id": "finding-position",
+        "section": "product_positioning",
+        "kind": "analysis_judgement",
+        "text": {
+          "en": "Short cooperative sessions are a positioning hypothesis.",
+          "zh_cn": "短时合作体验是一项定位假设。",
+          "zh_tw": "短時合作體驗是一項定位假設。"
+        },
+        "rationale": {
+          "en": "The selected descriptions distinguish session length and cooperation.",
+          "zh_cn": "所选描述在时长与合作方式上存在差异。",
+          "zh_tw": "所選描述在時長與合作方式上存在差異。"
+        },
+        "subject_ids": [
+          "subject-0"
+        ],
+        "supports": [
+          "e-0-fact-d17e9fab061d"
+        ],
+        "counterevidence": [],
+        "confidence": "limited",
+        "limitations": {
+          "en": "Descriptions do not establish demand.",
+          "zh_cn": "产品描述不能证明需求。",
+          "zh_tw": "產品描述不能證明需求。"
+        },
+        "condition": null,
+        "validation_metric": null,
+        "stop_condition": null,
+        "priority": null
+      },
+      "review": {
+        "finding_id": "finding-position",
+        "status": "limited",
+        "reason": {
+          "en": "Descriptions support comparison, not market demand.",
+          "zh_cn": "描述支持比较，但不能证明市场需求。",
+          "zh_tw": "描述支持比較，但不能證明市場需求。"
+        },
+        "checked_evidence_ids": [
+          "e-0-fact-d17e9fab061d"
+        ]
+      },
+      "confidence": "limited"
+    }
+  ],
+  "executive_finding_ids": [
+    "finding-position"
+  ],
+  "figures": [
+    {
+      "figure_id": "figure-positioning",
+      "kind": "positioning_matrix",
+      "section": "competitor_comparison",
+      "title": {
+        "en": "Source-described positioning",
+        "zh_cn": "来源描述的产品定位",
+        "zh_tw": "來源描述的產品定位"
+      },
+      "caption": {
+        "en": "Compare the retained descriptions and their distinct subjects.",
+        "zh_cn": "比较所保留的描述及其各自主体。",
+        "zh_tw": "比較所保留的描述及其各自主體。"
+      },
+      "limitations": {
+        "en": "Original source wording; unknown is not absence. Selection does not establish a whole-market comparison.",
+        "zh_cn": "保留来源原文；未知不代表不存在。所选样本不代表整个市场。",
+        "zh_tw": "保留來源原文；未知不代表不存在。所選樣本不代表整個市場。"
+      },
+      "unit": "source text",
+      "scope": "Windows / US / 2026-10-05T18:00:00+00:00",
+      "method": "retained-positioning-matrix-v1",
+      "rows": [
+        {
+          "subject_id": "subject-0",
+          "label": "Orchard Relay",
+          "evidence_ids": [
+            "e-0-fact-5c2f0c667e6d"
+          ],
+          "metric_id": null,
+          "value": null,
+          "text": "A cooperative orchard puzzle with short sessions.",
+          "missing_reason": null,
+          "extent": null,
+          "relative_to_target_percent": null
+        },
+        {
+          "subject_id": "igdb-101",
+          "label": "Original invented profile 101",
+          "evidence_ids": [
+            "e-profile-igdb-101-summary"
+          ],
+          "metric_id": null,
+          "value": null,
+          "text": "Invented cooperative workshop with bounded sessions 101.",
+          "missing_reason": null,
+          "extent": null,
+          "relative_to_target_percent": null
+        },
+        {
+          "subject_id": "igdb-102",
+          "label": "Original invented profile 102",
+          "evidence_ids": [
+            "e-profile-igdb-102-summary"
+          ],
+          "metric_id": null,
+          "value": null,
+          "text": "Invented cooperative workshop with bounded sessions 102.",
+          "missing_reason": null,
+          "extent": null,
+          "relative_to_target_percent": null
+        }
+      ],
+      "axis_max": null,
+      "dataset_sha256": "02ad06fcd1e6f14de7f250b13d86ce45076a0bda4850bfa432993104c01ec0e5",
+      "specification_sha256": "e5bdcda254f6eab39d744cfe536ac93029a6bbb8747d0bd9637ccbbd59af15f3"
+    }
+  ],
+  "history_figures": [
+    {
+      "version": "strategy-history-figure-v1",
+      "figure_id": "history-subject-0",
+      "subject_id": "subject-0",
+      "evidence_id": "e-history-subject-0",
+      "kind": "price_history",
+      "method": "dated-change-log-points-v1",
+      "snapshot_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+      "window_start": "2026-09-04T18:00:00Z",
+      "window_end": "2026-10-05T18:00:00Z",
+      "currency": "USD",
+      "shop": 61,
+      "platform": "Windows",
+      "country": "US",
+      "points": [
+        {
+          "locator": "/events/0",
+          "observed_at": "2026-09-04T18:00:00Z",
+          "value": "20",
+          "x": 0,
+          "y": 606,
+          "annotate": true
+        },
+        {
+          "locator": "/events/1",
+          "observed_at": "2026-09-15T18:00:00Z",
+          "value": null,
+          "x": 355,
+          "y": null,
+          "annotate": false
+        },
+        {
+          "locator": "/events/2",
+          "observed_at": "2026-09-25T18:00:00Z",
+          "value": "0",
+          "x": 677,
+          "y": 0,
+          "annotate": true
+        },
+        {
+          "locator": "/events/3",
+          "observed_at": "2026-10-05T18:00:00Z",
+          "value": "30",
+          "x": 1000,
+          "y": 909,
+          "annotate": true
+        }
+      ],
+      "baseline_locator": null,
+      "baseline_observed_at": null,
+      "baseline_value": null,
+      "axis_max": "33.00",
+      "observed_minimum": "0",
+      "observed_maximum": "30",
+      "missing_count": 1,
+      "title": {
+        "en": "Observed price changes",
+        "zh_cn": "已观察的价格变化",
+        "zh_tw": "已觀察的價格變化"
+      },
+      "limitation": {
+        "en": "Change-log observations, not daily availability. No interpolation, endpoint extension or time-weighted mean. A preceding observation is separate from this window.",
+        "zh_cn": "价格变化日志并不证明每日可购。无插值、端点延长或时间加权均价；窗口前观察单独列示。",
+        "zh_tw": "價格變化日誌並不證明每日可購。無插值、端點延長或時間加權均價；視窗前觀察單獨列示。"
+      },
+      "dataset_sha256": "20a9a8e3f8f99a9484ea2dd8e7844cc36ba8c8a7780069445530d0472fe64669",
+      "specification_sha256": "b3f0efa1624c5bf46d756d236c02b8f8400b756b9346d3ec1f17b2938814976b"
+    }
+  ],
+  "discovery": {
+    "assessments": [
+      {
+        "igdb_id": 100,
+        "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "platforms": [
+          "PC (Microsoft Windows)"
+        ],
+        "genres": [
+          "Simulator"
+        ],
+        "game_modes": [
+          "Co-operative"
+        ]
+      },
+      {
+        "igdb_id": 101,
+        "source_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "platforms": [
+          "PC (Microsoft Windows)"
+        ],
+        "genres": [
+          "Simulator"
+        ],
+        "game_modes": [
+          "Co-operative"
+        ]
+      },
+      {
+        "igdb_id": 102,
+        "source_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "platforms": [
+          "PC (Microsoft Windows)"
+        ],
+        "genres": [
+          "Simulator"
+        ],
+        "game_modes": [
+          "Co-operative"
+        ]
+      }
+    ],
+    "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+    "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+    "retrieved_at": "2026-10-05T18:00:00Z",
+    "state": "returned",
+    "received_count": 3,
+    "omitted_count": 0,
+    "candidates": [
+      {
+        "igdb_id": 101,
+        "title": "Original invented profile 101",
+        "url": "https://www.igdb.com/games/original-competitive-fixture-101",
+        "locator": "/similar_games/0",
+        "basis": "provider_similar_games"
+      },
+      {
+        "igdb_id": 102,
+        "title": "Original invented profile 102",
+        "url": "https://www.igdb.com/games/original-competitive-fixture-102",
+        "locator": "/similar_games/1",
+        "basis": "provider_similar_games"
+      },
+      {
+        "igdb_id": 103,
+        "title": "Original invented profile 103",
+        "url": "https://www.igdb.com/games/original-competitive-fixture-103",
+        "locator": "/similar_games/2",
+        "basis": "provider_similar_games"
+      }
+    ],
+    "decisions": [
+      {
+        "igdb_id": 101,
+        "role": "direct_competitor",
+        "reason": "Shared mechanics"
+      },
+      {
+        "igdb_id": 102,
+        "role": "experience_reference",
+        "reason": "Session reference"
+      },
+      {
+        "igdb_id": 103,
+        "role": null,
+        "reason": "Outside the selected scope"
+      }
+    ]
+  },
+  "conflicts": [
+    {
+      "conflict_id": "conflict-2e41421e7baf4f8d10e7c63d",
+      "subject_id": "subject-0",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "currency": "USD",
+      "region": "US",
+      "platform": "Windows",
+      "shop": "itad-shop-61",
+      "quote_value": "20.00",
+      "history_value": "30",
+      "evidence_ids": [
+        "e-0-fact-e38b7fdc50b1",
+        "e-history-subject-0"
+      ],
+      "history_locator": "/events/3",
+      "note": {
+        "en": "Saved quote and history observation disagree for this subject, market, shop and UTC time. Product or edition mappings may differ. Inspect both sources before using either value for comparison; no value supersedes the other.",
+        "zh_cn": "已保存报价与历史观察在此主体、市场、商店和 UTC 时间下数值不同。商品或版本映射可能不同。比较前请核查两份来源；任何一项都不覆盖另一项。",
+        "zh_tw": "已儲存報價與歷史觀察在此主體、市場、商店和 UTC 時間下數值不同。商品或版本對應可能不同。比較前請核查兩份來源；任何一項都不覆蓋另一項。"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "e-0-fact-d17e9fab061d",
+      "subject_id": "subject-0",
+      "source_id": "s-0-src-77aa97a62275",
+      "source_url": "https://www.igdb.com/games/strategy-0",
+      "attribution": "IGDB — third-party metadata",
+      "original_fact_id": "fact-d17e9fab061d",
+      "locator": "json:igdb_game_profile_source_v1#/developers",
+      "section": "game_profile",
+      "statement": "IGDB lists developers: Fictional Studio.",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "retrieved_snapshot",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+      "content_sha256": "705e4e0b8eae2693332a314a3c8b87f3e9063a5539a74b4c4aad7edeba8ea32c",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    },
+    {
+      "evidence_id": "e-0-fact-5c2f0c667e6d",
+      "subject_id": "subject-0",
+      "source_id": "s-0-src-77aa97a62275",
+      "source_url": "https://www.igdb.com/games/strategy-0",
+      "attribution": "IGDB — third-party metadata",
+      "original_fact_id": "fact-5c2f0c667e6d",
+      "locator": "/summary",
+      "section": "product_positioning",
+      "statement": "A cooperative orchard puzzle with short sessions.",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "retrieved_snapshot",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+      "content_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    },
+    {
+      "evidence_id": "e-0-fact-e38b7fdc50b1",
+      "subject_id": "subject-0",
+      "source_id": "s-0-src-4740b2c38787",
+      "source_url": "https://isthereanydeal.com/game/strategy-0/info/",
+      "attribution": "IsThereAnyDeal — dated US/Windows offers",
+      "original_fact_id": "fact-e38b7fdc50b1",
+      "locator": "/offers/0",
+      "section": "pricing_and_promotions",
+      "statement": "{\"country\":\"US\",\"shop\":{\"id\":61,\"name\":\"Steam\"},\"price\":{\"amount\":\"20.00\",\"amountInt\":2000,\"currency\":\"USD\"},\"regular\":{\"amount\":\"20.00\",\"amountInt\":2000,\"currency\":\"USD\"},\"cut\":0,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-10-05T18:00:00Z\",\"expiry\":null,\"url\":\"https://store.steampowered.com/app/1000/\"}",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "source_observation",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+      "content_sha256": "6f70c38f6545bc4bf5d68985f610bdcb54b15d91c6fb472747db9c36a98fe847",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    },
+    {
+      "evidence_id": "e-profile-igdb-101-summary",
+      "subject_id": "igdb-101",
+      "source_id": "s-profile-igdb-101",
+      "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+      "attribution": "IGDB",
+      "original_fact_id": "profile-summary",
+      "locator": "/profile/summary",
+      "section": "product_positioning",
+      "statement": "Invented cooperative workshop with bounded sessions 101.",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "retrieved_snapshot",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+      "content_sha256": "1cdb0c32df1a6dd79204f35d0bd3113144b42610cd9a83fbcad3e4bcc8ce8556",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    },
+    {
+      "evidence_id": "e-profile-igdb-102-summary",
+      "subject_id": "igdb-102",
+      "source_id": "s-profile-igdb-102",
+      "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+      "attribution": "IGDB",
+      "original_fact_id": "profile-summary",
+      "locator": "/profile/summary",
+      "section": "product_positioning",
+      "statement": "Invented cooperative workshop with bounded sessions 102.",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "retrieved_snapshot",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+      "content_sha256": "2f209eadb924085acbeacfb871a0dcde04035ff7d0f60228bba8e5db75cc82ed",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    },
+    {
+      "evidence_id": "e-history-subject-0",
+      "subject_id": "subject-0",
+      "source_id": "s-history-subject-0",
+      "source_url": "https://api.isthereanydeal.com/games/history/v2",
+      "attribution": "IsThereAnyDeal / Steam",
+      "original_fact_id": "history-summary",
+      "locator": "/events",
+      "section": "pricing_and_promotions",
+      "statement": "{\"country\":\"US\",\"coverage\":\"change_log_only\",\"currency\":\"USD\",\"extrema_locators\":[\"/events/2\",\"/events/3\"],\"locator_limit\":12,\"maximum\":\"30\",\"method\":\"observed-change-extrema-v1\",\"minimum\":\"0\",\"missing_count\":1,\"observation_count\":4,\"platform\":\"Windows\",\"shop\":61,\"window_end\":\"2026-10-05T18:00:00+00:00\",\"window_start\":\"2026-09-04T18:00:00+00:00\"}",
+      "observed_at": "2026-10-05T18:00:00Z",
+      "time_basis": "retrieved_snapshot",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "original_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+      "content_sha256": "6d3eb7e51fcdda8ce3ce8679498d578f64b739288164e744a012035da450d690",
+      "nature": "source_fact",
+      "reading_extent": "retained_fact",
+      "model_allowed": true,
+      "web_allowed": true,
+      "pdf_allowed": true
+    }
+  ],
+  "excluded_findings": 1,
+  "role_input_hashes": [
+    "8fba52fe7545d6a40a980cd13f8fca45bcb686ccfcb14b7ebc175b6da983fb57",
+    "fe76364b005e46fa8f72c544d1edebb5bc69ed6008c4855ae4c54b0cb15cd9a8"
+  ],
+  "role_output_hashes": [
+    "6376bc1dec6ddfdc5323f59fbd29f5ea01fdda7a231b93e528d4172e57c041c7",
+    "3540a6791e9a712c7a5e4ac3194429f7cec7fd97552f63e9cca713750af6a58c"
+  ]
+}

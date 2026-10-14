@@ -279,6 +279,41 @@ def test_independent_price_geometry_and_missing_row() -> None:
     assert price.rows[0].evidence_ids == ("e-0-price",)
 
 
+@pytest.mark.parametrize(
+    ("peer", "axis", "extent", "relative"),
+    [
+        ("0.000000000002", "2E-12", 500, "100.00"),
+        ("1000000000", "1000000000", 0, "99999999999999999999900.00"),
+    ],
+)
+def test_retained_price_extremes_have_bounded_decimal_reader_wire(
+    peer: str, axis: str, extent: int, relative: str
+) -> None:
+    data = bundle().model_dump(mode="json")
+    for metric, amount in zip(data["metrics"], ("0.000000000001", peer), strict=True):
+        metric["value"] = amount
+        fact = next(
+            row
+            for row in data["evidence"]
+            if row["evidence_id"] == metric["evidence_id"]
+        )
+        offer = json.loads(fact["statement"])
+        for field in ("price", "regular"):
+            offer[field]["amount"] = amount
+            offer[field]["amountInt"] = int(Decimal(amount) * 100)
+        fact["statement"] = json.dumps(offer)
+        fact["content_sha256"] = hashlib.sha256(fact["statement"].encode()).hexdigest()
+    # Validate the retained source/metric binding, not only a hand-written figure.
+    validated = StrategyBundle.model_validate_json(json.dumps(data))
+    chart = next(item for item in figures(validated) if item.kind == "price_bars")
+    wire = chart.model_dump(mode="json")
+    assert wire["axis_max"] == axis
+    assert wire["rows"][0]["value"] == "1E-12"
+    assert wire["rows"][0]["extent"] == extent
+    assert wire["rows"][1]["relative_to_target_percent"] == relative
+    assert wire["rows"][2]["value"] is None
+
+
 def test_missing_prices_do_not_force_price_figure() -> None:
     result = figures(bundle(prices=False))
     assert [f.kind for f in result] == ["positioning_matrix"]

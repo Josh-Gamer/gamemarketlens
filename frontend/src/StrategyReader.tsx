@@ -3,19 +3,11 @@ import { ReportTime } from "./presentation/ReportTime";
 import { utcNoteTimestamps } from "./presentation/format";
 import type { ReviewedFinding, StrategyFigure, StrategyPresentation, Wording } from "./strategyWire";
 import styles from "./StrategyResearch.module.css";
-
-export function strategyText(language: ReportLanguage, en: string, cn: string, tw: string) {
-  return language === "zh-CN" ? cn : language === "zh-TW" ? tw : en;
-}
-export function strategyWord(value: Wording, language: ReportLanguage) {
-  return language === "zh-CN" ? value.zh_cn : language === "zh-TW" ? value.zh_tw : value.en;
-}
+import { CompetitionHistory, CompetitionDiscovery, CompetitionConflicts, CompetitionEvidence } from "./CompetitionReader";
+import { References, strategyRole, strategyText, strategyWord } from "./strategyReaderText";
+export { strategyText, strategyWord } from "./strategyReaderText";
 type ReaderProps = { value: StrategyPresentation; language: ReportLanguage; prefix: string };
 type Inspect = (id: string) => void;
-function References({ ids, onInspect }: { ids: string[]; onInspect: Inspect }) {
-  return <span className={styles.references}>{ids.map(id =>
-    <button key={id} type="button" onClick={() => onInspect(id)}>{id}</button>)}</span>;
-}
 function Finding({ row, language, onInspect }: { row: ReviewedFinding; language: ReportLanguage; onInspect: Inspect }) {
   const f = row.finding, w = (v: Wording) => strategyWord(v, language);
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
@@ -76,10 +68,16 @@ export function StrategySection({ value, language, prefix, section, onInspect }:
   const rows = value.findings.filter(r => r.finding.section === section ||
     section === "executive_summary" && value.executive_finding_ids.includes(r.finding.finding_id));
   const figures = value.figures.filter(f => f.section === section);
-  if (!rows.length && !figures.length) return null;
+  const competition = value.version === "strategy-reader-v2" ? value : null;
+  const history = section === "pricing_and_promotions" ? competition?.history_figures ?? [] : [];
+  const extra = competition && (section === "competitor_comparison" || section === "pricing_and_promotions");
+  if (!rows.length && !figures.length && !extra) return null;
   return <div className={styles.section}>{rows.map(r =>
     <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect} />)}
     {figures.map(f => <Figure key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
+    {history.map(f => <CompetitionHistory key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
+    {competition && section === "competitor_comparison" && <CompetitionDiscovery value={competition} language={language} prefix={prefix} onInspect={onInspect} />}
+    {competition && section === "pricing_and_promotions" && <CompetitionConflicts value={competition} language={language} prefix={prefix} onInspect={onInspect} />}
   </div>;
 }
 export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value" | "language">) {
@@ -88,7 +86,7 @@ export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value
     <p>{value.synthetic && <strong>{t("Synthetic verification · ", "合成验证数据 · ", "合成驗證資料 · ")}</strong>}
       <ReportTime value={value.generated_at} /> · {value.scope.purpose}</p>
     <p>{value.scope.platform} / {value.scope.region} / <ReportTime value={value.scope.as_of} /></p>
-    {value.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
+    {value.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {strategyRole(s.role, language)} · {s.selection_reason}</p>)}
     <p>{t("Rejected or undisplayable findings", "已拒绝或不可展示的结论", "已拒絕或不可展示的結論")}: {value.excluded_findings}</p>
     <p>Analysis SHA-256: {value.analysis_sha256}</p>
   </details>;
@@ -100,7 +98,8 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
     <p>{t("Selected saved facts only; source wording is retained below. Retrieval time is not an event date.",
       "仅采用所选已保存事实；以下保留来源原文。抓取时间不等于事件发生时间。",
       "僅採用所選已儲存事實；以下保留來源原文。擷取時間不等於事件發生時間。")}</p>
-    {value.evidence.map(e => <article key={e.evidence_id} id={prefix + "-strategy-" + e.evidence_id} tabIndex={-1}>
+    {value.version === "strategy-reader-v2" && <CompetitionEvidence value={value} language={language} prefix={prefix} onNavigate={onNavigate} />}
+    {value.evidence.map(e => <article id={prefix + "-strategy-" + e.evidence_id} key={e.evidence_id} tabIndex={-1}>
       <h4>{e.evidence_id} · {value.scope.subjects.find(s => s.subject_id === e.subject_id)?.title}</h4>
       <p><a href={e.source_url} target="_blank" rel="noreferrer">{e.attribution}</a> · {e.nature}</p>
       <p>{t("Observed", "观察于", "觀察於")}: <ReportTime value={e.observed_at} /> · {e.time_basis}</p>
@@ -117,6 +116,14 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
         {value.figures.filter(f => f.rows.some(r => r.evidence_ids.includes(e.evidence_id))).map(f =>
           <button key={f.figure_id} type="button" onClick={() => onNavigate(f.section)}>
             {t("Return to figure", "返回图表", "返回圖表")}: {strategyWord(f.title, language)}</button>)}
+        {value.version === "strategy-reader-v2" && value.history_figures.filter(f => f.evidence_id === e.evidence_id).map(f =>
+          <button key={f.figure_id} type="button" onClick={() => onNavigate("pricing_and_promotions")}>
+            {t("Return to price history", "返回价格历史", "返回價格歷史")}: {strategyWord(f.title, language)}</button>)}
+        {value.version === "strategy-reader-v2" && value.conflicts.filter(c => c.evidence_ids.includes(e.evidence_id)).map(c =>
+          <button key={c.conflict_id} type="button" onClick={() => onNavigate("pricing_and_promotions")}>
+            {t("Return to price disagreement", "返回价格差异", "返回價格差異")}</button>)}
+        {value.version === "strategy-reader-v2" && e.source_id === "s-profile-" + e.subject_id &&
+          <button type="button" onClick={() => onNavigate("competitor_comparison")}>{t("Return to comparison scope", "返回比较范围", "返回比較範圍")}</button>}
       </div>
     </article>)}
   </section>;

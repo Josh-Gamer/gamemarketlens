@@ -44,7 +44,9 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     missing_reader_translations,
 )
+from game_market_intel.research_reports.strategy_contract import StrategySubject
 from game_market_intel.research_reports.strategy_presentation import (
+    CompetitionPresentation,
     StrategyPresentation,
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
@@ -136,9 +138,11 @@ class PublicationClaim(Closed):
 
 class Publication(Closed):
     template_version: Literal[
-        "gamemarketlens-joint-a4-v22", "gamemarketlens-joint-a4-v23"
+        "gamemarketlens-joint-a4-v22",
+        "gamemarketlens-joint-a4-v23",
+        "gamemarketlens-joint-a4-v24",
     ] = "gamemarketlens-joint-a4-v22"
-    strategy: StrategyPresentation | None = None
+    strategy: StrategyPresentation | CompetitionPresentation | None = None
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
@@ -161,14 +165,20 @@ class Publication(Closed):
 
     @model_validator(mode="after")
     def complete_bounded_publication(self) -> Publication:
-        if (self.template_version == "gamemarketlens-joint-a4-v23") != (
-            self.strategy is not None
-        ):
+        expected_template = (
+            "gamemarketlens-joint-a4-v24"
+            if isinstance(self.strategy, CompetitionPresentation)
+            else "gamemarketlens-joint-a4-v23"
+            if self.strategy is not None
+            else TEMPLATE_VERSION
+        )
+        if self.template_version != expected_template:
             raise ValueError("Strategic publication template mismatch.")
         if self.strategy is not None:
             target = self.strategy.scope.subjects[0]
             if (
-                target.original_report_id != self.report_id
+                not isinstance(target, StrategySubject)
+                or target.original_report_id != self.report_id
                 or target.original_sha256 != self.canonical_sha256
                 or self.strategy.synthetic != self.synthetic
             ):
@@ -493,7 +503,7 @@ def from_joint(
     exported_at: datetime,
     presentation: JointReportPresentation | None = None,
     reader_language: ReportLanguage | None = None,
-    strategy: StrategyPresentation | None = None,
+    strategy: StrategyPresentation | CompetitionPresentation | None = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
@@ -758,7 +768,11 @@ def from_joint(
     )
     publication = Publication(
         template_version=(
-            "gamemarketlens-joint-a4-v23" if strategy else TEMPLATE_VERSION
+            "gamemarketlens-joint-a4-v24"
+            if isinstance(strategy, CompetitionPresentation)
+            else "gamemarketlens-joint-a4-v23"
+            if strategy
+            else TEMPLATE_VERSION
         ),
         strategy=strategy,
         claims=tuple(

@@ -7,12 +7,15 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 ## Current work
 
 Continue [B product integration](docs/project/competition-product-integration.md#remaining-required-work)
-with UI/report/Evidence/PDF acceptance. Protected saved-extension routing,
-SC32 runtime composition and version-aware saved reads now join the tested
-admission, source/model orchestration, initial-generation seam and SC31/SC32
-preparation. The B record owns their bounded evidence. B PDF currently refuses
-an unsupported version; complete rendering remains open. Production remains SC30; successors
-and B budgets are not adopted. Preserve the separate strategic drafts.
+with the in-progress unified reader/Evidence/PDF slice. Its local implementation,
+focused regression, formal-PDF files and synthetic downloads are recorded in the
+B topic. Local review, the isolated full new-report pipeline and three-language
+browser acceptance passed within their recorded scope, including user-confirmed
+100%/200%, keyboard/Evidence navigation and 320/390/640 CSS-pixel reflow.
+Complete material Git/actual-CI delivery, then prepare the exact production
+proposal. Preserve the separate strategic drafts. Protected lifecycle and
+SC31/SC32 preparation evidence remain valid within their stated bounds.
+Production remains SC30; successor schemas and B budgets are not adopted.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -23,10 +26,9 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Integrate B's versioned projection into the unified report UI, Evidence
-   navigation and PDF, preserving A and historical reads. The
-   [B record](docs/project/competition-product-integration.md) owns component
-   evidence, retained failures and remaining acceptance.
+1. Deliver the verified B reader/Evidence/PDF slice, preserving A and historical
+   reads. The [B record](docs/project/competition-product-integration.md) owns
+   component evidence, retained failures and remaining production acceptance.
 2. Complete end-to-end acceptance and the exact SC30-to-SC32 adoption checklist.
    Production adoption and live calls still require applicable independent
    authority.
