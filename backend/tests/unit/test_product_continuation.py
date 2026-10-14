@@ -10,7 +10,7 @@ from uuid import UUID
 import pytest
 from starlette.responses import Response
 
-from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.api.bff_product_runtime import ProductPreparation
 from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.owned_report_continuations import (
     ContinuationPurpose,
@@ -52,7 +52,7 @@ def test_consumed_authority_is_not_inspected_for_durable_replay(conflict: bool) 
             else start.context
         )
 
-        async def forbidden_prepare() -> tuple[ReportLanguage | None, bool]:
+        async def forbidden_prepare() -> ProductPreparation:
             raise AssertionError("Replay inspected consumed transient authority.")
 
         async def forbidden_operation(_: ProductStart) -> Response:
@@ -88,9 +88,9 @@ def test_new_request_uses_frozen_continuation_plan_before_execution() -> None:
         requests.read.return_value = None
         events: list[str] = []
 
-        async def prepare() -> tuple[ReportLanguage | None, bool]:
+        async def prepare() -> ProductPreparation:
             events.append("prepare")
-            return "zh-TW", True
+            return ProductPreparation("zh-TW", True)
 
         async def execute(_: ProductStart) -> Response:
             assert events == ["prepare"]
@@ -105,7 +105,7 @@ def test_new_request_uses_frozen_continuation_plan_before_execution() -> None:
             operation=execute,
         )
         requests.begin.assert_called_once_with(
-            start.context, language="zh-TW", strategy_enabled=True
+            start.context, language="zh-TW", strategy_enabled=True, selected=None
         )
         assert events == ["prepare", "execute"]
 

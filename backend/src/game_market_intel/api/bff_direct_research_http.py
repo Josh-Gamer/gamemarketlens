@@ -36,7 +36,10 @@ from game_market_intel.api.bff_initial_report_language import (
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
-from game_market_intel.api.bff_product_runtime import product_request_context
+from game_market_intel.api.bff_product_runtime import (
+    ProductPreparation,
+    product_request_context,
+)
 from game_market_intel.api.bff_purchase_models import PurchaseReviewRequest
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
@@ -287,21 +290,49 @@ async def _operation(
     if value.product_request_id is None:
         raise common.RejectedRequest()
     family = operation
+    selection = request
     language = None
     if isinstance(request, AvailableReportRequest):
-        family, _ = available_report_target(
+        family, selection = available_report_target(
             request,
             runtime.controlled_research.config if runtime.controlled_research else None,
         )
         language = request.report_language
+    strategy_enabled = (
+        family == "joint_game_evidence" and runtime.history.strategy is not None
+    )
+
+    async def prepare_joint() -> ProductPreparation:
+        # Replay is resolved before this lookup. A new plan uses the existing
+        # owner-bound manifest, never a ResearchObject assembled from client hints.
+        trial = runtime._trial
+        if trial is None or not isinstance(
+            selection,
+            (SelectedIgdbResearchReportRequest, SelectedNeutralResearchRequest),
+        ):
+            raise JointStop("identity_admission")
+        controlled = await common.await_worker(
+            partial(trial.controlled_for_selection, context.user_id, selection)
+        )
+        controlled.select(context.user_id, "joint_game_evidence", selection)
+        joint = controlled.config.joint
+        if joint is None:
+            raise JointStop("identity_admission")
+        return ProductPreparation(
+            language, strategy_enabled, joint.scope.research_object
+        )
+
     product_context = product_request_context(
         context.user_id, value.product_request_id, operation, request
     )
     response = await products.execute(
         product_context,
         language=language,
-        strategy_enabled=(
-            family == "joint_game_evidence" and runtime.history.strategy is not None
+        strategy_enabled=strategy_enabled,
+        prepare=(
+            prepare_joint
+            if family == "joint_game_evidence" and runtime._trial is not None
+            else None
         ),
         operation=partial(
             _authorized_operation, runtime, value, operation, request, context

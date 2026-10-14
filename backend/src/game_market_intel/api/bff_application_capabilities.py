@@ -25,6 +25,7 @@ ApplicationCapability = Literal[
     "administration",
     "notifications",
     "competition_product",
+    "automatic_research",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -77,7 +78,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v30-bound-completion", ()),
     ("gml-security-v31-competition", ()),
     ("gml-security-v32-competition-product", ("competition_product",)),
-    ("gml-security-v33-automatic-research", ()),
+    ("gml-security-v33-automatic-research", ("automatic_research",)),
 )
 
 

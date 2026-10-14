@@ -41,7 +41,9 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     ) == latest | {"competition_product"}
     assert application_capabilities(
         "gml-security-v33-automatic-research"
-    ) == application_capabilities("gml-security-v32-competition-product")
+    ) == application_capabilities("gml-security-v32-competition-product") | {
+        "automatic_research"
+    }
 
 
 @pytest.mark.parametrize(

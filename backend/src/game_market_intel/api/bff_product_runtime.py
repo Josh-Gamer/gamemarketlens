@@ -16,6 +16,7 @@ from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.daily_product_usage import ProductAttempt, ProductStage
+from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import (
     ProductExecutionContext,
     product_execution_scope,
@@ -133,6 +134,15 @@ def product_status_response(attempt: ProductAttempt) -> Response:
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class ProductPreparation:
+    """Server-resolved input; never an alternative source or session grant."""
+
+    language: ReportLanguage | None
+    strategy_enabled: bool
+    selected: ResearchObject | None = None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class BffProductRuntime:
     requests: OwnedProductRequestService
     completion: OwnedProductCompletionService
@@ -144,9 +154,9 @@ class BffProductRuntime:
         language: ReportLanguage | None,
         strategy_enabled: bool,
         operation: Callable[[ProductStart], Awaitable[Response]],
-        prepare: Callable[[], Awaitable[tuple[ReportLanguage | None, bool]]]
-        | None = None,
+        prepare: Callable[[], Awaitable[ProductPreparation]] | None = None,
     ) -> Response:
+        selected = None
         if prepare is not None:
             # A consumed one-use continuation need not still exist for replay.
             # Inspect only owned durable state before looking at its transient
@@ -161,7 +171,9 @@ class BffProductRuntime:
                 ):
                     raise PersistenceConflictError()
                 return product_status_response(prior)
-            language, strategy_enabled = await prepare()
+            prepared = await prepare()
+            language, strategy_enabled = prepared.language, prepared.strategy_enabled
+            selected = prepared.selected
         try:
             start = await common.await_worker(
                 partial(
@@ -169,6 +181,7 @@ class BffProductRuntime:
                     context,
                     language=language,
                     strategy_enabled=strategy_enabled,
+                    selected=selected,
                 )
             )
         except Exception as error:

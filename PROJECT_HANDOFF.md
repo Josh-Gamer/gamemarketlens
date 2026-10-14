@@ -45,10 +45,13 @@ also passed actual CI and automatic deployment. Both automatic paths now require
 the [current product's root publication](docs/project/competition-product-integration.md#automatic-root-publication-binding);
 focused/isolated checks, actual CI and automatic deployment passed.
 The [SC33 schema and service admission](docs/project/competition-product-integration.md#automatic-schema-and-real-service-admission)
-now have isolated migration/rollback, exact catalog, allowance and three-account
-service-to-SQL acceptance. This does not enable production or establish browser
-flow acceptance. Next: normal selected-game HTTP/composition, then the bounded
-production and real-use adoption below.
+passed isolated migration/catalog/allowance/three-account service checks, actual
+CI and automatic deployment. The
+[selected-game HTTP composition](docs/project/competition-product-integration.md#automatic-selected-game-http-composition)
+now passes focused authenticated-route, replay and owner/session checks; full
+end-to-end SQL/provider-simulation acceptance is next, followed by the bounded
+production and real-use adoption below. These component results do not enable
+production or establish full browser-flow acceptance.
 Keep each execution's owner, subjects, request, source permissions, fees and audit
 binding. Verify normal A/B generation/save/reopen for administrators, ordinary
 and designated long-term accounts, plus future eligible accounts, concurrent

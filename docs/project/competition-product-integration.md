@@ -1779,8 +1779,9 @@ exact SC32 with closed, drained admission. It seeds no policy or account grant.
 The frozen PostgreSQL catalog is
 `974af15e8f77283e25817749efdbc2e6cbbf1a5b2afd5a2290c61e75d397dd74`.
 Application, password, operator, allowance and accounting readers explicitly admit
-that catalog; older versions keep their existing paths. HTTP feature composition
-is not activated by the new schema marker.
+that catalog; older versions keep their existing paths. This schema slice did not
+connect HTTP composition; the later bounded component below does so without
+seeding or activating a policy.
 
 October14 local acceptance: the [isolated verifier](../../backend/tools/verification/automatic_admission_pg.py)
 passed atomic migration/rollback, unchanged historical rows, role/catalog admission
@@ -1802,5 +1803,43 @@ approved price envelope; production permissions and fee guards were not relaxed.
 The precommit probe also now distinguishes its exact injected exception from
 persistence failures. Logs and task databases remain outside Git under
 `gml-automatic-admission-1791986000`; no production SQL or configuration ran.
-Full offline suites remain actual-material-CI owned; normal selected-game HTTP,
-live A/B use and production adoption remain open.
+Material ccdfb0440bb394927c25158643728e26df57dc1b passed
+[GMI CI 811 / job 115889339954](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38574908408):
+13,913 backend tests (two skipped), complete Linux/win32 typing (1223 files),
+Ruff/format, canonical offline CLI and required-step validation. The original
+Render service automatically deployed that SHA as dep-db7ok9vavr4c73fid29g,
+observed Live; /health/ready returned 204 at 2026-10-14T13:59:19.9979832Z.
+Production remains SC30; live A/B adoption is open.
+
+#### Automatic selected-game HTTP composition
+
+The existing available-sources HTTP entry now resolves its authenticated owner's
+stored selection through the trial manifest before reserving an automatic plan.
+IGDB, Wikidata and Steam identities use the same path. Continuations use their
+owner/session-bound frozen descriptor. Durable request replay precedes either
+lookup; changed payloads cannot reuse the same request. The product owner receives
+the exact server-resolved ResearchObject, not a client-supplied plan.
+
+SC33 capability composes automatic admission only with the existing joint-trial
+strategy/competition dependencies. The authoritative uniform policy still must be
+active; missing/closed policy fails without falling back to per-account catalogs.
+Older schema/local flows retain their prior composition. No public API field,
+source permission, account exemption or production setting changed.
+
+October14 local acceptance passed 353 route/product regressions and 60 focused
+composition/continuation/runtime cases (14 overlap), Ruff/format and strict
+typing of all ten affected Python files. Eleven new HTTP cases cover the three
+identity families, replay after manifest removal, changed request, unavailable/
+foreign/expired/mismatched selection, and current/foreign/expired continuation.
+These are real authenticated HTTP and manifest/registry logic with synthetic
+durable-read and execution seams; the preceding real service-to-SQL acceptance
+is separate. Full browser-to-PostgreSQL A/B execution is not yet claimed.
+
+Initial test fixtures failed frozen-runtime assignment and missing mocked cleanup;
+corrected fixtures preserve actual runtime types and lifecycle. Formatting,
+test-only type-inference and focused mypy source-root invocation failures were
+corrected without loosening checks. Failed outputs remain in the external
+`gml-automatic-http-1791987000` evidence directory. Complete offline suites are
+actual-material-CI owned. Normal-flow end-to-end SQL/provider-simulation,
+production migration/policy adoption and live multi-account acceptance remain
+open; this slice performs no production SQL/configuration or provider/model call.

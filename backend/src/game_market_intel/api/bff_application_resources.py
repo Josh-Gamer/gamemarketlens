@@ -347,7 +347,7 @@ class BffApplicationResources:
         self._translation_schema = False
         self._language_versions_schema = False
         self._strategy_schema = self._model_recovery_schema = False
-        self._competition_product_schema = False
+        self._competition_product_schema = self._automatic_research_schema = False
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
@@ -414,6 +414,9 @@ class BffApplicationResources:
                     self._strategy_schema = "strategy" in capabilities
                     self._competition_product_schema = (
                         "competition_product" in capabilities
+                    )
+                    self._automatic_research_schema = (
+                        "automatic_research" in capabilities
                     )
                     self._model_recovery_schema = "model_recovery" in capabilities
                     self._model_execution_schema = "model_execution" in capabilities
@@ -864,6 +867,11 @@ class BffApplicationResources:
                             and strategy is not None
                             and strategy.competition is not None
                         ),
+                        automatic_enabled=(
+                            self._automatic_research_schema
+                            and strategy is not None
+                            and strategy.competition is not None
+                        ),
                     ),
                     OwnedProductCompletionService(product_uow),
                 )
@@ -938,7 +946,7 @@ class BffApplicationResources:
             self._translation_schema = False
             self._language_versions_schema = False
             self._strategy_schema = self._model_recovery_schema = False
-            self._competition_product_schema = False
+            self._competition_product_schema = self._automatic_research_schema = False
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
             self._daily_product_schema = False

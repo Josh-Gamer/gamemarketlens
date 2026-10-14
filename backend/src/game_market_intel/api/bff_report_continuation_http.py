@@ -22,7 +22,10 @@ from game_market_intel.api.bff_direct_research_models import (
 from game_market_intel.api.bff_initial_report_language import (
     publish_with_initial_language,
 )
-from game_market_intel.api.bff_product_runtime import product_request_context
+from game_market_intel.api.bff_product_runtime import (
+    ProductPreparation,
+    product_request_context,
+)
 from game_market_intel.api.bff_report_continuation_models import (
     MAX_CONTROL_BYTES,
     MAX_SUBMIT_BYTES,
@@ -68,7 +71,6 @@ from game_market_intel.authentication.current_session import (
 )
 from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
 from game_market_intel.research_reports.joint_contract import JointDescriptor
-from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
@@ -192,7 +194,7 @@ async def _execute_owned(
         selected,
     )
 
-    async def prepare() -> tuple[ReportLanguage | None, bool]:
+    async def prepare() -> ProductPreparation:
         binding: RegenerationIntentBinding | None
         if isinstance(selected, RegenerationIntentRunRequest):
             binding = runtime.registry.describe_direct_intent(
@@ -215,7 +217,13 @@ async def _execute_owned(
             if isinstance(descriptor, JointDescriptor)
             else None
         )
-        return language, joint and direct.history.strategy is not None
+        return ProductPreparation(
+            language,
+            joint and direct.history.strategy is not None,
+            descriptor.scope.research_object
+            if isinstance(descriptor, JointDescriptor)
+            else None,
+        )
 
     response = await products.execute(
         product_context,

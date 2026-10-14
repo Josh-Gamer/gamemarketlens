@@ -77,6 +77,7 @@ def configuration(enabled: bool = True) -> BffApplicationConfiguration:
         "gml-security-v30-bound-completion",
         "gml-security-v31-competition",
         "gml-security-v32-competition-product",
+        "gml-security-v33-automatic-research",
     ],
 )
 @pytest.mark.parametrize("enabled", [False, True])
@@ -95,6 +96,7 @@ def test_application_composes_b_only_for_exact_capability_and_open_mode(
         "daily_product",
         "source_schedule",
         "competition_product",
+        "automatic_research",
     }
     monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
     read_key = Mock(side_effect=AssertionError("Startup must not resolve source keys."))
@@ -112,6 +114,9 @@ def test_application_composes_b_only_for_exact_capability_and_open_mode(
             assert runtime.products.requests._competition_enabled == (
                 competition is not None
             )
+            assert runtime.products.requests._automatic_enabled == (
+                competition is not None and "automatic_research" in capabilities
+            )
             if competition is not None:
                 # Shared scheduling and accounting use the composed owners,
                 # not an unprotected per-request fallback.
@@ -125,6 +130,7 @@ def test_application_composes_b_only_for_exact_capability_and_open_mode(
             read_key.assert_not_called()
             assert "acquire:model" not in probe.events
         assert not owner._competition_product_schema
+        assert not owner._automatic_research_schema
         assert probe.events.count("close:db0") == 1
 
     asyncio.run(run())
