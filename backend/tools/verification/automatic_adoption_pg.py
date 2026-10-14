@@ -1,4 +1,4 @@
-"""Offline, atomic SC30-to-SC33/34 adoption on a fresh task database."""
+"""Offline, atomic SC30-to-SC33/34/35 adoption on a fresh task database."""
 
 from __future__ import annotations
 
@@ -20,6 +20,17 @@ from game_market_intel.storage.postgresql.automatic_research_catalog import (
 from game_market_intel.storage.postgresql.daily_product_completion_catalog import (
     admit_completion_catalog,
     completion_snapshot,
+)
+from game_market_intel.storage.postgresql.ordinary_research_catalog import (
+    CONTRACT as ORDINARY_CONTRACT,
+)
+from game_market_intel.storage.postgresql.ordinary_research_catalog import (
+    ORDINARY_RESEARCH_SHA256,
+    admit_ordinary_research_catalog,
+    ordinary_research_snapshot,
+)
+from game_market_intel.storage.postgresql.ordinary_research_catalog import (
+    REVISION as ORDINARY_REVISION,
 )
 from game_market_intel.storage.postgresql.report_custody_catalog import (
     CONTRACT as CUSTODY_CONTRACT,
@@ -47,7 +58,7 @@ from tools.verification.research_trial_profiles import verify as verify_profiles
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output, *, report_custody=False):
+def verify(resources, output, *, report_custody=False, ordinary_research=False):
     target = "r6rc0065" if report_custody else "r6ar0064"
     contract = CUSTODY_CONTRACT if report_custody else CONTRACT
     expected = REPORT_CUSTODY_SHA256 if report_custody else AUTOMATIC_RESEARCH_SHA256
@@ -57,6 +68,10 @@ def verify(resources, output, *, report_custody=False):
         else admit_automatic_research_catalog
     )
     capture = report_custody_snapshot if report_custody else automatic_research_snapshot
+    if ordinary_research:
+        target, contract = ORDINARY_REVISION, ORDINARY_CONTRACT
+        expected = ORDINARY_RESEARCH_SHA256
+        admit, capture = admit_ordinary_research_catalog, ordinary_research_snapshot
     bootstrap(resources, output / "predecessor", catalog_only=True)
     admin, _, url, roles, *_ = resources
     migration = pg.create_postgresql_engine(
@@ -126,7 +141,8 @@ def verify(resources, output, *, report_custody=False):
         assert snapshot_data(admin) == after
 
         result = dict(
-            scope="isolated atomic SC30-to-" + ("SC34" if report_custody else "SC33"),
+            scope="isolated atomic SC30-to-"
+            + ("SC35" if ordinary_research else ("SC34" if report_custody else "SC33")),
             predecessor_revision="r1bc0061",
             target_revision=target,
             fingerprint=expected,
@@ -158,6 +174,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--report-custody", action="store_true")
+    parser.add_argument("--ordinary-research", action="store_true")
     args = parser.parse_args()
     if not args.child:
         result = subprocess.run(
@@ -173,6 +190,7 @@ def main():
                 str(args.output),
                 "--child",
                 *(["--report-custody"] if args.report_custody else []),
+                *(["--ordinary-research"] if args.ordinary_research else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -183,7 +201,12 @@ def main():
     assert not args.output.exists()
     with installed_offline_cli_guards(), database(args.container) as resources:
         attest_offline_cli_guards()
-        verify(resources, args.output, report_custody=args.report_custody)
+        verify(
+            resources,
+            args.output,
+            report_custody=args.report_custody,
+            ordinary_research=args.ordinary_research,
+        )
 
 
 if __name__ == "__main__":

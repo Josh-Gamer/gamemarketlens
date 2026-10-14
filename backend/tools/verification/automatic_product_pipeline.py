@@ -28,6 +28,7 @@ from tools.verification.automatic_pipeline_fixture import (
     Sources,
     activate,
     qualify_ordinary,
+    qualify_with_adoption,
 )
 from tools.verification.automatic_plan_fixture import canonical
 from tools.verification.competition_pipeline_fixture import install
@@ -48,7 +49,8 @@ from tools.verification.research_trial_http import PREPARE, SEARCH
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output, *, continuing=False):
+def verify(resources, output, *, continuing=False, ordinary=False):
+    assert not ordinary or continuing
     install(resources, output)
     admin, runtime, *_, owners = resources
     sources = Sources()
@@ -59,7 +61,8 @@ def verify(resources, output, *, continuing=False):
         session_policy=V3,
         all_accounts=True,
     )
-    policy = activate(resources, continuing=continuing)
+    policy = activate(resources, continuing=continuing, ordinary=ordinary)
+    qualify = qualify_with_adoption if ordinary else qualify_ordinary
 
     def counts():
         with admin.connect() as c:
@@ -86,9 +89,13 @@ def verify(resources, output, *, continuing=False):
         async with diagnostic_lifespan(app):
             with admin.connect() as c:
                 assert c.scalar(text("SELECT gmi.security_contract_version()")) == (
-                    "gml-security-v34-report-custody"
-                    if continuing
-                    else "gml-security-v33-automatic-research"
+                    "gml-security-v35-ordinary-research"
+                    if ordinary
+                    else (
+                        "gml-security-v34-report-custody"
+                        if continuing
+                        else "gml-security-v33-automatic-research"
+                    )
                 )
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
@@ -132,9 +139,7 @@ def verify(resources, output, *, continuing=False):
                     if index == 1:
                         # Eligibility begins after the policy and the first run;
                         # no owner/game A/B row is installed for this new member.
-                        qualify_ordinary(
-                            resources, enabled=True, admission_enabled=True
-                        )
+                        qualify(resources, enabled=True, admission_enabled=True)
                     found = await client.post(
                         SEARCH,
                         headers=headers[index],
@@ -372,6 +377,8 @@ def verify(resources, output, *, continuing=False):
                             cross_owner_denied=True,
                         )
                     )
+                if ordinary:
+                    qualify(resources, enabled=False, admission_enabled=True)
                 with runtime.operator_engine.begin() as c:
                     assert c.scalar(
                         text("SELECT gmi.configure_uniform_research_policy(:p,false)"),
@@ -415,8 +422,13 @@ def verify(resources, output, *, continuing=False):
         results = asyncio.run(run())
     assert all(client.closed for client in clients)
     result = dict(
-        scope=("SC34 continuing policy" if continuing else "SC33 finite policy")
+        scope=(
+            "SC35 ordinary admission"
+            if ordinary
+            else ("SC34 continuing policy" if continuing else "SC33 finite policy")
+        )
         + " protected HTTP + real PostgreSQL + synthetic provider transports",
+        saved_reads_after_membership_revoked=ordinary,
         saved_reads_after_policy_disabled=continuing,
         cases=results,
         disabled_policy_no_dispatch=True,
@@ -439,7 +451,9 @@ def main():
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--continuing", action="store_true")
     parser.add_argument("--concurrent", action="store_true")
+    parser.add_argument("--ordinary", action="store_true")
     args = parser.parse_args()
+    assert not args.ordinary or (args.continuing and not args.concurrent)
     if not args.child:
         result = subprocess.run(
             [
@@ -455,6 +469,7 @@ def main():
                 "--child",
                 *(["--continuing"] if args.continuing else []),
                 *(["--concurrent"] if args.concurrent else []),
+                *(["--ordinary"] if args.ordinary else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -475,7 +490,12 @@ def main():
 
             concurrency(resources, args.output)
         else:
-            verify(resources, args.output, continuing=args.continuing)
+            verify(
+                resources,
+                args.output,
+                continuing=args.continuing,
+                ordinary=args.ordinary,
+            )
 
 
 if __name__ == "__main__":

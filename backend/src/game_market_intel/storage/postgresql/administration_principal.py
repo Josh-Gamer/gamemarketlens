@@ -86,6 +86,7 @@ def admit_administration_principal(
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
         "gml-security-v34-report-custody",
+        "gml-security-v35-ordinary-research",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -96,6 +97,7 @@ def admit_administration_principal(
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
         "gml-security-v34-report-custody",
+        "gml-security-v35-ordinary-research",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

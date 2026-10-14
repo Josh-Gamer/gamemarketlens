@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v34-report-custody":
+    if profile == "gml-security-v35-ordinary-research":
+        from game_market_intel.storage.postgresql.ordinary_research_catalog import (
+            admit_ordinary_research_catalog,
+        )
+
+        admit_ordinary_research_catalog(connection)
+    elif profile == "gml-security-v34-report-custody":
         from game_market_intel.storage.postgresql.report_custody_catalog import (
             admit_report_custody_catalog,
         )

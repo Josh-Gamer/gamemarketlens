@@ -49,15 +49,17 @@ cancellation/re-entry and saved/replay isolation. Fresh application ownership
 retains unknown model risk without redispatch. These are simulated-provider
 checks, not hosted capacity, OS-kill, fee-settlement or live-model acceptance.
 The [concrete adoption package](docs/project/competition-product-integration.md#proposed-adoption-package)
-separates bounded two-account acceptance from formal all-admitted operation and
-an ordinary-account confirmation after the switch. Its three-product/one-
-translation ceiling is USD3.864640; no live call is authorized by that proposal.
-Deliver these local tools and the package as one coherent batch with actual CI,
-then request the missing exact production/source-purpose/cost approval together.
-Resolve current source-use versions, owner identities, quotas and payload hashes
-during preflight; reuse completed checks. No status-only second push is required.
-Production/live gates and the full user path remain
-open; formal operation needs no A/B account/game rows. This same
+now has the user's exact source-purpose/live-cost approval. The readiness batch
+df764954 passed actual CI816. A read-only preflight found that B lacks ordinary
+research qualification; the user separately approved that qualification.
+The [SC35 amendment](docs/project/competition-product-integration.md#ordinary-research-qualification-amendment)
+adds a migration-only audited entry that preserves unresolved fees. Its local
+migration, permission/concurrency and normal protected HTTP checks passed;
+the coherent feature batch still needs Git/actual CI/Live delivery and the
+precise additional database-privilege approval before production adoption.
+No production window or real call has started. Resolve fresh supplier quotas
+and exact payload hashes during preflight; reuse the accepted call/fee ceiling.
+Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.
 Existing quotas/exemptions, disabled accounts and closed public registration

@@ -1273,10 +1273,14 @@ Current supplier quotas and exact source-use references remain preflight gates.
 
 ##### Proposed adoption package
 
-Status: prepared for separate production/source-purpose/live-cost approval;
-nothing in this package is executed or activated by documentation. Reuse the
-existing primary administrator with its independently established long-term
-exemption and ordinary B; do not create accounts or alter their grants.
+Status: the user approved the SC30→SC34 adoption and bounded live package on
+October14; no production window or live call has started. A subsequent read-only
+preflight found that B had login access but no research membership or cost-owner
+row. The user separately approved B's ordinary research qualification. The
+[SC35 amendment below](#ordinary-research-qualification-amendment) prepares the
+safe entry needed for that grant; its additional database privilege is a separate
+adoption item. Reuse the primary administrator and its established long-term
+exemption. Do not create accounts or grant B administration/exemption rights.
 
 | Step | Account / normal product action | Policy / maximum new work |
 | --- | --- | --- |
@@ -1309,8 +1313,8 @@ internal fields. Before any write, capture current source-use versions and
 permission flags, map each of the six admitted streams to the exact version,
 resolve the two owners through existing identity records, and record canonical
 payload hashes outside the repository. Require an empty uniform-policy catalog
-after the SC30-to-SC34 migration; an unexpected revision or source-use mismatch
-stops adoption. Use the frozen strategic-core-gpt6-v2 cost policy, three maximum
+after the amended SC30-to-SC35 migration; an unexpected revision or source-use
+mismatch stops adoption. Use the frozen strategic-core-gpt6-v2 cost policy, three maximum
 comparisons/four IGDB profiles, one target ITAD history,365 days plus30 baseline
 days, and explicitly included/no-incremental source charges. No Render variable,
 model, subscription, daily limit or per-account/game catalog is changed.
@@ -1335,8 +1339,8 @@ registration closure and disabled-account boundaries. Formal ordinary-account
 generation plus isolated newly eligible-account evidence establishes the uniform
 rule; no new real account is created merely to repeat that test.
 
-Recovery before migration commit is transaction rollback. After commit, retain
-SC34-compatible code and the migrated schema. Disable the exact current uniform
+Recovery before migration commit is transaction rollback. After the amended
+commit, retain SC35-compatible code and the migrated schema. Disable the exact current uniform
 policy, preserve all reports/claims/fees/unknown risk, and use forward repair.
 This stops new selected-game research, not only its A/B portion; saved reading
 remains available. Do not restore a lower immutable policy revision or downgrade
@@ -1446,14 +1450,14 @@ support its stages. No quota/configuration change is made by this review.
 
 #### Adoption and recovery checklist
 
-The candidate migration chain is SC30/r1bc0061 → SC31/r6bc0062 →
-SC32/r6bp0063 → SC33/r6ar0064 → SC34/r6rc0065. The final frozen catalog and
-whole-chain rehearsal are in [report custody](#candidate-implementation-and-isolated-acceptance).
-The rehearsal preserves96 prior tables and adds14 empty tables. Relative to SC30,
-36 functions are added:13 for the existing authenticated runtime, two
-operator-only configuration functions and21 internal functions. No application
-table access, PUBLIC execution or login role is added; affected definitions and
-grants are verified by the complete catalog. No policy is seeded or enabled.
+The prepared chain is SC30/r1bc0061 → SC31/r6bc0062 → SC32/r6bp0063 →
+SC33/r6ar0064 → SC34/r6rc0065 → SC35/r5or0066. The prior SC34 rehearsal and
+custody evidence remain in [report custody](#candidate-implementation-and-isolated-acceptance).
+The SC35 amendment adds one empty audit table and one migration-principal-only
+function to that package:37 added functions in total (13 existing authenticated
+runtime, two operator-only,21 internal, one migration-only). It adds no LOGIN
+role, application table access or PUBLIC execution. No policy or membership is
+seeded by migration. Exact catalog, rollback and permission evidence is below.
 
 1. Before an approved window, verify actual pushed/Live compatible code,
    SC30 catalog, recovery availability and current grants/admission. Read only
@@ -1462,7 +1466,7 @@ grants are verified by the complete catalog. No policy is seeded or enabled.
 2. Capture prior settings; close new research admission, confirm no unfinished
    executions/collections/recovery work, then stop the service. Use the existing
    migration role, one outer transaction and the migrations' locks/timeouts.
-   Verify the whole SC34 catalog before commit; roll back any precommit error.
+   Verify the whole SC35 catalog before commit; roll back any precommit error.
 3. Independently read revision/security/catalog/grants and unchanged policy/data
    through separate permitted connections. Start compatible code, verify
    readiness and protected reads, and restore the recorded ordinary admission.
@@ -1471,16 +1475,80 @@ grants are verified by the complete catalog. No policy is seeded or enabled.
    and independently verify the formal all-admitted policy and ordinary-account
    use. Keep disabled-account/cross-owner protection. A narrow test audience is
    not final delivery.
-5. After commit retain SC34-compatible code; do not downgrade through retained
+5. After commit retain SC35-compatible code; do not downgrade through retained
    history. Disable the current automatic policy to stop new A/B admission,
    preserve in-flight recovery/reports/fees/audit, and use forward repair.
    Every failed production step stops its window; do not automatically retry.
 
-SC34-compatible code is Live with the material CI receipt below; production
-still uses SC30. The user-approved continuing internal policy and new
-image custody do not renew old finite permissions. Exact activation payloads,
-the production window and actual live acceptance remain open. This checklist is
-preparation, not authorization for production SQL or paid calls.
+SC34-compatible code is Live; production remains SC30. The new SC35-compatible
+batch needs its own actual CI/deployment gate before adoption. Continuing policy
+and new image custody do not renew old finite permissions. Exact activation
+payloads, production migration and live acceptance remain open; the approved
+window has not been consumed.
+
+##### Ordinary research qualification amendment
+
+**Prepared implementation; production has not changed.** The October14 read-only
+preflight identified an absent ordinary qualification, not a login failure.
+The historical enrollment function requires all shared held fees to be zero and
+also changes global admission/owner settings. It remains unchanged. Do not clear
+unknown fees, settle them without evidence, or directly edit membership tables
+to get through that guard.
+
+SC35 adds [configure_ordinary_research](../../backend/src/game_market_intel/storage/postgresql/ordinary_research_schema.py).
+Only the existing restricted migration principal, acting through schema-owner
+SET authority, may call it. Browser, administration, operator, password and
+PUBLIC principals receive no execution grant. Its definer gains SELECT on only
+administration_grants.user_id/capabilities to reject administrative targets;
+ordinary_research_changes is forced-RLS and append-only for that definer.
+The exact catalog includes those grants, the four existing password marker
+updates and the new security marker. No additional write access to existing
+tables is granted.
+
+Adoption requires closed/drained admission, verified stable identity hashes,
+active ordinary status, no administrator/designated exemption and an active
+daily protection policy. The request binds the expected membership state and
+explicit authorization reference. It changes membership/cost eligibility and
+revokes outstanding source grants on withdrawal. Existing limits, held/spent
+fees, daily usage, reports, sessions and source-use
+versions remain. A new ordinary cost owner has one concurrent slot and uses the
+existing daily5/8/USD10 rules, not a new unlimited-cost exemption. Global
+admission stays closed until the independent recovery step.
+
+The SC35 privilege/migration amendment still needs exact production approval;
+B's qualification and the existing live-call budget are already approved.
+Within the same unstarted30-minute window, migrate atomically, independently
+read back SC35, invoke the bound B grant once, then independently verify its
+receipt, membership, ordinary daily limits and unchanged shared/account risk.
+Use a new request to revoke B's qualification if recovery requires it. Replaying
+a completed old grant only returns its historical receipt and cannot re-enable
+revoked access. Retain compatible code and every report/fee/audit row after
+commit; disable the uniform policy if A/B must be stopped. Any failed production
+step stops the window, with no automatic retry. The16-call/USD3.864640 ceiling,
+153 content requests,57 image requests and three-hour live window are unchanged.
+
+Local evidence on October14: ordinary_research_pg task1008ad1e91c2 passed exact
+SC35 admission, rollback,110 predecessor-table preservation, restricted startup,
+permission drift, daily/identity/status guards, transaction abort, concurrent
+idempotence, stale-grant replay and unchanged historical risk/custom limits.
+The frozen catalog is de7bfa7ba08217c048b6b90143cc132b3a9cc1e7ebdcc2d9a8a21147c6666931.
+Automatic normal-flow task7640e790b3a8 passed protected HTTP/PostgreSQL for
+administrator, newly qualified ordinary and designated long-term owners, three
+languages, saved A/B, structural PDFs, replay and cross-owner denial. Revoking
+ordinary membership and disabling new policy left saved reports/evidence readable.
+Sources/models were simulated; this is not live, browser or PDF visual acceptance.
+Whole-chain task72075121e88d passed SC30→SC35 rollback,96 prior-table preservation,
+15 empty new tables and two independent postcommit catalog reads.
+Focused95 regressions and31-file typing passed. Whole backend typing/offline/CLI
+acceptance belongs to actual material CI; unchanged browser layouts reuse their
+prior evidence. No new production/source/model operation ran.
+
+Earlier local preparation failures remain recorded: an empty control fixture
+made a busy-state update affect zero rows; a synthetic trial omitted mandatory
+prior limits; a synthetic administrator used an invalid role enum. Each was
+corrected in the fixture before the passing fresh-database runs. Initial script
+quoting, formatting and a pytest path invocation also failed before their
+corrected checks; none was a production write or a passed attempt.
 
 #### Planning-component evidence
 

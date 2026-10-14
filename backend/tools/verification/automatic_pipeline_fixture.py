@@ -82,7 +82,8 @@ def qualify_ordinary(resources, *, enabled, admission_enabled):
         session.commit()
 
 
-def activate(resources, *, continuing=False):
+def activate(resources, *, continuing=False, ordinary=False):
+    assert not ordinary or continuing
     admin, runtime, url, roles, *_, owners = resources
     root = calibrated_cost_policy()
 
@@ -100,7 +101,9 @@ def activate(resources, *, continuing=False):
     try:
         with migration.connect() as connection:
             pg._run_alembic(
-                connection, "upgrade", "r6rc0065" if continuing else "r6ar0064"
+                connection,
+                "upgrade",
+                "r5or0066" if ordinary else ("r6rc0065" if continuing else "r6ar0064"),
             )
     finally:
         migration.dispose()
@@ -205,6 +208,69 @@ def activate(resources, *, continuing=False):
             )
             == 0
         )
-    qualify_ordinary(resources, enabled=False, admission_enabled=False)
+    qualify = qualify_with_adoption if ordinary else qualify_ordinary
+    qualify(resources, enabled=False, admission_enabled=False)
     admission(True)
     return policy
+
+
+def qualify_with_adoption(resources, *, enabled, admission_enabled):
+    """Use the restricted SC35 entry with bound synthetic ordinary identity."""
+    from hashlib import sha256
+    from uuid import uuid4
+
+    from tools.verification.ordinary_research_cases import configure
+
+    admin, runtime, url, roles, *_, owners = resources
+    root = calibrated_cost_policy()
+
+    def admission(value):
+        with Session(runtime.operator_engine) as session:
+            configure_local_cost(
+                session, root, limit=10_000_000_000, concurrent=2, enabled=value
+            )
+            session.commit()
+
+    admission(False)
+    with admin.connect() as c:
+        identity = (
+            c.execute(
+                text(
+                    "SELECT external_identity_id,issuer,subject "
+                    "FROM gmi.external_identities "
+                    "WHERE user_id=:owner"
+                ),
+                dict(owner=owners[1]),
+            )
+            .mappings()
+            .one()
+        )
+        trial = c.scalar(
+            text(
+                "SELECT trial_id FROM gmi.private_research_members "
+                "WHERE owner_user_id=:owner"
+            ),
+            dict(owner=owners[1]),
+        )
+    migration = pg.create_postgresql_engine(
+        pg._role_specific_url(url, pg._principal(roles, "migration"))
+    )
+    try:
+        receipt = configure(
+            migration,
+            dict(
+                request=uuid4(),
+                target=owners[1],
+                identity=identity["external_identity_id"],
+                issuer=sha256(identity["issuer"].encode("utf-8")).hexdigest(),
+                subject=sha256(identity["subject"].encode("utf-8")).hexdigest(),
+                trial=trial,
+                expected=not enabled,
+                enabled=enabled,
+                authorization="fictional-normal-flow-ordinary",
+            ),
+        )
+        assert receipt["enabled"] is enabled
+    finally:
+        migration.dispose()
+    admission(admission_enabled)
