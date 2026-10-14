@@ -155,20 +155,23 @@ def prepare(
     visual_fixture=None,
     browser_revalidation=False,
     session_policy=V2,
+    all_accounts=False,
 ):
     assert session_policy in (V2, V3)
     admin, runtime, url, roles, receiver, checker, owners = resources
-    active_owners = owners if capacity_wire is not None else owners[:2]
+    active_owners = owners if capacity_wire is not None or all_accounts else owners[:2]
     root = calibrated_cost_policy()
     _, _, original_plan, document = strategy_prepare(
         resources,
         root_cost=root,
         cost_configure=configure_local_cost,
-        # Existing case: two roots/one child; capacity: three owners/three waves.
-        source_request_limit=90 if capacity_wire is not None else 30,
+        # Existing case: two roots/one child; capacity/automatic: three owners.
+        source_request_limit=90 if capacity_wire is not None or all_accounts else 30,
         # Cumulative occupations retain request maxima, not actual response bytes.
         # Ninety requests at the largest preparation cap (512 KiB) are finite.
-        source_byte_limit=90 * 524_288 if capacity_wire is not None else 2_097_152,
+        source_byte_limit=(
+            90 * 524_288 if capacity_wire is not None or all_accounts else 2_097_152
+        ),
         discovery_wikidata=discovery_wikidata,
         source_streams=source_streams,
     )
@@ -258,7 +261,7 @@ def prepare(
     )
     if source_streams and "opencritic" in source_streams:
         values["GMI_BFF_OPENCRITIC_API_KEY"] = "synthetic-critic-key"
-    if visual_fixture is not None:
+    if visual_fixture is not None or all_accounts:
         values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
         values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
     config = load_bff_application_configuration(values)

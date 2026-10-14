@@ -1,0 +1,435 @@
+"""SC33 normal selected-game HTTP acceptance on task PostgreSQL, with no live IO."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+
+import httpx
+from pypdf import PdfReader
+from sqlalchemy import text
+
+from game_market_intel.authentication.research_session_policy import V3
+from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
+from game_market_intel.research_reports.joint_report import JointReportExport
+from tools.verification.automatic_pipeline_fixture import (
+    Sources,
+    activate,
+    qualify_ordinary,
+)
+from tools.verification.automatic_plan_fixture import canonical
+from tools.verification.competition_pipeline_fixture import install
+from tools.verification.daily_product_pipeline import STAGES
+from tools.verification.daily_product_pipeline_setup import mock_source_sockets, prepare
+from tools.verification.offline_isolation import (
+    assert_canonical_offline_child_environment,
+    attest_offline_cli_guards,
+    build_offline_child_environment,
+    installed_offline_cli_guards,
+)
+from tools.verification.opencritic_pg_flow import GENERATE
+from tools.verification.private_research_http import diagnostic_lifespan
+from tools.verification.r6_browser_contract import ORIGIN
+from tools.verification.r6_browser_database import database
+from tools.verification.research_trial_http import PREPARE, SEARCH
+
+BACKEND = Path(__file__).resolve().parents[2]
+
+
+def verify(resources, output):
+    install(resources, output)
+    admin, runtime, *_, owners = resources
+    sources = Sources()
+    app, headers, fixtures, observations, clients, faults = prepare(
+        resources,
+        source_fixture=sources,
+        discovery_wikidata=True,
+        session_policy=V3,
+        all_accounts=True,
+    )
+    policy = activate(resources)
+
+    def counts():
+        with admin.connect() as c:
+            values = tuple(
+                c.execute(
+                    text(
+                        "SELECT spent_units,held_units,active_count,"
+                        "(SELECT count(*) FROM gmi.daily_product_events),"
+                        "(SELECT count(*) FROM gmi.model_queue WHERE state='waiting'),"
+                        "(SELECT count(*) FROM gmi.automatic_research_plans) "
+                        "FROM gmi.research_cost_control"
+                    )
+                ).one()
+            )
+        return (
+            values,
+            len(observations),
+            len(fixtures.requests),
+            len(sources.history_requests),
+            len(sources.profile_requests),
+        )
+
+    async def run():
+        async with diagnostic_lifespan(app):
+            with admin.connect() as c:
+                assert c.scalar(text("SELECT gmi.security_contract_version()")) == (
+                    "gml-security-v33-automatic-research"
+                )
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app), base_url=ORIGIN
+            ) as client:
+                for item in headers:
+                    response = await client.get("/api/v1/session", headers=item)
+                    assert response.status_code == 200, response.text
+                    item["X-GMI-CSRF"] = response.json()["data"]["csrf_token"]
+                # Migration fixtures include saved reports; retire only those
+                # fictional rows through the owner API before capacity checks.
+                before_cleanup = counts()
+                for index, owner in enumerate(owners):
+                    with admin.connect() as c:
+                        seeded = tuple(
+                            c.scalars(
+                                text(
+                                    "SELECT report_id FROM gmi.automatic_reports "
+                                    "WHERE owner_user_id=:o "
+                                    "AND lifecycle_state='active'"
+                                ),
+                                dict(o=owner),
+                            )
+                        )
+                    for report in seeded:
+                        retired = await client.request(
+                            "DELETE",
+                            "/api/v1/reports/" + report,
+                            headers=headers[index],
+                            json={},
+                        )
+                        assert retired.status_code == 200, retired.text
+                assert counts() == before_cleanup
+                results = []
+                cases = (
+                    (0, "administrator", "en", False),
+                    (1, "ordinary", "zh-CN", False),
+                    (2, "long-term", "zh-TW", False),
+                    (0, "administrator-language-failure", "zh-CN", True),
+                )
+                for index, label, language, failure in cases:
+                    if index == 1:
+                        # Eligibility begins after the policy and the first run;
+                        # no owner/game A/B row is installed for this new member.
+                        qualify_ordinary(
+                            resources, enabled=True, admission_enabled=True
+                        )
+                    found = await client.post(
+                        SEARCH,
+                        headers=headers[index],
+                        json=dict(game_name="Clockwork Orchard", language=language),
+                    )
+                    assert found.status_code == 200, found.text
+                    prepared = await client.post(
+                        PREPARE,
+                        headers=headers[index],
+                        json=dict(
+                            igdb_id=1950,
+                            selected_title="Clockwork Orchard",
+                            language=language,
+                        ),
+                    )
+                    assert prepared.status_code == 200, prepared.text
+                    selection = prepared.json()["data"]["selection"]
+                    identity = uuid4()
+                    owned = dict(headers[index], **{"Idempotency-Key": str(identity)})
+                    body = dict(selection=selection, report_language=language)
+                    faults[0] = "correspondence" if failure else ""
+                    before = counts()
+                    response = await client.post(GENERATE, headers=owned, json=body)
+                    assert response.status_code == (503 if failure else 200), (
+                        label,
+                        response.text,
+                    )
+                    # These synthetic originals have no native-language proof;
+                    # each explicitly selected language requires its saved stage.
+                    assert observations[before[1] :] == STAGES, observations
+                    with admin.connect() as c:
+                        raw = c.scalar(
+                            text(
+                                "SELECT state FROM gmi.daily_product_attempts "
+                                "WHERE owner_user_id=:o AND attempt_id=:a"
+                            ),
+                            dict(o=owners[index], a=identity),
+                        )
+                        plan = c.scalar(
+                            text(
+                                "SELECT content FROM gmi.automatic_research_plans "
+                                "WHERE owner_user_id=:o AND attempt_id=:a"
+                            ),
+                            dict(o=owners[index], a=identity),
+                        )
+                    current = ProductAttempt.model_validate_json(json.dumps(raw))
+                    execution = AutomaticResearchPlan.model_validate_json(bytes(plan))
+                    assert execution.policy == policy
+                    assert execution.owner_user_id == owners[index]
+                    assert execution.attempt_id == identity
+                    assert current.execution_budget == execution.budget
+                    assert (
+                        current.closed_at is not None and current.original is not None
+                    )
+                    assert current.successful_report is (not failure)
+                    assert current.held_units == 0
+                    assert all(stage.state == "settled" for stage in current.stages)
+                    report = current.original.report_id
+                    path = "/api/v1/reports/" + report
+                    with admin.connect() as c:
+                        collection = c.execute(
+                            text(
+                                "SELECT r.state,r.collection_receipts,r.plan,"
+                                "t.attempt_id,c.binding AS candidates "
+                                "FROM gmi.competition_collection_runs r "
+                                "JOIN gmi.automatic_collection_targets t "
+                                "USING(owner_user_id,run_id) "
+                                "JOIN gmi.automatic_collection_candidates c "
+                                "USING(owner_user_id,run_id) "
+                                "WHERE r.owner_user_id=:o AND r.report_id=:r"
+                            ),
+                            dict(o=owners[index], r=report),
+                        ).one()
+                        usage = c.scalar(
+                            text(
+                                "SELECT usage FROM gmi.daily_product_days "
+                                "WHERE owner_user_id=:o AND day="
+                                "(clock_timestamp() AT TIME ZONE 'UTC')::date"
+                            ),
+                            dict(o=owners[index]),
+                        )
+                        exempt = c.scalar(
+                            text("SELECT gmi.designated_test_account(:o)"),
+                            dict(o=owners[index]),
+                        )
+                    with admin.connect() as c:
+                        assert (
+                            c.scalar(
+                                text(
+                                    "SELECT count(*) FROM gmi.strategy_control "
+                                    "WHERE enabled"
+                                )
+                            )
+                            == 0
+                        )
+                        assert (
+                            c.scalar(
+                                text(
+                                    "SELECT count(*) "
+                                    "FROM gmi.competition_collection_control"
+                                )
+                            )
+                            == 0
+                        )
+                    assert exempt is (index == 2)
+                    assert usage["successful_reports"] == 1
+                    assert usage["reserved_reports"] == 0
+                    assert usage["paid_attempts"] == (2 if failure else 1)
+                    assert collection.state == "collected"
+                    assert collection.attempt_id == identity
+                    assert collection.candidates["phase"] == "candidates"
+                    assert [row["igdb_id"] for row in collection.plan["profiles"]] == [
+                        1950,
+                        1951,
+                    ]
+                    assert len(collection.plan["histories"]) == 1
+                    assert len(collection.collection_receipts) == 9
+                    assert all(
+                        row["state"] == "settled"
+                        for row in collection.collection_receipts
+                    )
+                    assert sources.profile_requests[before[4] :] == [1950, 1951]
+                    assert len(sources.history_requests) == before[3] + 1
+                    before_read = counts()
+                    original = await client.get(
+                        path + "/artifacts/json", headers=headers[index]
+                    )
+                    assert original.status_code == 200, original.text
+                    artifact = JointReportExport.model_validate_json(original.content)
+                    assert artifact.report.report_id == report
+                    strategy = await client.get(
+                        path + "/strategy", headers=headers[index]
+                    )
+                    assert strategy.status_code == 200, strategy.text
+                    value = strategy.json()["data"]
+                    assert value["state"] == "completed"
+                    analysis = value["analysis"]
+                    assert analysis["version"] == "strategy-reader-v2"
+                    assert len(analysis["history_figures"]) == 1
+                    assert [
+                        point["value"]
+                        for point in analysis["history_figures"][0]["points"]
+                    ] == ["100", None, "0"]
+                    assert (
+                        value["original_sha256"]
+                        == hashlib.sha256(original.content).hexdigest()
+                    )
+                    translated = await client.get(
+                        path + "/translation?language=" + language,
+                        headers=headers[index],
+                    )
+                    assert translated.status_code == 200, translated.text
+                    assert translated.json()["data"]["state"] == (
+                        "failed_after_settlement" if failure else "completed"
+                    )
+                    status_path = "/api/v1/research-products/" + str(identity)
+                    status = await client.get(status_path, headers=headers[index])
+                    assert status.status_code == 200, status.text
+                    assert status.json()["data"]["state"] == (
+                        "partial" if failure else "completed"
+                    )
+                    replay = await client.post(GENERATE, headers=owned, json=body)
+                    assert replay.status_code == 200, replay.text
+                    assert replay.json()["data"] == status.json()["data"]
+                    other = headers[(index + 1) % len(headers)]
+                    for address in (
+                        path,
+                        path + "/strategy",
+                        path + "/artifacts/json",
+                        status_path,
+                    ):
+                        denied = await client.get(address, headers=other)
+                        assert denied.status_code == 404, denied.text
+                    if not failure:
+                        pdf_headers = dict(
+                            headers[index],
+                            **{"X-GML-Strategy-SHA256": analysis["analysis_sha256"]},
+                        )
+                        pdf_path = path + "/pdf?language=" + language
+                        pdf = await client.post(pdf_path, headers=pdf_headers, json={})
+                        assert pdf.status_code == 200, (
+                            pdf.text[:200] if pdf.status_code != 200 else ""
+                        )
+                        assert (
+                            pdf.headers["x-gml-strategy-sha256"]
+                            == analysis["analysis_sha256"]
+                        )
+                        document = PdfReader(io.BytesIO(pdf.content))
+                        assert len(document.pages) > 0
+                        extracted = "".join(
+                            page.extract_text() for page in document.pages
+                        )
+                        assert analysis["analysis_sha256"] in "".join(extracted.split())
+                        assert (
+                            sum(len(page.get("/Annots", [])) for page in document.pages)
+                            > 0
+                        )
+                        (output / (label + ".pdf")).write_bytes(pdf.content)
+                        denied = await client.post(pdf_path, headers=other, json={})
+                        assert denied.status_code == 404
+                    unchanged = await client.get(
+                        path + "/artifacts/json", headers=headers[index]
+                    )
+                    assert unchanged.content == original.content
+                    assert counts() == before_read
+                    assert counts()[0][1:3] == (0, 0) and counts()[0][4] == 0
+                    results.append(
+                        dict(
+                            account=label,
+                            language=language,
+                            state=status.json()["data"]["state"],
+                            report_id=report,
+                            request_id=str(identity),
+                            policy_revision=execution.policy.revision,
+                            model_stages=observations[before[1] :],
+                            competition_source_calls=9,
+                            spent_units=current.spent_units,
+                            exempt=exempt,
+                            saved_reopen_replay_no_dispatch=True,
+                            pdf_verified=not failure,
+                            cross_owner_denied=True,
+                        )
+                    )
+                with runtime.operator_engine.begin() as c:
+                    assert c.scalar(
+                        text("SELECT gmi.configure_uniform_research_policy(:p,false)"),
+                        dict(p=canonical(policy)),
+                    )
+                before = counts()
+                closed = await client.post(
+                    GENERATE,
+                    headers=dict(headers[0], **{"Idempotency-Key": str(uuid4())}),
+                    json=body,
+                )
+                assert closed.status_code == 503, closed.text
+                assert counts() == before
+                return results
+
+    with (
+        mock_source_sockets(fixtures),
+        patch(
+            "httpx._client.AsyncHTTPTransport",
+            side_effect=lambda **kwargs: httpx.AsyncHTTPTransport(**kwargs),
+        ),
+    ):
+        results = asyncio.run(run())
+    assert all(client.closed for client in clients)
+    result = dict(
+        scope="SC33 protected HTTP + real PostgreSQL + synthetic provider transports",
+        cases=results,
+        disabled_policy_no_dispatch=True,
+        newly_eligible_ordinary_without_ab_configuration=True,
+        live_provider_calls=0,
+        production_sql=0,
+        browser_acceptance=False,
+        model_quality_evaluation=False,
+    )
+    (output / "automatic-product-pipeline.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(result), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--container", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--child", action="store_true")
+    args = parser.parse_args()
+    if not args.child:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-X",
+                "utf8",
+                "-m",
+                "tools.verification.automatic_product_pipeline",
+                "--container",
+                args.container,
+                "--output",
+                str(args.output),
+                "--child",
+            ],
+            cwd=BACKEND,
+            env=build_offline_child_environment(BACKEND),
+            timeout=240,
+        )
+        raise SystemExit(result.returncode)
+    assert_canonical_offline_child_environment(os.environ, BACKEND)
+    assert not args.output.exists()
+    with (
+        installed_offline_cli_guards(),
+        database(args.container, owner_seeds=(931, 932, 933)) as resources,
+    ):
+        attest_offline_cli_guards()
+        verify(resources, args.output)
+
+
+if __name__ == "__main__":
+    main()

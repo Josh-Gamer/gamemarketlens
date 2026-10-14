@@ -1160,13 +1160,15 @@ lifecycles.
 
 ### Next production proposal — prerequisites, not authorization
 
-**Current implementation gap:** the user requires A/B for every current and future
+**Current adoption gap:** the user requires A/B for every current and future
 account admitted to joint research, including ordinary accounts, from normal
-game selection. The existing owner-bound A plan and owner/game-bound B catalog
-are bounded acceptance mechanisms. They cannot be the final operating policy.
-This replaces only the earlier proposal to complete adoption with fixed-owner
-catalog configuration; the SC31/SC32 evidence, protections and recovery duties
-above remain.
+game selection. The SC33 policy and protected HTTP path now have
+[offline normal-flow evidence](#automatic-normal-flow-postgresql-acceptance).
+Production remains SC30; migration, exact source/cost authorization and actual
+user-path acceptance remain open. The owner-bound A plan and owner/game-bound B
+catalog are bounded acceptance mechanisms, not the formal operating policy.
+This replaces the earlier fixed-owner adoption proposal; the SC31/SC32 evidence,
+protections and recovery duties above remain.
 
 The new internal [uniform policy](../../backend/src/game_market_intel/research_reports/uniform_research_policy.py)
 distinguishes a temporary acceptance audience from all_admitted operation.
@@ -1180,32 +1182,23 @@ bounded candidate calls from retained target discovery. Existing calls keep
 their identities; there is no recursive report generation, replacement search
 or automatic retry. Missing auxiliary bindings become explicit limitations.
 
-The planning layer and the candidate request-binding database component below
-are not dispatch authority or a completed product path. The following work
-remains required before formal activation:
+The [SC33 admission](#automatic-schema-and-real-service-admission),
+request-scoped collection/model journal and
+[selected-game HTTP composition](#automatic-selected-game-http-composition)
+implement the previous three component prerequisites. Their dated receipts
+below retain component failures and limits. Formal activation still requires:
 
-1. Freeze/admit the successor schema and connect the candidate immutable plan
-   journal to the existing daily-risk repository in one admission transaction.
-   The isolated component proves database binding and rollback; it does not yet
-   prove normal-flow quota admission. Preserve eligibility, account status,
-   source, session/password, quota/exemption and fee checks. Bind replay to the
-   original attempt without recollection, model work or policy refresh.
-2. Persist each exact collection phase and its discovery provenance before its
-   calls. Add request-scoped storage rather than overwriting an owner's fixed
-   catalog. The database must independently verify owner/original linkage,
-   current policy, maximum inventory, receipts and append-only phase transitions.
-   Revocation stops new dispatch while settlement/recovery keeps its own scope.
-3. Connect this path to normal game selection and the existing A/B orchestration,
-   model roles, saved publication, language and PDF reading. An eligible new
-   account/game must need no operator row. Preserve historical catalogs and
-   saved artifacts without using them as formal admission defaults.
-4. Validate administrators, ordinary accounts, designated long-term accounts
-   with unlimited saved-report capacity, and future eligible accounts; different
-   games/concurrent requests; cross-owner denial; disabled/nonmember refusal;
-   unchanged daily limits/exemptions; expired/revised policy and replay;
-   source failure, unknown charges, cancellation and restart recovery. Verify
-   normal generation/save/reopen and applicable languages/PDF. Reuse existing
-   browser evidence unless the actual layout changes.
+1. Reconcile the remaining fault/concurrency coverage with these components:
+   different games, disabled/nonmember refusal, policy expiry/revision, unknown
+   charges, cancellation and restart recovery. Reuse exact applicable evidence;
+   do not treat this sequential synthetic run as all of those cases.
+2. Complete the bounded migration, permission/configuration and source/cost
+   adoption plan, then independently read back the authorized production state.
+3. Verify actual normal generation/save/reopen, applicable languages/PDF and
+   accounting for the smallest existing-account set covering administrator,
+   ordinary and designated long-term attributes. Formal policy must apply to
+   every eligible account without A/B operator rows. Reuse existing browser
+   layout evidence unless the layout changes.
 
 #### Account coverage required for formal activation
 
@@ -1250,15 +1243,19 @@ These are proposed limits, not newly approved collection rights.
 
 A/B uses the same two strategic model stages. With the currently frozen model
 policies, a complete translated product has five model calls and a
-USD1.203188 reservation; an English product has four calls and USD0.948112.
+USD1.203188 reservation. Four calls/USD0.948112 apply only when the language
+stage can be skipped with valid native-language evidence; selecting English
+alone does not prove that condition.
+
 The proposed live matrix uses the existing accounts identified above and at
 least two normally selected games. If two accounts cover all three account
-cases, retain the English and Simplified Chinese products plus one Traditional
-Chinese translation: at most10 model calls, USD2.406376 model risk and34
-additional B source calls. If a distinct long-term account is necessary, add
-one normal Traditional Chinese product on that account: at most15 model calls,
-USD3.609564 model risk and51 additional B source calls in total. Those are
-computed reservation ceilings, not expected charges or permission for retries.
+cases, use English and Simplified Chinese products plus one Traditional Chinese
+translation: at most11 model calls, USD2.661452 model risk and34 additional B
+source calls. If a distinct long-term account is necessary, instead use three
+normal products, one per language/account: at most15 model calls, USD3.609564
+model risk and51 additional B source calls. Both ceilings include five calls
+per product and, in the two-account case, one USD0.255076 language call.
+They are reservation ceilings, not expected charges or permission for retries.
 Select the smaller verified matrix before requesting the final bounded window.
 
 Base joint/preparation/search calls and exact supplier-purpose, retention and
@@ -1840,6 +1837,51 @@ corrected fixtures preserve actual runtime types and lifecycle. Formatting,
 test-only type-inference and focused mypy source-root invocation failures were
 corrected without loosening checks. Failed outputs remain in the external
 `gml-automatic-http-1791987000` evidence directory. Complete offline suites are
-actual-material-CI owned. Normal-flow end-to-end SQL/provider-simulation,
-production migration/policy adoption and live multi-account acceptance remain
-open; this slice performs no production SQL/configuration or provider/model call.
+actual-material-CI owned. Material 013f8e0bd84b7fac7a82f98f79db572046edc48c
+passed [GMI CI 812 / job 115904515325](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38579268862):
+13,926 backend tests (two skipped), complete Linux/win32 typing (1224 files),
+Ruff/format, canonical offline CLI and required-step validation. The original
+Render service automatically deployed that SHA as dep-db7p1fei0phs739db4e0,
+observed Live; /health/ready returned 204 at 2026-10-14T14:26:53.8553148Z.
+Production migration/policy adoption and live multi-account acceptance remain
+open; this slice performed no production SQL/configuration or provider/model call.
+
+### Automatic normal-flow PostgreSQL acceptance
+
+October14 implementation evidence, not production or model-quality acceptance.
+The [offline runner](../../backend/tools/verification/automatic_product_pipeline.py)
+uses real protected HTTP/session/CSRF, task PostgreSQL, SC33 repositories and
+provider-transport doubles. It covers search, selection, preparation, generation,
+A/B collection/analysis, saved original/translation/status reads and bound PDF
+export. No fixed A/B account/game catalog is enabled.
+
+- Administrator/English, ordinary/Simplified Chinese and designated long-term/
+  Traditional Chinese each complete and reopen. Administrative status alone
+  gives no exemption. Only the designated account is exempt.
+- The ordinary account becomes research-eligible after policy activation and
+  the first completed run; its next normal request needs no A/B configuration.
+- Every product binds its exact policy/request/owner and target/candidate phases.
+  The fixture has two profiles and one history request: nine settled B calls.
+  Missing history remains null; an observed zero remains zero.
+- Each explicit language uses five simulated model stages. A simulated
+  translation-correspondence failure preserves the original and completed A/B,
+  reports partial completion, settles dispatched fees and does not add another
+  full success. No failed-language PDF pass is claimed.
+- Saved reads, replay and PDF export add no dispatch or accounting changes.
+  Cross-owner reads/exports are denied; closed policy rejects new generation.
+  Holds, active slots and queue waiters return to zero.
+- Three PDFs pass structural, analysis-digest, text and annotation checks.
+  This is not a new visual/browser/PDF-layout acceptance. Different-game
+  concurrency, restart/unknown-fee and all fault cases are not claimed here.
+
+Final exit0 evidence and synthetic PDFs are under the external task directory
+`gml-automatic-pipeline-d97fe6cafa6d/run`; the task container is stopped.
+The preceding full pass `ed7c50b936d7` lacked the late-eligibility case.
+Six earlier fixture failures remain in their external task directories:
+`9b3bf5c082b0` (missing discovery permission), `5375c42b7ab3` (seeded capacity),
+`259701fde357` (DELETE content type), `7094c1efe6ec` (mock transport routing),
+`0872d634a7a1` (unrequested provider fields), `9df52d16dc95` (incorrect
+four-stage English expectation). Corrections changed only fixtures/expectations,
+not product guards. Ruff/format pass; complete offline suites remain owned by
+actual material CI. Production stays SC30, with zero live calls or production
+SQL/configuration writes in this slice.

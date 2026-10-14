@@ -19,50 +19,24 @@ no-evidence cases; current local APIs/CLI and historical custody remain.
 The first CI failure and exact corrected delivery are preserved at that owner.
 
 Current work is the [uniform A/B product path](docs/project/competition-product-integration.md#next-production-proposal--prerequisites-not-authorization).
-Formal operation must cover every current/future research-eligible account
-through normal game selection, without account/game operator rows. Pure policy
-and automatic execution/collection planning passed local/actual CI verification
-and Render automatic deployment, including the candidate request-binding
-component and the shared target-to-candidates handoff. The
-[target registration component](docs/project/competition-product-integration.md#automatic-target-registration)
-has also passed actual CI and automatic deployment. The
-[candidate persistence component](docs/project/competition-product-integration.md#automatic-candidate-phase-persistence)
-has passed isolated PostgreSQL checks, actual CI and automatic deployment.
-The [asynchronous accounting adapter](docs/project/competition-product-integration.md#automatic-asynchronous-accounting)
-has passed actual CI and automatic deployment. The
-[owned collection composition](docs/project/competition-product-integration.md#automatic-owned-collection)
-and its history-only phase correction passed actual CI and automatic deployment.
-The [automatic model/recovery component](docs/project/competition-product-integration.md#automatic-model-execution-and-recovery)
-has passed focused/isolated checks, actual CI and automatic deployment. The
-[candidate daily admission](docs/project/competition-product-integration.md#automatic-product-admission)
-has passed focused/shared-journal PostgreSQL checks, actual CI and automatic
-deployment. The [automatic product orchestration](docs/project/competition-product-integration.md#automatic-product-orchestration)
-has also passed actual CI and automatic deployment. The
-[original-only binding](docs/project/competition-product-integration.md#automatic-original-only-binding)
-passed focused/isolated checks, actual CI and automatic deployment. Its
-[service/product path](docs/project/competition-product-integration.md#automatic-original-only-service)
-also passed actual CI and automatic deployment. Both automatic paths now require
-the [current product's root publication](docs/project/competition-product-integration.md#automatic-root-publication-binding);
-focused/isolated checks, actual CI and automatic deployment passed.
-The [SC33 schema and service admission](docs/project/competition-product-integration.md#automatic-schema-and-real-service-admission)
-passed isolated migration/catalog/allowance/three-account service checks, actual
-CI and automatic deployment. The
-[selected-game HTTP composition](docs/project/competition-product-integration.md#automatic-selected-game-http-composition)
-now passes focused authenticated-route, replay and owner/session checks; full
-end-to-end SQL/provider-simulation acceptance is next, followed by the bounded
-production and real-use adoption below. These component results do not enable
-production or establish full browser-flow acceptance.
-Keep each execution's owner, subjects, request, source permissions, fees and audit
-binding. Verify normal A/B generation/save/reopen for administrators, ordinary
-and designated long-term accounts, plus future eligible accounts, concurrent
-games, replay and isolation before formal adoption. This same
+The SC33 policy, request-scoped execution/collection journal and selected-game
+HTTP composition have component, actual CI and automatic-deployment evidence.
+[Normal-flow PostgreSQL acceptance](docs/project/competition-product-integration.md#automatic-normal-flow-postgresql-acceptance)
+now covers administrator, ordinary, designated long-term and newly eligible
+accounts through protected HTTP with simulated providers. It verifies saved
+A/B, three languages, structural PDF exports, replay, isolation and partial
+language failure. Production stays SC30; these checks do not establish live
+multi-account or full browser-flow acceptance.
+
+Next reconcile remaining fault/concurrency evidence and prepare distinct bounded
+live-acceptance and formal all-admitted adoption payloads with exact source
+permissions, calls/costs, deadlines and recovery. Formal operation needs no A/B
+account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.
 Existing quotas/exemptions, disabled accounts and closed public registration
-remain. Prepare distinct bounded live acceptance and formal activation payloads
-with exact calls/costs/recovery and
-only missing approvals. No production migration or new provider/model call has
-started. Preserve the separate strategic drafts.
+remain. No production migration or new provider/model call has started for this
+adoption. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
@@ -73,8 +47,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Complete uniform-policy persistence and normal-flow A/B planning, preserving
-   request-scoped concurrency, replay, source and accounting protections.
+1. Close remaining A/B fault/concurrency acceptance gaps using existing evidence
+   where applicable; preserve request, source and accounting protections.
 2. Complete A/B production adoption, enablement and actual user-path acceptance,
    including generation, saving, reopening, applicable language/PDF, accounting
    and owner isolation. Prepare missing exact approval items as one bounded set.
