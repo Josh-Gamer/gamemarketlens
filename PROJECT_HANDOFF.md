@@ -53,12 +53,15 @@ now has the user's exact source-purpose/live-cost approval. The readiness batch
 df764954 passed actual CI816. A read-only preflight found that B lacks ordinary
 research qualification; the user separately approved that qualification.
 The [SC35 amendment](docs/project/competition-product-integration.md#ordinary-research-qualification-amendment)
-adds a migration-only audited entry that preserves unresolved fees. Its local
-migration, permission/concurrency and normal protected HTTP checks passed;
-the coherent feature batch still needs Git/actual CI/Live delivery and the
-precise additional database-privilege approval before production adoption.
-No production window or real call has started. Resolve fresh supplier quotas
-and exact payload hashes during preflight; reuse the accepted call/fee ceiling.
+is delivered with actual CI817 and compatible Live evidence; its exact privilege
+amendment is approved. The latest window stopped before migration because the
+180-second process cap could not safely cover the complete remote transaction.
+SC30 admission was restored and independently read back; B's qualification and
+all A/B production activation remain unchanged. Render's same-commit resume is
+still Building during a reported platform build incident; website readiness is
+NOT PASSED. Restore service first, then use the measured timing/recovery plan
+before seeking a fresh adoption window. Resolve supplier quotas and exact
+activation payloads before live calls; the accepted fee ceiling is unchanged.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.

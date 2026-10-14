@@ -1273,14 +1273,13 @@ Current supplier quotas and exact source-use references remain preflight gates.
 
 ##### Proposed adoption package
 
-Status: the user approved the SC30→SC34 adoption and bounded live package on
-October14; no production window or live call has started. A subsequent read-only
-preflight found that B had login access but no research membership or cost-owner
-row. The user separately approved B's ordinary research qualification. The
-[SC35 amendment below](#ordinary-research-qualification-amendment) prepares the
-safe entry needed for that grant; its additional database privilege is a separate
-adoption item. Reuse the primary administrator and its established long-term
-exemption. Do not create accounts or grant B administration/exemption rights.
+Status: the user approved the adoption/live package, B's ordinary qualification
+and the [SC35 privilege amendment](#ordinary-research-qualification-amendment).
+The October14 windows stopped before migration; ordinary admission was restored,
+while Render service recovery remains pending in the checkpoint below. No live
+acceptance call has started. Reuse the primary administrator and its established
+long-term exemption. Do not create accounts or grant B administration/exemption
+rights. A stopped window is not renewed by this approved package.
 
 | Step | Account / normal product action | Policy / maximum new work |
 | --- | --- | --- |
@@ -1480,16 +1479,19 @@ seeded by migration. Exact catalog, rollback and permission evidence is below.
    preserve in-flight recovery/reports/fees/audit, and use forward repair.
    Every failed production step stops its window; do not automatically retry.
 
-SC34-compatible code is Live; production remains SC30. The new SC35-compatible
-batch needs its own actual CI/deployment gate before adoption. Continuing policy
-and new image custody do not renew old finite permissions. Exact activation
-payloads, production migration and live acceptance remain open; the approved
-window has not been consumed.
+SC35-compatible material2ed41049aedf7a66ad7b57623a3a8f619fe5c68a passed
+[CI817](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38628640883):
+13,966 backend tests passed, two skipped, both full typing targets and canonical
+offline CLI passed; unchanged frontend/extension were not applicable. Render
+Auto-Deploy dep-db7u4r4s728c73bj2bf0 reached Live before the adoption attempt.
+Production remains SC30. Continuing policy/new custody do not renew old rights;
+production migration, activation and live acceptance remain open.
 
 ##### Ordinary research qualification amendment
 
-**Prepared implementation; production has not changed.** The October14 read-only
-preflight identified an absent ordinary qualification, not a login failure.
+**Delivered and approved; production migration/qualification remain open.**
+The October14 read-only preflight identified an absent ordinary qualification,
+not a login failure.
 The historical enrollment function requires all shared held fees to be zero and
 also changes global admission/owner settings. It remains unchanged. Do not clear
 unknown fees, settle them without evidence, or directly edit membership tables
@@ -1515,9 +1517,10 @@ versions remain. A new ordinary cost owner has one concurrent slot and uses the
 existing daily5/8/USD10 rules, not a new unlimited-cost exemption. Global
 admission stays closed until the independent recovery step.
 
-The SC35 privilege/migration amendment still needs exact production approval;
-B's qualification and the existing live-call budget are already approved.
-Within the same unstarted30-minute window, migrate atomically, independently
+The user approved the SC35 privilege/migration amendment on October14, in
+addition to B's qualification and the existing live-call budget. The stopped
+attempts below do not renew a production window. In a freshly authorized window,
+migrate atomically, independently
 read back SC35, invoke the bound B grant once, then independently verify its
 receipt, membership, ordinary daily limits and unchanged shared/account risk.
 Use a new request to revoke B's qualification if recovery requires it. Replaying
@@ -1526,6 +1529,32 @@ revoked access. Retain compatible code and every report/fee/audit row after
 commit; disable the uniform policy if A/B must be stopped. Any failed production
 step stops the window, with no automatic retry. The16-call/USD3.864640 ceiling,
 153 content requests,57 image requests and three-hour live window are unchanged.
+
+October14 adoption checkpoint (UTC): the first60-second read-only preflight
+was killed locally; the corrected attempt selected the old stopped directory
+before connecting. The explicit-path window started20:30:26 and passed
+preflight, admission closure and drained96-table hashes. It stopped before
+migration: remote reads took68/37/88 seconds, making the180-second whole-process
+cap unsafe for the851-statement migration. No migration/B grant/model call ran.
+The existing operator restored the original SC30 admission with independent
+readback at20:49:45.904331: max_active2, held531144000 and spent352531570
+usd_nano unchanged. Render resume dep-db7ug4t9fdbs73dih4f0 targets the same
+2ed41049 commit but remains Building; public readiness returned502 at20:47:49.
+[Render status](https://status.render.com/) reported all-region build-start
+problems and Oregon build/deploy degradation. This is consistent with the
+pending resume, not proof of its sole cause. Website recovery is NOT PASSED;
+restore and verify it before requesting another adoption window.
+
+External receipts remain under gml-sc35-adoption-explicit-path-20261014;
+recovery.json distinguishes restored database admission from pending service
+recovery. No credential is written there. Timing task6ec412e5278c passed all
+eight isolated phases; task9acf672cc019 added600ms before each migration SQL
+and passed the851-statement transaction in514.975 seconds, then independent
+catalog/data/qualification readbacks. Both containers are stopped. The separate
+remaining-window guard passed16 pre-engine cases with zero connections. A
+720-second migration cap and phase-specific waits are prepared, not adopted;
+connection15s, SQL10s and lock3s limits are unchanged. The delay simulation is
+not a production timing guarantee. Reuse CI817; do not rerun unchanged suites.
 
 Local evidence on October14: ordinary_research_pg task1008ad1e91c2 passed exact
 SC35 admission, rollback,110 predecessor-table preservation, restricted startup,
