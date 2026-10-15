@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
@@ -172,7 +172,9 @@ def build_bundle(
                 if match is None or match.timestamp > source.retrieved_at:
                     limitations.append(f"{evidence_id}: observation time unavailable.")
                     continue
-                observed = match.timestamp
+                # Keep the retained offer bytes and instant; strategic timestamps
+                # use UTC even when the supplier quote carries another offset.
+                observed = match.timestamp.astimezone(UTC)
                 time_basis = "source_observation"
                 metric = StrategyMetric(
                     metric_id=f"m-{index}-{fact.fact_id}",

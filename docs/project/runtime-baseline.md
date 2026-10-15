@@ -12,10 +12,13 @@ original admission. Render resumed Live on16364cff (runtime-identical to the
 CI817-tested2ed41049), with readiness204. The post-recovery read-only follow-up
 confirmed B's identity, daily UTC5/8/USD10, no administrator/exemption, normal
 research entry and management403. No generation or source collection ran.
-Existing account limits, historical risk and retained records remain. The
-uniform A/B policy is not activated; installation and qualification do not
-complete live product acceptance. The topic retains the stopped phase and
-separate recovery/follow-up evidence rather than relabeling it as passed.
+Existing account limits, historical risk and retained records remain. The later
+[first A/B attempt](competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
+activated acceptance revision1, then failed at the original-to-strategy price
+time boundary. Recovery independently verified that revision disabled at
+11:07:04Z, preserving original admission, historical holds and actual settled
+fees. New selected-game research is stopped; saved reading remains available.
+Formal all-admitted operation and complete live acceptance remain open.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)

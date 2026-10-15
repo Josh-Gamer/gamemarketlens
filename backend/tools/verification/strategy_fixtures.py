@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime, tzinfo
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -81,7 +81,9 @@ class OriginalModel:
         )
 
 
-def originals(now: datetime, *, prices: bool = True) -> tuple[bytes, ...]:
+def originals(
+    now: datetime, *, prices: bool = True, offer_timezone: tzinfo = UTC
+) -> tuple[bytes, ...]:
     result = []
     for index, title in enumerate(TITLES):
         streams: tuple[Stream, ...] = (
@@ -170,7 +172,7 @@ def originals(now: datetime, *, prices: bool = True) -> tuple[bytes, ...]:
                                 "voucher": None,
                                 "platforms": [{"id": 1, "name": "Windows"}],
                                 "drm": [],
-                                "timestamp": now.isoformat(),
+                                "timestamp": now.astimezone(offer_timezone).isoformat(),
                                 "expiry": None,
                                 "url": (
                                     "https://store.steampowered.com/app/"

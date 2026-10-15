@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
 from game_market_intel.research_reports.joint_contract import Stream
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_figures import figures
 from game_market_intel.research_reports.strategy_inputs import (
     StrategySourceGrant,
@@ -16,6 +18,43 @@ from game_market_intel.research_reports.strategy_inputs import (
 from tools.verification.strategy_fixtures import originals, request_for
 
 NOW = datetime(2026, 10, 5, 23, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("offset_minutes", [0, 120, -420, 330])
+def test_price_offset_preserves_original_and_normalizes_strategy(
+    offset_minutes: int,
+) -> None:
+    source_zone = timezone(timedelta(minutes=offset_minutes))
+    raw = originals(NOW, offer_timezone=source_zone)
+    request = request_for(raw, NOW)
+    selected = {json.loads(content)["report"]["report_id"]: content for content in raw}
+    before = dict(selected)
+    bundle = build_bundle(request, selected, grants(), now=NOW)
+    assert len(bundle.metrics) == 2
+    by_id = {row.evidence_id: row for row in bundle.evidence}
+    for metric in bundle.metrics:
+        evidence = by_id[metric.evidence_id]
+        assert metric.observed_at == evidence.observed_at == NOW
+        assert metric.observed_at.utcoffset() == timedelta(0)
+        assert evidence.observed_at.utcoffset() == timedelta(0)
+        retained = json.loads(evidence.statement)["timestamp"]
+        assert datetime.fromisoformat(retained).utcoffset() == timedelta(
+            minutes=offset_minutes
+        )
+        assert datetime.fromisoformat(retained) == metric.observed_at
+    # Source bytes, price/market bindings and the saved strategic graph survive.
+    assert selected == before
+    assert StrategyBundle.model_validate_json(bundle.model_dump_json()) == bundle
+    for body in raw[:2]:
+        saved = JointReportExport.model_validate_json(body)
+        assert saved.pricing is not None
+        assert saved.pricing.offers[0].timestamp.utcoffset() == timedelta(
+            minutes=offset_minutes
+        )
+    changed = bundle.model_dump(mode="json")
+    changed["metrics"][0]["observed_at"] = (NOW + timedelta(seconds=1)).isoformat()
+    with pytest.raises(ValueError, match="Metric provenance mismatch"):
+        StrategyBundle.model_validate_json(json.dumps(changed))
 
 
 def grants() -> tuple[StrategySourceGrant, ...]:

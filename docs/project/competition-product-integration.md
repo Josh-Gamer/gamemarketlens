@@ -1648,9 +1648,61 @@ the corrected mutable-memory handoff was verified before production connection.
 No credential is stored with receipts. The fresh read-only runner initially
 failed before spawning while preparing its environment; its successful run used
 an explicit provider-free environment. No new source/model request, allowance,
-acknowledgement, settlement or repeated qualification ran. A/B policy installation
-remains inactive; supplier quota checks, exact activation payloads and the approved
-bounded live acceptance still precede formal all-admitted enablement.
+acknowledgement, settlement or repeated qualification ran during that follow-up.
+The later live attempt below supersedes its inactive-policy observation only.
+
+#### October15 live acceptance stop and price-time repair
+
+Status: failed live acceptance, verified recovery, local forward repair.
+The window opened10:50:58.601Z after quota and exact-payload checks; acceptance
+revision1 was independently verified and original admission restored10:55:35Z.
+The primary selected Celeste through the normal product UI and generated English
+once. At11:02:13.778Z, request bc72bde4-157a-4a89-88f0-48156d46ff97 returned
+503/REPORT_RESULT_UNAVAILABLE after saving the base original. No retry, TW
+addition, B generation or formal policy activation ran.
+
+Attempt5ab97f40-3f32-45eb-b30d-b2f3946571db closed without a success result.
+Extraction/synthesis both completed and settled:2,147,175 +823,550 =2,970,725
+usd_nano (USD0.002970725); strategy/review/language remained undispatched and
+were cancelled. The saved original records17 acquired content-source requests;
+that excludes any separate discovery/artwork activity, whose exact totals were
+not independently counted. Do not represent unused maximum allowances as zero
+actual use or retry authority. Partial original report-bb7a3d92b327 remains
+retained, not counted as a complete A/B success and not deleted.
+
+One-shot recovery disabled exact revision1 and independently read back
+11:07:04.123317Z (event_revision2). Original admission remained enabled,
+active slots0, historical held531144000 and spent355502295 usd_nano. Disablement
+stops new selected-game research while preserving saved reads, fees and audit.
+The earlier recovery comparator was not executed after the paid call; the
+approved recovery was narrowed to unchanged configuration plus actual accounting,
+verified offline before its single production execution. No service restart,
+new database migration, grant, acknowledgement or fee clearing occurred.
+
+Render's exact-request log reported schema_value_error during result validation.
+Owner-scoped, transaction-read-only access to the immutable original and plan
+reproduced StrategyMetric.observed_at rejecting an ITAD quote offset of+02:00.
+The original source contract accepts aware offsets; the strategic contract
+requires UTC. Converting that boundary with astimezone(UTC) preserves the
+instant, original bytes/hashes and strict provenance, permission and cutoff
+checks. No session/password lifetime was changed.
+
+Local verification:59 focused strategy/input/binding/publication/wire cases,
+Ruff/format and affected typing pass. Positive/negative/half-hour offsets and
+cross-day conversion preserve original evidence; changed metric instants remain
+rejected. The initial red cases reproduced the defect; a negative test's JSON
+transport and focused mypy helper roots were corrected without weakening gates.
+The exact saved-input pure replay now passes all seven stages,42 evidence rows
+and one history binding. It performs no new collection/model or database write.
+Full suites are NOT RERUN locally (actual material CI-owned); layout and schema
+acceptance are unchanged. This is not a successful live A/B product or proof
+that later live stages pass. Renewed acceptance must use successor policy
+revisions, unchanged account/source/daily safeguards and a separately approved
+remaining call/fee envelope; the failed window is closed.
+
+Sanitized receipts are in external gml-ab-activation-20261015: revision1 phase
+readbacks, after-failed-product, live-recovery and pure-diagnosis-strategy-bundle/
+fixed-counters. Report bodies and credentials were not written to those files.
 
 #### Planning-component evidence
 

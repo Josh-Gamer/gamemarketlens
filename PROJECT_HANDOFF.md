@@ -61,14 +61,18 @@ approved read-only follow-up verified B's current daily limits, identity and
 normal research entry with management access denied. Do not repeat migration
 or the committed grant. The earlier login spinner remains an unproven cause;
 no authentication protection changed.
-A/B activation and real generation remain open. Resolve supplier quotas and
-exact activation payloads before using the unchanged approved call/fee ceiling.
+The [first A/B live attempt and recovery](docs/project/competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
+stopped on a price timestamp validation defect after two settled model calls.
+The acceptance policy is independently verified disabled; new selected-game
+research is stopped while saved reading remains available. Formal all-admitted
+operation was not activated. The UTC boundary repair has focused and saved-input
+replay evidence; actual CI/deployment and a renewed bounded acceptance window
+remain. Do not retry the failed product or reactivate its expired/disabled policy.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
-C–E keep their own implementation, acceptance and production/live gates.
+C–E retain their separate implementation, acceptance and production/live gates.
 Existing quotas/exemptions, disabled accounts and closed public registration
-remain. No live provider/model acceptance call has started for this adoption.
-Preserve the separate strategic drafts.
+remain. Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered
