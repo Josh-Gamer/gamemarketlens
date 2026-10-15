@@ -1990,8 +1990,52 @@ pass with the exact updated synthesis hash. Ruff/format and focused two-file typ
 The first format check found one long test line; it was corrected, not suppressed.
 The local exact-edit helper initially rejected its readback because replacement
 text intentionally contained the anchor; full diff/readback confirmed one correct
-insertion before continuing. Complete material CI and renewed real acceptance
-are pending; no unchanged browser, database or complete local suite is rerun.
+insertion before continuing. Material a44ab22f passed complete
+[CI827](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38772349410)
+and automatically deployed Live as dep-db8gdubbc2fs739pjkcg; readiness204 was
+observed at17:03:39Z. The following live attempt supersedes its pending status.
+
+#### Sixth live attempt and numeric-order guidance
+
+October15 acceptance revision6/event11 ran from17:03:59Z and stopped at17:21:12Z.
+The existing primary account completed normal Celeste English generation:
+report-d06ea2db4ed2, five calls/USD0.015670500, one complete success and zero held
+risk. Saved reopening, strategy/reference profiles, price-history reading and
+artwork passed. Its new English PDF has46 pages,1228446 bytes and SHA256
+55bdc72091186fe086bbab7d2c4153e882cc458ca51f8a57f5b6555cde56dd3b;
+pages1/14/17/24 were visually checked, not all46. Reuse this successful run.
+
+Ordinary B's Hollow Knight request0cb71cf1-584e-43ee-a595-c1436115ffb1 closed
+at17:20:44Z with partial original report-d0ab0f514720, three settled calls/
+USD0.010554590, zero complete successes and zero held risk. Review/translation
+were not dispatched. OpenAI response
+resp_0eeac8ffb752a2fc006ad10b3000e487d0bfbd4d8b752e5ea9 matches strategic
+operation4756f109-dfac-4d79-aa58-ecab4614e649. In-memory strict parsing rejects
+only findings[4].text: Chinese places the date range before a count while English
+places the count first. All six findings have disjoint citation roles. No raw
+response is retained; this is a known rejected output, not unknown fees.
+Recovery disabled revision6/event12 at17:22:07Z with all queues/executors/products
+idle, original general admission restored and historical held531144000 USD-nano
+unchanged. Six attempts total20 calls/USD0.054024565. Actual source/image totals
+are not independently recounted. External sanitized receipts and PDF previews:
+gml-ab-citation-retry-20261015, including strategic-validation.json. A later
+read-only Library check found the five earlier October15 Celeste partials have
+no saved Web artwork; the latest Celeste and both October12 reports show covers.
+Saved-only reopening does not reacquire missing images. Per-attempt acquisition
+initiation/failure is not independently established by this read.
+
+The bounded forward correction adds numeric order to both roles' actual Wording
+field descriptions and count/date-range examples. Strict validation, evidence,
+model/budget policy and no automatic repair/retry are unchanged.156 focused
+provider/core/wire/publication/budget/prompt tests pass, including settlement of
+reordered output and accepted parallel sentences in both roles; Ruff/format and
+focused typing pass. The initial test selection named a nonexistent file and
+ran no tests; the corrected selection passed. A local format failure was fixed.
+The diagnosis helper's wrong distribution name and Windows stdin encoding were
+corrected without dependency changes. Material CI/deployment and renewed B live
+acceptance remain pending. Primary Traditional translation, new-record custody
+readback, remaining Evidence interaction and formal all-admitted acceptance are
+still open; no unchanged browser/database/full local suite is rerun.
 
 #### Planning-component evidence
 

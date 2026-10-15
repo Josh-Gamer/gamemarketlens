@@ -25,11 +25,13 @@ Independent exact catalog/ACL and all111-table preservation passed; original
 service/admission and readiness204 were restored. The normal worker closed the
 expired product once, preserving actual fees and historical unknown holds.
 The report library retained six entries; a prior Celeste report and artwork reopened.
-The [fifth acceptance attempt](competition-product-integration.md#fifth-live-attempt-and-citation-role-repair)
-closed normally with known fees but rejected ambiguous citations. Its recovery
-independently disabled uniform revision5/event10 at16:37:03Z. New selected-game
-research stays stopped pending corrected A/B acceptance; formal activation and
-complete live acceptance remain open. The linked receipt owns precise migration,
+The [sixth acceptance attempt](competition-product-integration.md#sixth-live-attempt-and-numeric-order-guidance)
+on automatically deployed a44ab22f completed primary English Celeste, but B's
+strategic output failed numeric-order validation with known settled fees.
+Recovery independently disabled uniform revision6/event12 at17:22:07Z, with
+original general admission and historical risk preserved. New selected-game
+research stays stopped; formal activation and complete live acceptance remain
+open. The linked receipt owns precise migration,
 CI/deployment, recovery, earlier failures and accounting evidence.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.

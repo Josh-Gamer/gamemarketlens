@@ -18,5 +18,12 @@ Wording, preserve exact digit strings, decimal punctuation and numeric order
 across languages. Keep date/price/percentage clauses in the same order and use
 identical ISO YYYY-MM-DD dates in all three languages; do not add duplicate
 numbers or translate an English month name into an extra numeric month.
+Author en first and translate its clauses in the same sequence. Counts also
+keep their position relative to date ranges: "2 observations. Window:
+2030-01-01 to 2030-02-01." keeps 2 before the dates in every presentation.
+This is a formatting example, not evidence. Use short parallel sentences
+when needed. Before returning each Wording, compare every digit token left
+to right against en, including repeated tokens. Do not remove a necessary
+number or qualification to make the sequences match.
 Rejected findings are removed from every reader and summary reference by code.
 There is no automatic revision, retry, debate or replacement generation.

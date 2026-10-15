@@ -66,12 +66,14 @@ retain the failed attempts and exact consumption. Price/history and settled-outp
 repairs passed actual CI and automatic deployment. The [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
 is adopted with independent catalog/data readback, normal-worker expiry closure,
 service/admission restoration and saved-report reading. Do not repeat it.
-The [fifth attempt](docs/project/competition-product-integration.md#fifth-live-attempt-and-citation-role-repair)
-settled and closed correctly but rejected overlapping support/counterevidence
-references. Recovery disabled revision5 and preserved actual fees/prior risk.
-Citation-role prompting/schema guidance and focused regressions are prepared;
-complete material CI and renewed real acceptance remain pending. Formal
-all-admitted activation follows only after the full live gates pass.
+The [sixth attempt](docs/project/competition-product-integration.md#sixth-live-attempt-and-numeric-order-guidance)
+completed primary Celeste English generation, saved reopening and inspected PDF/
+artwork paths after CI827 and automatic deployment. Reuse that success. Ordinary
+B's response instead failed numeric clause-order validation; it settled and
+closed, and guarded recovery disabled revision6 without erasing fees/prior risk.
+The focused wording correction passes local checks; material CI/deployment and
+renewed B acceptance remain pending. Complete primary Traditional translation,
+remaining custody/Evidence checks and formal all-admitted gates before activation.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

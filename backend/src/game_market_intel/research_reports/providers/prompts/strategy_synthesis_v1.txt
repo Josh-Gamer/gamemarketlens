@@ -34,6 +34,13 @@ an English month name paired with a Chinese numeric date. For example, present
 "2030-04-09: USD 4.99, previously USD 19.99, 75% off" with those same numeric
 strings in that order in every language. This example is formatting guidance,
 not evidence; use only dates and values supported by the supplied evidence.
+Author en first, then translate its clauses in the same sequence. Counts are
+numeric anchors too: "2 observations. Window: 2030-01-01 to 2030-02-01."
+must keep 2 before the date range in both Chinese presentations. Do not move
+the range before the count for idiomatic word order. Short parallel sentences
+are preferable to a reordered long sentence. Before returning each Wording,
+compare every digit token left to right against en, including repeated tokens;
+correct only the wording, never remove a necessary number or qualification.
 All three versions share the exact same subjects, evidence, conditions and
 conclusions. Original quotations stay clearly
 attributed; analysis is never presented as a verbatim source quotation.

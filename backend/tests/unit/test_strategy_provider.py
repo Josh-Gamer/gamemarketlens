@@ -167,7 +167,7 @@ class Transport:
             raw["usage"] = None
         if fault == "schema":
             raw["output"][0]["content"][0]["text"] = "{}"
-        if fault == "numeric":
+        if fault in {"numeric", "numeric_order", "numeric_parallel"}:
             value = parsed.model_dump(mode="json")
             wording = (
                 value["findings"][0]["text"]
@@ -179,6 +179,14 @@ class Transport:
                 zh_cn="2030年4月9日：USD 4.99，原价 USD 19.99。",
                 zh_tw="2030年4月9日：USD 4.99，原價 USD 19.99。",
             )
+            if fault in {"numeric_order", "numeric_parallel"}:
+                wording.update(
+                    en="2 observations. Window: 2030-01-01 to 2030-02-01.",
+                    zh_cn="2 个观测值。范围：2030-01-01 至 2030-02-01。",
+                    zh_tw="2 個觀測值。範圍：2030-01-01 至 2030-02-01。",
+                )
+                if fault == "numeric_order":
+                    wording["zh_cn"] = "范围：2030-01-01 至 2030-02-01。2 个观测值。"
             raw["output"][0]["content"][0]["text"] = json.dumps(value)
         if fault in {
             "overlap",
@@ -289,7 +297,9 @@ def test_failure_never_replays_or_erases_known_usage(fault: str) -> None:
 
 
 @pytest.mark.parametrize("stage", ["extraction", "synthesis"])
-@pytest.mark.parametrize("fault", ["schema", "numeric", "refusal", "empty"])
+@pytest.mark.parametrize(
+    "fault", ["schema", "numeric", "numeric_order", "refusal", "empty"]
+)
 def test_settled_invalid_result_is_not_unknown_cost(stage: str, fault: str) -> None:
     client, transport, ledger = execute(fault)
     transport.fault_stage = stage
@@ -356,6 +366,40 @@ def test_provider_receives_citation_roles_without_losing_contrary_evidence() -> 
         assert finding["counterevidence"] == ["e-2-positioning"]
     assert len(result.artifact.accepted) == 1
     assert ledger.spent == 880
+
+
+@pytest.mark.parametrize("stage", ["extraction", "synthesis"])
+def test_numeric_guidance_reaches_both_roles_and_valid_wording_survives(
+    stage: str,
+) -> None:
+    client, transport, ledger = execute("numeric_parallel")
+    transport.fault_stage = stage
+    result = generate_strategy(
+        bundle(),
+        client=client,
+        model="synthetic-model",
+        run_id=UUID(int=152),
+        clock=lambda: NOW,
+        check=lambda: None,
+    )
+    assert len(transport.requests) == 2
+    assert ledger.spent == 880
+    assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
+    for request in transport.requests:
+        wording = request["text"]["format"]["schema"]["$defs"]["Wording"]
+        for language in ("zh_cn", "zh_tw"):
+            description = wording["properties"][language]["description"]
+            assert "left-to-right numeric order" in description
+            assert "counts before date ranges" in description
+        assert "compare every digit token left" in request["instructions"]
+    presentation = (
+        result.artifact.synthesis.findings[0].text
+        if stage == "extraction"
+        else result.artifact.review.decisions[0].reason
+    )
+    assert presentation.en == "2 observations. Window: 2030-01-01 to 2030-02-01."
+    assert presentation.zh_cn == "2 个观测值。范围：2030-01-01 至 2030-02-01。"
+    assert presentation.zh_tw == "2 個觀測值。範圍：2030-01-01 至 2030-02-01。"
 
 
 @pytest.mark.parametrize("remaining", [None, 90.0, 300.0])

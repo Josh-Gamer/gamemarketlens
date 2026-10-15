@@ -35,9 +35,28 @@ def fingerprint(value: object) -> str:
 class Wording(Closed):
     """One bound semantic unit, three presentations; never separate analyses."""
 
-    en: Text
-    zh_cn: Text
-    zh_tw: Text
+    en: Text = Field(
+        description=(
+            "English reference presentation. Keep numeric clauses short and in "
+            "one fixed order, including counts, dates, ranges, prices and percentages."
+        )
+    )
+    zh_cn: Text = Field(
+        description=(
+            "Complete Simplified Chinese presentation of en. Preserve its exact "
+            "digit strings and left-to-right numeric order, including counts before "
+            "date ranges. Do not move numeric clauses or omit, duplicate, round or "
+            "spell out numbers; use short sentences when needed."
+        )
+    )
+    zh_tw: Text = Field(
+        description=(
+            "Complete Traditional Chinese presentation of en. Preserve its exact "
+            "digit strings and left-to-right numeric order, including counts before "
+            "date ranges. Do not move numeric clauses or omit, duplicate, round or "
+            "spell out numbers; use short sentences when needed."
+        )
+    )
 
     def read(self, language: Language) -> str:
         return (
