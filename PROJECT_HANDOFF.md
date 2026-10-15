@@ -84,8 +84,11 @@ tests plus 22 existing scheduler cases). A subsequent local combined-budget
 review and successor policy/plan bind C source purposes, fees and finite time to
 the same product request; targeted planning/accounting regressions pass. Local
 known-source completion now proves when both unused C model reservations can be
-released without losing the saved root or unknown costs. Durable C admission,
-atomic journal integration and the selected production budget remain open.
+released without losing the saved root or unknown costs. Automatic target-news
+planning now uses verified saved Steam identity and explicit identity omissions;
+318 focused cases and 21-file typing pass. Competitor Steam cross-ID projection,
+durable C admission, atomic journal integration and the selected production
+budget remain open.
 The earlier preparation passed corrected actual CI; these local
 increments await the coherent feature batch, and automatic deployment has not
 been observed. This adds no runtime

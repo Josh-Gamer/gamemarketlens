@@ -166,7 +166,9 @@ class VerifiedNewsAbsence(StrictRecord):
     news_plan_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     collection_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     original: SavedProductOriginal
-    reason: Literal["no_usable_news_evidence"] = "no_usable_news_evidence"
+    reason: Literal["no_usable_news_evidence", "no_verified_news_identity"] = (
+        "no_usable_news_evidence"
+    )
     verified_at: datetime
 
     @model_validator(mode="after")

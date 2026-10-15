@@ -686,10 +686,30 @@ also omitted and then mislocated three existing integration fixtures. Corrected
 types/paths pass without weakening assertions. An exact-edit helper reported a
 readback failure because its old anchor reappeared inside the insertion; immediate
 readback verified the intended bytes and a qualified postcondition before continuing.
-Durable admission/journals and atomic use of this receipt, independently derived
-zero-subject disposition, product evidence composition, Web/PDF and real semantic/
-live acceptance remain outstanding. Existing SQL does not admit the successor
-versions; no production policy, quota, configuration or source/model call changed.
+The local [automatic news binding](../../backend/src/game_market_intel/research_reports/automatic_news_plan.py)
+now derives the target Steam call from the guarded saved original and independently
+recomputed B discovery inventory. It preserves exact owner/request/policy bindings,
+source purposes, finite deadlines and time for subsequent strategy/translation.
+No title lookup or guessed Steam ID is used. Missing target identity, inherited
+base-game identity and the current competitive profile's absent Steam cross-ID
+are explicit omissions; competitor news remains an implementation gap. A verified
+zero-call binding can release only untouched C reservations and cannot settle B
+collection, unknown charges or complete the product. Durable registration must
+rederive/compare the binding and check the complete current journal atomically.
+[Binding regressions](../../backend/tests/unit/test_automatic_news_binding.py) pass
+34 new cases with 284 affected existing cases. Focused strict typing passes 21
+source/fixture files; Ruff passes four changed Python files. Initial fixture
+failures used strict Python decoding for JSON and then changed saved identity
+without rebuilding its qualifiers; the corrected fixture uses normal synthesis
+with no Steam identity or dependent price projection. Typing caught an inferred
+heterogeneous test-argument map. A nonexistent test-path argument ran no tests;
+the corrected selection passed. Exact-edit insertion/deletion postconditions were
+verified with surrounding context where the helper's substring/empty checks were
+inappropriate. No assertion, production gate or dependency was weakened.
+Durable admission/journals, product evidence composition, Web/PDF and real
+semantic/live acceptance remain outstanding. Existing SQL does not admit the
+successor versions; no production policy, quota, configuration or live source/
+model call changed. This remains a local checkpoint for the coherent batch.
 
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
 and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).

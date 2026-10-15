@@ -82,7 +82,11 @@ class OriginalModel:
 
 
 def originals(
-    now: datetime, *, prices: bool = True, offer_timezone: tzinfo = UTC
+    now: datetime,
+    *,
+    prices: bool = True,
+    offer_timezone: tzinfo = UTC,
+    steam_identity: bool = True,
 ) -> tuple[bytes, ...]:
     result = []
     for index, title in enumerate(TITLES):
@@ -109,6 +113,12 @@ def originals(
                 binding["provider_id"] = str(UUID(int=61 + index))
             elif binding["stream"] in {"steam_store", "steam_reviews"}:
                 binding["provider_id"] = str(1000 + index)
+        if not steam_identity:
+            data["bindings"] = [
+                row
+                for row in data["bindings"]
+                if row["stream"] not in {"steam_store", "steam_reviews"}
+            ]
         scope = JointScope.model_validate_json(json.dumps(data))
         profile = IgdbGameProfileProjectionV1(
             canonical_title=title,
