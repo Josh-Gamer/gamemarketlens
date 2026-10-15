@@ -645,6 +645,22 @@ At22:06Z the original Render service still showed288317dd as Live; this batch
 is not claimed deployed. No manual deploy, empty commit or configuration change
 was used to trigger it. Recheck with the next coherent material delivery.
 This C preparation made no real source/model call or production mutation.
+The local [combined budget review](../../backend/src/game_market_intel/research_reports/news_product_review.py)
+now compares an immutable A/B request with two proposed C roles, source queues,
+completion time, translation and empty-day daily-risk headroom. It cannot extend
+an existing execution or grant C authority. Twenty-five new cases plus forty
+existing news-plan regressions pass; focused typing and Ruff pass. The first
+new test used the wrong session attribute; focused typing then needed its actual
+integration-fixture paths. Correcting those test/command inputs and the preflight
+distribution name changed no assertions, dependencies or production settings.
+Using existing strategic output caps as an explicitly conditional input gives
+USD1.682620 per full request and USD13.460960 for eight maximum-risk attempts;
+USD10 covers only five full reservations before existing risk or independent translation.
+Four news sources add1022 seconds to the conservative A/B envelope. These are
+protection calculations, not expected spend, selected C quality bounds or final
+source totals. Root collection and exact complete-request byte headroom remain
+separate review items. This addition is local and awaits the next coherent
+material batch; CI831 does not cover it.
 Durable source admission/accounting, real semantic event/date quality, product evidence
 composition, Web/PDF integration
 and live acceptance remain outstanding; this is not C adoption.

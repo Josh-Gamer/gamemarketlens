@@ -80,9 +80,12 @@ Independent [C preparation](docs/project/evidence-grounded-strategic-research.md
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time
 inventory, shared Steam scheduling and cross-component composition (325 focused
-tests plus 22 existing scheduler cases). Durable C admission and the final
-combined C policy/stage budget remain unimplemented. Corrected actual CI passed;
-automatic deployment has not been observed. This preparation adds no runtime
+tests plus 22 existing scheduler cases). A subsequent local combined-budget
+review passes25 new cases and40 reused news-plan regressions; it exposes the
+additional daily-risk/time requirement without changing production limits.
+Durable C admission and the final unified policy/stage budget remain open. The
+earlier preparation passed corrected actual CI; the local review is not yet
+pushed, and automatic deployment has not been observed. This adds no runtime
 route, production integration or real collection, and does not establish real
 semantic quality. The topic retains the failed inventory check and correction.
 Do not repeat migration, qualification or manual journal repair. The user
