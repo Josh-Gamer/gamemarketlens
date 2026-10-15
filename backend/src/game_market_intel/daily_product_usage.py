@@ -152,6 +152,35 @@ class VerifiedOriginalLanguage(StrictRecord):
         return self
 
 
+class VerifiedNewsAbsence(StrictRecord):
+    """Internal receipt from the complete, known C collection inventory.
+
+    Not browser input or evidence that a model call costs zero. The durable
+    owner must compare its source journal and freeze both unused stages atomically.
+    """
+
+    owner_user_id: UUID
+    attempt_id: UUID
+    request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    execution_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    news_plan_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    collection_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    original: SavedProductOriginal
+    reason: Literal["no_usable_news_evidence"] = "no_usable_news_evidence"
+    verified_at: datetime
+
+    @model_validator(mode="after")
+    def bound_completion(self) -> Self:
+        require_utc(self.verified_at)
+        if (
+            not self.owner_user_id.int
+            or not self.attempt_id.int
+            or self.verified_at < self.original.bound_at
+        ):
+            raise ValueError("News absence lacks an owned completed source inventory.")
+        return self
+
+
 class StageCharge(StrictRecord):
     native_language: VerifiedOriginalLanguage | None = None
     cost_policy: ResearchCostPolicy | None = None
@@ -167,6 +196,7 @@ class StageCharge(StrictRecord):
         "unconfirmed",
         "cancelled",
         "native_language",
+        "no_evidence",
     ]
     claimed_at: datetime | None = None
     dispatched_at: datetime | None = None
@@ -178,6 +208,16 @@ class StageCharge(StrictRecord):
 
     @model_validator(mode="after")
     def check_charge(self) -> Self:
+        if self.state == "no_evidence" and (
+            self.stage not in {"news_research", "news_review"}
+            or self.execution is not None
+            or self.claimed_at is not None
+            or self.dispatched_at is not None
+            or self.settled_at is not None
+            or self.actual_units is not None
+            or self.abandonment is not None
+        ):
+            raise ValueError("Missing evidence cannot erase an attempted model call.")
         if (self.state == "native_language") != (self.native_language is not None):
             raise ValueError("Native language evidence is incomplete.")
         if self.native_language is not None and (
@@ -311,6 +351,9 @@ class ProductAttempt(StrictRecord):
         default=None, exclude_if=lambda value: value is None
     )
     closed_at: datetime | None = None
+    news_absence: VerifiedNewsAbsence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     original: SavedProductOriginal | None = None
     result: VerifiedProductResult | None = None
 
@@ -394,6 +437,25 @@ class ProductAttempt(StrictRecord):
             )
         ):
             raise ValueError("Saved original binding lacks completed root stages.")
+        skipped = tuple(s.stage for s in self.stages if s.state == "no_evidence")
+        absence = self.news_absence
+        if bool(skipped) != (absence is not None):
+            raise ValueError(
+                "Unused news stages require their verified source receipt."
+            )
+        if absence is not None and (
+            skipped != ("news_research", "news_review")
+            or not has_news_budget
+            or not isinstance(self.execution_budget, AutomaticProductBudget)
+            or absence.execution_sha256 != self.execution_budget.plan_sha256
+            or absence.owner_user_id != self.owner_user_id
+            or absence.attempt_id != self.attempt_id
+            or absence.request_sha256 != self.request_sha256
+            or absence.original != self.original
+            or not self.created_at <= absence.verified_at < self.expires_at
+            or (self.closed_at is not None and absence.verified_at > self.closed_at)
+        ):
+            raise ValueError("News absence does not match this complete product plan.")
         predecessor_settled = True
         latest = self.created_at
         operations: dict[ExecutionKind, UUID] = {}
@@ -423,9 +485,20 @@ class ProductAttempt(StrictRecord):
                 ):
                     raise ValueError("Language evidence differs from this product.")
                 latest = native.verified_at
+            if item.state == "no_evidence":
+                if (
+                    absence is None
+                    or not predecessor_settled
+                    or absence.verified_at < latest
+                ):
+                    raise ValueError(
+                        "News omission predates its completed predecessors."
+                    )
+                latest = absence.verified_at
             predecessor_settled = predecessor_settled and item.state in {
                 "settled",
                 "native_language",
+                "no_evidence",
             }
             if self.closed_at is not None and item.state in {
                 "planned",
@@ -480,7 +553,8 @@ class ProductAttempt(StrictRecord):
                 or self.result.content_sha256 != self.original.content_sha256
                 or self.result.verified_at < self.original.bound_at
                 or not all(
-                    s.state in {"settled", "native_language"} for s in self.stages
+                    s.state in {"settled", "native_language", "no_evidence"}
+                    for s in self.stages
                 )
             ):
                 raise ValueError("Successful result lacks complete bound stages.")
@@ -570,6 +644,29 @@ class ProductAttempt(StrictRecord):
             raise ValueError("Language already has execution or other evidence.")
         return self._stage_changed(
             index, item.changed(state="native_language", native_language=evidence)
+        )
+
+    def accept_news_absence(self, evidence: VerifiedNewsAbsence) -> Self:
+        """Release only both untouched news reservations after journal verification."""
+        self.require_live(evidence.verified_at)
+        if self.news_absence == evidence:
+            return self
+        news_stages: tuple[ProductStage, ProductStage] = (
+            "news_research",
+            "news_review",
+        )
+        if self.closed_at is not None or any(
+            self.stages[self._index(name)].state != "planned" for name in news_stages
+        ):
+            raise ValueError("Attempted or closed news stages cannot be omitted.")
+        return self._changed(
+            news_absence=evidence,
+            stages=tuple(
+                stage.changed(state="no_evidence")
+                if stage.stage in {"news_research", "news_review"}
+                else stage
+                for stage in self.stages
+            ),
         )
 
     def dispatch(self, stage: ProductStage, now: datetime) -> Self:

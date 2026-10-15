@@ -668,12 +668,28 @@ passes for 11 changed/fixture files and 24 execution-kind callers, and Ruff pass
 The final source-count adjustment passes 60 affected news-planning/review cases.
 These checks cover one-attempt counting, unknown/late costs, fenced failures,
 external expiry, finite sessions and version mismatches. They are local, not
-actual CI or PostgreSQL acceptance; CI831 does not cover either local increment.
+actual CI or PostgreSQL acceptance; CI831 does not cover these local increments.
 Keep this preparation on the feature branch for the next coherent material batch.
-Durable admission/journals, proof-based release of unused news stages when C has
-no usable evidence, product evidence composition, Web/PDF and real semantic/live
-acceptance remain outstanding. Existing SQL does not admit the successor versions;
-no production policy, quota, configuration or source/model call changed.
+The local [known-collection completion](../../backend/src/game_market_intel/research_reports/news_collection_completion.py)
+now binds every planned source to a settled/classified response or a proven
+pre-dispatch queue omission. Only a complete empty inventory can release both
+untouched C model reservations, preserving the saved root and allowing later
+strategy/language stages. One usable permitted news item prevents this omission;
+missing receipts, unknown dispatch, permission/request failures, attempted models
+and mismatched ownership, policy, source scope or time remain blocked. This is an
+internal receipt, not browser input, runtime admission or a fee-recovery command.
+[Completion/accounting tests](../../backend/tests/unit/test_news_collection_completion.py)
+pass 46 new cases with 174 affected existing cases. Focused strict typing passes
+16 source/fixture files; Ruff and formatting pass all four changed Python files.
+Initial typing caught an unannotated literal-stage tuple; focused command inputs
+also omitted and then mislocated three existing integration fixtures. Corrected
+types/paths pass without weakening assertions. An exact-edit helper reported a
+readback failure because its old anchor reappeared inside the insertion; immediate
+readback verified the intended bytes and a qualified postcondition before continuing.
+Durable admission/journals and atomic use of this receipt, independently derived
+zero-subject disposition, product evidence composition, Web/PDF and real semantic/
+live acceptance remain outstanding. Existing SQL does not admit the successor
+versions; no production policy, quota, configuration or source/model call changed.
 
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
 and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).

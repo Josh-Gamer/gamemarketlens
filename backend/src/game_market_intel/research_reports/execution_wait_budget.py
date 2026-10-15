@@ -33,7 +33,10 @@ def remaining_execution_seconds(attempt: ProductAttempt, kind: ExecutionKind) ->
     operations: list[ExecutionKind] = []
     if "extraction" in names:
         operations.append("research")
-    if "news_research" in names:
+    if any(
+        stage.stage == "news_research" and stage.state != "no_evidence"
+        for stage in attempt.stages
+    ):
         operations.append("news")
     if "strategic_synthesis" in names:
         operations.append("strategy")
