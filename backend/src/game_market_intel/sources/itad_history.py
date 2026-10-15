@@ -6,7 +6,7 @@ import asyncio
 import hashlib
 import time
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from pydantic import SecretStr
@@ -112,6 +112,9 @@ class ItadHistorySource:
             remaining = deadline - self._clock()
             if remaining <= 0:
                 raise ItadSourceError("itad_timeout")
+            since = request.since
+            if since.microsecond:
+                since = since.replace(microsecond=0) + timedelta(seconds=1)
             async with httpx.AsyncClient(
                 transport=self._transport, trust_env=False, follow_redirects=False
             ) as client:
@@ -122,9 +125,9 @@ class ItadHistorySource:
                         "id": request.binding.itad_id,
                         "country": request.country,
                         "shops": str(request.shop),
-                        # The provider rejects fractional seconds in this query.
-                        # Retained request bounds and projection remain exact.
-                        "since": request.since.isoformat(timespec="seconds"),
+                        # The provider can anchor its first record at this bound.
+                        # Round inward; retained request and event times stay exact.
+                        "since": since.isoformat(timespec="seconds"),
                     },
                     headers={
                         "ITAD-API-Key": self._key.get_secret_value(),

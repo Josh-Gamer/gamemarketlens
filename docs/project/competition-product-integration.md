@@ -1653,7 +1653,7 @@ The later live attempt below supersedes its inactive-policy observation only.
 
 #### October15 live acceptance stop and price-time repair
 
-Status: two failed live attempts, verified recoveries, second forward repair.
+Status: three failed live attempts, verified recoveries, history-boundary repair.
 The first window opened10:50:58.601Z after quota and exact-payload checks; acceptance
 revision1 was independently verified and original admission restored10:55:35Z.
 The primary selected Celeste through the normal product UI and generated English
@@ -1723,9 +1723,9 @@ of the saved input passed. Two separately authorized bounded requests, identical
 except timestamp precision, returned400 for fractional since and200 for whole
 seconds (26 events). No model or database write ran in that diagnosis; both
 source requests count against the acceptance envelope. Raw bodies and keys were
-not saved. Accessible OpenAI Logs projects did not show the exact response IDs;
-model completion is established by owned execution/accounting and Render logs,
-not claimed as independently confirmed by that dashboard.
+not saved. The first OpenAI Logs lookup did not locate the response IDs. A later
+exact-response lookup independently confirmed both completed structured outputs
+and no provider error; the list placeholder alone did not establish missing output.
 
 Recovery independently disabled revision2 at12:09:22.378662Z. Original admission
 remained enabled, active slots0, prior held531144000 unchanged and spent358363520
@@ -1747,8 +1747,48 @@ Materialcce099b1 CI821/run38735622841 failed complete typing on the missed
 public HTTP mapping for the new internal history-rejection category; tests and
 CLI did not run. The corrective mapping reuses public itad_unavailable and
 adds regression coverage for rejection, identity, permission, timeout and invalid
-payload responses. Corrected material CI/deployment and live acceptance remain
-pending. No schema, layout, authority lifetime or production limit changed.
+payload responses. Corrected material b6e676a8 passed actual CI822/run38736875240
+(job116428299435):13,990 backend tests,2 skipped, complete Linux/win32 typing,
+Ruff/format and canonical offline CLI. Render automatically deployed it as
+dep-db8cotdg1s2s73fg6djg, observed Live at12:53UTC; readiness204 at12:54:37Z.
+No schema, layout, authority lifetime or production limit changed.
+
+**Third attempt and exact history boundary.** Acceptance revision3 opened within
+the13:00:00.072Z–16:00:00.072Z successor envelope. Primary Celeste request
+978afc3e-fd5b-46db-bdff-23f543ae971e stopped13:13:37Z with itad_response_invalid.
+Partial report-de48de7e08db remains retained, not a complete A/B success. The
+extraction/synthesis calls completed and settled USD0.002777100; the remaining
+three stages were cancelled undispatched. Across three failed product attempts:
+6 model calls, USD0.008609050. The17 extension-source receipts settled; full
+discovery/base/artwork totals were not independently recounted for this attempt.
+
+One-shot recovery and independent readback at13:15:03Z verified revision3 disabled
+(event_revision6), original admission enabled, active slots0, historical held
+531144000 unchanged and spent361140620 usd_nano. No migration, qualification
+write, restart or historical risk clearing ran. Formal all_admitted stays off.
+
+The history call returned200 with a complete5,474-byte body in757ms. Two bounded
+ITAD-only diagnostic reads, without models or database writes, reproduced the
+precise cause and verified the correction. The old whole-second truncation sent
+a cutoff0.219597 seconds before the exact bound; the provider anchored its first
+row at that cutoff, correctly rejected by the strict snapshot validator. The
+corrected query rounds a fractional lower bound inward to the next whole second.
+Its26 rows pass the unchanged projector, producing22 in-window observations.
+The less-than-one-second narrowing affects only the additional30-day baseline
+lookback; stored request hashes, exact timestamps, evidence and validation remain
+unchanged. No provider timestamp is rewritten and no invalid row is discarded.
+Both diagnostic source requests count as additional use; neither raw response
+bodies nor credentials were persisted. The provider documentation describes a
+date-time cutoff; its whole-second/anchored-row behavior is established by these
+observations, not assumed from the schema.
+
+The boundary repair passes102 focused history/collection/bundle/figure tests,
+including exact seconds, fractional seconds and minute/hour/day/year rollover;
+Ruff/format and affected typing pass. Complete suites remain actual-CI-owned.
+This repair still needs material CI, deployment and renewed whole-product
+acceptance; a successful isolated live source probe is not full A/B acceptance.
+Sanitized third-attempt, recovery and projection-diagnosis receipts are in
+external gml-ab-history-retry-20261015. Prior failures and finite envelopes remain.
 
 The user's later explicit repeated-retry approval replaces per-attempt renewal
 questions, not the call/fee/source ceilings. Each successor attempt must first

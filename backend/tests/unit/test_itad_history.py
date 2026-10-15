@@ -122,15 +122,27 @@ def test_one_exact_dispatch_and_change_log_custody() -> None:
     assert HistorySnapshot.model_validate_json(result.model_dump_json()) == result
 
 
-@pytest.mark.parametrize("microsecond", [0, 1, 617464, 999999])
+@pytest.mark.parametrize(
+    ("window_start", "wire_since"),
+    [
+        ("2026-01-01T00:00:00Z", "2025-12-02T00:00:00+00:00"),
+        ("2026-01-01T00:00:00.000001Z", "2025-12-02T00:00:01+00:00"),
+        ("2026-01-01T00:00:00.219597Z", "2025-12-02T00:00:01+00:00"),
+        ("2026-01-01T00:00:00.999999Z", "2025-12-02T00:00:01+00:00"),
+        ("2026-01-01T00:00:59.999999Z", "2025-12-02T00:01:00+00:00"),
+        ("2026-01-01T00:59:59.999999Z", "2025-12-02T01:00:00+00:00"),
+        ("2026-01-01T23:59:59.999999Z", "2025-12-03T00:00:00+00:00"),
+        ("2026-01-30T23:59:59.999999Z", "2026-01-01T00:00:00+00:00"),
+    ],
+)
 def test_wire_seconds_preserve_exact_request_and_projection_bounds(
-    microsecond: int,
+    window_start: str,
+    wire_since: str,
 ) -> None:
     request = HistoryRequest.model_validate(
         {
             **REQUEST.model_dump(),
-            "window_start": REQUEST.window_start.replace(microsecond=microsecond),
-            "window_end": REQUEST.window_end.replace(microsecond=microsecond),
+            "window_start": datetime.fromisoformat(window_start),
         }
     )
     use = HistoryUse.model_validate(
@@ -139,14 +151,15 @@ def test_wire_seconds_preserve_exact_request_and_projection_bounds(
     exact_json, exact_sha = request.model_dump_json(), request.sha256
     sent: list[httpx.Request] = []
     claimed: list[HistoryRequest] = []
-    encoded = json.dumps([event(request.since.isoformat())]).encode()
+    # Model the provider's first record anchored at the transmitted cutoff.
+    encoded = json.dumps([event(wire_since)]).encode()
 
     async def reserve(value: HistoryRequest) -> None:
         claimed.append(value)
 
     def handle(wire: httpx.Request) -> httpx.Response:
         sent.append(wire)
-        assert wire.url.params["since"] == "2025-12-02T00:00:00+00:00"
+        assert wire.url.params["since"] == wire_since
         return httpx.Response(
             200, content=encoded, headers={"Content-Type": "application/json"}
         )
@@ -160,10 +173,16 @@ def test_wire_seconds_preserve_exact_request_and_projection_bounds(
         ).acquire(request, use)
     )
     assert len(sent) == 1 and claimed == [request]
-    assert result.request == request and result.events[0].timestamp == request.since
+    assert result.request == request
+    assert result.events[0].timestamp == datetime.fromisoformat(wire_since)
+    assert (
+        timedelta(0)
+        <= result.events[0].timestamp - request.since
+        < timedelta(seconds=1)
+    )
     assert request.model_dump_json() == exact_json and request.sha256 == exact_sha
     assert result.response_sha256 == hashlib.sha256(encoded).hexdigest()
-    # Wire truncation does not admit evidence preceding the exact bound.
+    # Whole-second transport does not admit evidence before the exact bound.
     before = request.since - timedelta(microseconds=1)
     with pytest.raises(ValueError):
         project_history(

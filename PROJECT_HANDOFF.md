@@ -62,13 +62,14 @@ normal research entry with management access denied. Do not repeat migration
 or the committed grant. The earlier login spinner remains an unproven cause;
 no authentication protection changed.
 The [A/B live failures and forward repairs](docs/project/competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
-retain two failed attempts and verified recovery. The UTC conversion repair
-passed actual CI and automatic deployment; the next attempt identified an ITAD
-history query rejecting fractional seconds. Its wire-precision and bounded
-partial-source repair passes focused checks; material CI/deployment and successful
-live acceptance remain. The current acceptance policy is disabled; saved reading
-remains available, and formal all-admitted operation was not activated. The user
-authorized repeated corrected retries with consumption recorded. Preserve prior
+retain three failed attempts and verified recovery. The UTC conversion and
+whole-second query repairs passed actual CI and automatic deployment. The third
+attempt exposed a provider row anchored just before the exact retained bound.
+Inward whole-second rounding passes focused checks and a bounded live source
+probe; its material CI/deployment and successful whole-product acceptance remain.
+The current acceptance policy is disabled; saved reading remains available,
+and formal all-admitted operation was not activated. The user authorized repeated
+corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);

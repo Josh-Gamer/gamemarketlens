@@ -14,11 +14,12 @@ confirmed B's identity, daily UTC5/8/USD10, no administrator/exemption, normal
 research entry and management403. No generation or source collection ran.
 Existing account limits, historical risk and retained records remain. The later
 [A/B attempts and recovery](competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
-failed first at price-time validation, then at ITAD history request formatting
-after the UTC repair was CI-accepted and automatically deployed. Latest recovery
-independently verified acceptance revision2 disabled at12:09:22Z, preserving
-original admission, historical holds and actual settled fees. New selected-game
-research is stopped; saved reading remains available.
+failed at price-time validation, history request formatting and then the exact
+history boundary. The first two repairs passed actual CI and automatic deployment;
+the third repair is not yet adopted. Latest recovery independently verified
+acceptance revision3 disabled at13:15:03Z, preserving original admission, historical
+holds and actual settled fees. New selected-game research is stopped; saved
+reading remains available.
 Formal all-admitted operation and complete live acceptance remain open.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
