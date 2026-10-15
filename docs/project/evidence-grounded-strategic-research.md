@@ -633,8 +633,13 @@ changing scheduler protection. One fixture import was corrected for strict typin
 Component-flow preparation corrected formatting and a test-only mypy invocation
 that omitted the source package root; the corrected focused command passed
 without dependency or type-check configuration changes.
+Actual CI830 on6db01584 failed one prompt-asset inventory test (14,387 passed,
+two skipped): the new event/review prompt hashes were omitted from the existing
+strict allowlist. The correction adds both exact hashes without changing its
+asset-set equality or byte checks; the focused test passes. The failed run did
+not reach canonical CLI or automatic deployment, and remains failed evidence.
 This C preparation made no real source/model call or production mutation.
-The local checks above do not substitute for actual material CI. Durable source
+The local checks above do not substitute for corrected actual material CI. Durable source
 admission/accounting, real semantic event/date quality, product evidence
 composition, Web/PDF integration
 and live acceptance remain outstanding; this is not C adoption.

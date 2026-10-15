@@ -2402,6 +2402,12 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "joint_report_translation_v1.txt": (
             "d25a32bc1ba145ffa3b5033c25b30db44d68821279e753c88b7b9097a7b3bdb2"
         ),
+        "news_events_v1.txt": (
+            "3ca72f9f5599d533ffcf731af2e6e49469eb0cbaba11a204343dd22449e43bb3"
+        ),
+        "news_review_v1.txt": (
+            "8ff2d1157373af45406b42ea2979ed372b50b6d8b6d35be25f7062fd4a7d0087"
+        ),
         "strategy_review_v1.txt": (
             "32018fe18995e5336c513c7c4f633dd49e5fbbb9d7b03d9113562510a892d8cb"
         ),
