@@ -1743,8 +1743,12 @@ Ruff/format and seven-file focused typing pass. The red precision cases failed
 before the fix. A preflight used the wrong distribution name and one focused
 mypy command lacked source/helper roots; corrected commands passed without any
 dependency change. Complete suites are NOT RERUN locally (material CI-owned);
-new material CI/deployment and successful live A/B acceptance remain pending.
-No schema, layout, authority lifetime or production limit changed in this repair.
+Materialcce099b1 CI821/run38735622841 failed complete typing on the missed
+public HTTP mapping for the new internal history-rejection category; tests and
+CLI did not run. The corrective mapping reuses public itad_unavailable and
+adds regression coverage for rejection, identity, permission, timeout and invalid
+payload responses. Corrected material CI/deployment and live acceptance remain
+pending. No schema, layout, authority lifetime or production limit changed.
 
 The user's later explicit repeated-retry approval replaces per-attempt renewal
 questions, not the call/fee/source ceilings. Each successor attempt must first

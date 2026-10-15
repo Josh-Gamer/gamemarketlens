@@ -14,10 +14,31 @@ from starlette.responses import Response
 from game_market_intel.api.bff_direct_research_http import _service_failure
 from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.sources.itad_prices import ItadErrorCategory, ItadSourceError
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
 
 PRIVATE = "PRIVATE_SQL_CONNECTION_GAME_INPUT"
 REFERENCE = "11111111-1111-4111-8111-111111111111"
+
+
+@pytest.mark.parametrize(
+    "category,status,public_code",
+    [
+        ("itad_request_rejected", 503, "itad_unavailable"),
+        ("itad_identity_mismatch", 409, "itad_identity_mismatch"),
+        ("itad_permission", 503, "itad_permission"),
+        ("itad_timeout", 504, "itad_timeout"),
+        ("itad_response_invalid", 503, "itad_response_invalid"),
+    ],
+)
+def test_itad_internal_rejection_preserves_public_error_contract(
+    category: ItadErrorCategory, status: int, public_code: str
+) -> None:
+    response = _service_failure(ItadSourceError(category))
+    assert response.status_code == status
+    body = json.loads(bytes(response.body))
+    assert body["errors"][0]["code"] == public_code
+    assert "itad_request_rejected" not in str(body)
 
 
 @pytest.mark.parametrize("kind", ["manifest", "unexpected", "untrusted_reason"])

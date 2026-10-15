@@ -622,7 +622,9 @@ def _service_failure(
             else 504
             if error.category == "itad_timeout"
             else 503,
-            error.category,
+            "itad_unavailable"
+            if error.category == "itad_request_rejected"
+            else error.category,
         )
     if isinstance(error, SessionAuthorizationRequired):
         return safe_research_error(401, "authentication_required", clear=True)
