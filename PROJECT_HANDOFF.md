@@ -25,8 +25,8 @@ HTTP composition have component, actual CI and automatic-deployment evidence.
 now covers administrator, ordinary, designated long-term and newly eligible
 accounts through protected HTTP with simulated providers. It verifies saved
 A/B, three languages, structural PDF exports, replay, isolation and partial
-language failure. Production stays SC30; these checks do not establish live
-multi-account or full browser-flow acceptance.
+language failure. These checks do not establish live multi-account or full
+browser-flow acceptance; the current adopted schema is owned by the runtime baseline.
 
 The candidate SC30→SC34 isolated rehearsal covers whole-chain rollback,
 independent catalog/data readback and restricted startup consumers. Read-only
@@ -41,7 +41,8 @@ The [policy lifetime and report custody implementation](docs/project/competition
 passed actual CI and automatic deployment, with isolated SC34 migration, normal
 HTTP and saved-image reopening evidence. New image custody has no arbitrary
 30-day cutoff; old finite records are not renewed, and access credentials remain
-bounded. Production migration/activation is still open.
+bounded. Migration is adopted; actual new-image/report custody and A/B
+activation still need the approved live acceptance.
 
 The local [continuing-policy follow-up](docs/project/competition-product-integration.md#concurrent-and-response-loss-acceptance-on-continuing-policy)
 passes protected HTTP/PostgreSQL concurrency across accounts/games, queued
@@ -52,22 +53,22 @@ The [concrete adoption package](docs/project/competition-product-integration.md#
 now has the user's exact source-purpose/live-cost approval. The readiness batch
 df764954 passed actual CI816. A read-only preflight found that B lacks ordinary
 research qualification; the user separately approved that qualification.
-The [SC35 amendment](docs/project/competition-product-integration.md#ordinary-research-qualification-amendment)
-is delivered with actual CI817 and compatible Live evidence; its exact privilege
-amendment is approved. The latest window stopped before migration because the
-180-second process cap could not safely cover the complete remote transaction.
-SC30 admission was restored and independently read back; B's qualification and
-all A/B production activation remain unchanged. Render's same-commit resume is
-still Building during a reported platform build incident; website readiness is
-NOT PASSED. Restore service first, then use the measured timing/recovery plan
-before seeking a fresh adoption window. Resolve supplier quotas and exact
-activation payloads before live calls; the accepted fee ceiling is unchanged.
+The [SC35 adoption and qualification follow-up](docs/project/competition-product-integration.md#october15-sc35-adoption-and-qualification-follow-up)
+completed migration, independent readback and B's approved ordinary research
+grant. The remaining-window guard stopped the named qualification phase before
+execution; guarded recovery restored service/admission, and the separately
+approved read-only follow-up verified B's current daily limits, identity and
+normal research entry with management access denied. Do not repeat migration
+or the committed grant. The earlier login spinner remains an unproven cause;
+no authentication protection changed.
+A/B activation and real generation remain open. Resolve supplier quotas and
+exact activation payloads before using the unchanged approved call/fee ceiling.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E keep their own implementation, acceptance and production/live gates.
 Existing quotas/exemptions, disabled accounts and closed public registration
-remain. No production migration or new provider/model call has started for this
-adoption. Preserve the separate strategic drafts.
+remain. No live provider/model acceptance call has started for this adoption.
+Preserve the separate strategic drafts.
 
 The user narrowed documentation work to product clarity and task/code navigation.
 **Whole-library deep cleanup is no longer a goal of this round.** Delivered

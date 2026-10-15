@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October15 UTC: [SC35 adoption and qualification follow-up](competition-product-integration.md#october15-sc35-adoption-and-qualification-follow-up)
+advanced SC30/r1bc0061 to SC35/r5or0066 / gml-security-v35-ordinary-research.
+Independent catalog/ACL and prior-data checks passed. B's separately approved
+ordinary research grant committed once; recovery preserved it and restored the
+original admission. Render resumed Live on16364cff (runtime-identical to the
+CI817-tested2ed41049), with readiness204. The post-recovery read-only follow-up
+confirmed B's identity, daily UTC5/8/USD10, no administrator/exemption, normal
+research entry and management403. No generation or source collection ran.
+Existing account limits, historical risk and retained records remain. The
+uniform A/B policy is not activated; installation and qualification do not
+complete live product acceptance. The topic retains the stopped phase and
+separate recovery/follow-up evidence rather than relabeling it as passed.
+
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
 retains the unexpected build-filter clearing and restoration. The later

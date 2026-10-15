@@ -1275,11 +1275,12 @@ Current supplier quotas and exact source-use references remain preflight gates.
 
 Status: the user approved the adoption/live package, B's ordinary qualification
 and the [SC35 privilege amendment](#ordinary-research-qualification-amendment).
-The October14 windows stopped before migration; ordinary admission was restored,
-while Render service recovery remains pending in the checkpoint below. No live
-acceptance call has started. Reuse the primary administrator and its established
-long-term exemption. Do not create accounts or grant B administration/exemption
-rights. A stopped window is not renewed by this approved package.
+The [October15 adoption and follow-up](#october15-sc35-adoption-and-qualification-follow-up)
+completed migration and ordinary qualification, with service/admission restored.
+A/B policy activation and real acceptance remain open; no live acceptance call
+has started. Reuse the primary administrator and its established long-term
+exemption. Do not create accounts or grant B administration/exemption rights.
+A stopped window is not renewed by this approved package.
 
 | Step | Account / normal product action | Policy / maximum new work |
 | --- | --- | --- |
@@ -1484,12 +1485,13 @@ SC35-compatible material2ed41049aedf7a66ad7b57623a3a8f619fe5c68a passed
 13,966 backend tests passed, two skipped, both full typing targets and canonical
 offline CLI passed; unchanged frontend/extension were not applicable. Render
 Auto-Deploy dep-db7u4r4s728c73bj2bf0 reached Live before the adoption attempt.
-Production remains SC30. Continuing policy/new custody do not renew old rights;
-production migration, activation and live acceptance remain open.
+The later October15 receipt below owns completed SC35 adoption. Continuing
+policy/new custody do not renew old rights; activation and live acceptance
+remain open.
 
 ##### Ordinary research qualification amendment
 
-**Delivered and approved; production migration/qualification remain open.**
+**Adopted and independently verified on October15; live A/B acceptance remains open.**
 The October14 read-only preflight identified an absent ordinary qualification,
 not a login failure.
 The historical enrollment function requires all shared held fees to be zero and
@@ -1539,22 +1541,48 @@ cap unsafe for the851-statement migration. No migration/B grant/model call ran.
 The existing operator restored the original SC30 admission with independent
 readback at20:49:45.904331: max_active2, held531144000 and spent352531570
 usd_nano unchanged. Render resume dep-db7ug4t9fdbs73dih4f0 targets the same
-2ed41049 commit but remains Building; public readiness returned502 at20:47:49.
-[Render status](https://status.render.com/) reported all-region build-start
-problems and Oregon build/deploy degradation. This is consistent with the
-pending resume, not proof of its sole cause. Website recovery is NOT PASSED;
-restore and verify it before requesting another adoption window.
+2ed41049 commit. It initially remained Building and readiness returned502.
+The same deployment reached Live at21:50:06; independent October15 checks
+observed its successful startup/Live logs and expected204 readiness response at
+00:58:26.2706375. Auto-deploy remains After CI Checks Pass on the same service,
+repository and branch. By01:12, the primary account and both saved reports
+(Celeste and Resident Evil Requiem) reopened with saved artwork and enabled PDF
+controls; no export or generation ran. The user reported an earlier sign-in tab
+spinning, while the new flow completed at01:05:12. The19 visible application
+requests in00:59–01:06 all completed without401/503. Auth0 readback at01:18
+shows successful login01:05:11.005 and code exchange01:05:11.624, followed by
+two failed-login events at01:05:17.363/.368 reporting a missing session. One
+detail identifies login.gamemarketlens.com and oauth-authorization/access_denied;
+the list provides no application attribution for those failures. They show a later
+missing-session rejection, not why the original page spun. The user also
+reported an Auth0 Dashboard spinner resolved by opening a new page. Browser
+transaction/cookie/navigation behavior remains a hypothesis; the closed old
+page lacks a trace. No password, authentication TTL or cookie setting changed.
+[Render status](https://status.render.com/)
+records incident resolution at October14 22:18 and postponement of the separate
+scheduled maintenance. No replacement deploy, migration or B grant was issued.
 
-External receipts remain under gml-sc35-adoption-explicit-path-20261014;
-recovery.json distinguishes restored database admission from pending service
-recovery. No credential is written there. Timing task6ec412e5278c passed all
-eight isolated phases; task9acf672cc019 added600ms before each migration SQL
-and passed the851-statement transaction in514.975 seconds, then independent
-catalog/data/qualification readbacks. Both containers are stopped. The separate
-remaining-window guard passed16 pre-engine cases with zero connections. A
-720-second migration cap and phase-specific waits are prepared, not adopted;
-connection15s, SQL10s and lock3s limits are unchanged. The delay simulation is
-not a production timing guarantee. Reuse CI817; do not rerun unchanged suites.
+External receipts remain under gml-sc35-adoption-explicit-path-20261014. Its
+original recovery.json preserves the then-pending service state; the current
+delivery-checkpoint.json records recovery and the login diagnostic limit. No
+credential is written there. Timing task6ec412e5278c passed all eight isolated
+phases; task9acf672cc019 added600ms before each migration SQL and passed the
+851-statement transaction in514.975 seconds, then independent readbacks. The
+prepared runner_v3 passed17 mocked process/timeout/refusal cases; its phase
+guard passed16 pre-engine cases with zero connections. Migration has a720-second
+cap and requires480 seconds remaining afterward:60 for the service-resume request
+and420 for database-admission recovery. This is not a platform-readiness guarantee.
+Connection15s, SQL10s, lock3s and the30-minute window remain unchanged.
+
+Isolated recovery at SC30, SC35 before B qualification and SC35 after the grant
+with response loss passed in tasks7c632f5720da, b545ae39329a and ea290febd181.
+The original post-grant proof stopped before writing because an unchanged-owner
+fingerprint excluded the approved grant; its failure is retained. The correction
+verifies the exact durable grant and unaffected owners before admission recovery,
+without replaying qualification. Eleven recovery guards also passed. Evidence
+remains in gml-sc35-recovery-proof-20261014-corrected and gml-sc35-budgeted-20261014;
+all test containers are stopped. These are isolated proofs, not a new production
+window or timing guarantee. Reuse CI817; do not rerun unchanged suites.
 
 Local evidence on October14: ordinary_research_pg task1008ad1e91c2 passed exact
 SC35 admission, rollback,110 predecessor-table preservation, restricted startup,
@@ -1578,6 +1606,51 @@ prior limits; a synthetic administrator used an invalid role enum. Each was
 corrected in the fixture before the passing fresh-database runs. Initial script
 quoting, formatting and a pytest path invocation also failed before their
 corrected checks; none was a production write or a passed attempt.
+
+##### October15 SC35 adoption and qualification follow-up
+
+The authorized window ran09:39:19–10:09:19 UTC on pushed16364cff,
+which differs from CI817-tested2ed41049 only in two documentation files.
+Preflight and admission closure passed; the original Render service was suspended.
+SC30→SC35 committed09:50:02.679115 (335.073s), followed by independent
+catalog/ACL and96-prior-table readback09:53:19.643269 (123.565s).
+B's exact approved ordinary grant committed09:55:44.743856 (118.680s).
+The named qualification phase was NOT RUN: the remaining709 seconds did not
+cover its240-second allowance plus480-second recovery reserve. Its launcher
+stopped before creating a process or connecting; migration/grant were not replayed.
+
+Guarded one-shot recovery completed10:03:05.193847 (248.957s). Independent
+connections reverified the durable grant, identity binding, absence of admin/
+exemption, unaffected owners and historical risk, then restored/read back the
+original admission. Shared held531144000 and spent352531570 usd_nano remained.
+Render resume dep-db8a7tss728c738oaj70 reached Live on16364cff; readiness was204.
+The stopped window closed safely10:04:30.055; it is not an unused future window.
+
+The user approved the outstanding read-only follow-up separately. At
+10:19:20.681626, a fresh read-only transaction confirmed SC35, exact B identity
+and grant receipt, active ordinary membership, manual report retention, no
+admin/designated exemption, owner active/held/spent all0 and max_active1.
+Today's policy was public-five-stage-2026-10-10-v1: UTC5 complete reports,
+8 dispatched product requests and USD10 risk, with no current-day override or
+usage row. The October11 allowance notice remained expired historical evidence.
+At10:14–10:22, the user's B login showed the normal search entry and report-list200
+(0/5 saved capacity). Direct management entry returned access403 with no management
+data; returning to research still worked. Primary login remained separate, with
+2 saved reports/unlimited capacity; Celeste detail, strategy, saved language and
+presentation reads returned200, with artwork and an enabled PDF control. No PDF
+was downloaded. These reads close the qualification/recovery coverage gap, not
+the still-open A/B live generation, accounting or PDF acceptance.
+
+Receipts are retained in the external gml-sc35-budgeted-20261014 directory:
+migrate/verify/qualify/recovery, service-ready/closure and qualification-readonly/
+qualification-browser JSON. Earlier failed credential handoffs remained local;
+the corrected mutable-memory handoff was verified before production connection.
+No credential is stored with receipts. The fresh read-only runner initially
+failed before spawning while preparing its environment; its successful run used
+an explicit provider-free environment. No new source/model request, allowance,
+acknowledgement, settlement or repeated qualification ran. A/B policy installation
+remains inactive; supplier quota checks, exact activation payloads and the approved
+bounded live acceptance still precede formal all-admitted enablement.
 
 #### Planning-component evidence
 
