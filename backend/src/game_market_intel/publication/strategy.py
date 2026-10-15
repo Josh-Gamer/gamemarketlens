@@ -21,15 +21,43 @@ def _text(layout: _Layout, en: str, cn: str, tw: str) -> str:
     return cn if language == "zh-CN" else tw if language == "zh-TW" else en
 
 
-def _references(layout: _Layout, keys: tuple[str, ...]) -> None:
+def _reference_rows(
+    layout: _Layout, keys: tuple[str, ...]
+) -> list[list[tuple[str, str, float]]]:
+    from reportlab.pdfbase.pdfmetrics import stringWidth  # type: ignore[import-untyped]
+
+    from game_market_intel.publication.renderer import WIDTH
+
+    rows: list[list[tuple[str, str, float]]] = []
+    used = 0.0
     for key in keys:
-        layout.paragraph(
-            "[" + key + "]",
-            size=8,
-            color=layout.accent,
-            destination="strategy-" + key,
-            after=3,
-        )
+        label = "[" + layout.strategy_citations[key] + "]"
+        width = float(stringWidth(label, "GMLText", 8.5)) + 9
+        if not rows or used + width > WIDTH:
+            rows.append([])
+            used = 0.0
+        rows[-1].append((label, key, width))
+        used += width
+    return rows
+
+
+def _references(layout: _Layout, keys: tuple[str, ...]) -> None:
+    from game_market_intel.publication.renderer import M
+
+    for row in _reference_rows(layout, keys):
+        layout.ensure(18)
+        x = M
+        for label, key, width in row:
+            layout.line(
+                label,
+                x,
+                layout.y - 9,
+                8.5,
+                layout.accent,
+                destination="strategy-" + key,
+            )
+            x += width
+        layout.y -= 18
 
 
 def section(layout: _Layout, section_id: str) -> None:
@@ -123,9 +151,13 @@ def section(layout: _Layout, section_id: str) -> None:
             _references(layout, finding.counterevidence)
         layout.paragraph(finding.limitations.read(language), size=9, color="#845820")
         layout.paragraph(
-            _text(layout, "Independent review: ", "独立审查：", "獨立審查：")
-            + row.review.reason.read(language),
+            _text(
+                layout, "(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查："
+            )
+            + row.review.reason.read(language)
+            + _text(layout, ")", "）", "）"),
             size=9,
+            color="#536A79",
             after=16,
         )
     for figure in value.figures:
@@ -153,7 +185,7 @@ def _figure(layout: _Layout, figure: StrategyFigure) -> None:
             if figure.kind == "price_bars" and row.extent is not None
             else len(_lines(row.text or "Unknown / not comparable", WIDTH, 10)) * 15 + 9
         )
-        height += len(row.evidence_ids) * 15
+        height += len(_reference_rows(layout, row.evidence_ids)) * 18
     layout.ensure(min(TOP - BOTTOM - 130, height))
     layout.anchor("strategy-" + figure.figure_id)
     layout.paragraph(figure.title.read(language), size=14, display=True)
@@ -285,7 +317,12 @@ def evidence(layout: _Layout) -> None:
         )
         layout.ensure(110)
         layout.anchor("strategy-" + row.evidence_id)
-        layout.paragraph(row.evidence_id + " / " + subject.title, size=11, display=True)
+        layout.paragraph(
+            "[" + layout.strategy_citations[row.evidence_id] + "] " + subject.title,
+            size=11,
+            display=True,
+        )
+        layout.paragraph("Evidence ID: " + row.evidence_id, size=8)
         layout.paragraph(row.attribution + " / " + row.nature, size=9)
         layout.paragraph(row.source_url, size=8, url=row.source_url)
         layout.paragraph(

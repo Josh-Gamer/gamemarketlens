@@ -132,13 +132,16 @@ def history(layout: _Layout, figure: HistoryFigure) -> None:
     title = figure.title.read(language)
     notice = _text(
         layout,
-        "Observed price changes only; no continuous availability is implied.",
-        "仅显示观察到的价格变化，不表示期间持续可购买。",
-        "僅顯示觀察到的價格變化，不表示期間持續可購買。",
+        "Dots are observed prices. Lines guide the eye, not estimates between "
+        "observations or proof of continuous availability; "
+        "missing values break the line.",
+        "圆点为已观察价格；连线仅辅助阅读，不估算中间价格或证明持续可购，缺失值处断开。",
+        "圓點為已觀察價格；連線僅輔助閱讀，不估算中間價格或證明持續可購，缺失值處斷開。",
     )
     # Keep a normal title, scope, limitation and the vector plot on one page.
     height = 325.0 + len(_lines(title, WIDTH, 14, True)) * 21
     height += len(_lines(figure.limitation.read(language), WIDTH, 9)) * 14
+    height += len(_lines(notice, WIDTH, 10)) * 15
     layout.ensure(min(630, height))
     layout.paragraph(
         title,
@@ -172,11 +175,24 @@ def history(layout: _Layout, figure: HistoryFigure) -> None:
     canvas.setLineWidth(0.7)
     canvas.line(left, bottom, left, bottom + height)
     canvas.line(left, bottom, left + width, bottom)
+    # Connect only consecutive known observations, behind their markers. The
+    # pre-window baseline and missing values never imply a price interval.
+    canvas.setStrokeColorRGB(0.40, 0.61, 0.65)
+    canvas.setLineWidth(0.8)
+    previous: tuple[float, float] | None = None
+    for point in figure.points:
+        if point.y is None:
+            previous = None
+            continue
+        current = (left + width * point.x / 1000, bottom + height * point.y / 1000)
+        if previous is not None:
+            canvas.line(*previous, *current)
+        previous = current
     canvas.setFillColorRGB(0.14, 0.38, 0.47)
     canvas.setStrokeColorRGB(0.09, 0.24, 0.29)
     for point in figure.points:
         if point.y is not None:
-            # Same validated 0..1000 geometry as Web; no edges/interpolation.
+            # Preserve the exact validated coordinates and every retained point.
             canvas.circle(
                 left + width * point.x / 1000,
                 bottom + height * point.y / 1000,

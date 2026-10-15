@@ -71,11 +71,14 @@ uses the calendar-equivalence correction after complete CI829 and automatic
 deployment. Primary English/Traditional success, reopening and inspected PDFs
 are reused. Ordinary B's Hollow Knight Simplified Chinese now passes generation,
 settled accounting, saved reopening, artwork, charts/Evidence and owner isolation.
-Its native PDF save still needs an actual-file check; user confirmation is pending.
-The B tab subsequently returned to signed-out state, so continuation needs login.
-Temporary acceptance revision8 was safely disabled before window closure; the
-PDF/login gate remains open. Complete the saved-file check before a separately
-bounded formal all_admitted adoption and B's final Celeste normal-flow confirmation.
+B logged in again and reopened the saved report after the temporary window closed.
+The user's Desktop PDF is verified; its earlier download-event timeout remains
+recorded. The requested PDF readability follow-up now has focused and trilingual
+render evidence: numbered linked citations, muted AI-review notes and price dots
+with gap-aware connecting lines. Material CI/deployment and live re-export are
+pending at this checkpoint. Temporary revision8 remains disabled. Finish this
+batch before a separately bounded formal all_admitted adoption and B's final
+Celeste normal-flow confirmation.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time

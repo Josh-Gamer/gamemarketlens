@@ -49,7 +49,7 @@ def test_complete_b_pdf_preserves_all_evidence_and_original(
     publication = from_joint(
         raw, exported_at=NOW, presentation=presentation(raw, language), strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v24"
+    assert publication.template_version == "gamemarketlens-joint-a4-v25"
     assert len(publication.sections) == 14
     data = render_pdf(publication, AssetBundle())
     (tmp_path / (language + ".pdf")).write_bytes(data)
@@ -122,6 +122,7 @@ def test_dense_history_keeps_every_row_and_page_context(
         update={"report_language": language}
     )
     layout = _Layout(publication, AssetBundle(), "ocean")
+    layout.strategy_citations = {chart.evidence_id: "1"}
     layout.new_page()
     coordinates: list[tuple[float, float]] = []
     original_circle = Canvas.circle
@@ -167,6 +168,7 @@ def test_empty_missing_and_zero_are_distinct_in_pdf(
     chart = figure(snapshot(rows))
     raw, _ = reader_fixture()
     layout = _Layout(from_joint(raw, exported_at=NOW), AssetBundle(), "ocean")
+    layout.strategy_citations = {chart.evidence_id: "1"}
     layout.new_page()
     drawn: list[float] = []
     original_circle = Canvas.circle
@@ -215,6 +217,7 @@ def test_long_history_title_and_precise_amount_stay_within_page(
         update={"report_language": language}
     )
     layout = _Layout(publication, AssetBundle(), "ocean")
+    layout.strategy_citations = {chart.evidence_id: "1"}
     layout.new_page()
     history(layout, chart)
     history_data(layout, chart)
@@ -225,4 +228,52 @@ def test_long_history_title_and_precise_amount_stay_within_page(
     pages = [page.extract_text() for page in PdfReader(io.BytesIO(data)).pages]
     assert any("999999999.123456789012" in page for page in pages)
     assert stringWidth("999999999.123456789012", "GMLText", 8) < WIDTH * (0.8 - 0.57)
+    # Preserve table context across pages.
     assert all("USD" in page and "UTC" in page for page in pages if "/events/0" in page)
+
+
+def test_history_lines_join_only_adjacent_known_observations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    chart = figure(
+        snapshot(
+            [
+                (START - timedelta(days=1), "30"),
+                (START, "20"),
+                (START + timedelta(days=2), "10"),
+                (START + timedelta(days=3), None),
+                (START + timedelta(days=5), "0"),
+                (START + timedelta(days=6), "15"),
+                (START + timedelta(days=7), None),
+                (START + timedelta(days=8), "5"),
+            ]
+        )
+    )
+    before = chart.model_dump_json()
+    raw, _ = reader_fixture()
+    layout = _Layout(from_joint(raw, exported_at=NOW), AssetBundle(), "ocean")
+    layout.strategy_citations = {chart.evidence_id: "1"}
+    layout.new_page()
+    lines: list[tuple[float, float, float, float]] = []
+    original_line = Canvas.line
+
+    def line(self: Canvas, x1: float, y1: float, x2: float, y2: float) -> None:
+        lines.append((x1, y1, x2, y2))
+        original_line(self, x1, y1, x2, y2)
+
+    monkeypatch.setattr(Canvas, "line", line)
+    history(layout, chart)
+    assert len(lines) == 4  # Two axes and two observation-to-observation segments.
+    bottom = lines[1][1]
+    for segment, (a, b) in zip(lines[2:], ((0, 1), (3, 4)), strict=True):
+        first, second = chart.points[a], chart.points[b]
+        assert first.y is not None and second.y is not None
+        assert segment == pytest.approx(
+            (
+                M + 10 + (WIDTH - 20) * first.x / 1000,
+                bottom + 155 * first.y / 1000,
+                M + 10 + (WIDTH - 20) * second.x / 1000,
+                bottom + 155 * second.y / 1000,
+            )
+        )
+    assert chart.model_dump_json() == before

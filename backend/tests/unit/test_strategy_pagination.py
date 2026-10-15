@@ -42,6 +42,12 @@ def test_long_figure_repeats_context_without_losing_text(
         for row in matrix.rows
     )
     layout = _Layout(publication, AssetBundle(), "ocean")
+    layout.strategy_citations = {
+        key: str(index)
+        for index, key in enumerate(
+            dict.fromkeys(key for row in matrix.rows for key in row.evidence_ids), 1
+        )
+    }
     layout.new_page()
     _figure(layout, matrix.model_copy(update={"rows": rows}))
     for row in matrix.rows:

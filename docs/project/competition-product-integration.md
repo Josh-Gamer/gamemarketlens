@@ -2107,15 +2107,53 @@ Saved reopening, cover, strategy/review, comparator limitations, eight price
 observations, Evidence navigation, language/comment treatment and owner isolation
 passed. New Web/PDF image custody has null display expiry, with its original
 finite acquisition deadline retained. The PDF download was requested once, but
-no actual file was found in the resolved Downloads Known Folder; the download
-event timed out and user save confirmation is pending. This is NOT a PDF pass.
-A subsequent read of the same tab showed the signed-out state; continuing the
-product path will also require a fresh B login. No download retry or regeneration ran.
-Formal revision9/all_admitted remains unadopted until that acceptance gate passes,
-then B must generate Celeste through the normal formal-policy path. No migration,
-qualification or primary report is repeated. Sanitized evidence is in
+no actual file was found in the resolved Downloads Known Folder and the download
+event timed out. The user subsequently confirmed a Desktop save and B login.
+At23:19-23:25Z, the actual file was independently read: 1,292,002 bytes, 58 A4
+pages, template v24, SHA-256
+798a2926d5e51e59bea894e0695bbeda823233982dcd1d508eb24d71ec8164c2.
+All pages yielded searchable text; cover, review, price chart, comparison,
+appendix and final provenance pages were visually inspected. This is user-assisted
+Save As plus filesystem proof, not automated native-dialog success. The original
+download-event timeout remains failed evidence. B's post-window login, library
+and exact saved Simplified revision reopened with artwork and an enabled PDF
+control, without new research or translation. The user's readability feedback is
+addressed below; the existing downloaded file is not rewritten.
+Formal revision9/all_admitted remains unadopted. After this delivery checkpoint,
+B must generate Celeste through a separately bounded formal-policy adoption.
+No migration, qualification or primary report is repeated. Sanitized evidence is in
 %TEMP%/gml-ab-calendar-retry-20261015 (b-completed-readback.json, b-custody.json,
 b-reader-readback.json, primary-owner-isolation.json and b-hollow-knight.jpg).
+
+#### PDF readability follow-up — October 15, 2026
+
+The requested presentation update uses template v25 for A/B exports; ordinary
+original-only exports retain v22. This supersedes the v23/v24 body-reference
+and review-note presentation, not saved evidence, permissions or custody.
+Strategic citations are stable per-document numbers, arranged inline with bounded
+wrapping. Each number links to its exact appendix entry, which retains full ID,
+source, timestamp, locator, hashes and return links. AI independent-review notes
+use parentheses and readable muted text in all three languages, without changing
+the saved assessment. PDF price history joins consecutive known points only;
+explicit missing values break the line. No inferred price, pre-window connection,
+endpoint extension or availability claim is introduced. Shared Web data/geometry
+and immutable dataset/specification hashes are unchanged; the Web plot is not
+changed by this PDF-only update.
+
+Focused verification covers 55 cases across six modules, including exact PDF
+link destinations, stable repeated numbers, wrapping/pagination, review text/color,
+512 observations, zero versus missing and gap-aware line coordinates. The initial
+run had 52 passes and three test-harness failures: mixed CJK font fragments and
+external footer links required correct text grouping/internal-link filtering.
+All four corrected readability cases passed; no production assertion was weakened.
+Ruff/format and focused strict typing of ten source/test owners pass. Initial
+format errors and incomplete focused-mypy fixture paths were corrected; no Setup
+or dependency change occurred. English/Simplified/Traditional review, chart and
+appendix PNGs were inspected with no clipping/overlap in the affected areas.
+The existing Desktop PDF remains the v24 input receipt. Actual material CI,
+automatic deployment and a live saved-report re-export are pending at this
+pre-delivery checkpoint. No model/source call, database/configuration operation
+or temporary-policy restart occurred.
 
 #### Planning-component evidence
 

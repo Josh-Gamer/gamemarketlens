@@ -140,6 +140,12 @@ class _Layout:
             **{f.key: f"F{i:02d}" for i, f in enumerate(publication.facts, 1)},
             **{c.key: f"C{i:02d}" for i, c in enumerate(publication.claims, 1)},
         }
+        self.strategy_citations = {
+            row.evidence_id: str(index)
+            for index, row in enumerate(
+                publication.strategy.evidence if publication.strategy else (), 1
+            )
+        }
         self.anchors: set[str] = set()
 
     def copy(self, english: str, **values: str) -> str:

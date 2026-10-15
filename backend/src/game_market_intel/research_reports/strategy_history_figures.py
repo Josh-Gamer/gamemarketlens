@@ -165,7 +165,7 @@ def history_figure(
     evidence_id: str,
     now: datetime,
 ) -> HistoryFigure | None:
-    """Price changes do not prove daily availability, so this version has no edges.
+    """Retain observed geometry without inferring prices or daily availability.
 
     All in-window events are plotted, including explicit null observations in
     the data table. Dense numeric annotations are bounded independently; their

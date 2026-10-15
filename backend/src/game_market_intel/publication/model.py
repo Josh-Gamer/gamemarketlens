@@ -141,6 +141,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v22",
         "gamemarketlens-joint-a4-v23",
         "gamemarketlens-joint-a4-v24",
+        "gamemarketlens-joint-a4-v25",
     ] = "gamemarketlens-joint-a4-v22"
     strategy: StrategyPresentation | CompetitionPresentation | None = None
     claims: tuple[PublicationClaim, ...]
@@ -166,9 +167,7 @@ class Publication(Closed):
     @model_validator(mode="after")
     def complete_bounded_publication(self) -> Publication:
         expected_template = (
-            "gamemarketlens-joint-a4-v24"
-            if isinstance(self.strategy, CompetitionPresentation)
-            else "gamemarketlens-joint-a4-v23"
+            "gamemarketlens-joint-a4-v25"
             if self.strategy is not None
             else TEMPLATE_VERSION
         )
@@ -768,11 +767,7 @@ def from_joint(
     )
     publication = Publication(
         template_version=(
-            "gamemarketlens-joint-a4-v24"
-            if isinstance(strategy, CompetitionPresentation)
-            else "gamemarketlens-joint-a4-v23"
-            if strategy
-            else TEMPLATE_VERSION
+            "gamemarketlens-joint-a4-v25" if strategy else TEMPLATE_VERSION
         ),
         strategy=strategy,
         claims=tuple(
