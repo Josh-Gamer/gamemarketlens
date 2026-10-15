@@ -2082,11 +2082,17 @@ or complete CI-owned local suite was rerun. Reuse primary successes.
 
 #### Eighth live acceptance window
 
-The October15 window began18:59:08Z and expires21:59:08Z. Approved acceptance
-revision8/event15 was independently read back at19:05:53Z; original general
-admission was restored at19:07:16Z. This is the temporary exact-account policy,
+The October15 window began18:59:08Z with a21:59:08Z deadline and was closed
+early at21:46:40Z while the native PDF/login gate remained pending. Approved
+acceptance revision8/event15 was independently read back at19:05:53Z; original
+general admission was restored at19:07:16Z. This was the temporary exact-account policy,
 not formal all-admitted activation. Schema SC36 and historical held531144000
-remain unchanged. The original16-call/USD3.864640 window caps still apply.
+remain unchanged. The original16-call/USD3.864640 caps bounded this window;
+unused allowance does not extend it. Recovery independently verified disabled
+revision8/event16, unchanged general admission, all execution/queue counts zero,
+and unchanged fees/risk. The exact-state guard performed no migration or manual
+settlement. Sanitized live-stopped.json and live-recovery.json retain the cause
+and result; this closure is not a model or product-generation failure.
 
 B generated Hollow Knight Simplified Chinese through normal search, selection
 and scope confirmation. Attemptfdbaa2ab-bc44-4f8d-be7b-166dbfd52a48 closed

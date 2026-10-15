@@ -34,7 +34,9 @@ independently verified temporary revision8/event15 at19:05:53Z and restored
 general admission at19:07:16Z. B's ordinary Hollow Knight Simplified Chinese
 completed with settled fees, saved reopening, artwork and owner isolation. Its
 actual PDF file remains unverified, so formal all_admitted activation is pending.
-SC36 and historical held risk531144000 remain unchanged. The linked owner retains
+At21:46:40Z, approved recovery independently verified revision8 disabled/event16,
+original general admission enabled and all execution/queue counts zero. SC36,
+settled fees and historical held risk531144000 remain unchanged. The linked owner retains
 precise window limits, migration, CI/deployment, failures and accounting evidence.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.

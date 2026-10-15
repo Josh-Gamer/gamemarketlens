@@ -73,8 +73,9 @@ are reused. Ordinary B's Hollow Knight Simplified Chinese now passes generation,
 settled accounting, saved reopening, artwork, charts/Evidence and owner isolation.
 Its native PDF save still needs an actual-file check; user confirmation is pending.
 The B tab subsequently returned to signed-out state, so continuation needs login.
-Temporary acceptance revision8 is not formal activation. Complete that gate before
-adopting all_admitted and verifying B's final Celeste normal-flow confirmation.
+Temporary acceptance revision8 was safely disabled before window closure; the
+PDF/login gate remains open. Complete the saved-file check before a separately
+bounded formal all_admitted adoption and B's final Celeste normal-flow confirmation.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time
