@@ -369,6 +369,73 @@ def test_tampered_geometry_and_manifest_rejected() -> None:
         SavedStrategy.model_validate_json(json.dumps(data))
 
 
+@pytest.mark.parametrize(
+    "month, number",
+    [
+        ("January", 1),
+        ("February", 2),
+        ("March", 3),
+        ("April", 4),
+        ("May", 5),
+        ("June", 6),
+        ("July", 7),
+        ("August", 8),
+        ("September", 9),
+        ("October", 10),
+        ("November", 11),
+        ("December", 12),
+    ],
+)
+def test_equivalent_calendar_months_preserve_wording(month: str, number: int) -> None:
+    text = {
+        "en": f"2 observations in {month}: USD 4.99, previously USD 19.99.",
+        "zh_cn": f"2 个观测值，{number} 月：USD 4.99，原价 USD 19.99。",
+        "zh_tw": f"2 個觀測值，{number:02d}月：USD 4.99，原價 USD 19.99。",
+    }
+    assert Wording(**text).model_dump() == text
+
+
+@pytest.mark.parametrize("language", ["zh_cn", "zh_tw"])
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "2 个观测值，8 月：USD 4.99。",
+        "观测值，7 月：USD 4.99。",
+        "2 个观测值，7：USD 4.99。",
+        "2 个观测值，7 个月：USD 4.99。",
+        "2 个观测值，7 月，7 月：USD 4.99。",
+        "7 月，2 个观测值：USD 4.99。",
+        "2 个观测值，7 月：USD 5.99。",
+        "2 个观测值，7 月：USD 4.990。",
+        "2 个观测值，17 月：USD 4.99。",
+        "2 个观测值，1.7 月：USD 4.99。",
+    ],
+)
+def test_calendar_equivalence_does_not_remove_numeric_guards(
+    language: str, changed: str
+) -> None:
+    text = {
+        "en": "2 observations in July: USD 4.99.",
+        "zh_cn": "2 个观测值，7 月：USD 4.99。",
+        "zh_tw": "2 個觀測值，7 月：USD 4.99。",
+    }
+    text[language] = changed
+    with pytest.raises(ValidationError, match="changed numeric anchors"):
+        Wording(**text)
+
+
+def test_calendar_months_do_not_turn_modal_or_action_words_into_numbers() -> None:
+    Wording(
+        en="May cost USD 5 in July; march forward with 2 observations.",
+        zh_cn="可能花费 USD 5，7 月；利用 2 个观测值继续。",
+        zh_tw="可能花費 USD 5，7 月；利用 2 個觀測值繼續。",
+    )
+    Wording(en="May change.", zh_cn="可能变化。", zh_tw="可能變化。")
+    Wording(en="2030-7", zh_cn="2030年7月", zh_tw="2030年7月")
+    # Previously accepted text remains readable; this is not a semantic validator.
+    Wording(en="The July observation.", zh_cn="七月的观察。", zh_tw="七月的觀察。")
+
+
 def test_language_numeric_change_rejected() -> None:
     with pytest.raises(ValidationError):
         Wording(en="Price 20", zh_cn="价格 30", zh_tw="價格 20")

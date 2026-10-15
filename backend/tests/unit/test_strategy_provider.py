@@ -167,7 +167,13 @@ class Transport:
             raw["usage"] = None
         if fault == "schema":
             raw["output"][0]["content"][0]["text"] = "{}"
-        if fault in {"numeric", "numeric_order", "numeric_parallel"}:
+        if fault in {
+            "numeric",
+            "numeric_order",
+            "numeric_parallel",
+            "calendar",
+            "calendar_changed",
+        }:
             value = parsed.model_dump(mode="json")
             wording = (
                 value["findings"][0]["text"]
@@ -187,6 +193,14 @@ class Transport:
                 )
                 if fault == "numeric_order":
                     wording["zh_cn"] = "范围：2030-01-01 至 2030-02-01。2 个观测值。"
+            if fault in {"calendar", "calendar_changed"}:
+                wording.update(
+                    en="The July observation is not a current price.",
+                    zh_cn="7 月的观察不能视为现价。",
+                    zh_tw="7 月的觀察不能視為現價。",
+                )
+                if fault == "calendar_changed":
+                    wording["zh_cn"] = "8 月的观察不能视为现价。"
             raw["output"][0]["content"][0]["text"] = json.dumps(value)
         if fault in {
             "overlap",
@@ -298,7 +312,8 @@ def test_failure_never_replays_or_erases_known_usage(fault: str) -> None:
 
 @pytest.mark.parametrize("stage", ["extraction", "synthesis"])
 @pytest.mark.parametrize(
-    "fault", ["schema", "numeric", "numeric_order", "refusal", "empty"]
+    "fault",
+    ["schema", "numeric", "numeric_order", "calendar_changed", "refusal", "empty"],
 )
 def test_settled_invalid_result_is_not_unknown_cost(stage: str, fault: str) -> None:
     client, transport, ledger = execute(fault)
@@ -400,6 +415,34 @@ def test_numeric_guidance_reaches_both_roles_and_valid_wording_survives(
     assert presentation.en == "2 observations. Window: 2030-01-01 to 2030-02-01."
     assert presentation.zh_cn == "2 个观测值。范围：2030-01-01 至 2030-02-01。"
     assert presentation.zh_tw == "2 個觀測值。範圍：2030-01-01 至 2030-02-01。"
+
+
+@pytest.mark.parametrize("stage", ["extraction", "synthesis"])
+def test_calendar_month_equivalence_survives_settlement_and_saved_strategy(
+    stage: str,
+) -> None:
+    client, transport, ledger = execute("calendar")
+    transport.fault_stage = stage
+    result = generate_strategy(
+        bundle(),
+        client=client,
+        model="synthetic-model",
+        run_id=UUID(int=152),
+        clock=lambda: NOW,
+        check=lambda: None,
+    )
+    presentation = (
+        result.artifact.synthesis.findings[0].text
+        if stage == "extraction"
+        else result.artifact.review.decisions[0].reason
+    )
+    assert presentation.en == "The July observation is not a current price."
+    assert presentation.zh_cn == "7 月的观察不能视为现价。"
+    assert presentation.zh_tw == "7 月的觀察不能視為現價。"
+    assert len(transport.requests) == 2
+    assert ledger.spent == 880
+    assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
+    assert client.failure is None
 
 
 @pytest.mark.parametrize("remaining", [None, 90.0, 300.0])

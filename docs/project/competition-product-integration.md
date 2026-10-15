@@ -2032,10 +2032,53 @@ reordered output and accepted parallel sentences in both roles; Ruff/format and
 focused typing pass. The initial test selection named a nonexistent file and
 ran no tests; the corrected selection passed. A local format failure was fixed.
 The diagnosis helper's wrong distribution name and Windows stdin encoding were
-corrected without dependency changes. Material CI/deployment and renewed B live
-acceptance remain pending. Primary Traditional translation, new-record custody
-readback, remaining Evidence interaction and formal all-admitted acceptance are
-still open; no unchanged browser/database/full local suite is rerun.
+corrected without dependency changes. Material56b6f37c passed complete
+[CI828](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38779363852)
+and automatically deployed Live as dep-db8h4rvlot8c739041ag; readiness204 was
+observed at18:10Z. The seventh attempt below supersedes these pending live checks.
+
+#### Seventh live attempt and calendar-month equivalence
+
+The bounded October15 window started17:59:05Z on56b6f37c; acceptance policy
+revision7/event13 retained the approved16-call/USD3.864640 protection ceiling.
+Primary Celeste report-d06ea2db4ed2 gained Traditional revision
+df949cae-7586-4b5d-88f3-f2f1b838e1a2 in one call/USD0.000947925.
+Normal generation, saved reopening and the cover passed. Its PDF has47 pages,
+1375103 bytes and SHA256cf07233654d33db354dfe4068307bcaccbe649096b3f6d4545b96bb13baf52c9;
+pages1/13/16/23 were visually inspected, not all47. Saved Web/PDF artwork records
+use native-v3 custody with null display expiry; the separate acquisition deadline
+was not extended. The English report and inspected Evidence navigation are reused.
+
+B's Hollow Knight attemptcba9f59b-417e-4ae9-b9b3-20be6a2a3538 instead closed
+with partial original report-ef33f1b61a82, no verified report, three settled calls/
+USD0.010531775 and zero held risk; strategic review/language were not dispatched.
+The bound OpenAI response resp_0e6cc2d95110ed03006ad11a9ded7487d084a72c57785aaacb
+fails only findings[4].limitations: English uses July while both Chinese versions
+use the equivalent numbered calendar month. No raw output is persisted. Recovery
+readback at18:27:58Z confirms revision7/event14 disabled, original general
+admission enabled, all execution/queue counts zero and prior held531144000
+unchanged. This window totals4 calls/USD0.011479700; seven windows total24 calls/
+USD0.065504265. Actual aggregate source/image calls were not independently
+recounted. Sanitized receipts, PDFs and inspected previews remain in
+gml-ab-numeric-retry-20261015, including strategic-validation.json,
+calendar-replay.json and live-recovery.json.
+
+The narrow forward fix retains the existing exact-digit acceptance path so
+previously accepted saved wording remains readable. Only a digit mismatch can
+use deterministic full English calendar-month/numbered Chinese-month equivalence.
+Month tokens stay distinct from counts; other digit spelling, multiplicity and
+text order remain binding. This is not a general semantic translation validator;
+it neither rewrites output nor relaxes citations, identity, fees or publication.
+The unchanged failed response passes offline parsing after the fix.193 focused
+core/provider/wire/publication/budget/prompt tests, Ruff/format and three-file
+typing pass, including both model roles' settlement and changed-month rejection.
+The initial format check required local formatting corrections; a mistyped test
+path collected no tests, and a test-only mypy invocation lacked its source search
+path. Corrected commands passed without assertion/dependency changes. The first
+raw-response replay used Windows stdin encoding; explicit UTF-8 resolved it.
+Material CI/deployment and renewed B live acceptance remain pending. No unchanged
+browser layout, database rehearsal or complete CI-owned local suite was rerun.
+Formal all-admitted activation remains closed; do not regenerate primary successes.
 
 #### Planning-component evidence
 

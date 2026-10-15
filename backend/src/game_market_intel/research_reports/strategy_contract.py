@@ -32,6 +32,58 @@ def fingerprint(value: object) -> str:
     ).hexdigest()
 
 
+_MONTH_NAMES = (
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+)
+_NAMED_MONTH = re.compile(r"\b(" + "|".join(_MONTH_NAMES) + r")\b", re.IGNORECASE)
+_CHINESE_MONTH = re.compile(r"(?<![0-9.,])(0?[1-9]|1[0-2])\s*月")
+_DIGITS = re.compile(r"[0-9]+(?:[.,][0-9]+)*")
+
+
+def _english_months(text: str) -> list[tuple[int, int, str]]:
+    months = []
+    for match in _NAMED_MONTH.finditer(text):
+        name = match[0].lower()
+        # May and march also have non-calendar meanings; require calendar context.
+        if name in {"may", "march"} and text.strip().lower() != name:
+            before, after = text[: match.start()], text[match.end() :]
+            if not (
+                re.search(
+                    r"\b(in|of|during|since|from|until|through|by|the)\s+$",
+                    before,
+                    re.I,
+                )
+                or re.match(r"\s+(?:[0-9]|observations?\b|snapshot\b)", after, re.I)
+            ):
+                continue
+        months.append((match.start(), match.end(), str(_MONTH_NAMES.index(name) + 1)))
+    return months
+
+
+def _numeric_anchors(
+    text: str, months: list[tuple[int, int, str]]
+) -> list[tuple[str, str]]:
+    # Sort text positions, never values: ordering and repeated anchors stay binding.
+    tokens = [(start, ("month", value)) for start, _, value in months]
+    tokens.extend(
+        (match.start(), ("number", match[0]))
+        for match in _DIGITS.finditer(text)
+        if not any(start <= match.start() < end for start, end, _ in months)
+    )
+    return [token for _, token in sorted(tokens)]
+
+
 class Wording(Closed):
     """One bound semantic unit, three presentations; never separate analyses."""
 
@@ -69,12 +121,24 @@ class Wording(Closed):
 
     @model_validator(mode="after")
     def numeric_anchors(self) -> Self:
-        anchors = re.findall(r"[0-9]+(?:[.,][0-9]+)*", self.en)
-        if any(
-            re.findall(r"[0-9]+(?:[.,][0-9]+)*", text) != anchors
-            for text in (self.zh_cn, self.zh_tw)
-        ):
-            raise ValueError("Language presentations changed numeric anchors.")
+        digits = _DIGITS.findall(self.en)
+        months = _english_months(self.en)
+        anchors = _numeric_anchors(self.en, months)
+        for text in (self.zh_cn, self.zh_tw):
+            # Preserve the existing acceptance/read contract for saved wording.
+            # Only a digit mismatch can use the narrow calendar-month fallback.
+            if _DIGITS.findall(text) == digits:
+                continue
+            translated_months = (
+                [
+                    (m.start(), m.end(), str(int(m[1])))
+                    for m in _CHINESE_MONTH.finditer(text)
+                ]
+                if months
+                else []
+            )
+            if _numeric_anchors(text, translated_months) != anchors:
+                raise ValueError("Language presentations changed numeric anchors.")
         return self
 
 

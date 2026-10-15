@@ -66,14 +66,16 @@ retain the failed attempts and exact consumption. Price/history and settled-outp
 repairs passed actual CI and automatic deployment. The [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
 is adopted with independent catalog/data readback, normal-worker expiry closure,
 service/admission restoration and saved-report reading. Do not repeat it.
-The [sixth attempt](docs/project/competition-product-integration.md#sixth-live-attempt-and-numeric-order-guidance)
-completed primary Celeste English generation, saved reopening and inspected PDF/
-artwork paths after CI827 and automatic deployment. Reuse that success. Ordinary
-B's response instead failed numeric clause-order validation; it settled and
-closed, and guarded recovery disabled revision6 without erasing fees/prior risk.
-The focused wording correction passes local checks; material CI/deployment and
-renewed B acceptance remain pending. Complete primary Traditional translation,
-remaining custody/Evidence checks and formal all-admitted gates before activation.
+The [seventh attempt](docs/project/competition-product-integration.md#seventh-live-attempt-and-calendar-month-equivalence)
+retains the primary's successful Celeste English report and now its Traditional
+translation, saved reopening, inspected PDFs and manual-deletion image custody.
+The numeric-order guidance passed CI828 and automatic deployment. Ordinary B's
+next response failed on equivalent calendar-month wording, with settled fees
+and no complete success. Recovery disabled revision7 while preserving general
+admission and historical risk. The narrow calendar-equivalence correction is
+locally verified; material CI/deployment and corrected B acceptance remain
+pending. Reuse primary successes and finish normal ordinary-account,
+owner-isolation and formal all-admitted gates before activation.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
