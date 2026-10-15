@@ -2150,10 +2150,17 @@ Ruff/format and focused strict typing of ten source/test owners pass. Initial
 format errors and incomplete focused-mypy fixture paths were corrected; no Setup
 or dependency change occurred. English/Simplified/Traditional review, chart and
 appendix PNGs were inspected with no clipping/overlap in the affected areas.
-The existing Desktop PDF remains the v24 input receipt. Actual material CI,
-automatic deployment and a live saved-report re-export are pending at this
-pre-delivery checkpoint. No model/source call, database/configuration operation
-or temporary-policy restart occurred.
+The existing Desktop PDF remains the v24 input receipt. Material c8f189a3
+failed [CI832](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38824760243):
+14,532 backend cases passed, two skipped, and one frozen-budget assertion still
+expected only the three pre-C operations. The correction explicitly includes
+the prepared news operation at 270 seconds; all existing caps remain unchanged.
+All 138 focused B/C budget, remaining-wait, automatic-plan and no-evidence
+completion cases pass, as do the changed test's Ruff/format checks. No production
+code, configuration or assertion strength is relaxed. Corrected material CI,
+automatic deployment and live saved-report re-export remain pending. No
+model/source call, database/configuration operation or temporary-policy restart
+occurred.
 
 #### Planning-component evidence
 

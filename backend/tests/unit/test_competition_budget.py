@@ -77,7 +77,12 @@ def test_frozen_budget_detects_changes_to_underlying_protocol_caps() -> None:
     assert SOURCE_WAIT_SECONDS == 90
     assert OVERALL_TIMEOUT_SECONDS == 20
     assert QUEUE_WAIT_SECONDS == 330
-    assert OPERATION_SECONDS == {"research": 270, "strategy": 120, "translation": 270}
+    assert OPERATION_SECONDS == {
+        "research": 270,
+        "strategy": 120,
+        "news": 270,
+        "translation": 270,
+    }
     assert COMPLETION_SECONDS == 30
 
 
