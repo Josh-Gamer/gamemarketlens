@@ -633,9 +633,10 @@ changing scheduler protection. One fixture import was corrected for strict typin
 Component-flow preparation corrected formatting and a test-only mypy invocation
 that omitted the source package root; the corrected focused command passed
 without dependency or type-check configuration changes.
-No real source/model call or production mutation occurred. The changes remain
-local, uncommitted and unpushed; material CI has not run. Durable source admission/accounting, real
-semantic event/date quality, product evidence composition, Web/PDF integration
+This C preparation made no real source/model call or production mutation.
+The local checks above do not substitute for actual material CI. Durable source
+admission/accounting, real semantic event/date quality, product evidence
+composition, Web/PDF integration
 and live acceptance remain outstanding; this is not C adoption.
 
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
