@@ -16,6 +16,7 @@ from uuid import UUID
 
 import pytest
 
+from game_market_intel.api.bff_direct_research_http import _service_failure
 from game_market_intel.api.bff_http_common import BffWorkerExecutor
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.authentication.password_revalidation_scope import completing_only
@@ -365,7 +366,7 @@ def test_unknown_commit_never_retries_or_overwrites_the_result(action: str) -> N
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("fault", ["transport", "usage", "schema"])
+@pytest.mark.parametrize("fault", ["transport", "usage", "incomplete"])
 def test_provider_unknown_is_preserved_across_the_parse_facade(fault: str) -> None:
     async def run() -> None:
         db = ModelOwner()
@@ -377,6 +378,42 @@ def test_provider_unknown_is_preserved_across_the_parse_facade(fault: str) -> No
         assert "fail" not in [row[0] for row in db.model_actions]
         assert db.saved_bytes is None
         db.recorder.finish.assert_not_called()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("stage", ["extraction", "synthesis"])
+@pytest.mark.parametrize("fault", ["schema", "numeric", "refusal", "empty"])
+def test_known_invalid_output_finishes_execution_without_erasing_usage(
+    stage: str,
+    fault: str,
+) -> None:
+    async def run() -> None:
+        db = ModelOwner()
+        await db.prepare()
+        db.transport.fault, db.transport.fault_stage = fault, stage
+        with pytest.raises(StrategyExecutionFailed) as error:
+            await db.models()
+        assert db.model is not None and db.model.state == "failed"
+        assert db.model.slot_released is True
+        assert db.model.synthesis_state == "settled"
+        assert db.model.synthesis_spent == 440
+        assert db.model.review_state == (
+            "released" if stage == "extraction" else "settled"
+        )
+        assert db.model.review_spent == (None if stage == "extraction" else 440)
+        assert db.model_actions[-1][0:2] == ("fail", True)
+        calls = 1 if stage == "extraction" else 2
+        assert len(db.transport.requests) == calls
+        assert db.daily_products.settle_bound.call_count == calls
+        db.recorder.finish.assert_called_once()
+        assert db.saved_bytes is None and not db.open
+        assert str(error.value) == "Strategic research did not complete."
+        response = _service_failure(error.value)
+        assert response.status_code == 503
+        assert "report_result_unavailable" in bytes(response.body).decode()
+        uncertain = _service_failure(StrategyExecutionFailed(None))
+        assert "research_attempt_uncertain" in bytes(uncertain.body).decode()
 
     asyncio.run(run())
 

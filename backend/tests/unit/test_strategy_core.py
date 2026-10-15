@@ -372,3 +372,15 @@ def test_tampered_geometry_and_manifest_rejected() -> None:
 def test_language_numeric_change_rejected() -> None:
     with pytest.raises(ValidationError):
         Wording(en="Price 20", zh_cn="价格 30", zh_tw="價格 20")
+    with pytest.raises(ValidationError):
+        Wording(
+            en="April 9, 2030: 4.99 / 19.99",
+            zh_cn="2030年4月9日：4.99 / 19.99",
+            zh_tw="2030年4月9日：4.99 / 19.99",
+        )
+    wording = Wording(
+        en="2030-04-09: USD 4.99, previously USD 19.99, 75% off.",
+        zh_cn="2030-04-09：USD 4.99，原价 USD 19.99，优惠 75%。",
+        zh_tw="2030-04-09：USD 4.99，原價 USD 19.99，優惠 75%。",
+    )
+    assert wording.zh_cn.startswith("2030-04-09")

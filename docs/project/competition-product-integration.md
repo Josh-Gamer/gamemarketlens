@@ -1653,7 +1653,7 @@ The later live attempt below supersedes its inactive-policy observation only.
 
 #### October15 live acceptance stop and price-time repair
 
-Status: three failed live attempts, verified recoveries, history-boundary repair.
+Status: four failed live attempts; exact policies disabled, strategic result repair pending delivery.
 The first window opened10:50:58.601Z after quota and exact-payload checks; acceptance
 revision1 was independently verified and original admission restored10:55:35Z.
 The primary selected Celeste through the normal product UI and generated English
@@ -1785,10 +1785,58 @@ observations, not assumed from the schema.
 The boundary repair passes102 focused history/collection/bundle/figure tests,
 including exact seconds, fractional seconds and minute/hour/day/year rollover;
 Ruff/format and affected typing pass. Complete suites remain actual-CI-owned.
-This repair still needs material CI, deployment and renewed whole-product
-acceptance; a successful isolated live source probe is not full A/B acceptance.
+Material213484ee passed actual CI823/run38744011120/job116452760806:
+13,994 backend tests,2 skipped, complete Linux/win32 typing, Ruff and offline CLI.
+Render automatic deployment dep-db8dhrks728c7380hd90 reached Live at13:47UTC;
+readiness204 at13:47:37.5409Z. This is not full A/B acceptance.
 Sanitized third-attempt, recovery and projection-diagnosis receipts are in
 external gml-ab-history-retry-20261015. Prior failures and finite envelopes remain.
+
+**Fourth attempt: completed strategic output rejected.** Revision4 ran in the
+13:38:28.266Z–16:38:28.266Z envelope after the corrected deployment. Primary
+Celeste attempt8d43dc78-40f5-4909-9856-720715b35e50 saved partial original
+report-8eb90e47521e. Three completed calls settled USD0.009641775; review and
+language were not dispatched. Across four attempts:9 model calls,
+USD0.018250825. Discovery/artwork totals were not independently recounted;
+reserved maxima are not actual usage. B's preparation returned network_unavailable
+before generation; its client diagnostic had no matching Render log, which does
+not establish that the server never received it. No B paid call or formal activation ran.
+
+The targeted OpenAI Logs response and request-correlated Render logs establish
+that strategic synthesis completed, with known usage, but two Wording fields
+failed the unchanged numeric-anchor validator. English month names versus
+Chinese numeric dates and reordered price clauses changed the numeric sequence.
+The adapter then misclassified a settled output-validation failure as uncertain
+cost, bypassing the normal failure/finish path. No raw response body was persisted.
+The response had31,543 input and5,589 output tokens; strategic cost was
+USD0.006737300. This was not a password-validation expiry or empty model output.
+
+The forward repair isolates completed/settled parsing and gives rejected strategic
+schema/numeric/refusal/empty output its known failure path. Transport, missing
+usage, incomplete status and unknown commits keep their existing uncertainty
+protection. Both role prompts require identical ISO dates, numeric strings and
+clause order; validators and provider output remain unchanged. The HTTP path
+uses the existing result-unavailable message only for a confirmed failed/released
+receipt. It does not claim a complete report or automatically retry.
+
+Recovery's first local all-idle precheck stopped before writes because the product
+journal remained open. A separately prepared exact-policy disable passed15 offline
+guards and independent production readback at14:19:07Z: revision4 disabled/event8,
+original admission enabled, active0, held531144000, spent370782395 usd_nano.
+The exact pending journal hash and all other sampled controls/accounting stayed
+unchanged. Its stored automatic deadline is14:34:36.488791Z, not the legacy fixed
+thirty minutes; at14:28:15Z it was still open and not reported as recovered.
+No direct table change, migration, new grant, fee clearing or report deletion ran.
+Sanitized fourth-attempt/recovery receipts are in external
+gml-ab-boundary-retry-20261015; previous failed recovery markers remain.
+
+Local feedback:107 focused provider/core/ownership/cancellation/product cases,
+then166 affected HTTP/ownership/admission/wire cases after the HTTP mapping;
+Ruff, format and six-file focused typing pass. Initial test-path and mypy option/
+helper-root command errors ran no acceptance and were corrected without changing
+dependencies or weakening assertions. Complete suites are NOT RERUN locally —
+actual CI-owned. No layout or database definition changed; existing layout/SQL
+acceptance is retained. Material CI/deployment and renewed live acceptance remain.
 
 The user's later explicit repeated-retry approval replaces per-attempt renewal
 questions, not the call/fee/source ceilings. Each successor attempt must first

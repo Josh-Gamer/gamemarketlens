@@ -18,6 +18,14 @@ guessing. Mark scenario assumptions explicitly. Do not claim all chapters are
 supported. Executive references must name your existing finding IDs.
 Each Wording is one English semantic unit and its Simplified Chinese and
 Traditional Chinese presentations. Translate completely and naturally, retaining
-all numeric anchors in the same order. All three versions share the exact same
-subjects, evidence, conditions and conclusions. Original quotations stay clearly
+all numeric anchors in the same order. Within each Wording, copy the exact digit
+strings, decimal punctuation and order into all three presentations. Keep clauses
+containing dates, prices and percentages in the same order; do not add duplicate
+parenthetical numbers. Use the same ISO YYYY-MM-DD date in every language, never
+an English month name paired with a Chinese numeric date. For example, present
+"2030-04-09: USD 4.99, previously USD 19.99, 75% off" with those same numeric
+strings in that order in every language. This example is formatting guidance,
+not evidence; use only dates and values supported by the supplied evidence.
+All three versions share the exact same subjects, evidence, conditions and
+conclusions. Original quotations stay clearly
 attributed; analysis is never presented as a verbatim source quotation.

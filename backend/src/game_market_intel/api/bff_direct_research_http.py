@@ -569,6 +569,7 @@ def _service_failure(
         ResearchCostUnavailable,
         ResearchCostUncertain,
     )
+    from game_market_intel.services.owned_strategy import StrategyExecutionFailed
     from game_market_intel.sources.itad_prices import ItadSourceError
     from game_market_intel.sources.opencritic_critic import OpenCriticSourceError
 
@@ -585,6 +586,18 @@ def _service_failure(
         return safe_research_error(409, "selection_not_supported")
     if isinstance(error, JointResultInvalid):
         return safe_research_error(503, "report_result_unavailable")
+    if isinstance(error, StrategyExecutionFailed):
+        known_failure = (
+            error.receipt is not None
+            and error.receipt.state == "failed"
+            and error.receipt.slot_released
+        )
+        return safe_research_error(
+            503,
+            "report_result_unavailable"
+            if known_failure
+            else "research_attempt_uncertain",
+        )
     if isinstance(error, JointStop):
         if error.reason == "identity_conflict":
             return safe_research_error(409, "source_identity_mismatch")

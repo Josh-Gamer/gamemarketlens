@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from typing import Any
 
 from pydantic import BaseModel
 
 from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostUnavailable,
+    ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import (
     CostBoundOpenAIClient,
@@ -26,6 +28,10 @@ from game_market_intel.research_reports.strategy_contract import (
 )
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
+
+
+class StrategyResultInvalid(ResearchCostUnavailable):
+    """Completed strategic output was rejected after its usage was settled."""
 
 
 class StrategyCostClient(CostBoundOpenAIClient):
@@ -61,6 +67,19 @@ class StrategyCostClient(CostBoundOpenAIClient):
             if execution_deadline is not None
             else deadline,
         )
+
+    def _parse_settled_result(
+        self, raw: dict[str, Any], text_format: type[BaseModel]
+    ) -> OpenAIParsedResponse:
+        try:
+            parsed = super()._parse_settled_result(raw, text_format)
+        except ResearchCostUncertain:
+            # Only the completed/settled parsing boundary is reclassified.
+            # Transport, usage, settlement and incomplete status stay uncertain.
+            raise StrategyResultInvalid() from None
+        if not isinstance(parsed.output_parsed, text_format):
+            raise StrategyResultInvalid()
+        return parsed
 
     def _stage(self, text_format: type[BaseModel]) -> CostStage:
         if text_format is StrategySynthesisContent:

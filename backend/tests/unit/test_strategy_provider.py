@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
@@ -14,6 +15,7 @@ from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
     ResearchCostUnavailable,
+    ResearchCostUncertain,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
@@ -23,7 +25,10 @@ from game_market_intel.research_reports.strategy_contract import (
 )
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
-from game_market_intel.research_reports.strategy_provider import StrategyCostClient
+from game_market_intel.research_reports.strategy_provider import (
+    StrategyCostClient,
+    StrategyResultInvalid,
+)
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 if TYPE_CHECKING:
@@ -104,6 +109,7 @@ class Transport:
         self.responses = self
         self.ledger = ledger
         self.fault = fault
+        self.fault_stage = "extraction"
         self.requests: list[dict[str, Any]] = []
         self.fake = FakeResponses()
 
@@ -117,7 +123,8 @@ class Transport:
         stage = "extraction" if schema is StrategySynthesisContent else "synthesis"
         assert self.ledger.events[-1] == "dispatch:" + stage
         self.ledger.events.append("create:" + stage)
-        if self.fault == "transport":
+        fault = self.fault if stage == self.fault_stage else None
+        if fault == "transport":
             raise TimeoutError("Synthetic timeout")
         parsed = self.fake.parse(
             text_format=schema, input=request["input"]
@@ -156,10 +163,32 @@ class Transport:
                 "output_tokens_details": {"reasoning_tokens": 0},
             },
         }
-        if self.fault == "usage":
+        if fault == "usage":
             raw["usage"] = None
-        if self.fault == "schema":
+        if fault == "schema":
             raw["output"][0]["content"][0]["text"] = "{}"
+        if fault == "numeric":
+            value = parsed.model_dump(mode="json")
+            wording = (
+                value["findings"][0]["text"]
+                if stage == "extraction"
+                else value["decisions"][0]["reason"]
+            )
+            wording.update(
+                en="April 9, 2030: USD 4.99, previously USD 19.99.",
+                zh_cn="2030年4月9日：USD 4.99，原价 USD 19.99。",
+                zh_tw="2030年4月9日：USD 4.99，原價 USD 19.99。",
+            )
+            raw["output"][0]["content"][0]["text"] = json.dumps(value)
+        if fault == "refusal":
+            raw["output"][0]["content"] = [
+                {"type": "refusal", "refusal": "Synthetic refusal."}
+            ]
+        if fault == "empty":
+            raw["output"] = []
+        if fault == "incomplete":
+            raw["status"] = "incomplete"
+            raw["incomplete_details"] = {"reason": "max_output_tokens"}
         return raw
 
 
@@ -235,7 +264,32 @@ def test_failure_never_replays_or_erases_known_usage(fault: str) -> None:
         "settled" if fault == "schema" else "dispatched"
     )
     assert ledger.states["synthesis"] == "reserved"
-    assert client.failure is not None
+    assert isinstance(
+        client.failure,
+        StrategyResultInvalid if fault == "schema" else ResearchCostUncertain,
+    )
+
+
+@pytest.mark.parametrize("stage", ["extraction", "synthesis"])
+@pytest.mark.parametrize("fault", ["schema", "numeric", "refusal", "empty"])
+def test_settled_invalid_result_is_not_unknown_cost(stage: str, fault: str) -> None:
+    client, transport, ledger = execute(fault)
+    transport.fault_stage = stage
+    with pytest.raises(ProviderExecutionError):
+        generate_strategy(
+            bundle(),
+            client=client,
+            model="synthetic-model",
+            run_id=UUID(int=152),
+            clock=lambda: NOW,
+            check=lambda: None,
+        )
+    calls = 1 if stage == "extraction" else 2
+    assert len(transport.requests) == calls
+    assert ledger.spent == 440 * calls
+    assert ledger.states[stage] == "settled"
+    assert isinstance(client.failure, StrategyResultInvalid)
+    assert not isinstance(client.failure, ResearchCostUncertain)
 
 
 @pytest.mark.parametrize("remaining", [None, 90.0, 300.0])

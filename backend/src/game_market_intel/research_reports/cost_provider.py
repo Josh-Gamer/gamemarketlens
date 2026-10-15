@@ -499,6 +499,12 @@ class CostBoundOpenAIClient:
             self._on_settlement(stage, raw["usage"], amount)
         if not isinstance(raw, dict) or raw.get("status") != "completed":
             raise ResearchCostUncertain()
+        return self._parse_settled_result(raw, text_format)
+
+    def _parse_settled_result(
+        self, raw: dict[str, Any], text_format: type[BaseModel]
+    ) -> OpenAIParsedResponse:
+        """Parse only after completed status and confirmed usage settlement."""
         try:
             validated = Response.model_validate(raw)
             parsed = parse_response(
