@@ -1954,6 +1954,45 @@ completed.json and restoration screenshots. The earlier failed directories
 remain separate. SC36 adoption is complete; corrected A/B live acceptance and
 formal all-admitted activation remain open.
 
+#### Fifth live attempt and citation-role repair
+
+The corrected SC36-compatible runtime ran acceptance revision5/event9 in the
+16:23:23.205–19:23:23.205Z envelope on October15. Primary Celeste product
+08bd2ac4-02f1-4011-a683-481e740f2e35 saved partial original report-132c22ebdea5.
+Three completed calls settled USD0.009548650; strategic review and translation
+were never dispatched. The product closed normally at16:32:50.963028Z with
+zero held risk and no reserved success/attempt. All queues/executors/products
+were idle. Five attempts total12 model calls and USD0.027799475; historical
+unknown held risk531144000 USD-nano is unchanged. Actual content/artwork request
+totals were not independently recounted; approved ceilings are not consumption.
+No B generation or formal activation ran. The new report had no saved artwork;
+complete generation, language, image and PDF acceptance remain unpassed.
+
+OpenAI Logs response resp_0b9bf4d483da414d006ad1000109ac87d0a7c44ade75db0c05
+matches strategic operation705e3f72-aeea-4aec-9694-b34b5590f4ed. Exact in-memory
+schema replay rejects four of seven findings because the same evidence IDs occur
+in both supports and counterevidence. All language numeric anchors match.
+No raw provider body was saved. The result is a known rejected output, not an
+unknown fee or password-expiry failure; the previous accounting repair worked.
+Guarded recovery independently disabled revision5/event10 at16:37:03Z, preserving
+original general admission, reports, fees and prior risk. External sanitized
+receipts: gml-ab-strategy-retry-20261015, including strategic-validation.json.
+
+The forward repair makes existing citation roles explicit in the synthesis
+prompt and structured-output field descriptions. Mixed claims must be narrowed
+or split without hiding contrary evidence. Strict validators, independent review,
+no automatic repair/retry, budgets and stored report schemas remain unchanged.
+47 focused strategic provider/core/wire/publication/budget tests pass, including
+four ambiguous-reference failures that settle once and never dispatch review.
+The positive wire case retains all contrary evidence and delivers the descriptions
+in the actual provider request. All105 existing provider/prompt-asset tests also
+pass with the exact updated synthesis hash. Ruff/format and focused two-file typing pass.
+The first format check found one long test line; it was corrected, not suppressed.
+The local exact-edit helper initially rejected its readback because replacement
+text intentionally contained the anchor; full diff/readback confirmed one correct
+insertion before continuing. Complete material CI and renewed real acceptance
+are pending; no unchanged browser, database or complete local suite is rerun.
+
 #### Planning-component evidence
 
 The focused automatic-planning and existing binding/admission/collection/budget/

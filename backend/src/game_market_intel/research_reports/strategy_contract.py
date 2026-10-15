@@ -242,8 +242,22 @@ class StrategyFinding(Closed):
     text: Wording
     rationale: Wording
     subject_ids: tuple[Key, ...] = Field(min_length=1, max_length=6)
-    supports: tuple[Key, ...] = Field(min_length=1, max_length=12)
-    counterevidence: tuple[Key, ...] = Field(max_length=12)
+    supports: tuple[Key, ...] = Field(
+        min_length=1,
+        max_length=12,
+        description=(
+            "Distinct evidence IDs supporting this specific finding; "
+            "none may also appear in this finding's counterevidence."
+        ),
+    )
+    counterevidence: tuple[Key, ...] = Field(
+        max_length=12,
+        description=(
+            "Distinct contrary evidence IDs, disjoint from this finding's supports. "
+            "Preserve contrary signals; narrow or split mixed claims rather than "
+            "listing the same ID in both arrays."
+        ),
+    )
     confidence: Literal["limited", "moderate", "strong"]
     limitations: Wording
     condition: Wording | None

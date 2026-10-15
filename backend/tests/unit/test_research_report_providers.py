@@ -2406,7 +2406,7 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
             "489582925770af5e2dfaad165d7de70de84eb0edd25b964f5c14ba304859d2c1"
         ),
         "strategy_synthesis_v1.txt": (
-            "c6ecfa6dfa1269a003b52bc38da2e9eb8b9d984e16c00b8a292fa54c33d2a5e9"
+            "126290ee930c17cddb819d474dbe4e384dc66bb29d71e15229adc5a211217ad9"
         ),
     }
     assert {

@@ -62,16 +62,16 @@ normal research entry with management access denied. Do not repeat migration
 or the committed grant. The earlier login spinner remains an unproven cause;
 no authentication protection changed.
 The [A/B live failures and forward repairs](docs/project/competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
-retain four failed attempts. Price-time/history repairs passed actual CI and
-automatic deployment. The latest strategic response completed and settled but
-failed cross-language numeric validation; a bounded forward repair now separates
-known rejected output from uncertain fees and clarifies date/number prompting.
-The correction and [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
-passed complete actual CI and automatic deployment. Approved SC36 adoption,
-independent catalog/data readback, normal-worker expiry closure and service/
-admission restoration are complete. Saved-report reading passed. Revision4
-remains disabled; the next task is the already approved corrected A/B live
-acceptance, followed by formal all-admitted activation only after its gates pass.
+retain the failed attempts and exact consumption. Price/history and settled-output
+repairs passed actual CI and automatic deployment. The [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
+is adopted with independent catalog/data readback, normal-worker expiry closure,
+service/admission restoration and saved-report reading. Do not repeat it.
+The [fifth attempt](docs/project/competition-product-integration.md#fifth-live-attempt-and-citation-role-repair)
+settled and closed correctly but rejected overlapping support/counterevidence
+references. Recovery disabled revision5 and preserved actual fees/prior risk.
+Citation-role prompting/schema guidance and focused regressions are prepared;
+complete material CI and renewed real acceptance remain pending. Formal
+all-admitted activation follows only after the full live gates pass.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

@@ -9,6 +9,14 @@ are not population sentiment. Shared signals are not independent corroboration.
 Return a small number of useful findings in the supplied fourteen-section
 vocabulary. Cite existing evidence IDs for every finding, including relevant
 counterevidence. Use only the subjects those references actually describe.
+Within each finding, supports and counterevidence are disjoint: never put the
+same evidence ID in both arrays. Every evidence ID occurs once per finding,
+and subject_ids also contains no duplicates. Assign each citation to the role
+it plays in this specific claim, not to every role it could play in the topic.
+For a mixed signal, narrow or split the claim and explain the qualification in
+rationale/limitations; do not duplicate its citation or hide contrary evidence.
+Different findings may reuse an evidence ID for different claims. Use distinct
+finding IDs; executive_finding_ids names at most three existing findings.
 An evidence ID is a reference, not proof: explain the support in a concise
 reader-facing rationale, plus scope and limitations. Do not assign subjective
 numeric scores or generate chart code, coordinates, formulas or new metrics.

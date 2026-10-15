@@ -180,6 +180,24 @@ class Transport:
                 zh_tw="2030年4月9日：USD 4.99，原價 USD 19.99。",
             )
             raw["output"][0]["content"][0]["text"] = json.dumps(value)
+        if fault in {
+            "overlap",
+            "duplicate_support",
+            "duplicate_counter",
+            "duplicate_subject",
+        }:
+            value = parsed.model_dump(mode="json")
+            finding = value["findings"][0]
+            if fault == "overlap":
+                finding["counterevidence"].append(finding["supports"][0])
+            else:
+                field = {
+                    "duplicate_support": "supports",
+                    "duplicate_counter": "counterevidence",
+                    "duplicate_subject": "subject_ids",
+                }[fault]
+                finding[field].append(finding[field][0])
+            raw["output"][0]["content"][0]["text"] = json.dumps(value)
         if fault == "refusal":
             raw["output"][0]["content"] = [
                 {"type": "refusal", "refusal": "Synthetic refusal."}
@@ -290,6 +308,54 @@ def test_settled_invalid_result_is_not_unknown_cost(stage: str, fault: str) -> N
     assert ledger.states[stage] == "settled"
     assert isinstance(client.failure, StrategyResultInvalid)
     assert not isinstance(client.failure, ResearchCostUncertain)
+
+
+@pytest.mark.parametrize(
+    "fault", ["overlap", "duplicate_support", "duplicate_counter", "duplicate_subject"]
+)
+def test_ambiguous_citations_settle_once_without_review_or_repair(fault: str) -> None:
+    client, transport, ledger = execute(fault)
+    with pytest.raises(ProviderExecutionError):
+        generate_strategy(
+            bundle(),
+            client=client,
+            model="synthetic-model",
+            run_id=UUID(int=152),
+            clock=lambda: NOW,
+            check=lambda: None,
+        )
+    assert len(transport.requests) == 1
+    assert ledger.spent == 440
+    assert ledger.states == {"extraction": "settled", "synthesis": "reserved"}
+    assert isinstance(client.failure, StrategyResultInvalid)
+
+
+def test_provider_receives_citation_roles_without_losing_contrary_evidence() -> None:
+    client, transport, ledger = execute()
+    result = generate_strategy(
+        bundle(),
+        client=client,
+        model="synthetic-model",
+        run_id=UUID(int=152),
+        clock=lambda: NOW,
+        check=lambda: None,
+    )
+    request = transport.requests[0]
+    properties = request["text"]["format"]["schema"]["$defs"]["StrategyFinding"][
+        "properties"
+    ]
+    assert "counterevidence" in properties["supports"]["description"]
+    assert "disjoint" in properties["counterevidence"]["description"]
+    assert (
+        "do not duplicate its citation or hide contrary evidence"
+        in request["instructions"]
+    )
+    review_input = json.loads(transport.requests[1]["input"])
+    for finding in review_input["draft"]["findings"]:
+        assert finding["supports"] == ["e-0-positioning", "e-1-positioning"]
+        assert finding["counterevidence"] == ["e-2-positioning"]
+    assert len(result.artifact.accepted) == 1
+    assert ledger.spent == 880
 
 
 @pytest.mark.parametrize("remaining", [None, 90.0, 300.0])
