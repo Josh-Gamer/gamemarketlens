@@ -74,7 +74,8 @@ class NewsProductBudgetReview(Closed):
     def supported_inventory(self) -> Self:
         self.news_cost.check_execution()
         if (
-            self.news_cost.translation_output is not None
+            self.base.policy.news is not None
+            or self.news_cost.translation_output is not None
             or self.news_cost.synthetic != self.base.root_cost.synthetic
             or self.maximum_news_items < self.maximum_news_subjects
             or self.news_cost.request_bytes <= NEWS_REVIEW_INPUT_BYTES

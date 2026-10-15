@@ -23,7 +23,7 @@ from game_market_intel.research_reports.cost_policy import (
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 
-type ExecutionKind = Literal["research", "translation", "strategy"]
+type ExecutionKind = Literal["research", "translation", "strategy", "news"]
 type RemoteStatus = Literal[
     "queued", "in_progress", "completed", "failed", "incomplete", "cancelled"
 ]

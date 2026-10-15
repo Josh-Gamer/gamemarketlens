@@ -39,7 +39,13 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 
 type ProductKind = Literal["report", "translation", "strategy"]
 type ProductStage = Literal[
-    "extraction", "synthesis", "strategic_synthesis", "strategic_review", "language"
+    "extraction",
+    "synthesis",
+    "news_research",
+    "news_review",
+    "strategic_synthesis",
+    "strategic_review",
+    "language",
 ]
 type ProductRefusal = Literal["daily_reports", "daily_attempts", "daily_risk"]
 
@@ -95,7 +101,9 @@ def product_stage(kind: ExecutionKind, stage: CostStage) -> ProductStage:
         return "language"
     if kind == "strategy" and stage in ("extraction", "synthesis"):
         return "strategic_synthesis" if stage == "extraction" else "strategic_review"
-    raise ValueError("Execution kind and cost stage differ.")
+    if kind == "news" and stage in ("extraction", "synthesis"):
+        return "news_research" if stage == "extraction" else "news_review"
+    raise ValueError("Execution kind and cost stage do not match.")
 
 
 class ProductExecutionBinding(StrictRecord):
@@ -201,7 +209,7 @@ class StageCharge(StrictRecord):
                 "translation"
                 if self.stage == "language"
                 else "extraction"
-                if self.stage in {"extraction", "strategic_synthesis"}
+                if self.stage in {"extraction", "strategic_synthesis", "news_research"}
                 else "synthesis"
             )
             if self.reserved_units != self.cost_policy.reserve(cost_stage):
@@ -298,7 +306,7 @@ class ProductAttempt(StrictRecord):
     kind: ProductKind
     window: DailyWindow
     created_at: datetime
-    stages: tuple[StageCharge, ...] = Field(min_length=1, max_length=5)
+    stages: tuple[StageCharge, ...] = Field(min_length=1, max_length=7)
     execution_budget: CompetitionProductBudget | AutomaticProductBudget | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -334,11 +342,27 @@ class ProductAttempt(StrictRecord):
             allowed = (("language",),)
         else:
             allowed = (("strategic_synthesis", "strategic_review"),)
+        has_news_budget = (
+            isinstance(self.execution_budget, AutomaticProductBudget)
+            and self.execution_budget.version == "automatic-product-v2"
+        )
+        if has_news_budget:
+            if self.kind != "report":
+                raise ValueError("News belongs to the existing report request.")
+            news_names: tuple[ProductStage, ...] = (
+                "extraction",
+                "synthesis",
+                "news_research",
+                "news_review",
+                "strategic_synthesis",
+                "strategic_review",
+            )
+            allowed = (news_names, (*news_names, "language"))
         if (
             names not in allowed
             or sum(s.reserved_units for s in self.stages) > MAX_MONEY
         ):
-            raise ValueError("Attempt stage plan is invalid.")
+            raise ValueError("Attempt stage inventory is invalid.")
         if self.execution_budget is not None and (
             self.kind not in {"report", "strategy"}
             or "strategic_synthesis" not in names

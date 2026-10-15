@@ -1,4 +1,4 @@
-"""Versioned A/B product policy without per-account or per-game configuration.
+"""Versioned product policy without per-account or per-game configuration.
 
 This internal policy is not authentication or provider dispatch authority.
 Activation and every derived execution still need transactional admission,
@@ -92,18 +92,51 @@ class CollectionPermission(Closed):
         )
 
 
+class UniformNewsPolicy(Closed):
+    """Explicit C purposes and caps; neither API availability nor an account grant.
+
+    A finite acceptance policy and a continuing formal policy share these bounds.
+    Exact identities, calls and per-item permissions still need durable binding.
+    """
+
+    permission: CollectionPermission
+    cost: ResearchCostPolicy
+    source_charge: Literal["explicitly-included-no-incremental-charge"]
+    feed_names: tuple[str, ...] = Field(min_length=1, max_length=20)
+    maximum_subjects: int = Field(ge=1, le=6)
+    maximum_items: int = Field(ge=1, le=20)
+    lookback_days: int = Field(ge=1, le=365)
+
+    @model_validator(mode="after")
+    def exact_purposes(self) -> Self:
+        self.cost.check_execution()
+        if (
+            self.cost.translation_output is not None
+            or self.cost.synthetic != self.permission.synthetic
+            or self.permission.model_metrics
+            or not self.permission.model_text
+            or self.maximum_items < self.maximum_subjects
+            or len(set(self.feed_names)) != len(self.feed_names)
+            or any(not feed.strip() or len(feed) > 160 for feed in self.feed_names)
+        ):
+            raise ValueError("News policy lacks explicit, bounded text purposes.")
+        return self
+
+
 class UniformResearchPolicy(Closed):
-    """One current policy applies through the existing research admission rule.
+    """The current policy applies through the existing research admission rule.
 
     V1/V2 retain finite historical or acceptance windows. V3 formal operation
     lasts until explicit revision/disablement/revocation; each derived execution
-    is still finite. No version activates registration or a disabled account.
+    is still finite. V4 adds explicitly bounded news to either a finite window
+    or continuing operation. No version activates registration or a disabled account.
     """
 
     version: Literal[
         "uniform-research-policy-v1",
         "uniform-research-policy-v2",
         "uniform-research-policy-v3",
+        "uniform-research-policy-v4",
     ] = "uniform-research-policy-v1"
     revision: int = Field(ge=1, le=2_147_483_647)
     authorization_reference: str = Field(min_length=1, max_length=160)
@@ -121,6 +154,9 @@ class UniformResearchPolicy(Closed):
     maximum_comparisons: int = Field(default=3, ge=0, le=5)
     history_days: int = Field(default=365, ge=1, le=730)
     baseline_lookback_days: int = Field(default=30, ge=0, le=30)
+    news: UniformNewsPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("starts_at")(utc)
 
     @field_validator("expires_at")
@@ -130,7 +166,9 @@ class UniformResearchPolicy(Closed):
 
     @property
     def continuing(self) -> bool:
-        return self.version == "uniform-research-policy-v3"
+        return self.version == "uniform-research-policy-v3" or (
+            self.version == "uniform-research-policy-v4" and self.expires_at is None
+        )
 
     @model_validator(mode="after")
     def consistent_authority(self) -> Self:
@@ -138,12 +176,23 @@ class UniformResearchPolicy(Closed):
             p for p in (self.profile_permission, self.history_permission) if p
         )
         uses = (*permissions, *self.source_grants)
+        if self.news is not None:
+            uses += (self.news.permission,)
         if (
-            self.continuing != (self.expires_at is None)
+            (self.version == "uniform-research-policy-v4") != (self.news is not None)
+            or (
+                self.news is not None
+                and (
+                    self.news.maximum_subjects > max(1, self.maximum_profiles)
+                    or self.news.cost.synthetic != self.strategy_cost.synthetic
+                )
+            )
+            or self.continuing != (self.expires_at is None)
             or (self.continuing and self.audience != "all_admitted")
             or (self.expires_at is not None and self.starts_at >= self.expires_at)
             or (
-                not self.continuing
+                self.version
+                in {"uniform-research-policy-v1", "uniform-research-policy-v2"}
                 and (self.version == "uniform-research-policy-v2")
                 != any(p.retention_until is None for p in permissions)
             )
@@ -192,7 +241,12 @@ class UniformResearchPolicy(Closed):
 
     @property
     def maximum_source_calls(self) -> int:
-        return self.maximum_profiles * 4 + self.maximum_histories
+        """Additional B/C calls; the root research inventory remains separate."""
+        return (
+            self.maximum_profiles * 4
+            + self.maximum_histories
+            + (self.news.maximum_subjects if self.news else 0)
+        )
 
     def model_plan(self, owner: UUID, now: datetime) -> StrategyPlan:
         """Derive exact owner use after the caller authenticates/admit checks."""
@@ -207,10 +261,12 @@ class UniformResearchPolicy(Closed):
         deadline = self.expires_at
         if deadline is None:
             budget = AutomaticProductBudget(
+                version="automatic-product-v2" if self.news else "automatic-product-v1",
                 policy_revision=self.revision,
                 plan_sha256=self.sha256,
                 profiles=self.maximum_profiles,
                 histories=self.maximum_histories,
+                news_subjects=self.news.maximum_subjects if self.news else None,
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
         plan = StrategyPlan(

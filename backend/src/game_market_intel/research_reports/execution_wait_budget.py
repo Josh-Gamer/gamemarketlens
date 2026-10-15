@@ -1,8 +1,8 @@
 """Budget admission for the current finite product plan, not a lease extension.
 
 The root's 270 seconds include its bounded source acquisition. Strategy uses its
-120-second plan and translation its existing 270-second operation cap. Each
-remaining operation reserves 30 seconds for transaction/publication/close work.
+120-second plan; news and translation each use a 270-second operation cap.
+Every remaining operation reserves 30 seconds for transaction/publication/close work.
 Only later operations need another queue wait; the current one is rechecked at
 binding, every queue claim and immediately before its fee reservation.
 """
@@ -22,6 +22,7 @@ QUEUE_POLL_SECONDS = 2
 OPERATION_SECONDS: dict[ExecutionKind, int] = {
     "research": 270,
     "strategy": 120,
+    "news": 270,
     "translation": 270,
 }
 COMPLETION_SECONDS = 30
@@ -32,6 +33,8 @@ def remaining_execution_seconds(attempt: ProductAttempt, kind: ExecutionKind) ->
     operations: list[ExecutionKind] = []
     if "extraction" in names:
         operations.append("research")
+    if "news_research" in names:
+        operations.append("news")
     if "strategic_synthesis" in names:
         operations.append("strategy")
     if "language" in names:

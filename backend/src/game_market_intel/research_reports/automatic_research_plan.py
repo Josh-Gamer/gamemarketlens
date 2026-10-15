@@ -37,7 +37,9 @@ class AutomaticResearchPlan(Closed):
     dispatch. Parsing this value alone neither admits nor resumes an execution.
     """
 
-    version: Literal["automatic-research-plan-v1"] = "automatic-research-plan-v1"
+    version: Literal["automatic-research-plan-v1", "automatic-research-plan-v2"] = (
+        "automatic-research-plan-v1"
+    )
     policy: UniformResearchPolicy
     owner_user_id: UUID
     attempt_id: UUID
@@ -54,10 +56,14 @@ class AutomaticResearchPlan(Closed):
         ProductExecutionContext(
             self.owner_user_id, self.attempt_id, self.request_sha256
         )
-        if self.model_plan != self.policy.model_plan(
+        if (self.version == "automatic-research-plan-v2") != (
+            self.policy.news is not None
+        ) or self.model_plan != self.policy.model_plan(
             self.owner_user_id, self.created_at
         ):
-            raise ValueError("Automatic model plan differs from the selected policy.")
+            raise ValueError(
+                "Automatic model inventory differs from the selected policy."
+            )
         costs: tuple[ResearchCostPolicy, ...] = (self.root_cost, self.model_plan.cost)
         if self.translation_cost is not None:
             costs += (self.translation_cost,)
@@ -83,6 +89,7 @@ class AutomaticResearchPlan(Closed):
         for permission in (
             self.policy.profile_permission,
             self.policy.history_permission,
+            self.policy.news.permission if self.policy.news else None,
         ):
             if permission is None:
                 continue
@@ -100,10 +107,16 @@ class AutomaticResearchPlan(Closed):
     @property
     def budget(self) -> AutomaticProductBudget:
         return AutomaticProductBudget(
+            version="automatic-product-v2"
+            if self.policy.news
+            else "automatic-product-v1",
             policy_revision=self.policy.revision,
             plan_sha256=self.sha256,
             profiles=self.policy.maximum_profiles,
             histories=self.policy.maximum_histories,
+            news_subjects=self.policy.news.maximum_subjects
+            if self.policy.news
+            else None,
         )
 
     @property
@@ -130,11 +143,22 @@ class AutomaticResearchPlan(Closed):
     @property
     def stages(self) -> tuple[StageCharge, ...]:
         """The exact fee inventory persisted with this request, before dispatch."""
-        inventory: tuple[tuple[ProductStage, ResearchCostPolicy, CostStage], ...] = (
+        inventory: list[tuple[ProductStage, ResearchCostPolicy, CostStage]] = [
             ("extraction", self.root_cost, "extraction"),
             ("synthesis", self.root_cost, "synthesis"),
-            ("strategic_synthesis", self.model_plan.cost, "extraction"),
-            ("strategic_review", self.model_plan.cost, "synthesis"),
+        ]
+        if self.policy.news is not None:
+            inventory.extend(
+                (
+                    ("news_research", self.policy.news.cost, "extraction"),
+                    ("news_review", self.policy.news.cost, "synthesis"),
+                )
+            )
+        inventory.extend(
+            (
+                ("strategic_synthesis", self.model_plan.cost, "extraction"),
+                ("strategic_review", self.model_plan.cost, "synthesis"),
+            )
         )
         stages = [
             StageCharge(
@@ -158,20 +182,11 @@ class AutomaticResearchPlan(Closed):
 
     @property
     def model_calls(self) -> int:
-        return 4 + int(self.translation_cost is not None)
+        return len(self.stages)
 
     @property
     def reserved_usd_nano(self) -> int:
-        return (
-            self.root_cost.reserve("extraction")
-            + self.root_cost.reserve("synthesis")
-            + self.model_plan.reservation_usd_nano
-            + (
-                self.translation_cost.reserve("translation")
-                if self.translation_cost is not None
-                else 0
-            )
-        )
+        return sum(stage.reserved_units for stage in self.stages)
 
     @property
     def sha256(self) -> Hash:
@@ -214,6 +229,9 @@ def compile_research_plan(
     if authorization is None or authorization.owner != context.owner_user_id:
         raise SessionAuthorizationRequired()
     plan = AutomaticResearchPlan(
+        version="automatic-research-plan-v2"
+        if policy.news
+        else "automatic-research-plan-v1",
         policy=policy,
         owner_user_id=context.owner_user_id,
         attempt_id=context.attempt_id,

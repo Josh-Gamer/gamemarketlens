@@ -659,11 +659,21 @@ USD10 covers only five full reservations before existing risk or independent tra
 Four news sources add1022 seconds to the conservative A/B envelope. These are
 protection calculations, not expected spend, selected C quality bounds or final
 source totals. Root collection and exact complete-request byte headroom remain
-separate review items. This addition is local and awaits the next coherent
-material batch; CI831 does not cover it.
-Durable source admission/accounting, real semantic event/date quality, product evidence
-composition, Web/PDF integration
-and live acceptance remain outstanding; this is not C adoption.
+separate review items. The local successor policy/plan now includes the two news
+roles before strategy in the same six/seven-stage product request, with explicit
+source purposes, owner/request hashes, full reservations and a larger finite
+execution budget. Old A/B serialization and deadlines remain unchanged. Thirty-five
+new cases and 288 affected planning/accounting regressions pass; focused typing
+passes for 11 changed/fixture files and 24 execution-kind callers, and Ruff passes.
+The final source-count adjustment passes 60 affected news-planning/review cases.
+These checks cover one-attempt counting, unknown/late costs, fenced failures,
+external expiry, finite sessions and version mismatches. They are local, not
+actual CI or PostgreSQL acceptance; CI831 does not cover either local increment.
+Keep this preparation on the feature branch for the next coherent material batch.
+Durable admission/journals, proof-based release of unused news stages when C has
+no usable evidence, product evidence composition, Web/PDF and real semantic/live
+acceptance remain outstanding. Existing SQL does not admit the successor versions;
+no production policy, quota, configuration or source/model call changed.
 
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
 and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).
