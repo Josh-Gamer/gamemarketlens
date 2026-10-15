@@ -638,9 +638,14 @@ two skipped): the new event/review prompt hashes were omitted from the existing
 strict allowlist. The correction adds both exact hashes without changing its
 asset-set equality or byte checks; the focused test passes. The failed run did
 not reach canonical CLI or automatic deployment, and remains failed evidence.
+Correction6d38d773 passed [CI831](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38813162519):
+14,388 backend tests passed, two skipped, both typing targets and canonical
+offline CLI passed. Unchanged frontend/extension scopes were not applicable.
+At22:06Z the original Render service still showed288317dd as Live; this batch
+is not claimed deployed. No manual deploy, empty commit or configuration change
+was used to trigger it. Recheck with the next coherent material delivery.
 This C preparation made no real source/model call or production mutation.
-The local checks above do not substitute for corrected actual material CI. Durable source
-admission/accounting, real semantic event/date quality, product evidence
+Durable source admission/accounting, real semantic event/date quality, product evidence
 composition, Web/PDF integration
 and live acceptance remain outstanding; this is not C adoption.
 

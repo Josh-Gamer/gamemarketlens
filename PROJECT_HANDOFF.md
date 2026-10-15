@@ -81,9 +81,10 @@ has local offline Steam News acquisition, excerpt custody, publication associati
 event/date candidates, independent review, metered roles, a bound source/time
 inventory, shared Steam scheduling and cross-component composition (325 focused
 tests plus 22 existing scheduler cases). Durable C admission and the final
-combined C policy/stage budget remain unimplemented. This preparation adds no
-runtime route, production integration or real collection. Local results do not
-substitute for actual CI or real semantic quality acceptance.
+combined C policy/stage budget remain unimplemented. Corrected actual CI passed;
+automatic deployment has not been observed. This preparation adds no runtime
+route, production integration or real collection, and does not establish real
+semantic quality. The topic retains the failed inventory check and correction.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
