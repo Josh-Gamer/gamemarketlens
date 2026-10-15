@@ -500,13 +500,160 @@ conditional mandatory triggers are unchanged. Existing59-page PDF acceptance
 is unchanged. No real model/source/account request, trust installation or
 production SQL ran. This retry does not imply A–D or E completion.
 
+## C protocol preparation — October 15, 2026
+
+While B's native PDF-save confirmation is pending, independent C preparation
+uses the current 288317dd baseline. The old Steam News candidate HTTP operation
+is retired; the current product-surface tests confirm it has no route or service
+constructor. C must enter the protected joint product plan, not revive that API.
+The [official Steam News protocol](https://partner.steamgames.com/doc/webapi/ISteamNews?language=english)
+supports an AppID, publication cutoff, bounded count and excerpt length.
+The new [pure projection](../../backend/src/game_market_intel/sources/steam_news.py)
+retains exact AppID/GID/ordinal provenance, response and excerpt hashes, bounded
+original text, publication time, feed attribution and explicit omissions. It
+neither follows URLs nor treats publication time as occurrence/update time,
+the provider URL flag as verified hosting/authorship, or an excerpt as a full article.
+It grants no storage/model/display/export authority. The preparatory
+[transport](../../backend/src/game_market_intel/sources/steam_news_source.py) binds
+one request to mandatory current-authority, durable-dispatch and response hooks.
+It uses the fixed keyless endpoint without redirects, retries, cookies or ambient
+proxy settings; synthetic use requires MockTransport. The eight-second transport
+budget includes dispatch-journal waits, response processing and result release.
+The separate source queue precedes that budget. Partial reads,
+cancellation and journal failures cannot become successful source results. This
+is not yet connected to a runtime route, persistent C journal or product policy.
+The [retained excerpt boundary](../../backend/src/game_market_intel/research_reports/news_evidence.py)
+binds exact item/request hashes to the owner, product request, resolved purpose
+and explicit custody basis. It retains only individually approved excerpts and
+keeps model, Web and PDF permissions separate. Manual-report custody has no
+arbitrary deadline; external finite custody expires without renewal. Publication
+and retrieval times stay distinct, event/update/planned times remain unknown,
+and response hashes do not claim full original-response capture. The preparatory
+model mapper accepts at most twenty excerpts from one request/authority context;
+final multi-subject budgeting and the current-policy resolver are not wired.
+Different saved versions have distinct evidence IDs and retain a shared
+publication ID, so a correction cannot overwrite or reuse its predecessor's citation.
+The [publication associations](../../backend/src/game_market_intel/research_reports/news_relations.py)
+retain every permitted version and exact supporting relation; matching news IDs,
+URLs or excerpts do not establish event equivalence or independent authorship.
+Purpose filtering precedes association to prevent restricted records bridging
+visible groups. The [event preparation](../../backend/src/game_market_intel/research_reports/news_events.py)
+binds candidate claims and date phrases to exact retained text and subjects.
+Explicit dates retain year/month/day precision without inventing UTC instants;
+relative dates stay unknown, and elapsed plans do not become occurrences.
+Duplicate/revision candidates remain separately inspectable and require
+independent semantic review before publication. Empty candidates do not prove
+that no real event occurred. Neither component dispatches a model.
+The [review artifact](../../backend/src/game_market_intel/research_reports/news_review.py)
+retains every candidate, original excerpt and independent decision. Exact input/
+output fingerprints bind both roles; review coverage distinguishes omitted
+material from a complete review of this bounded input. Revision chains require
+all predecessor evidence and cannot expose a rejected or channel-restricted
+predecessor. Undated plans retain their unknown date. The [role runner](../../backend/src/game_market_intel/research_reports/news_agents.py)
+performs one research call and one independent review call through an injected
+client, with current-authority/custody checks before and after each response.
+Invalid or missing results stop without automatic retry or repair. Its local
+input ceilings are not an approved production token/fee budget. The owning
+product must supply a metered client, durable settlement and current permission
+checks; this preparation has no runtime caller. Model semantic quality and
+independent factual truth are not established by these deterministic checks.
+The [metered adapter](../../backend/src/game_market_intel/research_reports/news_provider.py)
+now binds both roles to the owner, product attempt, operation, parent execution,
+exact retained-record manifest and prompt hashes. It requires a distinct durable
+C admission interface; existing A/B permission cannot substitute. Review input
+must match the exact settled research result. Existing transport registers before
+dispatch and settles known usage before parsing. Invalid completed output keeps
+its settled fee; response/usage/settlement uncertainty remains recoverable risk.
+Revocation or lease expiry during a response stops review without erasing fees.
+This adapter has no runtime caller or durable C admission implementation yet;
+its synthetic cost fixture does not approve C pricing or a daily-risk policy.
+The [news execution inventory](../../backend/src/game_market_intel/research_reports/news_plan.py)
+binds exact AppIDs, subject/identity references, publication windows, permitted
+feeds and purpose/custody envelopes to the same product request and policy hash.
+It budgets each source queue plus bounded transport, one model queue, two roles
+and completion; it refuses to extend the existing product or session deadline.
+Only matching single-response snapshots can become the metered input. Empty or
+model-disallowed evidence cannot dispatch those roles. Its bounded twenty-excerpt
+contract and synthetic arithmetic are preparation, not the final combined C plan,
+production pricing, measured latency or proof of durable identity/admission.
+The [source-turn adapter](../../backend/src/game_market_intel/services/news_source_turns.py)
+uses the existing Steam provider queue, one exact operation/subject turn at a
+time. Queue cancellation makes no source dispatch; stream cancellation retains
+its response observation. Ordinary known source failures allow another planned
+subject, while permission or accounting uncertainty stops further dispatch.
+Per-turn deadlines preserve later-source service and model/completion allowance;
+a wall-clock rollback cannot refresh the monotonic cutoff. Durable single-call
+registration is still required across reconstructed adapters. The unified policy
+compiler, persistent C journal/turn registration and daily stage reservation remain
+unimplemented; A/B wire formats remain unchanged.
+
+The [projection cases](../../backend/tests/unit/test_steam_news_projection.py) and
+[transport cases](../../backend/tests/unit/test_steam_news_source.py), together with
+[excerpt custody cases](../../backend/tests/unit/test_news_evidence.py),
+[publication relations](../../backend/tests/unit/test_news_relations.py),
+[event candidates](../../backend/tests/unit/test_news_events.py),
+[review closure](../../backend/tests/unit/test_news_review.py),
+[simulated role dispatch](../../backend/tests/unit/test_news_agents.py),
+[metered role transport](../../backend/tests/unit/test_news_provider.py),
+[execution inventory](../../backend/tests/unit/test_news_plan.py) and
+[source turns](../../backend/tests/unit/test_news_source_turns.py), pass 316
+offline checks. That combined run also passes 22 existing source-scheduler cases.
+Nine further [component-flow checks](../../backend/tests/unit/test_news_component_flow.py)
+connect acquisition, item permissions, exact model binding, both metered roles
+and a saved-artifact JSON round trip. They retain partial-source results, unknown
+model costs and channel/owner isolation without refreshing execution permission.
+These are simulated components, not PostgreSQL, browser or PDF acceptance.
+The distinct local total is 347 checks. Focused typing, Ruff and formatting pass
+for all twenty-one Python files.
+Coverage includes owner/request/purpose/custody boundaries, version
+associations, permission-safe grouping, explicit/unknown date precision, preserved
+plans, corrections, omissions, exact role bindings, input ceilings, revocation,
+expiry and response failure without retry. Twelve unchanged
+retired-route cases retain their earlier pass; the old candidate API remains absent.
+The first parser run encountered Windows temporary-path setup errors from an
+oversized parameter ID, one typing issue and formatting failures; explicit short
+IDs and local corrections passed without removing assertions. Transport formatting
+was corrected; one ambiguous exact-edit anchor stopped before writing and was
+replaced with a unique surrounding block. Excerpt preparation initially failed
+format checks and two test-factory type checks; positional-only fixture arguments
+and literal formatting corrections passed without weakening assertions. Relation/
+event preparation also corrected formatting, fixture typing and an escaped-newline
+fixture syntax error before the final pass. Review/role preparation corrected
+strict tuple fixtures, one error-type import, formatting and a redundant literal
+type comparison. An exact-edit readback helper rejected its own empty-replacement
+postcondition after a successful deletion; immediate readback confirmed the
+intended bytes, and only the local helper was corrected. Metered-adapter
+formatting was corrected; an earlier successful Ruff run reported a cache-write
+warning, while the final serial Ruff checks passed without it. Inventory
+preparation corrected formatting, a float-to-integer timing annotation and a
+strict tuple fixture annotation before its final pass. Source-turn tests first
+exposed a duplicate request ID and an inherited turn in the synthetic concurrency
+fixtures; distinct requests and sibling tasks corrected those fixtures without
+changing scheduler protection. One fixture import was corrected for strict typing.
+Component-flow preparation corrected formatting and a test-only mypy invocation
+that omitted the source package root; the corrected focused command passed
+without dependency or type-check configuration changes.
+No real source/model call or production mutation occurred. The changes remain
+local, uncommitted and unpushed; material CI has not run. Durable source admission/accounting, real
+semantic event/date quality, product evidence composition, Web/PDF integration
+and live acceptance remain outstanding; this is not C adoption.
+
+Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
+and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).
+Gamalytic distinguishes direct Steam sales, owners, players, base-game gross
+revenue and total revenue. Current tier, currency/units, history/overlap coverage
+and exact model/display/export/retention rights still need targeted verification;
+existing personal permission is retained and is not being requested again.
+Tavily discovery snippets and generated answers are not original source evidence.
+Both integrations remain unimplemented and have no new live-call approval here.
+
 ## Work packages and remaining gates
 
 | Package | Status |
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Core implemented and accepted offline; full material CI passed; handoff owns delivery; real model/new-source acceptance remains open |
 | B — multi-subject acquisition and price history | Reader code delivered; uniform product integration, production adoption and real acceptance remain open; see the [current B record](competition-product-integration.md#remaining-required-work) |
-| C — events, web material and commercial adapters | Approved, not started |
+| C — events, web material and commercial adapters | Offline Steam News acquisition, excerpt custody, event candidates and independent review orchestration tested; product integration, delivery and real acceptance remain open; see the bounded protocol preparation above |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 

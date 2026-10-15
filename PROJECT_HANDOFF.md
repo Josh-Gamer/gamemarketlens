@@ -66,16 +66,24 @@ retain the failed attempts and exact consumption. Price/history and settled-outp
 repairs passed actual CI and automatic deployment. The [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
 is adopted with independent catalog/data readback, normal-worker expiry closure,
 service/admission restoration and saved-report reading. Do not repeat it.
-The [seventh attempt](docs/project/competition-product-integration.md#seventh-live-attempt-and-calendar-month-equivalence)
-retains the primary's successful Celeste English report and now its Traditional
-translation, saved reopening, inspected PDFs and manual-deletion image custody.
-The numeric-order guidance passed CI828 and automatic deployment. Ordinary B's
-next response failed on equivalent calendar-month wording, with settled fees
-and no complete success. Recovery disabled revision7 while preserving general
-admission and historical risk. The narrow calendar-equivalence correction is
-locally verified; material CI/deployment and corrected B acceptance remain
-pending. Reuse primary successes and finish normal ordinary-account,
-owner-isolation and formal all-admitted gates before activation.
+The [eighth acceptance window](docs/project/competition-product-integration.md#eighth-live-acceptance-window)
+uses the calendar-equivalence correction after complete CI829 and automatic
+deployment. Primary English/Traditional success, reopening and inspected PDFs
+are reused. Ordinary B's Hollow Knight Simplified Chinese now passes generation,
+settled accounting, saved reopening, artwork, charts/Evidence and owner isolation.
+Its native PDF save still needs an actual-file check; user confirmation is pending.
+The B tab subsequently returned to signed-out state, so continuation needs login.
+Temporary acceptance revision8 is not formal activation. Complete that gate before
+adopting all_admitted and verifying B's final Celeste normal-flow confirmation.
+Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
+has local offline Steam News acquisition, excerpt custody, publication associations,
+event/date candidates, independent review, metered roles, a bound source/time
+inventory, shared Steam scheduling and cross-component composition (325 focused
+tests plus 22 existing scheduler cases). Durable C admission and the final
+combined C policy/stage budget remain
+unimplemented.
+No runtime route, real semantic quality, production integration, source collection,
+commit or CI acceptance is implied.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

@@ -26,14 +26,16 @@ service/admission and readiness204 were restored. The normal worker closed the
 expired product once, preserving actual fees and historical unknown holds.
 The report library retained six entries; a prior Celeste report and artwork reopened.
 The [seventh acceptance attempt](competition-product-integration.md#seventh-live-attempt-and-calendar-month-equivalence)
-on automatically deployed56b6f37c completed primary Traditional translation of
-the already successful English Celeste. B's strategic response failed on equivalent
-calendar-month wording with known settled fees. Recovery readback at18:27:58Z
-confirmed uniform revision7/event14 disabled, all execution/queue counts zero,
-original general admission enabled and historical held risk531144000 unchanged.
-New selected-game research stays stopped; formal activation and complete live
-acceptance remain open. The linked receipt owns precise migration,
-CI/deployment, recovery, earlier failures and accounting evidence.
+completed primary Traditional translation of the successful English Celeste;
+B failed on equivalent calendar-month wording, and recovery disabled revision7.
+The correction288317dd passed complete CI829 and automatic deployment. The
+[eighth acceptance window](competition-product-integration.md#eighth-live-acceptance-window)
+independently verified temporary revision8/event15 at19:05:53Z and restored
+general admission at19:07:16Z. B's ordinary Hollow Knight Simplified Chinese
+completed with settled fees, saved reopening, artwork and owner isolation. Its
+actual PDF file remains unverified, so formal all_admitted activation is pending.
+SC36 and historical held risk531144000 remain unchanged. The linked owner retains
+precise window limits, migration, CI/deployment, failures and accounting evidence.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)

@@ -2076,9 +2076,40 @@ The initial format check required local formatting corrections; a mistyped test
 path collected no tests, and a test-only mypy invocation lacked its source search
 path. Corrected commands passed without assertion/dependency changes. The first
 raw-response replay used Windows stdin encoding; explicit UTF-8 resolved it.
-Material CI/deployment and renewed B live acceptance remain pending. No unchanged
-browser layout, database rehearsal or complete CI-owned local suite was rerun.
-Formal all-admitted activation remains closed; do not regenerate primary successes.
+The corrected288317dd passed complete CI829/run38788343180 and automatic Render
+deployment dep-db8i3urm8hqs738fkd70. No unchanged browser layout, database rehearsal
+or complete CI-owned local suite was rerun. Reuse primary successes.
+
+#### Eighth live acceptance window
+
+The October15 window began18:59:08Z and expires21:59:08Z. Approved acceptance
+revision8/event15 was independently read back at19:05:53Z; original general
+admission was restored at19:07:16Z. This is the temporary exact-account policy,
+not formal all-admitted activation. Schema SC36 and historical held531144000
+remain unchanged. The original16-call/USD3.864640 window caps still apply.
+
+B generated Hollow Knight Simplified Chinese through normal search, selection
+and scope confirmation. Attemptfdbaa2ab-bc44-4f8d-be7b-166dbfd52a48 closed
+19:11:39Z with report-96f4b92f68a1/revisionfad96573-4433-43ff-91e2-04785c0dafb0.
+Independent19:13:02Z accounting confirmed five settled calls/USD0.018661125,
+zero held risk and released execution. B had three attempts/one complete success
+for the UTC day;17 competition source receipts were settled HTTP200. Actual
+aggregate content/image calls across all windows were not independently recounted.
+Cumulative known model consumption is29 calls/USD0.084165390.
+
+Saved reopening, cover, strategy/review, comparator limitations, eight price
+observations, Evidence navigation, language/comment treatment and owner isolation
+passed. New Web/PDF image custody has null display expiry, with its original
+finite acquisition deadline retained. The PDF download was requested once, but
+no actual file was found in the resolved Downloads Known Folder; the download
+event timed out and user save confirmation is pending. This is NOT a PDF pass.
+A subsequent read of the same tab showed the signed-out state; continuing the
+product path will also require a fresh B login. No download retry or regeneration ran.
+Formal revision9/all_admitted remains unadopted until that acceptance gate passes,
+then B must generate Celeste through the normal formal-policy path. No migration,
+qualification or primary report is repeated. Sanitized evidence is in
+%TEMP%/gml-ab-calendar-retry-20261015 (b-completed-readback.json, b-custody.json,
+b-reader-readback.json, primary-owner-isolation.json and b-hollow-knight.jpg).
 
 #### Planning-component evidence
 
