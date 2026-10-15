@@ -66,13 +66,14 @@ retain four failed attempts. Price-time/history repairs passed actual CI and
 automatic deployment. The latest strategic response completed and settled but
 failed cross-language numeric validation; a bounded forward repair now separates
 known rejected output from uncertain fees and clarifies date/number prompting.
-CI824 failed on stale prompt-hash expectations; that correction is batched with
-a forward SC36 repair for the missing scheduled product-expiry sweep. Production
-still uses SC35. Revision4 is disabled and saved reading remains available. The
-expired, fenced product journal must be reconciled by the repaired normal worker
-after separately approved adoption, before a successor window;
-formal all-admitted operation was not activated. The user authorized repeated
-corrected retries with consumption recorded. Preserve prior
+The correction and [SC36 maintenance repair](docs/project/competition-product-integration.md#sc36-scheduled-product-maintenance)
+passed complete actual CI and automatic deployment. Approved SC36 adoption,
+independent catalog/data readback, normal-worker expiry closure and service/
+admission restoration are complete. Saved-report reading passed. Revision4
+remains disabled; the next task is the already approved corrected A/B live
+acceptance, followed by formal all-admitted activation only after its gates pass.
+Do not repeat migration, qualification or manual journal repair. The user
+confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);

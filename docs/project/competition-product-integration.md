@@ -1853,7 +1853,7 @@ separate from continuing all_admitted operation. Sanitized recovery, replay,
 collection and history-wire-diagnosis receipts are in external
 gml-ab-price-retry-20261015; no provider bodies or credentials are stored there.
 
-#### SC36 scheduled product maintenance — prepared, not adopted
+#### SC36 scheduled product maintenance
 
 At14:43:33Z the fourth product remained open after its stored14:34:36.488791Z
 deadline; its operations were fenced and the scheduler still returned that past
@@ -1886,10 +1886,10 @@ pass;176 changed-document links/anchors resolve. An over-broad local typing
 command imported verifier fixtures under conflicting test-module names; the
 focused runtime command also caught implicit constant re-exports, corrected to
 their same defining modules. Complete src/tests typing remains CI-owned. Live
-settlement and OS termination were NOT exercised. No production write or
-model/source call ran.
+settlement and OS termination were NOT exercised in that offline preparation;
+no production write or model/source call ran during it.
 
-Proposed single adoption window (maximum30minutes; separate approval required):
+Approved adoption and recovery procedure (maximum30minutes):
 
 1. Require the corrected material CI and automatic Live deployment. Recheck
    exact SC35/r5or0066/catalog, original service, PITR, admission, disabled
@@ -1917,8 +1917,42 @@ Proposed single adoption window (maximum30minutes; separate approval required):
 
 No session duration, password freshness, source license, daily quota, role grant,
 Render parameter, public registration or retained-data lifetime changes. Public
-guides and UI acceptance are unchanged. Material CI/deployment and production
-adoption are not established by this local evidence.
+guides and UI acceptance are unchanged.
+
+October15 production receipt: material34fb28cc passed complete
+[CI825/job116505423925](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38759135401)
+and automatic Live deployment dep-db8f0s4s728c7382vl50 before adoption. Complete
+backend tests, both typing targets, Ruff/format and canonical CLI passed;
+frontend/extension were correctly outside the backend-only CI selection.
+The first read-only preflight timed out connecting at15seconds; the next used
+30seconds but rejected strict JSON fields through the wrong local parsing entry.
+Neither attempt wrote data, closed admission or suspended service. The corrected
+JSON adapter passed three record shapes and19 window/connection guard checks.
+Both failures and their zero-write evidence remain in the external receipts.
+
+The separately renewed15:57:41.702–16:27:41.702Z window finished16:16:04.118Z.
+Its allowance for two confirmed-zero-write preflight correction rechecks was
+unused. PITR/history remained7days. Admission closed before suspension of the
+original service. Migration committed16:06:25.756622Z; independent two-connection
+catalog/ACL and all111-table DB-side count/hash preservation passed16:08:52Z.
+No private rows were exported. Render resumed the same34fb28cc as
+[dep-db8fljg473hc73ahvkkg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-db8fljg473hc73ahvkkg),
+Live with readiness204 at16:13:30Z; original admission restored16:14:08Z.
+
+Normal-worker readback passed16:15:06Z: the fourth expired product advanced
+revision11→12, closed once with exactly one expiry event, held0 and unchanged
+spent9641775 USD-nano. Its personal-risk projection is no longer pending.
+All execution/queue/recovery counts are zero; historical global held531144000
+and spent370782395 USD-nano are unchanged. Uniform revision4/event8 remains
+disabled. No manual reaper, fee clearing, account grant or model/source call ran.
+The primary account read six saved reports and reopened report-c744115d4a86 with
+body and saved artwork. A stale old login tab timed out through the browser
+integration; a fresh account tab succeeded without another password entry.
+This does not establish that deployment caused the earlier login spinner.
+External sanitized receipts: gml-sc36-adoption-20261015-json-read, including
+completed.json and restoration screenshots. The earlier failed directories
+remain separate. SC36 adoption is complete; corrected A/B live acceptance and
+formal all-admitted activation remain open.
 
 #### Planning-component evidence
 

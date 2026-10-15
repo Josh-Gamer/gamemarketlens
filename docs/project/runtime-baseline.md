@@ -18,14 +18,17 @@ failed at price-time validation, history request formatting, the exact history
 boundary and strategic result validation. The price/history repairs passed actual
 CI and automatic deployment through213484ee. The settled-output repair43b21815
 failed CI824 on two stale prompt-hash expectations; no deployment of that SHA
-was observed. Its correction is batched with the proposed SC36 maintenance repair.
-Latest recovery independently verified acceptance revision4 disabled at14:19:07Z,
-preserving original admission, historical holds and actual settled fees. The
-remaining product journal was still open after its deadline at14:43:33Z: execution
-was fenced, but the installed recovery claim omitted the scheduled product sweep.
-Actual executors were idle. SC36 is NOT ADOPTED; new selected-game research stays
-stopped and saved reading remains available.
-Formal all-admitted operation and complete live acceptance remain open.
+was observed. Corrected34fb28cc passed complete CI825 and automatic deployment.
+The later [SC36 adoption](competition-product-integration.md#sc36-scheduled-product-maintenance)
+advanced SC35 to r6pe0067 / gml-security-v36-product-expiry, completed16:16:04Z.
+Independent exact catalog/ACL and all111-table preservation passed; original
+service/admission and readiness204 were restored. The normal worker closed the
+expired product once, preserving actual fees and historical unknown holds.
+The report library retained six entries; a prior Celeste report and artwork reopened.
+Uniform revision4/event8 remains disabled. New selected-game research stays
+stopped pending corrected A/B acceptance; formal all-admitted activation and
+complete live acceptance remain open. The linked receipt owns precise migration,
+CI/deployment, recovery, earlier failures and accounting evidence.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
