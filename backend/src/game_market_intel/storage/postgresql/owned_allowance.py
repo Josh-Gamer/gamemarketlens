@@ -31,6 +31,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v32-competition-product",
         "gml-security-v33-automatic-research",
         "gml-security-v35-ordinary-research",
+        "gml-security-v36-product-expiry",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

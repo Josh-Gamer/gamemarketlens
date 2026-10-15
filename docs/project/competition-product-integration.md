@@ -1836,7 +1836,14 @@ Ruff, format and six-file focused typing pass. Initial test-path and mypy option
 helper-root command errors ran no acceptance and were corrected without changing
 dependencies or weakening assertions. Complete suites are NOT RERUN locally —
 actual CI-owned. No layout or database definition changed; existing layout/SQL
-acceptance is retained. Material CI/deployment and renewed live acceptance remain.
+acceptance is retained. Material43b2181544c22d910c55860144b5c40a49c79d3a
+failed [CI824](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38753042220),
+job116484127148: one prompt-asset regression retained both old hashes after the
+intentional prompt change;14,009 tests passed, two skipped. Ruff/format and full
+Linux/win32 typing passed; canonical CLI was skipped after pytest failed. The
+expectations now match the exact reviewed assets; all105 provider tests pass
+locally. No43b21815 Render deployment was observed. This correction is batched
+with the recovery repair below; complete CI and renewed live acceptance remain.
 
 The user's later explicit repeated-retry approval replaces per-attempt renewal
 questions, not the call/fee/source ceilings. Each successor attempt must first
@@ -1845,6 +1852,73 @@ accepted code and record cumulative consumption. Temporary acceptance remains
 separate from continuing all_admitted operation. Sanitized recovery, replay,
 collection and history-wire-diagnosis receipts are in external
 gml-ab-price-retry-20261015; no provider bodies or credentials are stored there.
+
+#### SC36 scheduled product maintenance — prepared, not adopted
+
+At14:43:33Z the fourth product remained open after its stored14:34:36.488791Z
+deadline; its operations were fenced and the scheduler still returned that past
+deadline. Exact installed SQL lacked `reap_daily_products(NULL)` in
+`claim_model_recovery(uuid)`. SC21 had inserted that local maintenance before
+the optional provider-lookup gate; SC26 rebuilt the claim from the older SC20
+body while adding manual-recovery exclusion, losing the call. The earlier expiry
+acceptance stopped at SC21 and therefore missed the successor regression.
+
+The forward [migration](../../backend/alembic/versions/r6pe0067_product_expiry_recovery.py)
+restores only that call before the existing gate, preserves manual leases, and
+advances the exact catalog/marker plus four password-helper revision guards.
+It adds no tables, roles, persistent grants, policy activation or direct journal
+repair. SC35 remains accepted by the compatible code. New SC36 fingerprint:
+`27621bb8a1224b2d33eec558425cb716dc4501827d7b233e12ee537e1f5d5884`.
+
+Local feedback:194 affected expiry/recovery/budget/capability/migration tests
+pass. The fresh PostgreSQL18.6 [verifier](../../backend/tools/verification/product_expiry_recovery_pg.py)
+passes rollback, independent catalog reads,111-table data preservation and all
+restricted runtime/password/operator consumers. Its13 scheduled-maintenance
+cases cover planned/settled expiry, retained unknown risk, unexpired work,
+transaction failure, idempotence, daily totals, exact management events/alerts,
+personal-risk projection, unchanged fee/execution/report records and denied
+direct internal-reaper access. Two earlier runs exposed incomplete verifier
+expectations for pre-existing projection and notification triggers; exact
+content/assertions were added, not disabled. Initial chain tests also omitted
+the SC35 predecessor tuple; it was restored and the194-case set rerun. External
+receipts: `gml-product-expiry-45fd9414f342`. Ruff/format and20-file runtime typing
+pass;176 changed-document links/anchors resolve. An over-broad local typing
+command imported verifier fixtures under conflicting test-module names; the
+focused runtime command also caught implicit constant re-exports, corrected to
+their same defining modules. Complete src/tests typing remains CI-owned. Live
+settlement and OS termination were NOT exercised. No production write or
+model/source call ran.
+
+Proposed single adoption window (maximum30minutes; separate approval required):
+
+1. Require the corrected material CI and automatic Live deployment. Recheck
+   exact SC35/r5or0066/catalog, original service, PITR, admission, disabled
+   acceptance revision4/event8 and accounting. Read all unfinished products;
+   allow only independently fenced expired journals with resolved operation
+   effects. Stop on active work, changed authority or unknown new effects.
+2. Close general admission with its existing operator API, suspend the original
+   service and verify drain. Capture DB-side counts/hashes under the existing
+   owner roles; do not export private rows. Recheck unchanged controls and idle
+   queues, source turns, executors and recovery leases.
+3. In one transaction apply only r5or0066→r6pe0067 with3-second lock and10-second
+   statement limits. Independently read exact SC36 catalog/ACL and unchanged
+   business data before resuming. The six changed definitions are claim, marker
+   and the four revision guards; no account grant or policy rewrite is included.
+4. Resume the original service, verify readiness and restore prior admission;
+   leave uniform research disabled. Let the normal worker reconcile eligible
+   expired journals. Independently check exact closure/audit/risk changes,
+   unchanged actual fees/unknown holds, idle execution and saved-report reading.
+   Do not call the internal reaper directly or rewrite a journal to pass.
+5. Failure before commit rolls back. After commit retain SC36-compatible code,
+   keep uniform research disabled and recover service/admission only after
+   their guards pass; no database downgrade or unknown-fee clearing. Stop the
+   failed adoption window. Renewed model acceptance remains a separate bounded
+   window under the existing call/fee/source authorization.
+
+No session duration, password freshness, source license, daily quota, role grant,
+Render parameter, public registration or retained-data lifetime changes. Public
+guides and UI acceptance are unchanged. Material CI/deployment and production
+adoption are not established by this local evidence.
 
 #### Planning-component evidence
 

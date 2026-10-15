@@ -16,13 +16,15 @@ Existing account limits, historical risk and retained records remain. The later
 [A/B attempts and recovery](competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
 failed at price-time validation, history request formatting, the exact history
 boundary and strategic result validation. The price/history repairs passed actual
-CI and automatic deployment through213484ee. A forward repair for completed,
-settled but rejected strategic output has passed targeted local checks; its
-material CI, deployment and renewed live acceptance remain pending. Latest recovery
-independently verified acceptance revision4 disabled at14:19:07Z, preserving
-original admission, historical holds and actual settled fees. The remaining
-product journal is awaiting its recorded execution deadline; actual executors are
-idle. New selected-game research is stopped; saved reading remains available.
+CI and automatic deployment through213484ee. The settled-output repair43b21815
+failed CI824 on two stale prompt-hash expectations; no deployment of that SHA
+was observed. Its correction is batched with the proposed SC36 maintenance repair.
+Latest recovery independently verified acceptance revision4 disabled at14:19:07Z,
+preserving original admission, historical holds and actual settled fees. The
+remaining product journal was still open after its deadline at14:43:33Z: execution
+was fenced, but the installed recovery claim omitted the scheduled product sweep.
+Actual executors were idle. SC36 is NOT ADOPTED; new selected-game research stays
+stopped and saved reading remains available.
 Formal all-admitted operation and complete live acceptance remain open.
 
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.

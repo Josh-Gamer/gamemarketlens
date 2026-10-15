@@ -2403,10 +2403,10 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
             "d25a32bc1ba145ffa3b5033c25b30db44d68821279e753c88b7b9097a7b3bdb2"
         ),
         "strategy_review_v1.txt": (
-            "7bb339944ef37132c2c9c05d7dc1f95a5bd05b077b6637e7cc04a496bdf333b3"
+            "489582925770af5e2dfaad165d7de70de84eb0edd25b964f5c14ba304859d2c1"
         ),
         "strategy_synthesis_v1.txt": (
-            "36e04495d544b4eeac4a38b69c558b39aecf4e25ba5a8597ae1775479cc51d1a"
+            "c6ecfa6dfa1269a003b52bc38da2e9eb8b9d984e16c00b8a292fa54c33d2a5e9"
         ),
     }
     assert {

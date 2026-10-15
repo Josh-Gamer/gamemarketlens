@@ -132,6 +132,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v32-competition-product",
             "gml-security-v33-automatic-research",
             "gml-security-v35-ordinary-research",
+            "gml-security-v36-product-expiry",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

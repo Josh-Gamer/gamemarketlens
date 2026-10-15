@@ -107,6 +107,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v33-automatic-research",
         "gml-security-v34-report-custody",
         "gml-security-v35-ordinary-research",
+        "gml-security-v36-product-expiry",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -123,6 +124,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 automatic_research=revision == "gml-security-v33-automatic-research",
                 report_custody=revision == "gml-security-v34-report-custody",
                 ordinary_research=revision == "gml-security-v35-ordinary-research",
+                product_expiry=revision == "gml-security-v36-product-expiry",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -782,6 +784,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v33-automatic-research",
         "gml-security-v34-report-custody",
         "gml-security-v35-ordinary-research",
+        "gml-security-v36-product-expiry",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

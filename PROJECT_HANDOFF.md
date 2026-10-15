@@ -66,9 +66,11 @@ retain four failed attempts. Price-time/history repairs passed actual CI and
 automatic deployment. The latest strategic response completed and settled but
 failed cross-language numeric validation; a bounded forward repair now separates
 known rejected output from uncertain fees and clarifies date/number prompting.
-Focused local checks pass; its material CI/deployment and renewed live acceptance
-remain. Revision4 is disabled and saved reading remains available. The pending
-product journal must be independently reconciled before a successor window;
+CI824 failed on stale prompt-hash expectations; that correction is batched with
+a forward SC36 repair for the missing scheduled product-expiry sweep. Production
+still uses SC35. Revision4 is disabled and saved reading remains available. The
+expired, fenced product journal must be reconciled by the repaired normal worker
+after separately approved adoption, before a successor window;
 formal all-admitted operation was not activated. The user authorized repeated
 corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
