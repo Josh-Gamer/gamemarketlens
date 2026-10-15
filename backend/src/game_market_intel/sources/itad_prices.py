@@ -38,6 +38,7 @@ type ItadErrorCategory = Literal[
     "itad_rate_limited",
     "itad_timeout",
     "itad_upstream",
+    "itad_request_rejected",
     "itad_response_invalid",
 ]
 

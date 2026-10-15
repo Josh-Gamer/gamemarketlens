@@ -154,6 +154,7 @@ def setup(
 def collect(
     *,
     status: int = 200,
+    content: bytes = b"[]",
     maximum: int = 2,
     excluded: int | None = None,
     permissions: bool = True,
@@ -172,7 +173,9 @@ def collect(
         calls.append(request)
         if status == 0:
             raise httpx.ReadTimeout("Original synthetic unknown history.")
-        return httpx.Response(status, json=[])
+        return httpx.Response(
+            status, content=content, headers={"Content-Type": "application/json"}
+        )
 
     history = CompetitiveHistorySource(
         SecretStr("original-synthetic-key"),
@@ -243,13 +246,25 @@ def test_permissions_do_not_supply_automatic_comparability() -> None:
     assert len(result.scope.subjects) == 3
 
 
-@pytest.mark.parametrize("status", [404, 429, 503])
+@pytest.mark.parametrize("status", [400, 404, 429, 503])
 def test_known_history_unavailability_preserves_other_evidence(status: int) -> None:
     result, run, _, calls = collect(status=status)
     assert result.histories == () and len(result.scope.subjects) == 3
     assert any("price history was not collected" in s for s in result.limitations)
     assert run.rows["history-0"].state == "settled"
+    assert run.rows["history-0"].spent_usd_nano == 0
+    assert result.base == setup()[0] and result.evidence
+    assert len(result.profiles) == 2
+    assert all(row.state in {"settled", "released"} for row in run.rows.values())
+    if status == 400:
+        assert any("itad_request_rejected" in row for row in result.limitations)
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize("content", [b"not-json", b'{"error": "invalid history"}'])
+def test_invalid_success_body_remains_a_hard_stop(content: bytes) -> None:
+    with pytest.raises(ItadSourceError, match="itad_response_invalid"):
+        collect(content=content)
 
 
 @pytest.mark.parametrize("status", [401, 403])

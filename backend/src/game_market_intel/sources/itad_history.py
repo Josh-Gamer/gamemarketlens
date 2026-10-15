@@ -122,7 +122,9 @@ class ItadHistorySource:
                         "id": request.binding.itad_id,
                         "country": request.country,
                         "shops": str(request.shop),
-                        "since": request.since.isoformat(),
+                        # The provider rejects fractional seconds in this query.
+                        # Retained request bounds and projection remain exact.
+                        "since": request.since.isoformat(timespec="seconds"),
                     },
                     headers={
                         "ITAD-API-Key": self._key.get_secret_value(),
@@ -140,6 +142,8 @@ class ItadHistorySource:
                         raise ItadSourceError("itad_rate_limited")
                     if status == 404:
                         raise ItadSourceError("itad_unavailable")
+                    if status == 400:
+                        raise ItadSourceError("itad_request_rejected")
                     if status >= 500:
                         raise ItadSourceError("itad_upstream")
                     if (

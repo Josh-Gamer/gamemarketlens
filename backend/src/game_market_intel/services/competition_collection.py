@@ -279,6 +279,7 @@ async def _collect_competition(
             if error.category not in {
                 "itad_rate_limited",
                 "itad_unavailable",
+                "itad_request_rejected",
                 "itad_upstream",
             }:
                 raise

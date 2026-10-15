@@ -122,6 +122,55 @@ def test_one_exact_dispatch_and_change_log_custody() -> None:
     assert HistorySnapshot.model_validate_json(result.model_dump_json()) == result
 
 
+@pytest.mark.parametrize("microsecond", [0, 1, 617464, 999999])
+def test_wire_seconds_preserve_exact_request_and_projection_bounds(
+    microsecond: int,
+) -> None:
+    request = HistoryRequest.model_validate(
+        {
+            **REQUEST.model_dump(),
+            "window_start": REQUEST.window_start.replace(microsecond=microsecond),
+            "window_end": REQUEST.window_end.replace(microsecond=microsecond),
+        }
+    )
+    use = HistoryUse.model_validate(
+        {**USE.model_dump(), "request_sha256": request.sha256}
+    )
+    exact_json, exact_sha = request.model_dump_json(), request.sha256
+    sent: list[httpx.Request] = []
+    claimed: list[HistoryRequest] = []
+    encoded = json.dumps([event(request.since.isoformat())]).encode()
+
+    async def reserve(value: HistoryRequest) -> None:
+        claimed.append(value)
+
+    def handle(wire: httpx.Request) -> httpx.Response:
+        sent.append(wire)
+        assert wire.url.params["since"] == "2025-12-02T00:00:00+00:00"
+        return httpx.Response(
+            200, content=encoded, headers={"Content-Type": "application/json"}
+        )
+
+    result = asyncio.run(
+        ItadHistorySource(
+            SecretStr(KEY),
+            before_dispatch=reserve,
+            transport=httpx.MockTransport(handle),
+            utc_clock=lambda: NOW,
+        ).acquire(request, use)
+    )
+    assert len(sent) == 1 and claimed == [request]
+    assert result.request == request and result.events[0].timestamp == request.since
+    assert request.model_dump_json() == exact_json and request.sha256 == exact_sha
+    assert result.response_sha256 == hashlib.sha256(encoded).hexdigest()
+    # Wire truncation does not admit evidence preceding the exact bound.
+    before = request.since - timedelta(microseconds=1)
+    with pytest.raises(ValueError):
+        project_history(
+            json.dumps([event(before.isoformat())]).encode(), request, use, NOW
+        )
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -185,8 +234,10 @@ def test_no_synthetic_real_transport_and_no_dispatch_after_budget_denial() -> No
 @pytest.mark.parametrize(
     ("status", "category"),
     [
+        (400, "itad_request_rejected"),
         (401, "itad_permission"),
         (403, "itad_permission"),
+        (418, "itad_response_invalid"),
         (404, "itad_unavailable"),
         (429, "itad_rate_limited"),
         (503, "itad_upstream"),

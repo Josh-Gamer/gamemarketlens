@@ -30,6 +30,7 @@ else:
         (200, b"[]", "application/json", None, True),
         (200, b"invalid-json", "application/json", "itad_response_invalid", True),
         (200, b"unread", "text/html", "itad_response_invalid", False),
+        (400, b"unread", "application/json", "itad_request_rejected", False),
         (401, b"unread", "application/json", "itad_permission", False),
         (403, b"unread", "application/json", "itad_permission", False),
         (404, b"unread", "application/json", "itad_unavailable", False),
@@ -122,7 +123,10 @@ def test_unknown_response_remains_held_and_same_call_cannot_replay() -> None:
 
 
 @pytest.mark.parametrize("state", ["dispatched", "returned", "settled"])
-def test_receipt_fault_does_not_publish_or_retry(state: CollectionState) -> None:
+@pytest.mark.parametrize("status", [200, 400])
+def test_receipt_fault_does_not_publish_or_retry(
+    state: CollectionState, status: int
+) -> None:
     current = plan()
     ledger = Ledger(current, fail=("history", state))
     count = 0
@@ -130,7 +134,7 @@ def test_receipt_fault_does_not_publish_or_retry(state: CollectionState) -> None
     def handle(request: httpx.Request) -> httpx.Response:
         nonlocal count
         count += 1
-        return httpx.Response(200, json=[])
+        return httpx.Response(status, json=[])
 
     source = CompetitiveHistorySource(
         SecretStr("original-synthetic-key"),

@@ -139,8 +139,10 @@ class CollectionTransactions(Transactions):
 
 
 @pytest.mark.parametrize("lost_append", [False, True])
+@pytest.mark.parametrize("history_status", [200, 400])
 def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
     lost_append: bool,
+    history_status: int,
 ) -> None:
     async def run() -> None:
         db = CollectionTransactions(lost_append=lost_append)
@@ -153,7 +155,7 @@ def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
         def handle(request: httpx.Request) -> httpx.Response:
             assert not db.open
             calls.append(request)
-            return httpx.Response(200, json=[])
+            return httpx.Response(history_status, json=[])
 
         history = CompetitiveHistorySource(
             SecretStr("synthetic-history"),
@@ -188,7 +190,10 @@ def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
         else:
             result = await task
             assert profiles.called == [100, 101, 102, 103] and len(calls) == 1
-            assert result.base == base and result.discovery and result.histories
+            assert result.base == base and result.discovery
+            assert bool(result.histories) == (history_status == 200)
+            if history_status == 400:
+                assert any("itad_request_rejected" in row for row in result.limitations)
             assert len(result.profiles) == 3
             assert all(
                 row.state == "settled" for row in db.current.receipt.collection_receipts

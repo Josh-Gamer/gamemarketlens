@@ -61,13 +61,15 @@ approved read-only follow-up verified B's current daily limits, identity and
 normal research entry with management access denied. Do not repeat migration
 or the committed grant. The earlier login spinner remains an unproven cause;
 no authentication protection changed.
-The [first A/B live attempt and recovery](docs/project/competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
-stopped on a price timestamp validation defect after two settled model calls.
-The acceptance policy is independently verified disabled; new selected-game
-research is stopped while saved reading remains available. Formal all-admitted
-operation was not activated. The UTC boundary repair has focused and saved-input
-replay evidence; actual CI/deployment and a renewed bounded acceptance window
-remain. Do not retry the failed product or reactivate its expired/disabled policy.
+The [A/B live failures and forward repairs](docs/project/competition-product-integration.md#october15-live-acceptance-stop-and-price-time-repair)
+retain two failed attempts and verified recovery. The UTC conversion repair
+passed actual CI and automatic deployment; the next attempt identified an ITAD
+history query rejecting fractional seconds. Its wire-precision and bounded
+partial-source repair passes focused checks; material CI/deployment and successful
+live acceptance remain. The current acceptance policy is disabled; saved reading
+remains available, and formal all-admitted operation was not activated. The user
+authorized repeated corrected retries with consumption recorded. Preserve prior
+attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
 Formal operation still needs no A/B account/game rows. This same
 [formal audience applies to A–E](docs/project/evidence-grounded-strategic-research.md#common-account-coverage-for-a-through-e);
 C–E retain their separate implementation, acceptance and production/live gates.

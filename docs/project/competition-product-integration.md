@@ -1653,8 +1653,8 @@ The later live attempt below supersedes its inactive-policy observation only.
 
 #### October15 live acceptance stop and price-time repair
 
-Status: failed live acceptance, verified recovery, local forward repair.
-The window opened10:50:58.601Z after quota and exact-payload checks; acceptance
+Status: two failed live attempts, verified recoveries, second forward repair.
+The first window opened10:50:58.601Z after quota and exact-payload checks; acceptance
 revision1 was independently verified and original admission restored10:55:35Z.
 The primary selected Celeste through the normal product UI and generated English
 once. At11:02:13.778Z, request bc72bde4-157a-4a89-88f0-48156d46ff97 returned
@@ -1696,13 +1696,63 @@ The exact saved-input pure replay now passes all seven stages,42 evidence rows
 and one history binding. It performs no new collection/model or database write.
 Full suites are NOT RERUN locally (actual material CI-owned); layout and schema
 acceptance are unchanged. This is not a successful live A/B product or proof
-that later live stages pass. Renewed acceptance must use successor policy
-revisions, unchanged account/source/daily safeguards and a separately approved
-remaining call/fee envelope; the failed window is closed.
+that later live stages pass. Material1da6a586 passed actual CI820/run38727383581
+(job116396497363); original-service automatic deployment dep-db8bm2mk1f9s73ecjgcg
+was independently observed Live, with readiness204. The subsequent attempt below
+used successor revision2 under renewed user authority; revision1 stays closed.
 
 Sanitized receipts are in external gml-ab-activation-20261015: revision1 phase
 readbacks, after-failed-product, live-recovery and pure-diagnosis-strategy-bundle/
 fixed-counters. Report bodies and credentials were not written to those files.
+
+**Second attempt and bounded history diagnosis.** On October15 the renewed
+11:58:36.030Z–14:58:36.030Z window activated revision2 and restored admission.
+Primary Celeste attempt a131e8c1-481c-4faa-aa6f-f7b8ae0edb4b stopped12:08:09Z;
+partial report-700b1764dfaf remains saved, not a complete A/B success. Extraction
+and synthesis completed and settled2,182,175 +679,050 =2,861,225 usd_nano
+(USD0.002861225). Across the two failed attempts:4 model calls, USD0.005831950.
+No strategy/review/language model, B generation or formal policy activation ran.
+The run retained17 base-source calls and17 extension calls (four IGDB profiles,
+each with token/validation/profile/revocation, and one ITAD history request).
+Discovery/preparation and artwork are separate; uncounted actual totals remain
+unknown and their maximum reservations are not represented as actual usage.
+
+The history request returned400 after707ms; its settled receipt has no retained
+error body. It was not a task deadline or model timeout. Seven-stage pure replay
+of the saved input passed. Two separately authorized bounded requests, identical
+except timestamp precision, returned400 for fractional since and200 for whole
+seconds (26 events). No model or database write ran in that diagnosis; both
+source requests count against the acceptance envelope. Raw bodies and keys were
+not saved. Accessible OpenAI Logs projects did not show the exact response IDs;
+model completion is established by owned execution/accounting and Render logs,
+not claimed as independently confirmed by that dashboard.
+
+Recovery independently disabled revision2 at12:09:22.378662Z. Original admission
+remained enabled, active slots0, prior held531144000 unchanged and spent358363520
+usd_nano. No historical risk was cleared. The new forward repair sends whole
+seconds only on the history HTTP query; stored request hashes, exact time bounds,
+source evidence and retention remain unchanged. A settled HTTP400 has its own
+request-rejected limitation, permitting valid base/comparison evidence to continue.
+Permission errors, invalid successful payloads and unknown accounting remain hard
+stops; there is no automatic provider retry or fabricated history.
+
+Focused adapter, collector, automatic graph and owned-adapter regressions pass,
+including fractional precision, exact lower-bound rejection, known400 partial
+coverage, lost accounting acknowledgements and release of scheduler capacity.
+Ruff/format and seven-file focused typing pass. The red precision cases failed
+before the fix. A preflight used the wrong distribution name and one focused
+mypy command lacked source/helper roots; corrected commands passed without any
+dependency change. Complete suites are NOT RERUN locally (material CI-owned);
+new material CI/deployment and successful live A/B acceptance remain pending.
+No schema, layout, authority lifetime or production limit changed in this repair.
+
+The user's later explicit repeated-retry approval replaces per-attempt renewal
+questions, not the call/fee/source ceilings. Each successor attempt must first
+reconcile unknown effects, preserve the stopped attempts, use the corrected
+accepted code and record cumulative consumption. Temporary acceptance remains
+separate from continuing all_admitted operation. Sanitized recovery, replay,
+collection and history-wire-diagnosis receipts are in external
+gml-ab-price-retry-20261015; no provider bodies or credentials are stored there.
 
 #### Planning-component evidence
 
