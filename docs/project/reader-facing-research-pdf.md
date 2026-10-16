@@ -42,8 +42,15 @@ strategy or no selected strategic takeaways retain the original summary. Their
 focused run passed. A further regression verifies two-decimal formatting on the
 cover, analysis and AI notes without changing the retained wording. Final scoped
 three-file typing and Ruff/format checks passed after line-length corrections.
-The existing large-bundle warning remains. Actual material CI owns
-complete backend, Linux/win32 typing and frontend gates; it has not run yet.
+The existing large-bundle warning remains. Material commit e23bbb1 was pushed
+on October 16. Actual CI835 passed Ruff and complete typing, then reported
+6 failed, 14632 passed and 2 skipped backend cases: five parameterized PDF
+boundary cases still expected v25, and the prompt-integrity test retained the
+previous synthesis digest. The correction updates those two exact expected
+values; custody/session/cancellation assertions and prompt hash enforcement
+remain intact. Both affected files pass locally (119 cases), with Ruff/format.
+Frontend/extension steps were not reached in CI835. Corrected complete CI and
+automatic deployment remain required; no production window has started.
 
 Retained failures: an initial new frontend test used a fixture without a
 recommendation; it now uses the recommendation fixture. Three old PDF assertions
@@ -81,7 +88,7 @@ sample at the same export time, so its visual evidence remains applicable. The
 first comparison used the Python-object validator for JSON input and failed
 before rendering; the corrected JSON validation and digest comparison passed.
 This is a local exact-saved-data export, not a new hosted download or native
-Acrobat interaction. Actual delivery is still pending at this checkpoint. The earlier
+Acrobat interaction. Corrected CI/deployment are pending at this checkpoint. The earlier
 v25 default-Downloads evidence and native Save As/completion-event omissions
 remain owned by the A/B integration record. The intermittent login-domain SSL
 failure later reached a successful protected read, but its root cause is still
