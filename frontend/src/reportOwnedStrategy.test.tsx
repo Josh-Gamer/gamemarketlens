@@ -99,6 +99,16 @@ it.each((["en", "zh-CN", "zh-TW"] as const).flatMap(language =>
     expect(container.textContent).not.toMatch(/Read saved status|读取保存状态|讀取儲存狀態|Create a strategic analysis|创建战略分析|建立策略分析/);
     for (const figure of data.analysis!.figures) {
       const rendered = container.querySelector('figure[aria-labelledby="joint-' + figure.figure_id + '"]');
+      if (figure.kind === "positioning_matrix") {
+        const disclosure = rendered!.closest("details")!;
+        expect(disclosure).not.toHaveAttribute("open");
+        expect(rendered).not.toBeVisible();
+        const summary = disclosure.querySelector("summary")!;
+        expect(summary).toHaveTextContent(language === "en" ? "Compare retained source descriptions" :
+          language === "zh-CN" ? "核对各作品的来源描述" : "核對各作品的來源描述");
+        fireEvent.click(summary);
+        expect(disclosure).toHaveAttribute("open");
+      }
       expect(rendered).toBeVisible();
       expect(within(rendered as HTMLElement).getByRole("table")).toBeVisible();
     }

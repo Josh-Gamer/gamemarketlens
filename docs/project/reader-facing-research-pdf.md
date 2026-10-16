@@ -49,8 +49,17 @@ boundary cases still expected v25, and the prompt-integrity test retained the
 previous synthesis digest. The correction updates those two exact expected
 values; custody/session/cancellation assertions and prompt hash enforcement
 remain intact. Both affected files pass locally (119 cases), with Ruff/format.
-Frontend/extension steps were not reached in CI835. Corrected complete CI and
-automatic deployment remain required; no production window has started.
+Frontend/extension steps were not reached in CI835. Commit 7a1d0fd corrected
+those assertions. Its backend-only CI836 was cancelled in favor of one existing
+full workflow dispatch, CI837, to cover the frontend gate not yet reached.
+CI837 passed 14638 backend cases (2 skipped), complete typing, canonical CLI and
+frontend typing. Frontend reported 6 failed / 1616 passed: the saved-reader test
+still expected the now-collapsed source-description matrix to be immediately
+visible. The correction checks its initial collapsed state, clicks its localized
+disclosure, then retains the visible figure/table and exact export assertions.
+All 17 owning-file cases and frontend typing pass locally. Runtime bytes and
+browser/PDF evidence are unchanged. Corrected CI and automatic deployment remain
+required; no production window has started.
 
 Retained failures: an initial new frontend test used a fixture without a
 recommendation; it now uses the recommendation fixture. Three old PDF assertions
