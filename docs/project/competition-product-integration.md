@@ -2167,21 +2167,35 @@ Render automatically deployed the exact SHA as dep-db8mie0u01pc73fqjq7g on
 srv-daj0dkm7bikc73aac6g0, reporting live at2026-10-16T00:02:53Z. No manual
 redeploy or configuration change ran. The post-deploy B reader requested a new
 PDF; the download wait timed out and reset browser control. The page subsequently
-confirmed the download request, but newly saved bytes remain unverified. The
-user requested the effective default Downloads folder instead of Desktop;
-targeted filesystem readback found no new matching file. Browser access to the
-internal download manager was policy-denied. A subsequent supported native
-Save As inspection stopped because the tool could not confidently determine
-the browser URL; no workaround or further app input followed. Saving remains
-pending, not a passed native-download gate. No model/source call,
-database/configuration operation or temporary-policy restart occurred.
+confirmed the download request. The initial targeted filename lookup found no
+new matching PDF. Browser access to the internal download manager was
+policy-denied; native Save As inspection could not confidently establish the
+browser URL, so neither path was bypassed.
+
+On October16, the user's requested readback of the resolved Windows Downloads
+Known Folder found a complete temporary PDF created at2026-10-16T00:04:19Z,
+after the exact deployment. Its title and creator identify Hollow Knight/v25:
+1,293,357bytes,58pages, SHA-256
+b6db1bb19bd46eaca348d36dba7b5c00ad441f3cfb9dd7a72e427128d43cb9d8.
+Strict parsing and all495 internal destinations pass;75 body citations across
+35 stable numbers resolve to their corresponding evidence appendix pages.
+Nine AI-review notes have the specified muted color. The actual price chart
+has eight observations and seven vector segments, matching its retained table.
+Pages3/11/15/24/25 were rendered and visually inspected for the affected body,
+review, chart and appendix layout. A new regular PDF filename in that same
+Downloads folder holds an independently read, byte-identical copy; the original
+temporary file is preserved. Actual v25 export content/layout acceptance passes.
+This is filesystem recovery of downloaded bytes, not proof of a browser
+completion event or native Save As coverage; those observations remain unavailable.
+No model/source call, production write or policy restart was needed.
 
 #### Formal A/B activation handoff — October 16, 2026
 
 Prepared, not adopted. Reuse SC36, the primary administrator/long-term EN/TW
 acceptance, ordinary B's Hollow Knight path and existing isolation/concurrency
-checks. Finish the actual v25 export check before applying the continuing policy.
-Do not reuse or renew the closed eighth-window markers.
+checks. The actual v25 file/content/layout checks above now pass; browser
+completion-event/native Save As coverage remains unobserved. Include that precise
+scope in the renewed-window approval. Do not reuse the closed eighth-window markers.
 
 1. Obtain the renewed bounded configuration/acceptance window, retaining the
    already approved account, source-purpose and budget scope. Freeze current
@@ -2216,8 +2230,13 @@ revision8 catalog before writing. Sixteen offline preparation checks passed:
 missing authorization/expired30-minute windows, altered call/risk/source/image
 caps, stopped markers, recovery preservation, slot/limit changes and both roles'
 30-second connection bounds. No database connection, credential access, provider
-call or production write occurred. The native PDF gate and renewed live window
-are still pending; the continuing policy is not enabled by this preparation.
+call or production write occurred. Actual v25 bytes are now checked as recorded
+above. The user approved the renewed 30-minute configuration / three-hour live
+window, including that download-observation limit and the existing five-call,
+USD1.203188, 51-content-request / 19-image-request caps. It has not started.
+First deliver the coordinated Web/PDF reader correction; then freeze its actual
+deployed SHA in the preflight. The continuing policy is not enabled by this
+preparation.
 
 #### Planning-component evidence
 

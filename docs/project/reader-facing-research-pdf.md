@@ -1,12 +1,98 @@
 # Reader-facing research PDF projection — Phase 6G / R4–R6
 
-Role: implementation and acceptance record for the explicitly approved
-September29,2026 reader slice and September30 cover follow-up, continued October1.
-**September29 v6 acceptance is retained; v7 real-original structural/page review
-passed October1, and the author accepted the exact-file reader check with
-"I think there is no problem." A later web ChatGPT review is requested.** This is the sole
-detailed PDF owner for these dated scopes. The handoff/ledger own material CI and Git
-status. Observation dates below are historical, not refreshed production evidence.
+Role: implementation and dated acceptance record for Web/PDF reading. The latest
+reader hierarchy is described below; September/October original-file evidence
+remains historical and does not substitute for current acceptance.
+
+## October 16 reader hierarchy and PDF v26
+
+Scope: a coordinated Web/PDF reading pass on the saved report, with no new
+research, source collection, schema, policy or account changes. Baseline pushed
+main: d05ab341ab7ab88b82f284fc1a6dee72cc617ac8. The separate C drafts are excluded.
+
+- Executive summaries lead with key findings, applicable conditions, priority
+  and interpretation limits, then link to the owning analysis chapters. Original
+  supporting observations remain reachable. Reports without strategic summary
+  findings retain their original summary path.
+- Detailed chapters separate analysis, labelled supporting/contrasting evidence
+  and limits. Numbered citations open the same immutable evidence IDs. AI review
+  notes are explicitly identified and placed in Web disclosures/PDF appendices,
+  with return links, instead of competing with conclusions in every paragraph.
+- Retained competitor profiles expose platform, genre and game-mode facts.
+  Source-description matrices and selection reasons remain inspectable details.
+  The synthesis prompt requires concrete target-relative similarities,
+  differences, relevance and unknowns; it does not invent commercial competition.
+  Improved live synthesis quality remains to be evaluated in the next approved
+  normal-flow sample. Existing saved analyses are not rewritten.
+- Price plots show measured zero-based values and UTC dates, with dots and
+  connecting lines broken at missing observations. No interpolation, endpoint
+  extension or availability claim is added. Exact observations remain available.
+- Known retained critic aggregates display two decimals; original precision is
+  preserved in evidence. Arbitrary numbers, IDs, prices and URLs are not rounded.
+  Mixed-script PDF paragraphs retain one measured font. Line breaks use nearby
+  CJK boundaries and keep closing punctuation with its preceding text.
+
+Local verification: the eight-file publication/projection/BFF regression
+passed; the six affected files passed again after closing a cover-number
+formatting gap. Frontend affected-reader checks passed (66 cases); after the final
+reader disclosure change, both owning files passed again (30 cases). The current
+47-file strict typing check, affected Ruff/format checks and production frontend
+build passed. Two additional PDF regressions confirm that reports with no
+strategy or no selected strategic takeaways retain the original summary. Their
+focused run passed. A further regression verifies two-decimal formatting on the
+cover, analysis and AI notes without changing the retained wording. Final scoped
+three-file typing and Ruff/format checks passed after line-length corrections.
+The existing large-bundle warning remains. Actual material CI owns
+complete backend, Linux/win32 typing and frontend gates; it has not run yet.
+
+Retained failures: an initial new frontend test used a fixture without a
+recommendation; it now uses the recommendation fixture. Three old PDF assertions
+expected a source-description matrix in the chapter and now verify its exact
+appendix destination. Display assertions were updated from one to two decimals.
+A new wrap test's guessed character count was replaced by the intended complete
+mixed-language phrase assertion. Strict typing found a reused loop variable and
+string unpacking; both were corrected. Focused typing also required the existing
+unit/integration helper search paths. None of these failures is counted as a pass.
+
+Browser evidence: the user confirmed actual Chrome 100% on the local review tab.
+The authorized saved Simplified Chinese Hollow Knight report and synthetic
+English/Simplified/Traditional samples were inspected. Summary-to-detail,
+numbered evidence/return focus and keyboard disclosures passed. Independent
+320/390/640 CSS-pixel reflow passed without page overflow; a dark-theme profile
+label contrast defect was corrected and independently read back on the final
+dark-theme card. The user then set and explicitly confirmed actual Chrome 200%
+on the same local tab/origin. Under that state, saved-report summary, critic
+metrics, price axes, competitor profiles, numbered evidence/return focus and
+keyboard disclosures passed; synthetic English/Simplified/Traditional summaries
+and the gap-aware chart remained readable without page overflow (760 CSS px).
+No console errors were observed. The first cross-navigation network cursor was
+truncated; a fresh cursor around the fixture-controlled reopen was complete
+and contained no network requests or failures. Fixture request counters confirmed
+the saved strategy read. This does not establish hosted-network acceptance.
+
+The local saved-report PDF is derived from the exact canonical digest and keeps
+all source/claim/fact/review material; no private input is committed. Its final
+58 pages were inspected as rendered contact sheets, with summary, critic,
+comparison and price pages enlarged. No clipped content, missing glyph or overlap
+was observed in that review. The 781605-byte local PDF has SHA-256
+68a6da600a8d2993266f09305b50232390bf38cd28855d8d3cefbaed7396a1e7.
+The final numeric-formatting correction produces identical bytes for this saved
+sample at the same export time, so its visual evidence remains applicable. The
+first comparison used the Python-object validator for JSON input and failed
+before rendering; the corrected JSON validation and digest comparison passed.
+This is a local exact-saved-data export, not a new hosted download or native
+Acrobat interaction. Actual delivery is still pending at this checkpoint. The earlier
+v25 default-Downloads evidence and native Save As/completion-event omissions
+remain owned by the A/B integration record. The intermittent login-domain SSL
+failure later reached a successful protected read, but its root cause is still
+unknown; this presentation batch does not claim an authentication repair.
+
+## Historical reader slices
+
+September29 v6 acceptance is retained; v7 real-original structural/page review
+passed October1 and the author accepted the exact-file reader check with
+"I think there is no problem." The requested later web ChatGPT review remains
+unobserved. Dates below are not refreshed production evidence.
 
 ## Authority and scope
 

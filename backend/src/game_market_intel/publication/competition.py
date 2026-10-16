@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from game_market_intel.publication.dates import reader_timestamp
@@ -59,7 +60,48 @@ def section(layout: _Layout, section_id: str, value: CompetitionPresentation) ->
                 display=True,
                 keep_after=25,
             )
-            layout.paragraph(subject.selection_reason, size=10)
+            profile = (
+                next(
+                    (
+                        p
+                        for p in value.discovery.assessments
+                        if subject.identity == f"IGDB:{p.igdb_id}"
+                    ),
+                    None,
+                )
+                if value.discovery is not None
+                else None
+            )
+            if profile is not None:
+                for title, names in (
+                    (_text(layout, "Platforms", "平台", "平台"), profile.platforms),
+                    (_text(layout, "Genres", "类型", "類型"), profile.genres),
+                    (
+                        _text(layout, "Play modes", "游玩方式", "遊玩方式"),
+                        profile.game_modes,
+                    ),
+                ):
+                    layout.paragraph(
+                        title
+                        + ": "
+                        + (
+                            ", ".join(names)
+                            or _text(layout, "Not reported", "未报告", "未報告")
+                        ),
+                        size=11,
+                        after=5,
+                    )
+            else:
+                layout.paragraph(
+                    _text(
+                        layout,
+                        "Comparable profile fields are unavailable.",
+                        "可比较的档案字段尚不可用。",
+                        "可比較的檔案欄位尚不可用。",
+                    ),
+                    size=10,
+                    color="#536A79",
+                )
             _references(
                 layout,
                 tuple(
@@ -126,6 +168,9 @@ def section(layout: _Layout, section_id: str, value: CompetitionPresentation) ->
 
 
 def history(layout: _Layout, figure: HistoryFigure) -> None:
+    from reportlab.pdfbase.pdfmetrics import stringWidth  # type: ignore[import-untyped]
+
+    from game_market_intel.publication.reader import rounded
     from game_market_intel.publication.renderer import WIDTH, M, _lines
 
     language = layout.p.report_language or "en"
@@ -139,7 +184,7 @@ def history(layout: _Layout, figure: HistoryFigure) -> None:
         "圓點為已觀察價格；連線僅輔助閱讀，不估算中間價格或證明持續可購，缺失值處斷開。",
     )
     # Keep a normal title, scope, limitation and the vector plot on one page.
-    height = 325.0 + len(_lines(title, WIDTH, 14, True)) * 21
+    height = 365.0 + len(_lines(title, WIDTH, 14, True)) * 21
     height += len(_lines(figure.limitation.read(language), WIDTH, 9)) * 14
     height += len(_lines(notice, WIDTH, 10)) * 15
     layout.ensure(min(630, height))
@@ -159,22 +204,60 @@ def history(layout: _Layout, figure: HistoryFigure) -> None:
     )
     layout.paragraph(notice, size=10)
     layout.paragraph(
-        figure.limitation.read(language), size=9, color="#845820", keep_after=225
+        figure.limitation.read(language), size=9, color="#536A79", keep_after=265
     )
-    layout.paragraph(
-        _text(layout, "Zero-based axis", "零起点坐标轴", "零起點座標軸")
-        + f": 0 - {figure.axis_max} USD",
-        size=9,
-        keep_after=195,
+    layout.ensure(235)
+    places = max(2, 1 - figure.axis_max.adjusted())
+    ticks = [rounded(figure.axis_max * Decimal(i) / 4, places) for i in range(5)]
+    inset = max(float(stringWidth(label, "GMLText", 8)) for label in ticks) + 12
+    bottom, left, width, height = layout.y - 180, M + inset, WIDTH - inset - 12, 155.0
+    layout.line(
+        _text(layout, "Price (USD)", "价格（USD）", "價格（USD）"),
+        M,
+        bottom + height + 12,
+        9,
+        "#536A79",
     )
-    layout.ensure(195)
-    bottom, left, width, height = layout.y - 165, M + 10, WIDTH - 20, 155.0
     canvas = layout.canvas
     canvas.saveState()
     canvas.setStrokeColorRGB(0.32, 0.42, 0.48)
     canvas.setLineWidth(0.7)
     canvas.line(left, bottom, left, bottom + height)
     canvas.line(left, bottom, left + width, bottom)
+    for index, label in enumerate(ticks):
+        y = bottom + height * index / 4
+        canvas.setStrokeColorRGB(0.84, 0.88, 0.90)
+        canvas.setLineWidth(0.4)
+        canvas.line(left, y, left + width, y)
+        layout.line(
+            label,
+            left - 7 - float(stringWidth(label, "GMLText", 8)),
+            y - 3,
+            8,
+            "#536A79",
+        )
+    for index in range(3):
+        observed = figure.window_start + (figure.window_end - figure.window_start) * (
+            index / 2
+        )
+        x = left + width * index / 2
+        canvas.setStrokeColorRGB(0.32, 0.42, 0.48)
+        canvas.line(x, bottom, x, bottom - 4)
+        for label, offset in (
+            (observed.strftime("%Y-%m-%d"), 15),
+            (observed.strftime("%H:%M"), 26),
+        ):
+            label_width = float(stringWidth(label, "GMLText", 8))
+            label_x = min(max(x - label_width / 2, left), left + width - label_width)
+            layout.line(label, label_x, bottom - offset, 8, "#536A79")
+    time_label = _text(layout, "Time (UTC)", "时间（UTC）", "時間（UTC）")
+    layout.line(
+        time_label,
+        left + (width - float(stringWidth(time_label, "GMLText", 9))) / 2,
+        bottom - 41,
+        9,
+        "#536A79",
+    )
     # Connect only consecutive known observations, behind their markers. The
     # pre-window baseline and missing values never imply a price interval.
     canvas.setStrokeColorRGB(0.40, 0.61, 0.65)
@@ -201,13 +284,7 @@ def history(layout: _Layout, figure: HistoryFigure) -> None:
                 stroke=1,
             )
     canvas.restoreState()
-    layout.y = bottom - 12
-    layout.paragraph(
-        reader_timestamp(figure.window_start)
-        + " - "
-        + reader_timestamp(figure.window_end),
-        size=8,
-    )
+    layout.y = bottom - 55
     unknown = _text(layout, "Unknown", "未知", "未知")
     layout.paragraph(
         _text(layout, "Observed range: ", "已观察价格范围：", "已觀察價格範圍：")

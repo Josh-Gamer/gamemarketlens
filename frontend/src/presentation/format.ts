@@ -21,12 +21,13 @@ export function originalScoreLabel(
   if (value != null && slot) return value + (slot[1] === "%" ? "" : " ") + slot[1];
   return (value ?? unknownScore) + " " + scale;
 }
-export function scoreLabel(value: string | null | undefined): string {
-  return value == null ? "Unknown" : decimalLabel(value, 1) === "Unknown" ? "Unknown" : decimalLabel(value, 1) + " / 100";
+export function scoreLabel(value: string | null | undefined, places = 1): string {
+  const label = decimalLabel(value, places);
+  return label === "Unknown" ? label : label + " / 100";
 }
-export function percentLabel(value: string | number | null | undefined): string {
+export function percentLabel(value: string | number | null | undefined, places = 1): string {
   if (value == null) return "Unknown";
-  const label = decimalLabel(String(value), 1);
+  const label = decimalLabel(String(value), places);
   return label === "Unknown" ? label : label + "%";
 }
 export function moneyLabel(amount: string | null | undefined, currency: string | null | undefined): string {

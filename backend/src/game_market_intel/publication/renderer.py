@@ -28,6 +28,7 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.publication.strategy import evidence as strategy_evidence
 from game_market_intel.publication.strategy import section as strategy_section
 from game_market_intel.publication.translation import translation_label
@@ -73,31 +74,38 @@ def _lines(text: str, width: float, size: float, display: bool = False) -> list[
     for paragraph in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         current = ""
         used = 0.0
-        last_space = -1
         for char in paragraph:
             if char not in widths:
                 widths[char] = float(pdfmetrics.stringWidth(char, font, size))
             cw = widths[char]
             if used + cw > width and current:
-                # CJK has valid character boundaries; an early Latin space must
-                # not force an almost-empty line before a long Chinese passage.
-                wide_boundary = any(
-                    east_asian_width(boundary) in {"W", "F"}
-                    for boundary in (current[-1], char)
-                )
-                cut = (
-                    last_space + 1
-                    if last_space > 0 and not wide_boundary
-                    else len(current)
-                )
-                result.append(current[:cut].rstrip())
-                current = current[cut:].lstrip()
+                # Choose the latest legal boundary, including CJK before a
+                # Latin word. Keep closing punctuation with preceding text.
+                candidate = current + char
+                cut = len(current)
+                for boundary in range(len(current), 0, -1):
+                    left, right = candidate[boundary - 1], candidate[boundary]
+                    if (
+                        right in "，。！？；：、）》」』】〕〉”’)]}"
+                        or left in "（《「『【〔〈“‘([{"
+                    ):
+                        continue
+                    if (
+                        left.isspace()
+                        or right.isspace()
+                        or any(
+                            east_asian_width(value) in {"W", "F"}
+                            for value in (left, right)
+                        )
+                    ):
+                        cut = boundary
+                        break
+                result.append(candidate[:cut].rstrip())
+                current = candidate[cut:].lstrip()
                 used = float(pdfmetrics.stringWidth(current, font, size))
-                last_space = current.rfind(" ")
-            current += char
-            used += cw
-            if char.isspace():
-                last_space = len(current) - 1
+            else:
+                current += char
+                used += cw
         result.append(current.rstrip())
     return result
 
@@ -272,6 +280,9 @@ class _Layout:
         keep_after: float = 0,
         destinations: tuple[str, ...] = (),
     ) -> None:
+        # Keep the measured font across every wrapped line of a mixed-script
+        # paragraph; a Latin-only continuation must not switch to display type.
+        display = display and _font(text, True) == "GMLDisplay"
         rows = _lines(text, WIDTH - indent, size, display)
         leading = size * 1.46
         self.ensure(min(len(rows), 2) * leading)
@@ -674,12 +685,13 @@ class _Layout:
             remaining = self.y - scope_top - 12 - metric_height
         selected = 0
         for finding in self.p.highlights:
-            rows = _lines(finding.text, WIDTH - 12, 11)
+            text = critic_metric_text(finding.text, self.p.critic_numbers)
+            rows = _lines(text, WIDTH - 12, 11)
             needed = len(rows) * 16.06 + 25.41
             if needed > remaining:
                 continue
             self.rect(M, self.y - needed + 5, 2, needed - 5, self.accent)
-            self.paragraph(finding.text, indent=12, after=4)
+            self.paragraph(text, indent=12, after=4)
             self.paragraph(
                 self.copy("Read complete finding"),
                 size=8.5,
@@ -820,6 +832,22 @@ class _Layout:
                 self.ensure(TOP - BOTTOM)
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             strategy_section(self, section.key)
+            if (
+                self.p.strategy is not None
+                and self.p.strategy.executive_finding_ids
+                and section.key == "executive_summary"
+            ):
+                self.paragraph(
+                    {
+                        "en": "Supporting observations and summary notes (appendix)",
+                        "zh-CN": "支持摘要的原始观察与说明（附录）",
+                        "zh-TW": "支持摘要的原始觀察與說明（附錄）",
+                    }[self.p.report_language or "en"],
+                    size=9,
+                    color=self.accent,
+                    destination="summary-observations",
+                )
+                continue
             original_label = (
                 {
                     "en": "Original evidence: ",
@@ -864,7 +892,19 @@ class _Layout:
                         size=10,
                     )
             for block in section.blocks:
-                self.block(block, section=section.key)
+                if not block.supporting_detail:
+                    self.block(block, section=section.key)
+            if any(block.supporting_detail for block in section.blocks):
+                self.paragraph(
+                    {
+                        "en": "Additional retained critic records (appendix)",
+                        "zh-CN": "其他保留的媒体记录（附录）",
+                        "zh-TW": "其他保留的媒體記錄（附錄）",
+                    }[self.p.report_language or "en"],
+                    size=9,
+                    color=self.accent,
+                    destination="critic-details",
+                )
             if section.limitation:
                 self.ensure(55)
                 self.paragraph(
@@ -914,6 +954,48 @@ class _Layout:
         if self.y < TOP - 180:
             self.new_page()
 
+        if self.p.strategy is not None and self.p.strategy.executive_finding_ids:
+            summary = next(s for s in self.p.sections if s.key == "executive_summary")
+            self.heading(
+                {
+                    "en": "Summary supporting observations",
+                    "zh-CN": "摘要的原始观察",
+                    "zh-TW": "摘要的原始觀察",
+                }[self.p.report_language or "en"],
+                key="summary-observations",
+            )
+            for block in summary.blocks:
+                self.block(block, section=summary.key)
+            if summary.limitation:
+                if summary.reader_notes:
+                    self.anchor("note-reading-" + summary.key)
+                    for note in summary.reader_notes:
+                        self.paragraph(note, size=10, color="#536A79")
+                    self.paragraph(
+                        self.copy("Original saved note: see Sources & evidence."),
+                        size=9,
+                        color=self.accent,
+                        destination="note-original-" + summary.key,
+                    )
+                else:
+                    self.paragraph(summary.limitation, size=10, color="#536A79")
+        details = [
+            (section.key, block)
+            for section in self.p.sections
+            for block in section.blocks
+            if block.supporting_detail
+        ]
+        if details:
+            self.heading(
+                {
+                    "en": "Additional retained critic records",
+                    "zh-CN": "其他保留的媒体记录",
+                    "zh-TW": "其他保留的媒體記錄",
+                }[self.p.report_language or "en"],
+                key="critic-details",
+            )
+            for section_key, block in details:
+                self.block(block, section=section_key)
         strategy_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
@@ -1144,6 +1226,12 @@ class _Layout:
             expected |= {
                 "strategy-" + row.evidence_id for row in self.p.strategy.evidence
             }
+            expected |= {
+                "strategy-review-" + row.finding.finding_id
+                for row in self.p.strategy.findings
+            }
+            if self.p.strategy.executive_finding_ids:
+                expected.add("summary-observations")
             expected |= {"strategy-" + row.figure_id for row in self.p.strategy.figures}
             expected |= {
                 "strategy-finding-" + row.finding.finding_id
@@ -1161,6 +1249,8 @@ class _Layout:
                 "strategy-data-" + f.figure_id for f in self.p.strategy.history_figures
             }
             expected |= {"strategy-" + c.conflict_id for c in self.p.strategy.conflicts}
+        if any(block.supporting_detail for s in self.p.sections for block in s.blocks):
+            expected.add("critic-details")
         if not expected.issubset(self.anchors):
             raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()

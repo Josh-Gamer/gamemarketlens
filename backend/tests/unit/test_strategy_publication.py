@@ -114,7 +114,7 @@ def test_complete_strategic_pdf(language: ReportLanguage, tmp_path: Path) -> Non
     publication = from_joint(
         raw[0], exported_at=now, presentation=presentation, strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v25"
+    assert publication.template_version == "gamemarketlens-joint-a4-v26"
     assert len(publication.sections) == 14
     assert publication.strategy == reader
     original_reader = reader.model_dump_json()
@@ -161,7 +161,20 @@ def test_complete_strategic_pdf(language: ReportLanguage, tmp_path: Path) -> Non
         )
         page_number = pdf.get_destination_page_number(destination)
         assert page_number is not None
-        assert figure.title.read(language) in pdf.pages[page_number].extract_text()
+        if figure.kind == "positioning_matrix":
+            linked_pages = {
+                ref.get_object()["/Dest"][0].idnum
+                for ref in pdf.pages[page_number].get("/Annots", [])
+                if ref.get_object().get("/Dest") is not None
+            }
+            assert any(
+                page.indirect_reference is not None
+                and page.indirect_reference.idnum in linked_pages
+                and figure.title.read(language) in page.extract_text()
+                for page in pdf.pages[page_number + 1 :]
+            )
+        else:
+            assert figure.title.read(language) in pdf.pages[page_number].extract_text()
     for row in reader.findings:
         assert row.finding.text.read(language) in text.replace("\n", "")
         assert row.finding.limitations.read(language) in text.replace("\n", "")

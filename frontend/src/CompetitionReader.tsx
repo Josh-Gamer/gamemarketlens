@@ -9,19 +9,43 @@ type Props = { value: CompetitionPresentation; language: ReportLanguage; prefix:
 export function CompetitionHistory({ figure: f, language, prefix, onInspect }: Omit<Props, "value"> & { figure: HistoryFigure }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const unknown = t("Unknown", "未知", "未知");
+  const start = Date.parse(f.window_start), end = Date.parse(f.window_end);
+  const dates = [start, start + (end - start) / 2, end].map(time => new Date(time).toISOString());
+  const ticks = [4, 3, 2, 1, 0].map(step => new Intl.NumberFormat(language, {
+    minimumFractionDigits: 0, maximumFractionDigits: Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(Number(f.axis_max)))))
+  }).format(Number(f.axis_max) * step / 4));
   return <figure className={styles.figure} aria-labelledby={prefix + "-" + f.figure_id}>
     <figcaption id={prefix + "-" + f.figure_id}><h4>{strategyWord(f.title, language)}</h4></figcaption>
     <p className={styles.scope}>Windows / US / Steam / USD · <ReportTime value={f.window_start} /> – <ReportTime value={f.window_end} /></p>
-    <p>{t("Observed price changes only. Points do not establish continuous availability.",
-      "仅显示观察到的价格变化。离散点不能证明期间持续可购买。", "僅顯示觀察到的價格變化。離散點不能證明期間持續可購買。")}</p>
-    <p>{t("Zero-based axis", "零起点坐标轴", "零起點座標軸")}: 0–{f.axis_max} USD</p>
-    <svg className={styles.historyPlot} viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M20 10 V240 H980" fill="none" stroke="#536a79" vectorEffect="non-scaling-stroke" />
-      {f.points.filter(p => p.y !== null).map(p => <circle key={p.locator}
-        data-x={p.x} data-y={p.y} cx={20 + p.x * .96} cy={240 - p.y! * .22}
-        r={4} fill="#236179" stroke="#173c4b" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
-    </svg>
-    <div className={styles.historyEnds}><ReportTime value={f.window_start} /><ReportTime value={f.window_end} /></div>
+    <p>{t("Dots are observed prices; lines only guide the eye, with breaks at missing observations. They do not estimate intervening prices or establish continuous availability.",
+      "圆点为已观察价格；连线仅辅助阅读，缺失值处断开，不估算中间价格或证明持续可购。",
+      "圓點為已觀察價格；連線僅輔助閱讀，缺失值處斷開，不估算中間價格或證明持續可購。")}</p>
+    <p className={styles.scope}>{t("Price (USD)", "价格（USD）", "價格（USD）")}</p>
+    <div className={styles.historyChart}>
+      <div className={styles.historyTicks} aria-hidden="true">{ticks.map((tick, i) => <span key={i}>{tick}</span>)}</div>
+      <div className={styles.historyCanvas}>
+        <svg className={styles.historyPlot} viewBox="0 0 1000 260" preserveAspectRatio="none"
+          role="img" aria-label={t("Observed prices over time; exact values are in the observations table below.",
+            "已观察价格随时间变化；准确数值见下方观察值表。", "已觀察價格隨時間變化；準確數值見下方觀察值表。")}>
+          {[0, 1, 2, 3, 4].map(i => <line key={i} x1="20" x2="980" y1={240 - i * 55} y2={240 - i * 55}
+            stroke="#d8e1e6" vectorEffect="non-scaling-stroke" />)}
+          <path d="M20 20 V240 H980" fill="none" stroke="#536a79" vectorEffect="non-scaling-stroke" />
+          {f.points.map((p, i) => {
+            const previous = f.points[i - 1];
+            return p.y !== null && previous?.y != null ? <line key={p.locator} data-price-segment=""
+              x1={20 + previous.x * .96} y1={240 - previous.y * .22}
+              x2={20 + p.x * .96} y2={240 - p.y * .22} stroke="#5c9bae" vectorEffect="non-scaling-stroke" /> : null;
+          })}
+          {f.points.filter(p => p.y !== null).map(p => <circle key={p.locator}
+            data-x={p.x} data-y={p.y} cx={20 + p.x * .96} cy={240 - p.y! * .22}
+            r={4} fill="#236179" stroke="#173c4b" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
+        </svg>
+        <div className={styles.historyDates}>{dates.map((date, i) => <span key={i}>
+          {date.slice(0, 10)}{end - start < 86400000 && <><br />{date.slice(11, 19)}</>}
+        </span>)}</div>
+        <p className={styles.historyAxis}>{t("Time (UTC)", "时间（UTC）", "時間（UTC）")}</p>
+      </div>
+    </div>
     <p>{t("Observed range", "已观察价格范围", "已觀察價格範圍")}: {f.observed_minimum ?? unknown} – {f.observed_maximum ?? unknown} USD
       {" · "}{t("Missing observations", "缺失观察数", "缺失觀察數")}: {f.missing_count}</p>
     <p className={styles.limit}>{strategyWord(f.limitation, language)}</p>
@@ -69,9 +93,20 @@ export function CompetitionDiscovery({ value, language, prefix, onInspect }: Pro
     <p>{t("Provider similarity is a discovery hint, not proof of commercial competition. Profile similarity does not establish a matching purchase product or edition.",
       "来源推荐的相似性只用于发现候选，不能证明商业竞争关系。档案相似也不代表购买商品或版本相同。",
       "來源推薦的相似性只用於發現候選，不能證明商業競爭關係。檔案相似也不代表購買商品或版本相同。")}</p>
-    <ul>{value.scope.subjects.map(s => <li key={s.subject_id}>{s.title} · {strategyRole(s.role, language)} · {s.selection_reason}
-      <References ids={value.evidence.filter(e => e.subject_id === s.subject_id && e.source_id === "s-profile-" + s.subject_id).map(e => e.evidence_id)} onInspect={onInspect} />
-    </li>)}</ul>
+    <ul className={styles.candidates}>{value.scope.subjects.map(s => {
+      const profile = value.discovery?.assessments.find(p => s.identity === "IGDB:" + p.igdb_id);
+      return <li key={s.subject_id}><h5>{s.title} · {strategyRole(s.role, language)}</h5>
+        {profile ? <dl>{[
+          [t("Platforms", "平台", "平台"), profile.platforms],
+          [t("Genres", "类型", "類型"), profile.genres],
+          [t("Play modes", "游玩方式", "遊玩方式"), profile.game_modes]
+        ].map(([label, names]) => <div key={String(label)}><dt>{label}</dt>
+          <dd>{(names as string[]).join(", ") || t("Not reported", "未报告", "未報告")}</dd></div>)}</dl> :
+          <p>{t("Comparable profile fields are unavailable.", "可比较的档案字段尚不可用。", "可比較的檔案欄位尚不可用。")}</p>}
+        <details><summary>{t("Selection basis", "选择依据", "選擇依據")}</summary><p>{s.selection_reason}</p></details>
+        <References ids={value.evidence.filter(e => e.subject_id === s.subject_id && e.source_id === "s-profile-" + s.subject_id).map(e => e.evidence_id)} onInspect={onInspect} />
+      </li>;
+    })}</ul>
     <div className={styles.references}><button type="button" onClick={() => onInspect("competition-discovery")}>
       {t("Inspect candidate decisions and source basis", "查看候选去留与来源依据", "查看候選去留與來源依據")}</button></div>
   </article>;

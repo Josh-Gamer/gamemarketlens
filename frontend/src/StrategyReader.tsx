@@ -4,30 +4,45 @@ import { utcNoteTimestamps } from "./presentation/format";
 import type { ReviewedFinding, StrategyFigure, StrategyPresentation, Wording } from "./strategyWire";
 import styles from "./StrategyResearch.module.css";
 import { CompetitionHistory, CompetitionDiscovery, CompetitionConflicts, CompetitionEvidence } from "./CompetitionReader";
-import { References, strategyRole, strategyText, strategyWord } from "./strategyReaderText";
+import { References, StrategyCitations, criticMetricText, strategyRole, strategyText, strategyWord } from "./strategyReaderText";
 export { strategyText, strategyWord } from "./strategyReaderText";
 type ReaderProps = { value: StrategyPresentation; language: ReportLanguage; prefix: string };
 type Inspect = (id: string) => void;
-function Finding({ row, language, onInspect }: { row: ReviewedFinding; language: ReportLanguage; onInspect: Inspect }) {
-  const f = row.finding, w = (v: Wording) => strategyWord(v, language);
+function Finding({ row, language, onInspect, brief, prefix, onNavigate, metrics }: {
+  row: ReviewedFinding; language: ReportLanguage; onInspect: Inspect; brief: boolean;
+  prefix: string; onNavigate?: (section: string) => void; metrics: readonly string[];
+}) {
+  const f = row.finding, w = (v: Wording) => criticMetricText(strategyWord(v, language), metrics);
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
-  return <article className={styles.finding}>
+  return <article className={styles.finding} data-reading={brief ? "summary" : "detail"}>
     <p className={styles.eyebrow}>{f.kind === "recommendation" ? t("Recommendation", "建议", "建議") :
       f.kind === "scenario_assumption" ? t("Scenario assumption", "情景假设", "情境假設") : t("Analysis judgement", "分析判断", "分析判斷")}
-      {" · "}{t("Confidence", "置信程度", "信心程度")}: {row.confidence === "limited" ? t("limited", "有限", "有限") :
+      {" · "}{t("Evidence strength", "依据强度", "依據強度")}: {row.confidence === "limited" ? t("limited", "有限", "有限") :
         row.confidence === "moderate" ? t("moderate", "中等", "中等") : t("strong", "较强", "較強")}</p>
-    <h4>{w(f.text)}</h4><p>{w(f.rationale)}</p>
+    <h4>{w(f.text)}</h4>{!brief && <p>{w(f.rationale)}</p>}
     <dl>{([[t("Condition", "适用条件", "適用條件"), f.condition],
       [t("Validation metric", "验证指标", "驗證指標"), f.validation_metric],
       [t("Stop condition", "停止条件", "停止條件"), f.stop_condition]] as const).map(([label, value]) =>
-      value && <div key={label}><dt>{label}</dt><dd>{w(value)}</dd></div>)}
+      value && (!brief || value === f.condition) && <div key={label}><dt>{label}</dt><dd>{w(value)}</dd></div>)}
       {f.priority && <div><dt>{t("Priority", "优先级", "優先級")}</dt><dd>{f.priority === "high" ? t("High", "高", "高") :
         f.priority === "medium" ? t("Medium", "中", "中") : t("Low", "低", "低")}</dd></div>}
     </dl>
-    <p>{t("Supporting evidence", "支持证据", "支持證據")} <References ids={f.supports} onInspect={onInspect} /></p>
-    {!!f.counterevidence.length && <p>{t("Counterevidence", "反证", "反證")} <References ids={f.counterevidence} onInspect={onInspect} /></p>}
-    <p className={styles.limit}>{w(f.limitations)}</p>
-    <details><summary>{t("Independent review", "独立审查", "獨立審查")}</summary><p>{w(row.review.reason)}</p></details>
+    <p className={styles.limit}><strong>{t("Reading limit: ", "解读边界：", "解讀邊界：")}</strong>{w(f.limitations)}</p>
+    {brief ? <a href={"#" + prefix + "-" + f.section} onClick={event => {
+      if (onNavigate) { event.preventDefault(); onNavigate(f.section); }
+    }}>{t("Read the reasoning and evidence", "查看分析与证据", "查看分析與證據")}</a> : <>
+      <p className={styles.citationRow}>{t("Supporting evidence:", "支持证据：", "支持證據：")}
+        <References ids={f.supports} onInspect={onInspect} /></p>
+      {!!f.counterevidence.length && <p className={styles.citationRow}>
+        {t("Contrasting evidence:", "不同或相反的证据：", "不同或相反的證據：")}
+        <References ids={f.counterevidence} onInspect={onInspect} /></p>}
+      <details className={styles.review}><summary>{t("AI review and evidence context", "AI 审查与证据说明", "AI 審查與證據說明")}</summary>
+        <p>{t("(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查：")}{w(row.review.reason)}{language === "en" ? ")" : "）"}</p>
+        <p>{t("This is a separate AI check, not human verification. Contrasting evidence may qualify a finding without disproving it.",
+          "这是独立 AI 阶段的检查，不代表人工核实。不同或相反的证据可能限制结论，并不一定推翻结论。",
+          "這是獨立 AI 階段的檢查，不代表人工核實。不同或相反的證據可能限制結論，並不一定推翻結論。")}</p>
+      </details>
+    </>}
   </article>;
 }
 function Figure({ figure: f, language, onInspect, prefix }: { figure: StrategyFigure; language: ReportLanguage; onInspect: Inspect; prefix: string }) {
@@ -64,7 +79,9 @@ function Figure({ figure: f, language, onInspect, prefix }: { figure: StrategyFi
     </details>
   </figure>;
 }
-export function StrategySection({ value, language, prefix, section, onInspect }: ReaderProps & { section: string; onInspect: Inspect }) {
+export function StrategySection({ value, language, prefix, section, onInspect, onNavigate, criticMetrics = [] }: ReaderProps & {
+  section: string; onInspect: Inspect; onNavigate?: (section: string) => void; criticMetrics?: readonly string[];
+}) {
   const rows = value.findings.filter(r => r.finding.section === section ||
     section === "executive_summary" && value.executive_finding_ids.includes(r.finding.finding_id));
   const figures = value.figures.filter(f => f.section === section);
@@ -72,13 +89,18 @@ export function StrategySection({ value, language, prefix, section, onInspect }:
   const history = section === "pricing_and_promotions" ? competition?.history_figures ?? [] : [];
   const extra = competition && (section === "competitor_comparison" || section === "pricing_and_promotions");
   if (!rows.length && !figures.length && !extra) return null;
-  return <div className={styles.section}>{rows.map(r =>
-    <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect} />)}
-    {figures.map(f => <Figure key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
+  return <StrategyCitations value={value}><div className={styles.section}>{rows.map(r =>
+    <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect}
+      prefix={prefix} brief={section === "executive_summary" && r.finding.section !== section}
+      onNavigate={onNavigate} metrics={criticMetrics} />)}
+    {figures.map(f => f.kind === "positioning_matrix" ? <details key={f.figure_id}>
+      <summary>{strategyText(language, "Compare retained source descriptions", "核对各作品的来源描述", "核對各作品的來源描述")}</summary>
+      <Figure figure={f} language={language} prefix={prefix} onInspect={onInspect} />
+    </details> : <Figure key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
     {history.map(f => <CompetitionHistory key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
     {competition && section === "competitor_comparison" && <CompetitionDiscovery value={competition} language={language} prefix={prefix} onInspect={onInspect} />}
     {competition && section === "pricing_and_promotions" && <CompetitionConflicts value={competition} language={language} prefix={prefix} onInspect={onInspect} />}
-  </div>;
+  </div></StrategyCitations>;
 }
 export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value" | "language">) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
@@ -93,20 +115,20 @@ export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value
 }
 export function StrategyEvidence({ value, language, prefix, onNavigate }: ReaderProps & { onNavigate: (section: string) => void }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
-  return <section className={styles.evidence}><h3>{t("Strategic evidence", "战略分析证据", "策略分析證據")}</h3>
+  return <StrategyCitations value={value}><section className={styles.evidence}><h3>{t("Strategic evidence", "战略分析证据", "策略分析證據")}</h3>
     <SavedStrategyScope value={value} language={language} />
     <p>{t("Selected saved facts only; source wording is retained below. Retrieval time is not an event date.",
       "仅采用所选已保存事实；以下保留来源原文。抓取时间不等于事件发生时间。",
       "僅採用所選已儲存事實；以下保留來源原文。擷取時間不等於事件發生時間。")}</p>
     {value.version === "strategy-reader-v2" && <CompetitionEvidence value={value} language={language} prefix={prefix} onNavigate={onNavigate} />}
-    {value.evidence.map(e => <article id={prefix + "-strategy-" + e.evidence_id} key={e.evidence_id} tabIndex={-1}>
-      <h4>{e.evidence_id} · {value.scope.subjects.find(s => s.subject_id === e.subject_id)?.title}</h4>
+    {value.evidence.map((e, index) => <article id={prefix + "-strategy-" + e.evidence_id} key={e.evidence_id} tabIndex={-1}>
+      <h4>[{index + 1}] {value.scope.subjects.find(s => s.subject_id === e.subject_id)?.title}</h4>
       <p><a href={e.source_url} target="_blank" rel="noreferrer">{e.attribution}</a> · {e.nature}</p>
       <p>{t("Observed", "观察于", "觀察於")}: <ReportTime value={e.observed_at} /> · {e.time_basis}</p>
       <p>{t("Retrieved", "抓取于", "擷取於")}: <ReportTime value={e.retrieved_at} /> · {e.reading_extent}</p>
       <blockquote>{e.statement}</blockquote>
       <details><summary>{t("Exact provenance", "精确溯源", "精確溯源")}</summary>
-        <p>{e.original_fact_id} · {e.locator}</p><p>{e.source_url}</p>
+        <p>{e.evidence_id} · {e.original_fact_id} · {e.locator}</p><p>{e.source_url}</p>
         <p>Original SHA-256: {e.original_sha256}</p><p>Content SHA-256: {e.content_sha256}</p>
       </details>
       <div className={styles.references}>{value.findings.filter(r =>
@@ -126,5 +148,5 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
           <button type="button" onClick={() => onNavigate("competitor_comparison")}>{t("Return to comparison scope", "返回比较范围", "返回比較範圍")}</button>}
       </div>
     </article>)}
-  </section>;
+  </section></StrategyCitations>;
 }

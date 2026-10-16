@@ -2,7 +2,14 @@
 .finding { border-left: 3px solid #527c8f; padding: 6px 16px; margin: 18px 0; }
 .eyebrow { font-size: .85rem; color: inherit; }
 .scope { font-size: .85rem; color: #456271; }
-.finding h4 { font-size: 1.05rem; line-height: 1.6; }
+.finding h4 { font-size: 1rem; font-weight: 600; line-height: 1.7; margin-block: .65rem; }
+.finding p, .finding dd { font-size: 1rem; line-height: 1.7; }
+.finding p.eyebrow { font-size: .8rem; color: var(--gml-muted, #456271); }
+.finding p.limit, .review { color: var(--gml-muted, #456271); font-size: .9rem; }
+.finding .review p { font-size: .9rem; }
+.finding p.citationRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .6rem; font-size: .85rem; margin-block: .65rem; }
+.finding[data-reading="summary"] { margin-block: 1.5rem; padding-block: .5rem; }
+.finding a { font-size: .9rem; }
 .finding dl { display: grid; gap: 8px; }
 .finding dt { font-weight: 700; }
 .finding dd { margin: 0; }
@@ -11,9 +18,19 @@
 .figure h4 { margin: 0; font-size: 1.1rem; }
 .barRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; margin: 16px 0; }
 .barRow svg { width: 100%; height: 18px; }
+.historyChart { display: grid; grid-template-columns: minmax(3.25rem, max-content) minmax(0, 1fr); gap: .35rem; }
+.historyCanvas { min-width: 0; }
 .historyPlot { display: block; width: 100%; height: 200px; }
-.historyEnds { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: .85rem; }
+.historyTicks { display: flex; flex-direction: column; justify-content: space-between; height: 200px; padding-block: calc(200px * 20 / 260 - .45rem); font-size: .75rem; text-align: right; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.historyDates { display: flex; justify-content: space-between; gap: .25rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.historyDates span { max-width: 34%; }
+.historyDates span:nth-child(2) { text-align: center; }
+.historyDates span:last-child { text-align: right; }
+.historyAxis { text-align: center; font-size: .85rem; }
 .candidates { padding-left: 1.25rem; }
+.candidates dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-block: .75rem; }
+.candidates dt { font-weight: 600; color: #456271; }
+.candidates dd { margin-left: 0; }
 .candidates li { margin-block: 18px; }
 .candidates h5 { margin: 0; font-size: 1rem; }
 .table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 20px 0; }
@@ -26,6 +43,9 @@
 .section :focus-visible, .evidence :focus-visible { outline: 3px solid #1c668a; outline-offset: 3px; }
 .evidence article { border-top: 1px solid #c7d5dd; padding: 16px 0; scroll-margin-top: 30px; }
 .evidence blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid #b7cbd6; white-space: pre-wrap; }
+@media (max-width: 640px) {
+  .candidates dl { grid-template-columns: 1fr; }
+}
 @media (max-width: 390px) {
   .figure { padding: 10px; }
   .table th, .table td { padding: 5px; font-size: .85rem; }

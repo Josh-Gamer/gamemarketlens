@@ -109,7 +109,8 @@ describe("saved strategic evidence and figures", () => {
     expect(container.querySelectorAll('rect[width="667"]')).toHaveLength(1);
     const field = language === "en" ? "en" : language === "zh-CN" ? "zh_cn" : "zh_tw";
     expect(screen.getByRole("heading", { name: value.findings[1].finding.text[field] })).toBeVisible();
-    expect(screen.getByText(value.findings[1].finding.stop_condition![field])).toBeVisible();
+    expect(screen.queryByText(value.findings[1].finding.stop_condition![field])).not.toBeInTheDocument();
+    expect(screen.getByText(value.findings[1].finding.condition![field])).toBeVisible();
     fireEvent.click(within(table).getAllByRole("button")[0]);
     expect(inspect).toHaveBeenCalledWith(value.figures[1].rows[0].evidence_ids[0]);
     expect(JSON.stringify(value)).toBe(before);

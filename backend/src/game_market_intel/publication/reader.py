@@ -53,6 +53,24 @@ def rounded(
         )
 
 
+def critic_metric_text(text: str, metrics: tuple[Decimal, ...]) -> str:
+    """Round only numbers matching retained critic aggregates in reader prose.
+
+    Match the saved decimal or its floating-point spelling, never unrelated
+    numbers, identifiers or original evidence. Stored wording remains unchanged.
+    """
+
+    def replace(match: re.Match[str]) -> str:
+        number = Decimal(match[0])
+        if any(abs(number - metric) <= Decimal("0.0000000001") for metric in metrics):
+            return rounded(number, 2)
+        return match[0]
+
+    return re.sub(
+        r"(?<![A-Za-z0-9_./-])[0-9]+\.[0-9]{3,}(?![A-Za-z0-9_.])", replace, text
+    )
+
+
 def critic_owner(value: JointReportExport, fact: JointFact) -> OpenCriticReview | None:
     if (
         fact.kind != "critic_entry"
@@ -233,7 +251,7 @@ def reader_text(
         if metric:
             name, _, unit = metric
             number: Decimal | None = getattr(value.critic_evidence.projection, name)
-            display = rounded(number, language=language) + (
+            display = rounded(number, 2, language=language) + (
                 unit if number is not None else ""
             )
             return (

@@ -114,11 +114,11 @@ COPY: dict[str, tuple[str, str, str]] = {
     ),
     "metric_detail": (
         "OpenCritic {label}: {display}; denominator unknown; mixed-platform aggregate. "
-        "Display rounded to one decimal.",
+        "Display rounded to two decimals.",
         "OpenCritic {label}：{display}；分母未知；跨平台汇总。"
-        "显示值四舍五入至一位小数。",
+        "显示值四舍五入至两位小数。",
         "OpenCritic {label}：{display}；分母未知；跨平台彙總。"
-        "顯示值四捨五入至一位小數。",
+        "顯示值四捨五入至兩位小數。",
     ),
     "top_critic_average": ("Top Critic Average", "顶级媒体平均分", "頂級媒體平均分"),
     "all_numeric_review_average": (
@@ -144,18 +144,19 @@ COPY: dict[str, tuple[str, str, str]] = {
     "critic_summary": (
         "Top Critic Average: {top} / 100. All numeric review "
         "average: {all_average} / 100. "
-        "Critics recommend: {recommend}%. Display rounded to one decimal; exact stored "
-        "metrics are in the evidence appendix. All / Top Critic reviews: {all_count} / "
+        "Critics recommend: {recommend}%. Display rounded to two decimals; "
+        "exact stored metrics are in the evidence appendix. "
+        "All / Top Critic reviews: {all_count} / "
         "{top_count}. Numeric-score and recommendation denominators are unknown. These "
         "metrics do not measure player sentiment, sales or commercial success.",
         "顶级媒体平均分：{top} / 100。全部数字评分平均分：{all_average} / 100。"
-        "媒体推荐比例：{recommend}%。显示值四舍五入至一位小数"
+        "媒体推荐比例：{recommend}%。显示值四舍五入至两位小数"
         "；保存的精确指标见证据附录。"
         "全部 / 顶级媒体评测数：{all_count} / "
         "{top_count}。数字评分和推荐比例的分母未知。"
         "这些指标不衡量玩家情绪、销量或商业成功。",
         "頂級媒體平均分：{top} / 100。全部數字評分平均分：{all_average} / 100。"
-        "媒體推薦比例：{recommend}%。顯示值四捨五入至一位小數"
+        "媒體推薦比例：{recommend}%。顯示值四捨五入至兩位小數"
         "；儲存的精確指標見證據附錄。"
         "全部 / 頂級媒體評測數：{all_count} / "
         "{top_count}。數字評分和推薦比例的分母未知。"

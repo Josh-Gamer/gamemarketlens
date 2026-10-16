@@ -49,7 +49,7 @@ def test_complete_b_pdf_preserves_all_evidence_and_original(
     publication = from_joint(
         raw, exported_at=NOW, presentation=presentation(raw, language), strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v25"
+    assert publication.template_version == "gamemarketlens-joint-a4-v26"
     assert len(publication.sections) == 14
     data = render_pdf(publication, AssetBundle())
     (tmp_path / (language + ".pdf")).write_bytes(data)
@@ -142,7 +142,11 @@ def test_dense_history_keeps_every_row_and_page_context(
     data = layout.out.getvalue()
     (tmp_path / ("dense-" + language + ".pdf")).write_bytes(data)
     assert len(coordinates) == 512
-    left, width = M + 10, WIDTH - 20
+    # Infer the plotted horizontal extent from the retained first/last points.
+    first_x, last_x = chart.points[0].x, chart.points[-1].x
+    width = (coordinates[-1][0] - coordinates[0][0]) * 1000 / (last_x - first_x)
+    left = coordinates[0][0] - width * first_x / 1000
+    assert M < left < M + 100 and left + width <= M + WIDTH
     for point, (x, y) in zip(chart.points, coordinates, strict=True):
         assert x == pytest.approx(left + width * point.x / 1000)
         assert point.y is not None
@@ -263,16 +267,18 @@ def test_history_lines_join_only_adjacent_known_observations(
 
     monkeypatch.setattr(Canvas, "line", line)
     history(layout, chart)
-    assert len(lines) == 4  # Two axes and two observation-to-observation segments.
-    bottom = lines[1][1]
-    for segment, (a, b) in zip(lines[2:], ((0, 1), (3, 4)), strict=True):
+    # Axes, grid and ticks are orthogonal; only price segments change both coordinates.
+    segments = [row for row in lines if row[0] != row[2] and row[1] != row[3]]
+    assert len(segments) == 2
+    left, bottom, right, _ = lines[1]
+    for segment, (a, b) in zip(segments, ((0, 1), (3, 4)), strict=True):
         first, second = chart.points[a], chart.points[b]
         assert first.y is not None and second.y is not None
         assert segment == pytest.approx(
             (
-                M + 10 + (WIDTH - 20) * first.x / 1000,
+                left + (right - left) * first.x / 1000,
                 bottom + 155 * first.y / 1000,
-                M + 10 + (WIDTH - 20) * second.x / 1000,
+                left + (right - left) * second.x / 1000,
                 bottom + 155 * second.y / 1000,
             )
         )

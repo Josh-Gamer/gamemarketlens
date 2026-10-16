@@ -59,12 +59,12 @@ export function JointCritic({ value }: { value: JointReportExport }) {
   return <>
     <p><UiText text={"OpenCritic professional critics · mixed-platform aggregates. High/low are score order, not sentiment or player satisfaction."} /></p>
     <dl className={styles.metrics}>
-      <div><dt><UiText text={"Top Critic Average"} /></dt><dd><UiText text={scoreLabel(p.top_critic_average)} /></dd></div>
-      <div><dt><UiText text={"All numeric review average"} /></dt><dd><UiText text={scoreLabel(p.all_numeric_review_average)} /></dd></div>
-      <div><dt><UiText text={"Critics recommend"} /></dt><dd><UiText text={percentLabel(p.critics_recommend_percent)} /></dd></div>
+      <div><dt><UiText text={"Top Critic Average"} /></dt><dd><UiText text={scoreLabel(p.top_critic_average, 2)} /></dd></div>
+      <div><dt><UiText text={"All numeric review average"} /></dt><dd><UiText text={scoreLabel(p.all_numeric_review_average, 2)} /></dd></div>
+      <div><dt><UiText text={"Critics recommend"} /></dt><dd><UiText text={percentLabel(p.critics_recommend_percent, 2)} /></dd></div>
       <div><dt><UiText text={"All / Top Critic reviews"} /></dt><dd>{p.all_review_count ?? <UiText text={"Unknown"} />} / {p.top_critic_review_count ?? <UiText text={"Unknown"} />}</dd></div>
     </dl>
-    <p><UiText text={"Display values are rounded to one decimal. Numeric and recommendation denominators: unknown."} /></p>
+    <p><UiText text={"Display values are rounded to two decimals. Numeric and recommendation denominators: unknown."} /></p>
     <details><summary><UiText text={"Exact stored metrics and source times"} /></summary><dl>
       <dt><UiText text={"Top Critic Average"} /></dt><dd>{p.top_critic_average ?? <UiText text={"Unknown"} />}</dd>
       <dt><UiText text={"All numeric review average"} /></dt><dd>{p.all_numeric_review_average ?? <UiText text={"Unknown"} />}</dd>
@@ -82,7 +82,7 @@ export function JointCritic({ value }: { value: JointReportExport }) {
           <cite><a href={row.external_url} target="_blank" rel="noopener noreferrer">{row.outlet_name}</a></cite>
           <p><UiText text={"Score: "} />{originalScoreLabel(row.original_numeric_score,
             row.score_format_short_name ?? row.score_format_name, t("Unknown"), t("Scale unknown"))}<UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}</p>
-          <p><UiText text={"Fact: "} />{id}</p>
+          <details><summary><UiText text={"Fact: "} /></summary><p>{id}</p></details>
         </blockquote>;
       })}
     </section>)}

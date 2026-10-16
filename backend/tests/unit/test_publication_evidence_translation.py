@@ -111,7 +111,7 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
             for b in result.outcomes
         )
     if case == "reader-boundaries":
-        assert "92.9 / 100" in body and "90.9 / 100" in body and "96.7%" in body
+        assert "92.86 / 100" in body and "90.88 / 100" in body and "96.67%" in body
         assert "4 / 5" in body and "4 / 20" not in body
     if case == "reader-percent":
         assert "87%" in body and "87 x%" not in body and "87 / 1;" not in body

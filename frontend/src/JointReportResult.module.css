@@ -22,3 +22,5 @@
 .result blockquote { border-left: 3px solid currentColor; margin: 1rem 0; padding-left: 1rem; }
 .result :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .result summary { cursor: pointer; padding-block: .5rem; }
+.observations { margin-block: 1.25rem; padding: .75rem 1rem; border: 1px solid var(--gml-line); border-radius: .4rem; }
+.observations > summary { font-weight: 500; }

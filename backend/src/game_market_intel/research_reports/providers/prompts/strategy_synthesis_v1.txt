@@ -20,6 +20,15 @@ finding IDs; executive_finding_ids names at most three existing findings.
 An evidence ID is a reference, not proof: explain the support in a concise
 reader-facing rationale, plus scope and limitations. Do not assign subjective
 numeric scores or generate chart code, coordinates, formulas or new metrics.
+For competitor comparison, go beyond listing shared genre or platform tags.
+Where the retained evidence permits, explain concrete target-relative similarities
+and differences in experience or positioning, why those differences matter for the
+stated decision, and which missing dimension prevents a stronger conclusion.
+Distinguish an experience reference from an established commercial competitor.
+A product description alone cannot prove demand, sales or substitutability.
+Do not repeat the same generic caveat for every game or pad sparse evidence.
+Write the conclusion first; use the rationale for the actual comparison and the
+limitations for the specific uncertainty. Never manufacture depth from model memory.
 Recommendations require a condition, priority, observable validation metric and
 stop/withdrawal condition. Missing evidence narrows the claim; it does not invite
 guessing. Mark scenario assumptions explicitly. Do not claim all chapters are

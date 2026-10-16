@@ -69,11 +69,11 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
   }
   if (fact?.kind === "critic_metric" && fact.stream === "opencritic" && value.critic_evidence) {
     const p = value.critic_evidence.projection;
-    const metric = fact.locator === "/top_critic_average" ? ["Top Critic Average", scoreLabel(p.top_critic_average)] :
-      fact.locator === "/all_numeric_review_average" ? ["All numeric review average", scoreLabel(p.all_numeric_review_average)] :
-      fact.locator === "/critics_recommend_percent" ? ["Critics recommend", percentLabel(p.critics_recommend_percent)] : null;
+    const metric = fact.locator === "/top_critic_average" ? ["Top Critic Average", scoreLabel(p.top_critic_average, 2)] :
+      fact.locator === "/all_numeric_review_average" ? ["All numeric review average", scoreLabel(p.all_numeric_review_average, 2)] :
+      fact.locator === "/critics_recommend_percent" ? ["Critics recommend", percentLabel(p.critics_recommend_percent, 2)] : null;
     if (metric) return <>OpenCritic <UiText text={metric[0]} />: <UiText text={metric[1]} />.{" "}
-      <UiText text={"Display values are rounded to one decimal. Numeric and recommendation denominators: unknown."} />{" "}
+      <UiText text={"Display values are rounded to two decimals. Numeric and recommendation denominators: unknown."} />{" "}
       <UiText text={"Mixed-platform aggregate; not player sentiment, sales or commercial success."} />
     </>;
   }

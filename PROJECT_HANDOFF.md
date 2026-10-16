@@ -76,13 +76,17 @@ The user's Desktop PDF is verified; its earlier download-event timeout remains
 recorded. The requested PDF readability follow-up now has focused and trilingual
 render evidence: numbered linked citations, muted AI-review notes and price dots
 with gap-aware connecting lines. Corrected actual CI and automatic deployment
-passed; the post-deploy re-export requested a download, with actual new bytes
-pending actual saving to the default Downloads directory. The browser cannot
-currently control the native Save As window. Temporary revision8 remains disabled. The
+passed. The actual v25 Hollow Knight bytes were found in the default Downloads
+folder under a temporary name, verified and copied byte-for-byte to a regular PDF
+filename. Content, links and affected rendered pages pass; browser completion and
+native Save As coverage remain unobserved. Temporary revision8 remains disabled. The
 [formal activation handoff](docs/project/competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
-has a prepared, offline-checked revision9 switch and recovery path. Finish the PDF
-gate, then renew the bounded window for formal all_admitted adoption and B's
-final Celeste normal-flow confirmation; no migration or account grant is repeated.
+has a prepared, offline-checked revision9 switch and recovery path. The user
+approved its renewed bounded configuration/live window; it has not started.
+First finish the [Web/PDF reader hierarchy](docs/project/reader-facing-research-pdf.md#october-16-reader-hierarchy-and-pdf-v26):
+local checks, exact saved-PDF review and user-confirmed Chrome 200% acceptance
+pass; Git/CI and deployment remain pending. Then perform formal all_admitted adoption and B's
+final Celeste normal-flow confirmation. No migration or account grant is repeated.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time

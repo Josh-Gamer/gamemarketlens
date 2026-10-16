@@ -132,6 +132,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     }
   }
   const sectionTitle = (title: string) => value.presentation || value.reader_language ? t(title) : title;
+  const criticProjection = value.critic_evidence?.projection;
+  const criticMetrics = [criticProjection?.top_critic_average, criticProjection?.all_numeric_review_average,
+    criticProjection?.critics_recommend_percent].filter((metric): metric is string => typeof metric === "string");
   const missingTranslations = missingReaderTranslations(value);
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
@@ -200,13 +203,23 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
           {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
-            prefix={idPrefix} section={s.section_id} onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
+            prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics}
+            onNavigate={section => jump(idPrefix + "-" + section)}
+            onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
           <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <><SteamPurchaseOptions value={value} onInspect={setFactId} /><JointPrices value={value} /></> :
-            s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
-              return <div className="gml-report-claim" key={id}><p><UiText text={claim.classification.replaceAll("_", " ")} /></p><div><JointReaderClaim value={value} claim={claim} />{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></div></div>; })}
+            (() => {
+              const observations = s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
+                return <div className="gml-report-claim" key={id}><p><UiText text={claim.classification.replaceAll("_", " ")} /></p><div><JointReaderClaim value={value} claim={claim} />{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></div></div>;
+              });
+              const hasAnalysis = strategy.data?.analysis?.findings.some(row => row.finding.section === s.section_id ||
+                s.section_id === "executive_summary" && strategy.data!.analysis!.executive_finding_ids.includes(row.finding.finding_id));
+              return hasAnalysis && observations.length ? <details className={styles.observations}>
+                <summary>{strategyText(strategyLanguage, "Source observations and excerpts", "来源观察与摘录", "來源觀察與摘錄")}</summary>
+                {observations}</details> : observations;
+            })()}
           {s.section_id === "evidence_and_limitations" && <p><UiText text={"Review the Evidence view for every retained fact, source and claim. Store text is marketing; player samples are bounded and not representative; critics and prices cannot establish sales or market success."} /></p>}
           {!!s.claim_ids.length && <details><summary><UiText text={"Section evidence"} /></summary>
             {s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
+from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.research_reports.strategy_figures import (
     StrategyFigure,
 )
@@ -22,18 +23,19 @@ def _text(layout: _Layout, en: str, cn: str, tw: str) -> str:
 
 
 def _reference_rows(
-    layout: _Layout, keys: tuple[str, ...]
+    layout: _Layout, keys: tuple[str, ...], *, available: float | None = None
 ) -> list[list[tuple[str, str, float]]]:
     from reportlab.pdfbase.pdfmetrics import stringWidth  # type: ignore[import-untyped]
 
     from game_market_intel.publication.renderer import WIDTH
 
     rows: list[list[tuple[str, str, float]]] = []
+    available = WIDTH if available is None else available
     used = 0.0
     for key in keys:
         label = "[" + layout.strategy_citations[key] + "]"
         width = float(stringWidth(label, "GMLText", 8.5)) + 9
-        if not rows or used + width > WIDTH:
+        if not rows or used + width > available:
             rows.append([])
             used = 0.0
         rows[-1].append((label, key, width))
@@ -41,12 +43,17 @@ def _reference_rows(
     return rows
 
 
-def _references(layout: _Layout, keys: tuple[str, ...]) -> None:
-    from game_market_intel.publication.renderer import M
+def _references(layout: _Layout, keys: tuple[str, ...], label: str = "") -> None:
+    from reportlab.pdfbase.pdfmetrics import stringWidth
 
-    for row in _reference_rows(layout, keys):
+    from game_market_intel.publication.renderer import WIDTH, M
+
+    inset = float(stringWidth(label, "GMLText", 9)) + 8 if label else 0
+    for index, row in enumerate(_reference_rows(layout, keys, available=WIDTH - inset)):
         layout.ensure(18)
-        x = M
+        if label and index == 0:
+            layout.line(label, M, layout.y - 9, 9, "#536A79")
+        x = M + inset
         for label, key, width in row:
             layout.line(
                 label,
@@ -67,15 +74,13 @@ def section(layout: _Layout, section_id: str) -> None:
     language = layout.p.report_language or "en"
     if section_id == "executive_summary":
         layout.paragraph(
-            _text(layout, "Strategic research", "战略研究", "策略研究"),
+            _text(layout, "Key takeaways", "重点结论", "重點結論"),
             size=14,
             display=True,
             keep_after=40,
         )
         layout.paragraph(
             ("SYNTHETIC / " if value.synthetic else "")
-            + value.scope.purpose
-            + " / "
             + value.scope.platform
             + " / "
             + value.scope.region
@@ -117,9 +122,23 @@ def section(layout: _Layout, section_id: str) -> None:
             "moderate": _text(layout, "moderate", "中等", "中等"),
             "strong": _text(layout, "strong", "较强", "較強"),
         }[row.confidence]
-        layout.paragraph(label + " / " + confidence, size=9, color=layout.accent)
-        layout.paragraph(finding.text.read(language), size=12, display=True)
-        layout.paragraph(finding.rationale.read(language))
+        layout.paragraph(
+            label
+            + _text(layout, " / Evidence strength: ", " / 依据强度：", " / 依據強度：")
+            + confidence,
+            size=9,
+            color=layout.accent,
+        )
+        layout.paragraph(
+            critic_metric_text(finding.text.read(language), layout.p.critic_numbers)
+        )
+        brief = summary and finding.section != section_id
+        if not brief:
+            layout.paragraph(
+                critic_metric_text(
+                    finding.rationale.read(language), layout.p.critic_numbers
+                )
+            )
         for title, wording in (
             (_text(layout, "Condition", "适用条件", "適用條件"), finding.condition),
             (
@@ -131,8 +150,15 @@ def section(layout: _Layout, section_id: str) -> None:
                 finding.stop_condition,
             ),
         ):
-            if wording is not None:
-                layout.paragraph(title + ": " + wording.read(language), size=10)
+            if wording is not None and (not brief or wording is finding.condition):
+                layout.paragraph(
+                    title
+                    + ": "
+                    + critic_metric_text(
+                        wording.read(language), layout.p.critic_numbers
+                    ),
+                    size=11,
+                )
         if finding.priority:
             priorities = {
                 "high": _text(layout, "High", "高", "高"),
@@ -145,24 +171,76 @@ def section(layout: _Layout, section_id: str) -> None:
                 + priorities[finding.priority],
                 size=10,
             )
-        _references(layout, finding.supports)
-        if finding.counterevidence:
-            layout.paragraph(_text(layout, "Counterevidence", "反证", "反證"), size=9)
-            _references(layout, finding.counterevidence)
-        layout.paragraph(finding.limitations.read(language), size=9, color="#845820")
         layout.paragraph(
-            _text(
-                layout, "(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查："
-            )
-            + row.review.reason.read(language)
-            + _text(layout, ")", "）", "）"),
-            size=9,
+            _text(layout, "Reading limit: ", "解读边界：", "解讀邊界：")
+            + critic_metric_text(
+                finding.limitations.read(language), layout.p.critic_numbers
+            ),
+            size=10,
             color="#536A79",
-            after=16,
         )
+        if brief:
+            chapter = next(
+                s.title for s in layout.p.sections if s.key == finding.section
+            )
+            layout.paragraph(
+                _text(
+                    layout,
+                    "Read the reasoning and evidence: ",
+                    "查看分析与证据：",
+                    "查看分析與證據：",
+                )
+                + chapter,
+                size=9,
+                color=layout.accent,
+                destination="strategy-finding-" + finding.finding_id,
+                after=18,
+            )
+        else:
+            _references(
+                layout,
+                finding.supports,
+                _text(layout, "Supporting evidence:", "支持证据：", "支持證據："),
+            )
+            if finding.counterevidence:
+                _references(
+                    layout,
+                    finding.counterevidence,
+                    _text(
+                        layout,
+                        "Contrasting evidence:",
+                        "不同或相反的证据：",
+                        "不同或相反的證據：",
+                    ),
+                )
+            layout.paragraph(
+                _text(
+                    layout,
+                    "AI review and evidence context (appendix)",
+                    "AI 审查与证据说明（附录）",
+                    "AI 審查與證據說明（附錄）",
+                ),
+                size=9,
+                color=layout.accent,
+                destination="strategy-review-" + finding.finding_id,
+                after=18,
+            )
     for figure in value.figures:
         if figure.section == section_id:
-            _figure(layout, figure)
+            if figure.kind == "positioning_matrix":
+                layout.paragraph(
+                    _text(
+                        layout,
+                        "Compare retained source descriptions (appendix)",
+                        "核对各作品的来源描述（附录）",
+                        "核對各作品的來源描述（附錄）",
+                    ),
+                    size=9,
+                    color=layout.accent,
+                    destination="strategy-" + figure.figure_id,
+                )
+            else:
+                _figure(layout, figure)
     if isinstance(value, CompetitionPresentation):
         from game_market_intel.publication.competition import (
             section as competition_section,
@@ -289,6 +367,9 @@ def evidence(layout: _Layout) -> None:
         _text(layout, "Strategic evidence", "战略分析证据", "策略分析證據"),
         key="strategic-evidence",
     )
+    for figure in value.figures:
+        if figure.kind == "positioning_matrix":
+            _figure(layout, figure)
     layout.paragraph("Analysis SHA-256: " + value.analysis_sha256, size=8)
     layout.paragraph(
         _text(
@@ -311,6 +392,72 @@ def evidence(layout: _Layout) -> None:
         )
 
         competition_evidence(layout, value)
+    layout.paragraph(
+        _text(layout, "AI review notes", "AI 审查记录", "AI 審查記錄"),
+        size=14,
+        display=True,
+        keep_after=60,
+    )
+    layout.paragraph(
+        _text(
+            layout,
+            "These notes are generated by a separate AI review stage, not a human "
+            "verification. Contrasting evidence can qualify a claim "
+            "without disproving it.",
+            "以下为独立 AI 审查阶段生成的说明，不代表人工核实。"
+            "不同或相反的证据可能限制结论，"
+            "并不一定推翻结论。",
+            "以下為獨立 AI 審查階段產生的說明，不代表人工核實。"
+            "不同或相反的證據可能限制結論，"
+            "並不一定推翻結論。",
+        ),
+        size=10,
+        color="#536A79",
+    )
+    language = layout.p.report_language or "en"
+    for item in value.findings:
+        finding = item.finding
+        chapter = next(s.title for s in layout.p.sections if s.key == finding.section)
+        layout.paragraph(
+            chapter,
+            size=11,
+            keep_after=65,
+            destinations=("strategy-review-" + finding.finding_id,),
+        )
+        layout.paragraph(
+            _text(
+                layout, "(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查："
+            )
+            + critic_metric_text(
+                item.review.reason.read(language), layout.p.critic_numbers
+            )
+            + _text(layout, ")", "）", "）"),
+            size=9,
+            color="#536A79",
+        )
+        _references(
+            layout,
+            finding.supports,
+            _text(layout, "Supporting evidence:", "支持证据：", "支持證據："),
+        )
+        if finding.counterevidence:
+            _references(
+                layout,
+                finding.counterevidence,
+                _text(
+                    layout,
+                    "Contrasting evidence:",
+                    "不同或相反的证据：",
+                    "不同或相反的證據：",
+                ),
+            )
+        layout.paragraph(
+            _text(layout, "Return to analysis", "返回分析", "返回分析"),
+            size=9,
+            color=layout.accent,
+            destination="strategy-finding-" + finding.finding_id,
+            after=16,
+        )
     for row in value.evidence:
         subject = next(
             s for s in value.scope.subjects if s.subject_id == row.subject_id
@@ -347,16 +494,16 @@ def evidence(layout: _Layout) -> None:
             from game_market_intel.publication.competition import evidence_returns
 
             evidence_returns(layout, value, row.evidence_id)
-        for finding in value.findings:
+        for reviewed in value.findings:
             if row.evidence_id in (
-                *finding.finding.supports,
-                *finding.finding.counterevidence,
+                *reviewed.finding.supports,
+                *reviewed.finding.counterevidence,
             ):
                 layout.paragraph(
                     _text(layout, "Return to finding: ", "返回结论：", "返回結論：")
-                    + finding.finding.finding_id,
+                    + reviewed.finding.finding_id,
                     size=8,
-                    destination="strategy-finding-" + finding.finding.finding_id,
+                    destination="strategy-finding-" + reviewed.finding.finding_id,
                 )
         for figure in value.figures:
             if any(row.evidence_id in item.evidence_ids for item in figure.rows):

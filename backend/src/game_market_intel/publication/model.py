@@ -51,7 +51,7 @@ from game_market_intel.research_reports.strategy_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v22"] = "gamemarketlens-joint-a4-v22"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v26"] = "gamemarketlens-joint-a4-v26"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -90,6 +90,7 @@ class TextBlock(Closed):
     references: tuple[str, ...] = ()
     original_reference: str | None = None
     url: str | None = None
+    supporting_detail: bool = False
 
 
 class PublicationSection(Closed):
@@ -142,7 +143,8 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v23",
         "gamemarketlens-joint-a4-v24",
         "gamemarketlens-joint-a4-v25",
-    ] = "gamemarketlens-joint-a4-v22"
+        "gamemarketlens-joint-a4-v26",
+    ] = TEMPLATE_VERSION
     strategy: StrategyPresentation | CompetitionPresentation | None = None
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -159,6 +161,7 @@ class Publication(Closed):
     metadata: tuple[tuple[str, str], ...]
     highlights: tuple[TextBlock, ...]
     metrics: tuple[Metric, ...]
+    critic_numbers: tuple[Decimal, ...] = Field(default=(), max_length=3)
     sections: tuple[PublicationSection, ...]
     sources: tuple[PublicationSource, ...]
     facts: tuple[PublicationFact, ...]
@@ -166,11 +169,7 @@ class Publication(Closed):
 
     @model_validator(mode="after")
     def complete_bounded_publication(self) -> Publication:
-        expected_template = (
-            "gamemarketlens-joint-a4-v25"
-            if self.strategy is not None
-            else TEMPLATE_VERSION
-        )
+        expected_template = TEMPLATE_VERSION
         if self.template_version != expected_template:
             raise ValueError("Strategic publication template mismatch.")
         if self.strategy is not None:
@@ -287,9 +286,9 @@ def _critic_blocks(
             text=evidence_text(
                 language,
                 "critic_summary",
-                top=rounded(p.top_critic_average, language=language),
-                all_average=rounded(p.all_numeric_review_average, language=language),
-                recommend=rounded(p.critics_recommend_percent, language=language),
+                top=rounded(p.top_critic_average, 2, language=language),
+                all_average=rounded(p.all_numeric_review_average, 2, language=language),
+                recommend=rounded(p.critics_recommend_percent, 2, language=language),
                 all_count=shown(p.all_review_count, language=language),
                 top_count=shown(p.top_critic_review_count, language=language),
             )
@@ -363,6 +362,7 @@ def _critic_blocks(
                 references=_references(value, key) if key else (critic_source,),
                 original_reference=key if key in translations else None,
                 url=public_link(row.external_url),
+                supporting_detail=key not in (*selected.high, *selected.low),
             )
         )
     # The saved opinion is rendered by its owned claim, with its original prefix.
@@ -704,7 +704,7 @@ def from_joint(
                     if value.descriptor.scope.base_for("opencritic")
                     else "top_critic_average",
                 ),
-                value=rounded(value.critic_evidence.projection.top_critic_average),
+                value=rounded(value.critic_evidence.projection.top_critic_average, 2),
                 qualification=evidence_text(language, "metric_scope"),
             )
         )
@@ -766,9 +766,18 @@ def from_joint(
         else ()
     )
     publication = Publication(
-        template_version=(
-            "gamemarketlens-joint-a4-v25" if strategy else TEMPLATE_VERSION
-        ),
+        template_version=TEMPLATE_VERSION,
+        critic_numbers=tuple(
+            number
+            for number in (
+                value.critic_evidence.projection.top_critic_average,
+                value.critic_evidence.projection.all_numeric_review_average,
+                value.critic_evidence.projection.critics_recommend_percent,
+            )
+            if number is not None
+        )
+        if value.critic_evidence is not None
+        else (),
         strategy=strategy,
         claims=tuple(
             PublicationClaim(

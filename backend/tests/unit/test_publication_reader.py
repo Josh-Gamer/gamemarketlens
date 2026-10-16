@@ -30,7 +30,7 @@ def test_typed_critic_scale_precision_and_all_retained_entries(original: bytes) 
         s for s in value.sections if s.key == "professional_critic_evaluation"
     )
     body = "\n".join(block.text for block in chapter.blocks)
-    assert "92.9 / 100" in body and "90.9 / 100" in body and "96.7%" in body
+    assert "92.86 / 100" in body and "90.88 / 100" in body and "96.67%" in body
     assert "Original numeric verdict: 4 / 5" in body
     assert "4 / 20" not in body
     assert "denominators are unknown" in body
