@@ -96,7 +96,9 @@ def _plan(
     ):
         raise ValueError("Automatic collection exceeds the frozen execution budget.")
     return CompetitionPlan(
-        version="strategic-competition-plan-v3"
+        version="strategic-competition-plan-v4"
+        if policy.news is not None
+        else "strategic-competition-plan-v3"
         if any(use.retention_until is None for use in profiles)
         or any(row.use.retention_until is None for row in histories)
         else "strategic-competition-plan-v2",

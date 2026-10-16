@@ -12,6 +12,7 @@ from game_market_intel.research_reports.competition_bundle import (
     CandidateDecision,
     CompetitionBundle,
     SubjectHistory,
+    automatic_candidate_decision,
 )
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
@@ -28,6 +29,7 @@ from game_market_intel.sources.competition_profile_source import (
 from game_market_intel.sources.competition_transport import CollectionAccounting
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+from game_market_intel.sources.igdb_news_identity import RetainedNewsIdentity
 from game_market_intel.sources.itad_prices import ItadSourceError
 
 
@@ -140,6 +142,7 @@ async def _collect_competition(
     )
     discovery: RetainedCompetitiveProfile | None = None
     retained: list[RetainedCompetitiveProfile] = []
+    news_identities: list[RetainedNewsIdentity] = []
     decisions: list[CandidateDecision] = []
     histories: list[SubjectHistory] = []
     limitations: list[str] = []
@@ -161,6 +164,10 @@ async def _collect_competition(
             raise ValueError("Competitive profile service is unavailable.")
         check()
         try:
+            if plan.version == "strategic-competition-plan-v4":
+                identity = await turns.news_identity(profiles, uses[igdb_id])
+                news_identities.append(identity)
+                return identity.profile
             return await turns.profile(profiles, uses[igdb_id])
         except IgdbGameProfileSourceError as error:
             await accounting.require_known()
@@ -200,7 +207,6 @@ async def _collect_competition(
             raise ValueError("An explicit choice is absent from current discovery.")
         existing = {row.identity for row in base.scope.subjects}
         capacity = min(request.maximum_comparisons, 6 - len(existing))
-        target_profile = discovery.content.profile
         selected_count = 0
         for candidate in candidates:
             number = candidate.igdb_id
@@ -224,30 +230,9 @@ async def _collect_competition(
                     )
                 elif choice is not None:
                     role, reason = choice.role, choice.reason
-                elif not all(
-                    source.use.model_text and source.use.display and source.use.export
-                    for source in (discovery, profile)
-                ):
-                    reason = (
-                        "Shared analysis and publication permissions are unavailable."
-                    )
                 else:
-                    fields = profile.content.profile
-                    platform = set(fields.platforms) & set(target_profile.platforms)
-                    genre = set(fields.genres) & set(target_profile.genres)
-                    mode = set(fields.game_modes) & set(target_profile.game_modes)
-                    if platform and (genre or mode):
-                        role = "experience_reference"
-                        reason = (
-                            "Provider candidate with a shared platform and at least "
-                            "one shared genre or play mode in exact profiles; selected "
-                            "in provider order. Commercial competition is unproven."
-                        )
-                    else:
-                        reason = (
-                            "The retained profile does not establish a shared platform "
-                            "and genre or play mode; comparability remains unproven."
-                        )
+                    decision = automatic_candidate_decision(discovery, profile)
+                    role, reason = decision.role, decision.reason
             if profile is not None:
                 retained.append(profile)
             if role is not None:
@@ -298,6 +283,12 @@ async def _collect_competition(
     await accounting.release_reserved()
     check()
     return CompetitionBundle(
+        schema_version="strategy_evidence_v3"
+        if plan.version == "strategic-competition-plan-v4"
+        else "strategy_evidence_v2",
+        news_identities=tuple(news_identities)
+        if plan.version == "strategic-competition-plan-v4"
+        else None,
         base=base,
         collected_at=clock(),
         discovery=discovery,

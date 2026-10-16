@@ -691,8 +691,8 @@ now derives the target Steam call from the guarded saved original and independen
 recomputed B discovery inventory. It preserves exact owner/request/policy bindings,
 source purposes, finite deadlines and time for subsequent strategy/translation.
 No title lookup or guessed Steam ID is used. Missing target identity, inherited
-base-game identity and the current competitive profile's absent Steam cross-ID
-are explicit omissions; competitor news remains an implementation gap. A verified
+base-game identity and an absent Steam cross-ID are explicit omissions. The
+subsequent competitor preparation below extends this local boundary. A verified
 zero-call binding can release only untouched C reservations and cannot settle B
 collection, unknown charges or complete the product. Durable registration must
 rederive/compare the binding and check the complete current journal atomically.
@@ -709,7 +709,68 @@ inappropriate. No assertion, production gate or dependency was weakened.
 Durable admission/journals, product evidence composition, Web/PDF and real
 semantic/live acceptance remain outstanding. Existing SQL does not admit the
 successor versions; no production policy, quota, configuration or live source/
-model call changed. This remains a local checkpoint for the coherent batch.
+model call changed. The components through automatic target-news binding were
+included in corrected CI833 and the automatic deployment recorded in the
+[PDF delivery receipt](competition-product-integration.md#pdf-readability-follow-up--october-15-2026);
+those results do not establish C production admission or live acceptance.
+
+The subsequent local [competitor cross-identity projection](../../backend/src/game_market_intel/sources/igdb_news_identity.py)
+uses the official [IGDB external-game relation](https://api-docs.igdb.com/#external-game):
+exact game ID, external row ID, source name and UID, with an exact JSON locator.
+It keeps the existing B query and snapshot bytes unchanged and stores a separate
+versioned projection bound to that profile and its current collection/custody use.
+All received edges are checked before selection; conflicting Steam IDs, missing
+identity and non-base-game identity remain explicit gaps. No title lookup or
+base-game inheritance is used. The digest identifies projected content, not a
+raw-response capture. Execution expiry does not replace the independent retained
+record lifetime, and old finite custody is not extended.
+The opt-in competition plan v4 now binds the expanded query to all four IGDB
+request receipts and reuses guarded acquisition, cancellation and cleanup. The
+automatic C planner accepts competitor identities only against the complete,
+settled/released candidate journal and unchanged target receipts. Missing journals
+cannot prove zero available identities. Duplicate Steam IDs and the subject cap
+produce explicit omissions; the existing 20-item maximum is shared deterministically
+across eligible subjects. Existing A/B query and receipt bytes remain unchanged.
+[Integration regressions](../../backend/tests/unit/test_news_competitor_binding.py)
+cover normal eligible owners, absent target identity, query/version mismatch,
+unknown effects, cleanup/cancellation, duplicate identities and future timestamps.
+The broader local selection passed 327 cases before the final journal guard;
+the affected two-file rerun passed 60, followed by 27 integration cases after
+adding the empty-snapshot/missing-journal case and a validly hashed future record.
+Focused strict typing passes 26 source/fixture files; Ruff and formatting pass.
+An initial regression expected the wrong existing source exception; its corrected
+assertions verify the exact wrapper/cause and zero HTTP calls. Initial focused
+typing omitted three transitive integration fixtures and inferred a coroutine
+too narrowly; the corrected explicit fixture selection and annotation pass.
+The subsequent [shared collection graph](../../backend/tests/unit/test_news_collection_graph.py)
+uses the existing source queue, dispatch receipts and cleanup order for v4.
+Its v3 bundle retains every exact profile-bound identity; v2 bytes omit the new
+field. Publication revalidates originals, custody, successful responses and the
+matching plan/bundle versions. Ordinary known failures preserve independent
+profiles, history and the saved root; unknown dispatch still stops and retains risk.
+Automatic B selection and C planning now share the same comparison rule:
+a verified cross-ID does not establish comparability. Excluded candidates do not
+become news subjects or suppress a qualified subject merely by sharing its AppID.
+The automatic graph is exercised from target acquisition and candidate expansion
+through serialized collection readback to news planning, including failed
+discovery, failed candidates and retained exclusions. Phase acknowledgement in
+these tests is in-memory, not evidence of a durable SQL commit.
+Seven affected collection/publication/accounting test files passed before the
+qualification change. The final four-file affected selection passes 96 cases;
+Ruff/format and strict typing pass 36 source/fixture files. Initial graph fixtures
+failed ten cases by supplying a list to a strict tuple field; the corrected
+fixture passed, and malformed-input cases now use JSON validation without
+serializer warnings. No assertion, runtime gate or dependency was weakened.
+Candidate storage parameters now use the exact plan-owned query; finite and
+continuing A/B requests retain their bytes, while C requests match their expanded
+query and all four request fingerprints. Three affected candidate/collection/
+accounting test files pass, and focused strict typing passes 40 source/fixture
+files. These mocked command acknowledgements do not establish SQL acceptance.
+Durable C registration must still persist/rederive bindings and inspect the
+current journal atomically.
+SQL does not admit the successor versions; product evidence composition, Web/PDF
+and real semantic/live acceptance remain open. No provider/model call, runtime
+route, production policy, schema or configuration changed.
 
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
 and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).

@@ -31,6 +31,7 @@ from game_market_intel.sources.competitive_snapshots import (
     RetainedCompetitiveProfile,
 )
 from game_market_intel.sources.igdb_game_profile import OVERALL_TIMEOUT_SECONDS
+from game_market_intel.sources.igdb_news_identity import RetainedNewsIdentity
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 
 
@@ -184,6 +185,26 @@ class CompetitionSourceTurns:
     async def profile(
         self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
     ) -> RetainedCompetitiveProfile:
+        if self._plan.version == "strategic-competition-plan-v4":
+            raise ResearchCostUnavailable()
+        result = await self._profile(source, use)
+        if not isinstance(result, RetainedCompetitiveProfile):
+            raise ResearchCostUnavailable()
+        return result
+
+    async def news_identity(
+        self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
+    ) -> RetainedNewsIdentity:
+        if self._plan.version != "strategic-competition-plan-v4":
+            raise ResearchCostUnavailable()
+        result = await self._profile(source, use)
+        if not isinstance(result, RetainedNewsIdentity):
+            raise ResearchCostUnavailable()
+        return result
+
+    async def _profile(
+        self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
+    ) -> RetainedCompetitiveProfile | RetainedNewsIdentity:
         if (
             self._profiles_closed
             or use not in self._plan.profiles
@@ -203,6 +224,10 @@ class CompetitionSourceTurns:
             async with self._gate.provider(work):
                 self._check()
                 accounting = _TurnAccounting(self._gate, work, calls, self._accounting)
+                if self._plan.version == "strategic-competition-plan-v4":
+                    return await source.acquire_news_identity(
+                        self._plan, use, accounting, check=self._check
+                    )
                 return await source.acquire(
                     self._plan, use, accounting, check=self._check
                 )

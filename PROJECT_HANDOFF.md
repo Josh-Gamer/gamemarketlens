@@ -75,10 +75,14 @@ B logged in again and reopened the saved report after the temporary window close
 The user's Desktop PDF is verified; its earlier download-event timeout remains
 recorded. The requested PDF readability follow-up now has focused and trilingual
 render evidence: numbered linked citations, muted AI-review notes and price dots
-with gap-aware connecting lines. Material CI/deployment and live re-export are
-pending at this checkpoint. Temporary revision8 remains disabled. Finish this
-batch before a separately bounded formal all_admitted adoption and B's final
-Celeste normal-flow confirmation.
+with gap-aware connecting lines. Corrected actual CI and automatic deployment
+passed; the post-deploy re-export requested a download, with actual new bytes
+pending actual saving to the default Downloads directory. The browser cannot
+currently control the native Save As window. Temporary revision8 remains disabled. The
+[formal activation handoff](docs/project/competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
+has a prepared, offline-checked revision9 switch and recovery path. Finish the PDF
+gate, then renew the bounded window for formal all_admitted adoption and B's
+final Celeste normal-flow confirmation; no migration or account grant is repeated.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time
@@ -89,14 +93,19 @@ the same product request; targeted planning/accounting regressions pass. Local
 known-source completion now proves when both unused C model reservations can be
 released without losing the saved root or unknown costs. Automatic target-news
 planning now uses verified saved Steam identity and explicit identity omissions;
-318 focused cases and 21-file typing pass. Competitor Steam cross-ID projection,
-durable C admission, atomic journal integration and the selected production
-budget remain open.
-The earlier preparation passed corrected actual CI; these local
-increments await the coherent feature batch, and automatic deployment has not
-been observed. This adds no runtime
-route, production integration or real collection, and does not establish real
-semantic quality. The topic retains the failed inventory check and correction.
+318 focused cases and 21-file typing pass. Those preparatory increments are
+included in corrected actual CI and automatic deployment with the PDF batch.
+The later local competitor Steam cross-ID preparation now uses the shared
+collection queue and retains exact identity snapshots. Automatic B selection and
+C planning share comparison eligibility; retained but unqualified candidates do
+not become news subjects. Focused graph/planning/storage-binding regressions and 40-file typing pass;
+exact scope and corrected failures remain at the topic owner. Existing A/B
+query and receipt bytes are preserved. Component delivery does not establish C
+admission. Durable C
+admission, product evidence composition and the selected production budget remain
+open. No runtime
+route, production integration or real collection is added, and real semantic
+quality is not established. The topic preserves failures and exact check scope.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

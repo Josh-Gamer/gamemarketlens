@@ -40,6 +40,11 @@ from game_market_intel.sources.igdb_competitive_profile import (
     IgdbCompetitiveProfileAdapter,
 )
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
+from game_market_intel.sources.igdb_news_identity import (
+    IgdbNewsIdentityAdapter,
+    NewsIgdbProfile,
+    RetainedNewsIdentity,
+)
 
 
 class CollectionAccounting(Protocol):
@@ -84,6 +89,7 @@ class AccountedProfileTransport:
         if use not in plan.profiles:
             raise ResearchCostUnavailable()
         self._use, self._transport, self._accounting = use, transport, accounting
+        self._query = plan.profile_query(use.igdb_id)
         self._check, self._utc, self._clock = check, utc_clock, clock
         self._calls = {
             row.stage: row
@@ -183,11 +189,7 @@ class AccountedProfileTransport:
     async def query_games(
         self, client_id: str, token: str, query: str, *, timeout_seconds: float
     ) -> IdentityHttpResponse:
-        if (
-            client_id != self._client_id
-            or token != self._token
-            or query != IgdbCompetitiveProfileAdapter().build_query(self._use.igdb_id)
-        ):
+        if client_id != self._client_id or token != self._token or query != self._query:
             raise ResearchCostUnavailable()
         return await self._call(
             "games",
@@ -214,7 +216,7 @@ class AccountedProfileTransport:
             self._token = None
 
 
-async def _acquire_competitive_profile(
+async def _acquire_profile(
     plan: CompetitionPlan,
     use: CompetitiveProfileUse,
     credentials: IdentityCredentials | Callable[[], IdentityCredentials],
@@ -225,8 +227,8 @@ async def _acquire_competitive_profile(
     transport: httpx.AsyncBaseTransport | None = None,
     utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     clock: Callable[[], float] = time.monotonic,
-) -> RetainedCompetitiveProfile:
-    """Create the existing source service only after exact current admission."""
+) -> RetainedCompetitiveProfile | RetainedNewsIdentity:
+    """Reuse the guarded token lifecycle for the exact versioned query."""
     check()
     plan.require_current(plan.model_plan.owner_user_id, utc_clock())
     use.authorize(use.igdb_id, utc_clock())
@@ -247,7 +249,9 @@ async def _acquire_competitive_profile(
     service = IgdbGameProfileSourceService(
         wrapped,
         resolved_credentials,
-        adapter=IgdbCompetitiveProfileAdapter(),
+        adapter=IgdbNewsIdentityAdapter()
+        if plan.version == "strategic-competition-plan-v4"
+        else IgdbCompetitiveProfileAdapter(),
         deadline_clock=clock,
         utc_clock=utc_clock,
     )
@@ -259,6 +263,10 @@ async def _acquire_competitive_profile(
     wrapped.require_settled()
     check()
     use.authorize(use.igdb_id, utc_clock())
+    if plan.version == "strategic-competition-plan-v4":
+        if not isinstance(result, NewsIgdbProfile):
+            raise ResearchCostUnavailable()
+        return RetainedNewsIdentity.retain(result, use)
     if not isinstance(result, CompetitiveIgdbProfile):
         raise ResearchCostUnavailable()
     return RetainedCompetitiveProfile.retain(result, use)

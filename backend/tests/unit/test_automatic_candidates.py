@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Callable
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any
+from datetime import timedelta
+from typing import TYPE_CHECKING, Any, Literal
 from unittest.mock import Mock, patch
 from uuid import UUID
 
@@ -27,6 +29,10 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
+from game_market_intel.sources.igdb_competitive_profile import (
+    IgdbCompetitiveProfileAdapter,
+)
+from game_market_intel.sources.igdb_news_identity import IgdbNewsIdentityAdapter
 from game_market_intel.storage.postgresql.automatic_candidate_install import (
     authority_body,
     publication_body,
@@ -44,8 +50,8 @@ from game_market_intel.storage.postgresql.competition_collection_publication imp
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 
 if TYPE_CHECKING:
-    from test_automatic_collection_registration import receipt
     from test_automatic_collection_transition import finished
+    from test_automatic_news_planning import news_policy
     from test_automatic_research_planning import (
         compile,
         context,
@@ -53,10 +59,11 @@ if TYPE_CHECKING:
         policy,
         target,
     )
+    from test_continuing_research_policy import continuing
     from test_strategy_core import NOW
 else:
-    from tests.unit.test_automatic_collection_registration import receipt
     from tests.unit.test_automatic_collection_transition import finished
+    from tests.unit.test_automatic_news_planning import news_policy
     from tests.unit.test_automatic_research_planning import (
         compile,
         context,
@@ -64,19 +71,42 @@ else:
         policy,
         target,
     )
+    from tests.unit.test_continuing_research_policy import continuing
     from tests.unit.test_strategy_core import NOW
 
 
-def prepared() -> tuple[
+def prepared(
+    mode: Literal["finite", "continuing", "news"] = "finite",
+) -> tuple[
     AutomaticResearchPlan,
     AutomaticCollectionBinding,
     AutomaticCollectionRun,
     RetainedCompetitiveProfile,
     dict[str, Any],
 ]:
-    execution = compile(policy())
+    selected = (
+        news_policy(ongoing=True)
+        if mode == "news"
+        else (continuing() if mode == "continuing" else policy())
+    )
+    execution = compile(selected)
     initial = target(execution)
-    prior = receipt().model_copy(update=dict(collection_receipts=finished(initial)))
+    assert initial.plan
+    prior = AutomaticCollectionRun(
+        run_id=UUID(int=10),
+        owner_user_id=execution.owner_user_id,
+        report_id=initial.original_report_id,
+        binding_sha256=initial.sha256,
+        plan=initial.plan,
+        state="collecting",
+        collection_receipts=finished(initial),
+        created_at=NOW,
+        updated_at=NOW,
+        deadline_at=NOW + timedelta(seconds=execution.budget.collection_seconds),
+        closed_at=None,
+        bundle_sha256=None,
+        automatic_budget=execution.budget,
+    )
     source = discovery(initial)
     binding, rows = append_candidate_receipts(
         execution,
@@ -144,8 +174,11 @@ def test_repository_phase_operations_preserve_owner_session_and_scope(
         session.execute.assert_not_called()
 
 
-def test_append_and_read_do_not_commit_or_renew_the_execution() -> None:
-    execution, initial, prior, source, result = prepared()
+@pytest.mark.parametrize("mode", ["finite", "continuing", "news"])
+def test_append_and_read_do_not_commit_or_renew_the_execution(
+    mode: Literal["finite", "continuing", "news"],
+) -> None:
+    execution, initial, prior, source, result = prepared(mode)
     session = Mock(spec=Session)
     with patch(
         "game_market_intel.storage.postgresql.automatic_candidates.risk_command",
@@ -157,6 +190,28 @@ def test_append_and_read_do_not_commit_or_renew_the_execution() -> None:
         assert values["run"] == prior.run_id
         assert source.content.sha256 == hashlib.sha256(values["source"]).hexdigest()
         assert len(values["requests"]) == len(phase.receipt.plan.profiles)
+        adapter = (
+            IgdbNewsIdentityAdapter()
+            if mode == "news"
+            else (IgdbCompetitiveProfileAdapter())
+        )
+        for use, request in zip(
+            phase.receipt.plan.profiles, values["requests"], strict=True
+        ):
+            assert json.loads(request) == {
+                "use": use.model_dump(mode="json"),
+                "query": adapter.build_query(use.igdb_id),
+            }
+            calls = [
+                row.call
+                for row in phase.receipt.collection_receipts
+                if row.call.call_id.startswith(f"igdb-{use.igdb_id}-")
+            ]
+            assert len(calls) == 4
+            assert all(
+                call.request_sha256 == hashlib.sha256(request).hexdigest()
+                for call in calls
+            )
         assert read_phase(session, execution, initial, prior.run_id) == phase
     assert phase.receipt.deadline_at == prior.deadline_at
     assert phase.receipt.automatic_budget == execution.budget

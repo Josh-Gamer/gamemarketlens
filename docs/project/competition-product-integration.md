@@ -2157,10 +2157,67 @@ expected only the three pre-C operations. The correction explicitly includes
 the prepared news operation at 270 seconds; all existing caps remain unchanged.
 All 138 focused B/C budget, remaining-wait, automatic-plan and no-evidence
 completion cases pass, as do the changed test's Ruff/format checks. No production
-code, configuration or assertion strength is relaxed. Corrected material CI,
-automatic deployment and live saved-report re-export remain pending. No
-model/source call, database/configuration operation or temporary-policy restart
-occurred.
+code, configuration or assertion strength is relaxed. Corrected material
+3314db28566399fe947795c28f3f3bde07febdb6 passed
+[CI833](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38825912503):
+14,533 backend cases passed, two skipped; complete Linux/win32 typing each
+covered 1,269 files, with Ruff/format, canonical offline CLI and the final gate
+successful. Unchanged frontend/extension checks were correctly skipped.
+Render automatically deployed the exact SHA as dep-db8mie0u01pc73fqjq7g on
+srv-daj0dkm7bikc73aac6g0, reporting live at2026-10-16T00:02:53Z. No manual
+redeploy or configuration change ran. The post-deploy B reader requested a new
+PDF; the download wait timed out and reset browser control. The page subsequently
+confirmed the download request, but newly saved bytes remain unverified. The
+user requested the effective default Downloads folder instead of Desktop;
+targeted filesystem readback found no new matching file. Browser access to the
+internal download manager was policy-denied. A subsequent supported native
+Save As inspection stopped because the tool could not confidently determine
+the browser URL; no workaround or further app input followed. Saving remains
+pending, not a passed native-download gate. No model/source call,
+database/configuration operation or temporary-policy restart occurred.
+
+#### Formal A/B activation handoff — October 16, 2026
+
+Prepared, not adopted. Reuse SC36, the primary administrator/long-term EN/TW
+acceptance, ordinary B's Hollow Knight path and existing isolation/concurrency
+checks. Finish the actual v25 export check before applying the continuing policy.
+Do not reuse or renew the closed eighth-window markers.
+
+1. Obtain the renewed bounded configuration/acceptance window, retaining the
+   already approved account, source-purpose and budget scope. Freeze current
+   pushed code/CI/live deployment; read source quota/zero-incremental-charge and
+   current account/session eligibility before any real collection.
+2. During a maximum30-minute configuration window, require SC36 and an idle
+   fresh snapshot, disabled revision8/event16, and unchanged six-source grants,
+   daily policy, exemptions, double slot and historical risk. Briefly close
+   general new-research admission. No migration, role, grant, service restart,
+   account change or direct table mutation is part of this configuration.
+3. Through the existing operator function, append revision9/event17 with audience
+   all_admitted, no owner/game allowlist and no arbitrary policy/source expiry.
+   Independently compare canonical bytes/hash, catalog and audit; restore exact
+   original admission. Every request still binds its account, game, permissions,
+   finite plan, model/source limits, fees and task deadline.
+4. In a separate maximum3-hour live confirmation, B uses normal search/selection
+   to generate Celeste Simplified Chinese once, then save/reopen, inspect A/B,
+   artwork/Evidence/PDF and read back complete-success count, settled/held fees,
+   execution release and isolation. Bound this remaining sample to five model
+   calls, USD1.203188 maximum risk, 51 content-source requests and 19 independent
+   artwork requests. These are protective maxima, not expected spending or a
+   retry allowance. Do not repeat primary generation/translation or enable C.
+5. Stop on failed/unknown writes, an eligibility/safety mismatch or failed live
+   acceptance. Before activation, restore original admission. After activation,
+   disable only the exact new policy through its append-only operator function,
+   independently preserve actual fees/risk and restore original admission.
+   Keep SC36, saved reports, sessions and audits; no downgrade or historical
+   settlement. A stopped/expired window needs explicit renewal.
+
+The separate prepared executor accepts revision9 only and compares the closed
+revision8 catalog before writing. Sixteen offline preparation checks passed:
+missing authorization/expired30-minute windows, altered call/risk/source/image
+caps, stopped markers, recovery preservation, slot/limit changes and both roles'
+30-second connection bounds. No database connection, credential access, provider
+call or production write occurred. The native PDF gate and renewed live window
+are still pending; the continuing policy is not enabled by this preparation.
 
 #### Planning-component evidence
 

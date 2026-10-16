@@ -23,9 +23,6 @@ from game_market_intel.research_reports.automatic_research_plan import (
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
-from game_market_intel.sources.igdb_competitive_profile import (
-    IgdbCompetitiveProfileAdapter,
-)
 from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 
@@ -179,9 +176,7 @@ def append_candidates(
                 _bytes(
                     {
                         "use": use.model_dump(mode="json"),
-                        "query": IgdbCompetitiveProfileAdapter().build_query(
-                            use.igdb_id
-                        ),
+                        "query": binding.plan.profile_query(use.igdb_id),
                     }
                 )
                 for use in binding.plan.profiles

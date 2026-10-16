@@ -10,6 +10,9 @@ from uuid import UUID
 import pytest
 
 from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.research_reports.automatic_collection_plan import (
+    append_candidate_receipts,
+)
 from game_market_intel.research_reports.automatic_news_plan import (
     AutomaticNewsBinding,
     bind_automatic_news,
@@ -107,6 +110,29 @@ def derive(
     rows, profile = initial(execution, raw)
     args: dict[str, Any] = dict(target_receipts=rows, discovery=profile, now=READY)
     args.update(changes or {})
+    # This target-only fixture explicitly releases every unattempted competitor
+    # call. An absent candidate journal cannot prove a safe omission.
+    candidate, expanded = append_candidate_receipts(
+        execution,
+        context(execution.owner_user_id.int),
+        execution.policy,
+        target(execution, raw),
+        args["target_receipts"],
+        args["discovery"],
+        now=READY,
+    )
+    initial_ids = {row.call.call_id for row in rows}
+    if (
+        "candidate_receipts" not in args
+        and candidate.plan
+        and any(row.call.call_id not in initial_ids for row in expanded)
+    ):
+        args["candidate_receipts"] = tuple(
+            row
+            if row.call.call_id in initial_ids
+            else CollectionReceipt(call=row.call, state="released")
+            for row in expanded
+        )
     return bind_automatic_news(
         execution,
         ctx or context(execution.owner_user_id.int),

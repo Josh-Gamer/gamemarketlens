@@ -11,15 +11,17 @@ import httpx
 
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.sources.competition_transport import (
     CollectionAccounting,
-    _acquire_competitive_profile,
+    _acquire_profile,
 )
 from game_market_intel.sources.competitive_snapshots import (
     CompetitiveProfileUse,
     RetainedCompetitiveProfile,
 )
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+from game_market_intel.sources.igdb_news_identity import RetainedNewsIdentity
 
 
 class CompetitiveProfileSource:
@@ -49,6 +51,36 @@ class CompetitiveProfileSource:
         *,
         check: Callable[[], None],
     ) -> RetainedCompetitiveProfile:
+        if plan.version == "strategic-competition-plan-v4":
+            raise ResearchCostUnavailable()
+        result = await self._acquire(plan, use, accounting, check=check)
+        if not isinstance(result, RetainedCompetitiveProfile):
+            raise ResearchCostUnavailable()
+        return result
+
+    async def acquire_news_identity(
+        self,
+        plan: CompetitionPlan,
+        use: CompetitiveProfileUse,
+        accounting: CollectionAccounting,
+        *,
+        check: Callable[[], None],
+    ) -> RetainedNewsIdentity:
+        if plan.version != "strategic-competition-plan-v4":
+            raise ResearchCostUnavailable()
+        result = await self._acquire(plan, use, accounting, check=check)
+        if not isinstance(result, RetainedNewsIdentity):
+            raise ResearchCostUnavailable()
+        return result
+
+    async def _acquire(
+        self,
+        plan: CompetitionPlan,
+        use: CompetitiveProfileUse,
+        accounting: CollectionAccounting,
+        *,
+        check: Callable[[], None],
+    ) -> RetainedCompetitiveProfile | RetainedNewsIdentity:
         if not self._guard.acquire(blocking=False):
             raise IgdbGameProfileSourceError(
                 "identity_busy", "A competitive profile request is active.", 409
@@ -60,7 +92,7 @@ class CompetitiveProfileSource:
                     "Competitive token custody is uncertain; collection is disabled.",
                     503,
                 )
-            return await _acquire_competitive_profile(
+            return await _acquire_profile(
                 plan,
                 use,
                 self._credentials,

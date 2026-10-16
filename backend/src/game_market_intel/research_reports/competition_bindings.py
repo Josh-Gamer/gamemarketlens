@@ -76,7 +76,9 @@ def collection_payload(
     bundle = CompetitionBundle.model_validate_json(bundle.model_dump_json())
     receipt = parse_collection_run(receipt.model_dump_json())
     if (
-        bundle.base != expected_base
+        (bundle.schema_version == "strategy_evidence_v3")
+        != (receipt.plan.version == "strategic-competition-plan-v4")
+        or bundle.base != expected_base
         or bundle.base.scope.subjects[0].original_report_id != receipt.report_id
         or bundle.synthetic != receipt.plan.model_plan.cost.synthetic
         or receipt.state != "collecting"

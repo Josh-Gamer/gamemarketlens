@@ -24,6 +24,7 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
+from game_market_intel.sources.igdb_news_identity import RetainedNewsIdentity
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.itad_projection import Closed, ItadBinding
 
@@ -35,6 +36,48 @@ class CandidateDecision(Closed):
         | None
     )
     reason: Text
+
+
+def automatic_candidate_decision(
+    discovery: RetainedCompetitiveProfile, profile: RetainedCompetitiveProfile
+) -> CandidateDecision:
+    """Reuse the automatic B comparison rule; identity alone is insufficient.
+
+    Callers still validate exact discovery membership, current use and custody.
+    Explicit user choices are separate and do not use this automatic rule.
+    """
+    number = profile.content.profile.source_game_id
+    if not all(
+        source.use.model_text and source.use.display and source.use.export
+        for source in (discovery, profile)
+    ):
+        return CandidateDecision(
+            igdb_id=number,
+            role=None,
+            reason="Shared analysis and publication permissions are unavailable.",
+        )
+    target, fields = discovery.content.profile, profile.content.profile
+    platform = set(fields.platforms) & set(target.platforms)
+    genre = set(fields.genres) & set(target.genres)
+    mode = set(fields.game_modes) & set(target.game_modes)
+    if platform and (genre or mode):
+        return CandidateDecision(
+            igdb_id=number,
+            role="experience_reference",
+            reason=(
+                "Provider candidate with a shared platform and at least "
+                "one shared genre or play mode in exact profiles; selected "
+                "in provider order. Commercial competition is unproven."
+            ),
+        )
+    return CandidateDecision(
+        igdb_id=number,
+        role=None,
+        reason=(
+            "The retained profile does not establish a shared platform "
+            "and genre or play mode; comparability remains unproven."
+        ),
+    )
 
 
 class CollectedSubject(Closed):
@@ -82,7 +125,9 @@ class SubjectHistory(Closed):
 
 
 class CompetitionBundle(Closed):
-    schema_version: Literal["strategy_evidence_v2"] = "strategy_evidence_v2"
+    schema_version: Literal["strategy_evidence_v2", "strategy_evidence_v3"] = (
+        "strategy_evidence_v2"
+    )
     # Already owner-read and independently granted via build_bundle().
     base: StrategyBundle
     collected_at: datetime
@@ -92,6 +137,11 @@ class CompetitionBundle(Closed):
     profiles: tuple[RetainedCompetitiveProfile, ...] = Field(max_length=5)
     histories: tuple[SubjectHistory, ...] = Field(max_length=6)
     collection_limitations: tuple[Text, ...] = Field(default=(), max_length=12)
+    # Only C-aware collection carries these exact profile-bound identities.
+    # Omission preserves historical v2 bytes rather than adding an empty field.
+    news_identities: tuple[RetainedNewsIdentity, ...] | None = Field(
+        default=None, max_length=6, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_collection_graph(self) -> Self:
@@ -120,6 +170,26 @@ class CompetitionBundle(Closed):
                 or not set(profile_ids) <= candidates
             ):
                 raise ValueError("Each selected candidate needs its exact-ID profile.")
+        if (self.schema_version == "strategy_evidence_v3") != (
+            self.news_identities is not None
+        ):
+            raise ValueError("News identity custody requires its exact bundle version.")
+        if self.news_identities is not None:
+            identities = {row.content.igdb_id: row for row in self.news_identities}
+            profiles = {
+                row.content.profile.source_game_id: row for row in self.all_profiles
+            }
+            if (
+                len(identities) != len(self.news_identities)
+                or set(identities) != set(profiles)
+                or any(
+                    identities[number].profile != source
+                    for number, source in profiles.items()
+                )
+            ):
+                raise ValueError(
+                    "News identities must match every retained exact profile."
+                )
         scope = self.scope  # also checks total subjects and duplicate identities
         subjects = {row.subject_id: row for row in scope.subjects}
         for profile in self.all_profiles:

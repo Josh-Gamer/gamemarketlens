@@ -21,6 +21,7 @@ from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUs
 from game_market_intel.sources.igdb_competitive_profile import (
     IgdbCompetitiveProfileAdapter,
 )
+from game_market_intel.sources.igdb_news_identity import IgdbNewsIdentityAdapter
 from game_market_intel.sources.itad_history_contract import (
     HISTORY_BYTES,
     HistoryRequest,
@@ -91,6 +92,7 @@ class CompetitionPlan(Closed):
         "strategic-competition-plan-v1",
         "strategic-competition-plan-v2",
         "strategic-competition-plan-v3",
+        "strategic-competition-plan-v4",
     ] = "strategic-competition-plan-v1"
     model_plan: StrategyPlan
     collection_authorization_reference: str = Field(min_length=1, max_length=160)
@@ -103,7 +105,8 @@ class CompetitionPlan(Closed):
     source_retries: Literal[0] = 0
     # V1 retains its historical300-second value for exact saved-data parsing.
     # V2 separates collection from queue/role execution; V3 adds explicit
-    # report-bound retention without changing those execution deadlines.
+    # report-bound retention without changing those execution deadlines. V4
+    # explicitly binds the C cross-identity query, with the same call/byte caps.
     deadline_seconds: int = Field(default=300, ge=300, le=1806)
 
     @model_validator(mode="after")
@@ -114,8 +117,11 @@ class CompetitionPlan(Closed):
         )
         if (
             not uses
-            or (self.version == "strategic-competition-plan-v3")
-            != any(row.retention_until is None for row in uses)
+            or (
+                self.version != "strategic-competition-plan-v4"
+                and (self.version == "strategic-competition-plan-v3")
+                != any(row.retention_until is None for row in uses)
+            )
             or len({row.igdb_id for row in self.profiles}) != len(self.profiles)
             or len({row.request.sha256 for row in self.histories})
             != len(self.histories)
@@ -150,7 +156,18 @@ class CompetitionPlan(Closed):
         return self.version in {
             "strategic-competition-plan-v2",
             "strategic-competition-plan-v3",
+            "strategic-competition-plan-v4",
         }
+
+    def profile_query(self, igdb_id: int) -> str:
+        if igdb_id not in {row.igdb_id for row in self.profiles}:
+            raise ValueError("Profile query is outside the exact collection plan.")
+        adapter = (
+            IgdbNewsIdentityAdapter()
+            if self.version == "strategic-competition-plan-v4"
+            else IgdbCompetitiveProfileAdapter()
+        )
+        return adapter.build_query(igdb_id)
 
     def require_current(self, owner: UUID, now: datetime) -> None:
         self.model_plan.require_current(owner, now)
@@ -162,12 +179,11 @@ class CompetitionPlan(Closed):
     @property
     def calls(self) -> tuple[CollectionCall, ...]:
         rows: list[CollectionCall] = []
-        adapter = IgdbCompetitiveProfileAdapter()
         for profile in self.profiles:
             binding = fingerprint(
                 {
                     "use": profile.model_dump(mode="json"),
-                    "query": adapter.build_query(profile.igdb_id),
+                    "query": self.profile_query(profile.igdb_id),
                 }
             )
             stages: tuple[CollectionStage, ...] = (
