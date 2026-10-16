@@ -12,9 +12,9 @@ from game_market_intel.research_reports.competition_budget import CompetitionBud
 class AutomaticProductBudget(BaseModel):
     model_config = ConfigDict(strict=True, frozen=True, extra="forbid")
 
-    version: Literal["automatic-product-v1", "automatic-product-v2"] = (
-        "automatic-product-v1"
-    )
+    version: Literal[
+        "automatic-product-v1", "automatic-product-v2", "automatic-product-v3"
+    ] = "automatic-product-v1"
     policy_revision: int = Field(ge=1, le=2_147_483_647)
     plan_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     profiles: int = Field(ge=0, le=6)
@@ -35,6 +35,11 @@ class AutomaticProductBudget(BaseModel):
         return self
 
     @property
+    def strategy_model_seconds(self) -> Literal[120, 270]:
+        # V3 is the A/B timing successor; V2 news plans retain their own bounds.
+        return 270 if self.version == "automatic-product-v3" else 120
+
+    @property
     def news_seconds(self) -> int:
         if self.news_subjects is None:
             return 0
@@ -53,8 +58,11 @@ class AutomaticProductBudget(BaseModel):
         if kind != "report":
             raise ValueError("Automatic planning applies only to a new report.")
         if self.profiles + self.histories == 0:
-            return 1800 + self.news_seconds
+            seconds = 1800 + self.strategy_model_seconds - 120
+            return ((seconds + 59) // 60) * 60 + self.news_seconds
         return (
-            CompetitionBudget(self.profiles, self.histories).report_deadline_seconds
+            CompetitionBudget(
+                self.profiles, self.histories, self.strategy_model_seconds
+            ).report_deadline_seconds
             + self.news_seconds
         )

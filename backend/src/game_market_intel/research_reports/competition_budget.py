@@ -7,12 +7,14 @@ inherit a longer deadline merely by importing this module.
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True, slots=True)
 class CompetitionBudget:
     profiles: int
     histories: int
+    strategy_model_seconds: Literal[120, 270] = 120
 
     def __post_init__(self) -> None:
         if (
@@ -21,6 +23,8 @@ class CompetitionBudget:
             or not 0 <= self.profiles <= 6
             or not 0 <= self.histories <= 6
             or self.profiles + self.histories == 0
+            or type(self.strategy_model_seconds) is not int
+            or self.strategy_model_seconds not in (120, 270)
         ):
             raise ValueError("Competition timing requires a finite source inventory.")
 
@@ -37,13 +41,13 @@ class CompetitionBudget:
 
     @property
     def strategy_seconds(self) -> int:
-        # Collection precedes model admission: queue330 + two roles120 + close30.
-        return self.collection_seconds + 480
+        # Collection precedes queue330 + the versioned shared role cap + close30.
+        return self.collection_seconds + 330 + self.strategy_model_seconds + 30
 
     @property
     def report_execution_seconds(self) -> int:
-        # Existing five-stage maximum1740 already contains strategy480.
-        return 1740 + self.collection_seconds
+        # Preserve the frozen1740 baseline; only a successor binds the delta.
+        return 1740 + self.collection_seconds + self.strategy_model_seconds - 120
 
     @property
     def report_deadline_seconds(self) -> int:

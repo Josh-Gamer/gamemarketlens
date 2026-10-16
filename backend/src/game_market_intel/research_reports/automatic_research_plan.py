@@ -37,9 +37,11 @@ class AutomaticResearchPlan(Closed):
     dispatch. Parsing this value alone neither admits nor resumes an execution.
     """
 
-    version: Literal["automatic-research-plan-v1", "automatic-research-plan-v2"] = (
-        "automatic-research-plan-v1"
-    )
+    version: Literal[
+        "automatic-research-plan-v1",
+        "automatic-research-plan-v2",
+        "automatic-research-plan-v3",
+    ] = "automatic-research-plan-v1"
     policy: UniformResearchPolicy
     owner_user_id: UUID
     attempt_id: UUID
@@ -56,10 +58,17 @@ class AutomaticResearchPlan(Closed):
         ProductExecutionContext(
             self.owner_user_id, self.attempt_id, self.request_sha256
         )
-        if (self.version == "automatic-research-plan-v2") != (
-            self.policy.news is not None
-        ) or self.model_plan != self.policy.model_plan(
-            self.owner_user_id, self.created_at
+        expected_version = (
+            "automatic-research-plan-v3"
+            if self.policy.version == "uniform-research-policy-v5"
+            else "automatic-research-plan-v2"
+            if self.policy.news
+            else "automatic-research-plan-v1"
+        )
+        if (
+            self.version != expected_version
+            or self.model_plan
+            != self.policy.model_plan(self.owner_user_id, self.created_at)
         ):
             raise ValueError(
                 "Automatic model inventory differs from the selected policy."
@@ -107,9 +116,7 @@ class AutomaticResearchPlan(Closed):
     @property
     def budget(self) -> AutomaticProductBudget:
         return AutomaticProductBudget(
-            version="automatic-product-v2"
-            if self.policy.news
-            else "automatic-product-v1",
+            version=self.policy.budget_version,
             policy_revision=self.policy.revision,
             plan_sha256=self.sha256,
             profiles=self.policy.maximum_profiles,
@@ -229,7 +236,9 @@ def compile_research_plan(
     if authorization is None or authorization.owner != context.owner_user_id:
         raise SessionAuthorizationRequired()
     plan = AutomaticResearchPlan(
-        version="automatic-research-plan-v2"
+        version="automatic-research-plan-v3"
+        if policy.version == "uniform-research-policy-v5"
+        else "automatic-research-plan-v2"
         if policy.news
         else "automatic-research-plan-v1",
         policy=policy,

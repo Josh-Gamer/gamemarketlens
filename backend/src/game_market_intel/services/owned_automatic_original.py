@@ -192,7 +192,11 @@ class OwnedAutomaticOriginal:
         )
         # Same queue + two-role allowance as the collected path, bounded by the
         # original product lease; no retry or replay refreshes the product end.
-        total_end = min(execution.deadline_at, self._clock() + timedelta(seconds=480))
+        total_end = min(
+            execution.deadline_at,
+            self._clock()
+            + timedelta(seconds=330 + execution.model_plan.deadline_seconds + 30),
+        )
         deadline = time.monotonic() + (total_end - self._clock()).total_seconds()
         retention_end = total_end
 

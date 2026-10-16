@@ -88,6 +88,7 @@ def admit_administration_principal(
         "gml-security-v34-report-custody",
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
+        "gml-security-v37-strategy-timing",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -100,6 +101,7 @@ def admit_administration_principal(
         "gml-security-v34-report-custody",
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
+        "gml-security-v37-strategy-timing",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

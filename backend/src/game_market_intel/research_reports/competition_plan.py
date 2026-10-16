@@ -93,6 +93,7 @@ class CompetitionPlan(Closed):
         "strategic-competition-plan-v2",
         "strategic-competition-plan-v3",
         "strategic-competition-plan-v4",
+        "strategic-competition-plan-v5",
     ] = "strategic-competition-plan-v1"
     model_plan: StrategyPlan
     collection_authorization_reference: str = Field(min_length=1, max_length=160)
@@ -107,7 +108,8 @@ class CompetitionPlan(Closed):
     # V2 separates collection from queue/role execution; V3 adds explicit
     # report-bound retention without changing those execution deadlines. V4
     # explicitly binds the C cross-identity query, with the same call/byte caps.
-    deadline_seconds: int = Field(default=300, ge=300, le=1806)
+    # V5 binds A/B strategic-plan-v2 timing with unchanged collection calls.
+    deadline_seconds: int = Field(default=300, ge=300, le=1956)
 
     @model_validator(mode="after")
     def finite_authority(self) -> Self:
@@ -117,8 +119,14 @@ class CompetitionPlan(Closed):
         )
         if (
             not uses
+            or (self.version == "strategic-competition-plan-v5")
+            != (self.model_plan.version == "strategic-plan-v2")
             or (
-                self.version != "strategic-competition-plan-v4"
+                self.version
+                not in {
+                    "strategic-competition-plan-v4",
+                    "strategic-competition-plan-v5",
+                }
                 and (self.version == "strategic-competition-plan-v3")
                 != any(row.retention_until is None for row in uses)
             )
@@ -143,7 +151,9 @@ class CompetitionPlan(Closed):
             300
             if self.version == "strategic-competition-plan-v1"
             else CompetitionBudget(
-                len(self.profiles), len(self.histories)
+                len(self.profiles),
+                len(self.histories),
+                self.model_plan.deadline_seconds,
             ).strategy_seconds
         )
         if self.deadline_seconds != expected:
@@ -157,6 +167,7 @@ class CompetitionPlan(Closed):
             "strategic-competition-plan-v2",
             "strategic-competition-plan-v3",
             "strategic-competition-plan-v4",
+            "strategic-competition-plan-v5",
         }
 
     def profile_query(self, igdb_id: int) -> str:

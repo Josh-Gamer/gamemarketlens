@@ -1,7 +1,7 @@
 """Budget admission for the current finite product plan, not a lease extension.
 
 The root's 270 seconds include its bounded source acquisition. Strategy uses its
-120-second plan; news and translation each use a 270-second operation cap.
+versioned120/270-second plan; news and translation use a270-second operation cap.
 Every remaining operation reserves 30 seconds for transaction/publication/close work.
 Only later operations need another queue wait; the current one is rechecked at
 binding, every queue claim and immediately before its fee reservation.
@@ -14,6 +14,9 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
 from game_market_intel.research_reports.model_execution import ExecutionKind
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
 
@@ -45,8 +48,11 @@ def remaining_execution_seconds(attempt: ProductAttempt, kind: ExecutionKind) ->
     if kind not in operations:
         raise ModelQueueUnavailable("queue_expired")
     remaining = operations[operations.index(kind) :]
+    operation_seconds = dict(OPERATION_SECONDS)
+    if isinstance(attempt.execution_budget, AutomaticProductBudget):
+        operation_seconds["strategy"] = attempt.execution_budget.strategy_model_seconds
     return (
-        sum(OPERATION_SECONDS[item] + COMPLETION_SECONDS for item in remaining)
+        sum(operation_seconds[item] + COMPLETION_SECONDS for item in remaining)
         + (len(remaining) - 1) * QUEUE_WAIT_SECONDS
     )
 

@@ -165,6 +165,7 @@ def password_catalog_snapshot(
     if revision in {
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
+        "gml-security-v37-strategy-timing",
     }:
         from game_market_intel.storage.postgresql.ordinary_research_catalog import (
             ordinary_research_snapshot,
@@ -420,7 +421,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v36-product-expiry":
+    if revision == "gml-security-v37-strategy-timing":
+        from game_market_intel.storage.postgresql import strategy_timing_catalog
+
+        strategy_timing_catalog.admit_strategy_timing_catalog(connection)
+        return
+    elif revision == "gml-security-v36-product-expiry":
         from game_market_intel.storage.postgresql import product_expiry_recovery_catalog
 
         product_expiry_recovery_catalog.admit_product_expiry_catalog(connection)

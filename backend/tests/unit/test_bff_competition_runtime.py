@@ -81,6 +81,7 @@ def configuration(enabled: bool = True) -> BffApplicationConfiguration:
         "gml-security-v34-report-custody",
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
+        "gml-security-v37-strategy-timing",
     ],
 )
 @pytest.mark.parametrize("enabled", [False, True])

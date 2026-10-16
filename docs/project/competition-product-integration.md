@@ -2191,8 +2191,10 @@ No model/source call, production write or policy restart was needed.
 
 #### Formal A/B activation handoff — October 16, 2026
 
-Prepared, not adopted. Reuse SC36, the primary administrator/long-term EN/TW
-acceptance, ordinary B's Hollow Knight path and existing isolation/concurrency
+The configuration window completed; the live window expired without final
+normal-flow confirmation, and approved recovery disabled revision9. Reuse SC36,
+the primary administrator/long-term EN/TW acceptance, ordinary B's Hollow Knight
+path and existing isolation/concurrency
 checks. The actual v25 file/content/layout checks above now pass; browser
 completion-event/native Save As coverage remains unobserved. Include that precise
 scope in the renewed-window approval. Do not reuse the closed eighth-window markers.
@@ -2202,11 +2204,11 @@ scope in the renewed-window approval. Do not reuse the closed eighth-window mark
    pushed code/CI/live deployment; read source quota/zero-incremental-charge and
    current account/session eligibility before any real collection.
 2. During a maximum30-minute configuration window, require SC36 and an idle
-   fresh snapshot, disabled revision8/event16, and unchanged six-source grants,
+   fresh snapshot, disabled revision9/event18, and unchanged six-source grants,
    daily policy, exemptions, double slot and historical risk. Briefly close
    general new-research admission. No migration, role, grant, service restart,
    account change or direct table mutation is part of this configuration.
-3. Through the existing operator function, append revision9/event17 with audience
+3. Through the existing operator function, append revision10/event19 with audience
    all_admitted, no owner/game allowlist and no arbitrary policy/source expiry.
    Independently compare canonical bytes/hash, catalog and audit; restore exact
    original admission. Every request still binds its account, game, permissions,
@@ -2225,18 +2227,192 @@ scope in the renewed-window approval. Do not reuse the closed eighth-window mark
    Keep SC36, saved reports, sessions and audits; no downgrade or historical
    settlement. A stopped/expired window needs explicit renewal.
 
-The separate prepared executor accepts revision9 only and compares the closed
-revision8 catalog before writing. Sixteen offline preparation checks passed:
+The previous executor accepted revision9 only and compared the closed
+revision8 catalog before writing. Its sixteen offline preparation checks passed:
 missing authorization/expired30-minute windows, altered call/risk/source/image
 caps, stopped markers, recovery preservation, slot/limit changes and both roles'
 30-second connection bounds. No database connection, credential access, provider
 call or production write occurred. Actual v25 bytes are now checked as recorded
 above. The user approved the renewed 30-minute configuration / three-hour live
 window, including that download-observation limit and the existing five-call,
-USD1.203188, 51-content-request / 19-image-request caps. It has not started.
-First deliver the coordinated Web/PDF reader correction; then freeze its actual
-deployed SHA in the preflight. The continuing policy is not enabled by this
-preparation.
+USD1.203188, 51-content-request / 19-image-request caps.
+
+The coordinated reader version7d07ef5d8af29906e2626a9fe65d23f8ab0e147f passed
+[complete CI838 and automatic deployment](reader-facing-research-pdf.md#october-16-reader-hierarchy-and-pdf-v26).
+That owner preserves the prior failures, exact deployment and unchanged-browser
+acceptance scope. No additional reader-layout or zoom check was required.
+
+The renewed configuration window began08:38:19Z. An idle SC36 preflight passed;
+admission closed08:40:41Z, revision9/event17 committed08:42:04Z, two-connection
+catalog/audit/byte readback passed08:42:55Z, and original admission was restored
+08:45:19Z. The all_admitted policy has no owner/game allowlist or arbitrary expiry;
+its SHA256 is82e3936a29c7cc1ea98c17da1778040263d1e29fc1f969068a58315e6d3aae91.
+Held531144000 and spent436696960 units were unchanged; no migration, new grant,
+quota or account change occurred. The separate live window expired11:45:19Z
+without final B login/normal-flow acceptance. No new report, model, content-source
+or artwork request was initiated by this task. The expired-window marker was
+recorded11:45:39Z; the approved exact-policy recovery ran once and independently
+verified revision9 disabled/event18 at11:46:43.278837Z. Only uniform control and
+its append-only event changed; all other snapshot fields, including original
+general admission, saved reports, SC36, held531144000 and spent436696960, were
+unchanged. Public readiness returned204 at11:47:36Z. No service restart, account
+change, migration, historical settlement or automatic retry occurred.
+Configuration validation passed; final B live acceptance did not run and remains
+incomplete. A new window needs explicit renewal; do not replay these markers.
+Phase receipts and the retained memory-only credential holder belong to the
+task's bounded formal-adoption evidence directory; no credentials enter this
+record. Retaining access does not renew production or real-call authority.
+
+After B reported a new login, the existing account page independently displayed
+B as signed in (October16 09:28 America/New_York authentication, idle boundary
+10:28 and absolute boundary13:28). This is a session observation, not renewed
+activation authority. A separate revision10 successor is prepared against the
+exact disabled revision9/event18 recovery receipt. Its sixteen offline window,
+budget, connection and preservation checks pass with zero database connections
+or real calls. The first import-only check lacked the backend tools path; the
+corrected worktree-local invocation passed without dependency changes. Evidence
+is in task directory gml-ab-renewed-0d542f7d-2541-45f5-a1f2-5010021e49c5.
+The updated checklist above retains the same 30-minute configuration/three-hour
+live windows and five-call/USD1.203188/source/artwork ceilings. The user approved
+this renewal. The old memory holder was pinned to revision9 and could not safely
+execute the successor; the user supplied the same existing connections to a new
+revision10 holder after six synthetic channel checks. Credentials remain only
+in process memory. The clean published checkout import audit passed for 613
+repository modules, without database connections.
+
+Revision10 configuration started13:48:36Z; read-only preflight passed13:49:13Z,
+admission closed13:50:19Z, activation passed13:51:15Z, independent two-connection
+readback passed13:52:08Z, and original admission was restored13:53:42Z. The exact
+policy hash is02b21e3c822e5b3027ac04fad2d9f1ab1647ea79255d545c085b9b02ee1c80d4.
+Held531144000 and spent436696960 units were unchanged. The policy is all_admitted
+with no arbitrary expiry; SC36, roles, grants and quotas are unchanged. Readiness
+returned204 at13:54:35Z. The existing exact-commit CI/Render evidence is reused;
+a new Render UI read required login and adds no new deployment observation.
+The earlier mistaken /readyz probe returned404; the configured /health/ready
+endpoint passed before and after configuration. B selected the verified Celeste
+through normal search and submitted exactly one Simplified Chinese request
+2aed053c-59eb-4652-adb6-d3deb39ff969. It closed partial at13:58:49.777242Z; saved
+root report-3f4d0c4c5667 reopens, but strategic review and language did not complete.
+The synthesis fee settled at8253050 nanoUSD; review was released without charge
+and translation remained not_requested. The generation connection encountered
+ERR_SSL_PROTOCOL_ERROR, but same-request status recovery reached the terminal
+result without redispatch. The saved presentation returned404; no Simplified
+PDF or final artwork acceptance is claimed. Render subsequently identified the
+server-side failure separately: strategic operation f50193b6-b440-4018-9aa5-c7fde49e2da3
+started13:57:04.696914Z and completed13:58:49.055180Z (104358ms). The completed
+response settled normally. At13:58:49.563563Z, request8d56fcb8-a257-4110-a04b-f584e1c2d6e3
+failed at cost_provider.py:282: the shared120-second strategic plan had less
+than the required30 seconds left for a new paid dispatch. Review was therefore
+rejected before its POST. This is a timing-budget mismatch, not a synthesis
+JSON/semantic failure or evidence that the browser TLS error cancelled the server.
+A bounded read of the exact OpenAI response corroborated completed synthesis;
+raw input/output is not retained in this record.
+
+Offline characterization covers89.999/90.0/90.001/104.358-second synthesis:
+review is allowed only when the30-second floor remains; settled synthesis
+costs stay settled and the rejected review produces no second POST. All32
+strategy-provider tests, focused Ruff/format and corrected two-file typing
+passed. An initial typing invocation omitted the source import root and failed;
+the corrected invocation used the worktree src path. These checks characterize
+the existing failure and protection, not a delivered timing correction. A
+versioned successor must coordinate strategic, queue and total product budgets
+without changing the already-bound120-second plans or lowering the dispatch floor.
+
+The local timing successor now binds strategic-plan-v2/270seconds through
+uniform-research-policy-v5, automatic-research-plan-v3, automatic-product-v3 and
+strategic-competition-plan-v5. The existing270-second shared model-operation
+cap and300-second running queue lease are reused, not extended. With the approved
+four-profile/one-history inventory, the complete request budget becomes2580seconds
+(previously2400), including the unchanged queue/completion allowances and minute
+rounding. Both the collected and original-only paths clip this budget to the
+original product and session deadlines. Old versions retain120seconds and their
+original bytes/hashes; no live policy or historical request is rewritten.
+Model/output/source ceilings, five-call maximum andUSD1.203188 risk are unchanged.
+This bound is not a claim that every provider call will finish within it.
+
+Focused offline acceptance passes204 cases across the new timing test and nine
+existing planning, provider, queue, continuing-policy and collection test files.
+Coverage includes the exact104.358-second reproduction, the unchanged30-second
+second-dispatch floor, shorter parent deadlines, explicit version mixing refusal,
+current/future owners, unchanged source/cost inventory, session admission and
+external permission expiry. Ruff/format passes13 touched files; focused typing
+passes13 files after explicitly including the integration-test import root
+(two earlier narrowed invocations failed to resolve those existing helpers).
+SC37/r6st0068 now coordinates the SQL validators, immutable request/collection
+bindings, dispatch and publication deadlines. It changes26 existing function
+bodies and one version constraint, with no new object, grant, authority row or
+historical data rewrite. Its frozen catalog is
+3dec3cf3f0f3513658d6cb8627de794a6f8da0123ea1171956be00ee16931e60.
+
+Isolated PostgreSQL18.6 task a8f6f2fa7048 passes37 named checks: atomic rollback,
+independent catalog/data readback, admission/active/bound-work refusal,28
+Python/SQL budget combinations, exact replay, version substitution refusal,
+restricted startup consumers and finite/manual custody. At synthetic135seconds,
+the new plan permits review/publication while old120-second plans still reject
+dispatch. At271seconds the new plan rejects dispatch/publication; already
+incurred known review fees still settle and unused holds/slots release.
+Optional source failures preserve valid root evidence; finite-only snapshots
+still expire. Result SHA256:
+bfb4adcfe7e00c7399e8ccb3f61cf811bccc183930ab9ec150d070abd7ea7eec.
+
+The existing protected HTTP verifier, extended with --continuing --ordinary
+--timing, passes administrator/en, newly eligible ordinary/zh-CN, long-term/zh-TW
+and partial translation-failure cases (task e207275aba63). Real PostgreSQL,
+simulated providers, immutable saved reopening/replay, structural PDF, exact
+fees, released occupancy and cross-owner denial are covered. Disabling policy
+or revoking research qualification does not remove lawful saved reads.
+Result SHA256:
+ca6475a9a38cc7e52d9c1ffbcf78b4aef2f984d6cfe0a371743eef268a52a9b9.
+These are not live-model quality, browser rendering or hosted-capacity results.
+Both task databases are stopped; task-local receipts are retained.
+
+Retained unsuccessful preparations:4f9263e225e0 (SQL signature spelling),
+1c88299161c3 (JSON fixture validator), b507bec78a60 (inspect acknowledgement
+assertion), bf64251c7556 (unclosed synthetic parent),872f004b3f1b (verifier
+Alembic-table lookup),982d6e26e05a (missing return after exact SC37 password
+admission). Each was corrected before the next bounded run. Component/capture
+passes c547880dc4a8,3070d3d54eb2,a02be26e2a59 do not replace final migration
+acceptance. Review also corrected timing-version coupling to finite custody.
+The final38-file Ruff/format checks and21-source-file focused typing pass;
+99 affected compatibility/migration-head unit cases pass. Two verifier-format
+failures were corrected without changing assertions. Existing204 focused cases
+remain applicable. Complete typing/backend acceptance belongs to material CI.
+
+The concrete next adoption is proposed, not approved or executed:
+1. After exact material CI and automatic deployment, require fresh SC36 catalog,
+   disabled revision10/event20, original admission and no active, queued,
+   recovery-leased or bound unclosed work. Preserve current fees/unknown risk,
+   reports, account rights, source grants and quota values.
+2. In a separately renewed maximum30-minute window, close new admission, stop
+   the existing service, atomically migrate SC36→SC37, then independently read
+   catalog/head/data/ACLs twice before resuming service.
+3. Append revision11/all_admitted with uniform-research-policy-v5 and unchanged
+   source/model/cost inventory; independently compare exact canonical bytes,
+   audit and derived270/2580-second budgets, then restore original admission.
+   Reuse existing permissions; no C enablement or old-plan renewal.
+4. Separately renew at most three hours for B's one normal Celeste/zh-CN request:
+   maximum five model calls, USD1.203188 risk,51 content and19 artwork requests.
+   Check full success, saved reopening, lawful artwork, PDF, accounting and
+   isolation; reuse unchanged administrator/long-term evidence.
+5. Any unsafe preflight or failure stops the window. Before commit, rollback.
+   After commit, retain SC37 and close only the exact new uniform policy,
+   restoring original admission and keeping report/fee/audit state. Compatible
+   code continues reading old saved plans. Do not downgrade or retry the
+   stopped request. New windows require explicit renewal.
+
+Actual CI, deployment and production adoption of this successor remain pending.
+
+The failure stopped the live window. Exact-policy recovery independently
+verified revision10 disabled/event20 at14:01:49.421765Z with original general
+admission true and SC36 unchanged. Held risk remained531144000; settled total
+increased to448013110, a11316150-nanoUSD (USD0.01131615) actual increment. Reports,
+fees and audit records remain. No new migration, grant or automatic retry ran.
+Formal activation is not accepted. The task evidence directory retains phase,
+request and recovery receipts; a renewed live window requires explicit approval.
+Management reauthentication subsequently returned the fixed401 callback page;
+its exact rejection cause is not yet established, and repeated browser diagnostic
+commands timed out. Do not conflate this with a wrong password or with the
+separate SSL error.
 
 #### Planning-component evidence
 

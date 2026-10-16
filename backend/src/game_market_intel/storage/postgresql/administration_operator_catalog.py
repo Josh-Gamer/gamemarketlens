@@ -14,6 +14,7 @@ from game_market_intel.storage.postgresql import (
     ordinary_research_catalog,
     product_expiry_recovery_catalog,
     report_custody_catalog,
+    strategy_timing_catalog,
 )
 from game_market_intel.storage.postgresql.account_export import Connection
 from game_market_intel.storage.postgresql.research_cost_catalog import (
@@ -34,6 +35,7 @@ def admit_operator_administration_catalog(
     report_custody: bool = False,
     ordinary_research: bool = False,
     product_expiry: bool = False,
+    strategy_timing: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -49,12 +51,16 @@ def admit_operator_administration_catalog(
                 report_custody,
                 ordinary_research,
                 product_expiry,
+                strategy_timing,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if product_expiry:
+    if strategy_timing:
+        catalog = strategy_timing_catalog
+        expected = strategy_timing_catalog.STRATEGY_TIMING_SHA256
+    elif product_expiry:
         catalog = product_expiry_recovery_catalog
         expected = product_expiry_recovery_catalog.PRODUCT_EXPIRY_SHA256
     elif ordinary_research:

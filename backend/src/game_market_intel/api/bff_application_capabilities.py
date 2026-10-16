@@ -82,6 +82,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v34-report-custody", ()),
     ("gml-security-v35-ordinary-research", ()),
     ("gml-security-v36-product-expiry", ()),
+    ("gml-security-v37-strategy-timing", ()),
 )
 
 

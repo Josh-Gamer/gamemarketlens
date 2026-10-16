@@ -49,8 +49,9 @@ from tools.verification.research_trial_http import PREPARE, SEARCH
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output, *, continuing=False, ordinary=False):
+def verify(resources, output, *, continuing=False, ordinary=False, timing=False):
     assert not ordinary or continuing
+    assert not timing or (ordinary and continuing)
     install(resources, output)
     admin, runtime, *_, owners = resources
     sources = Sources()
@@ -61,7 +62,9 @@ def verify(resources, output, *, continuing=False, ordinary=False):
         session_policy=V3,
         all_accounts=True,
     )
-    policy = activate(resources, continuing=continuing, ordinary=ordinary)
+    policy = activate(
+        resources, continuing=continuing, ordinary=ordinary, timing=timing
+    )
     qualify = qualify_with_adoption if ordinary else qualify_ordinary
 
     def counts():
@@ -89,12 +92,16 @@ def verify(resources, output, *, continuing=False, ordinary=False):
         async with diagnostic_lifespan(app):
             with admin.connect() as c:
                 assert c.scalar(text("SELECT gmi.security_contract_version()")) == (
-                    "gml-security-v35-ordinary-research"
-                    if ordinary
+                    "gml-security-v37-strategy-timing"
+                    if timing
                     else (
-                        "gml-security-v34-report-custody"
-                        if continuing
-                        else "gml-security-v33-automatic-research"
+                        "gml-security-v35-ordinary-research"
+                        if ordinary
+                        else (
+                            "gml-security-v34-report-custody"
+                            if continuing
+                            else "gml-security-v33-automatic-research"
+                        )
                     )
                 )
             async with httpx.AsyncClient(
@@ -191,6 +198,11 @@ def verify(resources, output, *, continuing=False, ordinary=False):
                     assert execution.owner_user_id == owners[index]
                     assert execution.attempt_id == identity
                     assert current.execution_budget == execution.budget
+                    if timing:
+                        assert execution.version == "automatic-research-plan-v3"
+                        assert execution.budget.version == "automatic-product-v3"
+                        assert execution.model_plan.version == "strategic-plan-v2"
+                        assert execution.model_plan.deadline_seconds == 270
                     assert (
                         current.closed_at is not None and current.original is not None
                     )
@@ -258,9 +270,10 @@ def verify(resources, output, *, continuing=False, ordinary=False):
                     assert len(collection.plan["histories"]) == 1
                     if continuing:
                         assert execution.policy.expires_at is None
-                        assert (
-                            collection.plan["version"]
-                            == "strategic-competition-plan-v3"
+                        assert collection.plan["version"] == (
+                            "strategic-competition-plan-v5"
+                            if timing
+                            else "strategic-competition-plan-v3"
                         )
                         assert all(
                             p["retention_until"] is None
@@ -423,9 +436,13 @@ def verify(resources, output, *, continuing=False, ordinary=False):
     assert all(client.closed for client in clients)
     result = dict(
         scope=(
-            "SC35 ordinary admission"
-            if ordinary
-            else ("SC34 continuing policy" if continuing else "SC33 finite policy")
+            "SC37 strategic timing"
+            if timing
+            else (
+                "SC35 ordinary admission"
+                if ordinary
+                else ("SC34 continuing policy" if continuing else "SC33 finite policy")
+            )
         )
         + " protected HTTP + real PostgreSQL + synthetic provider transports",
         saved_reads_after_membership_revoked=ordinary,
@@ -452,8 +469,10 @@ def main():
     parser.add_argument("--continuing", action="store_true")
     parser.add_argument("--concurrent", action="store_true")
     parser.add_argument("--ordinary", action="store_true")
+    parser.add_argument("--timing", action="store_true")
     args = parser.parse_args()
     assert not args.ordinary or (args.continuing and not args.concurrent)
+    assert not args.timing or (args.ordinary and args.continuing)
     if not args.child:
         result = subprocess.run(
             [
@@ -470,6 +489,7 @@ def main():
                 *(["--continuing"] if args.continuing else []),
                 *(["--concurrent"] if args.concurrent else []),
                 *(["--ordinary"] if args.ordinary else []),
+                *(["--timing"] if args.timing else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -495,6 +515,7 @@ def main():
                 args.output,
                 continuing=args.continuing,
                 ordinary=args.ordinary,
+                timing=args.timing,
             )
 
 

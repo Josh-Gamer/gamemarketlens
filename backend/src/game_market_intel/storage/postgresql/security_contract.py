@@ -61,6 +61,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v33-automatic-research",
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
+        "gml-security-v37-strategy-timing",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

@@ -96,7 +96,9 @@ def _plan(
     ):
         raise ValueError("Automatic collection exceeds the frozen execution budget.")
     return CompetitionPlan(
-        version="strategic-competition-plan-v4"
+        version="strategic-competition-plan-v5"
+        if execution.model_plan.version == "strategic-plan-v2"
+        else "strategic-competition-plan-v4"
         if policy.news is not None
         else "strategic-competition-plan-v3"
         if any(use.retention_until is None for use in profiles)
@@ -108,7 +110,7 @@ def _plan(
         profiles=profiles,
         histories=histories,
         deadline_seconds=CompetitionBudget(
-            len(profiles), len(histories)
+            len(profiles), len(histories), execution.model_plan.deadline_seconds
         ).strategy_seconds,
     )
 

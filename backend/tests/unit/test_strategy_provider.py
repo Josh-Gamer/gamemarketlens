@@ -232,8 +232,13 @@ class Transport:
         return raw
 
 
-def execute(fault: str | None = None) -> tuple[StrategyCostClient, Transport, Ledger]:
-    policy = plan()
+def execute(
+    fault: str | None = None,
+    *,
+    selected_plan: StrategyPlan | None = None,
+    execution_deadline: float | None = None,
+) -> tuple[StrategyCostClient, Transport, Ledger]:
+    policy = selected_plan or plan()
     ledger = Ledger()
     transport = Transport(ledger, fault)
     client = StrategyCostClient(
@@ -242,6 +247,7 @@ def execute(fault: str | None = None) -> tuple[StrategyCostClient, Transport, Le
         ResearchCostOperation(UUID(int=152), OWNER, policy.cost),
         policy,
         check=lambda: policy.require_current(OWNER, NOW),
+        execution_deadline=execution_deadline,
     )
     return client, transport, ledger
 
@@ -497,3 +503,52 @@ def test_provider_wait_respects_strategy_deadline_without_replay(
     assert isinstance(client.failure, ModelResponseWaitExpired)
     assert ledger.spent == 0
     assert ledger.states == {"extraction": "dispatched", "synthesis": "reserved"}
+
+
+@pytest.mark.parametrize(
+    ("synthesis_seconds", "review_expected"),
+    [(89.999, True), (90.0, True), (90.001, False), (104.358, False)],
+)
+def test_settled_synthesis_preserves_review_dispatch_floor(
+    monkeypatch: pytest.MonkeyPatch,
+    synthesis_seconds: float,
+    review_expected: bool,
+) -> None:
+    """Reproduce the live timing boundary without waiting or calling a provider."""
+    clock = [1000.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    client, transport, ledger = execute()
+    create = transport.create
+
+    def delayed_create(**request: Any) -> dict[str, Any]:
+        raw = create(**request)
+        if request["text"]["format"]["name"] == "StrategySynthesisContent":
+            clock[0] += synthesis_seconds
+        return raw
+
+    monkeypatch.setattr(transport, "create", delayed_create)
+
+    def run() -> None:
+        generate_strategy(
+            bundle(),
+            client=client,
+            model="synthetic-model",
+            run_id=UUID(int=152),
+            clock=lambda: NOW,
+            check=lambda: None,
+        )
+
+    if review_expected:
+        run()
+        assert client.failure is None
+    else:
+        with pytest.raises(ProviderExecutionError):
+            run()
+        assert isinstance(client.failure, ResearchCostUnavailable)
+        assert not isinstance(client.failure, ResearchCostUncertain)
+    assert len(transport.requests) == (2 if review_expected else 1)
+    assert ledger.spent == (880 if review_expected else 440)
+    assert ledger.states == {
+        "extraction": "settled",
+        "synthesis": "settled" if review_expected else "reserved",
+    }

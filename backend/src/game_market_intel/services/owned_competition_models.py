@@ -302,7 +302,12 @@ class OwnedCompetitionModels:
             total_end = min(
                 execution.deadline_at,
                 receipt.created_at
-                + timedelta(seconds=receipt.collection_seconds + 480),
+                + timedelta(
+                    seconds=receipt.collection_seconds
+                    + 330
+                    + plan.model_plan.deadline_seconds
+                    + 30
+                ),
             )
         remaining = (total_end - self._clock()).total_seconds()
         deadline = time.monotonic() + remaining

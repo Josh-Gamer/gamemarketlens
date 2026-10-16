@@ -41,7 +41,9 @@ def competition_collection_window(
     if not plan.supports_collection_lifecycle or type(translation_required) is not bool:
         raise ResearchCostUnavailable()
     owner = plan.model_plan.owner_user_id
-    budget = CompetitionBudget(len(plan.profiles), len(plan.histories))
+    budget = CompetitionBudget(
+        len(plan.profiles), len(plan.histories), plan.model_plan.deadline_seconds
+    )
     # Translation's own queue330, execution270 and close30 remain independent.
     required = budget.strategy_seconds + (630 if translation_required else 0)
     required_end = now + timedelta(seconds=required)

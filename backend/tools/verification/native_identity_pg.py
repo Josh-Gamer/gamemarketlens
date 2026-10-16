@@ -46,22 +46,22 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 
 def snapshot_data(admin):
+    """Preserve every row and field with one data round trip, not one per table."""
     with admin.connect() as c:
-        tables = (
-            c.execute(text("SELECT tablename FROM pg_tables WHERE schemaname='gmi'"))
-            .scalars()
-            .all()
-        )
-        return {
-            table: c.execute(
-                text(
-                    f"SELECT to_jsonb(t) FROM gmi.{table} t ORDER BY to_jsonb(t)::text"
-                )
-            )
-            .scalars()
-            .all()
-            for table in tables
-        }
+        tables = c.scalars(
+            text("SELECT tablename FROM pg_tables WHERE schemaname='gmi'")
+        ).all()
+        if not tables:
+            return {}
+        quote = c.dialect.identifier_preparer.quote
+        statements = [
+            f"SELECT :table_{index}, "
+            "COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb) "
+            f"FROM gmi.{quote(table)} t"
+            for index, table in enumerate(tables)
+        ]
+        parameters = {f"table_{index}": table for index, table in enumerate(tables)}
+        return dict(c.execute(text(" UNION ALL ".join(statements)), parameters).all())
 
 
 def verify(resources, output, *, catalog_only):

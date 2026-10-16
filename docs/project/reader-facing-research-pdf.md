@@ -58,8 +58,15 @@ still expected the now-collapsed source-description matrix to be immediately
 visible. The correction checks its initial collapsed state, clicks its localized
 disclosure, then retains the visible figure/table and exact export assertions.
 All 17 owning-file cases and frontend typing pass locally. Runtime bytes and
-browser/PDF evidence are unchanged. Corrected CI and automatic deployment remain
-required; no production window has started.
+browser/PDF evidence are unchanged. Corrected commit
+7d07ef5d8af29906e2626a9fe65d23f8ab0e147f passed
+[complete CI838](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38872026036)
+at08:29:30Z: 14,638 backend tests (two skipped), 1,622 frontend tests,
+162 extension tests, Linux/win32 typing, builds, static gates and offline CLI.
+Original Render service srv-daj0dkm7bikc73aac6g0 automatically deployed that exact
+commit as dep-db8u0rbbc2fs738sro2g, observed Live around08:33Z with readiness204.
+The [subsequent A/B configuration window](competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
+is a separate adopted change with final normal-flow confirmation still pending.
 
 Retained failures: an initial new frontend test used a fixture without a
 recommendation; it now uses the recommendation fixture. Three old PDF assertions
@@ -97,7 +104,7 @@ sample at the same export time, so its visual evidence remains applicable. The
 first comparison used the Python-object validator for JSON input and failed
 before rendering; the corrected JSON validation and digest comparison passed.
 This is a local exact-saved-data export, not a new hosted download or native
-Acrobat interaction. Corrected CI/deployment are pending at this checkpoint. The earlier
+Acrobat interaction. Corrected CI/deployment passed as recorded above. The earlier
 v25 default-Downloads evidence and native Save As/completion-event omissions
 remain owned by the A/B integration record. The intermittent login-domain SSL
 failure later reached a successful protected read, but its root cause is still

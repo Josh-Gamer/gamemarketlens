@@ -41,6 +41,24 @@ original general admission enabled and all execution/queue counts zero. SC36,
 settled fees and historical held risk531144000 remain unchanged. The linked owner retains
 precise window limits, migration, CI/deployment, failures and accounting evidence.
 
+October16 UTC: the approved [formal A/B configuration](competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
+advanced to revision9/event17 for all_admitted; independent readback passed08:42:55Z
+and original general admission was restored08:45:19Z. Final B Celeste normal-flow
+acceptance could not start before the bounded window expired. Approved recovery
+independently verified revision9 disabled/event18 at11:46:43Z, preserving all
+other snapshot fields, including original admission, reports and fees. Readiness
+returned204 at11:47:36Z. SC36, grants and quotas are unchanged; no new model/source
+call ran. The subsequently approved revision10/event19 was independently read
+back13:52:08Z. B's single Celeste request saved a partial English root, then
+failed before strategic review: synthesis used104.358 seconds of the shared
+120-second plan, leaving less than the30-second dispatch floor. Exact recovery
+independently verified revision10 disabled/event20 at14:01:49.421765Z, original
+admission true and SC36 unchanged. Actual fees increased byUSD0.01131615;
+historical held risk remained531144000 nanoUSD. Saved records and fees remain.
+The linked owner retains the request, trace, failed acceptance and recovery
+evidence. Formal acceptance remains incomplete; corrected production adoption
+and further paid acceptance require a renewed window.
+
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
 retains the unexpected build-filter clearing and restoration. The later

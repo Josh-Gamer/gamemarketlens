@@ -79,14 +79,24 @@ with gap-aware connecting lines. Corrected actual CI and automatic deployment
 passed. The actual v25 Hollow Knight bytes were found in the default Downloads
 folder under a temporary name, verified and copied byte-for-byte to a regular PDF
 filename. Content, links and affected rendered pages pass; browser completion and
-native Save As coverage remain unobserved. Temporary revision8 remains disabled. The
-[formal activation handoff](docs/project/competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
-has a prepared, offline-checked revision9 switch and recovery path. The user
-approved its renewed bounded configuration/live window; it has not started.
-First finish the [Web/PDF reader hierarchy](docs/project/reader-facing-research-pdf.md#october-16-reader-hierarchy-and-pdf-v26):
-local checks, exact saved-PDF review and user-confirmed Chrome 200% acceptance
-pass; Git/CI and deployment remain pending. Then perform formal all_admitted adoption and B's
-final Celeste normal-flow confirmation. No migration or account grant is repeated.
+native Save As coverage remain unobserved. The coordinated
+[Web/PDF reader hierarchy](docs/project/reader-facing-research-pdf.md#october-16-reader-hierarchy-and-pdf-v26)
+has passed complete CI and automatic deployment; unchanged browser/PDF evidence
+is reused. The [formal activation](docs/project/competition-product-integration.md#formal-ab-activation-handoff--october-16-2026)
+validated revision9/all_admitted configuration, but the live window expired
+before final B Celeste confirmation. Approved exact-policy recovery is verified;
+the strategy is disabled and prior admission, reports and fees are preserved.
+The renewed revision10 window passed configuration readback, but the one
+approved B Celeste request ended partial before strategic review/translation.
+Exact-policy recovery disabled revision10 and restored original admission;
+reports, settled fees and prior unknown risk remain. Formal acceptance failed.
+Render isolated the failure to the shared120-second strategic deadline after
+a104.358-second synthesis. The versioned270-second timing successor and coordinated
+request budgets pass focused, isolated SC37 migration and protected HTTP checks,
+including old-plan expiry, settlement, finite custody and three account classes.
+Actual CI and production adoption remain open. Preserve old bound plans, settled fees and
+the30-second dispatch floor. Another live window requires explicit renewal.
+Management reauthentication remains an independent unresolved issue.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time
