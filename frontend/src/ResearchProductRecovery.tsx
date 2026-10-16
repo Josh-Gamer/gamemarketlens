@@ -36,27 +36,35 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
   const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
   if (workflow.kind !== "protected" || !visible.length) return null;
   return <div className={styles.notices}>{visible.map(row =>
-    <ActivityStatus key={row.requestId} busy={row.phase === "reading"} tabIndex={-1}>
-      <p><UiText text={recoveryMessage(row)} /></p>
-      <p><UiText text="Request reference: {id}" values={{ id: row.requestId }} /></p>
-      <div className={styles.actions + " gml-action-row"}>
-        {(row.phase === "unavailable" || row.phase === "waiting" && row.reads >= 60) &&
-          <Button type="button" disabled={!ready} onClick={event => {
-            event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
-            void store.refresh(row.requestId);
-          }}><UiText text="Retry status read" /></Button>}
-        {row.status?.report_id && <Link to={"/reports/" + row.status.report_id} onClick={event => {
-          if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey &&
-              !event.shiftKey && !event.altKey) store.prepareReportOpening(row.requestId);
-        }}><UiText text="Open saved report" /></Link>}
-        {row.phase === "finished" && <Button type="button" disabled={!ready} onClick={() => {
-          store.dismiss(row.requestId);
-          const target = ["research-heading", "recent-reports-heading", "account-session-status"]
-            .map(id => document.getElementById(id))
-            .find(element => element && !element.closest("[hidden], [inert], [aria-hidden='true']"));
-          target?.focus({ preventScroll: true });
-        }}><UiText text="Dismiss request notice" /></Button>}
-      </div>
-    </ActivityStatus>
+    <ResearchProductNotice key={row.requestId} row={row} />
   )}</div>;
+}
+
+/** Reuse the verified outcome beside the originating action; never dispatch here. */
+export function ResearchProductNotice({ row, dismissible = true }: {
+  row: ProductRecovery; dismissible?: boolean;
+}) {
+  const workflow = useReportWorkflow(), store = workflow.products, ready = workflow.current();
+  return <ActivityStatus busy={row.phase === "reading"} tabIndex={-1}>
+    <p><UiText text={recoveryMessage(row)} /></p>
+    <p><UiText text="Request reference: {id}" values={{ id: row.requestId }} /></p>
+    <div className={styles.actions + " gml-action-row"}>
+      {(row.phase === "unavailable" || row.phase === "waiting" && row.reads >= 60) &&
+        <Button type="button" disabled={!ready} onClick={event => {
+          event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
+          void store.refresh(row.requestId);
+        }}><UiText text="Retry status read" /></Button>}
+      {row.status?.report_id && <Link to={"/reports/" + row.status.report_id} onClick={event => {
+        if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey &&
+            !event.shiftKey && !event.altKey) store.prepareReportOpening(row.requestId);
+      }}><UiText text="Open saved report" /></Link>}
+      {dismissible && row.phase === "finished" && <Button type="button" disabled={!ready} onClick={() => {
+        store.dismiss(row.requestId);
+        const target = ["research-heading", "recent-reports-heading", "account-session-status"]
+          .map(id => document.getElementById(id))
+          .find(element => element && !element.closest("[hidden], [inert], [aria-hidden='true']"));
+        target?.focus({ preventScroll: true });
+      }}><UiText text="Dismiss request notice" /></Button>}
+    </div>
+  </ActivityStatus>;
 }

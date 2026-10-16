@@ -2378,7 +2378,9 @@ The final38-file Ruff/format checks and21-source-file focused typing pass;
 failures were corrected without changing assertions. Existing204 focused cases
 remain applicable. Complete typing/backend acceptance belongs to material CI.
 
-The concrete next adoption is proposed, not approved or executed:
+The following SC37/revision11 adoption and one-request acceptance were approved
+on October16 (call_316bbdf565f34060b4bdf05892d74dc7). The executed outcome is
+recorded below; this retained checklist does not authorize another window:
 1. After exact material CI and automatic deployment, require fresh SC36 catalog,
    disabled revision10/event20, original admission and no active, queued,
    recovery-leased or bound unclosed work. Preserve current fees/unknown risk,
@@ -2400,7 +2402,23 @@ The concrete next adoption is proposed, not approved or executed:
    code continues reading old saved plans. Do not downgrade or retry the
    stopped request. New windows require explicit renewal.
 
-Actual CI, deployment and production adoption of this successor remain pending.
+Material5e525d8af1a0610f01ab0e9fac08508b06f6d3c2 passed
+[CI839/job117055047330](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38925260425)
+at15:43:44Z:14,659 backend tests, two existing skips, both complete typing targets
+(1280files), Ruff/format, canonical offline CLI and required-step guard.
+Frontend/extension steps were not applicable, not newly passed. The original
+Render service automatically deployed this exact commit in1m35s as
+dep-db94cch42hec7388mv1g and was independently observed Live on October16.
+The clean adoption worktree also passed82 focused tests without the C drafts.
+The task-local executor passed28 window/phase/fee/source checks, and its
+database-side digest batching matched the prior algorithm on isolated synthetic
+PostgreSQL including RLS, nulls, JSON, empty tables and quoted identifiers.
+An initial local runner attempt failed before Python started because its Node
+context lacked process; an explicit minimal environment corrected that runner.
+No production connection or window was opened during preparation. The subsequent
+renewal approval is retained in the task-local adoption package. Private
+connections were accepted into its pinned memory holder before execution.
+Code delivery alone does not activate the feature.
 
 The failure stopped the live window. Exact-policy recovery independently
 verified revision10 disabled/event20 at14:01:49.421765Z with original general
@@ -2413,6 +2431,84 @@ Management reauthentication subsequently returned the fixed401 callback page;
 its exact rejection cause is not yet established, and repeated browser diagnostic
 commands timed out. Do not conflate this with a wrong password or with the
 separate SSL error.
+
+#### SC37 adoption outcome and observation-window repair
+
+Status: production adoption evidence and an open corrective slice, October16 UTC.
+The configuration window opened15:57:50.989Z with a16:27:50.989Z deadline.
+Fresh preflight passed15:58:37.415977Z; admission closed16:02:46.154122Z,
+the original Render service was suspended, and drain passed16:04:49.586630Z.
+Migration committed16:07:04.693766Z as SC37/r6st0068 /
+gml-security-v37-strategy-timing. All111 prior table digests were preserved;
+26 existing functions and one constraint changed, with no new object or grant.
+Independent two-connection readback passed16:08:42.913635Z; catalog authority
+SHA-256 was8137d29172940ae55c4ece90018085aeed44bcae21e613b3c1fc97838e1f12d1.
+
+Revision11/all_admitted was activated16:10:05.575120Z and independently verified
+16:10:53.509492Z. Policy v5 hash was
+1d5c17409e592baebacf9bd2de1ba2b40df25105764cca1a64aec249f5055731;
+expiry was null, C remained off, and derived strategic/request budgets were270/2580s.
+The original service srv-daj0dkm7bikc73aac6g0 resumed Live on5e525d8 as
+dep-db94pk2jnfac73aiq260 (1m38s); readiness returned204 at16:13:27.318Z.
+Original general admission was independently restored16:14:49.494580Z.
+
+The live window opened16:15:40.441Z, with a maximum19:15:40.441Z deadline.
+B used normal Celeste search, exact identity selection and one Simplified Chinese
+Generate action. Product c441b488-665c-41c7-b3e4-ae8ed890c924 ended partial
+at16:20:18Z and retained report-81586021d430. The strategic synthesis reply
+was complete after57.417s, well inside the new deadline. The bound response
+resp_07c1a1e912d1ae19006ad24e891d8487d08af2d64b8a9d37d4 passed the SDK envelope
+schema but failed Wording.numeric_anchors at findings[3].text: English placed
+22 observations before its ISO date window; both Chinese versions placed that
+same count after the same dates. This was a positional false rejection, not a
+manual cancellation or another strategic timeout. Scoped OpenAI Logs inspection
+and in-memory offline parsing established the cause; no complete input or raw
+model output was copied into repository evidence. HTTP diagnostic reference:
+654313b4-0a72-4b85-bb0a-4e6a747dc1a2.
+
+Failure stopped the window. Exact recovery independently verified revision11
+disabled/event22 at16:21:06.867641Z, original admission true, SC37 retained and
+all11 execution/queue counts zero. Historical held risk stayed531144000;
+settled total became457942885 nanoUSD. Incremental actual cost wasUSD0.009929775:
+root extraction0.002006675, root synthesis0.000764675, strategic synthesis0.007158425.
+Strategic review and translation were not dispatched. Management readback at
+16:27:24Z independently confirmed settled dispatched stages and released slots
+for event eb24ace2-f55e-41fd-bb0a-ce50a760b27e; no notification was marked read.
+The partial report was not deleted. Reopening, artwork/PDF and full formal
+acceptance of this request were NOT PASSED; the stopped window cannot be reused.
+
+The user's screenshot exposed a separate presentation defect: the verified
+partial outcome was above the viewport, while the generation area only showed
+a generic navigation announcement. The corrective slice reuses the same request
+notice beside its originating action, including its saved-report link, without
+additional polling or dispatch. Dismissal/account clearing still removes the
+bound notice; unrelated errors remain visible.
+
+The numeric correction binds only an explicitly named observation count and its
+ordered, valid ISO date window as one comparison unit. All other digit ordering,
+exact values, repetitions, price/range and calendar checks remain; this is not
+arbitrary numeric sorting or semantic translation approval. Previously accepted
+saved wording remains readable. The exact failed response now parses offline;
+no live retry or publication follows from that result.
+
+Focused verification:116 backend cases (count/date/price mutations, ambiguous or
+duplicated ranges, both strategic roles, exact settlement and saved roundtrip),
+29 frontend cases (in-place outcomes, no redispatch and account isolation),
+three-file focused mypy, frontend typecheck and changed-file Ruff/format passed.
+Initial formatting failures were corrected. The exact-edit postcheck reported a
+nonunique replacement fragment after the write; independent complete diff/readback
+confirmed the intended one-site edit. The reused offline App fixture passes
+English/Simplified/Traditional desktop checks under user-confirmed Chrome100%,
+320/390/640 CSS-pixel reflow, keyboard focus, saved-report navigation/back and
+light/dark presentation, with no overflow or browser console errors. Status
+checks do not redispatch. The Vite fixture scan reported an unrelated stale
+finite-risk fixture import; on-demand compilation of the tested fixture worked.
+Real200% was not independently verified: this local notice change triggers no
+global typography/layout, breakpoint, fixed navigation or modal gate. Narrow
+reflow is not claimed as zoom. PDF layout and full local suites are NOT RERUN;
+complete applicable suites remain material-CI owned. Existing C drafts remain
+outside this correction. Material CI/deployment are pending. No new database/
+configuration/model/source call ran.
 
 #### Planning-component evidence
 

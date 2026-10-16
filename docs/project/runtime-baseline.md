@@ -59,6 +59,18 @@ The linked owner retains the request, trace, failed acceptance and recovery
 evidence. Formal acceptance remains incomplete; corrected production adoption
 and further paid acceptance require a renewed window.
 
+Later October16 UTC: [SC37 adoption and recovery](competition-product-integration.md#sc37-adoption-outcome-and-observation-window-repair)
+committed16:07:04.693766Z as r6st0068/gml-security-v37-strategy-timing;
+independent catalog/ACL and111-table preservation passed16:08:42.913635Z.
+Original service resumed Live on5e525d8 and original admission was restored.
+Revision11/all_admitted passed independent readback, but one B Celeste request
+saved a partial report after a numeric word-order false rejection, not a timeout.
+Exact recovery at16:21:06.867641Z disabled revision11/event22, kept original
+admission true and SC37, and verified all execution/queue counts zero. Actual
+fees increased byUSD0.009929775; held risk stayed531144000 nanoUSD. Management
+independently confirmed settled calls and released slots. Full formal A/B
+acceptance remains incomplete; the closed window grants no further live retry.
+
 October13 UTC: Render's separately approved shutdown allowance is 300 seconds.
 The [shutdown receipt](deployment-documentation-maintenance.md#shutdown-adoption-proposal--not-applied)
 retains the unexpected build-filter clearing and restoration. The later

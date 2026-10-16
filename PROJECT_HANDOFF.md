@@ -94,9 +94,20 @@ Render isolated the failure to the shared120-second strategic deadline after
 a104.358-second synthesis. The versioned270-second timing successor and coordinated
 request budgets pass focused, isolated SC37 migration and protected HTTP checks,
 including old-plan expiry, settlement, finite custody and three account classes.
-Actual CI and production adoption remain open. Preserve old bound plans, settled fees and
-the30-second dispatch floor. Another live window requires explicit renewal.
-Management reauthentication remains an independent unresolved issue.
+Actual CI839 and automatic deployment passed. The approved SC37 migration and
+independent catalog/data readback are complete; service and original admission
+were restored. Revision11's single B Celeste request saved a partial report,
+but the strategic validator rejected unchanged observation-count/date-window
+values after natural Chinese word-order changes. Exact recovery disabled
+revision11/event22 with no active work; all three dispatched model stages settled.
+Management reauthentication subsequently succeeded and independently confirmed
+these fees and released slots. The earlier intermittent login failure is not
+proven resolved. The [SC37 outcome and repair](docs/project/competition-product-integration.md#sc37-adoption-outcome-and-observation-window-repair)
+now owns the exact evidence. The bounded numeric-equivalence correction and
+in-place generation outcome pass focused tests and local browser acceptance;
+material CI and automatic deployment are still pending.
+Do not retry or reactivate the closed window. Preserve old plans, historical
+unknown risk, partial reports and the30-second dispatch floor.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time

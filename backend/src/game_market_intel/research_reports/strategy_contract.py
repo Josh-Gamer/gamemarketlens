@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Self
 
@@ -49,6 +49,33 @@ _MONTH_NAMES = (
 _NAMED_MONTH = re.compile(r"\b(" + "|".join(_MONTH_NAMES) + r")\b", re.IGNORECASE)
 _CHINESE_MONTH = re.compile(r"(?<![0-9.,])(0?[1-9]|1[0-2])\s*月")
 _DIGITS = re.compile(r"[0-9]+(?:[.,][0-9]+)*")
+_ISO_DAY = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+_OBSERVATION_WINDOW_EN = re.compile(
+    rf"(?<![0-9.,-])(?P<count>[0-9]+) observations from "
+    rf"(?P<start>{_ISO_DAY}) to (?P<end>{_ISO_DAY})(?![0-9-])",
+    re.IGNORECASE,
+)
+_OBSERVATION_WINDOW_ZH = re.compile(
+    rf"(?<![0-9-])(?P<start>{_ISO_DAY})\s*至\s*(?P<end>{_ISO_DAY})"
+    r"\s*的期[间間][记記][录錄]\s*(?P<count>[0-9]+)\s*次[观觀]察"
+)
+
+
+def _observation_windows(
+    text: str, *, chinese: bool = False
+) -> list[tuple[int, int, str]]:
+    """Bind one explicit count to its ordered dates, independent of word order."""
+    pattern = _OBSERVATION_WINDOW_ZH if chinese else _OBSERVATION_WINDOW_EN
+    windows = []
+    for match in pattern.finditer(text):
+        first, last = match["start"], match["end"]
+        try:
+            if date.fromisoformat(first) > date.fromisoformat(last):
+                continue
+        except ValueError:
+            continue
+        windows.append((match.start(), match.end(), f"{match['count']}/{first}/{last}"))
+    return windows
 
 
 def _english_months(text: str) -> list[tuple[int, int, str]]:
@@ -72,14 +99,17 @@ def _english_months(text: str) -> list[tuple[int, int, str]]:
 
 
 def _numeric_anchors(
-    text: str, months: list[tuple[int, int, str]]
+    text: str,
+    months: list[tuple[int, int, str]],
+    windows: list[tuple[int, int, str]],
 ) -> list[tuple[str, str]]:
-    # Sort text positions, never values: ordering and repeated anchors stay binding.
+    # Sort positions, never values. Only a named observation window is atomic.
     tokens = [(start, ("month", value)) for start, _, value in months]
+    tokens.extend((start, ("observation_window", value)) for start, _, value in windows)
     tokens.extend(
         (match.start(), ("number", match[0]))
         for match in _DIGITS.finditer(text)
-        if not any(start <= match.start() < end for start, end, _ in months)
+        if not any(start <= match.start() < end for start, end, _ in months + windows)
     )
     return [token for _, token in sorted(tokens)]
 
@@ -123,10 +153,11 @@ class Wording(Closed):
     def numeric_anchors(self) -> Self:
         digits = _DIGITS.findall(self.en)
         months = _english_months(self.en)
-        anchors = _numeric_anchors(self.en, months)
+        windows = _observation_windows(self.en)
+        anchors = _numeric_anchors(self.en, months, windows)
         for text in (self.zh_cn, self.zh_tw):
             # Preserve the existing acceptance/read contract for saved wording.
-            # Only a digit mismatch can use the narrow calendar-month fallback.
+            # A mismatch can use only explicit calendar/window equivalences.
             if _DIGITS.findall(text) == digits:
                 continue
             translated_months = (
@@ -137,7 +168,10 @@ class Wording(Closed):
                 if months
                 else []
             )
-            if _numeric_anchors(text, translated_months) != anchors:
+            translated_windows = (
+                _observation_windows(text, chinese=True) if windows else []
+            )
+            if _numeric_anchors(text, translated_months, translated_windows) != anchors:
                 raise ValueError("Language presentations changed numeric anchors.")
         return self
 

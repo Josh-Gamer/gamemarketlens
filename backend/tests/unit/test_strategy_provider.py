@@ -32,9 +32,19 @@ from game_market_intel.research_reports.strategy_provider import (
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 if TYPE_CHECKING:
-    from test_strategy_core import NOW, FakeResponses, bundle
+    from test_strategy_core import (
+        NOW,
+        FakeResponses,
+        bundle,
+        observation_window_wording,
+    )
 else:
-    from tests.unit.test_strategy_core import NOW, FakeResponses, bundle
+    from tests.unit.test_strategy_core import (
+        NOW,
+        FakeResponses,
+        bundle,
+        observation_window_wording,
+    )
 
 OWNER = UUID(int=151)
 
@@ -173,6 +183,8 @@ class Transport:
             "numeric_parallel",
             "calendar",
             "calendar_changed",
+            "observation_window",
+            "observation_window_changed",
         }:
             value = parsed.model_dump(mode="json")
             wording = (
@@ -201,6 +213,10 @@ class Transport:
                 )
                 if fault == "calendar_changed":
                     wording["zh_cn"] = "8 月的观察不能视为现价。"
+            if fault in {"observation_window", "observation_window_changed"}:
+                wording.update(observation_window_wording())
+                if fault == "observation_window_changed":
+                    wording["zh_cn"] = wording["zh_cn"].replace("22 次", "23 次")
             raw["output"][0]["content"][0]["text"] = json.dumps(value)
         if fault in {
             "overlap",
@@ -319,7 +335,15 @@ def test_failure_never_replays_or_erases_known_usage(fault: str) -> None:
 @pytest.mark.parametrize("stage", ["extraction", "synthesis"])
 @pytest.mark.parametrize(
     "fault",
-    ["schema", "numeric", "numeric_order", "calendar_changed", "refusal", "empty"],
+    [
+        "schema",
+        "numeric",
+        "numeric_order",
+        "calendar_changed",
+        "observation_window_changed",
+        "refusal",
+        "empty",
+    ],
 )
 def test_settled_invalid_result_is_not_unknown_cost(stage: str, fault: str) -> None:
     client, transport, ledger = execute(fault)
@@ -445,6 +469,33 @@ def test_calendar_month_equivalence_survives_settlement_and_saved_strategy(
     assert presentation.en == "The July observation is not a current price."
     assert presentation.zh_cn == "7 月的观察不能视为现价。"
     assert presentation.zh_tw == "7 月的觀察不能視為現價。"
+    assert len(transport.requests) == 2
+    assert ledger.spent == 880
+    assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
+    assert client.failure is None
+
+
+@pytest.mark.parametrize("stage", ["extraction", "synthesis"])
+def test_bound_window_word_order_reaches_review_and_saved_strategy(stage: str) -> None:
+    from game_market_intel.research_reports.strategy_figures import SavedStrategy
+
+    client, transport, ledger = execute("observation_window")
+    transport.fault_stage = stage
+    result = generate_strategy(
+        bundle(),
+        client=client,
+        model="synthetic-model",
+        run_id=UUID(int=152),
+        clock=lambda: NOW,
+        check=lambda: None,
+    )
+    presentation = (
+        result.artifact.synthesis.findings[0].text
+        if stage == "extraction"
+        else result.artifact.review.decisions[0].reason
+    )
+    assert presentation.model_dump() == observation_window_wording()
+    assert SavedStrategy.model_validate_json(result.model_dump_json()) == result
     assert len(transport.requests) == 2
     assert ledger.spent == 880
     assert ledger.states == {"extraction": "settled", "synthesis": "settled"}

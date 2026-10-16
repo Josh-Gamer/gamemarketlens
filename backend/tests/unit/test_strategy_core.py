@@ -436,6 +436,89 @@ def test_calendar_months_do_not_turn_modal_or_action_words_into_numbers() -> Non
     Wording(en="The July observation.", zh_cn="七月的观察。", zh_tw="七月的觀察。")
 
 
+def observation_window_wording() -> dict[str, str]:
+    return wording(
+        "On 2030-10-10: USD 4.99, previously USD 19.99, 75% off; "
+        "expiry 2030-10-24. The log records 22 observations from "
+        "2029-10-16 to 2030-10-16, ranging from USD 4.99 to USD 19.99.",
+        "2030-10-10：USD 4.99，原价 USD 19.99，优惠 75%；"
+        "到期 2030-10-24。记录在 2029-10-16 至 2030-10-16 的期间记录 "
+        "22 次观察，价格范围为 USD 4.99 至 USD 19.99。",
+        "2030-10-10：USD 4.99，原價 USD 19.99，優惠 75%；"
+        "到期 2030-10-24。記錄在 2029-10-16 至 2030-10-16 的期間記錄 "
+        "22 次觀察，價格範圍為 USD 4.99 至 USD 19.99。",
+    )
+
+
+def test_bound_observation_window_allows_natural_chinese_word_order() -> None:
+    text = observation_window_wording()
+    validated = Wording(**text)
+    assert validated.model_dump() == text
+    assert Wording.model_validate_json(validated.model_dump_json()) == validated
+
+
+@pytest.mark.parametrize("language", ["zh_cn", "zh_tw"])
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("22", "23"),
+        ("22", "022"),
+        ("22", ""),
+        ("2029-10-16", "2029-10-17"),
+        ("2030-10-16", "2030-10-17"),
+        ("2029-10-16 至 2030-10-16", "2030-10-16 至 2029-10-16"),
+        ("2029-10-16", "2029-02-30"),
+        ("4.99", "5.99"),
+        ("19.99", "19.990"),
+        ("75%", "70%"),
+        ("USD 4.99 至 USD 19.99", "USD 19.99 至 USD 4.99"),
+    ],
+)
+def test_observation_window_preserves_count_dates_and_surrounding_values(
+    language: str, old: str, new: str
+) -> None:
+    text = observation_window_wording()
+    text[language] = text[language].replace(old, new)
+    with pytest.raises(ValidationError, match="changed numeric anchors"):
+        Wording(**text)
+
+
+@pytest.mark.parametrize(
+    "translated",
+    [
+        "2029-10-16 至 2030-10-16。22 次观察。",
+        "2029-10-16 至 2030-10-16 的期间记录 22 次观察。22 次观察。",
+        "2029-10-16 至 2030-10-16 的期间记录 22 次观察。USD 4.99。",
+        "2030-02-30 至 2030-03-16 的期间记录 22 次观察。",
+    ],
+)
+def test_observation_window_does_not_sort_unbound_or_extra_numbers(
+    translated: str,
+) -> None:
+    with pytest.raises(ValidationError, match="changed numeric anchors"):
+        Wording(
+            en="22 observations from 2029-10-16 to 2030-10-16.",
+            zh_cn=translated,
+            zh_tw="2029-10-16 至 2030-10-16 的期間記錄 22 次觀察。",
+        )
+
+
+def test_multiple_observation_windows_cannot_exchange_counts_or_positions() -> None:
+    english = (
+        "22 observations from 2029-10-16 to 2030-10-16; "
+        "3 observations from 2029-01-01 to 2030-01-01."
+    )
+    first = "2029-10-16 至 2030-10-16 的期间记录 22 次观察"
+    second = "2029-01-01 至 2030-01-01 的期间记录 3 次观察"
+    Wording(en=english, zh_cn=first + second, zh_tw=first + second)
+    for changed in (
+        second + first,
+        first.replace("22", "3") + second.replace("3 次", "22 次"),
+    ):
+        with pytest.raises(ValidationError, match="changed numeric anchors"):
+            Wording(en=english, zh_cn=changed, zh_tw=first + second)
+
+
 def test_language_numeric_change_rejected() -> None:
     with pytest.raises(ValidationError):
         Wording(en="Price 20", zh_cn="价格 30", zh_tw="價格 20")
