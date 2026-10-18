@@ -47,10 +47,10 @@ v29 PDF was reviewed, including the corrected heading/comparison and links.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
 The [capacity preparation](docs/project/queue-fairness-capacity.md#product-queue-proposal--october18)
-aligns the compute reference and corrects queue/translation waiting copy; focused
-local checks passed and actual delivery is pending. The user requests measurement
-and bounded durable-queue work for public multi-user use; 20 is an example, not a
-fixed user ceiling. Current limits remain unchanged. The
+has reached safe delivery: compute reference and queue/translation waiting copy
+passed focused checks, complete actual CI and automatic deployment. The user
+requests measurement and bounded durable-queue work for public multi-user use;
+20 is an example, not a fixed user ceiling. Current limits remain unchanged. The
 [resource assessment](docs/project/deployment-documentation-maintenance.md#resource-assessment--october18)
 remains partial until comparable resource/overlap evidence exists. Production
 migration, privileges and limit changes need an exact separately approved window.
@@ -96,9 +96,13 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Deliver the reference/wait-copy batch, then measure resource overlap and
-   implement the bounded durable queue under the user's latest instruction.
-   Exercise bursts and sustained multi-user arrivals; freeze limits from evidence.
+1. The approved task-only Linux setup and standalone PDF measurement are complete;
+   [resource evidence](docs/project/deployment-documentation-maintenance.md#local-linux-renderer-results)
+   does not justify increasing PDF caps. Measure HTTP/database/research/read/PDF
+   overlap next. The updated Goal requires durable queue implementation, adoption
+   and normal user acceptance; a proposal alone cannot close it. Prepare the precise
+   restructuring boundary, exercise bursts and sustained arrivals, and freeze limits
+   from evidence. No hosted stress or paid window is open.
    Keep production concurrency, fees and access unchanged until precise adoption
    approval, independent readback and appropriate effect verification.
    Reader acceptance and A/B adoption evidence are complete within their stated

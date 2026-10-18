@@ -20,22 +20,100 @@ around 17:24 UTC. These UI observations establish neither a workload peak nor a
 latency distribution. Response-time percentiles and autoscaling remain gated by
 workspace Pro; no purchase, instance change or configuration write was made.
 
-Current code keeps one PDF render per process, a 192 MiB render-child limit,
-12-second rendering and a 24-second image-preparation/export budget. Linux CPU
-allowance is 15 seconds; up to three bounded images are prepared. No upgrade
+Current code keeps one PDF render per process, a 192 MiB render-child address-space
+limit on Linux (RLIMIT_AS, not RSS), 12-second rendering and a 24-second
+image-preparation/export budget. Linux CPU allowance is 15 seconds; up to three
+bounded images are prepared. No upgrade
 implicitly changes these limits. The October 13 Windows figures below and the
 later successful saved-report exports are useful regressions, not measurements
 of overlapping research and PDF load on this Linux service.
 
-Next measurement uses large English/Simplified/Traditional reports and bounded
-images, separately recording preparation/render latency, parent/child peak RSS,
-CPU and errors. Combine simulated-provider research with saved reads and one PDF
-in a resource-constrained Linux fixture; then distinguish any hosted observation
-on existing saved reports from that simulation. No new paid research or source
-collection is authorized by a load fixture. Measure connection pressure and
-queue/model/source wait independently of CPU/memory. Retain one worker/instance,
-current pools, private no-store and time/fee/session protections unless evidence
-and separate production approval justify a specific adjustment.
+Read-only Shell sampling around18:00–18:06 UTC on instance z7tpd (dd23c712)
+confirmed Debian12/Python3.13.11, cgroup CPU100000/100000 and memory2147483648
+bytes. Current memory was300929024bytes; cumulative instance peak368697344bytes;
+OOM/max events were zero. The Python process reported296216KiB RSS. These are
+low-load observations, not a workload-attributed peak or throughput test. A
+metadata probe initially failed because of shell quoting; its corrected read
+succeeded. No credentials, environment values or process arguments were read.
+The shell was exited before the later automatic deployment.
+
+The separately approved one-time Linux setup completed on October18. Native Git
+archive supplied only tracked backend files at4fca9d83; the unchanged dependency
+manifest was built on official Python3.13.11-slim-bookworm. The seven observed
+Render versions were constrained: SQLAlchemy2.0.55, FastAPI0.146.0, httpx0.28.1,
+Pydantic2.13.5, ReportLab5.0.1, Pillow12.3.0 and Uvicorn0.54.0. Other resolved
+packages have a recorded inventory, not a claim of full production equality.
+No build failure, dependency repair, host/WSL setting or production change occurred.
+
+Base digest: sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0.
+Measured image ID: sha256:43ce58ef22422ae84d6bb1d8e6421be5522c1cc24dd6f42ea99e841649c6d282.
+Each fresh unprivileged container independently reported CPU100000/100000,
+2GiB memory, zero additional swap, PID cap128 and no network. Capabilities were
+dropped; no credentials, home directory or Docker socket was mounted. PID/network
+containment is local test configuration, not an observation of Render settings.
+A read-only bind supplied the new measurement probe; production modules remained
+the archived4fca9d83 bytes. Synthetic PDFs/results were written only to task output.
+
+### Local Linux renderer results
+
+The new publication_capacity_probe runs the real PdfEngine with unchanged limits.
+Each case used three original synthetic2.1-megapixel images, about2.34MiB total.
+Input preparation precedes the timer: these are render/export measurements, not
+image-download, full HTTP, database, model or production-load measurements.
+
+| Synthetic case | Characters / pages | Elapsed seconds | Sampled parent / child peak RSS MiB | Result |
+| --- | --- | --- | --- | --- |
+| Representative | 29,818 /26 | 4.326 | 212.1 /138.0 | Rendered |
+| Large English | 93,813 /43 | 2.886 | 213.2 /138.3 | Rendered |
+| Large Simplified Chinese | 93,816 /59 | 2.805 | 213.9 /138.4 | Rendered |
+| Large Traditional Chinese | 93,816 /59 | 2.681 | 213.0 /138.2 | Rendered |
+| Canonical character limit | 300,000 /94 | 3.532 | 212.5 /138.7 | Rendered |
+| Large Chinese, cancel after0.3s | No PDF released | 0.317 | 213.7 /30.0 | Expected PdfCancelled; child exited |
+
+The cancellation peaks are retained in the raw measurement; do not compare them
+with successful exports as a capacity improvement. Across successful cases the
+simultaneous process RSS sum was350.1–352.4MiB; shared pages can be counted twice.
+Container lifetime peaks were313.9–426.9MiB and include preparation/cache effects,
+so they are not render-attributed peaks. Sampling at10ms can miss brief peaks;
+CPU samples are lower bounds. All cases ended with no observed child left running,
+zero process-read errors and no cgroup OOM/max event. Five successful samples do
+not establish percentiles, stable throughput or a reliable user-count limit.
+
+The initial representative probe used the older fixture helper. Later cases fixed
+the export timestamp but retained fixture-generated identity variation; each
+input/output hash is recorded. They are bounded stress cases, not identical-input
+speed comparisons or real translation/readability acceptance. Parameter comparisons
+must reuse one frozen synthetic input rather than assume regenerated hashes match.
+Three existing Linux regressions also passed in3.61s: one shared immediate PDF
+lease, actual worker success/timeout cleanup and cancellation without a released
+private result or remaining child. Five probe tests, focused four-file strict
+typing and Ruff/format passed locally. Initial import-root/type/format feedback
+was corrected without weakening assertions or installing dependencies. Full actual
+CI for the new probe has not yet run.
+
+Task-local evidence is under gml-capacity-ui-f3c93722-34fb-4c54-805f-70460b6849c5:
+linux-setup/smoke-result.json and linux-results/*/measurement.json preserve versions,
+limits, input/output hashes and resource counters; adjacent command receipts bind
+image/probe hashes and exits. No private report or provider response is included.
+Current evidence does not justify raising PDF limits. Overlap and hosted calibration
+remain open; the setup and standalone renderer checks do not close those gates.
+
+Next measure the full preparation path and overlap: simulated-provider research,
+saved reads and one PDF, with the load generator outside the constrained
+application container. Record CPU, memory, throttling, latency and errors.
+Use open-loop arrivals as well as20/50/100-owner bursts so slower completions do
+not silently reduce offered load. Test real HTTP and restricted local PostgreSQL
+separately from pure renderer/ASGI probes. External providers remain blocked.
+
+Windows and local Linux results establish correctness and relative resource
+changes, not hosted capacity. Calibrate matching cases against scoped Render
+observations; do not multiply throughput by CPU/RAM ratios or extrapolate one
+185-second report into a latency distribution. A temporary same-plan Render
+ephemeral instance is an optional billed calibration route, not yet approved.
+No new paid research/source collection or production stress window is open.
+Measure DB/source/model waits independently. Keep one worker/instance, current
+pools, private no-store and time/fee/session protections until evidence and
+separate production approval justify a specific adjustment.
 
 A larger PDF memory/time limit is only a candidate if a valid bounded report
 actually reaches the present limit; a second renderer or worker is not presumed

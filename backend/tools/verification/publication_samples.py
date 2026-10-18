@@ -9,8 +9,9 @@ import json
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
-import psutil
+import psutil  # type: ignore[import-untyped]
 from pypdf import PdfReader
 
 from game_market_intel.publication.assets import AssetBundle
@@ -23,7 +24,7 @@ from game_market_intel.publication.model import (
 from tools.verification.publication_fixtures import prepared
 
 
-def characters(value):
+def characters(value: object) -> int:
     if isinstance(value, str):
         return len(value)
     if isinstance(value, dict):
@@ -33,7 +34,7 @@ def characters(value):
     return 0
 
 
-def maximum_projection(publication):
+def maximum_projection(publication: Publication) -> Publication:
     # Saturate the renderer's independently validated complete-text budget.
     # This is a stress projection, not a claim that these are saved research facts.
     value = publication.model_dump()
@@ -50,13 +51,18 @@ def maximum_projection(publication):
     return result
 
 
-def measured(publication, assets):
+def measured(
+    publication: Publication, assets: AssetBundle
+) -> tuple[bytes, dict[str, Any]]:
     stop = threading.Event()
     parent = psutil.Process()
     baseline = parent.memory_info().rss
-    samples = {"child_peak_rss_bytes": 0, "parent_peak_rss_bytes": baseline}
+    samples: dict[str, Any] = {
+        "child_peak_rss_bytes": 0,
+        "parent_peak_rss_bytes": baseline,
+    }
 
-    def observe():
+    def observe() -> None:
         while not stop.wait(0.01):
             samples["parent_peak_rss_bytes"] = max(
                 samples["parent_peak_rss_bytes"], parent.memory_info().rss
@@ -90,13 +96,13 @@ def measured(publication, assets):
     return data, samples
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     assert args.output.is_absolute() and not args.output.exists()
     args.output.mkdir(parents=True)
-    results = {
+    results: dict[str, Any] = {
         "environment": "Windows local; 10ms sampled RSS, not Linux Render SLA",
         "samples": {},
     }

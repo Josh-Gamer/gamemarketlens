@@ -35,6 +35,11 @@ throughput distribution nor evidence for every report/source/language.
 
 ### Proposed bounded behavior and cost
 
+The20-product/two-progress/30-minute combination below is the first sensitivity
+case, not a final recommendation. Compare it with measured2/4/6-progress cases
+without raising model slots. The updated Goal requires choosing from evidence;
+accepted queue capacity is not the total number of registered or active users.
+
 - Accept at most **20 nonterminal products**, including up to **two processing**
   and18 waiting; one outstanding product per account across research and standalone
   translation/strategy. Duplicate same-ID submissions return the existing task;
@@ -77,44 +82,92 @@ throughput distribution nor evidence for every report/source/language.
   renewal. The30min queue deadline does not restart. A waiting30min plus worst-case
   execution43min cannot be promised under a60min idle session without user activity.
 
-### Bounded implementation and separate production boundary
+### Implementation boundary and separate production approval
 
-Use the existing Render process and PostgreSQL; no second service, Redis or new
-LOGIN role. Candidate successor adds three bounded owners: jobs, append-only job
-events and queue control. Reuse product/plan/cost journals rather than copy report
-or provider payloads. Persist only normalized selected-object/input bindings,
-language, policy/source references and session digest (never cookies/tokens/raw
-responses), with an intended32KiB input cap per job (20×32KiB=640KiB active input;
-indexes/events and retained audit are additional storage).
+The updated Goal requires implementation, production adoption and normal-user
+acceptance. This design remains **proposed** until the restructuring slice is
+approved; the Linux setup authorization alone does not approve persistence or
+production limits. Local measurement uses no paid provider calls.
 
-Restricted functions admit/read/cancel/claim/heartbeat/finish/expire jobs and
-configure the queue through existing appropriate roles. A background dispatcher
-needs a narrowly scoped claim function that validates the stored session and
-returns only that job's input. No direct table grants or general owner impersonation.
-Freeze exact functions/ACLs/catalog hashes, custody and successor version after
-implementation; this proposal does not approve unspecified production grants.
-Queue payloads can be removed after safe terminal closure; minimal fee/security
-and idempotency audit follows its existing retention contract.
+Reuse the existing Render process, PostgreSQL, ownership/usage journals and
+model/source schedulers. No Redis, Celery, separate service or new LOGIN role.
+The first implementation covers all currently supported product work: normal
+selected-game A/B research, final Steam-supplement submission/regeneration,
+standalone translation/retry and saved-report strategy/retry. Search, identity
+preparation, supplement pairing/control, saved reads and PDF stay short independent
+operations. C/D use the same protocol when their own product integration is ready;
+this does not enable C/D or E.
 
-Keep the existing API paths and read-only status route; adapt generation to202
-and add an owner/CSRF-bound cancel operation. Status gains queued, processing,
-awaiting_auth, recovering and explicit terminal reasons. Client transport failure
-shows status unknown, never stopped. Poll visible pages at5→10→20→30s with jitter,
-backoff and one in-flight read; pause when hidden/terminal. Reads do not renew the
-session or dispatch work. Initially show no numerical ETA/position; add only
-supported aggregate estimates without exposing other owners.
+| Contract | Concrete proposed change |
+| --- | --- |
+| Submission | Existing protected product POST routes return202 plus stable request_id, state and status URL only after atomic durable acceptance. Same key/input replays the same job; different content is409. Capacity/rate refusal is429 with not_accepted; budget/permission errors keep their distinct semantics. |
+| Recovery UI | Extend owner GET /api/v1/research-products/{request_id}; add a bounded owner task list plus CSRF-protected cancel and reauthorize actions. Never expose another owner's queue row, input, session digest or costs. Existing report reads remain independent. |
+| Persistent state | Three proposed tables: product_jobs, product_job_events and singleton product_queue_control. Jobs reference the existing request/plan/fee/report identities and include validated command, original request hash, normalized-command hash, policy/subject bindings, session ID/digest, acceptance/wait deadline, stage/checkpoint references, lease owner/expiry, increasing fence and terminal reason. Events contain minimal transitions; heartbeats do not append unbounded events. |
+| Ordinary inputs | Default32KiB normalized command cap, no cookie, token, password, raw HTML or raw provider response. Strategy inputs retain their existing16KiB wire limit. Do not truncate accepted content to fit a smaller queue field. |
+| Steam exception | Current submit wire input allows256KiB and contains a one-use pairing secret plus capsule. Validate/consume pairing before queue admission; retain only the bounded parsed projection and provenance, never pairing secrets or raw capsule. Give this validated projection a separate256KiB cap. Oversize/invalid input is explicitly not accepted; a lost pairing/control step remains a control error, never an invisible queued job. |
+| Checkpoints and custody | Reuse lawful saved original/analysis/translation references and current execution/fee receipts. New command/projection content exists solely for execution and recovery. Remove it transactionally after safe terminal closure; keep minimal idempotency/fee/security metadata under its existing contract. Ambiguous dispatch keeps the minimum unresolved recovery input until explicit resolution, not an arbitrary report-like permanent copy. Old finite source/retention deadlines remain binding. |
+| Unique execution | Database claims with monotonic fences; heartbeat renews only the current claim. Every stage/publish/settle boundary verifies the job fence and existing owner/operation checks. Late workers cannot publish or settle after losing ownership. |
+| Authorization | Background claim returns only the selected job's validated proof/input. Recheck session, eligibility, policy, source rights, quotas and costs before execution and release. Never persist a browser token or provide general owner impersonation. Explicit reauthentication binds a new valid same-owner proof to the same job without resetting queue deadline, fees or prior dispatch. |
+| Time | Separate acceptance wait from execution clock for the new plan version; compile/bind the executable plan under current policy at first dispatch. Reserve a validated admission quote and reject changes beyond it; do not silently enlarge a plan or refresh an old finite license. Previously issued plans remain unchanged. |
+| Cancellation | Waiting cancellation wins atomically against claim; dispatched cancellation requests local stop but does not promise provider cancellation/refund. Confirmed partial results survive; ambiguous paid calls remain recovering with held risk. |
+| Compatibility | Disabled-by-default queue capability and successor catalog admission. SC38 code path remains available only while no accepted queue ownership/fee hold would be bypassed. There is no implicit synchronous fallback from a queue failure. |
 
-Use expiring claims and monotonic fencing tokens. Restart may resume only a stage
-proved undispatched or a verified saved checkpoint. An ambiguous remote invocation
-enters recovery, not automatic resubmission. Shutdown closes new claims first,
-drains/fences owned work, then closes recovery and clients/pools. The existing
-join-failure hazard requires a regression before this dispatcher can be adopted.
+Proposed restricted database interface has12 entry points, to be catalog-frozen
+and independently verified before any production grant:
+
+- Owner proof required: admit_product_job, read_product_job, list_product_jobs,
+  cancel_product_job and reauthorize_product_job.
+- Background job-bound execution: claim_product_job, renew_product_job,
+  checkpoint_product_job, finish_product_job and reconcile_product_jobs.
+- Existing operator principal only: read_product_queue_control and
+  configure_product_queue_control.
+
+Function owners/search_path, no-PUBLIC-execute, current role memberships and
+owner/fence predicates are part of the migration tests. No direct table grants
+or runtime DDL. Internal validation helpers grant no external execution. Existing
+daily-product admission and automatic-plan functions need a successor time/fence
+binding; their exact changed bodies/signatures and full ACL delta must be frozen
+after implementation and before production approval. These proposed names are a
+reviewable local implementation boundary, not permission to deploy unseen SQL.
+
+A bounded dispatcher polls/claims without holding transactions over network waits.
+Initial test candidates compare2/4/6 product-progress slots while **model execution
+stays at2** and source limits remain unchanged. Waiting policy candidates vary
+independently; the earlier20/30-minute values are not frozen. An accepted product
+retains its fairness identity across stages. Eligibility pauses do not block
+other accounts. Recovery has its own bounded work allowance and cannot indefinitely
+consume every execution slot. Shutdown stops admission/claims first, drains or
+fences jobs, then closes recovery and clients/pools. Forced termination is tested
+separately; platform300s and Uvicorn25s are not changed.
+
+Never blindly repeat an ambiguous model/source dispatch after a lost response.
+Persisted dispatch intent plus the existing receipts distinguish safe undispatched
+continuation, verified checkpoints, partial closure and unresolved recovery.
+Exactly-once remote invocation is not claimed. The existing worker-join failure
+hazard needs a lifecycle regression before dispatcher adoption.
+
+Server facts drive these client states: queued, processing, awaiting_auth, recovering,
+completed, partial, failed, cancelled and expired. Transport failure is unknown,
+not stopped. A task list supports refresh/relogin; browser-only remembered IDs
+are convenience hints, not authority. Visible polling backs off5→10→20→30s with
+jitter and one in-flight read, pauses when hidden/terminal, and does not renew
+idle sessions. Initially show no numerical position or ETA.
+
+Implementation cost is concentrated in transactional admission/plan timing,
+narrow background authorization, fencing all publication/fee transitions,
+cross-route recovery and the three-language task UI. This is a coherent product
+lifecycle change, not just a queue-table addition. The local implementation slice
+includes migrations exercised only on labelled isolated PostgreSQL and compatible
+disabled code delivery. Production migration/configuration, any new grants,
+limits and minimal real-call budget still require a separate exact approved
+adoption window after rehearsal and complete actual CI.
 
 ### Acceptance, rollout and restoration
 
 Before production approval: real protected HTTP + restricted task PostgreSQL
 20/50/100-owner bursts, finite variable stage times and A/B plans; verify fairness,
-no starvation within eligibility/deadline, max two executions, queue-full/expiry,
+no starvation within eligibility/deadline, max two model executions and the
+selected independent product-progress cap, queue-full/expiry,
 parallel duplicate/cancel, disconnect/refresh, process kill at claim/dispatch/save,
 restart/deploy fencing, privileges/session revocation, all account classes and
 cost/hold conservation. Three-language UI must render server facts. Also measure
@@ -158,10 +211,18 @@ bounded; no download, real-model or production state was involved. Real Chrome
 200% was not independently verified for this local copy-only change; no global
 layout/typography change or real-zoom trigger was introduced. PDF is unchanged.
 
-Complete actual CI and automatic deployment are pending at this pre-delivery
-snapshot. Hosted resource overlap, restartable product execution and public
-20/50/100-owner acceptance remain unverified; the baseline probes must not be
-relabeled as those passes.
+Preparation delivered as 4fca9d83. Actual CI853 (run39151363289) passed:
+14906 backend cases with two existing skips, complete 1299-file Linux/win32
+typing, both guarded CLI paths, 1650 frontend and 162 extension cases plus builds.
+Auto-Deploy dep-dbagkt9srm7s73ael7qg was independently Live on that commit;
+HTTPS readiness returned204/no-store around18:09 UTC. Native pushed/main refs
+and the connector agreed; no queue or fee limit was changed.
+
+Hosted resource overlap, restartable product execution and public20/50/100-owner
+acceptance remain unverified; the baseline probes must not be relabeled as those
+passes. Final production-root English/Chinese copy visuals were also reviewed;
+the earlier screenshots made before fixture typography correction are not final
+acceptance evidence.
 
 ## SC21 historical evidence
 

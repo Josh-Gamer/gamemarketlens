@@ -7,6 +7,7 @@ import io
 import json
 import random
 from pathlib import Path
+from typing import Literal
 
 from PIL import Image
 
@@ -14,6 +15,7 @@ from game_market_intel.publication.assets import SIZES, AssetBundle, safe_image
 from game_market_intel.publication.model import (
     MAX_CANONICAL_BYTES,
     MAX_PUBLICATION_CHARACTERS,
+    Publication,
     from_joint,
 )
 from game_market_intel.research_reports.joint_report import (
@@ -24,7 +26,7 @@ from tools.verification.publication_fixtures import BASIS, NOW, canonical
 from tools.verification.publication_samples import characters, measured
 
 
-def legal_maximum():
+def legal_maximum() -> Publication:
     value = JointReportExport.model_validate_json(
         canonical("rich-artwork"), strict=True
     )
@@ -78,7 +80,7 @@ def legal_maximum():
         }
     )
 
-    def validate(candidate):
+    def validate(candidate: JointReportExport) -> JointReportExport:
         markdown = render_joint_markdown(candidate)
         candidate = candidate.model_copy(
             update={
@@ -118,9 +120,14 @@ def legal_maximum():
     return result
 
 
-def large_assets(game_id):
+def large_assets(game_id: int) -> AssetBundle:
     images = []
-    for index, kind in enumerate(("artwork", "cover", "screenshot")):
+    kinds: tuple[Literal["artwork", "cover", "screenshot"], ...] = (
+        "artwork",
+        "cover",
+        "screenshot",
+    )
+    for index, kind in enumerate(kinds):
         size = (1400, 1500) if kind == "cover" else (2100, 1000)
         # Seeded original texture exercises the exact 2.1-million-pixel ceiling.
         small = (size[0] // 2, size[1] // 2)
@@ -147,7 +154,7 @@ def large_assets(game_id):
     return AssetBundle(tuple(images), "Synthetic capacity images; no live acquisition.")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
