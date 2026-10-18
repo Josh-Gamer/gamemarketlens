@@ -41,10 +41,11 @@ Previous CI failures remain historical evidence, not outstanding failures.
 The user's subsequent reader review identified gaps missed by the initial visual
 pass: narrow Web summary/pricing wrapping, repeated product-positioning text,
 repeated IGDB disclaimers and an unexplained recommendation priority. Address
-these together with numeric-label repetition, orphan PDF headings and off-center
-footer page numbers after this adoption-record delivery, then the intermittent
-login investigation. Preserve
-source references and facts; do not invent comparison/ranking semantics.
+these together in the [reader-polish follow-up](docs/project/competition-product-integration.md#reader-polish-and-bounded-login-review--october18).
+The local corrections and three-language 100%/200%/keyboard/reflow checks passed.
+Material CI/automatic deployment and the saved hosted PDF check remain.
+The bounded login readback found no proven cause or safe configuration fix.
+Source references and facts remain; no comparison/ranking semantics are invented.
 The capacity batch follows this bounded reader/login repair; production limits
 or queue reconstruction still require a concrete independently approved plan.
 
@@ -89,9 +90,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Deliver the adopted-state record, then repair the user-identified Web/PDF
-   readability gaps and investigate intermittent login behavior. Reuse the saved
-   report and bounded offline evidence; no new paid run is authorized by closure.
+1. Finish the reader-polish acceptance and coherent Git/CI delivery, then recheck
+   the saved hosted PDF. The adoption-state record is delivered; reuse its
+   evidence. Login remains an explicitly bounded unknown, not a claimed fix.
+   No new paid run is authorized by closure.
 2. Continue the approved Render reference/resource and capacity-planning work.
    Keep concurrency, fees and access unchanged; request precise approval for any
    production-limit or queue redesign implementation that proves necessary.

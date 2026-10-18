@@ -25,6 +25,10 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("keeps the %s summary brief and every
   const view = render(<StrategySection value={value} language={language} prefix="test"
     section="executive_summary" onInspect={onInspect} onNavigate={onNavigate} />);
   expect(screen.getByText(row.finding.text[field])).toBeVisible();
+  expect(screen.getByText(row.finding.text[field]).tagName).toBe("P");
+  const priorityLabel = language === "en" ? "AI-suggested priority (not a ranking)" :
+    language === "zh-CN" ? "AI 建议优先级（非事项排序）" : "AI 建議優先級（非事項排序）";
+  expect(screen.queryByText(priorityLabel)).not.toBeInTheDocument();
   expect(screen.getByText(row.finding.condition![field])).toBeVisible();
   expect(screen.getByText(row.finding.limitations[field], {exact:false})).toBeVisible();
   expect(screen.queryByText(row.finding.rationale[field])).not.toBeInTheDocument();
@@ -35,6 +39,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("keeps the %s summary brief and every
   expect(screen.getByText(row.finding.rationale[field])).toBeVisible();
   expect(screen.getByText(row.finding.validation_metric![field])).toBeVisible();
   expect(screen.getByText(row.finding.stop_condition![field])).toBeVisible();
+  expect(screen.getByText(priorityLabel)).toBeVisible();
   const finding = screen.getByText(row.finding.text[field]).closest("article")!;
   const id = row.finding.supports[0], number = value.evidence.findIndex(e => e.evidence_id === id) + 1;
   fireEvent.click(within(finding).getByRole("button", {name:"[" + number + "]"}));

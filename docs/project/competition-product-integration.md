@@ -2851,6 +2851,72 @@ primary language evidence retain their exact scope. External sanitized receipts,
 PDF renders and browser captures remain in the task-owned gml-sc38-adoption
 package; no credentials or raw provider inputs were copied into this document.
 
+#### Reader polish and bounded login review — October18
+
+Implementation/evidence at the 003b110 baseline; this follow-up does not repeat
+SC38 adoption or reopen its paid window. Web findings now use normal paragraphs
+inside the existing reading column. The explicit paragraph width overrides the
+global small-text cap; summary and pricing no longer balance long conclusions
+as headings. IGDB's common source-language note appears once. Detailed
+recommendations explain the AI priority tag; brief summaries omit it. The tag
+is not a comparative ranking or a calculated urgency score.
+
+PDF v28 centers footer digits using actual text width/cap height, reserves the
+paragraph gap and following lines with headings, and consolidates only exact
+original-and-display product copy. Every C/F reference, distinct original and
+return destination remains; repeated wording is explicitly not independent
+corroboration. Different originals, translations, analysis and edition-base
+contexts stay separate. Numeric sentence insertions retain values/units without
+repeating subject/metric labels. Standalone values retain labels; full immutable
+bindings, semantic proofs, scope and precise original values are unchanged.
+
+Local evidence: 68 PDF/semantic/reader cases passed; the final numeric display
+boundary passed 90 focused numeric/presentation/publication cases. Earlier 77-case
+numeric feedback is subsumed by that final run. Frontend 31 focused cases and
+typecheck passed. Changed-file Ruff/format and focused typing passed, including
+the final two numeric files. Complete backend, both typing targets, CLI and full
+frontend/build acceptance are actual-material-CI owned, not rerun locally.
+The final 128 semantic PDF pages are byte-identical PNG renders to the reviewed
+complete/partial three-language pages. The 31-page saved Celeste root-only preview,
+six footer specimens and three enlarged priority pages were also reviewed.
+The root preview excludes saved strategic analysis/artwork; it is not full hosted
+PDF acceptance. Page numbers 01/09/10/50/100/240 have measured center assertions.
+
+Web 100% was user-confirmed on the 19789 semantic-review tab. Three languages,
+keyboard evidence/return focus and 320/390/640 CSS-pixel reflow passed; console
+warnings/errors were zero. The fixture intercepts all application calls and
+rejects non-allowlisted operations. The user confirmed real 200% in the same
+tab; three-language long paragraphs and priority explanations, chart axes/gaps,
+partial-result wording and keyboard evidence/return focus passed. No horizontal
+overflow or clipped text/control was observed; console warnings/errors were zero.
+The post-deployment saved-report PDF remains pending; no new paid report is needed.
+External captures, input/output hashes and page inventories stay in the scoped
+gml-reader-polish package, not Git.
+
+Retained failures: three new common-note cases initially used an incomplete
+presentation fixture; correcting the fixture resolved them. One frontend
+assertion initially retained the superseded compact-text expectation. A final
+reader review then preserved labels for standalone numeric templates rather than
+accepting isolated numbers. A test-only mypy invocation initially lacked source
+and test import roots (93 then 3 import errors); explicit existing src/unit/
+integration roots resolved the check without installing dependencies or ignoring
+errors. Temporary-server path/occupied-port/prebundle preparation failures were
+corrected; the unrelated old server remained untouched. Two attempts to obtain
+an old browser response body failed; the ordinary owned JSON export supplied the
+root preview instead. No absent body or failed attempt is accepted as evidence.
+
+Bounded login readback recorded at 14:34Z: Auth0 shows the custom domain VERIFIED,
+Auth0-managed/letsencrypt, auto-renews-before 2026-12-30T00:42:24Z. Its CNAME target
+matches the earlier public DNS observation in this task. One public discovery/root
+HTTPS probe each returned 200 with certificate verification enabled. These successful samples do
+not explain intermittent ERR_SSL_PROTOCOL_ERROR. The captured failure is on the
+identity origin before a valid application callback; current application sign-in
+handling already represents unconfirmed initiation/navigation rather than success.
+No proven application defect or configuration repair follows from these reads.
+No DNS, certificate, session or security setting changed. A recurrence needs a
+bounded timestamped browser network/TLS observation correlated with Auth0 events;
+repeated login attempts and bypassing certificate checks are not a remedy.
+
 #### Planning-component evidence
 
 The focused automatic-planning and existing binding/admission/collection/budget/

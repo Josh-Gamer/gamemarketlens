@@ -76,4 +76,4 @@ def metadata_items(
             + "\n"
             + rendered
         )
-    return rendered + "\n" + evidence_text(language, "igdb_metadata_note")
+    return rendered

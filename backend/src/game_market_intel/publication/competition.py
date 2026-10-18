@@ -65,7 +65,7 @@ def section(
                 subject.title + " / " + _role(layout, subject.role),
                 size=11,
                 display=True,
-                keep_after=25,
+                keep_after=50,
             )
             profile = (
                 next(

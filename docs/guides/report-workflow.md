@@ -91,8 +91,11 @@ Source availability and permitted uses vary. Consult
 Saved strategic analysis, when present, appears with the report and Evidence.
 Start with the key findings and their conditions, then follow the analysis links
 for rationale and numbered supporting or contrasting evidence. AI review notes
-are available separately; they are not human verification. Price-chart lines
-help follow observed changes but do not estimate prices between observations.
+are available separately; they are not human verification. **AI-suggested
+priority** is a model-assigned suggestion, not a comparison of tasks or a
+calculated urgency score. Decide whether to act using the recommendation's
+conditions and evidence. Price-chart lines help follow observed changes but do
+not estimate prices between observations.
 
 Library saved/generated times follow your browser's system time zone and selected
 interface language, with an explicit UTC offset. Expanded dates include seconds;

@@ -241,7 +241,9 @@ class NumericFact(Closed):
     def marker(self) -> str:
         return f"[[N:{self.reference}]]"
 
-    def read(self, language: NumericLanguage, *, detailed: bool = True) -> str:
+    def read(
+        self, language: NumericLanguage, *, detailed: bool = True, inline: bool = False
+    ) -> str:
         label = _LABELS[self.meaning][_index(language)]
         if type(self.value) is date:
             amount = _day(self.value, language)
@@ -263,9 +265,10 @@ class NumericFact(Closed):
                 amount = f"{int(precision)}D"
         head = f"{self.subject_title} · {label}: {amount}"
         if not detailed:
-            # Reader projections carry the complete scope/timing alongside the
-            # compact prose. Stored proofs and independent review use full text.
-            return head
+            # Inline prose supplies the sentence; the reader exposes the full
+            # immutable binding separately. Never repeat its subject/metric as
+            # a label inside a natural sentence. Validation still uses full text.
+            return amount if inline else head
         timing = _instant(self.observed_at, language)
         if self.window_start is not None and self.window_end is not None:
             timing = (
@@ -404,10 +407,16 @@ class NumericTemplate(Closed):
             refs = self.references(locale)
             if Counter(refs) != expected or not set(refs) <= facts.keys():
                 raise ValueError("Numeric presentation changed fact references.")
-        rendered = _MARKER.sub(
-            lambda match: facts[match[1] or match[2]].read(language, detailed=detailed),
-            self.read(language),
-        )
+        template = self.read(language)
+        has_prose = any(char.isalpha() for char in _MARKER.sub("", template))
+
+        def expand(match: re.Match[str]) -> str:
+            fact = facts[match[1] or match[2]]
+            if isinstance(fact, NumericFact):
+                return fact.read(language, detailed=detailed, inline=has_prose)
+            return fact.read(language, detailed=detailed)
+
+        rendered = _MARKER.sub(expand, template)
         if len(rendered) > 6000:
             raise ValueError("Rendered numeric wording exceeds the reader boundary.")
         return rendered

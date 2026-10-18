@@ -54,7 +54,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v27"] = "gamemarketlens-joint-a4-v27"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v28"] = "gamemarketlens-joint-a4-v28"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -148,6 +148,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v25",
         "gamemarketlens-joint-a4-v26",
         "gamemarketlens-joint-a4-v27",
+        "gamemarketlens-joint-a4-v28",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -616,6 +617,7 @@ def from_joint(
             original_reference=unit if translated is not None else None,
         )
     sections = []
+    metadata_note_shown = False
     for section in r.sections:
         # Consolidate only an exact typed owner in its own reading chapter.
         content = []
@@ -638,6 +640,11 @@ def from_joint(
                 and (offer_owner(value, fact) is not None or fact.kind == "steam_offer")
             )
             if not consolidated:
+                if fact.fact_id in metadata_units and not metadata_note_shown:
+                    content.append(
+                        TextBlock(text=evidence_text(language, "igdb_metadata_note"))
+                    )
+                    metadata_note_shown = True
                 content.append(blocks[key])
         if section.section_id == "professional_critic_evaluation":
             content = _critic_blocks(value, translations) + content

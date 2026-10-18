@@ -76,8 +76,8 @@ COPY: dict[str, tuple[str, str, str]] = {
     "igdb_metadata_note": (
         "IGDB-listed fields; source values are preserved. "
         "Read the exact saved statement and limitations in the evidence appendix.",
-        "以上为 IGDB 所列资料，字段值保留来源用语。原始表述和局限见证据附录。",
-        "以上為 IGDB 所列資料，欄位值保留來源用語。原始表述和局限見證據附錄。",
+        "全文的 IGDB 字段值保留来源用语。原始表述和局限见证据附录。",
+        "全文的 IGDB 欄位值保留來源用語。原始表述和局限見證據附錄。",
     ),
     "unresolved_item": (
         "Unresolved item {qid}",

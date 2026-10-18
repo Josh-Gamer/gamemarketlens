@@ -110,6 +110,44 @@ def _lines(text: str, width: float, size: float, display: bool = False) -> list[
     return result
 
 
+def _reading_groups(
+    publication: Publication, blocks: tuple[TextBlock, ...]
+) -> tuple[tuple[TextBlock, ...], ...]:
+    """Consolidate exact repeated product copy, retaining every original mapping."""
+    claims = {row.key: row for row in publication.claims}
+    facts = {row.key: row for row in publication.facts}
+    groups: list[list[TextBlock]] = []
+    matches: dict[tuple[str, str, str, bool], int] = {}
+    for block in blocks:
+        owned = [claims[key] for key in block.references if key in claims]
+        key = None
+        if (
+            not block.supporting_detail
+            and block.url is None
+            and len(owned) == 1
+            and owned[0].classification == "observation"
+            and len(owned[0].facts) == 1
+        ):
+            fact = facts[owned[0].facts[0]]
+            if fact.qualifications in {
+                "metadata_text",
+                "store_text",
+            } and not fact.locator.startswith("/edition_base/"):
+                key = (
+                    fact.text,
+                    block.text,
+                    block.label,
+                    block.original_reference is not None,
+                )
+        if key is not None and key in matches:
+            groups[matches[key]].append(block)
+        else:
+            if key is not None:
+                matches[key] = len(groups)
+            groups.append([block])
+    return tuple(tuple(group) for group in groups)
+
+
 class _Layout:
     def __init__(
         self, publication: Publication, assets: AssetBundle, theme: str
@@ -260,7 +298,19 @@ class _Layout:
             url="https://gamemarketlens.com",
         )
         self.rect(W - M - 30, 20, 30, 25, "#10202F")
-        self.line(f"{self.page:02d}", W - M - 23, 28, 10, "#FFFFFF", True)
+        number = f"{self.page:02d}"
+        font = _font(number, True)
+        width = float(pdfmetrics.stringWidth(number, font, 10))
+        # Digits sit on the baseline: center their cap-height, not the line box.
+        cap_height = float(pdfmetrics.getFont(font).face.capHeight) * 10 / 1000
+        self.line(
+            number,
+            W - M - 15 - width / 2,
+            32.5 - cap_height / 2,
+            10,
+            "#FFFFFF",
+            True,
+        )
 
     def ensure(self, height: float) -> None:
         if self.y - height < BOTTOM:
@@ -288,7 +338,7 @@ class _Layout:
         self.ensure(min(len(rows), 2) * leading)
         for i, row in enumerate(rows):
             if len(rows) - i <= 2:
-                self.ensure((len(rows) - i) * leading + keep_after)
+                self.ensure((len(rows) - i) * leading + after + keep_after)
             self.ensure(leading)
             if i == 0:
                 # Bind only after the actual first-line pagination decision.
@@ -377,7 +427,17 @@ class _Layout:
                 y -= 11
         self.y -= height + 12
 
-    def block(self, block: TextBlock, *, section: str | None = None) -> None:
+    def block(
+        self,
+        block: TextBlock,
+        *,
+        section: str | None = None,
+        equivalents: tuple[TextBlock, ...] = (),
+    ) -> None:
+        readings = (block, *equivalents)
+        references = tuple(
+            dict.fromkeys(key for row in readings for key in row.references)
+        )
         tail = (
             (25 if block.references else 0)
             + (24 if block.url else 0)
@@ -392,15 +452,18 @@ class _Layout:
             "reading-" + claim.key
             for claim in self.p.claims
             if claim.section == section
-            and claim.key in block.references
-            and (
-                block.original_reference is None
-                or block.original_reference
-                == (
-                    claim.key
-                    if claim.classification == "analysis_inference"
-                    else claim.facts[0]
+            and any(
+                claim.key in row.references
+                and (
+                    row.original_reference is None
+                    or row.original_reference
+                    == (
+                        claim.key
+                        if claim.classification == "analysis_inference"
+                        else claim.facts[0]
+                    )
                 )
+                for row in readings
             )
         )
         if section == "professional_critic_evaluation" and any(
@@ -432,10 +495,10 @@ class _Layout:
                 destination=block.original_reference,
                 after=5,
             )
-        if block.references:
+        if references:
             x = M
             self.ensure(18)
-            for key in block.references:
+            for key in references:
                 label = f"[{self.citations[key]}]"
                 width = float(pdfmetrics.stringWidth(label, "GMLText", 8.5)) + 9
                 if x + width > W - M:
@@ -445,6 +508,20 @@ class _Layout:
                 self.line(label, x, self.y - 9, 8.5, self.accent, destination=key)
                 x += width
             self.y -= 18
+        if equivalents:
+            self.paragraph(
+                {
+                    "en": "Identical source wording is shown once, "
+                    "with all references. Repeated wording is not independent "
+                    "corroboration.",
+                    "zh-CN": "相同来源文字合并展示，保留全部引用；"
+                    "重复表述不代表独立佐证。",
+                    "zh-TW": "相同來源文字合併展示，保留全部引用；"
+                    "重複表述不代表獨立佐證。",
+                }[self.p.report_language or "en"],
+                size=9,
+                color="#536A79",
+            )
         if block.url:
             self.paragraph(
                 self.copy("Original source"),
@@ -891,9 +968,9 @@ class _Layout:
                         self.copy(label) + ": " + (value or self.copy("Unknown")),
                         size=10,
                     )
-            for block in section.blocks:
-                if not block.supporting_detail:
-                    self.block(block, section=section.key)
+            for group in _reading_groups(self.p, section.blocks):
+                if not group[0].supporting_detail:
+                    self.block(group[0], section=section.key, equivalents=group[1:])
             if any(block.supporting_detail for block in section.blocks):
                 self.paragraph(
                     {

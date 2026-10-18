@@ -24,7 +24,11 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
     ? igdbMetadata(value, fact, reportCopy) : null;
   if (metadata) return <div lang={value.presentation?.language}>
     <ul>{metadata.map((row, index) => <li key={index}>{row}</li>)}</ul>
-    <p>{reportCopy("IGDB-listed fields; source values are preserved. Read the exact saved statement and limitations in Evidence.")}</p>
+    {claim.claim_id === value.report.report_claims.find(candidate => {
+      const original = value.report.structured_facts.find(row => row.fact_id === candidate.fact_ids[0]);
+      return candidate.classification !== "analysis_inference" && candidate.fact_ids.length === 1 &&
+        original && candidate.statement === original.statement && igdbMetadata(value, original, reportCopy);
+    })?.claim_id && <p>{reportCopy("IGDB-listed fields; source values are preserved. Read the exact saved statement and limitations in Evidence.")}</p>}
     <details><summary>{reportCopy("Read original text")}</summary><p>{fact!.statement}</p></details>
   </div>;
   if (fact && fact.kind !== "critic_entry" && value.presentation &&

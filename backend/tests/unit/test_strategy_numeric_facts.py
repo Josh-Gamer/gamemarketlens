@@ -93,6 +93,37 @@ def test_reorder_changes_neither_subject_nor_currency() -> None:
     assert NumericCatalog.model_validate_json(catalog.model_dump_json()) == catalog
 
 
+def test_inline_value_preserves_sentence_meaning_without_repeated_labels() -> None:
+    fact = price()
+    catalog = NumericCatalog(facts=(fact,))
+    wording = NumericTemplate(
+        en=f"Celeste's observed price is {fact.marker}.",
+        zh_cn=f"Celeste 的观察价格为{fact.marker}。",
+        zh_tw=f"Celeste 的觀察價格為{fact.marker}。",
+    )
+    proof = NumericWordingProof.bind(wording, catalog)
+    expected = {
+        "en": "Celeste's observed price is USD 10.00.",
+        "zh-CN": "Celeste 的观察价格为USD 10.00。",
+        "zh-TW": "Celeste 的觀察價格為USD 10.00。",
+    }
+    for language in LANGUAGES:
+        assert wording.render(catalog, language, detailed=False) == expected[language]
+    # Display-only shortening does not change validation or its saved binding.
+    proof.validate_rendered(
+        catalog, {language: wording.render(catalog, language) for language in LANGUAGES}
+    )
+    assert catalog.facts == (fact,)
+    assert "Windows / US / Steam" in fact.read("en")
+    standalone = NumericTemplate(
+        en=fact.marker + ".", zh_cn=fact.marker + "。", zh_tw=fact.marker + "。"
+    )
+    for language in LANGUAGES:
+        compact = standalone.render(catalog, language, detailed=False)
+        assert "Celeste" in compact and "USD 10.00" in compact
+        assert " · " in compact
+
+
 def test_observation_count_and_equivalent_dates_are_one_bound_fact() -> None:
     fact = NumericFact.model_validate(
         {

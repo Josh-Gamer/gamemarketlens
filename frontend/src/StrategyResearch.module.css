@@ -2,7 +2,8 @@
 .finding { border-left: 3px solid #527c8f; padding: 6px 16px; margin: 18px 0; }
 .eyebrow { font-size: .85rem; color: inherit; }
 .scope { font-size: .85rem; color: var(--gml-muted, #456271); }
-.finding h4 { font-size: 1rem; font-weight: 600; line-height: 1.7; margin-block: .65rem; }
+.finding p.conclusion { font-weight: 600; margin-block: .65rem; text-wrap: pretty; }
+.finding.finding p, .finding.finding dd { max-width: none; }
 .finding p, .finding dd { font-size: 1rem; line-height: 1.7; }
 .finding p.eyebrow { font-size: .8rem; color: var(--gml-muted, #456271); }
 .finding p.limit, .review { color: var(--gml-muted, #456271); font-size: .9rem; }

@@ -19,13 +19,16 @@ function Finding({ row, language, onInspect, brief, prefix, onNavigate, metrics 
       f.kind === "scenario_assumption" ? t("Scenario assumption", "情景假设", "情境假設") : t("Analysis judgement", "分析判断", "分析判斷")}
       {" · "}{t("Evidence strength", "依据强度", "依據強度")}: {row.confidence === "limited" ? t("limited", "有限", "有限") :
         row.confidence === "moderate" ? t("moderate", "中等", "中等") : t("strong", "较强", "較強")}</p>
-    <h4>{w(f.text)}</h4>{!brief && <p>{w(f.rationale)}</p>}
+    <p className={styles.conclusion}>{w(f.text)}</p>{!brief && <p>{w(f.rationale)}</p>}
     <dl>{([[t("Condition", "适用条件", "適用條件"), f.condition],
       [t("Validation metric", "验证指标", "驗證指標"), f.validation_metric],
       [t("Stop condition", "停止条件", "停止條件"), f.stop_condition]] as const).map(([label, value]) =>
       value && (!brief || value === f.condition) && <div key={label}><dt>{label}</dt><dd>{w(value)}</dd></div>)}
-      {f.priority && <div><dt>{t("Priority", "优先级", "優先級")}</dt><dd>{f.priority === "high" ? t("High", "高", "高") :
-        f.priority === "medium" ? t("Medium", "中", "中") : t("Low", "低", "低")}</dd></div>}
+      {f.priority && !brief && <div><dt>{t("AI-suggested priority (not a ranking)", "AI 建议优先级（非事项排序）", "AI 建議優先級（非事項排序）")}</dt><dd>{f.priority === "high" ? t("High", "高", "高") :
+        f.priority === "medium" ? t("Medium", "中", "中") : t("Low", "低", "低")}<p className={styles.scope}>{t(
+          "A model-assigned suggestion, not a comparison of tasks or a calculated urgency score. Decide using its conditions and evidence.",
+          "这是模型给出的建议标签，未比较不同事项，也未计算紧迫性；请结合适用条件和证据决定是否采纳。",
+          "這是模型給出的建議標籤，未比較不同事項，也未計算急迫性；請結合適用條件與證據決定是否採納。")}</p></dd></div>}
     </dl>
     <p className={styles.limit}><strong>{t("Reading limit: ", "解读边界：", "解讀邊界：")}</strong>{w(f.limitations)}</p>
     {brief ? <a href={"#" + prefix + "-" + f.section} onClick={event => {

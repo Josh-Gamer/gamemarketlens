@@ -4,7 +4,7 @@ import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { JointReaderClaim } from "./presentation/JointReaderClaim";
 import { jointFixture } from "./test/jointFixture";
 
-it.each(["en", "zh-CN"] as const)("projects typed summaries without changing originals in %s", language => {
+it.each(["en", "zh-CN", "zh-TW"] as const)("projects typed summaries without changing originals in %s", language => {
   const value = jointFixture();
   const before = JSON.stringify(value);
   const { container } = render(<InterfaceLanguageProvider initialLanguage={language}>
@@ -15,12 +15,15 @@ it.each(["en", "zh-CN"] as const)("projects typed summaries without changing ori
   for (const fact of value.report.structured_facts) {
     if (["critic_entry", "offer"].includes(fact.kind)) expect(container.textContent).not.toContain(fact.statement);
   }
+  const commonNotes = [...container.querySelectorAll("p")].filter(p =>
+    p.textContent?.includes("IGDB") && !p.closest("details"));
+  expect(commonNotes).toHaveLength(1);
   const opinion = value.report.report_claims.find(claim => claim.classification === "analysis_inference")!;
   expect(screen.getByText(opinion.statement)).toBeInTheDocument();
   expect(container.textContent).toContain("USD 89.12");
   expect(container.textContent).not.toContain("89.123456789012");
-  expect(container.textContent).toContain(language === "en" ? "No checkout guarantee" : "不保证结算价");
-  expect(container.textContent).toContain(language === "en" ? "High/low are score order" : "高／低指评分顺序");
+  expect(container.textContent).toContain(language === "en" ? "No checkout guarantee" : language === "zh-CN" ? "不保证结算价" : "不保證結算價");
+  expect(container.textContent).toContain(language === "en" ? "High/low are score order" : language === "zh-CN" ? "高／低指评分顺序" : "高／低指評分順序");
   expect(JSON.stringify(value)).toBe(before);
 });
 

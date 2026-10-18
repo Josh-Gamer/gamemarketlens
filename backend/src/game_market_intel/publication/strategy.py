@@ -225,17 +225,37 @@ def section(layout: _Layout, section_id: str) -> None:
                     ),
                     size=11,
                 )
-        if finding.priority:
+        if finding.priority and not brief:
             priorities = {
                 "high": _text(layout, "High", "高", "高"),
                 "medium": _text(layout, "Medium", "中", "中"),
                 "low": _text(layout, "Low", "低", "低"),
             }
             layout.paragraph(
-                _text(layout, "Priority", "优先级", "優先級")
+                _text(
+                    layout,
+                    "AI-suggested priority (not a ranking)",
+                    "AI 建议优先级（非事项排序）",
+                    "AI 建議優先級（非事項排序）",
+                )
                 + ": "
                 + priorities[finding.priority],
                 size=10,
+                keep_after=35,
+            )
+            layout.paragraph(
+                _text(
+                    layout,
+                    "A model-assigned suggestion, not a comparison of tasks or a "
+                    "calculated urgency score. "
+                    "Decide using the conditions and evidence.",
+                    "这是模型给出的建议标签，未比较不同事项，也未计算紧迫性；"
+                    "请结合适用条件和证据决定是否采纳。",
+                    "這是模型給出的建議標籤，未比較不同事項，也未計算急迫性；"
+                    "請結合適用條件與證據決定是否採納。",
+                ),
+                size=9,
+                color="#536A79",
             )
         layout.paragraph(
             _text(layout, "Reading limit: ", "解读边界：", "解讀邊界：")

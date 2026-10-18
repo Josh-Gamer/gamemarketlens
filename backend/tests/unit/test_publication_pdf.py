@@ -115,7 +115,7 @@ def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
                 internal_links += 1
     assert internal_links >= len(publication.claims) + len(publication.facts) + 14
     assert "gamemarketlens-brand-v2" in text
-    assert "gamemarketlens-joint-a4-v27" in text
+    assert "gamemarketlens-joint-a4-v28" in text
     assert "GameMarketLens" in reader.pages[0].extract_text()
     assert "GameMarketLens" in reader.pages[-1].extract_text()
     assert reader_timestamp(publication.generated_at) in text
