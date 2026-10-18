@@ -4,9 +4,46 @@ Role: current operations guide plus dated October 13, 2026 maintenance evidence.
 Current configuration instructions are under
 [independent Render management](#independent-render-configuration--current);
 [shutdown findings](#shutdown-lifecycle-findings) and
-[resource limits](#offline-resource-supplement--october-13) state untested risks.
+[resource assessment](#resource-assessment--october18) distinguish current
+observations from the older offline measurements and untested risks.
 Earlier observations below are history, not a second current configuration.
 The [runtime baseline](runtime-baseline.md) owns adopted production facts.
+
+## Resource assessment — October18
+
+Current scope: measure the adopted compute plan and propose changes from evidence;
+this is not a completed hosted capacity or optimization acceptance. The
+[runtime baseline](runtime-baseline.md#hosting-and-cost) owns the independently
+observed plan/instance values. Dashboard Metrics on the same service exposed a
+2 GB memory limit, 1 CPU limit and 29 requests in its selected 30-minute window
+around 17:24 UTC. These UI observations establish neither a workload peak nor a
+latency distribution. Response-time percentiles and autoscaling remain gated by
+workspace Pro; no purchase, instance change or configuration write was made.
+
+Current code keeps one PDF render per process, a 192 MiB render-child limit,
+12-second rendering and a 24-second image-preparation/export budget. Linux CPU
+allowance is 15 seconds; up to three bounded images are prepared. No upgrade
+implicitly changes these limits. The October 13 Windows figures below and the
+later successful saved-report exports are useful regressions, not measurements
+of overlapping research and PDF load on this Linux service.
+
+Next measurement uses large English/Simplified/Traditional reports and bounded
+images, separately recording preparation/render latency, parent/child peak RSS,
+CPU and errors. Combine simulated-provider research with saved reads and one PDF
+in a resource-constrained Linux fixture; then distinguish any hosted observation
+on existing saved reports from that simulation. No new paid research or source
+collection is authorized by a load fixture. Measure connection pressure and
+queue/model/source wait independently of CPU/memory. Retain one worker/instance,
+current pools, private no-store and time/fee/session protections unless evidence
+and separate production approval justify a specific adjustment.
+
+A larger PDF memory/time limit is only a candidate if a valid bounded report
+actually reaches the present limit; a second renderer or worker is not presumed
+beneficial on one CPU. Compare responsiveness and headroom, not just render speed.
+The [product queue proposal](queue-fairness-capacity.md#product-queue-proposal--october18)
+owns admission, fairness, restoration and the remaining acceptance plan. It is
+not a measured maximum user count. Hosted overlap, peak resource use and a
+before/after optimization result remain **NOT VERIFIED**; this item stays partial.
 
 ## Baseline and independent B checkpoint
 

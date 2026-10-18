@@ -1,9 +1,173 @@
-# SC21 queue fairness and remaining capacity
+# Research queue and capacity
 
-Role: implementation evidence; current bounded verification slice.
-Starting authority: pushed main6c3765fe on October9, 2026. The A–D Goal remains
-active. This extends acceptance of the already adopted shared queue, with no
-production policy, schema, source/model call or capacity change.
+Current proposal and bounded observations appear first. The dated SC21 record
+below remains historical evidence, not current production capacity acceptance.
+
+## Product queue proposal — October18
+
+**Proposed, not implemented or adopted.** Starting pushed main 52510cab;
+[runtime baseline](runtime-baseline.md#hosting-and-cost) owns the adopted compute
+plan. The user's later October 18 instruction requests measurements and bounded
+queue implementation for public multi-user scenarios; 20 users is an example,
+not a fixed product ceiling. The candidate values below are comparison points,
+not approved production limits. Measure bursts of 20/50/100 accounts and sustained
+arrivals before freezing capacity. Production migration, permissions and limits
+still need an exact independently approved window. Public registration and current
+account/model/source protections remain unchanged. No new worker service or paid
+subscription is proposed.
+
+### Current constraints and measured gap
+
+| Layer | Current code / consequence |
+| --- | --- |
+| HTTP entry | BffResearchAdmission accepts10 generation starts/60s, at most15 active entry leases, one per owner and3 new starts/owner/60s. These are process-local. |
+| Product ownership | BffProductRuntime durably records request identity/status, but awaits the operation in the original HTTP request. Replays read; they do not resume work. |
+| Model queue | Twelve waiting tickets, eligible FIFO, one waiting/active ticket per owner, two execution slots. SC22 changes waiting to330s; SC38 strictly admits that successor lineage. This is code lineage, not a fresh production function read. |
+| Product plan | A/B has finite2580s execution allowance. The journal/automatic plan binds owner, request, subject, policy and costs; it does not provide a restartable job executor. |
+| UI | Status supports running/completed/partial/failed and stage facts. It cannot yet truthfully identify a durable queued product or queue position. |
+
+The actual entry implementation, held at one synthetic instant, accepts10 of
+20/50/100 distinct owners and rejects10/40/90. Advancing the clock60s while
+holding those requests accepts only five more before the independent15-entry
+cap. These offline probes dispatch nothing and are not a20-user product pass.
+The dated Celeste live sample took184.93s, but one observation is neither a
+throughput distribution nor evidence for every report/source/language.
+
+### Proposed bounded behavior and cost
+
+- Accept at most **20 nonterminal products**, including up to **two processing**
+  and18 waiting; one outstanding product per account across research and standalone
+  translation/strategy. Duplicate same-ID submissions return the existing task;
+  conflicting inputs or another active ID do not create work.
+- Permit at most **20 newly accepted products/60s**, retaining3/owner/60s and
+  existing authentication, ingress, source and execution protections. This is a
+  narrow10→20 successful-admission change, not a100-request execution limit.
+  Count durable acceptance atomically so restart does not reset the allowance.
+- Return202 with the owned task ID/status immediately after durable acceptance.
+  Queue-full returns429, explicitly NOT ACCEPTED, with no task/fee/success claim.
+  Rejected requests are never placed in an invisible queue or automatically retried.
+- Queue wait is at most **30 minutes from acceptance**, including authorization
+  pauses. This is a proposed user-wait policy, not a measured guarantee. With two
+  processing products and equal 200s service time, the last of 20 reaches the
+  30-minute expiry boundary rather than being guaranteed execution. The 185s
+  sample would imply 27.75 minutes. Variability, recovery and budgets can reduce
+  throughput. At300s, some requests must expire; do not hide that or claim success.
+  The2580s execution ceiling starts only at dispatch for new-version plans; old
+  plans/deadlines are never extended. Model waits retain330s.
+- Select the oldest eligible account, retaining an accepted product's place
+  across A–E internal stages. The two processing products finish or reach their
+  finite terminal/recovery boundary before another product replaces them.
+  Ineligible/paused owners cannot block other owners. Newer repeated submissions
+  cannot jump older accounts; independent translations share the same policy.
+- Reuse daily accounting: one pending personal attempt/report reservation and
+  the full planned personal risk at acceptance; one dispatched attempt only on
+  first actual invocation; complete success only after required publication.
+  A–E stages do not add attempts. Global model risk/slots remain reserved only
+  through existing dispatch mechanisms. Undispatched cancellation/expiry releases
+  only proven-unused holds; unknown invocation/fees stay held until fenced/reconciled.
+  Twenty A/B pending owners imply at mostUSD24.063760 aggregate personal planned
+  risk, notUSD24 of spend or permission to raise the sharedUSD2 held-risk cap.
+  The largest stage isUSD0.255076; two such holds plus the retainedUSD0.531144
+  unknown totalUSD1.041296. Other live holds must still be checked at dispatch.
+- Admission, claim, each paid/source stage and result release recheck owner,
+  eligibility, session, revocation, source rights, report capacity and budgets.
+  Preserve idle60min/absolute4h and remaining-execution checks. If a late dispatch
+  lacks sufficient session time, show an explicit sign-in/continue action for the
+  **same task**, without renewed fees, duplicate dispatch or automatic session
+  renewal. The30min queue deadline does not restart. A waiting30min plus worst-case
+  execution43min cannot be promised under a60min idle session without user activity.
+
+### Bounded implementation and separate production boundary
+
+Use the existing Render process and PostgreSQL; no second service, Redis or new
+LOGIN role. Candidate successor adds three bounded owners: jobs, append-only job
+events and queue control. Reuse product/plan/cost journals rather than copy report
+or provider payloads. Persist only normalized selected-object/input bindings,
+language, policy/source references and session digest (never cookies/tokens/raw
+responses), with an intended32KiB input cap per job (20×32KiB=640KiB active input;
+indexes/events and retained audit are additional storage).
+
+Restricted functions admit/read/cancel/claim/heartbeat/finish/expire jobs and
+configure the queue through existing appropriate roles. A background dispatcher
+needs a narrowly scoped claim function that validates the stored session and
+returns only that job's input. No direct table grants or general owner impersonation.
+Freeze exact functions/ACLs/catalog hashes, custody and successor version after
+implementation; this proposal does not approve unspecified production grants.
+Queue payloads can be removed after safe terminal closure; minimal fee/security
+and idempotency audit follows its existing retention contract.
+
+Keep the existing API paths and read-only status route; adapt generation to202
+and add an owner/CSRF-bound cancel operation. Status gains queued, processing,
+awaiting_auth, recovering and explicit terminal reasons. Client transport failure
+shows status unknown, never stopped. Poll visible pages at5→10→20→30s with jitter,
+backoff and one in-flight read; pause when hidden/terminal. Reads do not renew the
+session or dispatch work. Initially show no numerical ETA/position; add only
+supported aggregate estimates without exposing other owners.
+
+Use expiring claims and monotonic fencing tokens. Restart may resume only a stage
+proved undispatched or a verified saved checkpoint. An ambiguous remote invocation
+enters recovery, not automatic resubmission. Shutdown closes new claims first,
+drains/fences owned work, then closes recovery and clients/pools. The existing
+join-failure hazard requires a regression before this dispatcher can be adopted.
+
+### Acceptance, rollout and restoration
+
+Before production approval: real protected HTTP + restricted task PostgreSQL
+20/50/100-owner bursts, finite variable stage times and A/B plans; verify fairness,
+no starvation within eligibility/deadline, max two executions, queue-full/expiry,
+parallel duplicate/cancel, disconnect/refresh, process kill at claim/dispatch/save,
+restart/deploy fencing, privileges/session revocation, all account classes and
+cost/hold conservation. Three-language UI must render server facts. Also measure
+polling/SQL pressure, sources, saved reads and PDF overlap. Simulated providers
+remain distinct from hosted/paid acceptance; no dozens of live calls.
+
+Ship compatible code with the new queue disabled. Before a later independently
+approved window, freeze exact migration/configuration delta, privileges, data
+preservation, rollback proof, hosted resource baseline and minimal live budget.
+Quiesce existing work; migrate atomically; read catalog/ACLs/control independently;
+then enable only after acceptance. Precommit failure rolls back. Postcommit
+recovery closes new queue admission/claims, preserves jobs/reports/fees, fences
+owned work and uses compatible code or forward repair. Never downgrade away
+accepted jobs or replay unknown calls. A binary rollback must not bypass queued
+owners through the old synchronous entry. No current production setting changes
+in this proposal. Implement and measure the bounded queue as requested; C/D
+independent preparation can continue while a later production approval is pending.
+
+### Preparation evidence and remaining gates
+
+The current batch changes only the compute reconstruction reference and two
+queue-error messages plus translation-in-progress copy. Messages no longer claim
+one minute or that the entire product incurred no earlier model calls. Stage
+refusal remains distinct from earlier valid work and actual charges. No queue,
+rate, concurrency, schema, permission or fee setting is changed.
+
+Five focused backend modules passed, including offline 20/50/100-owner admission
+probes; five-file typing and changed-Python Ruff/format passed. The two affected
+frontend suites passed 43 tests; TypeScript passed. Initial new-test line-length
+and computed-field typing errors were corrected; an initial interpreter probe
+used the wrong distribution name and was corrected without dependency repair.
+
+The final production-root component passed 27 browser combinations: three
+languages, pending/full/expired states and measured 320/390/640 CSS-pixel widths.
+Keyboard activation, status focus, disabled duplicate actions and no overflow
+were checked; the existing tests retain completion/focus-return coverage. Browser
+console had no warnings/errors and inspected resource URLs stayed loopback-only.
+Initial fixture typography and viewport calibration were corrected before the
+final checks. A fresh-tab profile conflict and native screenshot timeouts were
+bounded; no download, real-model or production state was involved. Real Chrome
+200% was not independently verified for this local copy-only change; no global
+layout/typography change or real-zoom trigger was introduced. PDF is unchanged.
+
+Complete actual CI and automatic deployment are pending at this pre-delivery
+snapshot. Hosted resource overlap, restartable product execution and public
+20/50/100-owner acceptance remain unverified; the baseline probes must not be
+relabeled as those passes.
+
+## SC21 historical evidence
+
+Starting authority was pushed main6c3765fe on October9, 2026. This dated slice
+extended acceptance of the then-adopted shared queue, with no production policy,
+schema, source/model call or capacity change.
 
 ## Verification ownership
 

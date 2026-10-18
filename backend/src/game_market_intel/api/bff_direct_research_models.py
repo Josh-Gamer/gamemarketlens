@@ -470,17 +470,19 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "Repeated clicks will not clear it. Share the diagnostic ID."
     ),
     "research_queue_full": (
-        "The research waiting queue is full. No model request was started for this "
-        "submission. Try again later; saved reports and PDFs remain available."
+        "The waiting queue is full; this stage was not queued and did not start "
+        "a model call. Check the research or translation status before submitting "
+        "again; earlier results and charges are unchanged."
     ),
     "research_queue_duplicate": (
         "Your account already has a waiting research request. "
         "Keep its tab open or cancel it before submitting another."
     ),
     "research_queue_expired": (
-        "The request did not obtain execution capacity within one minute, "
-        "or was cancelled while waiting. No model request was started for this "
-        "submission. You may submit again."
+        "This stage could not obtain execution capacity before its waiting "
+        "deadline, or was cancelled while waiting. It did not start a model call. "
+        "Check the research or translation status before submitting again; "
+        "earlier results and charges are unchanged."
     ),
     "research_owner_risk_cooldown": (
         "A previous model request had an unknown outcome. New model tasks have a "

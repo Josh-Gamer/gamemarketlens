@@ -45,19 +45,23 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("explains isolated and shared risk in
   }
 });
 
-it.each([false, true])("finishes a keyboard translation without losing or stealing focus (moved=%s)", async moved => {
+it.each(["en", "zh-CN", "zh-TW"] as const)("keeps pending work accurate and finishes without losing focus in %s", async ui => {
+  const moved = ui === "zh-TW";
   let finish!: (reply: BffReply<ReportLanguageData>) => void;
   const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage())).mockImplementationOnce(
     () => new Promise<BffReply<ReportLanguageData>>(resolve => { finish = resolve; }));
   const store = createReportLanguageStore(send, () => true);
-  render(<Harness store={store} />);
-  const add = await screen.findByRole("button", { name: "Add language version" });
+  render(<InterfaceLanguageProvider initialLanguage={ui}><Harness store={store} /></InterfaceLanguageProvider>);
+  const add = await screen.findByRole("button", { name: formatUi("Add language version", ui) });
   add.focus(); fireEvent.click(add);
   await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole("status")).toHaveTextContent(formatUi("Translation request in progress; waiting for the server to confirm the result. Saved versions remain available.", ui));
+  expect(add).toBeDisabled();
+  expect(screen.getByRole("button", { name: formatUi("Check translation status", ui) })).toBeDisabled();
   const language = screen.getByRole("button", { name: "English" });
   if (moved) language.focus();
   await act(async () => { finish(ok(completedLanguage())); });
-  expect(screen.queryByRole("button", { name: "Add language version" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: formatUi("Add language version", ui) })).not.toBeInTheDocument();
   expect(moved ? language : screen.getByRole("status")).toHaveFocus();
 });
 

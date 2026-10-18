@@ -320,7 +320,7 @@ def test_blueprint_is_one_paid_service_preserving_runtime_environment() -> None:
     assert (service["type"], service["runtime"], service["plan"]) == (
         "web",
         "python",
-        "0.5c-512mb",
+        "1c-2g",
     )
     assert service["numInstances"] == 1
     # G18L bootstraps Off, then permits only native check-gated activation.

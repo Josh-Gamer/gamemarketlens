@@ -46,8 +46,14 @@ deployment passed. B reopened the saved hosted report; every page of its new
 v29 PDF was reviewed, including the corrected heading/comparison and links.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
-The capacity batch follows this bounded reader/login repair; production limits
-or queue reconstruction still require a concrete independently approved plan.
+The [capacity preparation](docs/project/queue-fairness-capacity.md#product-queue-proposal--october18)
+aligns the compute reference and corrects queue/translation waiting copy; focused
+local checks passed and actual delivery is pending. The user requests measurement
+and bounded durable-queue work for public multi-user use; 20 is an example, not a
+fixed user ceiling. Current limits remain unchanged. The
+[resource assessment](docs/project/deployment-documentation-maintenance.md#resource-assessment--october18)
+remains partial until comparable resource/overlap evidence exists. Production
+migration, privileges and limit changes need an exact separately approved window.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
@@ -90,9 +96,11 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Continue the approved Render reference/resource and capacity-planning work.
-   Keep concurrency, fees and access unchanged; request precise approval for any
-   production-limit or queue redesign implementation that proves necessary.
+1. Deliver the reference/wait-copy batch, then measure resource overlap and
+   implement the bounded durable queue under the user's latest instruction.
+   Exercise bursts and sustained multi-user arrivals; freeze limits from evidence.
+   Keep production concurrency, fees and access unchanged until precise adoption
+   approval, independent readback and appropriate effect verification.
    Reader acceptance and A/B adoption evidence are complete within their stated
    bounds; do not repeat their paid runs. Login remains an explicitly bounded
    unknown, not a claimed fix.

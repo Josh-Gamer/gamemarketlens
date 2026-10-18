@@ -529,8 +529,17 @@ research-closed startup04:17:16.975721Z. HTTPS readiness returned204/zero/no-sto
 at04:17:55.7203875Z. This closes the Node mismatch with system/project/CI; Auth0
 Action Node22 stays independent. It does not refresh other production evidence.
 
-The adopted platform is one **USD7/month Render instance**, one worker, with the
-existing Neon database. Preserve 0.5 CPU / 512 MB and existing pool owners.
+The adopted platform is one **USD25/month Render 1c-2g instance** (1 CPU,
+2 GB), one worker, with the existing Neon database and unchanged pool owners.
+October18 17:19 UTC independent Dashboard readback confirmed the selected plan,
+price and one instance on srv-daj0dkm7bikc73aac6g0. The original service was Live
+on dd23c712 via Auto-Deploy dep-dbafn6e7bikc73ejllqg; the newer52510cab main commit
+changes documentation only. This supersedes the earlier USD7/0.5 CPU/512 MB
+current-hosting statement, not its dated measurements or other service settings.
+The reconstruction reference now declares1c-2g. No configuration was saved or
+Blueprint synchronization performed in this review. Workspace Pro/autoscaling
+is separate and remains unadopted. The [capacity proposal](queue-fairness-capacity.md#product-queue-proposal--october18)
+owns proposed admission changes; no twenty-account hosted capacity is accepted.
 Common static caching and readiness were adopted in the
 [performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md).
 Its 30-second platform setting is dated evidence. The current code's 25-second

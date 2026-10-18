@@ -477,7 +477,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert len(render["services"]) == 1
     assert service["autoDeployTrigger"] in {"off", "checksPass"}
     assert service["buildFilter"] == {"ignoredPaths": list(DOCUMENT_PATHS)}
-    assert service["plan"] == "0.5c-512mb" and service["branch"] == "main"
+    assert service["plan"] == "1c-2g" and service["branch"] == "main"
     assert service["numInstances"] == 1
     assert service["healthCheckPath"] == "/health/ready"
     assert service["maxShutdownDelaySeconds"] == 300

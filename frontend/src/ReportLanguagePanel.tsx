@@ -30,7 +30,7 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
   const blocker = store.blocker(original), unconfirmed = store.unconfirmed(original);
   const activeLanguage = unconfirmed ?? blocker?.language;
   const checking = !!entry?.busy || !!activeLanguage && !!store.get(original, activeLanguage)?.busy;
-  const status = entry?.busy === "execute" ? "Translation request in progress. Capacity may take up to one minute; saved versions remain available."
+  const status = entry?.busy === "execute" ? "Translation request in progress; waiting for the server to confirm the result. Saved versions remain available."
     : entry?.busy === "read" ? "Loading the saved language version…"
     : entry?.failure ? RESEARCH_ERROR_MESSAGES[entry.failure.code]?.[0] ?? "The latest status could not be confirmed. Saved versions remain available."
     : data?.state === "uncertain" && data.retry_allowed
