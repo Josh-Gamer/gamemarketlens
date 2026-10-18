@@ -378,11 +378,15 @@ def test_long_summary_reading_target_follows_actual_page_break(
     original = _Layout.block
 
     def at_boundary(
-        self: _Layout, block: TextBlock, *, section: str | None = None
+        self: _Layout,
+        block: TextBlock,
+        *,
+        section: str | None = None,
+        equivalents: tuple[TextBlock, ...] = (),
     ) -> None:
         if section == claim.section and claim.key in block.references:
             self.y = BOTTOM + 20
-        original(self, block, section=section)
+        original(self, block, section=section, equivalents=equivalents)
 
     monkeypatch.setattr(_Layout, "block", at_boundary)
     reader = PdfReader(io.BytesIO(render_pdf(publication, assets)))

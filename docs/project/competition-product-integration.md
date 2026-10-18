@@ -2904,6 +2904,12 @@ errors. Temporary-server path/occupied-port/prebundle preparation failures were
 corrected; the unrelated old server remained untouched. Two attempts to obtain
 an old browser response body failed; the ordinary owned JSON export supplied the
 root preview instead. No absent body or failed attempt is accepted as evidence.
+Material 9cc517b2 reached main; CI847/run39139691876 failed one legacy cover
+fixture after 14,894 backend cases passed (two skipped). Its boundary monkeypatch
+missed the new equivalents argument. The correction forwards that argument
+without changing assertions or runtime bytes; all 22 cover cases pass locally.
+The original required gate and subsequent skipped frontend/build steps are not
+accepted. Corrected material CI and automatic deployment remain required.
 
 Bounded login readback recorded at 14:34Z: Auth0 shows the custom domain VERIFIED,
 Auth0-managed/letsencrypt, auto-renews-before 2026-12-30T00:42:24Z. Its CNAME target
