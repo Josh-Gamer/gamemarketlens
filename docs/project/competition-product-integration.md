@@ -2954,9 +2954,32 @@ card frames, dark/light themes, keyboard evidence/filter/return focus and
 320/390/640 CSS-pixel reflow passed without page/card overflow. Price/competitor
 cards, partial-result wording and chart contrast were visually reviewed; console
 warnings/errors were zero. Native PNG signatures, dimensions and hashes are
-retained in the existing external reader-polish package. This follow-up still
-requires its own material CI/automatic deployment and hosted v29 PDF readback;
-CI850 is evidence for its predecessor only.
+retained in the existing external reader-polish package.
+
+Material dd23c71207a2000f35e62a5901eb75bc636af078 passed
+[CI851/run39146325717](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39146325717):
+14,901 backend cases (two existing skips), both 1,298-file typing targets,
+Ruff/format, canonical offline CLI, 1,649 frontend and 162 extension cases,
+typechecks, protected-loader validation and builds. The job completed at
+2026-10-18T17:02:10Z. The original Render service automatically deployed that
+SHA as dep-dbafn6e7bikc73ejllqg (17:02:17Z start, 1m35s duration), observed Live
+at 17:03Z; independent readiness returned 204 at 17:04:24Z.
+
+B reopened the existing Celeste report on the deployed bundle. Analysis, price,
+comparison, language and source-status cards read back with four equal borders,
+the shared radius and padding; source facts/quotes keep their separate roles.
+The user saved the new PDF in the resolved Downloads Known Folder at 17:05:49Z.
+The 1,426,259-byte v29 file has SHA256
+c9e910aa62854a9f263f7e7da67656684f20ffdbe7dcbdc1050c5a0a8fe7ba04.
+All 52 pages were rendered and reviewed. The strategic appendix heading and
+substantive comparison now share page 20; page 19 no longer contains an orphan
+heading. All 479 internal destinations resolve, 106 external links remain, and
+all 52 footer numbers have the measured horizontal/vertical center. Prior
+deduplication, numeric precision, priority explanation and artwork remain.
+Native Save As/browser completion was not independently observed; the fresh
+filesystem bytes and v29 metadata prove the saved export. This closes the
+bounded reader/card follow-up, not the separate login or hosted-capacity unknowns.
+No new research/model call, migration or production setting change occurred.
 
 Bounded login readback recorded at 14:34Z: Auth0 shows the custom domain VERIFIED,
 Auth0-managed/letsencrypt, auto-renews-before 2026-12-30T00:42:24Z. Its CNAME target

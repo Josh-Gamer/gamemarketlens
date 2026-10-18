@@ -28,8 +28,8 @@ within the linked live scope. Old finite records, unknown fees and failed window
 remain preserved at the [A/B evidence owner](docs/project/competition-product-integration.md).
 The [concurrency/response-loss checks](docs/project/competition-product-integration.md#concurrent-and-response-loss-acceptance-on-continuing-policy)
 remain simulated-provider evidence, not hosted capacity or OS-kill acceptance.
-The existing Web/PDF hierarchy is retained. The reader follow-up below owns
-remaining presentation acceptance. The intermittent login TLS/spinner cause remains unproved.
+The existing Web/PDF hierarchy is retained. The reader follow-up below has
+reached its accepted checkpoint. The intermittent login TLS/spinner cause remains unproved.
 Do not claim that a later successful login fixed it.
 The [semantic-validation follow-up](docs/project/competition-product-integration.md#semantic-validation-and-local-unit-isolation--work-in-progress)
 is delivered and adopted. Paired numeric-equivalence/change rejection and local
@@ -37,16 +37,13 @@ partial-result checks, synthetic three-language100%/200%/keyboard/reflow and PDF
 complete corrected CI and actual deployment are recorded at the evidence owner.
 Previous CI failures remain historical evidence, not outstanding failures.
 
-The user's subsequent reader review identified gaps missed by the initial visual
-pass: narrow Web summary/pricing wrapping, repeated product-positioning text,
-repeated IGDB disclaimers and an unexplained recommendation priority. Address
-these together in the [reader-polish follow-up](docs/project/competition-product-integration.md#reader-polish-and-bounded-login-review--october18).
-The first corrections passed CI850 and automatic deployment. The saved hosted
-v28 PDF passed the changed-content review but exposed an orphaned strategic
-appendix heading. Its v29 correction and the user-requested report-wide shared
-card frame now pass focused tests and three-language 100%/200%/keyboard/reflow
-checks. This coherent follow-up still needs material CI, automatic deployment
-and a new saved hosted PDF readback.
+The [reader-polish follow-up](docs/project/competition-product-integration.md#reader-polish-and-bounded-login-review--october18)
+has reached its safe checkpoint: paragraph wrapping, duplicate copy, common
+source notes, numeric presentation, priority explanation, page-number centering,
+appendix heading placement and report-wide card frames are corrected. Focused
+checks, three-language 100%/200%/keyboard/reflow, complete CI851 and automatic
+deployment passed. B reopened the saved hosted report; every page of its new
+v29 PDF was reviewed, including the corrected heading/comparison and links.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
 The capacity batch follows this bounded reader/login repair; production limits
@@ -93,14 +90,13 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Finish the reader-polish acceptance and coherent Git/CI delivery, then recheck
-   the saved hosted PDF. The adoption-state record is delivered; reuse its
-   evidence. Login remains an explicitly bounded unknown, not a claimed fix.
-   No new paid run is authorized by closure.
-2. Continue the approved Render reference/resource and capacity-planning work.
+1. Continue the approved Render reference/resource and capacity-planning work.
    Keep concurrency, fees and access unchanged; request precise approval for any
    production-limit or queue redesign implementation that proves necessary.
-3. Continue C/D, quality-workflow comparison, security and architecture assessment
+   Reader acceptance and A/B adoption evidence are complete within their stated
+   bounds; do not repeat their paid runs. Login remains an explicitly bounded
+   unknown, not a claimed fix.
+2. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.
 
