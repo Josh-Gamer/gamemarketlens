@@ -1,8 +1,11 @@
 # Competition product integration
 
-Role: implementation and delivery evidence, updated October14, 2026 UTC.
-Production enablement and actual A/B acceptance remain open; this is not
-completion of the A-D Goal.
+Role: implementation and dated delivery/adoption evidence. A/B is formally
+enabled under the continuing all-admitted policy; the October18 ordinary-account
+normal-flow acceptance passed with the reader-polish limits recorded in
+[SC38 adoption and live acceptance](#sc38-adoption-and-live-acceptance--october18).
+Earlier sections describe their original checkpoints, not current production.
+This does not complete the A-D Goal; C and later capabilities remain gated.
 
 ## Preserved baseline and scope
 
@@ -2693,31 +2696,30 @@ and a prompt inventory missing the two semantic assets. The versioned tests now
 cover v1/v2 exact completeness and v3 explicit partial preservation, retaining
 unknown-ID, forbidden-text, stale-hash and duplicate rejection. Both new prompt
 hashes are frozen in the complete asset inventory. All128 cases in the two
-affected files and their Ruff/format checks pass. Later CI stages were skipped,
-not passed; corrected actual CI and automatic deployment remain due.
-The bounded source catalog, descriptive terms,
-numeric titles and compact context are implemented and locally accepted above.
-The isolated SC38 successor and protected partial-accounting path pass only
-within the recorded scope; production adoption requires its own concrete
-approved window. The production policy does not select this candidate,
-and SC37 does not yet admit its new versions.
-The approved revision12 configuration-only window does not authorize a new
-database migration. No real model/source call or production write occurred.
-Do not call this a complete semantic fix.
+affected files and their Ruff/format checks pass. CI843's later stages were
+skipped, not passed. Corrected0281d754855a9b81cdaffd6531920f81d95bc2b7 then passed
+full [CI845](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39122207750)
+(job117660265415):14,883 backend passes/two existing skips, both complete typing
+targets1297 files, canonical offline CLI, frontend137 files/1648 tests/types/build,
+and extension15 files/162 tests/types/build. Duplicate push CI844 was initially
+cancelled; its cancelled check blocked checksPass despite CI845 succeeding.
+Rerunning that failed check at attempt2/job117663356540 passed; no gate was bypassed.
+Automatic dep-dbab04qvcj2c73a1ej60 went Live on the exact SHA; readiness204 was
+observed2026-10-18T11:41:45.573Z. Earlier failures remain above.
 
-Revision12 configuration/live acceptance was approved, but has not started.
-No approval/window marker or private-input holder was opened in this follow-up.
 The user deleted five reports; B's zero-of-five library was observed, not changed
-by the agent. Before the eventual approved adoption, recheck the exact delivered
-SHA, current authentication/capacity and disabled revision11/event22; never reuse
-a dirty code checkout or automatically reopen a closed window.
+by the agent. The separately approved SC38 window below superseded only the
+unstarted revision12 configuration payload. The prior isolated cases and paired
+semantic/partial tests retain their stated scope; a successful live sample is
+not proof against every future model wording.
 
-#### SC38 and formal A/B adoption proposal — not approved
+<a id="sc38-and-formal-ab-adoption-proposal--not-approved"></a>
+#### SC38 and formal A/B adoption — approved scope
 
-This proposal replaces only the unstarted revision12 configuration payload.
-It does not reopen a prior window. Complete corrected material CI and exact
-automatic deployment must pass first. The October18 user order puts this
-migration and A/B acceptance before broader capacity work.
+The user separately approved this exact proposal on October18. It replaced only
+the unstarted revision12 configuration payload, without reopening an old window.
+The prerequisites and limits below were retained during execution; the completed
+outcome follows them. A/B acceptance preceded broader capacity work.
 
 - **Change:** atomically advance SC37/r6st0068 to SC38/r6sv0069, replacing the23
   existing function bodies and one constraint described above. No new identities,
@@ -2767,7 +2769,87 @@ steps with explicit backend/code paths. Its38 window/policy checks and five
 post-generation recovery checks pass without a production connection. An initial
 missing tools import was corrected before execution; no database action occurred.
 The isolated migration and six protected HTTP/PDF cases above remain applicable.
-No approval marker, production window or credential holder has been created.
+
+#### SC38 adoption and live acceptance — October18
+
+**Result:** A/B formally enabled for all current/future admitted accounts;
+ordinary B's one Celeste Simplified Chinese product completed, with the reader
+polish below still open. No per-owner/game enrollment was added. This closes the
+formal A/B adoption checkpoint, not C, hosted capacity or the whole Goal.
+
+The authorized configuration window ran12:43:15.591–12:56:35.779120Z, within30
+minutes. Idle preflight passed on SC37 and disabled revision11/event22; admission
+closed12:45:18Z and the original service was suspended. Atomic migration committed
+12:49:27.338653Z; independent migration/operator catalog, ACL and data-preservation
+readback passed12:50:38.397240Z. Policy verification passed12:52:28.949279Z.
+Original service srv-daj0dkm7bikc73aac6g0 resumed through dep-dbac2nu1egvs73a57o50
+on0281d754; Live and readiness204 were confirmed12:55:01.0723021Z, then prior
+admission was restored. No Render setting, account grant or limit changed.
+The [runtime baseline](runtime-baseline.md) owns the continuing adopted state.
+
+Live acceptance began12:57:13.557Z with a15:57:13.557Z maximum and ended early
+after the checks below. Credentials were discarded from the temporary receiver;
+formal policy remains enabled. Request a119f3fc-097c-40fa-888b-5d005cac9d32 ran
+13:00:31.596811–13:03:36.525262Z and saved report-b053a7617ae2 with Chinese revision
+88b7d5b1-b62a-4ba3-8455-02a319460231. No retry or independent translation ran.
+
+| Check | Observed result and limits |
+| --- | --- |
+| Normal product | B searched, confirmed the game and generated once. Server progress persisted after the initial response; the final state explicitly announced completion and the saved result. All five stages settled. Partial source coverage is disclosed; it is not an incomplete execution. |
+| Automatic scope | Independent SQL readback found enabled revision12, audience all_admitted, empty acceptance_owners and null expiry; the actual request plan bound revision12. Administrator, B and the named long-term account were active/eligible, with zero active slots. |
+| Entitlements | B retains five saved slots and daily5 complete/8 dispatched/USD10 risk without exemption. Management confirmed explicit designated daily exemptions for the primary and named long-term accounts; administrator status/storage alone does not confer them. Shared execution/risk/source/session guards remain. Newly eligible, unqualified and disabled cases reuse protected SC38 simulations, not new live logins. |
+| Saved reader | Library showed one saved report; reopen restored Chinese, hero and screenshots. Evidence citation navigation and return focus passed. Choosing unadded English displayed the explicit add-language prompt without dispatch; returning to Chinese restored the saved version. Existing primary English/Traditional and B Hollow Knight evidence is reused. |
+| Reader quality | Summary separates judgment, support, interpretation boundary and opposite evidence; AI review is subordinate. Competitor descriptions distinguish actual experience features without asserting commercial substitution. Critic aggregates show91.52/100 and98.57%; the22-observation price plot has dates/USD axes and gap-aware dots/lines. |
+| Custody/isolation | New image record is saved-report-visual-v3, open with null display deadline. Web reopening and PDF images passed. The primary account's normal URL read of B's report returned REPORT_NOT_FOUND without content. Historical finite image records were not extended. |
+| Sources | Original six-source table reports17 requests/responses; the separate competition journal records17 receipts and state collected. These journals alone are not a total discovery/image-call count. The approved bounded plans remained unchanged; no stress or extra acquisition was initiated. |
+
+The independent management observation at13:13:46Z and scoped read-only database
+journal agree: one dispatched product/one complete success, zero report
+reservations, zero new held risk, account active0/1 and platform active0/2.
+Waiting/ready/running/recovery queues were zero. No new incident appeared.
+The five gpt-6-luna stages settled the following actual nanoUSD amounts:
+
+| Stage | Actual nanoUSD |
+| --- | ---: |
+| Extraction | 2038925 |
+| Synthesis | 726675 |
+| Strategic synthesis | 7897675 |
+| Independent review | 6677175 |
+| Language | 1052800 |
+| Total | 18393250 |
+
+ActualUSD0.01839325 is below theUSD1.203188 reservation ceiling, not an estimate
+for every future report. Platform spent moved fromUSD0.457942885 toUSD0.476336135;
+historical heldUSD0.531144 stayed unchanged. Three operation bindings retain the
+same product request; internal stages did not add user attempts. A read-only
+observer initially lacked EXECUTE on security_contract_version; no grant was
+changed. The authorized migration receipt was reused, permitted scoped SELECTs
+completed with ROLLBACK, and no observer error was treated as a product failure.
+
+**Actual downloaded PDF:** Windows Downloads Known Folder resolved to
+D:/Transfer/下载; GameMarketLens-Celeste-简体中文-2026-10-18.pdf contains1425583 bytes,
+SHA256acf1b67788433076c07da6a39ebb88e6d093762a2f717462edf9e1d7b817c95a.
+All52 pages were visually reviewed. Its480 internal links resolve,106 external
+links remain, main text contains no raw semantic placeholders/evidence IDs,
+and images, two-decimal critic values and price axes render. Native Save As and
+the browser download-completion event were not observed; filesystem bytes/hash
+and rendered output are the proof. This one hosted export is not a capacity test.
+
+**Remaining reader defects/unknowns:** a few sentences repeat the subject/metric
+supplied by numeric context; Hue's heading and an appendix heading break across
+pages. The user's subsequent review also found narrow Web summary/pricing wraps,
+duplicate product-positioning observations, repeated IGDB disclaimers, an
+unexplained priority label and off-center footer page numbers. The initial
+visual pass missed those issues; it is
+not complete reader-quality acceptance. The authorized follow-up will repair
+presentation while preserving source references, distinct evidence and facts.
+No clipping or lost text was observed.
+Intermittent Auth0 TLS/spinner behavior still lacks a proven cause/fix. No new
+Traditional translation, adverse paid run, C activation or overlapping load test
+was performed. The existing paired semantic/partial/isolation cases and prior
+primary language evidence retain their exact scope. External sanitized receipts,
+PDF renders and browser captures remain in the task-owned gml-sc38-adoption
+package; no credentials or raw provider inputs were copied into this document.
 
 #### Planning-component evidence
 

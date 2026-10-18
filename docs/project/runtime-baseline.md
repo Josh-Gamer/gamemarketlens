@@ -4,6 +4,28 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**Current A/B adoption — October18 UTC:** SC38/r6sv0069 /
+gml-security-v38-semantic-validation is adopted. Continuing revision12 /
+uniform-research-policy-v6 is enabled for all_admitted, with no per-account/game
+list or arbitrary expiry. Its canonical SHA256 is
+bfb1a9bd243c43e58d9b9c6121062a8d3e75dcd9aa1b40ab66eaf0ec81eb0928.
+Independent migration/operator catalog, privilege and data readback passed;
+original service and prior admission were restored. No new role/grant or quota
+was adopted. The same six-source A/B scope, finite execution budgets, daily
+rules/designated exemptions and shared two-slot/risk protection remain; C is off.
+New image custody has a null display deadline, with finite delivery leases and
+existing deletion/revocation rules; older finite records are not extended.
+
+The [SC38 adoption and live acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
+record owns exact CI/deploy, migration/window, request, account and fee evidence.
+Ordinary B's Celeste Chinese normal flow completed, saved/reopened and exported
+an inspected52-page PDF. All five model stages settled forUSD0.01839325; one
+product attempt/complete success was counted, with no new held risk or occupied
+slot. Historical unknown riskUSD0.531144 remains. Reader-polish and intermittent
+login unknowns are explicitly retained. This formal A/B checkpoint does not
+close hosted capacity, C/D, public access or the entire Goal. Earlier dated
+failed/closed-window statements below describe their historical observations.
+
 October15 UTC: [SC35 adoption and qualification follow-up](competition-product-integration.md#october15-sc35-adoption-and-qualification-follow-up)
 advanced SC30/r1bc0061 to SC35/r5or0066 / gml-security-v35-ordinary-research.
 Independent catalog/ACL and prior-data checks passed. B's separately approved
