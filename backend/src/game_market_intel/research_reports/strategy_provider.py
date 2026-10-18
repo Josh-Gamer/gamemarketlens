@@ -27,6 +27,10 @@ from game_market_intel.research_reports.strategy_contract import (
     StrategySynthesisContent,
 )
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
+from game_market_intel.research_reports.strategy_semantic_units import (
+    DraftReview,
+    DraftSynthesis,
+)
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 
@@ -81,10 +85,16 @@ class StrategyCostClient(CostBoundOpenAIClient):
             raise StrategyResultInvalid()
         return parsed
 
+    @property
+    def _formats(self) -> tuple[type[BaseModel], type[BaseModel]]:
+        if self.plan.version == "strategic-plan-v3":
+            return DraftSynthesis, DraftReview
+        return StrategySynthesisContent, StrategyReviewContent
+
     def _stage(self, text_format: type[BaseModel]) -> CostStage:
-        if text_format is StrategySynthesisContent:
+        if text_format is self._formats[0]:
             return "extraction"
-        if text_format is StrategyReviewContent:
+        if text_format is self._formats[1]:
             return "synthesis"
         raise ResearchCostUnavailable()
 
@@ -100,7 +110,7 @@ class StrategyCostClient(CostBoundOpenAIClient):
         self._check()
         if self._next_role >= 2:
             raise ResearchCostUnavailable()
-        expected = (StrategySynthesisContent, StrategyReviewContent)[self._next_role]
+        expected = self._formats[self._next_role]
         maximum = (
             self.plan.synthesis_input_bytes,
             self.plan.review_input_bytes,

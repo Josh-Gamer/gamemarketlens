@@ -36,6 +36,12 @@ function Finding({ row, language, onInspect, brief, prefix, onNavigate, metrics 
       {!!f.counterevidence.length && <p className={styles.citationRow}>
         {t("Contrasting evidence:", "不同或相反的证据：", "不同或相反的證據：")}
         <References ids={f.counterevidence} onInspect={onInspect} /></p>}
+      {!!row.numeric_context?.length && <details className={styles.review}>
+        <summary>{t("Numeric context and timing", "数值范围与时间", "數值範圍與時間")}</summary>
+        {row.numeric_context.map(context => <p key={context.reference}>
+          {strategyWord(context.wording, language)} <References ids={[context.evidence_id]} onInspect={onInspect} />
+        </p>)}
+      </details>}
       <details className={styles.review}><summary>{t("AI review and evidence context", "AI 审查与证据说明", "AI 審查與證據說明")}</summary>
         <p>{t("(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查：")}{w(row.review.reason)}{language === "en" ? ")" : "）"}</p>
         <p>{t("This is a separate AI check, not human verification. Contrasting evidence may qualify a finding without disproving it.",
@@ -85,11 +91,17 @@ export function StrategySection({ value, language, prefix, section, onInspect, o
   const rows = value.findings.filter(r => r.finding.section === section ||
     section === "executive_summary" && value.executive_finding_ids.includes(r.finding.finding_id));
   const figures = value.figures.filter(f => f.section === section);
-  const competition = value.version === "strategy-reader-v2" ? value : null;
+  const competition = value.version !== "strategy-reader-v1" ? value : null;
   const history = section === "pricing_and_promotions" ? competition?.history_figures ?? [] : [];
   const extra = competition && (section === "competitor_comparison" || section === "pricing_and_promotions");
-  if (!rows.length && !figures.length && !extra) return null;
-  return <StrategyCitations value={value}><div className={styles.section}>{rows.map(r =>
+  const partial = value.version === "strategy-reader-v3" && value.partial && section === "executive_summary";
+  if (!rows.length && !figures.length && !extra && !partial) return null;
+  return <StrategyCitations value={value}><div className={styles.section}>
+    {partial && <p className={styles.scope}>{strategyText(language,
+      "Analysis partially completed. Only validated findings are shown; affected findings and their summary entries were omitted. Valid saved evidence remains available.",
+      "分析部分完成。仅展示已通过校验的结论；受影响的结论及摘要条目已省略，有效的已保存证据仍可查看。",
+      "分析部分完成。僅展示已通過校驗的結論；受影響的結論及摘要條目已省略，有效的已儲存證據仍可查看。")}</p>}
+    {rows.map(r =>
     <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect}
       prefix={prefix} brief={section === "executive_summary" && r.finding.section !== section}
       onNavigate={onNavigate} metrics={criticMetrics} />)}
@@ -120,7 +132,7 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
     <p>{t("Selected saved facts only; source wording is retained below. Retrieval time is not an event date.",
       "仅采用所选已保存事实；以下保留来源原文。抓取时间不等于事件发生时间。",
       "僅採用所選已儲存事實；以下保留來源原文。擷取時間不等於事件發生時間。")}</p>
-    {value.version === "strategy-reader-v2" && <CompetitionEvidence value={value} language={language} prefix={prefix} onNavigate={onNavigate} />}
+    {value.version !== "strategy-reader-v1" && <CompetitionEvidence value={value} language={language} prefix={prefix} onNavigate={onNavigate} />}
     {value.evidence.map((e, index) => <article id={prefix + "-strategy-" + e.evidence_id} key={e.evidence_id} tabIndex={-1}>
       <h4>[{index + 1}] {value.scope.subjects.find(s => s.subject_id === e.subject_id)?.title}</h4>
       <p><a href={e.source_url} target="_blank" rel="noreferrer">{e.attribution}</a> · {e.nature}</p>
@@ -138,13 +150,13 @@ export function StrategyEvidence({ value, language, prefix, onNavigate }: Reader
         {value.figures.filter(f => f.rows.some(r => r.evidence_ids.includes(e.evidence_id))).map(f =>
           <button key={f.figure_id} type="button" onClick={() => onNavigate(f.section)}>
             {t("Return to figure", "返回图表", "返回圖表")}: {strategyWord(f.title, language)}</button>)}
-        {value.version === "strategy-reader-v2" && value.history_figures.filter(f => f.evidence_id === e.evidence_id).map(f =>
+        {value.version !== "strategy-reader-v1" && value.history_figures.filter(f => f.evidence_id === e.evidence_id).map(f =>
           <button key={f.figure_id} type="button" onClick={() => onNavigate("pricing_and_promotions")}>
             {t("Return to price history", "返回价格历史", "返回價格歷史")}: {strategyWord(f.title, language)}</button>)}
-        {value.version === "strategy-reader-v2" && value.conflicts.filter(c => c.evidence_ids.includes(e.evidence_id)).map(c =>
+        {value.version !== "strategy-reader-v1" && value.conflicts.filter(c => c.evidence_ids.includes(e.evidence_id)).map(c =>
           <button key={c.conflict_id} type="button" onClick={() => onNavigate("pricing_and_promotions")}>
             {t("Return to price disagreement", "返回价格差异", "返回價格差異")}</button>)}
-        {value.version === "strategy-reader-v2" && e.source_id === "s-profile-" + e.subject_id &&
+        {value.version !== "strategy-reader-v1" && e.source_id === "s-profile-" + e.subject_id &&
           <button type="button" onClick={() => onNavigate("competitor_comparison")}>{t("Return to comparison scope", "返回比较范围", "返回比較範圍")}</button>}
       </div>
     </article>)}

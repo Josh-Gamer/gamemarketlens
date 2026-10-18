@@ -1,6 +1,6 @@
 import { instant, keys, reportId, utc, uuid, type Guard } from "./bffWire";
 import { JOINT_SECTIONS } from "./jointReport";
-import { competitionScope, competitionExtras, competitionRelations, type CompetitionPresentation } from "./competitionWire";
+import { competitionScope, competitionExtras, competitionRelations, type CompetitionPresentation, type SemanticPresentation } from "./competitionWire";
 import { text, key, hash, integer, one, list, ids, decimal, wording } from "./strategyWirePrimitives";
 
 export type Wording = { en: string; zh_cn: string; zh_tw: string };
@@ -29,7 +29,11 @@ export interface StrategyFinding {
   condition: Wording | null; validation_metric: Wording | null; stop_condition: Wording | null;
   priority: "high" | "medium" | "low" | null;
 }
+export interface NumericContext {
+  reference: string; evidence_id: string; wording: Wording;
+}
 export interface ReviewedFinding {
+  numeric_context?: NumericContext[];
   finding: StrategyFinding; confidence: StrategyFinding["confidence"];
   review: { finding_id: string; status: "supported" | "limited"; reason: Wording; checked_evidence_ids: string[] };
 }
@@ -50,7 +54,7 @@ export interface StrategyPresentationV1 {
   figures: StrategyFigure[]; evidence: StrategyEvidence[]; excluded_findings: number;
   role_input_hashes: [string, string]; role_output_hashes: [string, string];
 }
-export type StrategyPresentation = StrategyPresentationV1 | CompetitionPresentation;
+export type StrategyPresentation = StrategyPresentationV1 | CompetitionPresentation | SemanticPresentation;
 export interface StrategyData {
   report_id: string;
   original_sha256: string;
@@ -95,20 +99,30 @@ const evidence = (v: unknown): v is StrategyEvidence => {
   try { const u = new URL(v.source_url); return one(u.protocol, ["https:", "http:"]) && !u.username && !u.password; }
   catch { return false; }
 };
-const finding = (v: unknown): v is StrategyFinding => keys(v, ["finding_id", "section", "kind", "text",
+// V3 wording is rendered from source-bound numeric facts and validated before publication.
+// Historical versions retain their original ordered-number contract.
+const readerWording = (v: unknown): v is Wording => keys(v, ["en", "zh_cn", "zh_tw"]) &&
+  text(v.en) && text(v.zh_cn) && text(v.zh_tw) &&
+  [v.en, v.zh_cn, v.zh_tw].every(s => !s.includes("[["));
+const finding = (v: unknown, word: Guard<Wording>): v is StrategyFinding => keys(v, ["finding_id", "section", "kind", "text",
   "rationale", "subject_ids", "supports", "counterevidence", "confidence", "limitations", "condition",
   "validation_metric", "stop_condition", "priority"]) && key(v.finding_id) && section(v.section) &&
   one(v.kind, ["analysis_judgement", "scenario_assumption", "recommendation"]) &&
-  wording(v.text) && wording(v.rationale) && ids(v.subject_ids, 1, 6) && ids(v.supports, 1, 12) &&
+  word(v.text) && word(v.rationale) && ids(v.subject_ids, 1, 6) && ids(v.supports, 1, 12) &&
   ids(v.counterevidence, 0, 12) && v.supports.every(id => !(v.counterevidence as string[]).includes(id)) &&
-  confidence(v.confidence) && wording(v.limitations) &&
-  [v.condition, v.validation_metric, v.stop_condition].every(x => wording(x) || x === null && v.kind !== "recommendation") &&
+  confidence(v.confidence) && word(v.limitations) &&
+  [v.condition, v.validation_metric, v.stop_condition].every(x => word(x) || x === null && v.kind !== "recommendation") &&
   one(v.priority, v.kind === "recommendation" ? ["high", "medium", "low"] : [null, "high", "medium", "low"]);
-const reviewed = (v: unknown): v is ReviewedFinding => keys(v, ["finding", "review", "confidence"]) &&
-  finding(v.finding) && confidence(v.confidence) &&
+const numericContext = (v: unknown): v is NumericContext => keys(v, ["reference", "evidence_id", "wording"]) &&
+  typeof v.reference === "string" && /^n-[a-f0-9]{24}$/.test(v.reference) && key(v.evidence_id) && readerWording(v.wording);
+const reviewed = (v: unknown, word: Guard<Wording>, semantic: boolean): v is ReviewedFinding =>
+  keys(v, ["finding", "review", "confidence", ...(semantic ? ["numeric_context"] : [])]) &&
+  (!semantic || list(v.numeric_context, numericContext, 0, 192) &&
+    new Set(v.numeric_context.map(c => c.reference)).size === v.numeric_context.length) &&
+  finding(v.finding, word) && confidence(v.confidence) &&
   keys(v.review, ["finding_id", "status", "reason", "checked_evidence_ids"]) &&
   v.review.finding_id === v.finding.finding_id && one(v.review.status, ["supported", "limited"]) &&
-  wording(v.review.reason) && ids(v.review.checked_evidence_ids, 1, 24) &&
+  word(v.review.reason) && ids(v.review.checked_evidence_ids, 1, 24) &&
   (v.review.status === "limited" ? v.confidence === "limited" : v.confidence === v.finding.confidence) &&
   [...v.finding.supports, ...v.finding.counterevidence].sort().join("|") === [...v.review.checked_evidence_ids].sort().join("|");
 const row = (v: unknown): v is StrategyFigureRow => keys(v, ["subject_id", "label", "evidence_ids",
@@ -132,20 +146,25 @@ const figure = (v: unknown): v is StrategyFigure => keys(v, ["figure_id", "kind"
       v.method === "retained-positioning-matrix-v1" && v.axis_max === null &&
       v.rows.every(r => r.value === null && r.extent === null && (r.text === null) === (r.missing_reason !== null)));
 export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is StrategyPresentation => {
+  const version = typeof v === "object" && v !== null && "version" in v ? v.version : null;
+  const semantic = version === "strategy-reader-v3";
   if (!keys(v, ["version", "analysis_id", "analysis_sha256", "generated_at", "synthetic", "scope",
     "findings", "executive_finding_ids", "figures", "evidence", "excluded_findings", "role_input_hashes", "role_output_hashes",
-    ...(typeof v === "object" && v !== null && "version" in v && v.version === "strategy-reader-v2" ?
-      ["history_figures", "discovery", "conflicts"] : [])]) ||
-    !one(v.version, ["strategy-reader-v1", "strategy-reader-v2"]) || !key(v.analysis_id) || !hash(v.analysis_sha256) ||
+    ...(version === "strategy-reader-v2" || semantic ? ["history_figures", "discovery", "conflicts"] : []),
+    ...(semantic ? ["partial"] : [])]) ||
+    !one(v.version, ["strategy-reader-v1", "strategy-reader-v2", "strategy-reader-v3"]) ||
+    semantic && (typeof v.partial !== "boolean" || v.excluded_findings !== 0 && v.partial !== true) ||
+    !key(v.analysis_id) || !hash(v.analysis_sha256) ||
     !utc(v.generated_at) || typeof v.synthetic !== "boolean" ||
-    !((v.version === "strategy-reader-v2" && competitionScope(v.scope, subject)) ||
+    !((v.version !== "strategy-reader-v1" && competitionScope(v.scope, subject)) ||
       (v.version === "strategy-reader-v1" && scope(v.scope))) ||
-    !list(v.findings, reviewed, 0, 16) || !ids(v.executive_finding_ids, 0, 3) ||
+    !list(v.findings, (row): row is ReviewedFinding => reviewed(row, semantic ? readerWording : wording, semantic), 0, 16) ||
+    !ids(v.executive_finding_ids, 0, 3) ||
     !list(v.figures, figure, 0, 2) || !list(v.evidence, evidence, 0, 192) ||
     !integer(v.excluded_findings, 0, 16) || !list(v.role_input_hashes, hash, 2, 2) ||
     !list(v.role_output_hashes, hash, 2, 2)) return false;
   const selectedScope = v.scope;
-  if (v.version === "strategy-reader-v2" && (!competitionExtras(v) || !competitionRelations({
+  if (v.version !== "strategy-reader-v1" && (!competitionExtras(v) || !competitionRelations({
     scope: selectedScope, evidence: v.evidence, history_figures: v.history_figures, discovery: v.discovery, conflicts: v.conflicts
   }))) return false;
   const subjects = new Map<string, StrategySubject | import("./competitionWire").CollectedSubject>(selectedScope.subjects.map(s => [s.subject_id, s]));
@@ -156,10 +175,12 @@ export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is Str
     v.executive_finding_ids.every(id => findings.has(id)) &&
     v.evidence.every(e => {
       const s = subjects.get(e.subject_id);
-      return s && (v.version === "strategy-reader-v2" || "original_sha256" in s && s.original_sha256 === e.original_sha256) &&
+      return s && (v.version !== "strategy-reader-v1" || "original_sha256" in s && s.original_sha256 === e.original_sha256) &&
         instant(e.retrieved_at)! <= instant(selectedScope.as_of)!;
     }) &&
-    v.findings.every(({ finding: f }) => f.subject_ids.every(id => subjects.has(id)) &&
+    v.findings.every(({ finding: f, numeric_context }) =>
+      (numeric_context ?? []).every(c => [...f.supports, ...f.counterevidence].includes(c.evidence_id)) &&
+      f.subject_ids.every(id => subjects.has(id)) &&
       [...f.supports, ...f.counterevidence].every(id => {
         const e = facts.get(id); return e?.model_allowed && f.subject_ids.includes(e.subject_id);
       })) && v.figures.every(f => f.rows.length === subjects.size &&

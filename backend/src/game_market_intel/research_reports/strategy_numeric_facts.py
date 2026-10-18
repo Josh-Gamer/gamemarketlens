@@ -1,0 +1,444 @@
+"""Typed numeric facts travel as indivisible references, not positional digits.
+
+This is the new-generation protocol primitive. It does not change historical
+Wording readers or enable a new provider stage. A caller must construct the
+catalog from validated, permissioned evidence and independently rebind it when
+reading a saved artifact. Free-language conclusions still need evidence review.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import Counter
+from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Annotated, Literal, Self
+
+from pydantic import Field, field_validator, model_validator
+
+from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.sources.itad_projection import Closed
+
+type NumericLanguage = Literal["en", "zh-CN", "zh-TW"]
+LANGUAGES: tuple[NumericLanguage, ...] = ("en", "zh-CN", "zh-TW")
+type NumericMeaning = Literal[
+    "price",
+    "regular_price",
+    "discount_percent",
+    "observations",
+    "missing_observations",
+    "minimum_price",
+    "maximum_price",
+    "top_critic_average",
+    "all_numeric_review_average",
+    "recommend_percent",
+    "reviews",
+    "release_date",
+    "duration_hours",
+    "description_dimension",
+]
+type NumericQualification = Literal[
+    "snapshot_not_availability",
+    "events_not_days",
+    "missing_not_zero",
+    "extrema_not_continuous",
+    "critic_denominator_unknown",
+    "sample_not_population",
+    "source_release_date",
+    "reported_playtime",
+    "source_term_only",
+]
+Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,79}$")]
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+_MARKER = re.compile(r"\[\[(?:N:(n-[0-9a-f]{24})|S:(s-[0-9a-f]{24}))\]\]")
+_LABELS: dict[NumericMeaning, tuple[str, str, str]] = {
+    "price": ("observed price", "观察价格", "觀察價格"),
+    "regular_price": ("regular price", "原价", "原價"),
+    "discount_percent": ("discount", "折扣", "折扣"),
+    "observations": ("observations", "观测数", "觀測數"),
+    "missing_observations": ("missing observations", "缺失观测数", "缺失觀測數"),
+    "minimum_price": ("observed minimum", "已观察最低价格", "已觀察最低價格"),
+    "maximum_price": ("observed maximum", "已观察最高价格", "已觀察最高價格"),
+    "top_critic_average": (
+        "Top Critic Average",
+        "顶级媒体平均评分",
+        "頂級媒體平均評分",
+    ),
+    "all_numeric_review_average": (
+        "all numeric critic review average",
+        "全部数值媒体评分均值",
+        "全部數值媒體評分均值",
+    ),
+    "recommend_percent": ("critics recommending", "媒体推荐比例", "媒體推薦比例"),
+    "reviews": ("reviews", "评论数", "評論數"),
+    "release_date": ("release date", "发行日期", "發行日期"),
+    "duration_hours": ("playtime", "游玩时长", "遊玩時長"),
+    "description_dimension": ("description term", "描述用语", "描述用語"),
+}
+_SCORES = {"top_critic_average", "all_numeric_review_average"}
+_PRICE = {"price", "regular_price", "minimum_price", "maximum_price"}
+_COUNTS = {"observations", "missing_observations", "reviews"}
+_QUALIFICATIONS: dict[NumericQualification, tuple[str, str, str]] = {
+    "snapshot_not_availability": (
+        "snapshot, not continuous availability",
+        "单次快照，不代表持续可购",
+        "單次快照，不代表持續可購",
+    ),
+    "events_not_days": (
+        "change events, not daily availability",
+        "价格变化记录，不代表每日可购",
+        "價格變化紀錄，不代表每日可購",
+    ),
+    "missing_not_zero": (
+        "unavailable prices, not zero prices",
+        "价格缺失，不代表价格为零",
+        "價格缺失，不代表價格為零",
+    ),
+    "extrema_not_continuous": (
+        "observed extrema, not continuous coverage",
+        "已观察极值，不代表连续覆盖",
+        "已觀察極值，不代表連續覆蓋",
+    ),
+    "critic_denominator_unknown": (
+        "mixed-platform aggregate; denominator unknown",
+        "跨平台汇总；分母未知",
+        "跨平台彙總；分母未知",
+    ),
+    "sample_not_population": (
+        "retained sample, not the full population",
+        "所留样本，不代表总体",
+        "所留樣本，不代表總體",
+    ),
+    "source_release_date": (
+        "source-stated release date",
+        "来源记录的发行日期",
+        "來源記錄的發行日期",
+    ),
+    "reported_playtime": (
+        "reported playtime, not a population estimate",
+        "所述游玩时长，不代表总体估计",
+        "所述遊玩時長，不代表總體估計",
+    ),
+    "source_term_only": (
+        "term in source copy; read its context, not an independent classification",
+        "来源文案中的用语；须结合原文理解，并非独立分类结论",
+        "來源文案中的用語；須結合原文理解，並非獨立分類結論",
+    ),
+}
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode()
+    ).hexdigest()
+
+
+def _index(language: NumericLanguage) -> int:
+    return LANGUAGES.index(language)
+
+
+def _day(value: date, language: NumericLanguage) -> str:
+    if language == "en":
+        return value.isoformat()
+    return f"{value.year}年{value.month}月{value.day}日"
+
+
+def _instant(value: datetime, language: NumericLanguage) -> str:
+    return f"{_day(value.date(), language)} {value:%H:%M:%S} UTC"
+
+
+class NumericFact(Closed):
+    """Server-owned fact: subject, meaning, value, unit and time stay together."""
+
+    subject_id: Identifier
+    subject_title: str = Field(min_length=1, max_length=300)
+    evidence_id: Identifier
+    evidence_sha256: Digest
+    meaning: NumericMeaning
+    value: Decimal | date
+    unit: str = Field(min_length=1, max_length=16)
+    observed_at: datetime
+    window_start: datetime | None = None
+    window_end: datetime | None = None
+    scope: str = Field(min_length=1, max_length=200)
+    qualification: NumericQualification
+    _utc = field_validator("observed_at")(utc)
+
+    @model_validator(mode="after")
+    def semantic_shape(self) -> Self:
+        for value in (self.subject_title, self.scope):
+            if (
+                value != value.strip()
+                or any(
+                    ord(char) < 32
+                    or 127 <= ord(char) <= 159
+                    or "\u202a" <= char <= "\u202e"
+                    or "\u2066" <= char <= "\u2069"
+                    for char in value
+                )
+                or "[[" in value
+            ):
+                raise ValueError("Unsafe numeric fact label.")
+        if (self.window_start is None) != (self.window_end is None):
+            raise ValueError("A numeric window needs both endpoints.")
+        if self.window_start is not None and self.window_end is not None:
+            utc(self.window_start)
+            utc(self.window_end)
+            if not self.window_start <= self.window_end <= self.observed_at:
+                raise ValueError("Numeric time window is reversed or future.")
+        if self.meaning == "release_date":
+            if type(self.value) is not date or self.unit != "calendar_date":
+                raise ValueError("Release dates are dates, not observed counts.")
+            return self
+        if not isinstance(self.value, Decimal) or not (
+            self.value.is_finite()
+            and 0 <= self.value <= Decimal("1e12")
+            and len(self.value.as_tuple().digits) <= 40
+            and isinstance(exponent := self.value.as_tuple().exponent, int)
+            and -18 <= exponent <= 18
+        ):
+            raise ValueError("Numeric fact needs a finite nonnegative value.")
+        if self.meaning in _PRICE:
+            if re.fullmatch(r"[A-Z]{3}", self.unit) is None:
+                raise ValueError("Price requires its exact currency.")
+        elif self.meaning in _COUNTS:
+            if self.unit != "count" or self.value != self.value.to_integral_value():
+                raise ValueError("Counts need integer count units.")
+        elif self.meaning in _SCORES:
+            if self.unit != "score_100" or self.value > 100:
+                raise ValueError("Critic average needs its original score scale.")
+        elif self.meaning in {"discount_percent", "recommend_percent"}:
+            if self.unit != "percent" or self.value > 100:
+                raise ValueError("Percentage must keep its percent unit.")
+        elif self.meaning == "description_dimension":
+            if (
+                self.unit != "dimension_term"
+                or self.value not in {Decimal(2), Decimal(3)}
+                or self.qualification != "source_term_only"
+                or self.window_start is not None
+            ):
+                raise ValueError(
+                    "Description dimensions retain their source-term role."
+                )
+        elif self.unit != "hours":
+            raise ValueError("Playtime must keep its hour unit.")
+        return self
+
+    @property
+    def reference(self) -> str:
+        # The source identity, full precision and semantic meaning participate.
+        return "n-" + _digest(self.model_dump(mode="json"))[:24]
+
+    @property
+    def marker(self) -> str:
+        return f"[[N:{self.reference}]]"
+
+    def read(self, language: NumericLanguage, *, detailed: bool = True) -> str:
+        label = _LABELS[self.meaning][_index(language)]
+        if type(self.value) is date:
+            amount = _day(self.value, language)
+        else:
+            assert isinstance(self.value, Decimal)
+            precision = self.value
+            if self.meaning in _SCORES | {"recommend_percent"}:
+                precision = precision.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            amount = format(precision, "f")
+            if self.meaning in _PRICE:
+                amount = f"{self.unit} {amount}"
+            elif self.unit == "score_100":
+                amount += " / 100"
+            elif self.unit == "percent":
+                amount += "%"
+            elif self.unit == "hours":
+                amount += (" hours", " 小时", " 小時")[_index(language)]
+            elif self.unit == "dimension_term":
+                amount = f"{int(precision)}D"
+        head = f"{self.subject_title} · {label}: {amount}"
+        if not detailed:
+            # Reader projections carry the complete scope/timing alongside the
+            # compact prose. Stored proofs and independent review use full text.
+            return head
+        timing = _instant(self.observed_at, language)
+        if self.window_start is not None and self.window_end is not None:
+            timing = (
+                f"{_instant(self.window_start, language)}"
+                f" – {_instant(self.window_end, language)}"
+            )
+        # Include the subject and scope inside the immutable expansion: a model
+        # cannot detach a dollar amount from its currency, game or time window.
+        qualification = _QUALIFICATIONS[self.qualification][_index(language)]
+        if language == "en":
+            return f"{head} ({self.scope}; {timing}; {qualification})"
+        return (
+            f"{self.subject_title}（{self.scope}；{timing}）："
+            f"{label} {amount}；{qualification}"
+        )
+
+
+class SubjectName(Closed):
+    """A verified title is an identity label, not a model-authored quantity."""
+
+    subject_id: Identifier
+    title: str = Field(min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def safe_label(self) -> Self:
+        if (
+            self.title != self.title.strip()
+            or "[[" in self.title
+            or any(
+                ord(char) < 32
+                or 127 <= ord(char) <= 159
+                or "\u202a" <= char <= "\u202e"
+                or "\u2066" <= char <= "\u2069"
+                for char in self.title
+            )
+        ):
+            raise ValueError("Unsafe subject name.")
+        return self
+
+    @property
+    def reference(self) -> str:
+        return "s-" + _digest(self.model_dump(mode="json"))[:24]
+
+    @property
+    def marker(self) -> str:
+        return f"[[S:{self.reference}]]"
+
+    def read(self, language: NumericLanguage, *, detailed: bool = True) -> str:
+        # Canonical titles remain exact in every language, including numerals.
+        return self.title
+
+
+class NumericCatalog(Closed):
+    version: Literal["semantic-numeric-catalog-v1"] = "semantic-numeric-catalog-v1"
+    facts: tuple[NumericFact, ...] = Field(max_length=192)
+    subject_names: tuple[SubjectName, ...] = Field(default=(), max_length=6)
+
+    @model_validator(mode="after")
+    def distinct(self) -> Self:
+        if len({row.reference for row in self.facts}) != len(self.facts):
+            raise ValueError("Duplicate numeric fact reference.")
+        if len({row.subject_id for row in self.subject_names}) != len(
+            self.subject_names
+        ):
+            raise ValueError("Duplicate subject name reference.")
+        return self
+
+    @property
+    def sha256(self) -> str:
+        return _digest(self.model_dump(mode="json"))
+
+    def require_authority(
+        self, *, evidence: dict[str, tuple[str, str]], subjects: dict[str, str]
+    ) -> None:
+        """Bind against caller's already permission-closed source manifest.
+
+        Values and meanings must additionally come from typed source projectors;
+        a matching source hash alone is not proof of a model-proposed value.
+        """
+        for fact in self.facts:
+            if (
+                evidence.get(fact.evidence_id)
+                != (fact.subject_id, fact.evidence_sha256)
+                or subjects.get(fact.subject_id) != fact.subject_title
+            ):
+                raise ValueError("Numeric catalog source/subject authority mismatch.")
+        if any(subjects.get(row.subject_id) != row.title for row in self.subject_names):
+            raise ValueError("Subject name differs from its verified identity.")
+
+
+class NumericTemplate(Closed):
+    """Provider text may reorder whole facts, never submit replacement values."""
+
+    # Empty bounded provider fields are isolated at the known unit boundary.
+    # Persisted BoundWording still requires nonempty, validated text.
+    en: str = Field(min_length=0, max_length=1600, repr=False)
+    zh_cn: str = Field(min_length=0, max_length=1600, repr=False)
+    zh_tw: str = Field(min_length=0, max_length=1600, repr=False)
+
+    def read(self, language: NumericLanguage) -> str:
+        return (self.en, self.zh_cn, self.zh_tw)[_index(language)]
+
+    def references(self, language: NumericLanguage) -> tuple[str, ...]:
+        value = self.read(language)
+        outside = _MARKER.sub("", value)
+        if (
+            not value
+            or value != value.strip()
+            or "[[" in outside
+            or "]]" in outside
+            or any(
+                char.isdecimal()
+                or ord(char) < 32
+                or 127 <= ord(char) <= 159
+                or "\u202a" <= char <= "\u202e"
+                or "\u2066" <= char <= "\u2069"
+                for char in outside
+            )
+        ):
+            raise ValueError("Numeric presentation contains unbound values or syntax.")
+        return tuple(match[1] or match[2] for match in _MARKER.finditer(value))
+
+    def render(
+        self,
+        catalog: NumericCatalog,
+        language: NumericLanguage,
+        *,
+        detailed: bool = True,
+    ) -> str:
+        facts: dict[str, NumericFact | SubjectName] = {
+            row.reference: row for row in catalog.facts
+        }
+        facts.update({row.reference: row for row in catalog.subject_names})
+        expected = Counter(self.references("en"))
+        for locale in LANGUAGES:
+            refs = self.references(locale)
+            if Counter(refs) != expected or not set(refs) <= facts.keys():
+                raise ValueError("Numeric presentation changed fact references.")
+        rendered = _MARKER.sub(
+            lambda match: facts[match[1] or match[2]].read(language, detailed=detailed),
+            self.read(language),
+        )
+        if len(rendered) > 6000:
+            raise ValueError("Rendered numeric wording exceeds the reader boundary.")
+        return rendered
+
+
+class NumericWordingProof(Closed):
+    """Persisted proof is rebound to the exact server catalog, never trusted alone."""
+
+    version: Literal["semantic-numeric-wording-v1"] = "semantic-numeric-wording-v1"
+    catalog_sha256: Digest
+    template: NumericTemplate
+    rendered_sha256: Digest
+
+    @classmethod
+    def bind(cls, template: NumericTemplate, catalog: NumericCatalog) -> Self:
+        rendered = {
+            language: template.render(catalog, language) for language in LANGUAGES
+        }
+        return cls(
+            catalog_sha256=catalog.sha256,
+            template=template,
+            rendered_sha256=_digest(rendered),
+        )
+
+    def validate_rendered(
+        self, catalog: NumericCatalog, rendered: dict[NumericLanguage, str]
+    ) -> None:
+        if self.catalog_sha256 != catalog.sha256:
+            raise ValueError("Numeric wording belongs to another catalog.")
+        expected = {
+            language: self.template.render(catalog, language) for language in LANGUAGES
+        }
+        if rendered != expected or self.rendered_sha256 != _digest(expected):
+            raise ValueError("Numeric wording changed a bound semantic fact.")

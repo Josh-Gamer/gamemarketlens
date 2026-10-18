@@ -22,11 +22,9 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     ReportTranslation,
     translation_sources,
+    validate_translation,
 )
-from game_market_intel.research_reports.translation_anchors import (
-    TranslationUnitFailure,
-    protect_translation,
-)
+from game_market_intel.research_reports.translation_anchors import protect_translation
 from game_market_intel.sources.itad_projection import Closed
 
 TRANSLATION_PROMPT_VERSION = "joint-report-translation-v1"
@@ -127,29 +125,35 @@ def translate_joint_report(
         stage="joint translation",
     )
     ids = tuple(row.unit_id for row in translated.translations)
-    if len(set(ids)) != len(ids) or set(ids) != allowed.keys():
+    if len(set(ids)) != len(ids) or not set(ids) <= allowed.keys():
         raise ValueError("Translation output differs from its original units.")
-    unit_indexes = {key: index for index, key in enumerate(allowed)}
     restored: list[ReportTranslation] = []
     for row in translated.translations:
         protected_unit = protected[row.unit_id]
         try:
-            restored.append(
-                ReportTranslation(
-                    unit_id=row.unit_id,
-                    original_sha256=allowed[row.unit_id].sha256,
-                    text=protected_unit.restore(row.text),
-                )
+            candidate = ReportTranslation(
+                unit_id=row.unit_id,
+                original_sha256=allowed[row.unit_id].sha256,
+                text=protected_unit.restore(row.text),
             )
-        except ValueError as error:
-            raise TranslationUnitFailure(
-                row.unit_id,
-                unit_indexes[row.unit_id],
-                protected_unit.diagnostic_counts(row.text),
-            ) from error
+            validate_translation(candidate, allowed[row.unit_id])
+        except ValueError:
+            # Only a source-bound unit's presentation failure is local. Identity,
+            # permission, dispatch and cost failures are outside this handler.
+            # Never publish its invalid text or silently claim full coverage.
+            continue
+        restored.append(candidate)
+    accepted = {row.unit_id: row for row in (*copied, *restored)}
+    absent = {unit.unit_id for unit in units if unit.unit_id not in accepted}
+    for unit in units:
+        if unit.unit_id.startswith("claim-") and set(unit.fact_ids) & absent:
+            accepted.pop(unit.unit_id, None)
+    missing = tuple(unit.unit_id for unit in units if unit.unit_id not in accepted)
     result = JointReportPresentation(
         language=language,
-        translations=(*copied, *restored),
+        translations=tuple(
+            accepted[unit.unit_id] for unit in units if unit.unit_id in accepted
+        ),
         untranslated_unit_ids=missing,
         coverage="partial" if missing else "complete",
     )

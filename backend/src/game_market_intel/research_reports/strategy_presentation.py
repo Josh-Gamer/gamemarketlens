@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 from pydantic import Field
 
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.competition_bundle import (
     CandidateDecision,
+    CompetitionBundle,
     CompetitionScope,
 )
 from game_market_intel.research_reports.competition_conflicts import (
@@ -29,9 +30,17 @@ from game_market_intel.research_reports.strategy_figures import (
     StrategyFigure,
 )
 from game_market_intel.research_reports.strategy_history_figures import HistoryFigure
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.sources.competitive_snapshots import Names
 from game_market_intel.sources.igdb_competitive_profile import IgdbCompetitionCandidate
 from game_market_intel.sources.itad_projection import Closed
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.strategy_semantic_presentation import (
+        SemanticPresentation,
+    )
 
 
 class ReviewedFinding(Closed):
@@ -110,9 +119,25 @@ def present_strategy(
 ) -> CompetitionPresentation: ...
 
 
+@overload
 def present_strategy(
-    saved: SavedStrategy | SavedCompetition, *, now: datetime | None = None
-) -> StrategyPresentation | CompetitionPresentation:
+    saved: SavedSemanticResearch, *, now: datetime
+) -> SemanticPresentation: ...
+
+
+def present_strategy(
+    saved: SavedStrategy | SavedCompetition | SavedSemanticResearch,
+    *,
+    now: datetime | None = None,
+) -> StrategyPresentation | CompetitionPresentation | SemanticPresentation:
+    if isinstance(saved, SavedSemanticResearch):
+        from game_market_intel.research_reports.strategy_semantic_presentation import (
+            present_semantic,
+        )
+
+        if now is None:
+            raise ValueError("Semantic presentation requires a current custody check.")
+        return present_semantic(saved, now=now)
     if isinstance(saved, SavedCompetition):
         if now is None:
             raise ValueError(
@@ -184,51 +209,7 @@ def present_strategy(
         role_output_hashes=tuple(role.output_sha256 for role in artifact.roles),
     )
     if isinstance(saved, SavedCompetition):
-        source = saved.artifact.bundle.discovery
-        discovery = None
-        if source is not None and source.use.display and source.use.export:
-            content = source.content
-            permitted_profiles = {
-                row.content.profile.source_game_id: row
-                for row in saved.artifact.bundle.all_profiles
-                if row.use.display and row.use.export
-            }
-            withheld = {
-                row.content.profile.source_game_id
-                for row in saved.artifact.bundle.profiles
-                if not (row.use.display and row.use.export)
-            }
-            discovery = DiscoveryPresentation(
-                assessments=tuple(
-                    ProfileAssessment(
-                        igdb_id=number,
-                        source_sha256=row.content_sha256,
-                        source_url=row.content.profile.canonical_url,
-                        retrieved_at=row.content.retrieved_at,
-                        platforms=row.content.profile.platforms,
-                        genres=row.content.profile.genres,
-                        game_modes=row.content.profile.game_modes,
-                    )
-                    for number, row in permitted_profiles.items()
-                ),
-                source_sha256=source.content_sha256,
-                source_url=content.profile.canonical_url,
-                retrieved_at=content.retrieved_at,
-                state=content.similar_field_state,
-                received_count=content.similar_received_count,
-                omitted_count=content.similar_omitted_count,
-                candidates=content.candidates,
-                decisions=tuple(
-                    CandidateDecision(
-                        igdb_id=row.igdb_id,
-                        role=row.role,
-                        reason="Profile text is not permitted."
-                        if row.igdb_id in withheld
-                        else row.reason,
-                    )
-                    for row in saved.artifact.bundle.decisions
-                ),
-            )
+        discovery = present_discovery(saved.artifact.bundle)
         return CompetitionPresentation.model_validate(
             {
                 **data,
@@ -238,3 +219,52 @@ def present_strategy(
             }
         )
     return StrategyPresentation.model_validate(data)
+
+
+def present_discovery(bundle: CompetitionBundle) -> DiscoveryPresentation | None:
+    source = bundle.discovery
+    discovery = None
+    if source is not None and source.use.display and source.use.export:
+        content = source.content
+        permitted_profiles = {
+            row.content.profile.source_game_id: row
+            for row in bundle.all_profiles
+            if row.use.display and row.use.export
+        }
+        withheld = {
+            row.content.profile.source_game_id
+            for row in bundle.profiles
+            if not (row.use.display and row.use.export)
+        }
+        discovery = DiscoveryPresentation(
+            assessments=tuple(
+                ProfileAssessment(
+                    igdb_id=number,
+                    source_sha256=row.content_sha256,
+                    source_url=row.content.profile.canonical_url,
+                    retrieved_at=row.content.retrieved_at,
+                    platforms=row.content.profile.platforms,
+                    genres=row.content.profile.genres,
+                    game_modes=row.content.profile.game_modes,
+                )
+                for number, row in permitted_profiles.items()
+            ),
+            source_sha256=source.content_sha256,
+            source_url=content.profile.canonical_url,
+            retrieved_at=content.retrieved_at,
+            state=content.similar_field_state,
+            received_count=content.similar_received_count,
+            omitted_count=content.similar_omitted_count,
+            candidates=content.candidates,
+            decisions=tuple(
+                CandidateDecision(
+                    igdb_id=row.igdb_id,
+                    role=row.role,
+                    reason="Profile text is not permitted."
+                    if row.igdb_id in withheld
+                    else row.reason,
+                )
+                for row in bundle.decisions
+            ),
+        )
+    return discovery

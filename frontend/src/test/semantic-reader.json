@@ -1,0 +1,1268 @@
+{
+  "complete": {
+    "version": "strategy-reader-v3",
+    "analysis_id": "strategy-semantic-test",
+    "analysis_sha256": "d45c837a72229a48747fd261a6036a1f108cef91827f902c2ada69297d63f7d8",
+    "generated_at": "2026-10-05T18:00:00Z",
+    "synthetic": true,
+    "scope": {
+      "purpose": "Evaluate positioning for a publisher discussion",
+      "platform": "Windows",
+      "region": "US",
+      "as_of": "2026-10-05T18:00:00Z",
+      "recent_days": 90,
+      "history_days": 365,
+      "subjects": [
+        {
+          "subject_id": "subject-0",
+          "title": "Orchard Relay",
+          "role": "target",
+          "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "original_report_id": "report-000000000000",
+          "identity": "IGDB:100",
+          "selection_reason": "Selected by the user for the puzzle audience."
+        },
+        {
+          "origin": "direct_source_collection",
+          "subject_id": "igdb-101",
+          "title": "Original invented profile 101",
+          "role": "direct_competitor",
+          "identity": "IGDB:101",
+          "selection_reason": "Shared mechanics",
+          "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "discovery_locator": "/similar_games/0"
+        },
+        {
+          "origin": "direct_source_collection",
+          "subject_id": "igdb-102",
+          "title": "Original invented profile 102",
+          "role": "experience_reference",
+          "identity": "IGDB:102",
+          "selection_reason": "Session reference",
+          "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "discovery_locator": "/similar_games/1"
+        }
+      ]
+    },
+    "findings": [
+      {
+        "finding": {
+          "finding_id": "finding-0",
+          "section": "pricing_and_promotions",
+          "kind": "analysis_judgement",
+          "text": {
+            "en": "Orchard Relay · observations: 4",
+            "zh_cn": "Orchard Relay · 观测数: 4",
+            "zh_tw": "Orchard Relay · 觀測數: 4"
+          },
+          "rationale": {
+            "en": "A retained snapshot supports this limited comparison.",
+            "zh_cn": "A retained snapshot supports this limited comparison.",
+            "zh_tw": "A retained snapshot supports this limited comparison."
+          },
+          "subject_ids": [
+            "subject-0"
+          ],
+          "supports": [
+            "e-history-subject-0"
+          ],
+          "counterevidence": [],
+          "confidence": "limited",
+          "limitations": {
+            "en": "No inference of continuous availability.",
+            "zh_cn": "No inference of continuous availability.",
+            "zh_tw": "No inference of continuous availability."
+          },
+          "condition": null,
+          "validation_metric": null,
+          "stop_condition": null,
+          "priority": null
+        },
+        "review": {
+          "finding_id": "finding-0",
+          "status": "limited",
+          "reason": {
+            "en": "The source supports only this snapshot.",
+            "zh_cn": "The source supports only this snapshot.",
+            "zh_tw": "The source supports only this snapshot."
+          },
+          "checked_evidence_ids": [
+            "e-history-subject-0"
+          ]
+        },
+        "numeric_context": [
+          {
+            "reference": "n-2a91dab6d2f00fadd33656d0",
+            "evidence_id": "e-history-subject-0",
+            "wording": {
+              "en": "Orchard Relay · observations: 4 (Windows / US / itad-shop-61; 2026-09-04 18:00:00 UTC – 2026-10-05 18:00:00 UTC; change events, not daily availability)",
+              "zh_cn": "Orchard Relay（Windows / US / itad-shop-61；2026年9月4日 18:00:00 UTC – 2026年10月5日 18:00:00 UTC）：观测数 4；价格变化记录，不代表每日可购",
+              "zh_tw": "Orchard Relay（Windows / US / itad-shop-61；2026年9月4日 18:00:00 UTC – 2026年10月5日 18:00:00 UTC）：觀測數 4；價格變化紀錄，不代表每日可購"
+            }
+          }
+        ],
+        "confidence": "limited"
+      }
+    ],
+    "executive_finding_ids": [
+      "finding-0"
+    ],
+    "figures": [
+      {
+        "figure_id": "figure-positioning",
+        "kind": "positioning_matrix",
+        "section": "competitor_comparison",
+        "title": {
+          "en": "Source-described positioning",
+          "zh_cn": "来源描述的产品定位",
+          "zh_tw": "來源描述的產品定位"
+        },
+        "caption": {
+          "en": "Compare the retained descriptions and their distinct subjects.",
+          "zh_cn": "比较所保留的描述及其各自主体。",
+          "zh_tw": "比較所保留的描述及其各自主體。"
+        },
+        "limitations": {
+          "en": "Original source wording; unknown is not absence. Selection does not establish a whole-market comparison.",
+          "zh_cn": "保留来源原文；未知不代表不存在。所选样本不代表整个市场。",
+          "zh_tw": "保留來源原文；未知不代表不存在。所選樣本不代表整個市場。"
+        },
+        "unit": "source text",
+        "scope": "Windows / US / 2026-10-05T18:00:00+00:00",
+        "method": "retained-positioning-matrix-v1",
+        "rows": [
+          {
+            "subject_id": "subject-0",
+            "label": "Orchard Relay",
+            "evidence_ids": [
+              "e-0-positioning"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "A cooperative orchard puzzle with short sessions.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "igdb-101",
+            "label": "Original invented profile 101",
+            "evidence_ids": [
+              "e-profile-igdb-101-summary"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "Invented cooperative workshop with bounded sessions 101.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "igdb-102",
+            "label": "Original invented profile 102",
+            "evidence_ids": [
+              "e-profile-igdb-102-summary"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "Invented cooperative workshop with bounded sessions 102.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          }
+        ],
+        "axis_max": null,
+        "dataset_sha256": "55a6b1c9b8e63754dfae0bdd4e6ff023e5e811f7506a43655ef6f3f1f3e902fb",
+        "specification_sha256": "69db82d102ee3b94168929cdafca4f263d1b5813fa9444224d37767661a9dd8c"
+      }
+    ],
+    "history_figures": [
+      {
+        "version": "strategy-history-figure-v1",
+        "figure_id": "history-subject-0",
+        "subject_id": "subject-0",
+        "evidence_id": "e-history-subject-0",
+        "kind": "price_history",
+        "method": "dated-change-log-points-v1",
+        "snapshot_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+        "window_start": "2026-09-04T18:00:00Z",
+        "window_end": "2026-10-05T18:00:00Z",
+        "currency": "USD",
+        "shop": 61,
+        "platform": "Windows",
+        "country": "US",
+        "points": [
+          {
+            "locator": "/events/0",
+            "observed_at": "2026-09-04T18:00:00Z",
+            "value": "20",
+            "x": 0,
+            "y": 606,
+            "annotate": true
+          },
+          {
+            "locator": "/events/1",
+            "observed_at": "2026-09-15T18:00:00Z",
+            "value": null,
+            "x": 355,
+            "y": null,
+            "annotate": false
+          },
+          {
+            "locator": "/events/2",
+            "observed_at": "2026-09-25T18:00:00Z",
+            "value": "0",
+            "x": 677,
+            "y": 0,
+            "annotate": true
+          },
+          {
+            "locator": "/events/3",
+            "observed_at": "2026-10-05T18:00:00Z",
+            "value": "30",
+            "x": 1000,
+            "y": 909,
+            "annotate": true
+          }
+        ],
+        "baseline_locator": null,
+        "baseline_observed_at": null,
+        "baseline_value": null,
+        "axis_max": "33.00",
+        "observed_minimum": "0",
+        "observed_maximum": "30",
+        "missing_count": 1,
+        "title": {
+          "en": "Observed price changes",
+          "zh_cn": "已观察的价格变化",
+          "zh_tw": "已觀察的價格變化"
+        },
+        "limitation": {
+          "en": "Change-log observations, not daily availability. No interpolation, endpoint extension or time-weighted mean. A preceding observation is separate from this window.",
+          "zh_cn": "价格变化日志并不证明每日可购。无插值、端点延长或时间加权均价；窗口前观察单独列示。",
+          "zh_tw": "價格變化日誌並不證明每日可購。無插值、端點延長或時間加權均價；視窗前觀察單獨列示。"
+        },
+        "dataset_sha256": "20a9a8e3f8f99a9484ea2dd8e7844cc36ba8c8a7780069445530d0472fe64669",
+        "specification_sha256": "b3f0efa1624c5bf46d756d236c02b8f8400b756b9346d3ec1f17b2938814976b"
+      }
+    ],
+    "discovery": {
+      "assessments": [
+        {
+          "igdb_id": 100,
+          "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        },
+        {
+          "igdb_id": 101,
+          "source_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        },
+        {
+          "igdb_id": 102,
+          "source_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        }
+      ],
+      "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+      "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "state": "returned",
+      "received_count": 3,
+      "omitted_count": 0,
+      "candidates": [
+        {
+          "igdb_id": 101,
+          "title": "Original invented profile 101",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-101",
+          "locator": "/similar_games/0",
+          "basis": "provider_similar_games"
+        },
+        {
+          "igdb_id": 102,
+          "title": "Original invented profile 102",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-102",
+          "locator": "/similar_games/1",
+          "basis": "provider_similar_games"
+        },
+        {
+          "igdb_id": 103,
+          "title": "Original invented profile 103",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-103",
+          "locator": "/similar_games/2",
+          "basis": "provider_similar_games"
+        }
+      ],
+      "decisions": [
+        {
+          "igdb_id": 101,
+          "role": "direct_competitor",
+          "reason": "Shared mechanics"
+        },
+        {
+          "igdb_id": 102,
+          "role": "experience_reference",
+          "reason": "Session reference"
+        },
+        {
+          "igdb_id": 103,
+          "role": null,
+          "reason": "Outside the selected scope"
+        }
+      ]
+    },
+    "conflicts": [
+      {
+        "conflict_id": "conflict-903d4772b03a890b5d52302e",
+        "subject_id": "subject-0",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "currency": "USD",
+        "region": "US",
+        "platform": "Windows",
+        "shop": "itad-shop-61",
+        "quote_value": "20.00",
+        "history_value": "30",
+        "evidence_ids": [
+          "e-0-price",
+          "e-history-subject-0"
+        ],
+        "history_locator": "/events/3",
+        "note": {
+          "en": "Saved quote and history observation disagree for this subject, market, shop and UTC time. Product or edition mappings may differ. Inspect both sources before using either value for comparison; no value supersedes the other.",
+          "zh_cn": "已保存报价与历史观察在此主体、市场、商店和 UTC 时间下数值不同。商品或版本映射可能不同。比较前请核查两份来源；任何一项都不覆盖另一项。",
+          "zh_tw": "已儲存報價與歷史觀察在此主體、市場、商店和 UTC 時間下數值不同。商品或版本對應可能不同。比較前請核查兩份來源；任何一項都不覆蓋另一項。"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "e-0-positioning",
+        "subject_id": "subject-0",
+        "source_id": "s-0-positioning",
+        "source_url": "https://example.com/game/0/positioning",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-positioning",
+        "locator": "/positioning",
+        "section": "product_positioning",
+        "statement": "A cooperative orchard puzzle with short sessions.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-0-price",
+        "subject_id": "subject-0",
+        "source_id": "s-0-price",
+        "source_url": "https://example.com/game/0/price",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-price",
+        "locator": "/price",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\": \"US\", \"shop\": {\"id\": 61, \"name\": \"Steam\"}, \"price\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"regular\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"cut\": 0, \"voucher\": null, \"platforms\": [{\"id\": 1, \"name\": \"Windows\"}], \"drm\": [], \"timestamp\": \"2026-10-05T18:00:00+00:00\", \"expiry\": null, \"url\": \"https://example.com/offer/0\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "source_observation",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "11467e409bdd1874ebae2d2d151ec788623c4831fb6301933e41ef2ed95d88ef",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-profile-igdb-101-summary",
+        "subject_id": "igdb-101",
+        "source_id": "s-profile-igdb-101",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+        "attribution": "IGDB",
+        "original_fact_id": "profile-summary",
+        "locator": "/profile/summary",
+        "section": "product_positioning",
+        "statement": "Invented cooperative workshop with bounded sessions 101.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+        "content_sha256": "1cdb0c32df1a6dd79204f35d0bd3113144b42610cd9a83fbcad3e4bcc8ce8556",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-profile-igdb-102-summary",
+        "subject_id": "igdb-102",
+        "source_id": "s-profile-igdb-102",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+        "attribution": "IGDB",
+        "original_fact_id": "profile-summary",
+        "locator": "/profile/summary",
+        "section": "product_positioning",
+        "statement": "Invented cooperative workshop with bounded sessions 102.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+        "content_sha256": "2f209eadb924085acbeacfb871a0dcde04035ff7d0f60228bba8e5db75cc82ed",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-history-subject-0",
+        "subject_id": "subject-0",
+        "source_id": "s-history-subject-0",
+        "source_url": "https://api.isthereanydeal.com/games/history/v2",
+        "attribution": "IsThereAnyDeal / Steam",
+        "original_fact_id": "history-summary",
+        "locator": "/events",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\":\"US\",\"coverage\":\"change_log_only\",\"currency\":\"USD\",\"extrema_locators\":[\"/events/2\",\"/events/3\"],\"locator_limit\":12,\"maximum\":\"30\",\"method\":\"observed-change-extrema-v1\",\"minimum\":\"0\",\"missing_count\":1,\"observation_count\":4,\"platform\":\"Windows\",\"shop\":61,\"window_end\":\"2026-10-05T18:00:00+00:00\",\"window_start\":\"2026-09-04T18:00:00+00:00\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+        "content_sha256": "6d3eb7e51fcdda8ce3ce8679498d578f64b739288164e744a012035da450d690",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      }
+    ],
+    "excluded_findings": 0,
+    "partial": false,
+    "role_input_hashes": [
+      "7619412034dd143b6c8a6160f803be4612e855e488950107d045bd16d082bb15",
+      "6fbce5e3c3ad6e01bf678c75135849e2936cc9f4a24d0e68913260c2460fbafd"
+    ],
+    "role_output_hashes": [
+      "603a1f450ebdb18cb1a89e54b616ab864d454dd8d7c101f0f3b54a22a202a884",
+      "d5ca4143776c55cb8a7dc6a352ff5c19e3a1846d1133027634855f16050cd2b6"
+    ]
+  },
+  "partial": {
+    "version": "strategy-reader-v3",
+    "analysis_id": "strategy-semantic-test",
+    "analysis_sha256": "c845e7e3ea493eaa8c26fd068fb8a9e193322c1dbb9a6ac8c8ce8b1ed13c8885",
+    "generated_at": "2026-10-05T18:00:00Z",
+    "synthetic": true,
+    "scope": {
+      "purpose": "Evaluate positioning for a publisher discussion",
+      "platform": "Windows",
+      "region": "US",
+      "as_of": "2026-10-05T18:00:00Z",
+      "recent_days": 90,
+      "history_days": 365,
+      "subjects": [
+        {
+          "subject_id": "subject-0",
+          "title": "Orchard Relay",
+          "role": "target",
+          "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "original_report_id": "report-000000000000",
+          "identity": "IGDB:100",
+          "selection_reason": "Selected by the user for the puzzle audience."
+        },
+        {
+          "subject_id": "subject-1",
+          "title": "Brass Conveyor",
+          "role": "direct_competitor",
+          "original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "original_report_id": "report-111111111111",
+          "identity": "IGDB:101",
+          "selection_reason": "Selected by the user for the puzzle audience."
+        },
+        {
+          "subject_id": "subject-2",
+          "title": "Harvest Rival",
+          "role": "direct_competitor",
+          "original_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "original_report_id": "report-222222222222",
+          "identity": "IGDB:102",
+          "selection_reason": "Selected by the user for the puzzle audience."
+        }
+      ]
+    },
+    "findings": [
+      {
+        "finding": {
+          "finding_id": "finding-1",
+          "section": "pricing_and_promotions",
+          "kind": "analysis_judgement",
+          "text": {
+            "en": "Brass Conveyor · observed price: USD 30.00",
+            "zh_cn": "Brass Conveyor · 观察价格: USD 30.00",
+            "zh_tw": "Brass Conveyor · 觀察價格: USD 30.00"
+          },
+          "rationale": {
+            "en": "A retained snapshot supports this limited comparison.",
+            "zh_cn": "A retained snapshot supports this limited comparison.",
+            "zh_tw": "A retained snapshot supports this limited comparison."
+          },
+          "subject_ids": [
+            "subject-1"
+          ],
+          "supports": [
+            "e-1-price"
+          ],
+          "counterevidence": [],
+          "confidence": "limited",
+          "limitations": {
+            "en": "No inference of continuous availability.",
+            "zh_cn": "No inference of continuous availability.",
+            "zh_tw": "No inference of continuous availability."
+          },
+          "condition": null,
+          "validation_metric": null,
+          "stop_condition": null,
+          "priority": null
+        },
+        "review": {
+          "finding_id": "finding-1",
+          "status": "limited",
+          "reason": {
+            "en": "The source supports only this snapshot.",
+            "zh_cn": "The source supports only this snapshot.",
+            "zh_tw": "The source supports only this snapshot."
+          },
+          "checked_evidence_ids": [
+            "e-1-price"
+          ]
+        },
+        "numeric_context": [
+          {
+            "reference": "n-d9bfd367c40c5db30ab1e794",
+            "evidence_id": "e-1-price",
+            "wording": {
+              "en": "Brass Conveyor · observed price: USD 30.00 (Windows / US / itad-shop-61; 2026-10-05 18:00:00 UTC; snapshot, not continuous availability)",
+              "zh_cn": "Brass Conveyor（Windows / US / itad-shop-61；2026年10月5日 18:00:00 UTC）：观察价格 USD 30.00；单次快照，不代表持续可购",
+              "zh_tw": "Brass Conveyor（Windows / US / itad-shop-61；2026年10月5日 18:00:00 UTC）：觀察價格 USD 30.00；單次快照，不代表持續可購"
+            }
+          }
+        ],
+        "confidence": "limited"
+      }
+    ],
+    "executive_finding_ids": [
+      "finding-1"
+    ],
+    "figures": [
+      {
+        "figure_id": "figure-positioning",
+        "kind": "positioning_matrix",
+        "section": "competitor_comparison",
+        "title": {
+          "en": "Source-described positioning",
+          "zh_cn": "来源描述的产品定位",
+          "zh_tw": "來源描述的產品定位"
+        },
+        "caption": {
+          "en": "Compare the retained descriptions and their distinct subjects.",
+          "zh_cn": "比较所保留的描述及其各自主体。",
+          "zh_tw": "比較所保留的描述及其各自主體。"
+        },
+        "limitations": {
+          "en": "Original source wording; unknown is not absence. Selection does not establish a whole-market comparison.",
+          "zh_cn": "保留来源原文；未知不代表不存在。所选样本不代表整个市场。",
+          "zh_tw": "保留來源原文；未知不代表不存在。所選樣本不代表整個市場。"
+        },
+        "unit": "source text",
+        "scope": "Windows / US / 2026-10-05T18:00:00+00:00",
+        "method": "retained-positioning-matrix-v1",
+        "rows": [
+          {
+            "subject_id": "subject-0",
+            "label": "Orchard Relay",
+            "evidence_ids": [
+              "e-0-positioning"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "A cooperative orchard puzzle with short sessions.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "subject-1",
+            "label": "Brass Conveyor",
+            "evidence_ids": [
+              "e-1-positioning"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "A cooperative factory puzzle with longer sessions.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "subject-2",
+            "label": "Harvest Rival",
+            "evidence_ids": [
+              "e-2-positioning"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "A competitive orchard strategy with longer sessions.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          }
+        ],
+        "axis_max": null,
+        "dataset_sha256": "e6c16385d5f09dba9f9056b5dba37f5914faad0476e67290fc49a174bc28893e",
+        "specification_sha256": "cb14cad4516e8fb5ac14253b03fc3513bf98c963749d9d7128e94132a39ba8d7"
+      },
+      {
+        "figure_id": "figure-price",
+        "kind": "price_bars",
+        "section": "pricing_and_promotions",
+        "title": {
+          "en": "Comparable dated prices",
+          "zh_cn": "同口径日期价格",
+          "zh_tw": "同口徑日期價格"
+        },
+        "caption": {
+          "en": "Prices share a shop, market, currency, platform and observation time. Relative differences use the target price.",
+          "zh_cn": "价格采用相同商店、市场、币种、平台及观察时间；相对差异以目标价格为基准。",
+          "zh_tw": "價格採用相同商店、市場、幣別、平台及觀察時間；相對差異以目標價格為基準。"
+        },
+        "limitations": {
+          "en": "Snapshots, not price history or average prices. Missing and non-comparable rows are not zero. A zero target has no percentage comparison.",
+          "zh_cn": "这是快照，不是历史或平均价格。缺失及不可比行不计零；目标价格为零时不计算百分比。",
+          "zh_tw": "這是快照，不是歷史或平均價格。缺失及不可比列不計零；目標價格為零時不計算百分比。"
+        },
+        "unit": "USD",
+        "scope": "itad-shop-61 / US / Windows / 2026-10-05T18:00:00+00:00",
+        "method": "same-scope-price-and-relative-difference-v1",
+        "rows": [
+          {
+            "subject_id": "subject-0",
+            "label": "Orchard Relay",
+            "evidence_ids": [
+              "e-0-price"
+            ],
+            "metric_id": "m-0",
+            "value": "20.00",
+            "text": null,
+            "missing_reason": null,
+            "extent": 667,
+            "relative_to_target_percent": "0.00"
+          },
+          {
+            "subject_id": "subject-1",
+            "label": "Brass Conveyor",
+            "evidence_ids": [
+              "e-1-price"
+            ],
+            "metric_id": "m-1",
+            "value": "30.00",
+            "text": null,
+            "missing_reason": null,
+            "extent": 1000,
+            "relative_to_target_percent": "50.00"
+          },
+          {
+            "subject_id": "subject-2",
+            "label": "Harvest Rival",
+            "evidence_ids": [],
+            "metric_id": null,
+            "value": null,
+            "text": null,
+            "missing_reason": "not_comparable",
+            "extent": null,
+            "relative_to_target_percent": null
+          }
+        ],
+        "axis_max": "30.00",
+        "dataset_sha256": "db3df31b0ca543f564c7c237f24d34f5060847992cce9ca5bcac67929aecb4db",
+        "specification_sha256": "3b0db10e7a675a5f7f235b2fe085145fa9931044d99c65eec0f897cd30375a97"
+      }
+    ],
+    "history_figures": [],
+    "discovery": null,
+    "conflicts": [],
+    "evidence": [
+      {
+        "evidence_id": "e-0-positioning",
+        "subject_id": "subject-0",
+        "source_id": "s-0-positioning",
+        "source_url": "https://example.com/game/0/positioning",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-positioning",
+        "locator": "/positioning",
+        "section": "product_positioning",
+        "statement": "A cooperative orchard puzzle with short sessions.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-0-price",
+        "subject_id": "subject-0",
+        "source_id": "s-0-price",
+        "source_url": "https://example.com/game/0/price",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-price",
+        "locator": "/price",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\": \"US\", \"shop\": {\"id\": 61, \"name\": \"Steam\"}, \"price\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"regular\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"cut\": 0, \"voucher\": null, \"platforms\": [{\"id\": 1, \"name\": \"Windows\"}], \"drm\": [], \"timestamp\": \"2026-10-05T18:00:00+00:00\", \"expiry\": null, \"url\": \"https://example.com/offer/0\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "source_observation",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "11467e409bdd1874ebae2d2d151ec788623c4831fb6301933e41ef2ed95d88ef",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-1-positioning",
+        "subject_id": "subject-1",
+        "source_id": "s-1-positioning",
+        "source_url": "https://example.com/game/1/positioning",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-1-positioning",
+        "locator": "/positioning",
+        "section": "product_positioning",
+        "statement": "A cooperative factory puzzle with longer sessions.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "content_sha256": "12cab260fae3cad92caf3a90e1887e846fea7f771fe03bceb60af83f41ebcbd8",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-1-price",
+        "subject_id": "subject-1",
+        "source_id": "s-1-price",
+        "source_url": "https://example.com/game/1/price",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-1-price",
+        "locator": "/price",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\": \"US\", \"shop\": {\"id\": 61, \"name\": \"Steam\"}, \"price\": {\"amount\": \"30.00\", \"amountInt\": 3000, \"currency\": \"USD\"}, \"regular\": {\"amount\": \"30.00\", \"amountInt\": 3000, \"currency\": \"USD\"}, \"cut\": 0, \"voucher\": null, \"platforms\": [{\"id\": 1, \"name\": \"Windows\"}], \"drm\": [], \"timestamp\": \"2026-10-05T18:00:00+00:00\", \"expiry\": null, \"url\": \"https://example.com/offer/1\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "source_observation",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "content_sha256": "b8051162b6bd405f179552218c2fc5c7f44f5a6d3ad45a65d5e22373c2bae335",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-2-positioning",
+        "subject_id": "subject-2",
+        "source_id": "s-2-positioning",
+        "source_url": "https://example.com/game/2/positioning",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-2-positioning",
+        "locator": "/positioning",
+        "section": "product_positioning",
+        "statement": "A competitive orchard strategy with longer sessions.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "content_sha256": "84c485728ef69f003324b01cbc678a69e216860e2a204ccafb023f17408919fa",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      }
+    ],
+    "excluded_findings": 1,
+    "partial": true,
+    "role_input_hashes": [
+      "7f781eba75b1d532b1ac27312398dc1b5780bbba2fb608709cb0c03053d00b78",
+      "9d45b704b364b6e9180e524a23890527e6204efde1e30533b324daf9f063d1be"
+    ],
+    "role_output_hashes": [
+      "92e5421ff979273484470783d8ee95398d2dfd3bd7c24cdcbd8fdcd2dd9c9d39",
+      "cea8e23fc411949db365cbeb1b5c2b02149c4199c188c02080a15f69d4084ab6"
+    ]
+  },
+  "no_findings": {
+    "version": "strategy-reader-v3",
+    "analysis_id": "strategy-semantic-test",
+    "analysis_sha256": "382a0d9f31787635206c67f9b010c12c8e6193c70b219d5ca536a3589e78610c",
+    "generated_at": "2026-10-05T18:00:00Z",
+    "synthetic": true,
+    "scope": {
+      "purpose": "Evaluate positioning for a publisher discussion",
+      "platform": "Windows",
+      "region": "US",
+      "as_of": "2026-10-05T18:00:00Z",
+      "recent_days": 90,
+      "history_days": 365,
+      "subjects": [
+        {
+          "subject_id": "subject-0",
+          "title": "Orchard Relay",
+          "role": "target",
+          "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "original_report_id": "report-000000000000",
+          "identity": "IGDB:100",
+          "selection_reason": "Selected by the user for the puzzle audience."
+        },
+        {
+          "origin": "direct_source_collection",
+          "subject_id": "igdb-101",
+          "title": "Original invented profile 101",
+          "role": "direct_competitor",
+          "identity": "IGDB:101",
+          "selection_reason": "Shared mechanics",
+          "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "discovery_locator": "/similar_games/0"
+        },
+        {
+          "origin": "direct_source_collection",
+          "subject_id": "igdb-102",
+          "title": "Original invented profile 102",
+          "role": "experience_reference",
+          "identity": "IGDB:102",
+          "selection_reason": "Session reference",
+          "discovery_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "discovery_locator": "/similar_games/1"
+        }
+      ]
+    },
+    "findings": [],
+    "executive_finding_ids": [],
+    "figures": [
+      {
+        "figure_id": "figure-positioning",
+        "kind": "positioning_matrix",
+        "section": "competitor_comparison",
+        "title": {
+          "en": "Source-described positioning",
+          "zh_cn": "来源描述的产品定位",
+          "zh_tw": "來源描述的產品定位"
+        },
+        "caption": {
+          "en": "Compare the retained descriptions and their distinct subjects.",
+          "zh_cn": "比较所保留的描述及其各自主体。",
+          "zh_tw": "比較所保留的描述及其各自主體。"
+        },
+        "limitations": {
+          "en": "Original source wording; unknown is not absence. Selection does not establish a whole-market comparison.",
+          "zh_cn": "保留来源原文；未知不代表不存在。所选样本不代表整个市场。",
+          "zh_tw": "保留來源原文；未知不代表不存在。所選樣本不代表整個市場。"
+        },
+        "unit": "source text",
+        "scope": "Windows / US / 2026-10-05T18:00:00+00:00",
+        "method": "retained-positioning-matrix-v1",
+        "rows": [
+          {
+            "subject_id": "subject-0",
+            "label": "Orchard Relay",
+            "evidence_ids": [
+              "e-0-positioning"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "A cooperative orchard puzzle with short sessions.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "igdb-101",
+            "label": "Original invented profile 101",
+            "evidence_ids": [
+              "e-profile-igdb-101-summary"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "Invented cooperative workshop with bounded sessions 101.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          },
+          {
+            "subject_id": "igdb-102",
+            "label": "Original invented profile 102",
+            "evidence_ids": [
+              "e-profile-igdb-102-summary"
+            ],
+            "metric_id": null,
+            "value": null,
+            "text": "Invented cooperative workshop with bounded sessions 102.",
+            "missing_reason": null,
+            "extent": null,
+            "relative_to_target_percent": null
+          }
+        ],
+        "axis_max": null,
+        "dataset_sha256": "55a6b1c9b8e63754dfae0bdd4e6ff023e5e811f7506a43655ef6f3f1f3e902fb",
+        "specification_sha256": "69db82d102ee3b94168929cdafca4f263d1b5813fa9444224d37767661a9dd8c"
+      }
+    ],
+    "history_figures": [
+      {
+        "version": "strategy-history-figure-v1",
+        "figure_id": "history-subject-0",
+        "subject_id": "subject-0",
+        "evidence_id": "e-history-subject-0",
+        "kind": "price_history",
+        "method": "dated-change-log-points-v1",
+        "snapshot_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+        "window_start": "2026-09-04T18:00:00Z",
+        "window_end": "2026-10-05T18:00:00Z",
+        "currency": "USD",
+        "shop": 61,
+        "platform": "Windows",
+        "country": "US",
+        "points": [
+          {
+            "locator": "/events/0",
+            "observed_at": "2026-09-04T18:00:00Z",
+            "value": "20",
+            "x": 0,
+            "y": 606,
+            "annotate": true
+          },
+          {
+            "locator": "/events/1",
+            "observed_at": "2026-09-15T18:00:00Z",
+            "value": null,
+            "x": 355,
+            "y": null,
+            "annotate": false
+          },
+          {
+            "locator": "/events/2",
+            "observed_at": "2026-09-25T18:00:00Z",
+            "value": "0",
+            "x": 677,
+            "y": 0,
+            "annotate": true
+          },
+          {
+            "locator": "/events/3",
+            "observed_at": "2026-10-05T18:00:00Z",
+            "value": "30",
+            "x": 1000,
+            "y": 909,
+            "annotate": true
+          }
+        ],
+        "baseline_locator": null,
+        "baseline_observed_at": null,
+        "baseline_value": null,
+        "axis_max": "33.00",
+        "observed_minimum": "0",
+        "observed_maximum": "30",
+        "missing_count": 1,
+        "title": {
+          "en": "Observed price changes",
+          "zh_cn": "已观察的价格变化",
+          "zh_tw": "已觀察的價格變化"
+        },
+        "limitation": {
+          "en": "Change-log observations, not daily availability. No interpolation, endpoint extension or time-weighted mean. A preceding observation is separate from this window.",
+          "zh_cn": "价格变化日志并不证明每日可购。无插值、端点延长或时间加权均价；窗口前观察单独列示。",
+          "zh_tw": "價格變化日誌並不證明每日可購。無插值、端點延長或時間加權均價；視窗前觀察單獨列示。"
+        },
+        "dataset_sha256": "20a9a8e3f8f99a9484ea2dd8e7844cc36ba8c8a7780069445530d0472fe64669",
+        "specification_sha256": "b3f0efa1624c5bf46d756d236c02b8f8400b756b9346d3ec1f17b2938814976b"
+      }
+    ],
+    "discovery": {
+      "assessments": [
+        {
+          "igdb_id": 100,
+          "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        },
+        {
+          "igdb_id": 101,
+          "source_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        },
+        {
+          "igdb_id": 102,
+          "source_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+          "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+          "retrieved_at": "2026-10-05T18:00:00Z",
+          "platforms": [
+            "PC (Microsoft Windows)"
+          ],
+          "genres": [
+            "Simulator"
+          ],
+          "game_modes": [
+            "Co-operative"
+          ]
+        }
+      ],
+      "source_sha256": "4206ecb7f7ec87f9f57c4fe3391cb0f1d8ba49fc21acf5d75226315b08fba070",
+      "source_url": "https://www.igdb.com/games/original-competitive-fixture-100",
+      "retrieved_at": "2026-10-05T18:00:00Z",
+      "state": "returned",
+      "received_count": 3,
+      "omitted_count": 0,
+      "candidates": [
+        {
+          "igdb_id": 101,
+          "title": "Original invented profile 101",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-101",
+          "locator": "/similar_games/0",
+          "basis": "provider_similar_games"
+        },
+        {
+          "igdb_id": 102,
+          "title": "Original invented profile 102",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-102",
+          "locator": "/similar_games/1",
+          "basis": "provider_similar_games"
+        },
+        {
+          "igdb_id": 103,
+          "title": "Original invented profile 103",
+          "url": "https://www.igdb.com/games/original-competitive-fixture-103",
+          "locator": "/similar_games/2",
+          "basis": "provider_similar_games"
+        }
+      ],
+      "decisions": [
+        {
+          "igdb_id": 101,
+          "role": "direct_competitor",
+          "reason": "Shared mechanics"
+        },
+        {
+          "igdb_id": 102,
+          "role": "experience_reference",
+          "reason": "Session reference"
+        },
+        {
+          "igdb_id": 103,
+          "role": null,
+          "reason": "Outside the selected scope"
+        }
+      ]
+    },
+    "conflicts": [
+      {
+        "conflict_id": "conflict-903d4772b03a890b5d52302e",
+        "subject_id": "subject-0",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "currency": "USD",
+        "region": "US",
+        "platform": "Windows",
+        "shop": "itad-shop-61",
+        "quote_value": "20.00",
+        "history_value": "30",
+        "evidence_ids": [
+          "e-0-price",
+          "e-history-subject-0"
+        ],
+        "history_locator": "/events/3",
+        "note": {
+          "en": "Saved quote and history observation disagree for this subject, market, shop and UTC time. Product or edition mappings may differ. Inspect both sources before using either value for comparison; no value supersedes the other.",
+          "zh_cn": "已保存报价与历史观察在此主体、市场、商店和 UTC 时间下数值不同。商品或版本映射可能不同。比较前请核查两份来源；任何一项都不覆盖另一项。",
+          "zh_tw": "已儲存報價與歷史觀察在此主體、市場、商店和 UTC 時間下數值不同。商品或版本對應可能不同。比較前請核查兩份來源；任何一項都不覆蓋另一項。"
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "e-0-positioning",
+        "subject_id": "subject-0",
+        "source_id": "s-0-positioning",
+        "source_url": "https://example.com/game/0/positioning",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-positioning",
+        "locator": "/positioning",
+        "section": "product_positioning",
+        "statement": "A cooperative orchard puzzle with short sessions.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "d7f1ddf67dc36b909f82f34a4acd3339daf9f4a5d5246397620e799f411f9f85",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-0-price",
+        "subject_id": "subject-0",
+        "source_id": "s-0-price",
+        "source_url": "https://example.com/game/0/price",
+        "attribution": "Original synthetic material",
+        "original_fact_id": "fact-0-price",
+        "locator": "/price",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\": \"US\", \"shop\": {\"id\": 61, \"name\": \"Steam\"}, \"price\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"regular\": {\"amount\": \"20.00\", \"amountInt\": 2000, \"currency\": \"USD\"}, \"cut\": 0, \"voucher\": null, \"platforms\": [{\"id\": 1, \"name\": \"Windows\"}], \"drm\": [], \"timestamp\": \"2026-10-05T18:00:00+00:00\", \"expiry\": null, \"url\": \"https://example.com/offer/0\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "source_observation",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "content_sha256": "11467e409bdd1874ebae2d2d151ec788623c4831fb6301933e41ef2ed95d88ef",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-profile-igdb-101-summary",
+        "subject_id": "igdb-101",
+        "source_id": "s-profile-igdb-101",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-101",
+        "attribution": "IGDB",
+        "original_fact_id": "profile-summary",
+        "locator": "/profile/summary",
+        "section": "product_positioning",
+        "statement": "Invented cooperative workshop with bounded sessions 101.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "6eb94ac66fb4b0c3edebf5ed0453b144c32123a833b7990f3ce190aac26a5f76",
+        "content_sha256": "1cdb0c32df1a6dd79204f35d0bd3113144b42610cd9a83fbcad3e4bcc8ce8556",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-profile-igdb-102-summary",
+        "subject_id": "igdb-102",
+        "source_id": "s-profile-igdb-102",
+        "source_url": "https://www.igdb.com/games/original-competitive-fixture-102",
+        "attribution": "IGDB",
+        "original_fact_id": "profile-summary",
+        "locator": "/profile/summary",
+        "section": "product_positioning",
+        "statement": "Invented cooperative workshop with bounded sessions 102.",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "d582dfae2da2754a5b4cf405e9cb1a2ecc363f50d98156b907112628c66ce45a",
+        "content_sha256": "2f209eadb924085acbeacfb871a0dcde04035ff7d0f60228bba8e5db75cc82ed",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      {
+        "evidence_id": "e-history-subject-0",
+        "subject_id": "subject-0",
+        "source_id": "s-history-subject-0",
+        "source_url": "https://api.isthereanydeal.com/games/history/v2",
+        "attribution": "IsThereAnyDeal / Steam",
+        "original_fact_id": "history-summary",
+        "locator": "/events",
+        "section": "pricing_and_promotions",
+        "statement": "{\"country\":\"US\",\"coverage\":\"change_log_only\",\"currency\":\"USD\",\"extrema_locators\":[\"/events/2\",\"/events/3\"],\"locator_limit\":12,\"maximum\":\"30\",\"method\":\"observed-change-extrema-v1\",\"minimum\":\"0\",\"missing_count\":1,\"observation_count\":4,\"platform\":\"Windows\",\"shop\":61,\"window_end\":\"2026-10-05T18:00:00+00:00\",\"window_start\":\"2026-09-04T18:00:00+00:00\"}",
+        "observed_at": "2026-10-05T18:00:00Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-05T18:00:00Z",
+        "original_sha256": "4a876dd9d2beb3d1391f9c79dd8906754b83adfd29ed318b09698860664eaed4",
+        "content_sha256": "6d3eb7e51fcdda8ce3ce8679498d578f64b739288164e744a012035da450d690",
+        "nature": "source_fact",
+        "reading_extent": "retained_fact",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      }
+    ],
+    "excluded_findings": 1,
+    "partial": true,
+    "role_input_hashes": [
+      "7619412034dd143b6c8a6160f803be4612e855e488950107d045bd16d082bb15",
+      "6fbce5e3c3ad6e01bf678c75135849e2936cc9f4a24d0e68913260c2460fbafd"
+    ],
+    "role_output_hashes": [
+      "603a1f450ebdb18cb1a89e54b616ab864d454dd8d7c101f0f3b54a22a202a884",
+      "6898ae20c7254d4c90748e406d4b87e344dd8ad0cf965b4cd7e0ba9a336e2e9e"
+    ]
+  }
+}

@@ -28,7 +28,8 @@ function isRevision(value: unknown): value is LanguageRevision {
     revisionId(value.revision_id) && stamp(value.created_at) && stamp(value.completed_at) &&
     Date.parse(value.created_at) <= Date.parse(value.completed_at) &&
     (value.coverage === "complete" || value.coverage === "partial") &&
-    (value.version === "joint-report-translation-v1" || value.version === "joint-report-translation-v2");
+    (value.version === "joint-report-translation-v1" || value.version === "joint-report-translation-v2" ||
+      value.version === "joint-report-translation-v3");
 }
 const active = ["reserved", "dispatched", "settled", "uncertain"];
 const failed = ["failed_before_dispatch", "failed_after_settlement"];

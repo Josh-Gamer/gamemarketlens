@@ -274,7 +274,7 @@ def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
     assert len(captured) == 1
     publication = captured[0]
     assert isinstance(publication, Publication)
-    assert publication.template_version == "gamemarketlens-joint-a4-v26"
+    assert publication.template_version == "gamemarketlens-joint-a4-v27"
     assert isinstance(publication.strategy, CompetitionPresentation)
     assert publication.strategy == present_strategy(analysis, now=saved.clock)
     assert publication.strategy.history_figures

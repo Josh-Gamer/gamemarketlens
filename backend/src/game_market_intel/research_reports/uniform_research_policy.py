@@ -130,7 +130,9 @@ class UniformResearchPolicy(Closed):
     lasts until explicit revision/disablement/revocation; each derived execution
     is still finite. V4 adds explicitly bounded news to either a finite window
     or continuing operation. V5 binds the longer A/B strategic operation budget,
-    without enabling news. No version activates registration or a disabled account.
+    without enabling news. V6 selects semantic numeric wording and local unit
+    isolation with V5 time, source and cost bounds. No version activates
+    registration or a disabled account.
     """
 
     version: Literal[
@@ -139,6 +141,7 @@ class UniformResearchPolicy(Closed):
         "uniform-research-policy-v3",
         "uniform-research-policy-v4",
         "uniform-research-policy-v5",
+        "uniform-research-policy-v6",
     ] = "uniform-research-policy-v1"
     revision: int = Field(ge=1, le=2_147_483_647)
     authorization_reference: str = Field(min_length=1, max_length=160)
@@ -169,7 +172,12 @@ class UniformResearchPolicy(Closed):
     @property
     def continuing(self) -> bool:
         return self.version == "uniform-research-policy-v3" or (
-            self.version in {"uniform-research-policy-v4", "uniform-research-policy-v5"}
+            self.version
+            in {
+                "uniform-research-policy-v4",
+                "uniform-research-policy-v5",
+                "uniform-research-policy-v6",
+            }
             and self.expires_at is None
         )
 
@@ -257,7 +265,7 @@ class UniformResearchPolicy(Closed):
     ) -> Literal[
         "automatic-product-v1", "automatic-product-v2", "automatic-product-v3"
     ]:
-        if self.version == "uniform-research-policy-v5":
+        if self.version in {"uniform-research-policy-v5", "uniform-research-policy-v6"}:
             return "automatic-product-v3"
         return "automatic-product-v2" if self.news else "automatic-product-v1"
 
@@ -282,9 +290,16 @@ class UniformResearchPolicy(Closed):
                 news_subjects=self.news.maximum_subjects if self.news else None,
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
-        revised_timing = self.version == "uniform-research-policy-v5"
+        revised_timing = self.version in {
+            "uniform-research-policy-v5",
+            "uniform-research-policy-v6",
+        }
         plan = StrategyPlan(
-            version="strategic-plan-v2" if revised_timing else "strategic-plan-v1",
+            version="strategic-plan-v3"
+            if self.version == "uniform-research-policy-v6"
+            else "strategic-plan-v2"
+            if revised_timing
+            else "strategic-plan-v1",
             deadline_seconds=270 if revised_timing else 120,
             owner_user_id=owner,
             authorization_reference=self.authorization_reference,

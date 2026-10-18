@@ -12,6 +12,10 @@ from game_market_intel.research_reports.strategy_figures import (
 from game_market_intel.research_reports.strategy_presentation import (
     CompetitionPresentation,
 )
+from game_market_intel.research_reports.strategy_semantic_presentation import (
+    ReviewedSemanticFinding,
+    SemanticPresentation,
+)
 
 if TYPE_CHECKING:
     from game_market_intel.publication.renderer import _Layout
@@ -67,6 +71,53 @@ def _references(layout: _Layout, keys: tuple[str, ...], label: str = "") -> None
         layout.y -= 18
 
 
+def _finding_tail_height(
+    layout: _Layout,
+    supports: tuple[str, ...],
+    counterevidence: tuple[str, ...],
+    *,
+    numeric: bool,
+) -> float:
+    """Keep references and short appendix links with their reading limit."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    from game_market_intel.publication.renderer import WIDTH, _lines
+
+    height = 9.0  # Reading-limit paragraph's trailing space.
+    for keys, label in (
+        (supports, _text(layout, "Supporting evidence:", "支持证据：", "支持證據：")),
+        (
+            counterevidence,
+            _text(
+                layout,
+                "Contrasting evidence:",
+                "不同或相反的证据：",
+                "不同或相反的證據：",
+            ),
+        ),
+    ):
+        inset = float(stringWidth(label, "GMLText", 9)) + 8
+        height += 18 * len(_reference_rows(layout, keys, available=WIDTH - inset))
+    labels = [
+        _text(
+            layout,
+            "AI review and evidence context (appendix)",
+            "AI 审查与证据说明（附录）",
+            "AI 審查與證據說明（附錄）",
+        )
+    ]
+    if numeric:
+        labels.append(
+            _text(
+                layout,
+                "Numeric context and timing (appendix)",
+                "数值范围与时间（附录）",
+                "數值範圍與時間（附錄）",
+            )
+        )
+    return height + sum(len(_lines(text, WIDTH, 9)) * 13.14 + 9 for text in labels)
+
+
 def section(layout: _Layout, section_id: str) -> None:
     value = layout.p.strategy
     if value is None:
@@ -98,6 +149,21 @@ def section(layout: _Layout, section_id: str) -> None:
             ),
             size=9,
         )
+        if isinstance(value, SemanticPresentation) and value.partial:
+            layout.paragraph(
+                _text(
+                    layout,
+                    "Analysis partially completed. Only validated findings are shown; "
+                    "affected findings and their summary entries were omitted. "
+                    "Valid saved evidence remains available.",
+                    "分析部分完成。仅展示已通过校验的结论；受影响的结论及摘要条目"
+                    "已省略，有效的已保存证据仍可查看。",
+                    "分析部分完成。僅展示已通過校驗的結論；受影響的結論及摘要條目"
+                    "已省略，有效的已儲存證據仍可查看。",
+                ),
+                size=10,
+                color="#536A79",
+            )
     for row in value.findings:
         finding = row.finding
         summary = section_id == "executive_summary"
@@ -178,6 +244,15 @@ def section(layout: _Layout, section_id: str) -> None:
             ),
             size=10,
             color="#536A79",
+            keep_after=35
+            if brief
+            else _finding_tail_height(
+                layout,
+                finding.supports,
+                finding.counterevidence,
+                numeric=isinstance(row, ReviewedSemanticFinding)
+                and bool(row.numeric_context),
+            ),
         )
         if brief:
             chapter = next(
@@ -213,6 +288,18 @@ def section(layout: _Layout, section_id: str) -> None:
                         "不同或相反的證據：",
                     ),
                 )
+            if isinstance(row, ReviewedSemanticFinding) and row.numeric_context:
+                layout.paragraph(
+                    _text(
+                        layout,
+                        "Numeric context and timing (appendix)",
+                        "数值范围与时间（附录）",
+                        "數值範圍與時間（附錄）",
+                    ),
+                    size=9,
+                    color=layout.accent,
+                    destination="strategy-numeric-" + finding.finding_id,
+                )
             layout.paragraph(
                 _text(
                     layout,
@@ -241,7 +328,7 @@ def section(layout: _Layout, section_id: str) -> None:
                 )
             else:
                 _figure(layout, figure)
-    if isinstance(value, CompetitionPresentation):
+    if isinstance(value, (CompetitionPresentation, SemanticPresentation)):
         from game_market_intel.publication.competition import (
             section as competition_section,
         )
@@ -386,14 +473,21 @@ def evidence(layout: _Layout) -> None:
             subject.title + " / " + subject.role + " / " + subject.selection_reason,
             size=9,
         )
-    if isinstance(value, CompetitionPresentation):
+    if isinstance(value, (CompetitionPresentation, SemanticPresentation)):
         from game_market_intel.publication.competition import (
             evidence as competition_evidence,
         )
 
         competition_evidence(layout, value)
     layout.paragraph(
-        _text(layout, "AI review notes", "AI 审查记录", "AI 審查記錄"),
+        _text(
+            layout,
+            "Numeric context and AI review",
+            "数值说明与 AI 审查",
+            "數值說明與 AI 審查",
+        )
+        if isinstance(value, SemanticPresentation)
+        else _text(layout, "AI review notes", "AI 审查记录", "AI 審查記錄"),
         size=14,
         display=True,
         keep_after=60,
@@ -401,15 +495,12 @@ def evidence(layout: _Layout) -> None:
     layout.paragraph(
         _text(
             layout,
-            "These notes are generated by a separate AI review stage, not a human "
-            "verification. Contrasting evidence can qualify a claim "
-            "without disproving it.",
-            "以下为独立 AI 审查阶段生成的说明，不代表人工核实。"
-            "不同或相反的证据可能限制结论，"
-            "并不一定推翻结论。",
-            "以下為獨立 AI 審查階段產生的說明，不代表人工核實。"
-            "不同或相反的證據可能限制結論，"
-            "並不一定推翻結論。",
+            "AI review notes are a separate model check, not human verification. "
+            "Contrasting evidence can qualify a claim without disproving it.",
+            "AI 审查为独立模型检查，不代表人工核实。"
+            "不同或相反的证据可能限制结论，并不一定推翻结论。",
+            "AI 審查為獨立模型檢查，不代表人工核實。"
+            "不同或相反的證據可能限制結論，並不一定推翻結論。",
         ),
         size=10,
         color="#536A79",
@@ -424,6 +515,21 @@ def evidence(layout: _Layout) -> None:
             keep_after=65,
             destinations=("strategy-review-" + finding.finding_id,),
         )
+        if isinstance(item, ReviewedSemanticFinding) and item.numeric_context:
+            layout.paragraph(
+                _text(
+                    layout,
+                    "Numeric context and timing",
+                    "数值范围与时间",
+                    "數值範圍與時間",
+                ),
+                size=10,
+                keep_after=40,
+                destinations=("strategy-numeric-" + finding.finding_id,),
+            )
+            for context in item.numeric_context:
+                layout.paragraph(context.wording.read(language), size=10)
+                _references(layout, (context.evidence_id,))
         layout.paragraph(
             _text(
                 layout, "(AI independent review: ", "（AI 独立审查：", "（AI 獨立審查："
@@ -490,7 +596,7 @@ def evidence(layout: _Layout) -> None:
         layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
         layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)
         layout.paragraph("Content SHA-256: " + row.content_sha256, size=7)
-        if isinstance(value, CompetitionPresentation):
+        if isinstance(value, (CompetitionPresentation, SemanticPresentation)):
             from game_market_intel.publication.competition import evidence_returns
 
             evidence_returns(layout, value, row.evidence_id)

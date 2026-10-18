@@ -75,6 +75,7 @@ def execute_roles(
             run_id=operation.operation_id,
             clock=clock,
             check=check,
+            semantic=plan.version == "strategic-plan-v3",
         )
         check()
         payload = saved.model_dump_json().encode("utf-8")

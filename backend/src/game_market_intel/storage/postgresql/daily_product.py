@@ -317,6 +317,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v35-ordinary-research",
                     "gml-security-v36-product-expiry",
                     "gml-security-v37-strategy-timing",
+                    "gml-security-v38-semantic-validation",
                 }
             ):
                 raise PersistenceValidationError()
@@ -405,6 +406,7 @@ class PostgresqlDailyProductRepository:
                 "gml-security-v35-ordinary-research",
                 "gml-security-v36-product-expiry",
                 "gml-security-v37-strategy-timing",
+                "gml-security-v38-semantic-validation",
             }:
                 raise PersistenceValidationError()
             if self._read(context.attempt_id) is not None:
@@ -540,6 +542,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v35-ordinary-research",
                         "gml-security-v36-product-expiry",
                         "gml-security-v37-strategy-timing",
+                        "gml-security-v38-semantic-validation",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -637,6 +640,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v35-ordinary-research",
                     "gml-security-v36-product-expiry",
                     "gml-security-v37-strategy-timing",
+                    "gml-security-v38-semantic-validation",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

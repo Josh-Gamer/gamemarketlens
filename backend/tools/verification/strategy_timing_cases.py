@@ -60,11 +60,11 @@ def verify(
         original_bytes=raw,
         now=now,
     )
-    expected_version = (
-        "strategic-competition-plan-v5"
-        if execution.model_plan.version == "strategic-plan-v2"
-        else "strategic-competition-plan-v3"
-    )
+    expected_version = {
+        "strategic-plan-v1": "strategic-competition-plan-v3",
+        "strategic-plan-v2": "strategic-competition-plan-v5",
+        "strategic-plan-v3": "strategic-competition-plan-v6",
+    }[execution.model_plan.version]
     assert target.plan.version == expected_version
     with transaction(runtime, proof) as s:
         initial = register_target(s, execution, target, raw, run)
@@ -204,7 +204,11 @@ def verify(
         assert snapshot_data(admin) == before
 
     document = dict(
-        schema_version="saved_strategic_research_v2",
+        schema_version=(
+            "saved_strategic_research_v3"
+            if execution.model_plan.version == "strategic-plan-v3"
+            else "saved_strategic_research_v2"
+        ),
         artifact=dict(analysis_id="strategy-" + run.hex, bundle=json.loads(payload)),
     )
     encoded = json.dumps(document).encode()
@@ -227,6 +231,16 @@ def verify(
             command(s, "settle", stage="review", amount=19)
         if late_settlement:
             rejected("complete", payload=encoded)
+        else:
+            wrong_version = dict(
+                document,
+                schema_version=(
+                    "saved_strategic_research_v2"
+                    if execution.model_plan.version == "strategic-plan-v3"
+                    else "saved_strategic_research_v3"
+                ),
+            )
+            rejected("complete", payload=json.dumps(wrong_version).encode())
     with transaction(runtime, proof) as s:
         result = (
             command(s, "fail")

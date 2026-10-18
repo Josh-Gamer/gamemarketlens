@@ -1,11 +1,11 @@
 /** B uses the same immutable chart coordinates and evidence as the formal PDF. */
-import type { CompetitionPresentation, Discovery, HistoryFigure } from "./competitionWire";
+import type { CompetitiveReader, Discovery, HistoryFigure } from "./competitionWire";
 import type { ReportLanguage } from "./reportLanguage";
 import { ReportTime } from "./presentation/ReportTime";
 import { References, strategyRole, strategyText, strategyWord } from "./strategyReaderText";
 import styles from "./StrategyResearch.module.css";
 
-type Props = { value: CompetitionPresentation; language: ReportLanguage; prefix: string; onInspect: (id: string) => void };
+type Props = { value: CompetitiveReader; language: ReportLanguage; prefix: string; onInspect: (id: string) => void };
 export function CompetitionHistory({ figure: f, language, prefix, onInspect }: Omit<Props, "value"> & { figure: HistoryFigure }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const unknown = t("Unknown", "未知", "未知");
@@ -53,7 +53,7 @@ export function CompetitionHistory({ figure: f, language, prefix, onInspect }: O
     {f.baseline_observed_at !== null && <p>{t("Pre-window observation (not carried forward)", "窗口前观察（不向后填充）", "視窗前觀察（不向後填補）")}:
       {" "}<ReportTime value={f.baseline_observed_at} /> · {f.baseline_value ?? unknown} USD · {f.baseline_locator}</p>}
     <details><summary>{t("All observations and method", "全部观察值与方法", "全部觀察值與方法")} ({f.points.length})</summary>
-      <table className={styles.table}><caption>{t("Retained price-change observations", "保留的价格变化观察", "保留的價格變化觀察")}</caption>
+      <table className={`${styles.table} ${styles.historyTable}`}><caption>{t("Retained price-change observations", "保留的价格变化观察", "保留的價格變化觀察")}</caption>
         <thead><tr><th scope="col">UTC</th><th scope="col">USD</th><th scope="col">{t("Source row", "来源行", "來源列")}</th></tr></thead>
         <tbody>{f.points.map(p => <tr key={p.locator}><th scope="row"><ReportTime value={p.observed_at} /></th>
           <td>{p.value ?? unknown}</td><td>{p.locator}</td></tr>)}</tbody>

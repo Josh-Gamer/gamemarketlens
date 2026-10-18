@@ -34,6 +34,9 @@ from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
 from game_market_intel.research_reports.strategy_presentation import present_strategy
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 from game_market_intel.storage.report_history_snapshot import validated_originals
 
@@ -116,8 +119,6 @@ def _pdf(
                 reader_language=selection.language if selection else None,
                 strategy=(
                     present_strategy(saved_strategy, now=runtime.pdf_clock())
-                    if isinstance(saved_strategy, SavedCompetition)
-                    else present_strategy(saved_strategy)
                     if saved_strategy is not None
                     else None
                 ),
@@ -177,7 +178,9 @@ def _pdf(
                     or current_strategy.saved_receipt != strategic.saved_receipt
                 ):
                     raise PdfCancelled()
-                if isinstance(current_strategy.saved, SavedCompetition):
+                if isinstance(current_strategy.saved, SavedSemanticResearch):
+                    current_strategy.saved.require_readable(runtime.pdf_clock())
+                elif isinstance(current_strategy.saved, SavedCompetition):
                     # Source custody must remain valid when bytes are released.
                     current_strategy.saved.artifact.bundle.require_retained(
                         runtime.pdf_clock()

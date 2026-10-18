@@ -352,12 +352,12 @@ class StrategyBundle(Closed):
         return fingerprint(self.model_dump(mode="json"))
 
 
-class StrategyFinding(Closed):
+class FindingContent[Word](Closed):
     finding_id: Key
     section: JointSectionId
     kind: Literal["analysis_judgement", "scenario_assumption", "recommendation"]
-    text: Wording
-    rationale: Wording
+    text: Word
+    rationale: Word
     subject_ids: tuple[Key, ...] = Field(min_length=1, max_length=6)
     supports: tuple[Key, ...] = Field(
         min_length=1,
@@ -376,10 +376,10 @@ class StrategyFinding(Closed):
         ),
     )
     confidence: Literal["limited", "moderate", "strong"]
-    limitations: Wording
-    condition: Wording | None
-    validation_metric: Wording | None
-    stop_condition: Wording | None
+    limitations: Word
+    condition: Word | None
+    validation_metric: Word | None
+    stop_condition: Word | None
     priority: Literal["high", "medium", "low"] | None
 
     @model_validator(mode="after")
@@ -404,6 +404,10 @@ class StrategyFinding(Closed):
         ):
             raise ValueError("Finding references must be distinct and unambiguous.")
         return self
+
+
+class StrategyFinding(FindingContent[Wording]):
+    """Historical bound wording and unchanged finding semantics."""
 
 
 class StrategySynthesisContent(Closed):

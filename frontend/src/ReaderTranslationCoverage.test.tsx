@@ -8,6 +8,7 @@ import { formatUi, InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { SavedTranslation } from "./presentation/SavedTranslation";
 import { missingReaderTranslations, translationSources, type ReportLanguage, type TranslationVersion } from "./reportLanguage";
 import fixture from "./test/reader-unselected.json";
+import inferenceFixture from "./test/joint-root.json";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -36,8 +37,8 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("reads same-language comments 
   expect(network).not.toHaveBeenCalled();
 });
 
-function translated(version: TranslationVersion, language: ReportLanguage) {
-  const value: unknown = structuredClone(fixture);
+function translated(version: TranslationVersion, language: ReportLanguage, source: unknown = fixture) {
+  const value: unknown = structuredClone(source);
   if (!isJointReport(value)) throw new Error("Invalid retained-critic report fixture");
   value.descriptor.report_language = language;
   const sources = translationSources(value, version);
@@ -100,5 +101,47 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("covers every retained critic 
     expect(screen.getByText(original)).not.toBeVisible();
   }
   value.presentation!.translations = value.presentation!.translations.filter(row => row.unit_id !== fact.fact_id);
+  expect(isJointReport(value)).toBe(false);
+});
+
+it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("keeps valid v3 units and originals readable with an explicit %s validation gap", language => {
+  const value = translated("joint-report-translation-v3", language);
+  const units = translationSources(value);
+  const fact = value.report.structured_facts.find(row => row.kind === "critic_entry" && units.some(unit => unit.unitId === row.fact_id))!;
+  const omitted = units.find(unit => unit.unitId === fact.fact_id)!;
+  const dependent = value.report.report_claims.filter(row => row.fact_ids.includes(fact.fact_id));
+  const missing = new Set([fact.fact_id, ...dependent.map(row => row.claim_id)]);
+  value.presentation!.translations = value.presentation!.translations.filter(row => !missing.has(row.unit_id));
+  value.presentation!.untranslated_unit_ids = units.filter(row => missing.has(row.unitId) || !row.modelEligible).map(row => row.unitId);
+  value.presentation!.coverage = "partial";
+  expect(isJointReport(value)).toBe(true);
+  const network = vi.fn();
+  vi.stubGlobal("fetch", network);
+  const before = JSON.stringify(value);
+  render(<InterfaceLanguageProvider initialLanguage={language}>
+    <JointReportResult value={value} enabled={false} />
+    <SavedTranslation value={value} unitId={omitted.unitId} original={omitted.original} />
+  </InterfaceLanguageProvider>);
+  expect(screen.getByText(omitted.original)).toBeVisible();
+  if (language !== "en") {
+    expect(screen.getByText(formatUi("Translation is partial: some passages could not be verified. Valid translations and original text remain available.", language))).toBeVisible();
+    expect(screen.getByText(formatUi("Original text · this passage or a supporting translation could not be verified.", language))).toBeVisible();
+  }
+  expect(JSON.stringify(value)).toBe(before);
+  expect(network).not.toHaveBeenCalled();
+  value.presentation!.version = "joint-report-translation-v2";
+  expect(isJointReport(value)).toBe(false);
+});
+
+it("rejects a v3 translated summary whose supporting translation was omitted", () => {
+  const value = translated("joint-report-translation-v3", "zh-TW", inferenceFixture);
+  const units = translationSources(value);
+  const claim = value.report.report_claims.find(row => row.classification === "analysis_inference" && row.fact_ids.some(id => units.some(unit => unit.unitId === id)))!;
+  expect(claim).toBeDefined();
+  const fact = claim.fact_ids.find(id => units.some(unit => unit.unitId === id))!;
+  value.presentation!.translations = value.presentation!.translations.filter(row => row.unit_id !== fact);
+  value.presentation!.untranslated_unit_ids = units.filter(row => row.unitId === fact || !row.modelEligible).map(row => row.unitId);
+  value.presentation!.coverage = "partial";
+  expect(value.presentation!.translations.some(row => row.unit_id === claim.claim_id)).toBe(true);
   expect(isJointReport(value)).toBe(false);
 });

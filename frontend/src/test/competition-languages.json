@@ -1,6 +1,6 @@
 {
   "en": {
-    "version": "joint-report-translation-v2",
+    "version": "joint-report-translation-v3",
     "language": "en",
     "translations": [
       {
@@ -33,7 +33,7 @@
     "coverage": "complete"
   },
   "zh-CN": {
-    "version": "joint-report-translation-v2",
+    "version": "joint-report-translation-v3",
     "language": "zh-CN",
     "translations": [
       {
@@ -66,7 +66,7 @@
     "coverage": "complete"
   },
   "zh-TW": {
-    "version": "joint-report-translation-v2",
+    "version": "joint-report-translation-v3",
     "language": "zh-TW",
     "translations": [
       {

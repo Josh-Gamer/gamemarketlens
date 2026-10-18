@@ -24,6 +24,9 @@ from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.report_language import (
+    missing_reader_translations,
+)
 from tools.verification.automatic_pipeline_fixture import (
     Sources,
     activate,
@@ -49,9 +52,12 @@ from tools.verification.research_trial_http import PREPARE, SEARCH
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(resources, output, *, continuing=False, ordinary=False, timing=False):
+def verify(
+    resources, output, *, continuing=False, ordinary=False, timing=False, semantic=False
+):
     assert not ordinary or continuing
     assert not timing or (ordinary and continuing)
+    assert not semantic or timing
     install(resources, output)
     admin, runtime, *_, owners = resources
     sources = Sources()
@@ -63,7 +69,11 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
         all_accounts=True,
     )
     policy = activate(
-        resources, continuing=continuing, ordinary=ordinary, timing=timing
+        resources,
+        continuing=continuing,
+        ordinary=ordinary,
+        timing=timing,
+        semantic=semantic,
     )
     qualify = qualify_with_adoption if ordinary else qualify_ordinary
 
@@ -92,7 +102,9 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
         async with diagnostic_lifespan(app):
             with admin.connect() as c:
                 assert c.scalar(text("SELECT gmi.security_contract_version()")) == (
-                    "gml-security-v37-strategy-timing"
+                    "gml-security-v38-semantic-validation"
+                    if semantic
+                    else "gml-security-v37-strategy-timing"
                     if timing
                     else (
                         "gml-security-v35-ordinary-research"
@@ -137,13 +149,21 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                 assert counts() == before_cleanup
                 results = []
                 cases = (
-                    (0, "administrator", "en", False),
-                    (1, "ordinary", "zh-CN", False),
-                    (2, "long-term", "zh-TW", False),
-                    (0, "administrator-language-failure", "zh-CN", True),
+                    (0, "administrator", "en", ""),
+                    (1, "ordinary", "zh-CN", ""),
+                    (2, "long-term", "zh-TW", ""),
+                    (0, "administrator-language-failure", "zh-CN", "correspondence"),
                 )
-                for index, label, language, failure in cases:
-                    if index == 1:
+                if semantic:
+                    cases += (
+                        (1, "ordinary-finding-failure", "zh-CN", "semantic-finding"),
+                        (2, "long-term-review-failure", "zh-TW", "semantic-review"),
+                    )
+                attempts = [0] * len(owners)
+                for index, label, language, fault in cases:
+                    failure = bool(fault)
+                    attempts[index] += 1
+                    if index == 1 and attempts[index] == 1:
                         # Eligibility begins after the policy and the first run;
                         # no owner/game A/B row is installed for this new member.
                         qualify(resources, enabled=True, admission_enabled=True)
@@ -167,7 +187,7 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     identity = uuid4()
                     owned = dict(headers[index], **{"Idempotency-Key": str(identity)})
                     body = dict(selection=selection, report_language=language)
-                    faults[0] = "correspondence" if failure else ""
+                    faults[0] = fault
                     before = counts()
                     response = await client.post(GENERATE, headers=owned, json=body)
                     assert response.status_code == (503 if failure else 200), (
@@ -176,7 +196,12 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     )
                     # These synthetic originals have no native-language proof;
                     # each explicitly selected language requires its saved stage.
-                    assert observations[before[1] :] == STAGES, observations
+                    expected_stages = (
+                        [*STAGES[:2], "DraftSynthesis", "DraftReview", STAGES[-1]]
+                        if semantic
+                        else STAGES
+                    )
+                    assert observations[before[1] :] == expected_stages, observations
                     with admin.connect() as c:
                         raw = c.scalar(
                             text(
@@ -199,9 +224,15 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     assert execution.attempt_id == identity
                     assert current.execution_budget == execution.budget
                     if timing:
-                        assert execution.version == "automatic-research-plan-v3"
+                        assert execution.version == (
+                            "automatic-research-plan-v4"
+                            if semantic
+                            else "automatic-research-plan-v3"
+                        )
                         assert execution.budget.version == "automatic-product-v3"
-                        assert execution.model_plan.version == "strategic-plan-v2"
+                        assert execution.model_plan.version == (
+                            "strategic-plan-v3" if semantic else "strategic-plan-v2"
+                        )
                         assert execution.model_plan.deadline_seconds == 270
                     assert (
                         current.closed_at is not None and current.original is not None
@@ -259,7 +290,7 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     assert exempt is (index == 2)
                     assert usage["successful_reports"] == 1
                     assert usage["reserved_reports"] == 0
-                    assert usage["paid_attempts"] == (2 if failure else 1)
+                    assert usage["paid_attempts"] == attempts[index]
                     assert collection.state == "collected"
                     assert collection.attempt_id == identity
                     assert collection.candidates["phase"] == "candidates"
@@ -271,7 +302,9 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     if continuing:
                         assert execution.policy.expires_at is None
                         assert collection.plan["version"] == (
-                            "strategic-competition-plan-v5"
+                            "strategic-competition-plan-v6"
+                            if semantic
+                            else "strategic-competition-plan-v5"
                             if timing
                             else "strategic-competition-plan-v3"
                         )
@@ -304,7 +337,20 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     value = strategy.json()["data"]
                     assert value["state"] == "completed"
                     analysis = value["analysis"]
-                    assert analysis["version"] == "strategy-reader-v2"
+                    assert analysis["version"] == (
+                        "strategy-reader-v3" if semantic else "strategy-reader-v2"
+                    )
+                    if semantic:
+                        excluded = int(fault.startswith("semantic-"))
+                        assert analysis["partial"] is bool(excluded)
+                        assert analysis["excluded_findings"] == excluded
+                        assert len(analysis["findings"]) == 2 - excluded
+                        ids = [r["finding"]["finding_id"] for r in analysis["findings"]]
+                        assert analysis["executive_finding_ids"] == ids
+                        assert ids == (
+                            ["snapshot-1"] if excluded else ["snapshot-0", "snapshot-1"]
+                        )
+                        assert "Unbound 999" not in strategy.text
                     assert len(analysis["history_figures"]) == 1
                     assert [
                         point["value"]
@@ -319,9 +365,22 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                         headers=headers[index],
                     )
                     assert translated.status_code == 200, translated.text
-                    assert translated.json()["data"]["state"] == (
-                        "failed_after_settlement" if failure else "completed"
+                    assert translated.json()["data"]["state"] == "completed"
+                    saved_translation = JointReportExport.model_validate_json(
+                        json.dumps(translated.json()["data"]["report"])
                     )
+                    presentation = saved_translation.presentation
+                    assert presentation is not None
+                    assert presentation.version == "joint-report-translation-v3"
+                    missing = missing_reader_translations(
+                        presentation,
+                        artifact.report.structured_facts,
+                        artifact.report.report_claims,
+                        artifact.critic_evidence,
+                    )
+                    assert bool(missing) is (fault == "correspondence")
+                    assert presentation.translations
+                    assert "987654321" not in translated.text
                     status_path = "/api/v1/research-products/" + str(identity)
                     status = await client.get(status_path, headers=headers[index])
                     assert status.status_code == 200, status.text
@@ -340,7 +399,7 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     ):
                         denied = await client.get(address, headers=other)
                         assert denied.status_code == 404, denied.text
-                    if not failure:
+                    if not failure or semantic:
                         pdf_headers = dict(
                             headers[index],
                             **{"X-GML-Strategy-SHA256": analysis["analysis_sha256"]},
@@ -386,7 +445,7 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                             spent_units=current.spent_units,
                             exempt=exempt,
                             saved_reopen_replay_no_dispatch=True,
-                            pdf_verified=not failure,
+                            pdf_verified=not failure or semantic,
                             cross_owner_denied=True,
                         )
                     )
@@ -410,8 +469,8 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
                     for result in results:
                         account = (
                             2
-                            if result["account"] == "long-term"
-                            else (1 if result["account"] == "ordinary" else 0)
+                            if result["account"].startswith("long-term")
+                            else (1 if result["account"].startswith("ordinary") else 0)
                         )
                         path = "/api/v1/reports/" + result["report_id"]
                         for suffix in ("", "/artifacts/json", "/strategy"):
@@ -436,7 +495,9 @@ def verify(resources, output, *, continuing=False, ordinary=False, timing=False)
     assert all(client.closed for client in clients)
     result = dict(
         scope=(
-            "SC37 strategic timing"
+            "SC38 semantic unit isolation"
+            if semantic
+            else "SC37 strategic timing"
             if timing
             else (
                 "SC35 ordinary admission"
@@ -470,9 +531,11 @@ def main():
     parser.add_argument("--concurrent", action="store_true")
     parser.add_argument("--ordinary", action="store_true")
     parser.add_argument("--timing", action="store_true")
+    parser.add_argument("--semantic", action="store_true")
     args = parser.parse_args()
     assert not args.ordinary or (args.continuing and not args.concurrent)
     assert not args.timing or (args.ordinary and args.continuing)
+    assert not args.semantic or args.timing
     if not args.child:
         result = subprocess.run(
             [
@@ -490,6 +553,7 @@ def main():
                 *(["--concurrent"] if args.concurrent else []),
                 *(["--ordinary"] if args.ordinary else []),
                 *(["--timing"] if args.timing else []),
+                *(["--semantic"] if args.semantic else []),
             ],
             cwd=BACKEND,
             env=build_offline_child_environment(BACKEND),
@@ -516,6 +580,7 @@ def main():
                 continuing=args.continuing,
                 ordinary=args.ordinary,
                 timing=args.timing,
+                semantic=args.semantic,
             )
 
 

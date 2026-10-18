@@ -1239,7 +1239,7 @@ class _Layout:
             }
         if (
             self.p.strategy is not None
-            and self.p.strategy.version == "strategy-reader-v2"
+            and self.p.strategy.version != "strategy-reader-v1"
         ):
             expected |= {"competition-scope", "competition-discovery"}
             expected |= {

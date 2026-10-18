@@ -18,11 +18,14 @@ if TYPE_CHECKING:
 
 type ReportLanguage = Literal["en", "zh-CN", "zh-TW"]
 type TranslationVersion = Literal[
-    "joint-report-translation-v1", "joint-report-translation-v2"
+    "joint-report-translation-v1",
+    "joint-report-translation-v2",
+    "joint-report-translation-v3",
 ]
 
-PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v2"
-# The prompt contract is unchanged; presentation v2 expands reader-unit coverage.
+PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v3"
+# v2 expands reader coverage; v3 records local validation gaps without changing
+# the original evidence, legacy coverage contracts or provider prompt version.
 TRANSLATION_VERSION: Literal["joint-report-translation-v1"] = (
     "joint-report-translation-v1"
 )
@@ -75,10 +78,10 @@ class ReportTranslation(Closed):
 
 
 class ModelReportTranslation(Closed):
-    """Model output carries text and existing IDs; the server binds source hashes."""
+    """Bounded transport; each text must still pass ReportTranslation to be saved."""
 
     unit_id: str = Field(pattern=r"^(fact|claim)-[0-9a-f]{12}$")
-    text: str = Field(min_length=1, max_length=12_000, repr=False)
+    text: str = Field(max_length=12_000, repr=False)
 
 
 class JointReportPresentation(Closed):
@@ -108,19 +111,39 @@ class JointReportPresentation(Closed):
         eligible = {row.unit_id: row for row in sources if row.model_eligible}
         missing = tuple(row.unit_id for row in sources if not row.model_eligible)
         translated_ids = {row.unit_id for row in self.translations}
-        if translated_ids != eligible.keys() or self.untranslated_unit_ids != missing:
+        if self.version == "joint-report-translation-v3":
+            # Every omitted unit remains explicit. A local validation gap cannot
+            # authorize a new ID, a forbidden source or a dependent summary.
+            missing = tuple(
+                unit.unit_id for unit in sources if unit.unit_id not in translated_ids
+            )
+            if not translated_ids <= eligible.keys() or any(
+                unit.unit_id in translated_ids
+                and unit.unit_id.startswith("claim-")
+                and set(unit.fact_ids) & set(missing)
+                for unit in sources
+            ):
+                raise ValueError("Translation has invalid units or dependencies.")
+        elif translated_ids != eligible.keys():
             raise ValueError(
                 "Translation must cover exactly the permitted reader units."
             )
+        if self.untranslated_unit_ids != missing:
+            raise ValueError(
+                "Translation must declare exactly its missing reader units."
+            )
         for row in self.translations:
-            source = eligible[row.unit_id]
-            if row.original_sha256 != source.sha256:
-                raise ValueError("Translation no longer matches its original.")
-            # Dates, scores and numeric qualifications are not rewritten as words.
-            if _numbers(row.text) != _numbers(source.original):
-                raise ValueError("Translation changed a numeric source anchor.")
-            if _links(row.text) != _links(source.original):
-                raise ValueError("Translation changed a source link.")
+            validate_translation(row, eligible[row.unit_id])
+
+
+def validate_translation(row: ReportTranslation, source: TranslationSource) -> None:
+    """Validate one derived unit before it can participate in a saved version."""
+    if row.unit_id != source.unit_id or row.original_sha256 != source.sha256:
+        raise ValueError("Translation no longer matches its original.")
+    if _numbers(row.text) != _numbers(source.original):
+        raise ValueError("Translation changed a numeric source anchor.")
+    if _links(row.text) != _links(source.original):
+        raise ValueError("Translation changed a source link.")
 
 
 def missing_reader_translations(
@@ -154,13 +177,17 @@ def translation_sources(
     version: TranslationVersion = PRESENTATION_VERSION,
 ) -> tuple[TranslationSource, ...]:
     """Cover retained reader excerpts; preserve v1 for immutable saved artifacts."""
-    if version not in {"joint-report-translation-v1", "joint-report-translation-v2"}:
+    if version not in {
+        "joint-report-translation-v1",
+        "joint-report-translation-v2",
+        "joint-report-translation-v3",
+    }:
         raise ValueError("Unknown translation source selection version.")
     cited = {key for claim in claims for key in claim.fact_ids}
     units: list[TranslationSource] = []
     for fact in facts:
         reader_critic = (
-            version == "joint-report-translation-v2" and fact.kind == "critic_entry"
+            version != "joint-report-translation-v1" and fact.kind == "critic_entry"
         )
         if (
             fact.fact_id not in cited and not reader_critic

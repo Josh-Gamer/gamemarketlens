@@ -49,6 +49,8 @@
   "Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available.": "翻译部分完成：此旧版译文遗漏了部分已保留的正文摘录，原文仍可查看。",
   "Translation is partial: some sources do not permit model translation. Original text is still available.": "翻译部分完成：部分来源不允许模型翻译，原文仍可查看。",
   "Original text · omitted from this older saved translation.": "保留原文 · 此旧版译文遗漏了本条摘录。",
+  "Translation is partial: some passages could not be verified. Valid translations and original text remain available.": "翻译部分完成：部分段落未通过核验，已验证的译文和原文仍可查看。",
+  "Original text · this passage or a supporting translation could not be verified.": "保留原文 · 本段译文或其依赖的译文未通过核验。",
   "Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again.": "报告语言：{language}。已保存的 AI 译文保留原文和引用。重新打开或切换界面语言不会再次翻译。",
   "This result has unresolved identity or version conflicts and cannot be selected. Choose another verified game result.": "此结果的游戏身份或版本关系存在冲突，暂不可研究。请选择其他已核验的游戏结果。",
   "This source record describes a non-game item and cannot be used for research. Choose a game result instead.": "此来源记录描述的不是游戏，不能用于研究。请选择游戏结果。",

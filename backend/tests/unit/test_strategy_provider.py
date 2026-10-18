@@ -29,6 +29,10 @@ from game_market_intel.research_reports.strategy_provider import (
     StrategyCostClient,
     StrategyResultInvalid,
 )
+from game_market_intel.research_reports.strategy_semantic_units import (
+    DraftReview,
+    DraftSynthesis,
+)
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 if TYPE_CHECKING:
@@ -129,8 +133,14 @@ class Transport:
         schema = {
             "StrategySynthesisContent": StrategySynthesisContent,
             "StrategyReviewContent": StrategyReviewContent,
+            "DraftSynthesis": DraftSynthesis,
+            "DraftReview": DraftReview,
         }[name]
-        stage = "extraction" if schema is StrategySynthesisContent else "synthesis"
+        stage = (
+            "extraction"
+            if schema in (StrategySynthesisContent, DraftSynthesis)
+            else "synthesis"
+        )
         assert self.ledger.events[-1] == "dispatch:" + stage
         self.ledger.events.append("create:" + stage)
         fault = self.fault if stage == self.fault_stage else None

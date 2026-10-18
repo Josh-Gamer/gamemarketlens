@@ -65,6 +65,7 @@ def expand_password_revalidation(
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
         "gml-security-v37-strategy-timing",
+        "gml-security-v38-semantic-validation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

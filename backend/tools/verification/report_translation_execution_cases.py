@@ -56,6 +56,9 @@ class Wire:
         }
         if self.fault == "correspondence":
             content["translations"][0]["text"] += " 987654321"
+        if self.fault == "identity":
+            assert "fact-ffffffffffff" not in {row["unit_id"] for row in rows}
+            content["translations"][0]["unit_id"] = "fact-ffffffffffff"
         return {
             "id": "resp_translation",
             "object": "response",
@@ -108,7 +111,7 @@ def verify_execution(resources, proof, originals):
         assert result.attempt.progress == "completed"
         assert result.saved is not None and result.report.presentation is not None
         assert result.original == originals[0] and len(model.requests) == 1
-        assert result.report.presentation.version == "joint-report-translation-v2"
+        assert result.report.presentation.version == "joint-report-translation-v3"
         facts = result.report.report.structured_facts
         cited = {
             key
@@ -134,13 +137,15 @@ def verify_execution(resources, proof, originals):
                 raise AssertionError("A completed report was translated twice.")
         assert len(model.requests) == 1
 
-        broken = Wire(admin, "correspondence")
+        # Unknown identity remains global; known-unit numeric isolation is
+        # covered by the normal product HTTP/SQL verifier.
+        broken = Wire(admin, "identity")
         try:
             service.execute(owner, bindings[1].report_id, client=broken)
         except TranslationExecutionFailed as error:
             known = error.attempt
         else:
-            raise AssertionError("A numerically altered translation was published.")
+            raise AssertionError("A translation with unknown identity was published.")
         assert known.progress == "failed_after_settlement"
         assert known.settled_usd_nano > 0 and len(broken.requests) == 1
         pending = service.read(owner, bindings[1].report_id)
@@ -186,7 +191,7 @@ def verify_execution(resources, proof, originals):
         assert result.original == originals[1]
     print(
         "Translation service PG: original first, no SQL lock during model IO, "
-        "settlement before correspondence validation, explicit-only retry, "
+        "settlement before identity validation, explicit-only retry, "
         "read-only reopen and cancellation PASS",
         flush=True,
     )

@@ -21,12 +21,10 @@ from game_market_intel.research_reports.original_report_language import (
     matching_language_units,
 )
 from game_market_intel.research_reports.report_language import (
+    JointReportPresentation,
     ReportLanguage,
     TranslationSource,
     translation_sources,
-)
-from game_market_intel.research_reports.translation_anchors import (
-    TranslationUnitFailure,
 )
 from tools.verification.publication_fixtures import canonical
 
@@ -65,6 +63,8 @@ class TranslationModel:
             rows.pop()
         elif self.fault == "unknown":
             rows[0]["unit_id"] = "fact-ffffffffffff"
+        elif self.fault == "empty":
+            rows[0]["text"] = ""
         elif self.fault == "number":
             rows[0]["text"] += " 99999"
         elif self.fault == "link":
@@ -162,6 +162,7 @@ def test_one_separate_request_retains_originals_and_all_references(
         "refusal",
         "duplicate",
         "missing",
+        "empty",
         "unknown",
         "number",
         "link",
@@ -175,27 +176,40 @@ def test_failed_translation_does_not_repeat_or_mutate_completed_research(
     before = original.model_dump_json()
     events: list[str] = []
     model = TranslationModel(events, fault)
-    with pytest.raises((ProviderExecutionError, ValueError)) as captured:
-        translate_joint_report(
+
+    def execute() -> JointReportPresentation:
+        return translate_joint_report(
             original,
             "zh-CN",
             client=model,
             model="synthetic-model",
             before_stage=lambda: events.append("authorized"),
         )
+
+    if fault in {"number", "link", "anchor", "controls", "missing", "empty"}:
+        result = execute()
+        assert result.version == "joint-report-translation-v3"
+        assert result.coverage == "partial"
+        failed = json.loads(model.requests[0]["input"])["translation_units"][
+            -1 if fault == "missing" else 0
+        ]
+        assert failed["unit_id"] in result.untranslated_unit_ids
+        assert failed["unit_id"] not in {row.unit_id for row in result.translations}
+        assert result.translations  # Independently valid units survive.
+        assert all("99999" not in row.text for row in result.translations)
+        result.validate_sources(
+            translation_sources(
+                original.report.structured_facts,
+                original.report.report_claims,
+                original.critic_evidence,
+            )
+        )
+    else:
+        with pytest.raises((ProviderExecutionError, ValueError)):
+            execute()
     assert events == ["authorized", "request"]
     assert len(model.requests) == 1
     assert original.model_dump_json() == before
-    if fault in {"number", "anchor", "controls"}:
-        error = captured.value
-        assert isinstance(error, TranslationUnitFailure)
-        first = json.loads(model.requests[0]["input"])["translation_units"][0]
-        assert error.unit_id == first["unit_id"]
-        assert error.unit_index == 0
-        assert error.counts["anchors_expected"] == len(first["protected_anchors"])
-        assert error.counts["unprotected_digits"] == (5 if fault == "number" else 0)
-        assert error.counts["anchors_extra"] == (1 if fault == "anchor" else 0)
-        assert error.__cause__ is not None
 
 
 def test_denied_stage_stops_before_model(original: JointReportExport) -> None:

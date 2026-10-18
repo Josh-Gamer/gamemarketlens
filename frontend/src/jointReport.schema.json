@@ -1275,7 +1275,7 @@
       "properties": {
         "version": {
           "$ref": "#/$defs/TranslationVersion",
-          "default": "joint-report-translation-v2"
+          "default": "joint-report-translation-v3"
         },
         "language": {
           "$ref": "#/$defs/ReportLanguage"
@@ -3267,7 +3267,8 @@
     "TranslationVersion": {
       "enum": [
         "joint-report-translation-v1",
-        "joint-report-translation-v2"
+        "joint-report-translation-v2",
+        "joint-report-translation-v3"
       ],
       "type": "string"
     },

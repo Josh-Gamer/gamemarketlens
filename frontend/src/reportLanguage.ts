@@ -4,8 +4,8 @@ import { same } from "./jointSchema";
 
 export type ReportLanguage = "en" | "zh-CN" | "zh-TW";
 export interface ReportTranslation { unit_id: string; original_sha256: string; text: string }
-export type TranslationVersion = "joint-report-translation-v1" | "joint-report-translation-v2";
-export const PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v2";
+export type TranslationVersion = "joint-report-translation-v1" | "joint-report-translation-v2" | "joint-report-translation-v3";
+export const PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v3";
 export interface JointReportPresentation {
   version: TranslationVersion;
   language: ReportLanguage;
@@ -22,7 +22,7 @@ export function translationSources(value: JointReportExport, version: Translatio
   const cited = new Set(value.report.report_claims.flatMap(claim => claim.fact_ids));
   const units: TranslationSource[] = [];
   for (const fact of value.report.structured_facts) {
-    const readerCritic = version === "joint-report-translation-v2" && fact.kind === "critic_entry";
+    const readerCritic = version !== "joint-report-translation-v1" && fact.kind === "critic_entry";
     if ((!cited.has(fact.fact_id) && !readerCritic) || !["metadata", "metadata_text", "store_text", "player_text", "critic_entry"].includes(fact.kind)) continue;
     if (fact.kind === "metadata" && (
       fact.stream === "igdb" && fact.locator === "json:igdb_game_profile_source_v1#/release_dates" ||
@@ -77,9 +77,14 @@ export function reportPresentationValid(value: JointReportExport): boolean {
   if (language == null || presentation.language !== language) return false;
   try {
     const sources = translationSources(value, presentation.version), rows = presentation.translations;
-    const allowed = sources.filter(row => row.modelEligible), missing = sources.filter(row => !row.modelEligible);
-    if (sources.length > 64 || new Set(rows.map(row => row.unit_id)).size !== rows.length ||
-        !same(rows.map(row => row.unit_id).sort(), allowed.map(row => row.unitId).sort()) ||
+    const allowed = sources.filter(row => row.modelEligible), translated = new Set(rows.map(row => row.unit_id));
+    const partialUnits = presentation.version === "joint-report-translation-v3";
+    const missing = sources.filter(row => partialUnits ? !translated.has(row.unitId) : !row.modelEligible);
+    if (partialUnits && value.report.report_claims.some(claim =>
+      translated.has(claim.claim_id) && claim.fact_ids.some(id => missing.some(unit => unit.unitId === id)))) return false;
+    if (sources.length > 64 || translated.size !== rows.length ||
+        rows.some(row => !allowed.some(unit => unit.unitId === row.unit_id)) ||
+        !partialUnits && !same([...translated].sort(), allowed.map(row => row.unitId).sort()) ||
         !same(presentation.untranslated_unit_ids, missing.map(row => row.unitId)) ||
         presentation.coverage !== (missing.length ? "partial" : "complete") ||
         rows.reduce((count, row) => count + [...row.text].length, 0) > 120000) return false;

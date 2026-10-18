@@ -14,6 +14,13 @@ from game_market_intel.research_reports.competition_collection_run import (
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
+from game_market_intel.research_reports.strategy_versions import (
+    parse_saved,
+    validate_saved_protocol,
+)
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
 
@@ -37,7 +44,7 @@ class StoredCompetitionSnapshot:
 
     def validate(
         self, report_id: str, model: StrategyReceipt, *, now: datetime | None = None
-    ) -> SavedCompetition:
+    ) -> SavedCompetition | SavedSemanticResearch:
         current = now if now is not None else datetime.now(UTC)
         source = self.collection
         payload = self.artifact
@@ -61,7 +68,10 @@ class StoredCompetitionSnapshot:
         ):
             raise ResearchCostUnavailable()
         bundle = CompetitionBundle.model_validate_json(self.collection_payload)
-        saved = SavedCompetition.model_validate_json(payload.payload)
+        saved = parse_saved(payload.payload)
+        if not isinstance(saved, (SavedCompetition, SavedSemanticResearch)):
+            raise ResearchCostUnavailable()
+        validate_saved_protocol(saved, model.plan)
         if (
             saved.artifact.bundle != bundle
             or bundle.sha256 != source.bundle_sha256

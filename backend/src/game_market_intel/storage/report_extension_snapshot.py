@@ -9,6 +9,7 @@ from typing import Any, overload
 from uuid import UUID
 
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.report_history_validation import (
@@ -21,11 +22,16 @@ from game_market_intel.research_reports.report_translation_record import (
 )
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.research_reports.strategy_versions import (
     ResearchReceipt,
     SavedResearch,
+    model_plan,
     original_bundle,
     parse_saved,
+    validate_saved_protocol,
 )
 
 
@@ -97,9 +103,23 @@ class StoredStrategyPayload:
             artifact = value["artifact"]
             analysis = artifact["analysis_id"]
             bundle = artifact["bundle"]
-            if value.get("schema_version") == "saved_strategic_research_v2":
+            version = value.get("schema_version")
+            if type(bundle) is not dict:
+                raise ResearchCostUnavailable()
+            competition = version == "saved_strategic_research_v2" or (
+                version == "saved_strategic_research_v3"
+                and bundle.get("schema_version")
+                in {
+                    "strategy_evidence_v2",
+                    "strategy_evidence_v3",
+                }
+            )
+            if competition:
                 bundle = bundle["base"]
-            elif value.get("schema_version") != "saved_strategic_research_v1":
+            elif version not in {
+                "saved_strategic_research_v1",
+                "saved_strategic_research_v3",
+            }:
                 raise ResearchCostUnavailable()
             subjects = bundle["scope"]["subjects"]
             if (
@@ -121,23 +141,27 @@ class StoredStrategyPayload:
             payload,
             selected,
             reports,
-            competition=value["schema_version"] == "saved_strategic_research_v2",
+            competition=competition,
         )
 
     @overload
-    def validate(self, report_id: str, receipt: StrategyReceipt) -> SavedStrategy: ...
+    def validate(
+        self, report_id: str, receipt: StrategyReceipt
+    ) -> SavedStrategy | SavedSemanticResearch: ...
 
     @overload
     def validate(
         self, report_id: str, receipt: CompetitionReceipt
-    ) -> SavedCompetition: ...
+    ) -> SavedCompetition | SavedSemanticResearch: ...
 
     def validate(self, report_id: str, receipt: ResearchReceipt) -> SavedResearch:
         saved = parse_saved(self.payload)
-        if isinstance(saved, SavedCompetition) != isinstance(
+        competitive = isinstance(saved.artifact.bundle, CompetitionBundle)
+        if self.competition != competitive or competitive != isinstance(
             receipt, CompetitionReceipt
         ):
             raise ResearchCostUnavailable()
+        validate_saved_protocol(saved, model_plan(receipt.plan))
         if (
             receipt.state != "completed"
             or receipt.run_id != self.selected

@@ -159,7 +159,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         values={{ language: REPORT_LANGUAGE_NAMES[value.presentation.language] }} />
     </p>}
     {missingTranslations.some(row => row.modelEligible) && <p className="gml-status-banner">
-      <UiText text={"Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available."} />
+      <UiText text={value.presentation?.version === "joint-report-translation-v3"
+        ? "Translation is partial: some passages could not be verified. Valid translations and original text remain available."
+        : "Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available."} />
     </p>}
     {missingTranslations.some(row => !row.modelEligible) && <p className="gml-status-banner">
       <UiText text={"Translation is partial: some sources do not permit model translation. Original text is still available."} />

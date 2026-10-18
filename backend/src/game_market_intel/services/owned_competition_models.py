@@ -54,6 +54,9 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.strategy_inputs import build_bundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.services.owned_automatic_original import (
     CompletedOriginal,
     OwnedAutomaticOriginal,
@@ -69,7 +72,7 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 
 @dataclass(frozen=True, slots=True, repr=False)
 class CompletedCompetition:
-    saved: SavedCompetition
+    saved: SavedCompetition | SavedSemanticResearch
     collection_receipt: CompetitionCollectionRun
     model_receipt: StrategyReceipt
 
@@ -380,7 +383,7 @@ class OwnedCompetitionModels:
                 deadline=model_deadline,
                 on_response=on_response,
             )
-            if not isinstance(saved, SavedCompetition):
+            if not isinstance(saved, (SavedCompetition, SavedSemanticResearch)):
                 raise ResearchCostUncertain()
             return CompletedCompetition(saved, receipt, completed)
 

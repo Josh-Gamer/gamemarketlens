@@ -19,6 +19,13 @@ COPY: dict[str, tuple[str, str, str]] = {
         "翻译部分完成：此旧版译文遗漏了部分已保留的正文摘录，原文仍可在证据附录中查看。",
         "翻譯部分完成：此舊版譯文遺漏了部分已保留的正文摘錄，原文仍可在證據附錄中查看。",
     ),
+    "translation_validation_gap": (
+        "Translation is partial: some passages could not be verified. "
+        "Valid translations remain available; "
+        "originals remain in the evidence appendix.",
+        "翻译部分完成：部分段落未通过核验；已验证的译文仍可阅读，原文保留在证据附录中。",
+        "翻譯部分完成：部分段落未通過核驗；已驗證的譯文仍可閱讀，原文保留在證據附錄中。",
+    ),
     "translation_permission_gap": (
         "Translation is partial: some sources do not permit model translation. "
         "Their originals remain in the evidence appendix.",

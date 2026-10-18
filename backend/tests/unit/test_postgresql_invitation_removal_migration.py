@@ -62,8 +62,9 @@ def test_g16i_is_the_single_linear_head_and_history_is_immutable() -> None:
 
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
     revisions = list(script.walk_revisions())
-    assert script.get_heads() == ["r6st0068"]
+    assert script.get_heads() == ["r6sv0069"]
     assert [revision.revision for revision in revisions] == [
+        "r6sv0069",
         "r6st0068",
         "r6pe0067",
         "r5or0066",

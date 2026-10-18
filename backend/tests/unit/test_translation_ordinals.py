@@ -20,9 +20,6 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     TranslationSource,
 )
-from game_market_intel.research_reports.translation_anchors import (
-    TranslationUnitFailure,
-)
 from tools.verification.publication_fixtures import canonical
 
 
@@ -93,16 +90,11 @@ def test_ordinal_wording_cannot_silently_drop_a_numeric_anchor(
         )
 
     if omit_ordinal:
-        with pytest.raises(TranslationUnitFailure) as caught:
-            execute()
-        assert caught.value.unit_id == source.unit_id
-        assert caught.value.counts == {
-            "anchors_expected": 3,
-            "anchors_missing": 1,
-            "anchors_extra": 0,
-            "unprotected_digits": 0,
-            "malformed_prefixes": 0,
-        }
+        result = execute()
+        assert result.coverage == "partial"
+        assert result.translations == ()
+        assert result.untranslated_unit_ids == (source.unit_id,)
+        result.validate_sources((source,))
     else:
         result = execute()
         assert result.coverage == "complete"

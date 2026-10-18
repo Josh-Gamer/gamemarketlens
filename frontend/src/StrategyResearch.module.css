@@ -1,7 +1,7 @@
 .section, .evidence { min-width: 0; overflow-wrap: anywhere; }
 .finding { border-left: 3px solid #527c8f; padding: 6px 16px; margin: 18px 0; }
 .eyebrow { font-size: .85rem; color: inherit; }
-.scope { font-size: .85rem; color: #456271; }
+.scope { font-size: .85rem; color: var(--gml-muted, #456271); }
 .finding h4 { font-size: 1rem; font-weight: 600; line-height: 1.7; margin-block: .65rem; }
 .finding p, .finding dd { font-size: 1rem; line-height: 1.7; }
 .finding p.eyebrow { font-size: .8rem; color: var(--gml-muted, #456271); }
@@ -38,6 +38,11 @@
 .table th, .table td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #c7d5dd; overflow-wrap: anywhere; }
 .table th:first-child { width: 25%; }
 .table th:last-child { width: 24%; }
+.historyTable { table-layout: auto; }
+.historyTable th:first-child { width: 50%; }
+.historyTable th:last-child { width: auto; }
+.historyTable th, .historyTable td { overflow-wrap: normal; }
+.historyTable td:last-child { overflow-wrap: anywhere; }
 .references { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }
 .references button { max-width: 100%; padding: 4px 7px; border: 1px solid #93acba; border-radius: 5px; background: #eef5f8; color: #17465d; font: inherit; font-size: .8rem; overflow-wrap: anywhere; cursor: pointer; }
 .section :focus-visible, .evidence :focus-visible { outline: 3px solid #1c668a; outline-offset: 3px; }

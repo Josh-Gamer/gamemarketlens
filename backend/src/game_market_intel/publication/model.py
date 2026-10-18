@@ -49,9 +49,12 @@ from game_market_intel.research_reports.strategy_presentation import (
     CompetitionPresentation,
     StrategyPresentation,
 )
+from game_market_intel.research_reports.strategy_semantic_presentation import (
+    SemanticPresentation,
+)
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v26"] = "gamemarketlens-joint-a4-v26"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v27"] = "gamemarketlens-joint-a4-v27"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -144,8 +147,11 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v24",
         "gamemarketlens-joint-a4-v25",
         "gamemarketlens-joint-a4-v26",
+        "gamemarketlens-joint-a4-v27",
     ] = TEMPLATE_VERSION
-    strategy: StrategyPresentation | CompetitionPresentation | None = None
+    strategy: (
+        StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
+    ) = None
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
@@ -502,7 +508,9 @@ def from_joint(
     exported_at: datetime,
     presentation: JointReportPresentation | None = None,
     reader_language: ReportLanguage | None = None,
-    strategy: StrategyPresentation | CompetitionPresentation | None = None,
+    strategy: (
+        StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
+    ) = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
@@ -802,7 +810,13 @@ def from_joint(
         translation_limitations=tuple(
             evidence_text(language, key)
             for key, applies in (
-                ("translation_legacy_gap", any(row.model_eligible for row in missing)),
+                (
+                    "translation_validation_gap"
+                    if value.presentation is not None
+                    and value.presentation.version == "joint-report-translation-v3"
+                    else "translation_legacy_gap",
+                    any(row.model_eligible for row in missing),
+                ),
                 (
                     "translation_permission_gap",
                     any(not row.model_eligible for row in missing),

@@ -6,6 +6,7 @@ import json
 from typing import Literal
 
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
 from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
@@ -15,10 +16,13 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyAction,
     StrategyReceipt,
 )
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 
 type ResearchPlan = StrategyPlan | CompetitionPlan
 type ResearchReceipt = StrategyReceipt | CompetitionReceipt
-type SavedResearch = SavedStrategy | SavedCompetition
+type SavedResearch = SavedStrategy | SavedCompetition | SavedSemanticResearch
 type CollectionAction = Literal[
     "source_dispatch", "source_return", "source_settle", "source_release"
 ]
@@ -59,6 +63,10 @@ def parse_saved(payload: bytes) -> SavedResearch:
         raise ValueError("Strategic original is outside the byte boundary.")
     value = json.loads(payload)
     if isinstance(value, dict) and value.get("schema_version") == (
+        "saved_strategic_research_v3"
+    ):
+        return SavedSemanticResearch.model_validate_json(payload)
+    if isinstance(value, dict) and value.get("schema_version") == (
         "saved_strategic_research_v2"
     ):
         return SavedCompetition.model_validate_json(payload)
@@ -70,6 +78,11 @@ def parse_saved(payload: bytes) -> SavedResearch:
 
 
 def original_bundle(saved: SavedResearch) -> StrategyBundle:
-    if isinstance(saved, SavedCompetition):
-        return saved.artifact.bundle.base
-    return saved.artifact.bundle
+    bundle = saved.artifact.bundle
+    return bundle.base if isinstance(bundle, CompetitionBundle) else bundle
+
+
+def validate_saved_protocol(saved: SavedResearch, plan: StrategyPlan) -> None:
+    semantic = isinstance(saved, SavedSemanticResearch)
+    if semantic != (plan.version == "strategic-plan-v3"):
+        raise ValueError("Saved wording protocol differs from its execution plan.")

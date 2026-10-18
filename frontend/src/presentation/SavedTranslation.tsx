@@ -18,9 +18,11 @@ export function SavedTranslation({ value, unitId, original, originalLanguage }: 
   const missing = !translation && missingReaderTranslations(value).find(row => row.unitId === unitId);
   if (!translation) return <>
     <span lang={sourceLanguage}>{original}</span>
-    {missing && <small className={styles.notice}>{copy(missing.modelEligible
-      ? "Original text · omitted from this older saved translation."
-      : "Original text · translation is unavailable for this source.")}</small>}
+    {missing && <small className={styles.notice}>{copy(!missing.modelEligible
+      ? "Original text · translation is unavailable for this source."
+      : presentation?.version === "joint-report-translation-v3"
+        ? "Original text · this passage or a supporting translation could not be verified."
+        : "Original text · omitted from this older saved translation.")}</small>}
   </>;
   return <div className={styles.translation} lang={presentation!.language}>
     <p>{translation.text}</p>

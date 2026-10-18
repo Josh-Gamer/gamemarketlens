@@ -21,8 +21,14 @@ from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.report_language import (
+    ReportLanguage,
+    missing_reader_translations,
+)
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.research_reports.strategy_versions import original_bundle
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
 from game_market_intel.storage.persistence_errors import (
@@ -163,7 +169,20 @@ class OwnedProductCompletionService:
             if exported is None:
                 raise PersistenceValidationError()
             if captured.translation is not None:
-                captured.translation.validate(canonical)
+                translated = captured.translation.validate(canonical)
+                if any(
+                    unit.model_eligible
+                    for unit in missing_reader_translations(
+                        translated.presentation,
+                        exported.report.structured_facts,
+                        exported.report.report_claims,
+                        exported.critic_evidence,
+                    )
+                ):
+                    # Valid saved units remain readable, with actual charges
+                    # settled. The caller closes this request as partial; it must
+                    # not consume a complete-report success or publish success.
+                    raise PersistenceConflictError()
             else:
                 if not original_has_language(exported, language):
                     raise PersistenceConflictError()
@@ -180,6 +199,10 @@ class OwnedProductCompletionService:
             ):
                 raise PersistenceValidationError()
             saved = payload.validate(original.report_id, receipt)
+            if isinstance(saved, SavedSemanticResearch) and saved.artifact.partial:
+                # Settled model costs and independently valid saved units remain.
+                # The product owner closes partial, never a full success.
+                raise PersistenceConflictError()
             for stage in attempt.stages:
                 if stage.stage in {"strategic_synthesis", "strategic_review"}:
                     spent = (

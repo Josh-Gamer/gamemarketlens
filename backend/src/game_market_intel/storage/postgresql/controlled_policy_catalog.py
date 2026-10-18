@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v37-strategy-timing":
+    if profile == "gml-security-v38-semantic-validation":
+        from game_market_intel.storage.postgresql import semantic_validation_catalog
+
+        semantic_validation_catalog.admit_semantic_validation_catalog(connection)
+    elif profile == "gml-security-v37-strategy-timing":
         from game_market_intel.storage.postgresql import strategy_timing_catalog
 
         strategy_timing_catalog.admit_strategy_timing_catalog(connection)

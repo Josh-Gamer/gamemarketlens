@@ -103,11 +103,37 @@ revision11/event22 with no active work; all three dispatched model stages settle
 Management reauthentication subsequently succeeded and independently confirmed
 these fees and released slots. The earlier intermittent login failure is not
 proven resolved. The [SC37 outcome and repair](docs/project/competition-product-integration.md#sc37-adoption-outcome-and-observation-window-repair)
-now owns the exact evidence. The bounded numeric-equivalence correction and
-in-place generation outcome pass focused tests and local browser acceptance;
-material CI and automatic deployment are still pending.
-Do not retry or reactivate the closed window. Preserve old plans, historical
-unknown risk, partial reports and the30-second dispatch floor.
+now owns the exact evidence. The bounded observation-window correction and
+in-place generation outcome passed CI840 and automatic deployment at4e1a4c20.
+The October18 [semantic-validation follow-up](docs/project/competition-product-integration.md#semantic-validation-and-local-unit-isolation--work-in-progress)
+has reproduced the broader positional-validator defects. Local v3 translation
+unit isolation, original retention and explicit partial-reading checks pass.
+Typed numeric references and local finding/review isolation now connect to
+versioned generation, saved readers, Web/PDF projections and the complete-product
+guard in the local candidate. Compact numeric context and the SC38 successor
+now have isolated migration/rollback and protected HTTP evidence: three account
+classes, complete and locally partial results, exact fees, no duplicate dispatch,
+saved reopening, structural PDF export and owner isolation. The bounded numeric
+catalog includes source-qualified2D/3D description terms;165 focused semantic
+cases and52 frontend cases pass. Three-language Web100%/200%, keyboard/narrow
+reflow and whole-PDF visual acceptance are complete within synthetic scope.
+Local verification and static review are complete; material Git/CI and deployment
+remain due. Production has
+not adopted the protocol; SC38 needs a separate approved adoption window.
+Work remains on codex/semantic-unit-validation, undelivered.
+After this repair passes actual CI and automatic deployment, prioritize the
+required successor migration and formal all-admitted A/B configuration, then
+normal-user generation, reading, fees and owner-isolation acceptance. Reuse
+completed migrations/account grants and applicable live evidence. Prepare one
+minimal approval package for the new migration and any changed configuration
+or live budget; revision12 does not authorize SC38. Only a resource issue that
+directly blocks adoption precedes A/B. The broader Render reference, capacity
+and optimization work follows the A/B safe checkpoint, retaining its separate
+measurement, approval, adoption and independent-verification requirements.
+Revision12's configuration/live acceptance is approved but has not started;
+finish the coherent correction and its gates before using that authority.
+Preserve old plans, historical unknown risk, remaining reports and the30-second
+dispatch floor; do not automatically reopen any closed window.
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
 event/date candidates, independent review, metered roles, a bound source/time

@@ -166,6 +166,7 @@ def password_catalog_snapshot(
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
         "gml-security-v37-strategy-timing",
+        "gml-security-v38-semantic-validation",
     }:
         from game_market_intel.storage.postgresql.ordinary_research_catalog import (
             ordinary_research_snapshot,
@@ -421,7 +422,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v37-strategy-timing":
+    if revision == "gml-security-v38-semantic-validation":
+        from game_market_intel.storage.postgresql import semantic_validation_catalog
+
+        semantic_validation_catalog.admit_semantic_validation_catalog(connection)
+        return
+    elif revision == "gml-security-v37-strategy-timing":
         from game_market_intel.storage.postgresql import strategy_timing_catalog
 
         strategy_timing_catalog.admit_strategy_timing_catalog(connection)

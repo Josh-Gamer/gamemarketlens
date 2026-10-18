@@ -188,7 +188,7 @@ def test_unclaimed_reader_occurrences_have_exact_returns_and_one_byline_note(
 
 
 @pytest.mark.parametrize("fault", ["", "missing"])
-def test_one_call_covers_retained_excerpts_and_rejects_an_omitted_reply(
+def test_one_call_preserves_verified_excerpts_and_discloses_an_omitted_reply(
     original: bytes,
     fault: str,
 ) -> None:
@@ -205,19 +205,20 @@ def test_one_call_covers_retained_excerpts_and_rejects_an_omitted_reply(
             before_stage=lambda: events.append("authorized"),
         )
 
+    presentation = translate()
+    assert presentation.version == "joint-report-translation-v3"
+    assert presentation.coverage == ("partial" if fault else "complete")
+    gaps = missing_reader_translations(
+        presentation,
+        value.report.structured_facts,
+        value.report.report_claims,
+        value.critic_evidence,
+    )
+    assert bool(gaps) == bool(fault)
     if fault:
-        with pytest.raises(ValueError, match="differs from its original units"):
-            translate()
-    else:
-        presentation = translate()
-        assert presentation.version == "joint-report-translation-v2"
-        assert presentation.coverage == "complete"
-        assert not missing_reader_translations(
-            presentation,
-            value.report.structured_facts,
-            value.report.report_claims,
-            value.critic_evidence,
-        )
+        omitted = json.loads(model.requests[0]["input"])["translation_units"][-1]
+        assert omitted["unit_id"] in presentation.untranslated_unit_ids
+        assert presentation.translations
     assert events == ["authorized", "request"]
     sent = json.loads(model.requests[0]["input"])["translation_units"]
     assert {

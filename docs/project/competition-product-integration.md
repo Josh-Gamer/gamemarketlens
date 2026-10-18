@@ -2507,8 +2507,193 @@ Real200% was not independently verified: this local notice change triggers no
 global typography/layout, breakpoint, fixed navigation or modal gate. Narrow
 reflow is not claimed as zoom. PDF layout and full local suites are NOT RERUN;
 complete applicable suites remain material-CI owned. Existing C drafts remain
-outside this correction. Material CI/deployment are pending. No new database/
-configuration/model/source call ran.
+outside this correction. Material4e1a4c20d15b5377cafeef29c4cf6fa58e1a31dd
+passed [CI840](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/38935606644)
+on October16:14,691 backend tests, two skipped; complete Linux/win32 typing,
+frontend/extension suites, builds and canonical offline CLI passed. Render
+automatically delivered that SHA as dep-db95lu6q1p3s73b6rqq0; its Live status was
+independently read back on October18, and public readiness returned204 at
+06:53:43Z. No new database/configuration/model/source call ran.
+
+#### Semantic validation and local unit isolation — work in progress
+
+The October18 side-chat handoff is incorporated into the existing A/B correction,
+not a new Goal or production window. Synthetic reproduction against4e1a4c20
+found four failures in six paired cases: equivalent currency-clause reordering
+and a named-date/Chinese-date conversion were rejected; currency or subject
+reassignment could pass when digit order stayed unchanged. The delivered
+observation-window exception and a changed-count rejection behaved as documented.
+Positional comparison is therefore neither a complete equivalence check nor
+proof that a number retains its subject/unit/time meaning.
+
+The current local branch is codex/semantic-unit-validation in the isolated
+ab-formal-adoption worktree. Its translation-presentation v3 candidate:
+
+- Preserves independently validated translations when a source-bound unit is
+  omitted, empty or fails text/anchor validation; dependent claim translations
+  are withheld too. Exact missing IDs and partial coverage are mandatory.
+- Preserves original bytes, old v1/v2 read rules, source permissions and owner
+  binding. Duplicate/unknown identities, malformed transport, authorization
+  and accounting failures retain their hard stops. There is no automatic retry.
+- Shows a validation-gap explanation in Web/PDF and refuses a complete-product
+  write while eligible reader units are missing. Source-license omissions remain
+  separately labeled; they are not recast as invalid model output.
+
+Local evidence:43 focused translation/coverage tests pass after adding omission
+and empty-unit cases;192 related record/cost/publication/HTTP checks passed on the
+preceding candidate. The corrected reader coverage file passes13 tests;31 other
+focused frontend tests passed. Frontend typing, changed-file Ruff/format and
+six-file strict typing passed within their recorded candidate scopes. Initial
+test mistakes (old default-version expectation, wrong hash attribute, a fixture
+without an inference) were corrected; focused typing needed the existing
+integration-test import directory and one explicit type import. No assertions,
+timeouts or provider/permission protections were weakened. These are offline
+checks, not PostgreSQL acceptance of partial accounting or live linguistic QA.
+
+The numeric-reference candidate binds whole typed facts to subject, meaning,
+unit, exact source hash, time/window and qualification. Its server-owned
+projector covers dated offers, retained history counts/missingness/extrema,
+the three closed OpenCritic aggregates and the two existing IGDB first-release
+representations. The closed 2D/3D description-term projection retains the exact
+source hash and surrounding context; it is a quoted source term, not an
+independent dimension classification. Eighteen paired cases cover authorized
+IGDB/Steam text, absence, negation context, forged bindings and changed terms.
+Edition-base/contextual dates are not silently relabeled as the selected
+subject. Other quantities in arbitrary prose remain outside this catalog.
+Verified subject-name references preserve titles containing numerals separately
+from numeric facts. Critic values retain original precision; reader values round
+to two decimals. Whole references may reorder and use equivalent calendar
+notation; changed source/value relationships or substituted wording fail.
+Per-finding/review preparation preserves independent units, removes dependent
+summary entries and carries explicit partial status. Identity, permission,
+custody, refusal, transport and uncertain-cost failures keep their hard stops.
+
+Local integration now connects the candidate to two metered model roles, exact
+versioned plans, source collection, snapshot validation, protected read dispatch
+and the product-completion guard. Candidate uniform policy v6 derives automatic
+plan v4, model plan v3 and collection plan v6 with the existing call, cost and
+finite timing bounds. Historical policy/plan bytes and saved v1/v2 remain
+unchanged. The candidate SC38/r6sv0069 now admits these bindings in isolated
+PostgreSQL only; production remains SC37. It replaces23 existing function bodies
+(including four version-aware password helpers and the contract marker) and one
+collection-version constraint, with no new function identities, roles, persistent
+grants or direct-table access. Frozen catalog:
+22931fd99e2015b1890ea27f75475efd33f5c19db8f32715dcdaa6850e4f40df.
+The reader v3 projection revalidates source-bound proofs before producing compact
+Web/PDF prose. Exact numeric scope, timing, qualifications and evidence remain
+available in collapsed Web details and the linked PDF appendix; stored proofs
+and model review keep full context. The frontend does not reapply the old
+positional test. Invalid content/proof internals are withheld, valid figures and
+evidence remain, and partial content cannot enter a complete-product write.
+
+Offline evidence is component/adapter acceptance, not production adoption:
+- The combined13-file numeric/unit/artifact/generation/provider/snapshot/reader/
+  translation/accounting regression passed. Subsequent PDF/generation checks
+  passed30 cases, including three product-completion-gate cases and six actual
+  English/Simplified/Traditional PDF outputs. The owned-flow cases exercise real
+  service/cost boundaries with simulated providers and transactions, not SQL.
+- The final five-file numeric/unit/artifact/generation/reader run passes165
+  cases, including the18 description-term cases, numeric titles, equivalent
+  dates and changed-fact rejection. Final semantic/competition frontend checks
+  pass52 cases and frontend typing passes. Backend-derived wire fixtures retain
+  partial state, source bindings, evidence navigation and full-context disclosure.
+- The policy/PDF regression ran116 cases:115 passed, one current-language fixture
+  still declared v2. Its three version fields were updated to the current v3
+  projection; the same equality check then passed. The run includes candidate
+  all-admitted planning without account/game rows, unchanged source/cost bounds,
+  finite session/permission deadlines, legacy reads and six actual semantic PDFs.
+  These are simulated-provider checks, not database or hosted acceptance.
+- Isolated PostgreSQL18.6 component task009e0a37dad0 and full migration task
+  f85b8b11c450 pass rollback, exact independent catalog/data readback, unchanged
+  function ACLs/owners, old/new finite/continuing Python-SQL plan parity, wrong
+  version/deadline rejection and restricted startup consumers. Four paired
+  collection cases preserve root evidence after optional-source failure, finite
+  expiry versus manual custody, known fees and released unused reservations.
+  Open admission/busy execution blocks installation. These are simulated data,
+  not live production or full saved-content acceptance. Capture task5e035deceac2
+  supplied the independently observed frozen catalog; containers are stopped.
+- Normal protected HTTP/PostgreSQL task e237ccc5aca0 passes six cases:
+  administrator/en, ordinary/zh-CN and long-term/zh-TW complete; one invalid
+  translation, synthesis finding or review leaves saved valid content and an
+  explicit partial product. Partial cases do not increment full success; every
+  dispatched synthetic stage settles and holds/slots/queues return to zero.
+  Exact replay and saved reads cause no dispatch, foreign owners receive404,
+  all six PDFs export with links and the expected analysis hash, and saved
+  content remains readable after policy disablement and ordinary-admission
+  revocation. This proves structural PDF export, not visual/live-model quality.
+  Result SHA256:
+  66c7b955747ed932bc2bcd485def9dab36ff3dc388756640f3629796ebd22360.
+- Earlier changed-file typing/Ruff/format passed37 files; subsequent10-file
+  semantic and four-file planning typing and frontend typing passed. Latest
+  SQL/profile typing passes23 files and Ruff/format pass88 changed Python files.
+  The101-case capability/migration batch had98 passes and three stale head/chain
+  assertions; the corrected three files pass all15 cases without changing old
+  migration hashes. Complete applicable acceptance remains material-CI owned.
+- Final PDF checks pass23 cases, including pagination of the reading limit with
+  its citation/context links. English/Simplified/Traditional complete PDFs have
+  21/22/22 pages; partial PDFs each have21. Poppler rendered all128 pages;
+  all65 complete-report pages and45 distinct partial-report pages were visually
+  inspected. The other18 partial pages have exact body-pixel matches to inspected
+  pages. No overlap, clipping or missing glyphs was observed; price axes, gaps,
+  numbered citations and the separate context/AI-review appendix remain readable.
+  This supersedes the earlier sampled visual check, not its preserved artifacts.
+- The same Chrome fixture passed all three languages under user-confirmed100%:
+  complete/partial/no-finding states, keyboard disclosures and Evidence return
+  focus, plus320/390/640 CSS-pixel reflow. User-confirmed200% separately passed
+  three-language partial states, numeric disclosure, chart and Evidence navigation.
+  Inspection found and corrected narrow
+  history-table column allocation and dark-theme partial-note contrast; final
+  checks show no page overflow or console errors. The fixture uses production
+  components/fonts; initial captures without its root wrapper are excluded.
+  Native PNG bytes were independently read back and structurally verified.
+  Task-local inventories retain PDF/page hashes, duplicate mappings and viewport
+  results. Some synthetic multilingual prose is identical: these checks establish
+  presentation, not live linguistic quality, a native download or hosted capacity.
+
+Preserved failures: earlier strict-list/tuple and wrong-source fixture errors
+remain as described in the preceding candidate evidence. The new source fixture
+initially used expired synthetic grants; it now creates fresh synthetic input,
+without renewing retained data. Owned-flow tests exposed missing collection-v6
+lifecycle recognition, now fixed, as well as a strict tuple fixture mistake.
+Frontend failures came from a no-op identity mutation and selectors matching
+both a finding/chart or the newly added context citation; exact targets preserve
+the same assertions and context navigation is separately checked. A new test
+used an internal language key instead of the wire language key; corrected paired
+tests pass. Focused typing required explicit repository source/test paths and
+union narrowing; no checks, timeouts or protection rules were weakened.
+The first normal-HTTP attempt rejected an incorrectly labeled empty task cluster
+before SQL; the second stopped on the verifier's strict JSON/list parsing error,
+after the first successful generated response. Both are retained; corrected
+task e237ccc5aca0 passed within the unchanged240-second verifier budget.
+The first head-test launch used the repository root instead of backend; its
+relative Alembic path errors were corrected by using the documented directory.
+The first description-term run used the default temporary directory; the final
+165-case run uses the required external basetemp. Final PDF-test typing found a
+string/PageObject variable-name reuse; renaming the local variable preserved the
+assertions, and strict typing/Ruff/format now pass. A CDP capture timed out;
+ordinary inspection and final native captures succeeded, without treating the
+failed capture as evidence. Intermittent browser reconnects remain recorded.
+Artifacts remain under the external gml-semantic-reader-47ed998c task root;
+all task containers from this increment are stopped, not deleted.
+
+Final changed-file formatting/static review and changed-link/anchor checks pass.
+Still required for delivery: material Git delivery and complete applicable
+CI/deployment. The bounded source catalog, descriptive terms,
+numeric titles and compact context are implemented and locally accepted above.
+The isolated SC38 successor and protected partial-accounting path pass only
+within the recorded scope; production adoption requires its own concrete
+approved window. The production policy does not select this candidate,
+and SC37 does not yet admit its new versions.
+The approved revision12 configuration-only window does not authorize a new
+database migration. No real model/source call or production write occurred.
+Do not call this a complete semantic fix.
+
+Revision12 configuration/live acceptance was approved, but has not started.
+No approval/window marker or private-input holder was opened in this follow-up.
+The user deleted five reports; B's zero-of-five library was observed, not changed
+by the agent. Before the eventual approved adoption, recheck the exact delivered
+SHA, current authentication/capacity and disabled revision11/event22; never reuse
+a dirty code checkout or automatically reopen a closed window.
 
 #### Planning-component evidence
 

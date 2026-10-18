@@ -125,16 +125,29 @@ def test_old_authority_cannot_silently_inherit_new_timing(
 
 
 @pytest.mark.parametrize("owner,game", [(1, 0), (2, 1), (3, 0), (1000, 1)])
+@pytest.mark.parametrize("semantic", [False, True])
 def test_current_and_future_accounts_receive_coordinated_bounded_plan(
-    owner: int, game: int
+    owner: int, game: int, semantic: bool
 ) -> None:
     old = compile_at(continuing(), NOW, owner, game)
     revised = compile_at(
-        continuing(version="uniform-research-policy-v5"), NOW, owner, game
+        continuing(
+            version="uniform-research-policy-v6"
+            if semantic
+            else "uniform-research-policy-v5"
+        ),
+        NOW,
+        owner,
+        game,
     )
     assert old.deadline_seconds == 2400
     assert old.model_plan.deadline_seconds == 120
-    assert revised.version == "automatic-research-plan-v3"
+    assert revised.version == (
+        "automatic-research-plan-v4" if semantic else "automatic-research-plan-v3"
+    )
+    assert revised.model_plan.version == (
+        "strategic-plan-v3" if semantic else "strategic-plan-v2"
+    )
     assert revised.budget.version == "automatic-product-v3"
     assert revised.model_plan.deadline_seconds == 270
     assert revised.deadline_seconds == 2580
@@ -151,11 +164,21 @@ def test_current_and_future_accounts_receive_coordinated_bounded_plan(
     assert AutomaticResearchPlan.model_validate_json(old.model_dump_json()) == old
 
 
-def test_collection_version_and_total_budget_cannot_be_mixed() -> None:
-    revised = compile_at(continuing(version="uniform-research-policy-v5"), NOW)
+@pytest.mark.parametrize("semantic", [False, True])
+def test_collection_version_and_total_budget_cannot_be_mixed(semantic: bool) -> None:
+    revised = compile_at(
+        continuing(
+            version="uniform-research-policy-v6"
+            if semantic
+            else "uniform-research-policy-v5"
+        ),
+        NOW,
+    )
     bound = target(revised).plan
     assert bound is not None
-    assert bound.version == "strategic-competition-plan-v5"
+    assert bound.version == (
+        "strategic-competition-plan-v6" if semantic else "strategic-competition-plan-v5"
+    )
     # One profile114 + history102 + close30 + model630.
     assert bound.deadline_seconds == 876
     old = target(compile_at(continuing(), NOW)).plan
@@ -168,7 +191,13 @@ def test_collection_version_and_total_budget_cannot_be_mixed() -> None:
     assert bound.profile_query(bound.profiles[0].igdb_id) == old.profile_query(
         old.profiles[0].igdb_id
     )
-    for version in ("strategic-competition-plan-v3", "strategic-competition-plan-v4"):
+    for version in (
+        "strategic-competition-plan-v3",
+        "strategic-competition-plan-v4",
+        "strategic-competition-plan-v5"
+        if semantic
+        else "strategic-competition-plan-v6",
+    ):
         with pytest.raises(ValidationError):
             CompetitionPlan.model_validate({**bound.model_dump(), "version": version})
     with pytest.raises(ValidationError):
@@ -177,8 +206,11 @@ def test_collection_version_and_total_budget_cannot_be_mixed() -> None:
         )
 
 
-def test_new_budget_requires_enough_session_and_product_time() -> None:
-    revised_policy = policy(version="uniform-research-policy-v5")
+@pytest.mark.parametrize(
+    "version", ["uniform-research-policy-v5", "uniform-research-policy-v6"]
+)
+def test_new_budget_requires_enough_session_and_product_time(version: str) -> None:
+    revised_policy = policy(version=version)
     with pytest.raises(SessionAuthorizationRequired):
         compile(revised_policy, session_seconds=2400)
     revised = compile(revised_policy, session_seconds=2580)
@@ -209,8 +241,13 @@ def test_new_budget_requires_enough_session_and_product_time() -> None:
         )
 
 
-def test_timing_successor_does_not_renew_external_source_permission() -> None:
-    value = continuing(version="uniform-research-policy-v5").model_dump()
+@pytest.mark.parametrize(
+    "version", ["uniform-research-policy-v5", "uniform-research-policy-v6"]
+)
+def test_timing_successor_does_not_renew_external_source_permission(
+    version: str,
+) -> None:
+    value = continuing(version=version).model_dump()
     value["source_grants"][0]["expires_at"] = NOW + timedelta(seconds=2400)
     with pytest.raises(ValueError, match="External authority"):
         compile_at(continuing(**value), NOW)

@@ -82,6 +82,7 @@ def configuration(enabled: bool = True) -> BffApplicationConfiguration:
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
         "gml-security-v37-strategy-timing",
+        "gml-security-v38-semantic-validation",
     ],
 )
 @pytest.mark.parametrize("enabled", [False, True])

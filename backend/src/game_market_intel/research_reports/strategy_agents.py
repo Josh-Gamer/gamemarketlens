@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from datetime import datetime
 from importlib.resources import files
-from typing import overload
+from typing import Literal, overload
 from uuid import UUID
 
 from game_market_intel.research_reports.competition_artifact import (
@@ -28,12 +28,26 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.research_reports.strategy_figures import SavedStrategy, figures
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+    SemanticArtifact,
+    SemanticRoleReceipt,
+    review_draft,
+    semantic_histories,
+    semantic_input,
+)
+from game_market_intel.research_reports.strategy_semantic_units import (
+    DraftReview,
+    DraftSynthesis,
+    prepare_review,
+    prepare_synthesis,
+)
 
 
-def _prompt(name: str) -> str:
+def _prompt(name: str, version: Literal["v1", "v2"] = "v1") -> str:
     return (
         files("game_market_intel.research_reports.providers")
-        .joinpath("prompts", name + "_v1.txt")
+        .joinpath("prompts", name + "_" + version + ".txt")
         .read_text(encoding="utf-8")
     )
 
@@ -47,6 +61,7 @@ def generate_strategy(
     run_id: UUID,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    semantic: Literal[False] = False,
 ) -> SavedStrategy: ...
 
 
@@ -59,7 +74,34 @@ def generate_strategy(
     run_id: UUID,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    semantic: Literal[False] = False,
 ) -> SavedCompetition: ...
+
+
+@overload
+def generate_strategy(
+    bundle: StrategyBundle | CompetitionBundle,
+    *,
+    client: OpenAIClient,
+    model: str,
+    run_id: UUID,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+    semantic: Literal[True],
+) -> SavedSemanticResearch: ...
+
+
+@overload
+def generate_strategy(
+    bundle: StrategyBundle | CompetitionBundle,
+    *,
+    client: OpenAIClient,
+    model: str,
+    run_id: UUID,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+    semantic: bool,
+) -> SavedStrategy | SavedCompetition | SavedSemanticResearch: ...
 
 
 def generate_strategy(
@@ -70,7 +112,8 @@ def generate_strategy(
     run_id: UUID,
     clock: Callable[[], datetime],
     check: Callable[[], None],
-) -> SavedStrategy | SavedCompetition:
+    semantic: bool = False,
+) -> SavedStrategy | SavedCompetition | SavedSemanticResearch:
     """Admission/settlement wraps client; check fences each dependency and release.
 
     Exactly one synthesis and one independent review. No semantic correction,
@@ -88,6 +131,10 @@ def generate_strategy(
     eligible = tuple(row for row in bundle.evidence if row.model_allowed)
     if not eligible:
         raise ValueError("No model-permitted evidence supports strategic analysis.")
+    if semantic:
+        return _generate_semantic(
+            bundle, client=client, model=model, run_id=run_id, clock=clock, check=check
+        )
     allowed = {row.evidence_id for row in eligible}
     # Permission closure applies before constructing any model input. The model
     # receives neither forbidden facts nor metrics derived from forbidden facts.
@@ -175,5 +222,86 @@ def generate_strategy(
     return SavedStrategy(
         artifact=artifact,
         figures=figures(bundle),
+        analysis_sha256=fingerprint(artifact.model_dump(mode="json")),
+    )
+
+
+def _generate_semantic(
+    bundle: StrategyBundle | CompetitionBundle,
+    *,
+    client: OpenAIClient,
+    model: str,
+    run_id: UUID,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+) -> SavedSemanticResearch:
+    """The versioned two-role path; invalid units never cause correction calls."""
+    visible = semantic_input(bundle, now=clock())
+    text = json.dumps(visible, ensure_ascii=False, separators=(",", ":"))
+    if len(text.encode()) > 262144:
+        raise ValueError("Strategic model input exceeds the bounded plan.")
+    check()
+    proposed = _parse(
+        client,
+        model=model,
+        instructions=_prompt("strategy_synthesis", "v2"),
+        input_text=text,
+        text_format=DraftSynthesis,
+        expected_type=DraftSynthesis,
+        stage="strategy synthesis",
+    )
+    check()
+    synthesis = prepare_synthesis(proposed, bundle, now=clock())
+    if not synthesis.findings:
+        # Transport has already settled this role. The owning service closes
+        # the request as partial and releases the unneeded review reservation.
+        raise ValueError("No validated strategic findings remain for review.")
+    review_input = {**visible, "draft": review_draft(synthesis)}
+    review_text = json.dumps(review_input, ensure_ascii=False, separators=(",", ":"))
+    if len(review_text.encode()) > 524288:
+        raise ValueError("Strategic review input exceeds the bounded plan.")
+    check()
+    proposed_review = _parse(
+        client,
+        model=model,
+        instructions=_prompt("strategy_review", "v2"),
+        input_text=review_text,
+        text_format=DraftReview,
+        expected_type=DraftReview,
+        stage="independent evidence review",
+    )
+    check()
+    review = prepare_review(proposed_review, synthesis, bundle, now=clock())
+    evidence_ids = tuple(
+        row.evidence_id for row in bundle.evidence if row.model_allowed
+    )
+    artifact = SemanticArtifact(
+        analysis_id="strategy-" + run_id.hex,
+        generated_at=clock(),
+        bundle=bundle,
+        synthesis=synthesis,
+        review=review,
+        roles=(
+            SemanticRoleReceipt(
+                role="strategy_synthesizer",
+                input_sha256=fingerprint(visible),
+                provider_output_sha256=synthesis.provider_output_sha256,
+                prepared_output_sha256=fingerprint(synthesis.model_dump(mode="json")),
+                evidence_ids=evidence_ids,
+            ),
+            SemanticRoleReceipt(
+                role="evidence_reviewer",
+                input_sha256=fingerprint(review_input),
+                provider_output_sha256=review.provider_output_sha256,
+                prepared_output_sha256=fingerprint(review.model_dump(mode="json")),
+                evidence_ids=evidence_ids,
+            ),
+        ),
+    )
+    check()
+    return SavedSemanticResearch(
+        artifact=artifact,
+        figures=figures(bundle),
+        history_figures=semantic_histories(artifact),
         analysis_sha256=fingerprint(artifact.model_dump(mode="json")),
     )

@@ -11,6 +11,9 @@ from game_market_intel.research_reports.strategy_history_figures import HistoryF
 from game_market_intel.research_reports.strategy_presentation import (
     CompetitionPresentation,
 )
+from game_market_intel.research_reports.strategy_semantic_presentation import (
+    SemanticPresentation,
+)
 
 if TYPE_CHECKING:
     from game_market_intel.publication.renderer import _Layout
@@ -27,7 +30,11 @@ def _role(layout: _Layout, value: str | None) -> str:
     return _text(layout, *labels[value])
 
 
-def section(layout: _Layout, section_id: str, value: CompetitionPresentation) -> None:
+def section(
+    layout: _Layout,
+    section_id: str,
+    value: CompetitionPresentation | SemanticPresentation,
+) -> None:
     language = layout.p.report_language or "en"
     if section_id == "competitor_comparison":
         layout.paragraph(
@@ -395,7 +402,9 @@ def history_data(layout: _Layout, figure: HistoryFigure) -> None:
     )
 
 
-def evidence(layout: _Layout, value: CompetitionPresentation) -> None:
+def evidence(
+    layout: _Layout, value: CompetitionPresentation | SemanticPresentation
+) -> None:
     layout.paragraph(
         _text(
             layout,
@@ -499,7 +508,9 @@ def evidence(layout: _Layout, value: CompetitionPresentation) -> None:
 
 
 def evidence_returns(
-    layout: _Layout, value: CompetitionPresentation, evidence_id: str
+    layout: _Layout,
+    value: CompetitionPresentation | SemanticPresentation,
+    evidence_id: str,
 ) -> None:
     for figure in value.history_figures:
         if figure.evidence_id == evidence_id:

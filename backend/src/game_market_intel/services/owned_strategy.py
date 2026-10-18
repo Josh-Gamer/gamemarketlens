@@ -415,6 +415,7 @@ class OwnedStrategyService:
                 run_id=run_id,
                 clock=self._clock,
                 check=check,
+                semantic=plan.version == "strategic-plan-v3",
             )
             check()
             if saved.artifact.bundle != bundle:

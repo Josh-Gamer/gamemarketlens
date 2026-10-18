@@ -1,7 +1,7 @@
 /** Closed B projection; A retains its independent version and original bindings. */
 import { instant, keys, utc, type Guard } from "./bffWire";
 import { hash, ids, integer, key, list, one, text, wording } from "./strategyWirePrimitives";
-import type { StrategyPresentationV1, StrategyRole, StrategyScope, StrategySubject, Wording } from "./strategyWire";
+import type { NumericContext, ReviewedFinding, StrategyPresentationV1, StrategyRole, StrategyScope, StrategySubject, Wording } from "./strategyWire";
 
 export interface CollectedSubject {
   origin: "direct_source_collection"; subject_id: string; title: string;
@@ -48,6 +48,11 @@ export interface CompetitionPresentation extends Omit<StrategyPresentationV1, "v
   version: "strategy-reader-v2"; scope: CompetitionScope;
   history_figures: HistoryFigure[]; discovery: Discovery | null; conflicts: PriceDisagreement[];
 }
+export interface SemanticPresentation extends Omit<CompetitionPresentation, "version" | "findings"> {
+  version: "strategy-reader-v3"; partial: boolean;
+  findings: (ReviewedFinding & { numeric_context: NumericContext[] })[];
+}
+export type CompetitiveReader = CompetitionPresentation | SemanticPresentation;
 const role = (v: unknown) => one(v, ["direct_competitor", "experience_reference", "commercial_reference"]);
 const igdbId = (v: unknown) => integer(v, 1, 2147483647);
 const event = (v: unknown): v is string => typeof v === "string" && /^\/events\/[0-9]{1,3}$/.test(v);

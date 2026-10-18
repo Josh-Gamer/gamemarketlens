@@ -8,6 +8,7 @@ import httpx
 
 from tools.verification.joint_fixtures import JointSdkMock
 from tools.verification.report_translation_execution_cases import Wire as LanguageWire
+from tools.verification.semantic_product_wire import semantic_content
 from tools.verification.strategy_wire import content as review_content
 from tools.verification.strategy_wire import word
 
@@ -68,9 +69,11 @@ class ProductWire(JointSdkMock):
             else:
                 assert request["model"] == "gpt-6-luna"
                 assert request["max_output_tokens"] == (
-                    8192 if name == "StrategyReviewContent" else 16384
+                    8192 if name in {"StrategyReviewContent", "DraftReview"} else 16384
                 )
-                if name == "StrategyReviewContent":
+                if name in {"DraftSynthesis", "DraftReview"}:
+                    parsed = semantic_content(name, payload, self.fault)
+                elif name == "StrategyReviewContent":
                     parsed = review_content(payload, True).model_dump(mode="json")
                 else:
                     assert name == "StrategySynthesisContent"

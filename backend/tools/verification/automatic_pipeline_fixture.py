@@ -82,9 +82,12 @@ def qualify_ordinary(resources, *, enabled, admission_enabled):
         session.commit()
 
 
-def activate(resources, *, continuing=False, ordinary=False, timing=False):
+def activate(
+    resources, *, continuing=False, ordinary=False, timing=False, semantic=False
+):
     assert not ordinary or continuing
     assert not timing or (ordinary and continuing)
+    assert not semantic or timing
     admin, runtime, url, roles, *_, owners = resources
     root = calibrated_cost_policy()
 
@@ -104,12 +107,16 @@ def activate(resources, *, continuing=False, ordinary=False, timing=False):
             pg._run_alembic(
                 connection,
                 "upgrade",
-                "r6st0068"
-                if timing
+                "r6sv0069"
+                if semantic
                 else (
-                    "r5or0066"
-                    if ordinary
-                    else ("r6rc0065" if continuing else "r6ar0064")
+                    "r6st0068"
+                    if timing
+                    else (
+                        "r5or0066"
+                        if ordinary
+                        else ("r6rc0065" if continuing else "r6ar0064")
+                    )
                 ),
             )
     finally:
@@ -150,9 +157,11 @@ def activate(resources, *, continuing=False, ordinary=False, timing=False):
     if continuing:
         data = policy.model_dump(mode="json")
         data.update(
-            version="uniform-research-policy-v5"
-            if timing
-            else "uniform-research-policy-v3",
+            version="uniform-research-policy-v6"
+            if semantic
+            else (
+                "uniform-research-policy-v5" if timing else "uniform-research-policy-v3"
+            ),
             expires_at=None,
         )
         for grant in data["source_grants"]:

@@ -19,7 +19,9 @@ from game_market_intel.sources.itad_projection import Closed
 
 
 class StrategyPlan(Closed):
-    version: Literal["strategic-plan-v1", "strategic-plan-v2"] = "strategic-plan-v1"
+    version: Literal["strategic-plan-v1", "strategic-plan-v2", "strategic-plan-v3"] = (
+        "strategic-plan-v1"
+    )
     owner_user_id: UUID
     authorization_reference: str = Field(min_length=1, max_length=160)
     expires_at: datetime
@@ -30,7 +32,8 @@ class StrategyPlan(Closed):
     source_calls: Literal[0] = 0
     role_concurrency: Literal[1] = 1
     correction_calls: Literal[0] = 0
-    # V1 remains byte-compatible; V2 uses the existing shared model-operation cap.
+    # V1 remains byte-compatible; V2 uses the shared model-operation cap.
+    # V3 keeps V2's budget and selects the semantic-reference wording protocol.
     deadline_seconds: Literal[120, 270] = 120
     synthesis_input_bytes: Literal[262144] = 262144
     review_input_bytes: Literal[524288] = 524288
@@ -51,7 +54,7 @@ class StrategyPlan(Closed):
         )
         if (
             self.deadline_seconds
-            != (270 if self.version == "strategic-plan-v2" else 120)
+            != (120 if self.version == "strategic-plan-v1" else 270)
             or (
                 self.cost.version,
                 self.cost.extraction_output,

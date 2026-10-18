@@ -49,7 +49,7 @@ def test_complete_b_pdf_preserves_all_evidence_and_original(
     publication = from_joint(
         raw, exported_at=NOW, presentation=presentation(raw, language), strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v26"
+    assert publication.template_version == "gamemarketlens-joint-a4-v27"
     assert len(publication.sections) == 14
     data = render_pdf(publication, AssetBundle())
     (tmp_path / (language + ".pdf")).write_bytes(data)
