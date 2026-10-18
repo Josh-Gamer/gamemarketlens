@@ -28,9 +28,8 @@ within the linked live scope. Old finite records, unknown fees and failed window
 remain preserved at the [A/B evidence owner](docs/project/competition-product-integration.md).
 The [concurrency/response-loss checks](docs/project/competition-product-integration.md#concurrent-and-response-loss-acceptance-on-continuing-policy)
 remain simulated-provider evidence, not hosted capacity or OS-kill acceptance.
-The existing Web/PDF hierarchy is retained. Minor inline numeric-context repetition
-and PDF heading/page splits remain reader-polish work; no clipping or missing
-content was observed. The intermittent login TLS/spinner cause remains unproved.
+The existing Web/PDF hierarchy is retained. The reader follow-up below owns
+remaining presentation acceptance. The intermittent login TLS/spinner cause remains unproved.
 Do not claim that a later successful login fixed it.
 The [semantic-validation follow-up](docs/project/competition-product-integration.md#semantic-validation-and-local-unit-isolation--work-in-progress)
 is delivered and adopted. Paired numeric-equivalence/change rejection and local
@@ -42,8 +41,12 @@ The user's subsequent reader review identified gaps missed by the initial visual
 pass: narrow Web summary/pricing wrapping, repeated product-positioning text,
 repeated IGDB disclaimers and an unexplained recommendation priority. Address
 these together in the [reader-polish follow-up](docs/project/competition-product-integration.md#reader-polish-and-bounded-login-review--october18).
-The local corrections and three-language 100%/200%/keyboard/reflow checks passed.
-Material CI/automatic deployment and the saved hosted PDF check remain.
+The first corrections passed CI850 and automatic deployment. The saved hosted
+v28 PDF passed the changed-content review but exposed an orphaned strategic
+appendix heading. Its v29 correction and the user-requested report-wide shared
+card frame now pass focused tests and three-language 100%/200%/keyboard/reflow
+checks. This coherent follow-up still needs material CI, automatic deployment
+and a new saved hosted PDF readback.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
 The capacity batch follows this bounded reader/login repair; production limits

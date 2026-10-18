@@ -9,13 +9,14 @@ import { sourceNames } from "./presentation/sourceNames";
 import { sourceFailureLabel } from "./presentation/sourceFailure";
 import { SavedTranslation } from "./presentation/SavedTranslation";
 import styles from "./JointReportResult.module.css";
+import cards from "./ReportCard.module.css";
 import "./styles/source-coverage.css";
 import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 export function JointCoverage({ outcomes }: { outcomes: JointOutcome[] }) {
   return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Source coverage" className="gml-source-coverage">
     <div className="gml-source-coverage-heading"><h3><UiText text={"Source coverage"} /></h3><p><UiText text={"Five provider groups · Six evidence streams"} /></p></div>
-    <ul className="gml-source-streams">{outcomes.map(outcome => <li key={outcome.stream} data-disposition={outcome.disposition}>
+    <ul className="gml-source-streams">{outcomes.map(outcome => <li key={outcome.stream} className={cards.card} data-disposition={outcome.disposition}>
       <strong><UiText text={sourceNames[outcome.stream]} /></strong><span>{!outcome.requested ? <UiText text={"Not requested"} /> : <UiText text={outcome.disposition === "acquired" ? `${outcome.coverage} evidence` : outcome.disposition} />}</span>
       {outcome.disposition !== "acquired" && outcome.requested && <small><UiText text={sourceFailureLabel(outcome.reason)} /></small>}
     </li>)}</ul>

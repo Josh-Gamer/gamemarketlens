@@ -8,6 +8,7 @@ import { Button } from "./ui/button";
 import { Dialog, DialogTitle, DialogContent } from "./ui/dialog";
 import { SessionConfirmation } from "../SessionConfirmation";
 import "../styles/evidence-explorer.css";
+import cards from "../ReportCard.module.css";
 
 import { sourceNames as streamNames } from "../presentation/sourceNames";
 import { useUiCopy, UiElement, UiText } from "../i18n/InterfaceLanguage";
@@ -23,7 +24,7 @@ export function EvidenceExplorer({ value, onInspect }: { value: JointReportExpor
       r.source_records.find(source => source.source_id === fact.source_id)?.attribution ?? ""].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
   return <UiElement as={"section"} textProps={["aria-label"]} className="gml-evidence-explorer" aria-label="Retained evidence explorer">
     <header><p className="gml-kicker"><UiText text={"The research record"} /></p><h3><UiText text={"Every fact has a place."} /></h3><p><UiText text={"Explore all retained evidence, including facts that were not selected into a claim. Filters work on this saved report and make no source requests."} /></p></header>
-    <div className="gml-evidence-filters">
+    <div className={`gml-evidence-filters ${cards.card}`}>
       <label><span><Search size={15} aria-hidden="true" /><UiText text={" Find in retained evidence"} /></span><UiElement as={"input"} textProps={["placeholder"]} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search text, source or fact ID" /></label>
       <label><span><UiText text={"Evidence stream"} /></span><select value={stream} onChange={event => setStream(event.target.value)}><option value="all"><UiText text={"All streams"} /></option>{JOINT_STREAMS.map(item => <option key={item} value={item}><UiText text={streamNames[item]} /></option>)}</select></label>
       <label className="gml-evidence-checkbox"><input type="checkbox" checked={unclaimed} onChange={event => setUnclaimed(event.target.checked)} /><UiText text={" Unclaimed facts only"} /></label>

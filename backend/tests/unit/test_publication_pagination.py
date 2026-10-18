@@ -9,7 +9,9 @@ from pypdf import PdfReader
 from pypdf.generic import Destination
 from reportlab.pdfbase import pdfmetrics  # type: ignore[import-untyped]
 
-from game_market_intel.publication.model import TextBlock
+from game_market_intel.publication import renderer
+from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.model import TextBlock, from_joint
 from game_market_intel.publication.renderer import (
     BOTTOM,
     _fonts,
@@ -17,7 +19,12 @@ from game_market_intel.publication.renderer import (
     _lines,
     render_pdf,
 )
+from game_market_intel.publication.strategy import evidence as render_strategy_evidence
+from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.strategy_presentation import present_strategy
+from tools.verification.competition_reader_fixture import reader_fixture
 from tools.verification.publication_fixtures import prepared
+from tools.verification.strategy_language_fixture import presentation
 
 
 @pytest.mark.parametrize(
@@ -61,10 +68,13 @@ def test_title_and_first_long_block_share_a_page(
         key: str,
         number: str = "",
         level: int = 0,
+        keep_after: float = 213,
     ) -> None:
         if key == "product_positioning":
             self.y = BOTTOM + 220
-        original_heading(self, title, key=key, number=number, level=level)
+        original_heading(
+            self, title, key=key, number=number, level=level, keep_after=keep_after
+        )
 
     monkeypatch.setattr(_Layout, "heading", at_page_boundary)
     reader = PdfReader(io.BytesIO(render_pdf(publication, assets)))
@@ -77,3 +87,42 @@ def test_title_and_first_long_block_share_a_page(
     assert page_number is not None
     page_text = " ".join(reader.pages[page_number].extract_text().split())
     assert first_words in page_text
+
+
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+@pytest.mark.parametrize("remaining", [330, 500])
+def test_strategic_appendix_heading_stays_with_first_matrix(
+    language: ReportLanguage, remaining: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, saved = reader_fixture()
+    strategy = present_strategy(saved, now=saved.artifact.generated_at)
+    publication = from_joint(
+        raw,
+        exported_at=saved.artifact.generated_at,
+        presentation=presentation(raw, language),
+        strategy=strategy,
+    )
+    original = render_strategy_evidence
+
+    def at_appendix_boundary(layout: _Layout) -> None:
+        layout.y = BOTTOM + remaining
+        original(layout)
+
+    monkeypatch.setattr(renderer, "strategy_evidence", at_appendix_boundary)
+    pdf = PdfReader(io.BytesIO(render_pdf(publication, AssetBundle())))
+    title = {
+        "en": "Strategic evidence",
+        "zh-CN": "战略分析证据",
+        "zh-TW": "策略分析證據",
+    }[language]
+    destination = next(
+        row
+        for row in pdf.outline
+        if isinstance(row, Destination) and row.title == title
+    )
+    page = pdf.get_destination_page_number(destination)
+    assert page is not None
+    text = "".join(pdf.pages[page].extract_text().split())
+    matrix = next(f for f in strategy.figures if f.kind == "positioning_matrix")
+    assert "".join(matrix.title.read(language).split()) in text
+    assert "".join(matrix.rows[0].label.split()) in text

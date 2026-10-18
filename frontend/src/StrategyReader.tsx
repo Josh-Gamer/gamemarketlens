@@ -65,7 +65,7 @@ function Figure({ figure: f, language, onInspect, prefix }: { figure: StrategyFi
       {f.rows.map(r => <div key={r.subject_id} className={styles.barRow}><strong>{r.label}</strong>
         {r.extent === null ? <span>{t("Not comparable", "不可比较", "不可比較")}</span> :
           <><svg viewBox="0 0 1000 28" aria-hidden="true" preserveAspectRatio="none">
-            <rect width="1000" height="28" fill="#e4ecf1" /><rect width={r.extent} height="28" fill="#236179" />
+            <rect width="1000" height="28" fill="var(--gml-paper-muted)" /><rect width={r.extent} height="28" fill="var(--gml-cyan-deep)" />
           </svg><span>{r.value} {f.unit}</span></>}
       </div>)}
     </div>}

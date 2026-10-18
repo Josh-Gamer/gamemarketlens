@@ -1,6 +1,6 @@
 .appendix { min-width: 0; overflow-wrap: anywhere; }
 .offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
-.offer { min-width: 0; border: 1px solid currentColor; border-radius: .5rem; padding: 1rem; }
+.offer { composes: card from "./ReportCard.module.css"; }
 .offer dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
 .offer dd { margin: 0; }
 .appendix a:focus-visible, .appendix summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

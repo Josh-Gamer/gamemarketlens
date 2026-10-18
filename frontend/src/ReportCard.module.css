@@ -1,0 +1,6 @@
+/* Shared frame for report analysis, data, charts and reader controls. */
+.card { min-width: 0; padding: 1rem; border: 1px solid var(--gml-line); border-radius: var(--gml-radius); background: var(--gml-paper-raised); color: var(--gml-ink); overflow-wrap: anywhere; }
+.card > :first-child { margin-block-start: 0; }
+.card > :last-child { margin-block-end: 0; }
+.card > :is(h3, h4, h5) { font-size: 1.1rem; line-height: 1.45; margin-block: 0 .75rem; }
+@media (max-width: 390px) { .card { padding: .75rem; } }

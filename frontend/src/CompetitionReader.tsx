@@ -28,17 +28,17 @@ export function CompetitionHistory({ figure: f, language, prefix, onInspect }: O
           role="img" aria-label={t("Observed prices over time; exact values are in the observations table below.",
             "已观察价格随时间变化；准确数值见下方观察值表。", "已觀察價格隨時間變化；準確數值見下方觀察值表。")}>
           {[0, 1, 2, 3, 4].map(i => <line key={i} x1="20" x2="980" y1={240 - i * 55} y2={240 - i * 55}
-            stroke="#d8e1e6" vectorEffect="non-scaling-stroke" />)}
-          <path d="M20 20 V240 H980" fill="none" stroke="#536a79" vectorEffect="non-scaling-stroke" />
+            stroke="var(--gml-line)" vectorEffect="non-scaling-stroke" />)}
+          <path d="M20 20 V240 H980" fill="none" stroke="var(--gml-muted)" vectorEffect="non-scaling-stroke" />
           {f.points.map((p, i) => {
             const previous = f.points[i - 1];
             return p.y !== null && previous?.y != null ? <line key={p.locator} data-price-segment=""
               x1={20 + previous.x * .96} y1={240 - previous.y * .22}
-              x2={20 + p.x * .96} y2={240 - p.y * .22} stroke="#5c9bae" vectorEffect="non-scaling-stroke" /> : null;
+              x2={20 + p.x * .96} y2={240 - p.y * .22} stroke="var(--gml-cyan-deep)" vectorEffect="non-scaling-stroke" /> : null;
           })}
           {f.points.filter(p => p.y !== null).map(p => <circle key={p.locator}
             data-x={p.x} data-y={p.y} cx={20 + p.x * .96} cy={240 - p.y! * .22}
-            r={4} fill="#236179" stroke="#173c4b" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
+            r={4} fill="var(--gml-cyan-deep)" stroke="var(--gml-ink)" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
         </svg>
         <div className={styles.historyDates}>{dates.map((date, i) => <span key={i}>
           {date.slice(0, 10)}{end - start < 86400000 && <><br />{date.slice(11, 19)}</>}

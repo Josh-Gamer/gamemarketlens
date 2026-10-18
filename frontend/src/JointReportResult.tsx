@@ -225,7 +225,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           {s.section_id === "evidence_and_limitations" && <p><UiText text={"Review the Evidence view for every retained fact, source and claim. Store text is marketing; player samples are bounded and not representative; critics and prices cannot establish sales or market success."} /></p>}
           {!!s.claim_ids.length && <details><summary><UiText text={"Section evidence"} /></summary>
             {s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
-              return <article key={id}><h4>{id} · <UiText text={claim.classification} /></h4>
+              return <article key={id} className={styles.claim}><h4>{id} · <UiText text={claim.classification} /></h4>
                 {claim.fact_ids.map((fid) => <p key={fid}>{jointFactText(facts.get(fid)!)} <FactCitations facts={[facts.get(fid)!]} onInspect={setFactId} /></p>)}
               </article>; })}
           </details>}

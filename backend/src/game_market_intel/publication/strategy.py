@@ -356,8 +356,8 @@ def section(layout: _Layout, section_id: str) -> None:
         competition_section(layout, section_id, value)
 
 
-def _figure(layout: _Layout, figure: StrategyFigure) -> None:
-    from game_market_intel.publication.renderer import BOTTOM, TOP, WIDTH, M, _lines
+def _figure_keep(layout: _Layout, figure: StrategyFigure) -> float:
+    from game_market_intel.publication.renderer import BOTTOM, TOP, WIDTH, _lines
 
     language = layout.p.report_language or "en"
     height = 160.0 + len(_lines(figure.title.read(language), WIDTH, 14, True)) * 21
@@ -371,7 +371,14 @@ def _figure(layout: _Layout, figure: StrategyFigure) -> None:
             else len(_lines(row.text or "Unknown / not comparable", WIDTH, 10)) * 15 + 9
         )
         height += len(_reference_rows(layout, row.evidence_ids)) * 18
-    layout.ensure(min(TOP - BOTTOM - 130, height))
+    return min(TOP - BOTTOM - 130, height)
+
+
+def _figure(layout: _Layout, figure: StrategyFigure) -> None:
+    from game_market_intel.publication.renderer import BOTTOM, TOP, WIDTH, M, _lines
+
+    language = layout.p.report_language or "en"
+    layout.ensure(_figure_keep(layout, figure))
     layout.anchor("strategy-" + figure.figure_id)
     layout.paragraph(figure.title.read(language), size=14, display=True)
     layout.paragraph(figure.caption.read(language), size=10)
@@ -470,13 +477,14 @@ def evidence(layout: _Layout) -> None:
     value = layout.p.strategy
     if value is None:
         return
+    matrices = tuple(f for f in value.figures if f.kind == "positioning_matrix")
     layout.heading(
         _text(layout, "Strategic evidence", "战略分析证据", "策略分析證據"),
         key="strategic-evidence",
+        keep_after=_figure_keep(layout, matrices[0]) if matrices else 213,
     )
-    for figure in value.figures:
-        if figure.kind == "positioning_matrix":
-            _figure(layout, figure)
+    for figure in matrices:
+        _figure(layout, figure)
     layout.paragraph("Analysis SHA-256: " + value.analysis_sha256, size=8)
     layout.paragraph(
         _text(

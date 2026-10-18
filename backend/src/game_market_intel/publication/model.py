@@ -54,7 +54,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v28"] = "gamemarketlens-joint-a4-v28"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v29"] = "gamemarketlens-joint-a4-v29"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -149,6 +149,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v26",
         "gamemarketlens-joint-a4-v27",
         "gamemarketlens-joint-a4-v28",
+        "gamemarketlens-joint-a4-v29",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None

@@ -6,6 +6,7 @@ import { SessionConfirmation } from "../SessionConfirmation";
 import Button from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import "../styles/evidence-explorer.css";
+import cards from "../ReportCard.module.css";
 import { useUiCopy, UiElement, UiText } from "../i18n/InterfaceLanguage";
 
 export function ProfileEvidenceExplorer({ report, idPrefix }: {
@@ -27,7 +28,7 @@ export function ProfileEvidenceExplorer({ report, idPrefix }: {
   const close = () => setSelectedId(null);
   return <UiElement as={"section"} textProps={["aria-label"]} className="gml-evidence-explorer" aria-label="Retained profile evidence">
     <header><p className="gml-kicker"><UiText text={"The research record"} /></p><h3><UiText text={"Explore the retained evidence."} /></h3><p><UiText text={"Follow each fact to its sources and report claims. Search includes facts that were not selected into a claim and makes no source requests."} /></p></header>
-    <div className="gml-evidence-filters">
+    <div className={`gml-evidence-filters ${cards.card}`}>
       <label><span><Search size={15} aria-hidden="true" /><UiText text={" Find in retained evidence"} /></span><UiElement as={"input"} textProps={["placeholder"]} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Text, fact ID or locator" /></label>
       <label><span><UiText text={"Source record"} /></span><select value={sourceId} onChange={event => setSourceId(event.target.value)}><option value="all"><UiText text={"All retained sources"} /></option>{report.source_records.map(source => <option key={source.source_id} value={source.source_id}>{source.source_label}</option>)}</select></label>
       <label className="gml-evidence-checkbox"><input type="checkbox" checked={unclaimed} onChange={event => setUnclaimed(event.target.checked)} /><UiText text={"Unclaimed facts only"} /></label>

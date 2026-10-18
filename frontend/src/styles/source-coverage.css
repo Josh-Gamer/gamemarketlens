@@ -3,8 +3,8 @@
 .gml-source-coverage-heading h3 { font-size: 1rem; margin: 0; }
 .gml-source-coverage-heading p { font-size: .78rem; color: var(--gml-muted); }
 .gml-source-streams { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
-.gml-source-streams li { padding: .9rem 0; border-top: 3px solid var(--gml-line); display: grid; align-content: start; gap: .3rem; min-width: 0; }
-.gml-source-streams li[data-disposition="acquired"] { border-color: var(--gml-cyan-deep); }
+.gml-source-streams li { display: grid; align-content: start; gap: .3rem; }
+.gml-source-streams li[data-disposition="acquired"] strong { color: var(--gml-cyan-deep); }
 .gml-source-streams strong { font-size: .82rem; }
 .gml-source-streams span, .gml-source-streams small { font-size: .75rem; color: var(--gml-muted); }
 .gml-source-coverage > details { font-size: .8rem; border-block: 1px solid var(--gml-line); }

@@ -351,13 +351,20 @@ class _Layout:
         self.y -= after
 
     def heading(
-        self, title: str, *, key: str, number: str = "", level: int = 0
+        self,
+        title: str,
+        *,
+        key: str,
+        number: str = "",
+        level: int = 0,
+        keep_after: float = 213,
     ) -> None:
         inset = 82 if number else 19
         rows = _lines(title, WIDTH - inset - 18, 19, True)
         height = len(rows) * 26 + 30
-        # Heading gap + status line + the first block's maximum190pt keep.
-        self.ensure(height + 230)
+        # Default: status line + the first block's maximum190pt keep.
+        # Appendices can reserve their first measured figure instead.
+        self.ensure(height + 17 + keep_after)
         self.anchor(key, title, level)
         self.rect(M, self.y - height, WIDTH, height, "#10202F")
         self.rect(M, self.y - height, 4, height, self.accent)

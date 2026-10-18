@@ -2889,7 +2889,8 @@ rejects non-allowlisted operations. The user confirmed real 200% in the same
 tab; three-language long paragraphs and priority explanations, chart axes/gaps,
 partial-result wording and keyboard evidence/return focus passed. No horizontal
 overflow or clipped text/control was observed; console warnings/errors were zero.
-The post-deployment saved-report PDF remains pending; no new paid report is needed.
+The v28 hosted readback and residual follow-up are recorded below; no new paid
+report is needed.
 External captures, input/output hashes and page inventories stay in the scoped
 gml-reader-polish package, not Git.
 
@@ -2914,8 +2915,48 @@ on 50f810b1: 14,895 backend cases, two typing targets and CLI passed. Frontend
 reported 1,646 passes and three language cases still looking for the old summary
 heading. The corrected test requires the exact visible paragraph; its 25-case
 file and typecheck pass locally. Other matching heading assertions belong to the
-unchanged automatic-result component. Runtime bytes remain unchanged; complete
-corrected CI/build/extension and automatic deployment remain required.
+unchanged automatic-result component. Runtime bytes remained unchanged.
+Corrected material feb5d863 passed
+[CI850/run39141987638](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39141987638):
+14,895 backend cases (two skips), both 1,298-file typing targets, Ruff/format,
+two zero-network CLI paths, 1,649 frontend and 162 extension cases, typechecks
+and builds. The final gate passed at 2026-10-18T16:04:23Z. Original Render
+service automatically deployed that SHA as dep-dbaes3lg1s2s73b8sujg; Live was
+observed and readiness returned 204 at 16:06:19Z.
+
+The user saved the hosted v28 Celeste Chinese PDF to the resolved Downloads
+Known Folder. The new 1,425,454-byte file (SHA256
+26d22189dd3820446173a8562dd24b9c561120d194c6c8c0a100f186a1be4d65) has
+52 pages and 585 annotations. Every page was rendered and reviewed: duplicate
+copy, shared IGDB note, numeric context, priority explanation and footer
+centering were corrected, with evidence links retained. One strategic appendix
+heading was alone on page 19 before the first comparison on page 20; v28 is
+therefore not accepted as fully polished. Browser completion/native Save As
+was not independently observed; filesystem bytes establish the saved file.
+
+The coherent v29 follow-up reserves the measured first comparison before
+placing the appendix heading. Six English/Simplified/Traditional boundary
+cases and their rendered pages keep the title with substantive content.
+Report-wide analysis, price, chart, source-status, language and evidence-filter
+frames share one CSS module. The generic chapter article selector no longer
+adds an unintended left border; quotes, evidence rows and warnings retain their
+explicit roles. Chart colors and candidate labels follow the active theme.
+Focused PDF checks passed 26 cases and a later 57-case publication/API set;
+frontend checks passed 40, 21 and 8 cases in their respective affected groups,
+with typecheck, Ruff/format and four-file typing. The initial focused typing
+command lacked integration import roots and exposed one implicit test import;
+explicit ownership/import roots resolved both without weakening checks. An
+external PNG script initially had an escaped-byte syntax error, corrected
+before rendering; it performed no production operation.
+
+On the report-cards tab, the user confirmed 100% and then real 200%. Three-language
+card frames, dark/light themes, keyboard evidence/filter/return focus and
+320/390/640 CSS-pixel reflow passed without page/card overflow. Price/competitor
+cards, partial-result wording and chart contrast were visually reviewed; console
+warnings/errors were zero. Native PNG signatures, dimensions and hashes are
+retained in the existing external reader-polish package. This follow-up still
+requires its own material CI/automatic deployment and hosted v29 PDF readback;
+CI850 is evidence for its predecessor only.
 
 Bounded login readback recorded at 14:34Z: Auth0 shows the custom domain VERIFIED,
 Auth0-managed/letsencrypt, auto-renews-before 2026-12-30T00:42:24Z. Its CNAME target
