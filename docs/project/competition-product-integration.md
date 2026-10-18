@@ -2677,8 +2677,15 @@ Artifacts remain under the external gml-semantic-reader-47ed998c task root;
 all task containers from this increment are stopped, not deleted.
 
 Final changed-file formatting/static review and changed-link/anchor checks pass.
-Still required for delivery: material Git delivery and complete applicable
-CI/deployment. The bounded source catalog, descriptive terms,
+Material98ef08e6b1be27ba392851455ffbb52628dc17fb was fast-forwarded and pushed;
+native fetched refs/direct remote and the GitHub branch readback agreed.
+[CI841](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39119811953)
+passed Ruff but failed complete typing: PostgreSQL strategy.read declared only
+SavedStrategy, while its validated payload can also be SavedSemanticResearch.
+The corrected union annotation changes no runtime behavior. Four-file strict
+typing, file Ruff/format and15 existing publication tests pass. Later CI stages
+were skipped, not passed; corrected actual CI and automatic deployment remain due.
+The bounded source catalog, descriptive terms,
 numeric titles and compact context are implemented and locally accepted above.
 The isolated SC38 successor and protected partial-accounting path pass only
 within the recorded scope; production adoption requires its own concrete

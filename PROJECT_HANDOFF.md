@@ -117,10 +117,12 @@ saved reopening, structural PDF export and owner isolation. The bounded numeric
 catalog includes source-qualified2D/3D description terms;165 focused semantic
 cases and52 frontend cases pass. Three-language Web100%/200%, keyboard/narrow
 reflow and whole-PDF visual acceptance are complete within synthetic scope.
-Local verification and static review are complete; material Git/CI and deployment
-remain due. Production has
-not adopted the protocol; SC38 needs a separate approved adoption window.
-Work remains on codex/semantic-unit-validation, undelivered.
+Material98ef08e6 was fast-forwarded and pushed. Actual CI841 passed Ruff but
+failed complete typing because the PostgreSQL A reader's declared return type
+omitted SavedSemanticResearch. The declaration is corrected without changing
+runtime behavior; four-file strict typing and15 publication tests pass.
+Corrected delivery, complete applicable CI and automatic deployment remain due.
+Production has not adopted the protocol; SC38 needs a separate approved window.
 After this repair passes actual CI and automatic deployment, prioritize the
 required successor migration and formal all-admitted A/B configuration, then
 normal-user generation, reading, fees and owner-isolation acceptance. Reuse

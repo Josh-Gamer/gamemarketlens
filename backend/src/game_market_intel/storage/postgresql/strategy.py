@@ -54,6 +54,9 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyReceipt,
     StrategyStage,
 )
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
 from game_market_intel.research_reports.strategy_versions import CollectionAction
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
@@ -506,8 +509,8 @@ class PostgresqlStrategyRepository:
 
     def read(
         self, report_id: str, run_id: UUID | None = None
-    ) -> tuple[SavedStrategy, StrategyReceipt] | None:
-        """Compatibility A read; product callers use the explicit union capture."""
+    ) -> tuple[SavedStrategy | SavedSemanticResearch, StrategyReceipt] | None:
+        """Versioned A read; product callers use the explicit union capture."""
         captured = self.read_snapshot(report_id, run_id)
         if captured is None:
             return None
