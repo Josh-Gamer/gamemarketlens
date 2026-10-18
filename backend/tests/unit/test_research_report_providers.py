@@ -2414,6 +2414,12 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "strategy_synthesis_v1.txt": (
             "38d87da1017a92122def8cf0ffb055b60ccd1220e541f90971c04ee9d978d1b7"
         ),
+        "strategy_review_v2.txt": (
+            "7574a375cbb2bd5cb7a9c67ad9f1e76971b73e628542628415a7a49a4570d1f4"
+        ),
+        "strategy_synthesis_v2.txt": (
+            "69e5e85e114576abbf7375495e7e2e206da5caf40d21e3e7eca0b46f3a189820"
+        ),
     }
     assert {
         entry.name for entry in prompt_root.iterdir() if entry.name.endswith(".txt")

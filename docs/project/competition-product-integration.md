@@ -2683,8 +2683,18 @@ native fetched refs/direct remote and the GitHub branch readback agreed.
 passed Ruff but failed complete typing: PostgreSQL strategy.read declared only
 SavedStrategy, while its validated payload can also be SavedSemanticResearch.
 The corrected union annotation changes no runtime behavior. Four-file strict
-typing, file Ruff/format and15 existing publication tests pass. Later CI stages
-were skipped, not passed; corrected actual CI and automatic deployment remain due.
+typing, file Ruff/format and15 existing publication tests pass. Corrected
+a550c616 was pushed. Its backend-only CI842 was canceled in favor of full-scope
+manual [CI843](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39120546861),
+because the original failure had prevented frontend acceptance.
+CI843 passed both complete typing targets, then reported14,876 backend passes,
+two existing skips and three failures: two old translation-version assumptions
+and a prompt inventory missing the two semantic assets. The versioned tests now
+cover v1/v2 exact completeness and v3 explicit partial preservation, retaining
+unknown-ID, forbidden-text, stale-hash and duplicate rejection. Both new prompt
+hashes are frozen in the complete asset inventory. All128 cases in the two
+affected files and their Ruff/format checks pass. Later CI stages were skipped,
+not passed; corrected actual CI and automatic deployment remain due.
 The bounded source catalog, descriptive terms,
 numeric titles and compact context are implemented and locally accepted above.
 The isolated SC38 successor and protected partial-accounting path pass only
@@ -2701,6 +2711,63 @@ The user deleted five reports; B's zero-of-five library was observed, not change
 by the agent. Before the eventual approved adoption, recheck the exact delivered
 SHA, current authentication/capacity and disabled revision11/event22; never reuse
 a dirty code checkout or automatically reopen a closed window.
+
+#### SC38 and formal A/B adoption proposal — not approved
+
+This proposal replaces only the unstarted revision12 configuration payload.
+It does not reopen a prior window. Complete corrected material CI and exact
+automatic deployment must pass first. The October18 user order puts this
+migration and A/B acceptance before broader capacity work.
+
+- **Change:** atomically advance SC37/r6st0068 to SC38/r6sv0069, replacing the23
+  existing function bodies and one constraint described above. No new identities,
+  persistent grants, roles, direct-table access or data seed. Retain old plans,
+  reports, source rights, quotas and unknown fees.
+- **Formal policy:** append revision12/uniform-research-policy-v6 for all_admitted,
+  with no owner/game list or arbitrary policy/source/custody expiry; C stays off.
+  Preserve six existing source-purpose grants, four IGDB profiles/one target
+  history, model/cost caps,270-second strategic and2580-second product budgets,
+  daily rules/exemptions, two shared slots, session/password and access controls.
+  This is continuing operation; the separate test window is not its expiry.
+- **Window/preflight:** request one maximum30-minute migration/configuration
+  window. Require exact delivered code, available normal B login/capacity, fresh
+  SC37 catalog, revision11 disabled/event22, exact source permissions and
+  unchanged supplier quota/no-extra-charge conditions. Read current account
+  rights, quotas, holds and fees. Any mismatch or active/queued/recovery-leased/
+  unclosed bound work stops before writes.
+- **Adopt/read back:** close new admission; suspend only the original Render
+  service; recapture every table's count/digest and catalog permissions; migrate
+  in one transaction. Independently verify new head/frozen catalog, preserved
+  data and privileges using migration and operator connections. Append policy,
+  compare canonical bytes/hash/control/audit and automatically derived bindings;
+  resume the same service, verify readiness/code and restore original admission.
+  No Render configuration, Blueprint, database identity or account grant changes.
+- **Real acceptance:** request one maximum3-hour window, ordinary B selecting
+  Celeste and generating Simplified Chinese once through the normal product.
+  At most5 model calls, USD1.203188 risk,51 content requests and19 separately
+  permitted image requests; no automatic retry. Reopen/Evidence/language reads
+  and PDF export add no model attempt. A new independent translation is outside
+  this one-product cap. Reuse unchanged primary English/Traditional acceptance.
+- **Completion:** freshly confirm administrator, ordinary and designated
+  long-term rights; admin/unlimited storage is not a fee exemption. Verify the
+  continuing all-admitted rule and per-request owner/game/cost binding, normal
+  generation and reader quality, saved reopening/images/Evidence/PDF, isolation,
+  one attempt, complete-success eligibility, actual fees, unused holds and slots.
+  Retained partial/live evidence and paired offline cases cover failure behavior
+  without deliberately causing a paid failure. Offline new-eligible/disabled/
+  unqualified checks are not relabeled as additional live account acceptance.
+- **Recovery:** rollback before commit. After commit keep compatible SC38;
+  disable only the exact new policy and restore prior admission/service, retaining
+  reports, partial results, actual costs, unknown risk and audit. This stops new
+  selected-game research but preserves saved reading. No downgrade, old-plan
+  extension or automatic restart of a failed/expired window.
+
+The task-local executor reuses the prior adopted transaction/readback/recovery
+steps with explicit backend/code paths. Its38 window/policy checks and five
+post-generation recovery checks pass without a production connection. An initial
+missing tools import was corrected before execution; no database action occurred.
+The isolated migration and six protected HTTP/PDF cases above remain applicable.
+No approval marker, production window or credential holder has been created.
 
 #### Planning-component evidence
 

@@ -17,6 +17,7 @@ from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportTranslation,
     TranslationSource,
+    TranslationVersion,
     text_digest,
     translation_sources,
 )
@@ -33,9 +34,13 @@ def source(*, allowed: bool = True) -> TranslationSource:
 
 
 def presentation(
-    original: TranslationSource, text: str | None = None
+    original: TranslationSource,
+    text: str | None = None,
+    *,
+    version: TranslationVersion = "joint-report-translation-v3",
 ) -> JointReportPresentation:
     return JointReportPresentation(
+        version=version,
         language="zh-CN",
         translations=(
             ReportTranslation(
@@ -71,44 +76,77 @@ def test_translation_rejects_changed_numbers_or_links(text: str) -> None:
         presentation(source(), text).validate_sources((source(),))
 
 
-def test_translation_rejects_stale_hash_unknown_missing_and_duplicate_units() -> None:
+@pytest.mark.parametrize(
+    "version",
+    [
+        "joint-report-translation-v1",
+        "joint-report-translation-v2",
+        "joint-report-translation-v3",
+    ],
+)
+def test_translation_rejects_stale_hash_unknown_missing_and_duplicate_units(
+    version: TranslationVersion,
+) -> None:
     original = source()
-    raw = presentation(original).model_dump(mode="json")
+    raw = presentation(original, version=version).model_dump(mode="json")
     raw["translations"][0]["original_sha256"] = text_digest("Other original")
     with pytest.raises(ValueError, match="original"):
         JointReportPresentation.model_validate_json(json.dumps(raw)).validate_sources(
             (original,)
         )
-    raw = presentation(original).model_dump(mode="json")
+    raw = presentation(original, version=version).model_dump(mode="json")
     raw["translations"][0]["unit_id"] = "fact-ffffffffffff"
-    with pytest.raises(ValueError, match="exactly"):
+    reason = "invalid units" if version == "joint-report-translation-v3" else "exactly"
+    with pytest.raises(ValueError, match=reason):
         JointReportPresentation.model_validate_json(json.dumps(raw)).validate_sources(
             (original,)
         )
-    raw = presentation(original).model_dump(mode="json")
+    raw = presentation(original, version=version).model_dump(mode="json")
     raw["translations"] *= 2
     with pytest.raises(ValidationError):
         JointReportPresentation.model_validate_json(json.dumps(raw))
     empty = JointReportPresentation(
-        language="en", translations=(), untranslated_unit_ids=(), coverage="complete"
+        version=version,
+        language="en",
+        translations=(),
+        untranslated_unit_ids=(),
+        coverage="complete",
     )
     with pytest.raises(ValueError, match="exactly"):
         empty.validate_sources((original,))
 
 
-def test_unpermitted_text_stays_original_and_is_explicitly_partial() -> None:
+@pytest.mark.parametrize(
+    "version",
+    [
+        "joint-report-translation-v1",
+        "joint-report-translation-v2",
+        "joint-report-translation-v3",
+    ],
+)
+def test_unpermitted_text_stays_original_and_is_explicitly_partial(
+    version: TranslationVersion,
+) -> None:
     original = source(allowed=False)
     value = JointReportPresentation(
+        version=version,
         language="zh-TW",
         translations=(),
         untranslated_unit_ids=(original.unit_id,),
         coverage="partial",
     )
     value.validate_sources((original,))
-    with pytest.raises(ValueError, match="exactly"):
-        presentation(original).validate_sources((original,))
-    with pytest.raises(ValueError, match="exactly"):
+    reason = "invalid units" if version == "joint-report-translation-v3" else "exactly"
+    with pytest.raises(ValueError, match=reason):
+        presentation(original, version=version).validate_sources((original,))
+    if version == "joint-report-translation-v3":
         value.validate_sources((source(),))
+        assert value.coverage == "partial"
+        assert value.untranslated_unit_ids == (original.unit_id,)
+        assert value.translations == ()
+    else:
+        with pytest.raises(ValueError, match="exactly"):
+            value.validate_sources((source(),))
 
 
 @pytest.mark.parametrize(
