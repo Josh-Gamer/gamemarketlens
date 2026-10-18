@@ -2909,7 +2909,13 @@ fixture after 14,894 backend cases passed (two skipped). Its boundary monkeypatc
 missed the new equivalents argument. The correction forwards that argument
 without changing assertions or runtime bytes; all 22 cover cases pass locally.
 The original required gate and subsequent skipped frontend/build steps are not
-accepted. Corrected material CI and automatic deployment remain required.
+accepted. CI848 was cancelled in favor of complete manual CI849/run39140960922
+on 50f810b1: 14,895 backend cases, two typing targets and CLI passed. Frontend
+reported 1,646 passes and three language cases still looking for the old summary
+heading. The corrected test requires the exact visible paragraph; its 25-case
+file and typecheck pass locally. Other matching heading assertions belong to the
+unchanged automatic-result component. Runtime bytes remain unchanged; complete
+corrected CI/build/extension and automatic deployment remain required.
 
 Bounded login readback recorded at 14:34Z: Auth0 shows the custom domain VERIFIED,
 Auth0-managed/letsencrypt, auto-renews-before 2026-12-30T00:42:24Z. Its CNAME target

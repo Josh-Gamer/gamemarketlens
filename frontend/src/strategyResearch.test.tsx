@@ -108,7 +108,7 @@ describe("saved strategic evidence and figures", () => {
     expect(container.querySelectorAll("svg")).toHaveLength(2);
     expect(container.querySelectorAll('rect[width="667"]')).toHaveLength(1);
     const field = language === "en" ? "en" : language === "zh-CN" ? "zh_cn" : "zh_tw";
-    expect(screen.getByRole("heading", { name: value.findings[1].finding.text[field] })).toBeVisible();
+    expect(screen.getByText(value.findings[1].finding.text[field], { selector: "p" })).toBeVisible();
     expect(screen.queryByText(value.findings[1].finding.stop_condition![field])).not.toBeInTheDocument();
     expect(screen.getByText(value.findings[1].finding.condition![field])).toBeVisible();
     fireEvent.click(within(table).getAllByRole("button")[0]);
