@@ -3249,8 +3249,16 @@ Native PNG signatures/IHDR/chunks/hashes and DOM measurements are retained. An
 initial ARIA selector mismatch and one HMR connection timeout were resolved by
 reading the actual DOM; neither was counted as a product failure or a pass.
 The fixture imports existing report styles and uses synthetic saved projections;
-it does not prove live model behavior or every production route. Actual material
-CI/deployment remain pending. Evidence remains in task-local
+it does not prove live model behavior or every production route. Material ac58ab27
+was FF-pushed; CI863 failed only the prompt-asset integrity test (15,685 passed,
+two existing skips). The approved strategy prompt changed, but its frozen test
+hash was omitted from focused selection. The reviewed-byte hash is corrected;
+the integrity case plus 36 strategy-provider cases and changed-file Ruff/format
+pass. No validator, runtime, browser or PDF byte changes accompany this correction.
+CLI/frontend/extension gates were skipped after that failure and are NOT passed.
+The original failure is retained; corrected complete CI and automatic deployment
+remain pending. The acceptance window closed at18:39:54UTC; formal controls persist,
+and no extra paid call or automatic reopening follows. Evidence remains in task-local
 gml-capacity-renewed-20261021. No raw provider output or private report content
 was committed.
 
