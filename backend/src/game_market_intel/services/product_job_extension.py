@@ -13,6 +13,7 @@ from datetime import datetime
 from uuid import UUID
 
 from game_market_intel.daily_product_usage import PRODUCT_LEASE
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     StoredProductCommand,
     StrategyJobCommand,
@@ -31,7 +32,6 @@ from game_market_intel.services.product_extension_admission import (
     PreparedExtensionPlan,
     prepare_extension_plan,
 )
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceValidationError,

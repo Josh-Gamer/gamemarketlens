@@ -23,6 +23,7 @@ from game_market_intel.api.bff_report_continuation_runtime import (
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.daily_product_usage import ProductStage
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     QueuedReportParent,
     QueuedSteamProjection,
@@ -62,7 +63,6 @@ from game_market_intel.services.owned_report_translation import (
     TranslationExecutionFailed,
     TranslationView,
 )
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.services.report_regeneration_intents import (
     RegenerationIntentBinding,
 )

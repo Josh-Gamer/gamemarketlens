@@ -17,8 +17,8 @@ from game_market_intel.authentication.business_session import current_authorizat
 from game_market_intel.authentication.password_revalidation_scope import (
     checking_session,
 )
+from game_market_intel.product_job_claim import ProductJobVerification
 from game_market_intel.product_job_execution import current_product_job_execution
-from game_market_intel.services.product_job_claim import ProductJobVerification
 from game_market_intel.storage.persistence_errors import PersistenceError
 
 if TYPE_CHECKING:

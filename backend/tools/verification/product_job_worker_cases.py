@@ -13,12 +13,12 @@ from game_market_intel.authentication.business_session import (
     authorization_scope,
     current_authorization,
 )
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_execution import (
     current_product_job_execution,
     product_job_execution_scope,
 )
 from game_market_intel.services.owned_product_job import OwnedProductJobService
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.postgresql.owner_context import (
     set_transaction_local_owner_context,
 )

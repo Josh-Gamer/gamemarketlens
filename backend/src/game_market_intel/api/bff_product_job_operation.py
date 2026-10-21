@@ -22,6 +22,7 @@ from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
 )
 from game_market_intel.api.request_diagnostics import diagnostic_provider_response
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     ReportJobCommand,
     StrategyJobCommand,
@@ -39,7 +40,6 @@ from game_market_intel.research_reports.report_history_validation import (
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.translation_revision import TranslationMode
 from game_market_intel.services.owned_product_request import ProductStart
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.services.report_regeneration_intents import (
     RegenerationIntentBinding,
 )

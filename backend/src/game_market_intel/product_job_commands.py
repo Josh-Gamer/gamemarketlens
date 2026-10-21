@@ -28,11 +28,13 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.steam_purchase_evidence import (
     SteamPurchaseTextLimit,
 )
-from game_market_intel.research_reports.steam_supplement import SteamSupplement
+from game_market_intel.research_reports.steam_supplement import (
+    PreparedSteamSupplement,
+    SteamSupplement,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.research_reports.translation_revision import TranslationMode
-from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.sources.steam_purchase import SteamPurchaseCatalog
 from game_market_intel.sources.steam_store_html import (
     STEAM_STORE_PROJECTION_SCHEMA,

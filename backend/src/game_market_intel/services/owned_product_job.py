@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from uuid import UUID
 
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     ReportJobCommand,
     StoredProductCommand,
@@ -28,7 +29,6 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.services.owned_product_request import ProductStart
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceValidationError,

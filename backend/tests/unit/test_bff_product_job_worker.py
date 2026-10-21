@@ -20,6 +20,7 @@ from game_market_intel.authentication.business_session import (
     authorization_scope,
     current_authorization,
 )
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_execution import current_product_job_execution
 from game_market_intel.product_jobs import ProductJobLease
 from game_market_intel.research_reports.product_execution import (
@@ -31,7 +32,6 @@ from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
 )
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,

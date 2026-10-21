@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from game_market_intel.services.product_job_claim import ProductJobClaim
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceError,
     PersistenceValidationError,

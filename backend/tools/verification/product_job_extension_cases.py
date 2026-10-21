@@ -17,13 +17,13 @@ from game_market_intel.daily_product_usage import (
     ProductAttempt,
     StageCharge,
 )
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     StoredProductCommand,
     StrategyJobCommand,
     TranslationJobCommand,
 )
 from game_market_intel.product_job_quotes import ProductJobQuote
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.postgresql.owner_context import (
     set_transaction_local_owner_context,
 )

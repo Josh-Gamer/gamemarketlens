@@ -140,15 +140,24 @@ not an instruction to finish every file. Do not resume exhaustive review.
    contributes but is not the sole identified cause. This is one offline baseline,
    not hosted scale acceptance. Queue UI acceptance now covers three languages,
    actual 100%/200%, keyboard and 320/390/640 reflow with synthetic server states.
-   Material 532c9e7a is pushed; CI855 failed during typing before tests/builds.
-   The test import/annotation repair passes focused checks and complete local
-   Linux typing; corrected actual CI/deployment remain open. The user approved
+   Material 532c9e7a and its typing correction are pushed. CI857 passed both
+   complete typing targets but exposed stale route inventories and a storage
+   import boundary. The scoped repair passes301 focused cases and22-file typing;
+   the original failure remains recorded. Corrected full CI/deployment remain open.
+   The user approved
    applying the capacity conclusions to production. Freeze/read back exact
    differences and recovery before writing; identify separately uncovered
    migration privileges or paid-call scope without reopening old windows.
    Ended probes are stopped; verified empty owned networks are retired and evidence
    remains. The earlier intermittent login cause is still a bounded unknown.
-2. Continue C/D, quality-workflow comparison, security and architecture assessment
+2. After capacity production adoption and independent acceptance reach a safe
+   checkpoint, diagnose A's saved Expedition33 partial analysis and the specified
+   Steam-supplement disconnect in one bounded batch. Preserve the exact Goal
+   references, valid results and evidence guards; Alt+Tab is only a clue.
+   Historical risk closure is approved for the two USD0.531144 holds, subject to
+   individual usage proof or an audited unknown-cost disposition proposal; no
+   zero-cost inference, fresh model call or budget increase.
+3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.
 

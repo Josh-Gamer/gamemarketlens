@@ -17,12 +17,12 @@ from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.product_job_commands import canonical_json
-from game_market_intel.product_jobs import ProductJobLease, PublicProductJob
-from game_market_intel.services.product_job_claim import (
+from game_market_intel.product_job_claim import (
     ProductJobClaim,
     ProductJobVerification,
 )
+from game_market_intel.product_job_commands import canonical_json
+from game_market_intel.product_jobs import ProductJobLease, PublicProductJob
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,

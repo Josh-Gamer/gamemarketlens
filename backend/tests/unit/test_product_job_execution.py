@@ -18,6 +18,7 @@ from game_market_intel.authentication.business_session import (
     authorization_scope,
     current_authorization,
 )
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_execution import (
     current_product_job_execution,
     product_job_execution_scope,
@@ -27,7 +28,6 @@ from game_market_intel.research_reports.product_execution import (
     current_product_execution,
     product_execution_scope,
 )
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import PersistenceUnitOfWorkStateError
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,

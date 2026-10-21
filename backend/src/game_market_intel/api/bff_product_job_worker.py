@@ -29,6 +29,10 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     protected_session,
 )
+from game_market_intel.product_job_claim import (
+    ProductJobClaim,
+    ProductJobVerification,
+)
 from game_market_intel.product_job_commands import ReportJobCommand
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.product_jobs import ProductJobLease, ProductJobStartRefused
@@ -37,10 +41,6 @@ from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
-)
-from game_market_intel.services.product_job_claim import (
-    ProductJobClaim,
-    ProductJobVerification,
 )
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,

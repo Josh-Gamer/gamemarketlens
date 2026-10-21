@@ -12,6 +12,7 @@ from uuid import UUID
 import pytest
 
 from game_market_intel.daily_product_usage import DailyWindow, ProductAttempt
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     StoredProductCommand,
     StrategyJobCommand,
@@ -38,7 +39,6 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.product_extension_admission import ExtensionKind
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceUnavailableError,

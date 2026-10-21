@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
@@ -14,7 +13,12 @@ from game_market_intel.authentication.business_session import (
     current_authorization,
 )
 from game_market_intel.research_reports.joint_contract import JointScope, digest
-from game_market_intel.research_reports.steam_supplement import SteamSupplement
+from game_market_intel.research_reports.steam_supplement import (
+    PreparedSteamSupplement as PreparedSteamSupplement,
+)
+from game_market_intel.research_reports.steam_supplement import (
+    SteamSupplement,
+)
 from game_market_intel.services.joint_supplement_contract import (
     JointSteamBegin,
     JointSteamRequest,
@@ -30,10 +34,7 @@ from game_market_intel.sources.steam_store_browser_capsule import (
     validate_steam_browser_product_page_url,
     validate_steam_store_browser_capsule,
 )
-from game_market_intel.sources.steam_store_html import (
-    SteamStoreProductPageProjectionV1,
-    project_steam_store_html,
-)
+from game_market_intel.sources.steam_store_html import project_steam_store_html
 
 
 class JointSupplementAction(Closed):
@@ -62,12 +63,6 @@ class JointSupplementCancelled(Closed):
         "joint_steam_supplement_cancelled"
     )
     cancelled: Literal[True] = True
-
-
-@dataclass(frozen=True, repr=False)
-class PreparedSteamSupplement:
-    provenance: SteamSupplement
-    projection: SteamStoreProductPageProjectionV1
 
 
 class JointSteamSupplementRegistry:

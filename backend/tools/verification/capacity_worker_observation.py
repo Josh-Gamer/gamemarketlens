@@ -17,8 +17,8 @@ from starlette.concurrency import run_in_threadpool
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_jobs import ProductJobLease
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,
 )

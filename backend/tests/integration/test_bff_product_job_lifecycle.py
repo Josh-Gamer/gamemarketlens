@@ -18,9 +18,9 @@ from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchR
 from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
 from game_market_intel.api.bff_report_app import create_report_bff_app
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.services.owned_product_request import ProductStart
-from game_market_intel.services.product_job_claim import ProductJobClaim
 
 if TYPE_CHECKING:
     import test_bff_direct_research_api as direct_fixture

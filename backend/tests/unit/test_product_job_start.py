@@ -17,6 +17,7 @@ from game_market_intel.daily_product_usage import (
     ProductAttempt,
     ProductStage,
 )
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import ReportJobCommand, canonical_json
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.product_job_quotes import ProductJobQuote
@@ -33,7 +34,6 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_request import ProductStart
-from game_market_intel.services.product_job_claim import ProductJobClaim
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceUnavailableError,

@@ -45,8 +45,17 @@ under two module names. Correcting the import graph also exposed five test-only
 annotation errors. The event parser now has one lightweight owner; its algorithm
 and failure assertions are unchanged. Eleven worker-observation and sixteen
 parser/readability cases pass; five-file Ruff and complete Linux typing (1,377
-files) pass locally. The original CI and local discovery failures remain retained;
-corrected actual CI and automatic deployment are still required.
+files) pass locally. CI857 on 98a2b8bd passed both complete typing targets, then
+failed four backend tests (15,637 passed; two skipped): three obsolete exact route
+inventories and a storage-to-service import boundary violation. The inventories
+now name the three queue operations and still assert their absence without the
+research runtime. The unchanged private claim codec and prepared Steam data type
+now have shared data owners; the architecture assertion is unchanged. All301
+affected regressions, 26-file Ruff/format and 22-file focused typing pass. An
+initial local typing command added verification tools as roots and duplicated a
+test module; the corrected command uses CI's src/tests discovery boundary. No
+SQL, permission, timeout or product rule changed. Original failures are retained;
+corrected complete CI, CLI/frontend/extension and deployment remain required.
 
 The user subsequently approved applying the capacity conclusions to production.
 Proceed toward product 6/model-permit 3 and explicit PDF 16s with the unchanged

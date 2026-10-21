@@ -14,12 +14,12 @@ from game_market_intel.authentication.password_revalidation import (
 from game_market_intel.authentication.password_revalidation_scope import (
     protected_session,
 )
-from game_market_intel.product_jobs import ProductJobAccepted
-from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.services.product_job_claim import (
+from game_market_intel.product_job_claim import (
     ProductJobClaim,
     ProductJobVerification,
 )
+from game_market_intel.product_jobs import ProductJobAccepted
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.storage.postgresql.password_revalidation_gateway import (
     PasswordRevalidationGateway,
 )

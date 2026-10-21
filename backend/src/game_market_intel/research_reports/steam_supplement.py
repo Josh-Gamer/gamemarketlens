@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Self
 
@@ -11,6 +12,13 @@ from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.steam_store_browser_capsule import (
     validate_steam_browser_product_page_url,
 )
+from game_market_intel.sources.steam_store_html import SteamStoreProductPageProjectionV1
+
+
+@dataclass(frozen=True, repr=False)
+class PreparedSteamSupplement:
+    provenance: SteamSupplement
+    projection: SteamStoreProductPageProjectionV1
 
 
 class SteamSupplement(Closed):

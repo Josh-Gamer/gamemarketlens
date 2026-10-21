@@ -864,7 +864,7 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
         for path, methods in extended.openapi()["paths"].items()
         for method in methods
     }
-    assert len(original_paths) == 21 and len(extended_paths) == 32
+    assert len(original_paths) == 21 and len(extended_paths) == 35
     assert ("GET", "/api/v1/reports/{report_id}/strategy") in original_paths
     assert ("POST", "/api/v1/reports/{report_id}/strategy") in original_paths
     assert ("GET", "/api/v1/reports/{report_id}/translation") in original_paths
@@ -873,7 +873,10 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
     assert ("POST", "/api/v1/reports/{report_id}/presentation") in original_paths
     assert extended_paths - original_paths == {
         *DIRECT_RESEARCH_OPERATIONS,
+        ("GET", "/api/v1/research-products"),
         ("GET", "/api/v1/research-products/{request_id}"),
+        ("POST", "/api/v1/research-products/{request_id}/cancel"),
+        ("POST", "/api/v1/research-products/{request_id}/reauthorize"),
         ("POST", "/api/v1/game-identities/trial/presentation"),
     }
     assert not calls

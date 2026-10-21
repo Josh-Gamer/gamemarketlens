@@ -12,6 +12,7 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
 )
 from game_market_intel.authentication.research_session_policy import V3
+from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
     ReportJobCommand,
     StoredProductCommand,
@@ -23,7 +24,6 @@ from game_market_intel.research_reports.automatic_research_plan import (
     compile_research_plan,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.services.product_job_claim import ProductJobClaim
 
 if TYPE_CHECKING:
     from test_automatic_research_planning import compile, policy
