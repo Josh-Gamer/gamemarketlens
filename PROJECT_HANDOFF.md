@@ -54,12 +54,16 @@ with analysis exclusions; full-success count correctly remains zero. Three-langu
 existing-report PDF files were inspected. A complete new-path result, the last
 new-report PDF file, genuine hosted research/PDF overlap and hosted throughput
 remain open; configuration adoption is not full acceptance. No further paid retry
-or capacity tuning is scheduled. Current reader-outcome/evidence-role repair
-preserves internal partial state, validation and fees; focused regressions and
-three-language Web100%/200%/keyboard/reflow plus PDF review passed. Complete its
-Git/material-CI/deployment gates, then prioritize A's exact two incidents
-below. First unknown-fee audited disposition remains open; no unknown cost was
-changed to zero. Source/access/quotas remain unchanged.
+or capacity tuning is scheduled. Reader-outcome/evidence-role repair passed full
+CI865 and reached Live0b17d6d5 after the approved single deployment; independent
+readiness and saved A-report readback passed. Internal partial state, validation
+and fees remain intact. A's exact draft confirms the sixth finding's conflicting
+evidence roles and five retained findings; its Chinese response is nonempty.
+The later disconnect is confirmed, but Alt+Tab causation and the historical
+screen state remain unproved. Four integrated visibility/session/recovery tests
+and frontend typing pass; the bounded diagnosis is at the same checkpoint.
+First unknown-fee audited disposition remains open; no unknown cost was changed
+to zero. Source/access/quotas remain unchanged.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
@@ -156,14 +160,15 @@ not an instruction to finish every file. Do not resume exhaustive review.
    fixtures are corrected;15 affected tests and frontend typing pass. Corrected
    full actual CI860/build/deployment passed on759e0ebd; CI861 and the adopted
    production controls are recorded at the current checkpoint above. Earlier
-   activation failures and restores remain in that topic. Finish the current
-   reader-outcome repair without another capacity search or reopening old windows.
+   activation failures and restores remain in that topic. Reader-outcome repair
+   is Live; the checkpoint above retains the distinct hosted acceptance gaps.
    Ended probes are stopped; verified empty owned networks are retired and evidence
    remains. The earlier intermittent login cause is still a bounded unknown.
-2. After the current outcome/evidence-role batch is safely delivered, prioritize
-   A's saved Expedition33 analysis exclusions and the specified
-   Steam-supplement disconnect in one bounded batch. Preserve the exact Goal
-   references, valid results and evidence guards; Alt+Tab is only a clue.
+2. Preserve A's bounded diagnostic conclusions and remaining unknowns at the
+   checkpoint above. The deployed role/presentation repair covers its confirmed
+   invalid draft and saved-result wording; the disconnect's initiating cause
+   remains unknown after targeted logs/code and offline checks. Do not reopen
+   paid windows or alter session protection on an unproved Alt+Tab hypothesis.
    [Historical risk disposition](docs/project/automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)
    settled the second hold from verified usage and independently confirmed release.
    The first USD0.265572 remains unknown; its audited closure needs a compatible

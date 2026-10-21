@@ -3255,20 +3255,66 @@ two existing skips). The approved strategy prompt changed, but its frozen test
 hash was omitted from focused selection. The reviewed-byte hash is corrected;
 the integrity case plus 36 strategy-provider cases and changed-file Ruff/format
 pass. No validator, runtime, browser or PDF byte changes accompany this correction.
-CLI/frontend/extension gates were skipped after that failure and are NOT passed.
-The original failure is retained; corrected complete CI and automatic deployment
-remain pending. The acceptance window closed at18:39:54UTC; formal controls persist,
-and no extra paid call or automatic reopening follows. Evidence remains in task-local
-gml-capacity-renewed-20261021. No raw provider output or private report content
-was committed.
+CLI/frontend/extension gates were skipped in failed CI863, not passed there.
+Corrected full CI865 (run39656065431, job119417011437) passed on0b17d6d5:
+15,686 backend tests with two existing skips, both complete typing targets,
+canonical offline CLI, 1,730 frontend tests/build and162 extension tests/build.
+Redundant backend-only CI864 was cancelled, not passed. The original failure stays
+retained. The separately approved single Deploy latest commit reached Live on the
+original service at19:34:09UTC, deployment dep-dbch6l3rjlhs73bfln5g, exact0b17d6d5.
+An independent reload confirmed Live; readiness returned204/no-store, and settings
+still showed After CI Checks Pass and /health/ready. No configuration or database
+change accompanied that deployment. The acceptance window closed at18:39:54UTC;
+formal controls persist, and no extra paid call or automatic reopening follows.
+Evidence remains in task-local gml-capacity-renewed-20261021; no raw provider output
+or private report content was committed.
 
-After this coherent delivery reaches its safe checkpoint, investigate A's exact
-report-bcf64c31f284 at06:42UTC and request74495666-cb07-449f-bf54-638f3c62bb40
-at07:53:46UTC, using their own saved/log evidence. B's diagnosis does not prove A's
-cause or historical screen state. Alt+Tab remains only a clue; the07:52:44UTC Steam
-age handoff is normal. Do not insert nonessential capacity optimization, regenerate
-reports for diagnosis, or reopen old windows. First historical-risk disposition,
-C/D and the remaining Goal stay open.
+**A incident follow-through, October21 (bounded diagnosis).** Both incidents ran
+34f6423db04b02a3c097165b60566ffa20bef13c; the successor deployment started only
+at12:33UTC. They must not be attributed to the later durable-queue runtime.
+
+- For report-bcf64c31f284 at06:42UTC, the exact supplier draft contained six
+  findings. The sixth recommendation put one evidence ID in both supporting and
+  counter-evidence roles. The actual review contained only the first five;
+  the saved report independently exposed one excluded finding. This confirms
+  the invalid draft structure and preserved valid analysis, while the exact
+  persisted exclusion-reason entry was unavailable in this readback. The deployed
+  role-description repair addresses the ambiguous model instructions; the validator
+  continues to reject conflicts. Existing offline regressions preserve valid
+  findings and partial accounting. No new live model-compliance pass is claimed.
+- The actual Chinese supplier response contains22 translation units; the saved
+  root has25 stored units and no untranslated entries. Those are different
+  representations, not evidence of three missing translations. The list's
+  `<no output>` label does not establish an empty response. Reopening the exact
+  saved Chinese revision on0b17 shows a readable saved report and one excluded
+  analysis. Because this historical saved record exposes neither its chapter nor
+  per-item reason, the disclosure explicitly says so instead of inventing them.
+  No whole-report failure was observed on either inspected reading version;
+  the original generation-screen state remains unverified.
+- For request74495666-cb07-449f-bf54-638f3c62bb40, nine retained server events show
+  start07:53:39.753590, disconnect at6162ms and HTTP400 send-complete at6643ms.
+  application_cancelled=false; browser delivery remains unknown. This proves a
+  server-observed disconnect, not its browser/network cause. Earlier independent
+  no-model/no-save and released-hold evidence is retained, not remeasured by these
+  logs. The07:52:44 Steam age handoff remains a normal separate interaction.
+- The session boundary, session manager, joint workspace and supplement component
+  have unchanged bytes between that runtime and0b17. Ordinary foreground return
+  makes a soft session check without changing execution ownership; hard session
+  loss still cancels and clears private state. Four synthetic integrated cases
+  now pass for result-before-check, check-before-result, denied session and lost
+  connection after supplement submission and visibility switching. They also
+  check one POST under double submission, request-ID recovery, accurate unknown
+  state and no automatic redispatch. Frontend typing passes. The initial run's
+  3pass/1fail was a new test's incorrect wording expectation and incomplete mock
+  envelopes; corrected mocks/assertion pass4/4 without changing product guards.
+  Both receipts remain. These tests simulate visibility events, not a native
+  Alt+Tab or the historical network. No runtime cancellation defect is established,
+  so no security/lifecycle change is made on that unproven premise.
+
+Current failure evidence, unknown costs and saved results remain intact. These
+checks made no new model/source call, report, translation or acceptance window.
+Full suites for the new regression are CI-owned; unchanged reader/PDF acceptance
+is reused. First historical-risk disposition, C/D and remaining Goal work stay open.
 
 **Supplier read-only check, October21.** The existing OpenAI project shows Standard
 as its default tier, and gpt-6-luna inherits2,000,000TPM/5,000RPM (50,000IPM) from
