@@ -84,6 +84,10 @@ async function renderRecovery(options: { translation?: boolean; initialRoute?: s
     } });
     if (path === "/api/v1/reports") return json({ reports: [], active_count: 0, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } });
+    if (path === "/api/v1/research-products") {
+      expect(init?.method).toBe("GET");
+      return json({ operation: "research_job_list", available: false, jobs: [] });
+    }
     if (path === "/api/v1/research-products/" + ID) return json(result);
     expect([imagePath, imagePath + "?read=saved"]).toContain(path);
     expect(init?.method).toBe("POST");
@@ -126,7 +130,9 @@ it("carries the recovery link into the real saved header; remount and repeated o
   fireEvent.click(await screen.findByRole("link", { name: "Open saved report" }));
   await screen.findByAltText(report.report.research_object.title + " · cover");
   expect(images()).toEqual([imagePath, imagePath + "?read=saved"]);
-  expect(paths.filter(path => path.includes("research-products"))).toHaveLength(1);
+  expect(paths.filter(path => path.includes("research-products"))).toEqual([
+    "/api/v1/research-products/" + ID, "/api/v1/research-products"
+  ]);
 });
 
 it.each(["ordinary", "translation"] as const)("keeps the %s saved reader on saved-only requests", async mode => {

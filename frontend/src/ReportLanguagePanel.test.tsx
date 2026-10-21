@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, expect, it, vi } from "vitest";
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
 import { RESEARCH_ERROR_MESSAGES } from "./bffWire";
+import { PRODUCT_REQUEST_MESSAGES } from "./researchProductStatus";
+import { JOB_ADMISSION_MESSAGES } from "./researchProductAdmission";
 import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageData } from "./reportLanguageVersions";
 import type { BffReply } from "./bffTransport";
@@ -18,6 +20,22 @@ function Harness({ store, enabled = true }: { store: Store; enabled?: boolean })
   return <ReportLanguagePanel original={original} store={store} enabled={enabled} idPrefix="test" />;
 }
 afterEach(cleanup);
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("distinguishes accepted translation from a full queue in %s", async ui => {
+  for (const code of ["research_product_queued", "research_job_queue_full", "research_submission_busy"]) {
+    const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage())).mockResolvedValueOnce({
+      ok: false, failure: { code, status: code === "research_product_queued" ? 202 : 429,
+        outcomeUncertain: code === "research_product_queued" }
+    });
+    const store = createReportLanguageStore(send, () => true);
+    const view = render(<InterfaceLanguageProvider initialLanguage={ui}><Harness store={store} /></InterfaceLanguageProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: formatUi("Add language version", ui) }));
+    expect(await screen.findByText(formatUi(PRODUCT_REQUEST_MESSAGES[code] ?? JOB_ADMISSION_MESSAGES[code], ui))).toBeVisible();
+    expect(screen.getByRole("button", { name: formatUi("Add language version", ui) })).toBeDisabled();
+    expect(send).toHaveBeenCalledTimes(2);
+    view.unmount();
+  }
+});
 
 it.each(["en", "zh-CN", "zh-TW"] as const)("explains isolated and shared risk in %s without losing saved content", async ui => {
   for (const code of ["research_owner_risk_pending", "research_risk_capacity",

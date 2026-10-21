@@ -196,10 +196,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace preserveReading>
     {privateVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
-      active={privateActive && !reportPage} boundaryId="saved-capacity" label="Saved reports"
+      active={privateActive} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"
     >
-      <CapacityEntry active={privateActive && !reportPage} managing={libraryManagement} onManage={() => {
+      <CapacityEntry active={privateActive} showCapacity={!reportPage} managing={libraryManagement} onManage={() => {
         if (location.pathname === "/library") setManagingReports(value => !value);
         else openRecentReports();
       }} />

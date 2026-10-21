@@ -227,7 +227,10 @@ def test_two_apps_own_distinct_services(
         assert config is not None
         probes = [ResourceProbe(monkeypatch), ResourceProbe(monkeypatch)]
         owners = [
-            BffApplicationResources(config, probe.factories()) for probe in probes
+            BffApplicationResources(
+                replace(config, pdf_render_seconds=seconds), probe.factories()
+            )
+            for probe, seconds in zip(probes, (12, 16), strict=True)
         ]
         async with (
             owners[1].history() as second,
@@ -240,6 +243,8 @@ def test_two_apps_own_distinct_services(
                 owners[0].continuation(direct_a) as a,
             ):
                 assert first is not second
+                assert first.pdf.render_seconds == 12
+                assert second.pdf.render_seconds == 16
                 assert direct_a.history is first and direct_b.history is second
                 assert direct_a.admission is not direct_b.admission
                 assert a is not b and a.registry is not b.registry
@@ -356,3 +361,70 @@ def test_sdk_ambient_header_gate_reads_presence_only(
     with pytest.raises(ValueError, match="ambient configuration"):
         resources_module._create_model_client(config.research)
     constructor.assert_not_called()
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_queue_opt_in_requires_its_exact_schema_before_resource_acquisition(
+    enabled: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inputs = {
+        **synthetic_configuration(),
+        "GMI_BFF_RESEARCH_MODE": "closed",
+        "GMI_BFF_PRODUCT_QUEUE_ENABLED": "true" if enabled else "false",
+    }
+    probe = ResourceProbe(monkeypatch)
+    app = create_protected_app(inputs, factories=probe.factories())
+    assert not probe.events
+    if enabled:
+        with pytest.raises(RuntimeError, match="resource lifecycle failed"):
+            with TestClient(app):
+                raise AssertionError(
+                    "An older admitted catalog cannot start the queue."
+                )
+        assert probe.events == ["acquire:db0", "acquire:admit0", "close:db0"]
+    else:
+        with TestClient(app):
+            assert probe.admissions == 3
+        assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+
+
+@pytest.mark.parametrize(
+    "profile",
+    ["gml-security-v38-semantic-validation", "gml-security-v39-product-queue"],
+)
+def test_disabled_worker_keeps_adopted_task_reads_without_extra_resources(
+    profile: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    monkeypatch.setattr(
+        resources_module, "admit_application_database", lambda *_: profile
+    )
+    monkeypatch.setattr(
+        resources_module, "require_policy_configuration", lambda *_args, **_kw: True
+    )
+    monkeypatch.setattr(
+        resources_module, "require_revalidation_configuration", lambda *_: None
+    )
+    config = load_bff_application_configuration(
+        {
+            **synthetic_configuration(),
+            "GMI_BFF_RESEARCH_MODE": "closed",
+            "GMI_BFF_PRODUCT_QUEUE_ENABLED": "false",
+        }
+    )
+    assert config is not None
+    owner = BffApplicationResources(config, probe.factories())
+
+    async def run() -> None:
+        async with owner.history() as history:
+            assert history.products is not None
+            assert history.products.jobs is None
+            assert (history.products.retained_jobs is not None) == (
+                "product_queue" in application_capabilities(profile)
+            )
+            assert owner._queue_store is None and owner._queue_worker is None
+            assert len(probe.engines) == 3
+        assert not owner._product_queue_schema
+        assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+
+    asyncio.run(run())

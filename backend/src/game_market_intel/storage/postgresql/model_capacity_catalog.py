@@ -1,0 +1,47 @@
+"""SC40 model-capacity range; exact isolated catalog admission, no activation."""
+
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.product_queue_catalog import (
+    admit_product_queue_catalog,
+    product_queue_snapshot,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    catalog_fingerprint,
+)
+
+CONTRACT = "gml-security-v40-model-capacity"
+REVISION = "r6mc0071"
+PRODUCT_JOB_CONTRACTS = frozenset({"gml-security-v39-product-queue", CONTRACT})
+# Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
+MODEL_CAPACITY_SHA256 = (
+    "0703989e717fb4bd72e927f6fe63c3e24a04da632b043365b563965aee2b37cf"
+)
+MODEL_CAPACITY_COMPACT_SHA256 = (
+    "c09d546d5cd144595e929452278abb4efc16398b5dbd542e3d7cf2c429916a80"
+)
+
+
+def admit_product_job_catalog(connection: Connection) -> str:
+    """Admit one explicit frozen catalog; never retry a failed newer profile."""
+    from game_market_intel.storage.postgresql.security_contract import (
+        latest_security_profile,
+    )
+
+    profile = latest_security_profile(connection)
+    if profile == CONTRACT:
+        admit_model_capacity_catalog(connection)
+    elif profile == "gml-security-v39-product-queue":
+        admit_product_queue_catalog(connection)
+    else:
+        raise ValueError("Product job catalog is incompatible.")
+    return profile
+
+
+def admit_model_capacity_catalog(connection: Connection) -> None:
+    if (
+        not MODEL_CAPACITY_COMPACT_SHA256
+        or catalog_fingerprint(product_queue_snapshot(connection, compact=True))
+        != MODEL_CAPACITY_COMPACT_SHA256
+    ):
+        raise ValueError("Model capacity catalog is incompatible.")

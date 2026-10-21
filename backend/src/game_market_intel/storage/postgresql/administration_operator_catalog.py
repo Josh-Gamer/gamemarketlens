@@ -11,8 +11,10 @@ from game_market_intel.storage.postgresql import (
     competition_product_catalog,
     controlled_policy_catalog,
     daily_product_completion_catalog,
+    model_capacity_catalog,
     ordinary_research_catalog,
     product_expiry_recovery_catalog,
+    product_queue_catalog,
     report_custody_catalog,
     semantic_validation_catalog,
     strategy_timing_catalog,
@@ -38,6 +40,8 @@ def admit_operator_administration_catalog(
     product_expiry: bool = False,
     strategy_timing: bool = False,
     semantic_validation: bool = False,
+    product_queue: bool = False,
+    model_capacity: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -55,12 +59,20 @@ def admit_operator_administration_catalog(
                 product_expiry,
                 strategy_timing,
                 semantic_validation,
+                product_queue,
+                model_capacity,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if semantic_validation:
+    if model_capacity:
+        catalog = product_queue_catalog
+        expected = model_capacity_catalog.MODEL_CAPACITY_SHA256
+    elif product_queue:
+        catalog = product_queue_catalog
+        expected = product_queue_catalog.PRODUCT_QUEUE_SHA256
+    elif semantic_validation:
         catalog = semantic_validation_catalog
         expected = semantic_validation_catalog.SEMANTIC_VALIDATION_SHA256
     elif strategy_timing:

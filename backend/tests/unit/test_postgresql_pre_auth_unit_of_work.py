@@ -104,7 +104,7 @@ def test_surface_is_resolver_only_and_sets_no_owner_context(
     set_context = Mock()
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         set_context,
     )
     unit_of_work = PostgresqlPreAuthPersistenceUnitOfWork(factory)

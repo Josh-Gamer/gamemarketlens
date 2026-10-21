@@ -135,6 +135,8 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v36-product-expiry",
             "gml-security-v37-strategy-timing",
             "gml-security-v38-semantic-validation",
+            "gml-security-v39-product-queue",
+            "gml-security-v40-model-capacity",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

@@ -482,8 +482,16 @@ async def completion_authorization(
     runtime: BffDirectResearchRuntime,
     metadata: SessionMutationRequestMetadata,
     context: SafeAuthenticatedSessionContext,
+    *,
+    queued_submission: bool = False,
 ) -> SafeAuthenticatedSessionContext | Response:
-    completed = await common.await_worker(partial(_authorization, runtime, metadata))
+    authorize = partial(_authorization, runtime, metadata)
+    products = runtime.history.products
+    completed = (
+        await products.admit(authorize)
+        if queued_submission and products is not None and products.jobs is not None
+        else await common.await_worker(authorize)
+    )
     if isinstance(completed, Response):
         return completed
     if (

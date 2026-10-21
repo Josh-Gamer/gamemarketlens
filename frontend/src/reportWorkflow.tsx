@@ -37,7 +37,8 @@ import { isGameIdentityMatchResolveData, type GameIdentityMatchResolveRequest } 
 import { requireCurrent, staleRequest, type BffOperation, type BffReply } from "./bffTransport";
 import { createProductRequests } from "./researchProductRequests";
 import { PRODUCT_REQUEST_MESSAGES, productStatusEnvelope } from "./researchProductStatus";
-import { PRODUCT_ADMISSION_MESSAGES } from "./researchProductAdmission";
+import { JOB_ADMISSION_MESSAGES, PRODUCT_ADMISSION_MESSAGES } from "./researchProductAdmission";
+import { jobListEnvelope, jobStatusEnvelope } from "./researchProductJobs";
 import { generationGuard, researchEnvelopeGuard, RESEARCH_ERROR_MESSAGES,
   envelopeGuard, HISTORY_ERRORS, keys, bffReportPageGuard, isBffReportCapacity, bffReportDetailGuard,
   bffRegenerationIntentGuard, bffReportDeletedGuard, isResearchSessionPolicy,
@@ -74,7 +75,7 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
       : RESEARCH_ERROR_MESSAGES[code][0]
     : code === "report_capacity_unavailable"
       ? "Saved report capacity could not be confirmed. Refresh saved reports before creating a report."
-      : PRODUCT_ADMISSION_MESSAGES[code] ?? PRODUCT_REQUEST_MESSAGES[code] ?? TRANSPORT_MESSAGES[code] ??
+      : JOB_ADMISSION_MESSAGES[code] ?? PRODUCT_ADMISSION_MESSAGES[code] ?? PRODUCT_REQUEST_MESSAGES[code] ?? TRANSPORT_MESSAGES[code] ??
         "The current response could not be confirmed. No automatic retry was made.";
   return { data: null, warnings: [], errors: [{ category: code, message, field: null,
     ...(reply.failure.recoveryRequestId && (PRODUCT_REQUEST_MESSAGES[code] ||
@@ -155,7 +156,10 @@ export function createReportWorkflow(account: AccountSession | null) {
   const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null, limit: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
   const products = createProductRequests(
-    id => request("productStatus", productStatusEnvelope(id), undefined, undefined, id), current, inFlight);
+    id => request("productStatus", productStatusEnvelope(id), undefined, undefined, id), current, inFlight, undefined,
+    account ? { mutate: (id, action) => request(action === "cancel" ? "cancelProduct" : "reauthorizeProduct",
+      jobStatusEnvelope(id), {}, undefined, id) } : null,
+    account ? () => request("productJobs", jobListEnvelope, undefined) : null);
   account?.cleanupOnInvalidation(products.clear);
   const translations = createReportLanguageStore(
     (operation, guard, body, id, selection) => request(operation, guard, body, undefined, id, selection,

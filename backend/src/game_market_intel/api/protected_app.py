@@ -41,6 +41,11 @@ def create_protected_app(
         runtime_factory=resources.history,
         research_runtime_factory=None if closed else resources.research,
         continuation_runtime_factory=None if closed else resources.continuation,
+        product_worker_factory=(
+            resources.product_worker
+            if configuration.product_queue_enabled and not closed
+            else None
+        ),
         password_policy_from_database=configuration.password_recovery is not None,
     )
     if configuration.password_recovery is not None:

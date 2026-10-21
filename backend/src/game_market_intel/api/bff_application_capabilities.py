@@ -26,6 +26,7 @@ ApplicationCapability = Literal[
     "notifications",
     "competition_product",
     "automatic_research",
+    "product_queue",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -84,6 +85,8 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v36-product-expiry", ()),
     ("gml-security-v37-strategy-timing", ()),
     ("gml-security-v38-semantic-validation", ()),
+    ("gml-security-v39-product-queue", ("product_queue",)),
+    ("gml-security-v40-model-capacity", ()),
 )
 
 

@@ -33,6 +33,8 @@ from game_market_intel.api.bff_direct_research_runtime import (
 )
 from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
+from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
+from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
     build_report_continuation_runtime,
@@ -93,6 +95,7 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 from game_market_intel.services.joint_steam_supplement import (
     JointSteamSupplementRegistry,
 )
+from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
 from game_market_intel.sources.steam_store_product_page import (
@@ -148,6 +151,9 @@ from game_market_intel.storage.postgresql.preparation_visual_admission import (
 )
 from game_market_intel.storage.postgresql.preparation_visual_catalog import (
     has_preparation_visual_schema,
+)
+from game_market_intel.storage.postgresql.product_job_worker import (
+    PostgresqlProductJobWorkerStore,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
@@ -335,7 +341,16 @@ class BffApplicationResources:
         self._observation = (
             BffResearchObservation() if self._controlled is not None else None
         )
+        if type(config.product_queue_enabled) is not bool:
+            raise ValueError("Product queue configuration is invalid.")
+        pdf_seconds = config.pdf_render_seconds
+        if type(pdf_seconds) is not int or pdf_seconds not in (12, 16):
+            raise ValueError("PDF render configuration is invalid.")
         self._entered = False
+        self._queue_store: PostgresqlProductJobWorkerStore | None = None
+        self._queue_worker: BffProductJobWorker | None = None
+        self._queue_revalidate: Callable[[UUID], None] | None = None
+        self._continuation: BffReportContinuationRuntime | None = None
         self._history: BffReportHistoryRuntime | None = None
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
@@ -351,6 +366,7 @@ class BffApplicationResources:
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
+        self._product_queue_schema = False
         self._source_schedule_schema = False
         self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
@@ -373,6 +389,12 @@ class BffApplicationResources:
         owned = _OwnedClosers()
         failed = False
         stage = "database acquisition"
+        automatic_recovery: AutomaticModelRecovery | None = None
+
+        def recovery_changed() -> None:
+            if automatic_recovery is not None:
+                automatic_recovery.changed()
+
         try:
             engines: list[Engine] = []
             profiles: set[str] = set()
@@ -407,6 +429,15 @@ class BffApplicationResources:
                 profiles.add(admitted_profile)
                 capabilities = application_capabilities(admitted_profile)
                 if category == "authenticated":
+                    self._product_queue_schema = "product_queue" in capabilities
+                    if config.product_queue_enabled:
+                        if "product_queue" not in capabilities:
+                            raise RuntimeError("Product queue migration is required.")
+                        self._queue_store = PostgresqlProductJobWorkerStore(
+                            engine,
+                            clock=self._factories.utc_clock,
+                            on_change=recovery_changed,
+                        )
                     self._trial_schema = "trial" in capabilities
                     self._discovery_alias_schema = "discovery_alias" in capabilities
                     self._translation_schema = "translation" in capabilities
@@ -488,16 +519,22 @@ class BffApplicationResources:
 
                 owned.own(dispose_check)
                 engines.append(check_engine)
-                await await_worker(lambda: admit_revalidation_principal(check_engine))
+                shared_probe = await await_worker(
+                    lambda: admit_revalidation_principal(check_engine)
+                )
                 client = ManagementPasswordClient(
                     independent.management,
                     transport=self._factories.management_transport(),
                 )
                 check = PasswordRevalidationGateway(
-                    independent.database_url, independent.management, client
+                    independent.database_url,
+                    independent.management,
+                    client,
+                    shared_probe=shared_probe,
                 )
                 owned.own_client(check)
                 revalidate = check.ensure
+            self._queue_revalidate = revalidate
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
             )
@@ -546,7 +583,6 @@ class BffApplicationResources:
                 if administration_schema
                 else None
             )
-            automatic_recovery: AutomaticModelRecovery | None = None
             if self._source_schedule_schema:
                 from game_market_intel.api.bff_http_common import BffWorkerExecutor
                 from game_market_intel.services.durable_source_scheduler import (
@@ -566,10 +602,6 @@ class BffApplicationResources:
                         source_queue.command, BffWorkerExecutor()
                     )
                 )
-
-            def recovery_changed() -> None:
-                if automatic_recovery is not None:
-                    automatic_recovery.changed()
 
             def execution_factory(kind: ExecutionKind) -> ModelExecutionFactory | None:
                 if not self._model_execution_schema:
@@ -858,6 +890,19 @@ class BffApplicationResources:
                         authenticated, owner_user_id=owner, revalidate=revalidate
                     )
 
+                retained_jobs = (
+                    OwnedProductJobService(
+                        product_uow,
+                        on_change=recovery_changed,
+                        competition_enabled=(
+                            self._competition_product_schema
+                            and strategy is not None
+                            and strategy.competition is not None
+                        ),
+                    )
+                    if self._product_queue_schema
+                    else None
+                )
                 products = BffProductRuntime(
                     OwnedProductRequestService(
                         product_uow,
@@ -874,6 +919,8 @@ class BffApplicationResources:
                         ),
                     ),
                     OwnedProductCompletionService(product_uow),
+                    jobs=(retained_jobs if self._queue_store is not None else None),
+                    retained_jobs=retained_jobs,
                 )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
@@ -903,6 +950,7 @@ class BffApplicationResources:
                 endpoint_origin_policy=config.endpoint_policy,
                 token_client_credential=config.login_credential,
                 presentation_assets=self._factories.presentation_assets,
+                pdf_render_seconds=config.pdf_render_seconds,
                 web_presentation=self._factories.web_presentation,
                 saved_visual=visual,
                 translation=translation,
@@ -939,6 +987,7 @@ class BffApplicationResources:
             raise
         finally:
             self._history = None
+            self._queue_store = None
             self._prepared_visual = None
             self._cost_admission = None
             self._joint_sources = None
@@ -950,6 +999,7 @@ class BffApplicationResources:
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
             self._daily_product_schema = False
+            self._product_queue_schema = False
             self._source_schedule_schema = False
             self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None
@@ -1226,17 +1276,56 @@ class BffApplicationResources:
                     raise
 
     @asynccontextmanager
+    async def product_worker(
+        self, direct: BffDirectResearchRuntime
+    ) -> AsyncIterator[BffProductJobWorker]:
+        products = direct.history.products
+        if (
+            not self._config.product_queue_enabled
+            or direct is not self._direct
+            or direct.history is not self._history
+            or direct._trial is None
+            or self._queue_store is None
+            or self._queue_worker is not None
+            or self._continuation is None
+            or products is None
+            or products.jobs is None
+        ):
+            raise RuntimeError("Product worker ownership is unavailable.")
+        worker = BffProductJobWorker(
+            self._queue_store,
+            products.jobs,
+            products.requests,
+            BffProductJobOperation(direct, self._continuation),
+            clock=self._factories.utc_clock,
+            revalidate=self._queue_revalidate,
+        )
+        self._queue_worker = worker
+        try:
+            worker.start()
+            yield worker
+        finally:
+            try:
+                await await_owned(worker.aclose, check_cancelled=False)
+            finally:
+                self._queue_worker = None
+
+    @asynccontextmanager
     async def continuation(
         self, direct: BffDirectResearchRuntime
     ) -> AsyncIterator[BffReportContinuationRuntime]:
-        if direct is not self._direct:
+        if direct is not self._direct or self._continuation is not None:
             raise RuntimeError("BFF application ownership is unavailable.")
         runtime = build_report_continuation_runtime(
             direct,
             monotonic_clock=self._factories.monotonic_clock,
             utc_clock=self._factories.utc_clock,
         )
+        self._continuation = runtime
         try:
             yield runtime
         finally:
-            await await_owned(runtime.aclose, check_cancelled=False)
+            try:
+                await await_owned(runtime.aclose, check_cancelled=False)
+            finally:
+                self._continuation = None

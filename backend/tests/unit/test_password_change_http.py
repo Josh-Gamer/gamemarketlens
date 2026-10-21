@@ -280,8 +280,13 @@ def test_candidate_adds_receiver_and_owner_notices_and_disabled_has_none() -> No
             for method in methods
         }
 
-    assert len(inventory(enabled)) == 41
-    assert len(inventory(baseline)) == 38
+    assert len(inventory(enabled)) == 44
+    assert len(inventory(baseline)) == 41
+    assert {
+        ("GET", "/api/v1/research-products"),
+        ("POST", "/api/v1/research-products/{request_id}/cancel"),
+        ("POST", "/api/v1/research-products/{request_id}/reauthorize"),
+    } <= inventory(baseline)
     assert not any("/administration" in path for _, path in inventory(enabled))
     assert ("GET", "/api/v1/research-products/{request_id}") in inventory(baseline)
     assert ("GET", "/api/v1/reports/{report_id}/strategy") in inventory(baseline)

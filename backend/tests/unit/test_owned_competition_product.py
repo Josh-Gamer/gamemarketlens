@@ -155,6 +155,98 @@ class ProductOwner(ModelOwner):
             )
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "not_resumed",
+        "no_checkpoint",
+        "dispatched",
+        "parent",
+        "plan",
+        "payload",
+        "binding",
+        "expired",
+        "original",
+    ],
+)
+def test_saved_source_resume_never_recollects_or_rebinds(fault: str) -> None:
+    async def run() -> None:
+        db = ProductOwner()
+        attempt = db.start.attempt.bind_original(
+            db.current.report_id, db.request.selections[0].original_sha256, db.clock
+        )
+        db.start = replace(db.start, attempt=attempt)
+        db.client_error = RuntimeError("Synthetic stop before model reservation.")
+        with pytest.raises(RuntimeError, match="Synthetic stop"):
+            await db.run()
+        assert db.current.state == "collected" and db.model is None
+        assert not db.transport.requests
+        checkpoint, payload = db.current, db.payload
+        source_calls, history_calls = list(db.profiles.called), db.history_calls
+        db.client_error = None
+        db.start = replace(db.start, resumed=True, collection_run_id=db.current.run_id)
+        db.daily_products.read.return_value = attempt
+        db.daily_products.operation.reset_mock()
+        if fault == "not_resumed":
+            db.start = replace(db.start, resumed=False)
+        elif fault == "no_checkpoint":
+            db.start = replace(db.start, collection_run_id=None)
+        elif fault == "dispatched":
+            db.start = replace(
+                db.start, attempt=attempt.dispatch("strategic_synthesis", db.clock)
+            )
+        elif fault == "parent":
+            db.daily_products.read.return_value = None
+        elif fault == "plan":
+            db.strategy.competition_plan.return_value = None
+        elif fault == "payload":
+            db.payload = b"{}"
+        elif fault == "binding":
+            db.request = db.request.model_copy(
+                update={"as_of": db.request.as_of + timedelta(seconds=1)}
+            )
+            # Also check the owner layer when a repository returns the old
+            # receipt instead of rejecting a changed binding itself.
+            db.strategy.collection_command.side_effect = None
+            db.strategy.collection_command.return_value = checkpoint
+        elif fault == "expired":
+            db.clock = db.authority.plan.model_plan.expires_at
+        elif fault == "original":
+            assert attempt.original is not None
+            db.start = replace(
+                db.start,
+                attempt=attempt.model_copy(
+                    update={
+                        "original": attempt.original.model_copy(
+                            update={"content_sha256": "f" * 64}
+                        )
+                    }
+                ),
+            )
+            db.daily_products.read.return_value = db.start.attempt
+        if fault == "none":
+            await db.run()
+            assert db.model is not None and db.model.state == "completed"
+            assert len(db.transport.requests) == 2
+            calls = db.daily_products.operation.call_args_list
+            assert calls[0].args == (db.product, "strategy", checkpoint.run_id)
+            assert calls[0].kwargs == {"bind": False}
+            # Later accounting checks the existing binding again, without
+            # creating another operation or changing its product identity.
+            assert all(c.args[1:] == ("strategy", checkpoint.run_id) for c in calls)
+            assert all(not c.kwargs.get("bind", False) for c in calls)
+            assert db.payload == payload and db.current == checkpoint
+        else:
+            with pytest.raises((ResearchCostUnavailable, ValueError)):
+                await db.run()
+            assert db.model is None and not db.transport.requests
+        assert db.profiles.called == source_calls and db.history_calls == history_calls
+        db.daily_products.reserve.assert_not_called()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("prior", [None, UUID(int=787)])
 def test_one_product_collects_then_models_and_cannot_repeat_dispatch(
     prior: UUID | None,

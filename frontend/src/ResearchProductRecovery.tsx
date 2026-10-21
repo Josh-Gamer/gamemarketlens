@@ -2,18 +2,31 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
-import { UiText } from "./i18n/InterfaceLanguage";
-import type { ProductRecovery } from "./researchProductRequests";
+import { UiText, useInterfaceLanguage } from "./i18n/InterfaceLanguage";
+import { libraryTimeLabel } from "./presentation/format";
+import { startProductPolling, type ProductRecovery } from "./researchProductRequests";
+import { PRODUCT_REQUEST_MESSAGES, productPending } from "./researchProductStatus";
+import type { ProductJobPhase, ProductJobState } from "./researchProductJobs";
 import styles from "./ResearchProductRecovery.module.css";
 import { useReportWorkflow } from "./reportWorkflow";
 
 export function recoveryMessage(row: ProductRecovery): string {
   if (row.phase === "sending") return "This browser could not retain the request reference for reload. Keep this page open; saved reports remain in the library.";
   if (row.phase === "reading") return "Checking the existing request…";
+  if (row.phase === "acting") return row.action === "cancel" ? "Requesting cancellation…" : "Confirming the existing request…";
   if (row.phase === "unavailable") {
+    if (row.action) return "The action outcome could not be confirmed. Check the existing task status before trying another action.";
     if (row.failure?.status === 404) return "This request could not be read for the current account. Open the report library to check saved results.";
     if (row.failure?.code === "response_timeout") return "The request status check timed out. The task may still be running.";
     return "The request status could not be read. No new research was started.";
+  }
+  if (row.status?.operation === "research_job_status") {
+    if (productPending(row.status) && row.status.cancellation_requested_at)
+      return "Cancellation requested. Waiting for server confirmation; saved work and charges are retained.";
+    if (row.status.state === "processing" && row.status.execution_started_at === null)
+      return "Request accepted. Preparing to begin processing.";
+    const message = PRODUCT_REQUEST_MESSAGES["research_product_" + row.status.state];
+    if (message) return message;
   }
   if (row.status?.state === "completed") return "Request completed. Saved results are available.";
   if (row.status?.state === "partial") return "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.";
@@ -21,34 +34,88 @@ export function recoveryMessage(row: ProductRecovery): string {
   if (row.reads >= 60) return "Automatic status checks have paused. You can check the same request again.";
   return "The request is still running on the server. This page only checks its status.";
 }
+const PHASE_MESSAGES: Readonly<Record<ProductJobPhase, string>> = {
+  preparation: "Current stage: preparing the request", sources: "Current stage: collecting admitted sources",
+  extraction: "Current stage: extracting evidence", synthesis: "Current stage: composing the report",
+  strategy: "Current stage: strategic analysis and review", translation: "Current stage: report translation",
+  publication: "Current stage: saving results"
+};
+const STATE_LABELS: Readonly<Record<ProductJobState, string>> = {
+  queued: "Waiting in queue", processing: "Processing", awaiting_auth: "Confirmation needed",
+  recovering: "Recovering saved work", completed: "Completed", partial: "Partially completed",
+  failed: "Failed", cancelled: "Cancelled", expired: "Waiting time expired"
+};
+const KIND_LABELS = { report: "Report research", translation: "Report translation", strategy: "Strategic analysis" };
 /** Only interrupted/background execution notices; never an export prerequisite. */
 export function ResearchProductRecovery({ active = true }: { active?: boolean }) {
   const workflow = useReportWorkflow(), store = workflow.products;
   const rows = useSyncExternalStore(store.subscribe, store.snapshot), ready = workflow.current();
+  const discovery = useSyncExternalStore(store.subscribe, store.discoverySnapshot);
+  const { language } = useInterfaceLanguage();
   useEffect(() => {
     if (workflow.kind !== "protected" || !active || !ready) return;
     void store.ensure();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void store.poll();
-    }, 30_000);
-    return () => window.clearInterval(timer);
+    return startProductPolling(store);
   }, [active, ready, store, workflow.kind]);
   const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
-  if (workflow.kind !== "protected" || !visible.length) return null;
-  return <div className={styles.notices}>{visible.map(row =>
-    <ResearchProductNotice key={row.requestId} row={row} />
-  )}</div>;
+  if (workflow.kind !== "protected" || !visible.length && !discovery.available && discovery.phase !== "unavailable") return null;
+  return <div className={styles.notices}>
+    {discovery.phase === "unavailable" && <ActivityStatus busy={false}>
+      <p><UiText text="Recent requests could not be checked. An accepted task may still be waiting or processing; do not resubmit to find it." /></p>
+      <Button type="button" disabled={!ready} onClick={() => void store.discover(true)}>
+        <UiText text="Check recent requests" />
+      </Button>
+    </ActivityStatus>}
+    {visible.map(row => <ResearchProductNotice key={row.requestId} row={row} noticeId={"product-request-" + row.requestId} />)}
+    {discovery.available && <details className={styles.recent}>
+      <summary><UiText text="Recent requests" /></summary>
+      <p><UiText text="Up to 20 recent requests for this account. Status checks do not restart work or extend your session." /></p>
+      <Button type="button" disabled={!ready || discovery.phase === "loading"} onClick={() => void store.discover(true)}>
+        <UiText text={discovery.phase === "loading" ? "Checking recent requests…" : "Check recent requests"} />
+      </Button>
+      {!discovery.jobs.length && discovery.phase === "ready" && <p><UiText text="No recent requests were found." /></p>}
+      <ul>{discovery.jobs.map(saved => {
+        const row = rows.find(item => item.requestId === saved.request_id);
+        const job = row?.status?.operation === "research_job_status" && row.status.revision >= saved.revision ? row.status : saved;
+        const unconfirmed = discovery.phase === "unavailable" || row?.phase === "unavailable";
+        return <li key={job.request_id}>
+          <strong><UiText text={KIND_LABELS[job.kind]} /> · {unconfirmed &&
+            <><UiText text="Last confirmed status:" /> </>}<UiText text={STATE_LABELS[job.state]} /></strong>
+          <time dateTime={job.accepted_at}>{libraryTimeLabel(job.accepted_at, language, true)}</time>
+          <Button type="button" disabled={!ready} onClick={() => {
+            store.inspect(job.request_id);
+            window.requestAnimationFrame(() => document.getElementById("product-request-" + job.request_id)?.focus());
+          }}><UiText text="View request status" /></Button>
+        </li>;
+      })}</ul>
+    </details>}
+  </div>;
 }
 
 /** Reuse the verified outcome beside the originating action; never dispatch here. */
-export function ResearchProductNotice({ row, dismissible = true }: {
-  row: ProductRecovery; dismissible?: boolean;
+export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
+  row: ProductRecovery; dismissible?: boolean; noticeId?: string;
 }) {
   const workflow = useReportWorkflow(), store = workflow.products, ready = workflow.current();
-  return <ActivityStatus busy={row.phase === "reading"} tabIndex={-1}>
+  return <ActivityStatus id={noticeId} busy={row.phase === "reading" || row.phase === "acting"} tabIndex={-1}>
     <p><UiText text={recoveryMessage(row)} /></p>
+    {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.status.phase &&
+      row.status.state === "processing" && <p><UiText text={PHASE_MESSAGES[row.status.phase]} /></p>}
+    {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.reads >= 60 &&
+      <p><UiText text="Automatic status checks have paused. You can check the same request again." /></p>}
     <p><UiText text="Request reference: {id}" values={{ id: row.requestId }} /></p>
     <div className={styles.actions + " gml-action-row"}>
+      {store.actionsAvailable() && row.phase === "waiting" && row.status?.operation === "research_job_status" &&
+        productPending(row.status) && row.status.cancellation_requested_at === null &&
+        <Button type="button" disabled={!ready} onClick={event => {
+          event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
+          void store.act(row.requestId, "cancel");
+        }}><UiText text="Cancel this request" /></Button>}
+      {store.actionsAvailable() && row.phase === "waiting" && row.status?.state === "awaiting_auth" &&
+        <Button type="button" disabled={!ready} onClick={event => {
+          event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
+          void store.act(row.requestId, "reauthorize");
+        }}><UiText text="Continue existing request" /></Button>}
       {(row.phase === "unavailable" || row.phase === "waiting" && row.reads >= 60) &&
         <Button type="button" disabled={!ready} onClick={event => {
           event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });

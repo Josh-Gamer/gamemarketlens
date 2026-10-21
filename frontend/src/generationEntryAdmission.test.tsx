@@ -5,7 +5,7 @@ import { BffTransport } from "./bffTransport";
 import { RESEARCH_ERROR_MESSAGES, researchEnvelopeGuard } from "./bffWire";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { InterfaceLanguageProvider, translateUi } from "./i18n/InterfaceLanguage";
-import { PRODUCT_ADMISSION_TITLES } from "./researchProductAdmission";
+import { JOB_ADMISSION_MESSAGES, PRODUCT_ADMISSION_TITLES } from "./researchProductAdmission";
 
 const cases = [
   ["research_entry_account_busy", 409],
@@ -18,6 +18,17 @@ const envelope = (code: string) => ({
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("account-fair report entry", () => {
+  it.each(["en", "zh-CN", "zh-TW"] as const)("explains ingress overload separately in %s", language => {
+    const code = "research_submission_busy", message = JOB_ADMISSION_MESSAGES[code];
+    render(<InterfaceLanguageProvider initialLanguage={language}>
+      <EnvelopeMessages warnings={[]} errors={[{ category: code, message, field: null }]} />
+    </InterfaceLanguageProvider>);
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent(translateUi(PRODUCT_ADMISSION_TITLES[code], language));
+    expect(alert).toHaveTextContent(translateUi(message, language));
+    expect(alert).not.toHaveTextContent(code);
+    if (language !== "en") expect(alert).not.toHaveTextContent(message);
+  });
   it.each(cases)("accepts only the safe %s message", code => {
     expect(guard(envelope(code))).toBe(true);
     expect(guard({ ...envelope(code), errors: [{ code, message: "private unexpected text" }] })).toBe(false);

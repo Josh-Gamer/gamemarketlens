@@ -109,6 +109,8 @@ BFF_CONFIGURATION_KEYS = (
     TRIAL_CONFIGURATION_KEY,
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
+    "GMI_BFF_PRODUCT_QUEUE_ENABLED",
+    "GMI_BFF_PDF_RENDER_SECONDS",
     *PASSWORD_CONFIGURATION_LIMITS,
     *REVALIDATION_KEYS,
     *ADMINISTRATION_KEYS,
@@ -354,6 +356,8 @@ class BffApplicationConfiguration:
     saved_visual: SavedReportVisualConfiguration | None = None
     visual_keys: JointKeySource | None = None
     administration: AdministrationConfiguration | None = None
+    product_queue_enabled: bool = False
+    pdf_render_seconds: int = 12
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -439,6 +443,19 @@ def load_bff_application_configuration(
             raise _invalid(field)
         field = "GMI_BFF_RESEARCH_MODE"
         controlled = load_controlled_research(source)
+        field = "GMI_BFF_PRODUCT_QUEUE_ENABLED"
+        queue_value = source.get(field, "false")
+        if queue_value not in {"false", "true"} or (
+            queue_value == "true"
+            and (controlled is None or controlled.mode not in {"joint_trial", "closed"})
+        ):
+            raise _invalid(field)
+        queue_enabled = queue_value == "true"
+        field = "GMI_BFF_PDF_RENDER_SECONDS"
+        pdf_value = source.get(field, "12")
+        if type(pdf_value) is not str or pdf_value not in {"12", "16"}:
+            raise _invalid(field)
+        pdf_render_seconds = int(pdf_value)
         values: dict[str, str] = {}
         for field in tuple(INPUT_LIMITS)[1:]:
             if source.get("GMI_BFF_RESEARCH_MODE") in {
@@ -545,6 +562,8 @@ def load_bff_application_configuration(
             recovery,
             password_revalidation=revalidation,
             administration=administration,
+            product_queue_enabled=queue_enabled,
+            pdf_render_seconds=pdf_render_seconds,
             saved_visual=visual,
             visual_keys=JointKeySource(source) if visual is not None else None,
             joint_key_source=(

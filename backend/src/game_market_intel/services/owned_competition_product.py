@@ -8,6 +8,7 @@ with the enclosing BFF. No provider retry or new request is inferred from failur
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -21,6 +22,7 @@ from game_market_intel.research_reports.automatic_collection_plan import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
@@ -35,8 +37,10 @@ from game_market_intel.research_reports.product_execution import (
     current_product_execution,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.services.owned_automatic_original import CompletedOriginal
 from game_market_intel.services.owned_competition_collection import (
+    CollectedCompetition,
     OwnedCompetitionCollection,
     _drain,
 )
@@ -92,7 +96,18 @@ class OwnedCompetitionProduct:
         # The original reservation bounds the total lease; do not grant or demand
         # a fresh full-product duration after the base report has completed.
         authority.plan.require_current(owner, self._clock())
-        run_id = self._new_id()
+        if product.resumed or product.collection_run_id is not None:
+            if (
+                not product.resumed
+                or product.collection_run_id is None
+                or product.attempt.kind != "strategy"
+                or product.attempt.original is None
+                or tuple(s.stage for s in product.attempt.stages)
+                != ("strategic_synthesis", "strategic_review")
+                or any(s.state != "planned" for s in product.attempt.stages)
+            ):
+                raise ResearchCostUnavailable()
+        run_id = product.collection_run_id or self._new_id()
         recorder = self._execution_factory(run_id, owner, proof)
         if not isinstance(recorder, ProductModelExecutionRecorder):
             raise ResearchCostUnavailable()
@@ -103,10 +118,18 @@ class OwnedCompetitionProduct:
                 if (
                     uow.strategy.competition_plan() != authority
                     or uow.strategy.plan() != model
+                    or (
+                        product.resumed
+                        and uow.daily_products.read(product.context.attempt_id)
+                        != product.attempt
+                    )
                 ):
                     raise ResearchCostUnavailable()
                 uow.daily_products.operation(
-                    product.context, "strategy", run_id, bind=True
+                    product.context,
+                    "strategy",
+                    run_id,
+                    bind=product.collection_run_id is None,
                 )
                 committing = True
                 uow.commit()
@@ -136,13 +159,33 @@ class OwnedCompetitionProduct:
         def check() -> None:
             if (
                 product.replayed
+                or (product.collection_run_id is not None and not product.resumed)
                 or product.attempt.kind != "report"
                 or product.attempt.closed_at is not None
                 or product.competition_authority is not None
                 or product.strategy_plan != execution.model_plan
                 or product.attempt.execution_budget != execution.budget
                 or product.attempt.created_at != execution.created_at
-                or product.attempt.stages != execution.stages
+                or (not product.resumed and product.attempt.stages != execution.stages)
+                or tuple(
+                    (s.stage, s.reserved_units, s.cost_policy)
+                    for s in product.attempt.stages
+                )
+                != tuple(
+                    (s.stage, s.reserved_units, s.cost_policy) for s in execution.stages
+                )
+                or (
+                    product.resumed
+                    and any(
+                        s.state
+                        != (
+                            "settled"
+                            if s.stage in {"extraction", "synthesis"}
+                            else "planned"
+                        )
+                        for s in product.attempt.stages
+                    )
+                )
                 or proof is None
                 or current_authorization() != proof
                 or proof.owner != owner
@@ -163,6 +206,7 @@ class OwnedCompetitionProduct:
                 or parent.execution_budget != execution.budget
                 or parent.created_at != execution.created_at
                 or self._clock() >= parent.expires_at
+                or (product.resumed and parent != product.attempt)
                 or parent.original is None
                 or parent.original.report_id != report_id
                 or parent.original.content_sha256
@@ -209,7 +253,7 @@ class OwnedCompetitionProduct:
             now=self._clock(),
         )
         check()
-        run_id = self._new_id()
+        run_id = product.collection_run_id or self._new_id()
         recorder = self._execution_factory(run_id, owner, proof)
         if not isinstance(recorder, ProductModelExecutionRecorder):
             raise ResearchCostUnavailable()
@@ -221,7 +265,10 @@ class OwnedCompetitionProduct:
                 if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
                     raise ResearchCostUnavailable()
                 uow.daily_products.operation(
-                    product.context, "strategy", run_id, bind=True
+                    product.context,
+                    "strategy",
+                    run_id,
+                    bind=product.collection_run_id is None,
                 )
                 check()
                 committing = True
@@ -242,6 +289,107 @@ class OwnedCompetitionProduct:
             ),
             target,
         )
+
+    def _saved_collection(
+        self,
+        product: ProductStart,
+        operation: ResearchCostOperation,
+        target: AutomaticCollectionBinding,
+        request: CompetitionRequest,
+    ) -> tuple[CollectedCompetition, CompetitionRequest]:
+        execution = product.automatic_plan
+        if (
+            not product.resumed
+            or execution is None
+            or product.collection_run_id != operation.operation_id
+            or target.plan is None
+        ):
+            raise ResearchCostUnavailable()
+        with self._factory(operation.owner) as uow:
+            uow.daily_products.lock_execution(required=True)
+            phase = uow.strategy.read_automatic_phase(
+                execution, target, operation.operation_id
+            )
+            payload = uow.strategy.read_collection_bytes(
+                target.original_report_id, operation.operation_id
+            )
+            uow.rollback()
+        receipt = phase.receipt
+        if (
+            phase.binding.phase != "candidates"
+            or receipt.state != "collected"
+            or payload is None
+            or not 0 < len(payload) <= 1_048_576
+            or hashlib.sha256(payload).hexdigest() != receipt.bundle_sha256
+        ):
+            raise ResearchCostUnavailable()
+        bundle = CompetitionBundle.model_validate_json(payload)
+        bundle.require_retained(self._clock())
+        # The saved source scope owns its original as-of instant. Reopening does
+        # not silently shift the time window. The model owner rebuilds and compares
+        # every other request/scope field against the immutable original again.
+        restored = CompetitionRequest.model_validate(
+            {
+                **request.model_dump(),
+                "as_of": bundle.base.scope.as_of,
+            }
+        )
+        return CollectedCompetition(bundle, receipt), restored
+
+    def _saved_extension_collection(
+        self,
+        product: ProductStart,
+        operation: ResearchCostOperation,
+        report_id: str,
+        request: CompetitionRequest,
+    ) -> CollectedCompetition:
+        authority, original = product.competition_authority, product.attempt.original
+        if (
+            not product.resumed
+            or product.automatic_plan is not None
+            or authority is None
+            or product.collection_run_id != operation.operation_id
+            or original is None
+            or original.report_id != report_id
+            or original.content_sha256 != request.selections[0].original_sha256
+        ):
+            raise ResearchCostUnavailable()
+        authority.plan.require_current(operation.owner, self._clock())
+        binding = fingerprint(
+            [
+                str(operation.owner),
+                request.model_dump(mode="json"),
+                authority.plan.sha256,
+            ]
+        )
+        with self._factory(operation.owner) as uow:
+            uow.daily_products.lock_execution(required=True)
+            receipt = uow.strategy.collection_command(
+                report_id,
+                operation.operation_id,
+                "inspect",
+                binding=binding,
+                plan=authority.plan,
+            )
+            payload = uow.strategy.read_collection_bytes(
+                report_id, operation.operation_id
+            )
+            uow.rollback()
+        if (
+            receipt is None
+            or receipt.state != "collected"
+            or receipt.plan != authority.plan
+            or receipt.binding_sha256 != binding
+            or payload is None
+            or not 0 < len(payload) <= 1_048_576
+            or hashlib.sha256(payload).hexdigest() != receipt.bundle_sha256
+        ):
+            raise ResearchCostUnavailable()
+        bundle = CompetitionBundle.model_validate_json(payload)
+        bundle.require_retained(self._clock())
+        # The model owner rebuilds the full base from current saved originals and
+        # compares it to this exact bundle. No new as-of instant or collection.
+        return CollectedCompetition(bundle, receipt)
 
     async def execute(
         self,
@@ -290,23 +438,49 @@ class OwnedCompetitionProduct:
                     cancelled=cancelled,
                     on_response=on_response,
                 )
-            collected = await self._collection.execute_automatic(
-                operation, request, execution, target, cancelled=cancelled
-            )
+            if product.collection_run_id is not None:
+                (collected, request), was_cancelled = await _drain(
+                    asyncio.create_task(
+                        self._executor.run(
+                            lambda: self._saved_collection(
+                                product, operation, target, request
+                            )
+                        )
+                    )
+                )
+                if was_cancelled:
+                    raise asyncio.CancelledError()
+            else:
+                collected = await self._collection.execute_automatic(
+                    operation, request, execution, target, cancelled=cancelled
+                )
         else:
             authority = product.competition_authority
             if authority is None:
                 raise ResearchCostUnavailable()
-            collected = await self._collection.execute(
-                report_id,
-                operation,
-                request,
-                authority.plan,
-                translation_required=any(
-                    stage.stage == "language" for stage in product.attempt.stages
-                ),
-                cancelled=cancelled,
-            )
+            if product.collection_run_id is not None:
+                collected, was_cancelled = await _drain(
+                    asyncio.create_task(
+                        self._executor.run(
+                            lambda: self._saved_extension_collection(
+                                product, operation, report_id, request
+                            )
+                        )
+                    )
+                )
+                if was_cancelled:
+                    raise asyncio.CancelledError()
+            else:
+                collected = await self._collection.execute(
+                    report_id,
+                    operation,
+                    request,
+                    authority.plan,
+                    translation_required=any(
+                        stage.stage == "language" for stage in product.attempt.stages
+                    ),
+                    cancelled=cancelled,
+                )
         if cancelled():
             raise ResearchCostUnavailable()
         return await self._models.execute(

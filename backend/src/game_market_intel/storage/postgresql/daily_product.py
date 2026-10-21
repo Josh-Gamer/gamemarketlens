@@ -38,6 +38,8 @@ from game_market_intel.daily_product_usage import (
     VerifiedOriginalLanguage,
     VerifiedProductResult,
 )
+from game_market_intel.product_job_execution import current_product_job_execution
+from game_market_intel.product_jobs import ProductJobPhase
 from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.public_product_configuration import require_approved_public_plan
 from game_market_intel.research_reports.automatic_product_budget import (
@@ -83,6 +85,9 @@ from game_market_intel.storage.postgresql.error_translation import (
 from game_market_intel.storage.postgresql.owned_allowance import effective_daily_limits
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
+)
+from game_market_intel.storage.postgresql.product_job_repository import (
+    PostgresqlProductJobRepository,
 )
 from game_market_intel.storage.postgresql.product_policy import (
     validated_product_policy,
@@ -318,6 +323,8 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v36-product-expiry",
                     "gml-security-v37-strategy-timing",
                     "gml-security-v38-semantic-validation",
+                    "gml-security-v39-product-queue",
+                    "gml-security-v40-model-capacity",
                 }
             ):
                 raise PersistenceValidationError()
@@ -384,6 +391,69 @@ class PostgresqlDailyProductRepository:
         self._save(None, value, 0, usage, "reserve", now)
         return value
 
+    def prepare_automatic(
+        self,
+        context: ProductExecutionContext,
+        selected: ResearchObject,
+        root: ResearchCostPolicy,
+        translation: ResearchCostPolicy | None,
+    ) -> AutomaticResearchPlan:
+        """Compile a candidate only, using the same authority as ordinary start.
+
+        Queue acceptance uses its quote, never persists this candidate as issued.
+        It revalidates authority/fees atomically in SQL before reserving the task.
+        This read-only preparation must not hold the global execution mutex while
+        compiling; start_report already holds that lock before execution planning.
+        There is no maintenance, reservation, plan binding or clock extension here.
+        """
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        self._assert_active()
+        try:
+            with self._session.begin_nested():
+                profile = admit_product_transaction(self._session)
+                require_transaction_authorization(self._session, self._owner)
+                return self._prepare_automatic(
+                    profile, context, selected, root, translation
+                )
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def _prepare_automatic(
+        self,
+        profile: str,
+        context: ProductExecutionContext,
+        selected: ResearchObject,
+        root: ResearchCostPolicy,
+        translation: ResearchCostPolicy | None,
+    ) -> AutomaticResearchPlan:
+        if profile not in {
+            "gml-security-v33-automatic-research",
+            "gml-security-v34-report-custody",
+            "gml-security-v35-ordinary-research",
+            "gml-security-v36-product-expiry",
+            "gml-security-v37-strategy-timing",
+            "gml-security-v38-semantic-validation",
+            "gml-security-v39-product-queue",
+            "gml-security-v40-model-capacity",
+        }:
+            raise PersistenceValidationError()
+        raw = self._session.scalar(
+            text("SELECT gmi.read_uniform_research_policy(:owner)"),
+            {"owner": self._owner},
+        )
+        if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
+            raise PersistenceValidationError()
+        return compile_research_plan(
+            UniformResearchPolicy.model_validate_json(raw),
+            context,
+            selected,
+            root,
+            translation_cost=translation,
+            authorization=current_authorization(),
+            now=self._now(),
+        )
+
     def reserve_automatic(
         self,
         context: ProductExecutionContext,
@@ -400,34 +470,12 @@ class PostgresqlDailyProductRepository:
         if context.owner_user_id != self._owner:
             raise PersistenceValidationError()
         with self._locked(maintenance=True) as profile:
-            if profile not in {
-                "gml-security-v33-automatic-research",
-                "gml-security-v34-report-custody",
-                "gml-security-v35-ordinary-research",
-                "gml-security-v36-product-expiry",
-                "gml-security-v37-strategy-timing",
-                "gml-security-v38-semantic-validation",
-            }:
-                raise PersistenceValidationError()
             if self._read(context.attempt_id) is not None:
                 raise PersistenceConflictError()
-            raw = self._session.scalar(
-                text("SELECT gmi.read_uniform_research_policy(:owner)"),
-                {"owner": self._owner},
+            execution = self._prepare_automatic(
+                profile, context, selected, root, translation
             )
-            if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
-                raise PersistenceValidationError()
-            policy = UniformResearchPolicy.model_validate_json(raw)
-            now = self._now()
-            execution = compile_research_plan(
-                policy,
-                context,
-                selected,
-                root,
-                translation_cost=translation,
-                authorization=current_authorization(),
-                now=now,
-            )
+            now = execution.created_at
             bound = self._session.scalar(
                 text("SELECT gmi.bind_automatic_research_plan(:owner,:plan)"),
                 {"owner": self._owner, "plan": canonical(execution)},
@@ -543,6 +591,8 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v36-product-expiry",
                         "gml-security-v37-strategy-timing",
                         "gml-security-v38-semantic-validation",
+                        "gml-security-v39-product-queue",
+                        "gml-security-v40-model-capacity",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -611,7 +661,21 @@ class PostgresqlDailyProductRepository:
             stage = next(s for s in value.stages if s.stage == execution.stage)
             if stage.cost_policy != policy:
                 raise PersistenceConflictError()
-            return value.claim_bound(execution, now)
+            claimed = value.claim_bound(execution, now)
+            if current_product_job_execution(self._owner) is not None:
+                phase: ProductJobPhase = (
+                    "strategy"
+                    if kind == "strategy"
+                    else "translation"
+                    if kind == "translation"
+                    else "extraction"
+                    if execution.stage == "extraction"
+                    else "synthesis"
+                )
+                PostgresqlProductJobRepository(
+                    self._session, self._owner, self._assert_active
+                ).checkpoint(context, phase)
+            return claimed
 
         return self._product_change(context, "claim", claim)
 
@@ -641,6 +705,8 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v36-product-expiry",
                     "gml-security-v37-strategy-timing",
                     "gml-security-v38-semantic-validation",
+                    "gml-security-v39-product-queue",
+                    "gml-security-v40-model-capacity",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import json
+from dataclasses import replace
 from datetime import timedelta
-from typing import TYPE_CHECKING, cast
-from unittest.mock import MagicMock
+from functools import partial
+from threading import Event, Lock
+from typing import TYPE_CHECKING, Literal, cast
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pydantic import BaseModel
 from starlette.responses import Response
 
+from game_market_intel.api import bff_direct_research_http, bff_research_http_common
+from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_product_runtime import (
     BffProductRuntime,
     product_request_context,
@@ -26,6 +31,7 @@ from game_market_intel.research_reports.product_execution import (
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
+from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
@@ -203,3 +209,302 @@ def test_settled_fees_alone_do_not_mark_content_as_complete(closed: bool) -> Non
     verified = product_status(successful(attempt(expanded=True)))
     assert verified.state == "completed"
     assert all(row.state == "complete" for row in verified.stages)
+
+
+@pytest.mark.parametrize("cancel_active", [False, True])
+@pytest.mark.parametrize("whole_submission", [False, True])
+def test_submission_slots_drain_workers_and_do_not_block_reads(
+    cancel_active: bool,
+    whole_submission: bool,
+) -> None:
+    async def run() -> None:
+        product, _, _ = runtime()
+        product = replace(product, jobs=MagicMock(spec=OwnedProductJobService))
+        loop = asyncio.get_running_loop()
+        started = asyncio.Event()
+        release, lock = Event(), Lock()
+        entered: list[int] = []
+        active = peak = 0
+
+        def operation(index: int) -> int:
+            nonlocal active, peak
+            with lock:
+                entered.append(index)
+                active += 1
+                peak = max(peak, active)
+                if active == 2:
+                    loop.call_soon_threadsafe(started.set)
+            try:
+                assert release.wait(5), "Test worker was not released."
+                if index == 3:
+                    raise PersistenceConflictError()
+                return index
+            finally:
+                with lock:
+                    active -= 1
+
+        tasks = [
+            asyncio.create_task(
+                product.submit(partial(product.admit, partial(operation, index)))
+                if whole_submission
+                else product.admit(partial(operation, index))
+            )
+            for index in range(6)
+        ]
+        try:
+            await asyncio.wait_for(started.wait(), timeout=5)
+            assert set(entered) == {0, 1}
+            # An unrelated read still obtains a thread while submission slots fill.
+            assert await asyncio.wait_for(await_worker(lambda: "read"), 5) == "read"
+            tasks[5].cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await tasks[5]
+            if cancel_active:
+                tasks[0].cancel()
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                assert not tasks[0].done()
+            assert set(entered) == {0, 1}
+        finally:
+            release.set()
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+        assert peak == 2 and active == 0 and set(entered) == {0, 1, 2, 3, 4}
+        assert isinstance(results[3], PersistenceConflictError)
+        assert isinstance(results[5], asyncio.CancelledError)
+        assert results[1] == 1 and results[2] == 2 and results[4] == 4
+        if cancel_active:
+            assert isinstance(results[0], asyncio.CancelledError)
+        else:
+            assert results[0] == 0
+        assert await product.admit(lambda: "next") == "next"
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("phase", ["initial", "release"])
+def test_submission_authentication_waits_before_taking_worker_threads(
+    phase: Literal["initial", "release"],
+) -> None:
+    async def run() -> None:
+        product, _, _ = runtime()
+        jobs = MagicMock(spec=OwnedProductJobService)
+        product = replace(product, jobs=jobs)
+        direct, value = MagicMock(), MagicMock()
+        direct.history.products = product
+        loop = asyncio.get_running_loop()
+        started, release, lock = asyncio.Event(), Event(), Lock()
+        active = peak = calls = 0
+
+        def authorize(*_args: object, **_kwargs: object) -> Response:
+            nonlocal active, peak, calls
+            with lock:
+                active += 1
+                calls += 1
+                peak = max(peak, active)
+                if active == 2:
+                    loop.call_soon_threadsafe(started.set)
+            try:
+                assert release.wait(5), "Authentication test was not released."
+                return Response(status_code=403)
+            finally:
+                with lock:
+                    active -= 1
+
+        module = (
+            bff_direct_research_http if phase == "initial" else bff_research_http_common
+        )
+        with patch.object(module, "_authorization", authorize):
+            tasks = [
+                asyncio.create_task(
+                    bff_direct_research_http._operation(
+                        direct, value, "available", MagicMock()
+                    )
+                    if phase == "initial"
+                    else bff_research_http_common.completion_authorization(
+                        direct, value.metadata, MagicMock(), queued_submission=True
+                    )
+                )
+                for _ in range(6)
+            ]
+            try:
+                await asyncio.wait_for(started.wait(), timeout=5)
+                assert calls == active == 2
+                assert await asyncio.wait_for(await_worker(lambda: "read"), 5) == "read"
+                assert calls == 2
+            finally:
+                release.set()
+                results = await asyncio.gather(*tasks)
+        assert calls == 6 and active == 0 and peak == 2
+        assert all(
+            isinstance(response, Response) and response.status_code == 403
+            for response in results
+        )
+        jobs.accept_report_request.assert_not_called()
+
+    asyncio.run(run())
+
+
+def test_report_submission_finishes_all_phases_before_later_requests_enter() -> None:
+    async def run() -> None:
+        product, _, _ = runtime()
+        product = replace(product, jobs=MagicMock(spec=OwnedProductJobService))
+        direct = MagicMock()
+        direct.history.products = product
+        phases: list[tuple[int, str]] = []
+        started, release = asyncio.Event(), asyncio.Event()
+        entered = 0
+
+        async def operation(
+            _runtime: object,
+            value: MagicMock,
+            _kind: object,
+            _request: object,
+            *,
+            control: bool,
+        ) -> Response:
+            nonlocal entered
+            if control:
+                return Response(status_code=204)
+            index = value.index
+            phases.append((index, "initial"))
+            entered += 1
+            if entered == 2:
+                started.set()
+            await release.wait()
+            for phase in ("admit", "release"):
+                await product.admit(lambda: None)
+                phases.append((index, phase))
+            return Response(status_code=202)
+
+        with patch.object(bff_direct_research_http, "_submission_operation", operation):
+            values = [MagicMock() for _ in range(6)]
+            for index, value in enumerate(values):
+                value.index = index
+
+            async def submit(index: int) -> Response:
+                return await bff_direct_research_http._operation(
+                    direct, values[index], "available", MagicMock()
+                )
+
+            tasks = [asyncio.create_task(submit(index)) for index in range(6)]
+            try:
+                await asyncio.wait_for(started.wait(), 5)
+                assert phases == [(0, "initial"), (1, "initial")]
+                # Identity preparation is not delayed by queued submissions.
+                control = await asyncio.wait_for(
+                    bff_direct_research_http._operation(
+                        direct, MagicMock(), "prepare_trial", MagicMock()
+                    ),
+                    5,
+                )
+                assert control.status_code == 204
+            finally:
+                release.set()
+                responses = await asyncio.gather(*tasks)
+        active: set[int] = set()
+        for index, phase in phases:
+            if phase == "initial":
+                active.add(index)
+                assert len(active) <= 2
+            elif phase == "release":
+                active.remove(index)
+        assert not active
+        for index in range(6):
+            assert [phase for owner, phase in phases if owner == index] == [
+                "initial",
+                "admit",
+                "release",
+            ]
+        assert all(row.status_code == 202 for row in responses)
+        assert len(phases) == 18
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_submission_overload_is_explicit_and_never_starts_work(expired: bool) -> None:
+    async def run() -> None:
+        product, requests, _ = runtime()
+        jobs = MagicMock(spec=OwnedProductJobService)
+        product = replace(product, jobs=jobs)
+        started, release = asyncio.Event(), asyncio.Event()
+        entered: list[int] = []
+
+        async def hold(index: int) -> Response:
+            entered.append(index)
+            if len(entered) == 2:
+                started.set()
+            await release.wait()
+            return Response(status_code=202)
+
+        from game_market_intel.api import bff_product_runtime as module
+
+        with patch.object(module, "SUBMISSION_WAIT_SECONDS", 0.04 if expired else 8):
+            # Exercise the actual finite bound; no completed task is discarded.
+            count = 2 if expired else module.SUBMISSION_LIMIT
+            tasks = [
+                asyncio.create_task(product.submit_response(partial(hold, index)))
+                for index in range(count)
+            ]
+            try:
+                await asyncio.wait_for(started.wait(), 5)
+                response = await product.submit_response(partial(hold, 100))
+                assert response.status_code == 429
+                assert json.loads(bytes(response.body)) == {
+                    "data": {
+                        "operation": "research_submission_busy",
+                        "processed": False,
+                    },
+                    "warnings": [],
+                    "errors": [{"code": "research_submission_busy"}],
+                }
+                assert "no-store" in response.headers["Cache-Control"]
+                assert entered == [0, 1]
+                assert not tasks[0].done() and not tasks[1].done()
+                assert (
+                    await await_worker(lambda: "independent read") == "independent read"
+                )
+                jobs.accept_report_request.assert_not_called()
+                requests.begin.assert_not_called()
+            finally:
+                # Cancel waiting inputs; the two started operations still finish.
+                for task in tasks[2:]:
+                    task.cancel()
+                release.set()
+                results = await asyncio.gather(*tasks, return_exceptions=True)
+            assert all(isinstance(item, Response) for item in results[:2])
+            assert not product._submission_pending
+            assert (
+                await product.submit_response(partial(hold, 101))
+            ).status_code == 202
+            assert entered == [0, 1, 101]
+
+    asyncio.run(run())
+
+
+def test_started_submission_timeout_is_not_mislabelled_as_ingress_refusal() -> None:
+    async def run() -> None:
+        product, _, _ = runtime()
+        product = replace(product, jobs=MagicMock(spec=OwnedProductJobService))
+
+        async def fail() -> Response:
+            raise TimeoutError("Operation already started.")
+
+        with pytest.raises(TimeoutError, match="already started"):
+            await product.submit_response(fail)
+        assert not product._submission_pending
+
+    asyncio.run(run())
+
+
+def test_disabled_queue_cannot_submit_through_local_admission_slots() -> None:
+    async def run() -> None:
+        product, _, _ = runtime()
+        operation = MagicMock()
+        with pytest.raises(RuntimeError, match="unavailable"):
+            await product.admit(operation)
+        with pytest.raises(RuntimeError, match="unavailable"):
+            await product.submit(operation)
+        operation.assert_not_called()
+
+    asyncio.run(run())

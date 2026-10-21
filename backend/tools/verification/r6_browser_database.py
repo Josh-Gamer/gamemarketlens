@@ -27,6 +27,9 @@ from tools.verification.r6_browser_contract import ORIGIN
 
 @contextmanager
 def database(container, *, owner_seeds=(931, 932)):
+    # Exact synthetic cohorts: existing browser fixtures and five-owner queue
+    # claim/permission tests. Invalid cohorts fail before bootstrap writes.
+    assert owner_seeds in ((931, 932), (931, 932, 933), (931, 932, 933, 934, 935))
     observed = subprocess.check_output(
         [
             "docker",
@@ -91,7 +94,6 @@ def database(container, *, owner_seeds=(931, 932)):
             pg._run_alembic(connection, "upgrade", "r5ir0022")
         runtime = pg._build_role_specific_runtime(url, roles)
         owners = []
-        assert owner_seeds in ((931, 932), (931, 932, 933))
         for seed in owner_seeds:
             owner, identity = pg._seed_sign_in_identity(
                 admin,

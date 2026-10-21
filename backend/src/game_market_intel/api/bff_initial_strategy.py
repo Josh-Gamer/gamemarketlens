@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import partial
 
 from game_market_intel.api.bff_http_common import await_worker
@@ -48,11 +49,23 @@ def _initial_request(
 
 
 async def execute_initial_product_strategy(
-    runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
+    runtime: BffReportHistoryRuntime,
+    product: ProductStart,
+    report_id: str,
+    *,
+    cancelled: Callable[[], bool] = lambda: False,
 ) -> None:
+    if cancelled():
+        raise ResearchCostUnavailable()
     if product.competition_authority is None and product.automatic_plan is None:
         await await_worker(
-            partial(execute_initial_strategy, runtime, product, report_id)
+            partial(
+                execute_initial_strategy,
+                runtime,
+                product,
+                report_id,
+                cancelled=cancelled,
+            )
         )
         return
     strategy = runtime.strategy
@@ -72,6 +85,7 @@ async def execute_initial_product_strategy(
         report_id,
         competitive,
         client_factory=strategy.client_factory,
+        cancelled=cancelled,
         on_response=diagnostic_provider_response,
     )
     if (
@@ -82,8 +96,14 @@ async def execute_initial_product_strategy(
 
 
 def execute_initial_strategy(
-    runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
+    runtime: BffReportHistoryRuntime,
+    product: ProductStart,
+    report_id: str,
+    *,
+    cancelled: Callable[[], bool] = lambda: False,
 ) -> None:
+    if cancelled():
+        raise ResearchCostUnavailable()
     if product.competition_authority is not None or product.automatic_plan is not None:
         raise ResearchCostUnavailable()
     request = _initial_request(runtime, product, report_id)
@@ -95,7 +115,7 @@ def execute_initial_strategy(
         report_id,
         request,
         prior=None,
-        cancelled=lambda: False,
+        cancelled=cancelled,
         expected_plan_sha256=plan.sha256,
     )
     if (

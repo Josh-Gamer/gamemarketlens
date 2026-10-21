@@ -26,6 +26,7 @@ from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticCollectionInput,
     AutomaticOriginalInput,
 )
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
@@ -147,19 +148,13 @@ class PostgresqlStrategyRepository:
         return value
 
     def register_automatic_target(
-        self,
-        execution: AutomaticResearchPlan,
-        target: AutomaticCollectionBinding,
-        original_bytes: bytes,
-        run_id: UUID,
+        self, prepared: AutomaticCollectionInput, run_id: UUID
     ) -> AutomaticCollectionRun:
-        if execution.owner_user_id != self._owner:
+        if prepared.execution.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
         self._bound()
         require_transaction_authorization(self._session, self._owner)
-        return automatic_collection.register_target(
-            self._session, execution, target, original_bytes, run_id
-        )
+        return automatic_collection.register_target(self._session, prepared, run_id)
 
     def register_automatic_original(
         self, prepared: AutomaticOriginalInput, run_id: UUID

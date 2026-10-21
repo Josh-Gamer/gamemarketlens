@@ -22,6 +22,7 @@ from game_market_intel.api.bff_direct_research_models import (
 from game_market_intel.api.bff_initial_report_language import (
     publish_with_initial_language,
 )
+from game_market_intel.api.bff_product_job_regeneration import accept_regeneration_job
 from game_market_intel.api.bff_product_runtime import (
     ProductPreparation,
     product_request_context,
@@ -133,9 +134,16 @@ async def _execute(
 ) -> Response:
     # Translate original frozen service exceptions before resource context exits.
     try:
-        return await _execute_owned(
-            runtime, value, route, capability, selected, parent_id
+        operation = partial(
+            _execute_owned, runtime, value, route, capability, selected, parent_id
         )
+        products = runtime.direct.history.products
+        generation = isinstance(
+            selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
+        )
+        if products is not None and products.jobs is not None and generation:
+            return await products.submit_response(operation)
+        return await operation()
     except common.RejectedRequest as error:
         return safe_research_error(
             error.status, "forbidden" if error.status == 403 else "invalid_request"
@@ -193,6 +201,15 @@ async def _execute_owned(
         f"continuation:{route}:{capability or 'direct'}",
         selected,
     )
+
+    if products.jobs is not None:
+        if not isinstance(selected, RegenerationIntentRunRequest) or route != "run":
+            # These legacy browser families are already unavailable in joint mode.
+            # They must not fall through to synchronous paid execution.
+            return safe_research_error(503, "service_unavailable")
+        return await accept_regeneration_job(
+            runtime, value, context, product_context, selected
+        )
 
     async def prepare() -> ProductPreparation:
         binding: RegenerationIntentBinding | None

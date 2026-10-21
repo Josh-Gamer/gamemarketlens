@@ -13,6 +13,10 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_product_admission import product_admission_refusal
 from game_market_intel.api.bff_product_extension import release_extension
+from game_market_intel.api.bff_product_job_response import (
+    job_admission_response,
+    job_conflict_response,
+)
 from game_market_intel.api.bff_product_runtime import (
     product_request_context,
     product_status,
@@ -33,11 +37,16 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
+from game_market_intel.product_job_commands import (
+    StoredProductCommand,
+    StrategyJobCommand,
+)
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import product_execution_scope
 from game_market_intel.services.owned_competition_collection import _drain
 from game_market_intel.services.owned_product_request import ProductStart
+from game_market_intel.storage.persistence_errors import PersistenceConflictError
 
 
 async def _execute_admitted(
@@ -126,6 +135,29 @@ async def execute_strategy_product(
     cancelled: threading.Event,
     request_id: UUID,
 ) -> Response:
+    operation = partial(
+        _submit_strategy_product,
+        runtime,
+        metadata,
+        report_id,
+        execution,
+        cancelled,
+        request_id,
+    )
+    products = runtime.products
+    if products is not None and products.jobs is not None:
+        return await products.submit_response(operation)
+    return await operation()
+
+
+async def _submit_strategy_product(
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    report_id: str,
+    execution: ExecuteStrategy,
+    cancelled: threading.Event,
+    request_id: UUID,
+) -> Response:
     authorize = partial(authorize_strategy, runtime, metadata, execute=True)
     try:
         initial = await common.await_worker(partial(authorize, activity=True))
@@ -146,6 +178,31 @@ async def execute_strategy_product(
             )
             if cancelled.is_set():
                 raise ResearchCostUnavailable()
+            if products.jobs is not None:
+                target = execution.request.selections[0]
+                if (
+                    target.report_id != report_id
+                    or target.original_sha256
+                    != hashlib.sha256(view.original).hexdigest()
+                ):
+                    raise PersistenceConflictError()
+                stored = StoredProductCommand(
+                    command=StrategyJobCommand(
+                        request=execution.request, prior_attempt=execution.prior_attempt
+                    )
+                )
+                try:
+                    accepted = await products.admit(
+                        partial(products.jobs.accept_extension, context, stored)
+                    )
+                    queued = job_admission_response(accepted)
+                except PersistenceConflictError:
+                    queued = job_conflict_response()
+                return release_extension(
+                    queued,
+                    initial,
+                    await common.await_worker(partial(authorize, activity=False)),
+                )
             try:
                 start, interrupted = await _drain(
                     asyncio.create_task(

@@ -35,7 +35,7 @@ const ownerBudget = checked(objectOf({
 }), budgetConsistent);
 const platformBudget = checked(objectOf({ ...budgetFields, enabled: bool }), budgetConsistent);
 const risk = checked(objectOf({
-  enabled: bool, max_active: bounded(1, 3), max_unresolved: bounded(1, 12),
+  enabled: bool, max_active: bounded(1, 4), max_unresolved: bounded(1, 12),
   max_held_units: bounded(1, Number.MAX_SAFE_INTEGER), recent_unresolved: count
 }), value => value.max_unresolved >= value.max_active);
 const daily = checked(objectOf({

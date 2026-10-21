@@ -10,3 +10,15 @@
 .actions {
   margin-block-start: 1rem;
 }
+.recent {
+  min-inline-size: 0;
+}
+.recent li {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.recent button {
+  justify-self: start;
+}

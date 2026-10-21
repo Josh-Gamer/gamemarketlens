@@ -30,6 +30,7 @@ from game_market_intel.research_reports.automatic_collection_run import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.automatic_strategy_inputs import prepare_target
 from game_market_intel.research_reports.competition_bindings import history_subject
 from game_market_intel.research_reports.competition_budget import CompetitionBudget
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
@@ -359,6 +360,7 @@ class OwnedCompetitionCollection:
         if product is None:
             raise ResearchCostUnavailable()
         check()
+        prepared = prepare_target(execution, target, original)
         committing = False
         try:
             with (
@@ -369,7 +371,7 @@ class OwnedCompetitionCollection:
             ):
                 uow.daily_products.lock_execution(required=True)
                 receipt = uow.strategy.register_automatic_target(
-                    execution, target, original, operation.operation_id
+                    prepared, operation.operation_id
                 )
                 if receipt.state != "collecting" or any(
                     row.state != "reserved" for row in receipt.collection_receipts

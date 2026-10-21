@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -17,28 +18,61 @@ from game_market_intel.authentication.current_session import (
     SafeAuthenticatedSessionContext,
 )
 from game_market_intel.authentication.mutation_guard import http_origin_matches
+from game_market_intel.product_jobs import PublicProductJob
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
 PRODUCT_STATUS_PATH = "/api/v1/research-products/{request_id}"
 
 
-@dataclass(frozen=True, slots=True, repr=False)
-class ProductStatusInput:
-    request_id: UUID
-    session_cookie: str | None
-    correlation_id: UUID
-
-
-def metadata(request: Request, runtime: BffDirectResearchRuntime) -> ProductStatusInput:
-    headers, fields = common.raw_headers(request)
+def request_identity(request: Request) -> UUID:
     raw_id = request.path_params.get("request_id")
     try:
         identity = UUID(raw_id) if isinstance(raw_id, str) else UUID(int=0)
         if not identity.int or str(identity) != raw_id:
             raise ValueError
+        return identity
     except ValueError:
         raise common.RejectedRequest() from None
-    path = "/api/v1/research-products/" + str(identity)
+
+
+def job_status_response(job: PublicProductJob) -> Response:
+    return _job_response(
+        {
+            "operation": "research_job_status",
+            **job.model_dump(mode="json"),
+            "status_url": "/api/v1/research-products/" + str(job.request_id),
+        },
+        status=200 if job.terminal else 202,
+    )
+
+
+def _job_response(data: dict[str, object], *, status: int = 200) -> Response:
+    return Response(
+        json.dumps(
+            {"data": data, "warnings": [], "errors": []},
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+        ),
+        status_code=status,
+        media_type="application/json",
+        headers=dict(common.SECURITY_HEADERS),
+    )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ProductStatusInput:
+    request_id: UUID | None
+    session_cookie: str | None
+    correlation_id: UUID
+
+
+def metadata(
+    request: Request, runtime: BffDirectResearchRuntime, *, list_jobs: bool = False
+) -> ProductStatusInput:
+    headers, fields = common.raw_headers(request)
+    identity = None if list_jobs else request_identity(request)
+    path = "/api/v1/research-products" + ("/" + str(identity) if identity else "")
     scope = request.scope
     origin = runtime.history.authentication.session.expected_origin
     host = headers.get(b"host")
@@ -106,7 +140,28 @@ def read_status(
     products = runtime.history.products
     if products is None:
         return safe_research_error(503, "service_unavailable")
-    attempt = products.requests.read(before.user_id, value.request_id)
+    jobs = products.retained_jobs or products.jobs
+    if value.request_id is None:
+        response = _job_response(
+            {
+                "operation": "research_job_list",
+                "available": jobs is not None,
+                "jobs": (
+                    [job.model_dump(mode="json") for job in jobs.list(before.user_id)]
+                    if jobs is not None
+                    else []
+                ),
+            }
+        )
+    else:
+        job = jobs.read(before.user_id, value.request_id) if jobs is not None else None
+        if job is not None:
+            response = job_status_response(job)
+        else:
+            attempt = products.requests.read(before.user_id, value.request_id)
+            if attempt is None:
+                raise PersistenceNotFoundError()
+            response = product_status_response(attempt)
     after = authorize()
     if isinstance(after, Response):
         return after
@@ -117,6 +172,4 @@ def read_status(
         or before.policy_version != after.policy_version
     ):
         return safe_research_error(401, "authentication_required", clear=True)
-    if attempt is None:
-        raise PersistenceNotFoundError()
-    return product_status_response(attempt)
+    return response

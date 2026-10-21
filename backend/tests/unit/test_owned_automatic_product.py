@@ -195,6 +195,63 @@ class AutomaticProductOwner(AutomaticOwner):
         self.model_db.queue.acquire.assert_not_called()
 
 
+@pytest.mark.parametrize("fault", [None, "missing", "hash", "phase", "not-resumed"])
+def test_saved_collection_continues_models_without_recollecting(
+    fault: str | None,
+) -> None:
+    async def run() -> None:
+        db = AutomaticProductOwner()
+        with authorization_scope(db.proof), product_execution_scope(db.product):
+            operation, target = db.service._bind_automatic(
+                db.start, db.target.original_report_id, db.request
+            )
+            collected = await db.collection.execute_automatic(
+                operation, db.request, db.execution, target
+            )
+        before = (list(db.profiles.called), db.history_calls)
+        db.start = replace(
+            db.start,
+            attempt=db.daily_products.read.return_value,
+            resumed=fault != "not-resumed",
+            collection_run_id=collected.receipt.run_id,
+        )
+        db.strategy.read_collection_bytes.return_value = db.payload
+        if fault == "missing":
+            db.strategy.read_collection_bytes.return_value = None
+        elif fault == "hash":
+            db.strategy.read_collection_bytes.return_value = b"changed saved data"
+        elif fault == "phase":
+            db.strategy.read_automatic_phase.return_value = replace(
+                db.current, binding=db.target
+            )
+            db.strategy.read_automatic_phase.side_effect = None
+
+        def reuse(context: Any, kind: str, run: UUID, **kwargs: Any) -> None:
+            assert (context, kind, run, kwargs) == (
+                db.product,
+                "strategy",
+                collected.receipt.run_id,
+                {"bind": False},
+            )
+            db.event("reuse")
+
+        db.daily_products.operation.side_effect = reuse
+        if fault is None:
+            result = await db.run()
+            assert result.collection_receipt == collected.receipt
+            assert len(db.model_db.transport.requests) == 2
+        else:
+            with pytest.raises(ResearchCostUnavailable):
+                await db.run()
+            assert not db.model_db.transport.requests
+        assert before == (db.profiles.called, db.history_calls)
+        assert db.strategy.register_automatic_target.call_count == 1
+        db.daily_products.reserve_automatic.assert_not_called()
+        db.daily_products.finish.assert_not_called()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("owner", [1, 2, 100000])
 @pytest.mark.parametrize("sources", ["both", "profiles", "history"])
 @pytest.mark.parametrize("translate", [False, True])
@@ -231,6 +288,42 @@ def test_one_request_binds_collects_and_runs_models_without_account_catalogs(
             await db.run()
         assert before == (db.profiles.called, db.history_calls)
         assert len(db.model_db.transport.requests) == 2
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["none", "changed_journal", "started_strategy"])
+def test_saved_original_continues_only_unused_strategy_with_original_budget(
+    fault: str,
+) -> None:
+    async def run() -> None:
+        db = AutomaticProductOwner()
+        saved = db.daily_products.read.return_value
+        assert isinstance(saved, ProductAttempt) and saved.original is not None
+        db.start = replace(db.start, attempt=saved, resumed=True)
+        if fault == "changed_journal":
+            db.daily_products.read.return_value = saved.model_copy(
+                update={"request_sha256": "c" * 64}
+            )
+        elif fault == "started_strategy":
+            started = saved.dispatch("strategic_synthesis", db.clock)
+            db.start = replace(db.start, attempt=started)
+            db.daily_products.read.return_value = started
+        if fault == "none":
+            result = await db.run()
+            assert result.model_receipt.state == "completed"
+            assert len(db.model_db.transport.requests) == 2
+            assert db.profiles.called == [100, 101, 102, 103]
+            assert db.history_calls == 1
+            assert db.start.attempt.created_at == db.execution.created_at
+            assert db.start.attempt.expires_at == db.execution.deadline_at
+            db.daily_products.reserve_automatic.assert_not_called()
+            db.daily_products.reserve.assert_not_called()
+        else:
+            with pytest.raises(ResearchCostUnavailable):
+                await db.run()
+            db.assert_no_dispatch()
+            assert not db.bound
 
     asyncio.run(run())
 

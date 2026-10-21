@@ -46,7 +46,7 @@ class PlatformBudgetSnapshot(BudgetSnapshot):
 
 class RiskSnapshot(AdministrationRecord):
     enabled: bool
-    max_active: int = Field(ge=1, le=3)
+    max_active: int = Field(ge=1, le=4)
     max_unresolved: int = Field(ge=1, le=12)
     max_held_units: Units = Field(gt=0)
     recent_unresolved: int = Field(ge=0)

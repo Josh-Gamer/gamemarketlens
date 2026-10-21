@@ -3,6 +3,8 @@ import { ActivityStatus } from "./components/ActivityStatus";
 import { useRef } from "react";
 import { RequestReference } from "./components/RequestReference";
 import { RESEARCH_ERROR_MESSAGES } from "./bffWire";
+import { PRODUCT_REQUEST_MESSAGES } from "./researchProductStatus";
+import { JOB_ADMISSION_MESSAGES } from "./researchProductAdmission";
 import type { JointReportExport } from "./jointReport";
 import type { createReportLanguageStore } from "./reportLanguageStore";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
@@ -32,7 +34,8 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
   const checking = !!entry?.busy || !!activeLanguage && !!store.get(original, activeLanguage)?.busy;
   const status = entry?.busy === "execute" ? "Translation request in progress; waiting for the server to confirm the result. Saved versions remain available."
     : entry?.busy === "read" ? "Loading the saved language version…"
-    : entry?.failure ? RESEARCH_ERROR_MESSAGES[entry.failure.code]?.[0] ?? "The latest status could not be confirmed. Saved versions remain available."
+    : entry?.failure ? PRODUCT_REQUEST_MESSAGES[entry.failure.code] ?? JOB_ADMISSION_MESSAGES[entry.failure.code] ??
+      RESEARCH_ERROR_MESSAGES[entry.failure.code]?.[0] ?? "The latest status could not be confirmed. Saved versions remain available."
     : data?.state === "uncertain" && data.retry_allowed
       ? "The previous translation remains unresolved and its cost stays reserved. Isolation has ended. You may explicitly start a new translation within the shared budget; no retry is automatic."
     : blocker?.state === "uncertain" ? "A translation outcome is unknown. Check its status before starting another translation."

@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 from time import sleep
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import Field
@@ -35,6 +35,14 @@ from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
 )
 from game_market_intel.storage.postgresql.source_queue import bind_source_turn
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.trial_policy import (
+        ResearchTrialConfiguration,
+    )
+    from game_market_intel.storage.postgresql.unit_of_work import (
+        PostgresqlAuthenticatedPersistenceUnitOfWork,
+    )
 
 
 class TrialPermissions(Closed):
@@ -128,6 +136,9 @@ class ResearchTrialAdmission:
 
     def window(self, owner: UUID, *, start: bool = False) -> ResearchTrialWindow:
         result = self.command(owner, "window", "start" if start else "read", {})
+        return self._window_value(owner, result)
+
+    def _window_value(self, owner: UUID, result: dict[str, Any]) -> ResearchTrialWindow:
         if result.get("outcome") != "available":
             raise JointStop("deadline")
         window = ResearchTrialWindow.model_validate_json(json.dumps(result["window"]))
@@ -200,22 +211,53 @@ class ResearchTrialAdmission:
     def manifest_selection(
         self, owner: UUID, selected: JointSelection
     ) -> JointIdentityManifest:
+        return self._manifest(owner, self._selection_document(selected))
+
+    @staticmethod
+    def _selection_document(selected: JointSelection) -> dict[str, object]:
         if isinstance(selected, SelectedNeutralResearchRequest):
-            return self._manifest(
-                owner,
-                {
-                    "revision": selected.research_object_revision,
-                    "canonical_source": selected.canonical_source,
-                    "canonical_source_id": selected.canonical_source_id,
-                    "selected_title": selected.selected_title,
-                },
-            )
-        return self.manifest(
-            owner,
-            revision=selected.research_object_revision,
-            igdb_id=selected.igdb_id,
-            selected_title=selected.selected_title,
+            return {
+                "revision": selected.research_object_revision,
+                "canonical_source": selected.canonical_source,
+                "canonical_source_id": selected.canonical_source_id,
+                "selected_title": selected.selected_title,
+            }
+        return {
+            "revision": selected.research_object_revision,
+            "igdb_id": selected.igdb_id,
+            "selected_title": selected.selected_title,
+        }
+
+    def selection_in(
+        self,
+        uow: PostgresqlAuthenticatedPersistenceUnitOfWork,
+        owner: UUID,
+        selected: JointSelection,
+        configuration: ResearchTrialConfiguration,
+    ) -> JointIdentityManifest:
+        """Validate through the same SQL and parsers in one short transaction.
+
+        The caller owns commit/rollback and must release trial locks before quote
+        compilation. No provider IO or cross-transaction cache is allowed here.
+        """
+        if uow.owner_user_id != owner:
+            raise JointStop("identity_admission")
+        window = self._window_value(
+            owner, uow.research_trial.command(self.trial, "window", "read", {})
         )
+        window.require_configuration(configuration)
+        if (
+            isinstance(selected, SelectedNeutralResearchRequest)
+            and not window.private_access
+        ):
+            raise JointStop("identity_admission")
+        result = uow.research_trial.command(
+            self.trial,
+            "manifest",
+            "read",
+            {"document": json.dumps(self._selection_document(selected))},
+        )
+        return self._manifest_value(result)
 
     def _manifest(
         self, owner: UUID, document: dict[str, object]
@@ -223,6 +265,9 @@ class ResearchTrialAdmission:
         result = self.command(
             owner, "manifest", "read", {"document": json.dumps(document)}
         )
+        return self._manifest_value(result)
+
+    def _manifest_value(self, result: dict[str, Any]) -> JointIdentityManifest:
         if result.get("outcome") != "available":
             raise JointStop("identity_admission")
         manifest = JointIdentityManifest.model_validate_json(

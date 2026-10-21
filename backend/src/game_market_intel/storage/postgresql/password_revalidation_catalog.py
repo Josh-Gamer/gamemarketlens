@@ -140,7 +140,8 @@ def require_revalidation_configuration(
             raise ValueError("Adopted password verification configuration required.")
 
 
-def admit_revalidation_principal(engine: Engine) -> None:
+def admit_revalidation_principal(engine: Engine) -> bool:
+    """Return probe availability only after complete principal/catalog admission."""
     with engine.connect() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
         connection.execute(text("SET LOCAL statement_timeout = '5s'"))
@@ -209,7 +210,7 @@ def admit_revalidation_principal(engine: Engine) -> None:
                     "JOIN pg_namespace n ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
                     "AND has_function_privilege(current_user,p.oid,'EXECUTE') "
-                    "ORDER BY p.proname LIMIT 6"
+                    "ORDER BY p.proname LIMIT 7"
                 )
             )
             .scalars()
@@ -222,6 +223,9 @@ def admit_revalidation_principal(engine: Engine) -> None:
             "complete_password_revalidation",
             "confirm_password_revalidation",
         }
+        shared_probe = "check_password_revalidation" in functions
+        if shared_probe:
+            expected.add("check_password_revalidation")
         if len(functions) != len(expected) or set(functions) != expected:
             raise ValueError("Password verification executable surface invalid.")
         capacity = connection.execute(
@@ -230,7 +234,11 @@ def admit_revalidation_principal(engine: Engine) -> None:
                 "'gmi.expand_password_revalidation(uuid,uuid)') IS NOT NULL"
             )
         ).scalar_one()
-        admit_password_catalog(
-            connection,
-            revision=capacity_catalog_revision(connection) if capacity else "r5ir0022",
-        )
+        revision = capacity_catalog_revision(connection) if capacity else "r5ir0022"
+        admit_password_catalog(connection, revision=revision)
+        if shared_probe != (
+            revision
+            in {"gml-security-v39-product-queue", "gml-security-v40-model-capacity"}
+        ):
+            raise ValueError("Password probe differs from the admitted catalog.")
+        return shared_probe

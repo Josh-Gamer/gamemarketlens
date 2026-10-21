@@ -36,6 +36,7 @@ from game_market_intel.api.bff_initial_report_language import (
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
+from game_market_intel.api.bff_product_job_report import accept_report_job
 from game_market_intel.api.bff_product_runtime import (
     ProductPreparation,
     product_request_context,
@@ -273,18 +274,40 @@ async def _operation(
     operation: ResearchOperation,
     request: ResearchRequest,
 ) -> Response:
-    context = await common.await_worker(
-        partial(_authorization, runtime, value.metadata, business_activity=True)
-    )
-    if isinstance(context, Response):
-        return context
-    bind_session(context)
     products = runtime.history.products
     control = operation in {"search", "prepare_trial"} or (
         isinstance(request, AvailableReportRequest)
         and request.steam_supplement is not None
         and request.steam_supplement.handoff.handoff_stage != "submit"
     )
+    operation_call = partial(
+        _submission_operation, runtime, value, operation, request, control=control
+    )
+    if products is not None and products.jobs is not None and not control:
+        return await products.submit_response(operation_call)
+    return await operation_call()
+
+
+async def _submission_operation(
+    runtime: BffDirectResearchRuntime,
+    value: _Input,
+    operation: ResearchOperation,
+    request: ResearchRequest,
+    *,
+    control: bool,
+) -> Response:
+    products = runtime.history.products
+    authorize = partial(_authorization, runtime, value.metadata, business_activity=True)
+    # Submission authentication shares the short DB gate. Waiting requests do
+    # not occupy worker threads/connections needed by reads and cancellation.
+    context = (
+        await products.admit(authorize)
+        if products is not None and products.jobs is not None and not control
+        else await common.await_worker(authorize)
+    )
+    if isinstance(context, Response):
+        return context
+    bind_session(context)
     if products is None or control:
         return await _authorized_operation(runtime, value, operation, request, context)
     if value.product_request_id is None:
@@ -325,6 +348,20 @@ async def _operation(
     product_context = product_request_context(
         context.user_id, value.product_request_id, operation, request
     )
+    if products.jobs is not None:
+        if family != "joint_game_evidence" or not isinstance(
+            selection,
+            (SelectedIgdbResearchReportRequest, SelectedNeutralResearchRequest),
+        ):
+            return safe_research_error(503, "service_unavailable")
+        return await accept_report_job(
+            runtime,
+            value,
+            context,
+            product_context,
+            selection,
+            request if isinstance(request, AvailableReportRequest) else None,
+        )
     response = await products.execute(
         product_context,
         language=language,
@@ -783,6 +820,13 @@ def build_direct_research_router(
         build_preparation_presentation_router(
             expected_origin=expected_origin,
             borrow_runtime=borrow_runtime,
+        )
+    )
+    from game_market_intel.api.bff_product_job_http import build_product_job_router
+
+    router.include_router(
+        build_product_job_router(
+            expected_origin=expected_origin, borrow_runtime=borrow_runtime
         )
     )
     from game_market_intel.api.bff_product_status import (

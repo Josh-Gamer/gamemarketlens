@@ -57,6 +57,13 @@ describe("closed administration snapshots", () => {
       if (fault === "overspent") value.platform_budget!.spent_units = 10_000_000_000;
       expect(isAdmissionState(value)).toBe(false);
     });
+  it("observes four model permits without widening unresolved-risk protection", () => {
+    const risk = { enabled: false, max_active: 4, max_unresolved: 4, max_held_units: 10_000_000_000, recent_unresolved: 1 };
+    expect(isAdmissionState({ ...adminAdmission, risk })).toBe(true);
+    expect(isAdmissionState({ ...adminAdmission, risk: { ...risk, max_active: 5, max_unresolved: 5 } })).toBe(false);
+    expect(isAdmissionState({ ...adminAdmission, risk: { ...risk, max_unresolved: 3 } })).toBe(false);
+    expect(isAdmissionState({ ...adminAdmission, risk: { ...risk, max_active: true } })).toBe(false);
+  });
   it("validates escalation and read marks independently from pending cost", () => {
     expect(isIncidentAttention(adminAttention)).toBe(true);
     expect(isIncidentAttention({ ...adminAttention, acknowledged_revision: 1, acknowledged_mask: 3, unread: false })).toBe(true);

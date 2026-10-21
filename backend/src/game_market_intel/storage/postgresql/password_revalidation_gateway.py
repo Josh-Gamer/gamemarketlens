@@ -31,7 +31,12 @@ class PasswordRevalidationGateway:
         url: SecretStr,
         configuration: ManagementConfiguration,
         client: ManagementPasswordClient,
+        *,
+        shared_probe: bool = False,
     ) -> None:
+        if type(shared_probe) is not bool:
+            raise ValueError("Password probe capability must be explicit.")
+        self._shared_probe = shared_probe
         parsed = parse_postgresql_url(url)
         self._parameters: dict[str, Any] = {
             "host": parsed.host,
@@ -65,7 +70,13 @@ class PasswordRevalidationGateway:
 
         async def transaction() -> object:
             nonlocal connection
-            connection = await AsyncConnection.connect(**self._parameters)
+            # Each command is exactly one atomic SQL function call. Let its
+            # implicit transaction finish server-side before the result arrives;
+            # a CPU-busy application must not retain the tenant mutex while it
+            # schedules a separate COMMIT. Unknown results still never retry.
+            connection = await AsyncConnection.connect(
+                **self._parameters, autocommit=True
+            )
             if self._closed:
                 raise PasswordRevalidationUnavailable()
             cursor = await connection.execute(sql, values)
@@ -73,7 +84,6 @@ class PasswordRevalidationGateway:
             if row is None:
                 raise PasswordRevalidationUnavailable()
             result: object = row[0]
-            await connection.commit()
             return result
 
         work = asyncio.create_task(transaction())
@@ -108,6 +118,31 @@ class PasswordRevalidationGateway:
             await asyncio.gather(work, return_exceptions=True)
 
     async def _claim(self, values: tuple[object, ...], deadline: float) -> object:
+        if monotonic() >= deadline:
+            raise PasswordRevalidationUnavailable()
+        if self._shared_probe:
+            result = await self._command(
+                "SELECT gmi.check_password_revalidation(%s,%s,%s,%s,%s)", values
+            )
+            if monotonic() >= deadline:
+                raise PasswordRevalidationUnavailable()
+            if (
+                type(result) is not dict
+                or result.keys() != {"outcome"}
+                or type(result["outcome"]) is not str
+            ):
+                raise PasswordRevalidationUnavailable()
+            if result["outcome"] in {
+                "fresh",
+                "disabled",
+                "invalid_session",
+                "unavailable",
+            }:
+                return result
+            if result["outcome"] != "claim_required":
+                raise PasswordRevalidationUnavailable()
+            # The read-only probe transaction has ended. Recheck all guards in
+            # the existing atomic claim; never upgrade a held shared mutex.
         joined: str | None = None
         while True:
             if monotonic() >= deadline:

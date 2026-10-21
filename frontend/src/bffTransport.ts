@@ -2,7 +2,8 @@ import type { ApplicationProfile } from "./applicationProfile";
 import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
-import { productRequestId, productStatusEnvelope, type ResearchProductStatus } from "./researchProductStatus";
+import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
+import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
 import { languageQuery, type ReportLanguageSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
@@ -26,13 +27,15 @@ export interface BffFailure {
   status: number | null;
   outcomeUncertain: boolean;
   diagnostic?: TransportDiagnostic;
-  product?: ResearchProductStatus;
+  product?: ProductStatus;
+  jobRefusal?: ProductJobRefusal;
+  submissionBusy?: true;
   /** Tab-local binding for presentation recovery; never accepted from the wire. */
   recoveryRequestId?: string;
   admission?: ProductAdmissionRefusal;
 }
 export type BffReply<T> = { ok: true; data: T; warnings: BffWarning[];
-  productState?: { requestId: string; state: ResearchProductStatus["state"] } } |
+  productState?: { requestId: string; state: ProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
 export const staleRequest = () => new DOMException("Request is no longer current.", "AbortError");
 export function requireCurrent(permit: RequestPermit, signal?: AbortSignal): void {
@@ -90,6 +93,9 @@ const specs = {
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   productStatus: ["GET", "/api/v1/research-products/", SMALL, 0, false],
+  productJobs: ["GET", "/api/v1/research-products", CONTROL, 0, false],
+  cancelProduct: ["POST", "/api/v1/research-products/", SMALL, 1024, false],
+  reauthorizeProduct: ["POST", "/api/v1/research-products/", SMALL, 1024, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
@@ -129,11 +135,13 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     if (!isReportCursor(id)) throw new Error("Invalid report cursor.");
     return base + id;
   }
-  if (operation === "revokeOther" || operation === "productStatus") {
-    if (!(operation === "productStatus" ? productRequestId(id) : uuid(id))) {
+  if (operation === "revokeOther" || operation === "productStatus" ||
+      operation === "cancelProduct" || operation === "reauthorizeProduct") {
+    if (!(operation === "revokeOther" ? uuid(id) : productRequestId(id))) {
       throw new Error("Invalid request identifier.");
     }
-    return base + id;
+    const action = operation === "cancelProduct" ? "/cancel" : operation === "reauthorizeProduct" ? "/reauthorize" : "";
+    return base + id + action;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
     "reportStrategy", "executeStrategy"].includes(operation)) {
@@ -312,21 +320,28 @@ export class BffTransport {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
           const value = decodeProjection(bytes);
+          if (productId !== undefined && submissionBusy(value, response.status)) return { ok: false, failure: {
+            code: "research_submission_busy", status: response.status, outcomeUncertain: false, submissionBusy: true } };
+          const refused = productId === undefined ? null : jobRefusal(value, response.status);
+          if (refused) return { ok: false, failure: { code: "research_job_" + refused,
+            status: response.status, outcomeUncertain: false, jobRefusal: refused } };
           const admission = productId === undefined ? null : productAdmissionRefusal(value, response.status);
           if (admission) return { ok: false, failure: { code: admission.code,
             status: response.status, outcomeUncertain: false, admission } };
           if (productId !== undefined && productStatusEnvelope(productId)(value) && value.data !== null) {
             const status = value.data;
-            if (response.status !== (status.state === "running" ? 202 : 200) || value.errors.length !== 0) {
+            if (response.status !== (productPending(status) ? 202 : 200) || value.errors.length !== 0) {
               throw new Error("Invalid product replay status.");
             }
             return { ok: false, failure: { code: "research_product_" + status.state,
-              status: response.status, outcomeUncertain: status.state === "running", product: status } };
+              status: response.status, outcomeUncertain: productPending(status), product: status } };
           }
           if (!guard(value)) throw new Error("Invalid response projection.");
-          const statusRead = operation === "productStatus" && productStatusEnvelope(options.id!)(value) &&
-            value.data !== null && response.status === (value.data.state === "running" ? 202 : 200);
-          if (operation === "productStatus" && value.data !== null && !statusRead) throw new Error("Invalid product status.");
+          const statusOperation = ["productStatus", "cancelProduct", "reauthorizeProduct"].includes(operation);
+          const statusGuard = operation === "productStatus" ? productStatusEnvelope(options.id!) : jobStatusEnvelope(options.id!);
+          const statusRead = statusOperation && statusGuard(value) &&
+            value.data !== null && response.status === (productPending(value.data) ? 202 : 200);
+          if (statusOperation && value.data !== null && !statusRead) throw new Error("Invalid product status.");
           if ((response.status === 200 || statusRead) && value.data !== null && value.errors.length === 0) {
             const requestId = response.headers.get("X-GML-Product-Request");
             const state = response.headers.get("X-GML-Product-State");

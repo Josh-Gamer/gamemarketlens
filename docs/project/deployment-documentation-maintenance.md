@@ -20,11 +20,12 @@ around 17:24 UTC. These UI observations establish neither a workload peak nor a
 latency distribution. Response-time percentiles and autoscaling remain gated by
 workspace Pro; no purchase, instance change or configuration write was made.
 
-Current code keeps one PDF render per process, a 192 MiB render-child address-space
+The default remains one PDF render per process, a 192 MiB render-child address-space
 limit on Linux (RLIMIT_AS, not RSS), 12-second rendering and a 24-second
 image-preparation/export budget. Linux CPU allowance is 15 seconds; up to three
-bounded images are prepared. No upgrade
-implicitly changes these limits. The October 13 Windows figures below and the
+bounded images are prepared. The [capacity record](queue-fairness-capacity.md) owns
+the measured, opt-in deadline candidate and its separate adoption/recovery boundary.
+A compute upgrade does not implicitly change these limits. The October 13 Windows figures below and the
 later successful saved-report exports are useful regressions, not measurements
 of overlapping research and PDF load on this Linux service.
 
@@ -88,22 +89,28 @@ Three existing Linux regressions also passed in3.61s: one shared immediate PDF
 lease, actual worker success/timeout cleanup and cancellation without a released
 private result or remaining child. Five probe tests, focused four-file strict
 typing and Ruff/format passed locally. Initial import-root/type/format feedback
-was corrected without weakening assertions or installing dependencies. Full actual
-CI for the new probe has not yet run.
+was corrected without weakening assertions or installing dependencies. Commit
+`34f6423db04b02a3c097165b60566ffa20bef13c` passed actual
+[CI854](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39155914382)
+in 11m8s. Render automatically deployed the same commit as
+`dep-dbahejp42hec73dkm3r0` (Live, 1m59s), retaining service
+`srv-daj0dkm7bikc73aac6g0`. The independent HTTPS readiness read at
+2026-10-18T19:04:04.8063915Z returned 204 with `Cache-Control: no-store`.
+No configuration change or forced deployment was performed.
 
 Task-local evidence is under gml-capacity-ui-f3c93722-34fb-4c54-805f-70460b6849c5:
 linux-setup/smoke-result.json and linux-results/*/measurement.json preserve versions,
 limits, input/output hashes and resource counters; adjacent command receipts bind
 image/probe hashes and exits. No private report or provider response is included.
-Current evidence does not justify raising PDF limits. Overlap and hosted calibration
-remain open; the setup and standalone renderer checks do not close those gates.
+These October18 standalone results did not justify higher PDF limits. The later
+[matched overlap and rollout recommendation](queue-fairness-capacity.md#acceptance-rollout-and-restoration)
+supports explicitly adopting a 16-second render deadline after approval; hosted
+validation is still required. The standalone checks alone do not close that gate.
 
-Next measure the full preparation path and overlap: simulated-provider research,
-saved reads and one PDF, with the load generator outside the constrained
-application container. Record CPU, memory, throttling, latency and errors.
-Use open-loop arrivals as well as20/50/100-owner bursts so slower completions do
-not silently reduce offered load. Test real HTTP and restricted local PostgreSQL
-separately from pure renderer/ASGI probes. External providers remain blocked.
+The subsequent task-Linux HTTP/PostgreSQL overlap, sustained arrivals and
+20/50/100-owner checks are maintained in that capacity record. Their remaining
+hosted calibration must include actual image preparation, research and saved reads;
+local measurements and preloaded images cannot substitute for it.
 
 Windows and local Linux results establish correctness and relative resource
 changes, not hosted capacity. Calibrate matching cases against scoped Render

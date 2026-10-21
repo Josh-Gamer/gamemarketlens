@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from game_market_intel.daily_product_usage import ProductAttempt, StageCharge
+from game_market_intel.research_reports.competition_product_authority import (
+    CompetitionProductAuthority,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.services.owned_product_request import (
     ProductStart,
     select_competition_authority,
@@ -25,6 +30,74 @@ from game_market_intel.storage.report_history_snapshot import (
 )
 
 type ExtensionKind = Literal["translation", "strategy"]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PreparedExtensionPlan:
+    stages: tuple[StageCharge, ...]
+    strategy_plan: StrategyPlan | None
+    competition_authority: CompetitionProductAuthority | None
+
+
+def prepare_extension_plan(
+    uow: PostgresqlAuthenticatedPersistenceUnitOfWork,
+    context: ProductExecutionContext,
+    kind: ExtensionKind,
+    *,
+    now: datetime,
+    competition_enabled: bool = False,
+) -> PreparedExtensionPlan:
+    """Read current extension authority without reserving or dispatching work.
+
+    Call under the existing execution/owner lock after detached original
+    validation. Synchronous admission and durable-job start share these rules.
+    """
+    if (
+        type(competition_enabled) is not bool
+        or kind not in {"translation", "strategy"}
+        or uow.owner_user_id != context.owner_user_id
+    ):
+        raise PersistenceValidationError()
+    plan = None
+    stages: tuple[StageCharge, ...]
+    if kind == "translation":
+        policy = uow.report_translation.policy()
+        policy.check_execution()
+        stages = (
+            StageCharge(
+                stage="language",
+                state="planned",
+                reserved_units=policy.reserve("translation"),
+                cost_policy=policy,
+            ),
+        )
+    else:
+        plan = uow.strategy.plan()
+        if plan is None:
+            raise PersistenceConflictError()
+        plan.require_current(context.owner_user_id, now)
+        stages = (
+            StageCharge(
+                stage="strategic_synthesis",
+                state="planned",
+                reserved_units=plan.cost.reserve("extraction"),
+                cost_policy=plan.cost,
+            ),
+            StageCharge(
+                stage="strategic_review",
+                state="planned",
+                reserved_units=plan.cost.reserve("synthesis"),
+                cost_policy=plan.cost,
+            ),
+        )
+    authority = (
+        select_competition_authority(
+            uow, enabled=competition_enabled, now=now, kind="strategy", model_plan=plan
+        )
+        if kind == "strategy"
+        else None
+    )
+    return PreparedExtensionPlan(stages, plan, authority)
 
 
 def _replay(
@@ -83,48 +156,13 @@ def begin_extension(
         fresh = uow.automatic_reports.read_active_snapshot(report_id)
         if not snapshot.unchanged(fresh):
             raise PersistenceConflictError()
-        plan = None
-        stages: tuple[StageCharge, ...]
-        if kind == "translation":
-            policy = uow.report_translation.policy()
-            policy.check_execution()
-            stages = (
-                StageCharge(
-                    stage="language",
-                    state="planned",
-                    reserved_units=policy.reserve("translation"),
-                    cost_policy=policy,
-                ),
-            )
-        else:
-            plan = uow.strategy.plan()
-            if plan is None:
-                raise PersistenceConflictError()
-            plan.require_current(context.owner_user_id, clock())
-            stages = (
-                StageCharge(
-                    stage="strategic_synthesis",
-                    state="planned",
-                    reserved_units=plan.cost.reserve("extraction"),
-                    cost_policy=plan.cost,
-                ),
-                StageCharge(
-                    stage="strategic_review",
-                    state="planned",
-                    reserved_units=plan.cost.reserve("synthesis"),
-                    cost_policy=plan.cost,
-                ),
-            )
-        authority = (
-            select_competition_authority(
-                uow,
-                enabled=competition_enabled,
-                now=clock(),
-                kind="strategy",
-                model_plan=plan,
-            )
-            if kind == "strategy"
-            else None
+        prepared = prepare_extension_plan(
+            uow, context, kind, now=clock(), competition_enabled=competition_enabled
+        )
+        plan, stages, authority = (
+            prepared.strategy_plan,
+            prepared.stages,
+            prepared.competition_authority,
         )
         reserved = uow.daily_products.reserve(
             context.attempt_id,

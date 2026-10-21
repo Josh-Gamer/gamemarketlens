@@ -71,6 +71,9 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 from game_market_intel.storage.report_history_ports import (
     AuthenticatedAutomaticReportRepository,
 )
+from game_market_intel.storage.report_history_snapshot import (
+    StoredAutomaticReportSnapshot,
+)
 
 
 class TranslationUnitOfWork(Protocol):
@@ -407,20 +410,29 @@ class OwnedReportTranslationService:
         product = bind_product_operation(
             self._factory, owner, "translation", attempt_id
         )
+        # Parse the authorized snapshot before taking a model queue permit.
+        # This grants no execution authority; the locked recheck remains below.
+        with self._factory(owner) as uow:
+            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            uow.rollback()
+        if type(captured) is not StoredAutomaticReportSnapshot:
+            raise ResearchCostUnavailable()
+        canonical = captured.validate().report_json_bytes
+        binding = TranslationBinding.for_original(owner, canonical, language=language)
+        original = binding.require_original(owner, canonical)
         if self._queue is not None:
             self._queue.acquire(owner, "translation", attempt_id, cancelled=cancelled)
         commit_attempted = False
         try:
-            # Admission is checked again after leaving the durable queue.
+            # Recheck every captured field under the original admission locks;
+            # detached validation grants no permission to use a changed report.
             with self._factory(owner) as uow:
                 uow.daily_products.lock_execution(required=product is not None)
-                canonical = uow.automatic_reports.read_active(
-                    report_id
-                ).report_json_bytes
-                binding = TranslationBinding.for_original(
-                    owner, canonical, language=language
-                )
-                original = binding.require_original(owner, canonical)
+                current = uow.automatic_reports.read_active_snapshot(report_id)
+                if type(current) is not StoredAutomaticReportSnapshot:
+                    raise ResearchCostUnavailable()
+                if not captured.unchanged(current):
+                    raise ResearchCostUnavailable()
                 if language is not None and mode == "retry":
                     previous = uow.report_translation.command(
                         report_id, prior_attempt, "inspect", language=language

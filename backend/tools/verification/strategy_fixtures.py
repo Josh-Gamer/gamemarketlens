@@ -87,6 +87,7 @@ def originals(
     prices: bool = True,
     offer_timezone: tzinfo = UTC,
     steam_identity: bool = True,
+    manual_retention: bool = False,
 ) -> tuple[bytes, ...]:
     result = []
     for index, title in enumerate(TITLES):
@@ -106,6 +107,9 @@ def originals(
         )
         data = base_scope(streams, at=now).model_dump(mode="json")
         data["research_object"] = subject.model_dump(mode="json")
+        if manual_retention:
+            for use in data["use_versions"]:
+                use["retention_until"] = None
         for binding in data["bindings"]:
             if binding["stream"] == "igdb":
                 binding["provider_id"] = str(100 + index)

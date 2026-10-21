@@ -1,4 +1,4 @@
-"""Prepare original-only automatic inputs outside database locks; no I/O."""
+"""Prepare immutable automatic inputs outside database locks; no I/O."""
 
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ from game_market_intel.research_reports.automatic_collection_plan import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.collection_receipt import CollectionReceipt
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
@@ -19,6 +21,49 @@ from game_market_intel.research_reports.strategy_inputs import (
     StrategyRequest,
     build_bundle,
 )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class AutomaticCollectionInput:
+    execution: AutomaticResearchPlan
+    target: AutomaticCollectionBinding
+    original: JointReportExport
+    original_bytes: bytes
+    receipts: tuple[CollectionReceipt, ...]
+
+
+def prepare_target(
+    execution: AutomaticResearchPlan,
+    target: AutomaticCollectionBinding,
+    original_bytes: bytes,
+) -> AutomaticCollectionInput:
+    """Reconstruct immutable inputs before locking; this grants no authority.
+
+    The comparison time reconstructs the original binding only. Registration
+    still checks the stored original, current plan, session, budget and deadline.
+    """
+    original = JointReportExport.model_validate_json(original_bytes)
+    context = ProductExecutionContext(
+        execution.owner_user_id, execution.attempt_id, execution.request_sha256
+    )
+    expected = bind_target_collection(
+        execution,
+        context,
+        execution.policy,
+        report_id=target.original_report_id,
+        original_sha256=target.original_sha256,
+        original_bytes=original_bytes,
+        now=max(execution.created_at, original.report.generated_at),
+    )
+    if target != expected or target.plan is None:
+        raise ResearchCostUnavailable()
+    return AutomaticCollectionInput(
+        execution,
+        target,
+        original,
+        original_bytes,
+        tuple(CollectionReceipt(call=call) for call in target.plan.calls),
+    )
 
 
 @dataclass(frozen=True, slots=True, repr=False)

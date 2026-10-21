@@ -1,4 +1,5 @@
 /** Read-only product projection. It is not a report or permission to dispatch. */
+import { jobStatusGuard, terminalJobState, type ResearchJobStatus } from "./researchProductJobs";
 import { envelopeGuard, HISTORY_ERRORS, instant, keys, reportId, utc, uuid,
   type BffEnvelope, type Guard } from "./bffWire";
 
@@ -6,6 +7,12 @@ export const productRequestId = (value: unknown): value is string =>
   uuid(value) && value !== "00000000-0000-0000-0000-000000000000";
 /** Product replay is a read-only outcome, never a new generation error. */
 export const PRODUCT_REQUEST_MESSAGES: Readonly<Record<string, string>> = {
+  research_product_queued: "Request accepted. Waiting for its turn; processing has not started.",
+  research_product_processing: "The request is being processed. This page checks the existing task only.",
+  research_product_awaiting_auth: "Sign in again, then confirm that this request may continue. Its original waiting deadline is unchanged.",
+  research_product_recovering: "The server is checking interrupted work. Saved results and unresolved charges are retained. No new request was started.",
+  research_product_cancelled: "Request cancelled. Saved results and incurred or unresolved charges remain recorded.",
+  research_product_expired: "The request ended because its permitted time elapsed. Saved results and incurred or unresolved charges remain recorded.",
   research_product_pending: "This request has already been submitted. Its existing status will be checked; no duplicate was started.",
   research_product_running: "The request is still running on the server. This page only checks its status.",
   research_product_completed: "Request completed. Saved results are available.",
@@ -29,7 +36,7 @@ const PATHS = new Set(["language", "strategic_synthesis,strategic_review", "extr
   "extraction,synthesis,language", "extraction,synthesis,strategic_synthesis,strategic_review",
   "extraction,synthesis,strategic_synthesis,strategic_review,language"]);
 
-export function productStatusGuard(expected: string): Guard<ResearchProductStatus> {
+function legacyStatusGuard(expected: string): Guard<ResearchProductStatus> {
   return (value): value is ResearchProductStatus => {
     if (!productRequestId(expected) || !keys(value, ["operation", "request_id", "state", "report_id",
       "created_at", "closed_at", "stages"]) || value.operation !== "research_product_status" ||
@@ -46,6 +53,11 @@ export function productStatusGuard(expected: string): Guard<ResearchProductStatu
     return value.state !== "completed" || value.stages.every(row => row.state === "complete");
   };
 }
-export function productStatusEnvelope(expected: string): Guard<BffEnvelope<ResearchProductStatus>> {
+export type ProductStatus = ResearchProductStatus | ResearchJobStatus;
+export const productPending = (value: ProductStatus): boolean => !terminalJobState(value.state);
+export function productStatusGuard(expected: string): Guard<ProductStatus> {
+  return (value): value is ProductStatus => legacyStatusGuard(expected)(value) || jobStatusGuard(expected)(value);
+}
+export function productStatusEnvelope(expected: string): Guard<BffEnvelope<ProductStatus>> {
   return envelopeGuard(productStatusGuard(expected), HISTORY_ERRORS);
 }

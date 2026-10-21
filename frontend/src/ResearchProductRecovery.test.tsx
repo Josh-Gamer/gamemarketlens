@@ -6,7 +6,8 @@ import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import { InterfaceLanguageProvider, type InterfaceLanguage } from "./i18n/InterfaceLanguage";
-import { ResearchProductRecovery } from "./ResearchProductRecovery";
+import { ResearchProductRecovery, recoveryMessage } from "./ResearchProductRecovery";
+import { syntheticJob } from "./test/researchProductJobFixture";
 import { PRODUCT_JOURNAL_KEY } from "./researchProductRequests";
 import type { ResearchProductStatus } from "./researchProductStatus";
 
@@ -29,7 +30,8 @@ afterEach(() => {
   act(() => accounts.forEach(account => account.dispose())); accounts.length = 0;
   sessionStorage.removeItem(PRODUCT_JOURNAL_KEY); vi.restoreAllMocks();
 });
-function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en", enabled = true, cached = true) {
+function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en", enabled = true, cached = true,
+  action?: (path: string, init?: RequestInit) => Promise<Response>, list?: () => Promise<Response>) {
   if (cached) sessionStorage.setItem(PRODUCT_JOURNAL_KEY, JSON.stringify([ID]));
   const fetcher = vi.fn((path: string, _init?: RequestInit) => {
     if (path === "/api/v1/session") return Promise.resolve(response(active));
@@ -37,7 +39,12 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
       reports: [], active_count: 0, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false }
     }));
+    if (path === "/api/v1/research-products") return list ? list() : Promise.resolve(response({
+      operation: "research_job_list", available: false, jobs: []
+    }));
     if (path === "/api/v1/research-products/" + ID) return read();
+    if (action && ["/cancel", "/reauthorize"].some(suffix => path === "/api/v1/research-products/" + ID + suffix))
+      return action(path, _init);
     throw new Error("Unexpected fixture request.");
   });
   vi.stubGlobal("fetch", fetcher);
@@ -54,6 +61,81 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
 }
 const completedCopy = "Request completed. Saved results are available.";
 
+
+it.each([
+  ["en", "Request accepted. Waiting for its turn; processing has not started.", "Recent requests"],
+  ["zh-CN", "请求已接纳，正在排队，尚未开始处理。", "近期请求"],
+  ["zh-TW", "請求已接納，正在排隊，尚未開始處理。", "近期請求"]
+] as const)("finds accepted tasks after reload with no local journal in %s", async (language, message, recent) => {
+  const { operation: _op, status_url: _url, ...job } = syntheticJob();
+  const { fetcher } = setup(async () => response(syntheticJob(), 202), language, true, false, undefined,
+    async () => response({ operation: "research_job_list", available: true, jobs: [job] }));
+  expect(await screen.findByText(message)).toBeVisible();
+  const summary = screen.getByText(recent);
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
+it("keeps a finished server task out of banners until a deliberate inspection", async () => {
+  const { operation: _op, status_url: _url, ...job } = syntheticJob("completed");
+  setup(async () => response(syntheticJob("completed")), "en", true, false, undefined,
+    async () => response({ operation: "research_job_list", available: true, jobs: [job] }));
+  const summary = await screen.findByText("Recent requests");
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  fireEvent.click(summary);
+  fireEvent.click(screen.getByRole("button", { name: "View request status" }));
+  expect(await screen.findByText(completedCopy)).toBeVisible();
+  await waitFor(() => expect(screen.getByRole("status")).toHaveFocus());
+});
+
+it.each([
+  ["en", "Recent requests", "Cancel this request", "Retry status read", "Last confirmed status:", "Current stage: composing the report"],
+  ["zh-CN", "近期请求", "取消此请求", "重试读取状态", "上次确认的状态：", "当前阶段：整理报告"],
+  ["zh-TW", "近期請求", "取消此請求", "重試讀取狀態", "上次確認的狀態：", "目前階段：整理報告"]
+] as const)("marks the previous status after an unconfirmed action and clears it after a successful read in %s",
+  async (language, recent, cancel, retry, lastConfirmed, stage) => {
+    const { operation: _op, status_url: _url, ...job } = syntheticJob();
+    const action = vi.fn(async () => response(null, 503, [{ code: "service_unavailable" }]));
+    const { fetcher } = setup(async () => response(syntheticJob("processing"), 202), language, true, false, action,
+      async () => response({ operation: "research_job_list", available: true, jobs: [job] }));
+    fireEvent.click(await screen.findByText(recent));
+    expect(screen.queryByText(lastConfirmed, { exact: false, selector: "strong" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: cancel }));
+    expect(await screen.findByText(lastConfirmed, { exact: false, selector: "strong" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: cancel })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: retry }));
+    expect(await screen.findByText(stage)).toBeVisible();
+    expect(screen.queryByText(lastConfirmed, { exact: false, selector: "strong" })).not.toBeInTheDocument();
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST").map(([path]) => path))
+      .toEqual(["/api/v1/research-products/" + ID + "/cancel"]);
+  });
+
+it("marks retained list entries when refreshing recent requests fails", async () => {
+  const { operation: _op, status_url: _url, ...job } = syntheticJob("completed");
+  const list = vi.fn().mockResolvedValueOnce(response({ operation: "research_job_list", available: true, jobs: [job] }))
+    .mockResolvedValueOnce(response(null, 503, [{ code: "research_product_unavailable" }]));
+  const { fetcher } = setup(async () => product(), "en", true, false, undefined, list);
+  fireEvent.click(await screen.findByText("Recent requests"));
+  expect(screen.queryByText("Last confirmed status:", { exact: false, selector: "strong" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Check recent requests" }));
+  expect(await screen.findByText("Last confirmed status:", { exact: false, selector: "strong" })).toBeVisible();
+  expect(screen.getByText("Completed", { exact: false, selector: "strong" })).toBeVisible();
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
+it("shows unknown discovery separately and retries only on request", async () => {
+  const list = vi.fn().mockResolvedValueOnce(response(null, 503, [{ code: "research_product_unavailable" }]))
+    .mockResolvedValueOnce(response({ operation: "research_job_list", available: true, jobs: [] }));
+  const { fetcher } = setup(async () => product(), "zh-CN", true, false, undefined, list);
+  expect(await screen.findByText("暂时无法查询近期请求。已接纳的任务可能仍在排队或处理，请勿为查找任务而重复提交。")).toBeVisible();
+  expect(list).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "查询近期请求" }));
+  expect(await screen.findByText("近期请求")).toBeVisible();
+  expect(list).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
 it.each([
   ["en", "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.", "Dismiss request notice"],
   ["zh-CN", "本次请求已结束，未新增已保存报告。其他已保存报告不受影响，也未自动重试。", "关闭请求提示"],
@@ -65,6 +147,58 @@ it.each([
   fireEvent.click(screen.getByRole("button", { name: dismiss }));
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
+it.each([
+  ["en", "Request accepted. Waiting for its turn; processing has not started."],
+  ["zh-CN", "请求已接纳，正在排队，尚未开始处理。"],
+  ["zh-TW", "請求已接納，正在排隊，尚未開始處理。"]
+] as const)("shows confirmed queue acceptance in %s without pretending processing began", async (language, copy) => {
+  const { fetcher } = setup(async () => response(syntheticJob(), 202), language);
+  expect(await screen.findByText(copy)).toBeVisible();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
+it("uses a deliberate continue action for the same paused task, with focus retained", async () => {
+  const action = vi.fn().mockResolvedValue(response(syntheticJob(), 202));
+  setup(async () => response(syntheticJob("awaiting_auth"), 202), "zh-TW", true, true, action);
+  fireEvent.click(await screen.findByRole("button", { name: "繼續既有請求" }));
+  expect(await screen.findByText("請求已接納，正在排隊，尚未開始處理。")).toBeVisible();
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action.mock.calls[0][0]).toBe("/api/v1/research-products/" + ID + "/reauthorize");
+  expect(action.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}" });
+  expect(action.mock.calls[0][1].headers["X-GMI-CSRF"]).toBe(active.csrf_token);
+});
+
+it("shows a requested cancellation until the server confirms closure", async () => {
+  const stopped = { ...syntheticJob("recovering"), cancellation_requested_at: "2026-10-18T10:02:00Z" };
+  const action = vi.fn().mockResolvedValue(response(stopped, 202));
+  setup(async () => response(syntheticJob(), 202), "en", true, true, action);
+  fireEvent.click(await screen.findByRole("button", { name: "Cancel this request" }));
+  expect(await screen.findByText("Cancellation requested. Waiting for server confirmation; saved work and charges are retained.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Cancel this request" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Dismiss request notice" })).not.toBeInTheDocument();
+  expect(action).toHaveBeenCalledTimes(1);
+});
+
+it("shows a server stage only after work started", async () => {
+  setup(async () => response(syntheticJob("processing"), 202), "zh-CN");
+  expect(await screen.findByText("当前阶段：整理报告")).toBeVisible();
+  expect(screen.getByText("正在处理请求。本页只查询已有任务的状态。")).toBeVisible();
+});
+
+it("does not turn a claim, cancellation request or failed read into completed work", () => {
+  const status = syntheticJob("processing");
+  const row = { requestId: ID, phase: "waiting" as const, status, reads: 0, failure: null };
+  expect(recoveryMessage({ ...row, status: { ...status, phase: null,
+    execution_started_at: null, execution_deadline: null } })).toBe("Request accepted. Preparing to begin processing.");
+  expect(recoveryMessage({ ...row, status: { ...status, cancellation_requested_at: "2026-10-18T10:02:00Z" } }))
+    .toBe("Cancellation requested. Waiting for server confirmation; saved work and charges are retained.");
+  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. No new research was started.");
+  expect(recoveryMessage({ ...row, status: syntheticJob("recovering") }))
+    .toBe("The server is checking interrupted work. Saved results and unresolved charges are retained. No new request was started.");
 });
 
 describe("product recovery in the protected workspace", () => {
@@ -79,7 +213,8 @@ describe("product recovery in the protected workspace", () => {
     expect(screen.queryByText(completedCopy)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry status read" })).not.toBeInTheDocument();
     expect(fetcher.mock.calls.map(([path, init]) => [path, init?.method])).toEqual([
-      ["/api/v1/session", "GET"], ["/api/v1/reports", "GET"], ["/api/v1/research-products/" + ID, "GET"]]);
+      ["/api/v1/session", "GET"], ["/api/v1/reports", "GET"], ["/api/v1/research-products/" + ID, "GET"],
+      ["/api/v1/research-products", "GET"]]);
   });
   it("recovers a failed read locally and returns keyboard focus when its notice is dismissed", async () => {
     let recovered = false;
@@ -99,7 +234,8 @@ describe("product recovery in the protected workspace", () => {
     expect(screen.queryByText(completedCopy)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Library" })).toHaveFocus();
     expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products")).toHaveLength(1);
     expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products/" + ID)).toHaveLength(2);
   });
   it("does not add a permanent status or export step when no recovery reference exists", async () => {
@@ -108,7 +244,7 @@ describe("product recovery in the protected workspace", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(read).not.toHaveBeenCalled();
-    expect(fetcher.mock.calls.map(([path]) => path)).toEqual(["/api/v1/session", "/api/v1/reports"]);
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual(["/api/v1/session", "/api/v1/reports", "/api/v1/research-products"]);
   });
   it("does not read or poll parked workspaces", async () => {
     const read = vi.fn(async () => product()), { account } = setup(read, "en", false);

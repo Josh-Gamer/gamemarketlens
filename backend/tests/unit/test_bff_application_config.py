@@ -391,3 +391,65 @@ def test_invalid_unicode_is_secret_safe() -> None:
     with pytest.raises(BffApplicationConfigurationError) as caught:
         load_bff_application_configuration(values)
     assert CANARY not in "".join(traceback.format_exception(caught.value))
+
+
+@pytest.mark.parametrize("configured,expected", [(None, 12), ("12", 12), ("16", 16)])
+def test_pdf_deadline_requires_explicit_bounded_configuration(
+    configured: str | None, expected: int
+) -> None:
+    values = synthetic_configuration()
+    if configured is not None:
+        values["GMI_BFF_PDF_RENDER_SECONDS"] = configured
+    parsed = load_bff_application_configuration(values)
+    assert parsed is not None and parsed.pdf_render_seconds == expected
+
+
+@pytest.mark.parametrize("value", ["", "13", "17", "16.0", " 16", "016", CANARY])
+def test_pdf_deadline_rejects_ambiguous_or_unbounded_configuration(value: str) -> None:
+    values = {**synthetic_configuration(), "GMI_BFF_PDF_RENDER_SECONDS": value}
+    with pytest.raises(BffApplicationConfigurationError) as caught:
+        load_bff_application_configuration(values)
+    assert "GMI_BFF_PDF_RENDER_SECONDS" in str(caught.value)
+    assert CANARY not in str(caught.value)
+
+
+@pytest.mark.parametrize("configured", [None, "false"])
+def test_product_queue_defaults_off(configured: str | None) -> None:
+    values = synthetic_configuration()
+    if configured is not None:
+        values["GMI_BFF_PRODUCT_QUEUE_ENABLED"] = configured
+    parsed = load_bff_application_configuration(values)
+    assert parsed is not None and parsed.product_queue_enabled is False
+
+
+@pytest.mark.parametrize("value", ["", "TRUE", " true", "1", CANARY])
+def test_product_queue_rejects_ambiguous_configuration(value: str) -> None:
+    values = {**synthetic_configuration(), "GMI_BFF_PRODUCT_QUEUE_ENABLED": value}
+    with pytest.raises(BffApplicationConfigurationError) as caught:
+        load_bff_application_configuration(values)
+    assert "GMI_BFF_PRODUCT_QUEUE_ENABLED" in str(caught.value)
+    assert CANARY not in str(caught.value)
+
+
+@pytest.mark.parametrize("mode", ["closed", "joint_trial", "uncontrolled"])
+def test_product_queue_is_explicit_and_requires_controlled_operation(mode: str) -> None:
+    from game_market_intel.research_reports.cost_policy import LUNA_MODEL
+
+    values = {**synthetic_configuration(), "GMI_BFF_PRODUCT_QUEUE_ENABLED": "true"}
+    if mode != "uncontrolled":
+        values["GMI_BFF_RESEARCH_MODE"] = mode
+    if mode == "joint_trial":
+        values["GMI_BFF_REPORT_MODEL"] = LUNA_MODEL
+        values["GMI_BFF_RESEARCH_TRIAL"] = json.dumps(
+            {
+                "version": "private-research-v2",
+                "trial_id": "00000000-0000-0000-0000-000000000123",
+                "owner_user_id": "00000000-0000-0000-0000-000000000124",
+            }
+        )
+    if mode == "uncontrolled":
+        with pytest.raises(BffApplicationConfigurationError, match="PRODUCT_QUEUE"):
+            load_bff_application_configuration(values)
+    else:
+        parsed = load_bff_application_configuration(values)
+        assert parsed is not None and parsed.product_queue_enabled is True

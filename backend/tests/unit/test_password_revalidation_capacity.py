@@ -5,9 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from time import monotonic
 from typing import Any, Literal
+from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import httpx
+import psycopg
 import pytest
 from pydantic import SecretStr
 
@@ -274,6 +276,47 @@ def test_budget_warning_is_sanitized_and_threshold_specific(
     ]
     assert permit_delay({"outcome": "wait", "seconds": 0.25}, "user") == 0.25
     assert permit_delay(True, "token") is None
+
+
+@pytest.mark.parametrize("outcome", ["fresh", "lost_response", "missing_row"])
+def test_single_command_finishes_without_client_commit_or_retry(
+    monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    connection = MagicMock(spec=psycopg.AsyncConnection)
+    connection.closed = True
+    connection.close = AsyncMock()
+    connection.commit = AsyncMock()
+    cursor = MagicMock()
+    cursor.fetchone = AsyncMock(
+        return_value=None if outcome == "missing_row" else ({"outcome": "fresh"},)
+    )
+    if outcome == "lost_response":
+        cursor.fetchone.side_effect = psycopg.OperationalError("synthetic lost result")
+    connection.execute = AsyncMock(return_value=cursor)
+    connect = AsyncMock(return_value=connection)
+    monkeypatch.setattr(psycopg.AsyncConnection, "connect", connect)
+
+    def no_io(_request: httpx.Request) -> httpx.Response:
+        raise AssertionError("No provider work may follow an uncertain DB result")
+
+    client = ManagementPasswordClient(CONFIG, transport=httpx.MockTransport(no_io))
+    gateway = PasswordRevalidationGateway(URL, CONFIG, client)
+    try:
+        if outcome == "fresh":
+            asyncio.run(gateway.ensure_async(uuid4()))
+        else:
+            with pytest.raises(PasswordRevalidationUnavailable):
+                asyncio.run(gateway.ensure_async(uuid4()))
+    finally:
+        gateway.close()
+    connect.assert_awaited_once()
+    assert connect.call_args.kwargs["autocommit"] is True
+    assert connect.call_args.kwargs["options"] == (
+        "-c statement_timeout=2000 -c lock_timeout=1000"
+    )
+    connection.execute.assert_awaited_once()
+    connection.commit.assert_not_awaited()
+    connection.close.assert_awaited_once()
 
 
 class ScriptedGateway(PasswordRevalidationGateway):

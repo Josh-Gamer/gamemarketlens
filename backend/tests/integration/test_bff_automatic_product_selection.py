@@ -122,8 +122,15 @@ def install_trial(
     trial.resources = MagicMock()
     trial.resources.configured_streams = value.requested_streams
     trial.require_owner.side_effect = partial(BffTrialResearch.require_owner, trial)
+    trial._selection_authority.side_effect = partial(
+        BffTrialResearch._selection_authority, trial
+    )
+    trial.validated_identity.side_effect = partial(
+        BffTrialResearch.validated_identity, trial
+    )
     trial.controlled_for_selection.side_effect = partial(
-        BffTrialResearch.controlled_for_selection, trial
+        BffTrialResearch.controlled_for_selection,
+        trial,
     )
     object.__setattr__(memory.direct, "_trial", trial)
     controlled = ControlledResearchAdmission(

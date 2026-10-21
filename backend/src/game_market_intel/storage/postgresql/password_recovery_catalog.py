@@ -163,6 +163,15 @@ def password_catalog_snapshot(
 
         revision = security_profile(connection, revision)
     if revision in {
+        "gml-security-v39-product-queue",
+        "gml-security-v40-model-capacity",
+    }:
+        from game_market_intel.storage.postgresql.product_queue_catalog import (
+            product_queue_snapshot,
+        )
+
+        return product_queue_snapshot(connection)
+    elif revision in {
         "gml-security-v35-ordinary-research",
         "gml-security-v36-product-expiry",
         "gml-security-v37-strategy-timing",
@@ -422,7 +431,17 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v38-semantic-validation":
+    if revision == "gml-security-v40-model-capacity":
+        from game_market_intel.storage.postgresql import model_capacity_catalog
+
+        model_capacity_catalog.admit_model_capacity_catalog(connection)
+        return
+    elif revision == "gml-security-v39-product-queue":
+        from game_market_intel.storage.postgresql import product_queue_catalog
+
+        product_queue_catalog.admit_product_queue_catalog(connection)
+        return
+    elif revision == "gml-security-v38-semantic-validation":
         from game_market_intel.storage.postgresql import semantic_validation_catalog
 
         semantic_validation_catalog.admit_semantic_validation_catalog(connection)

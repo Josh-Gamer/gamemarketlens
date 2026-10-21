@@ -62,6 +62,7 @@ from game_market_intel.research_reports.joint_configuration import (
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
     JointBinding,
+    JointIdentityManifest,
     JointMissing,
     JointStop,
 )
@@ -78,6 +79,7 @@ from game_market_intel.research_reports.steam_catalog_binding import (
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
+    ResearchTrialWindow,
     TrialSelection,
     TrialSelectionUnsupported,
     trial_scope,
@@ -102,6 +104,9 @@ if TYPE_CHECKING:
     from game_market_intel.api.bff_direct_research_runtime import (
         BffDirectResearchRuntime,
         PreparedDirectReport,
+    )
+    from game_market_intel.storage.postgresql.unit_of_work import (
+        PostgresqlAuthenticatedPersistenceUnitOfWork,
     )
 
 
@@ -583,9 +588,9 @@ class BffTrialResearch:
                 )
             raise
 
-    def controlled_for_selection(
+    def _selection_authority(
         self, owner: UUID, selected: JointSelection
-    ) -> ControlledResearchAdmission:
+    ) -> tuple[ResearchTrialWindow, JointIdentityManifest]:
         self.require_owner(owner)
         window = self.admission.window(owner)
         window.require_configuration(self.configuration)
@@ -600,6 +605,35 @@ class BffTrialResearch:
                 igdb_id=selected.igdb_id,
                 selected_title=selected.selected_title,
             )
+        return window, manifest
+
+    def validated_identity(
+        self, owner: UUID, selected: JointSelection
+    ) -> JointIdentityManifest:
+        """Freeze an owned selection for admission without creating clients."""
+        return self._selection_authority(owner, selected)[1]
+
+    def validated_identity_in(
+        self,
+        uow: PostgresqlAuthenticatedPersistenceUnitOfWork,
+        owner: UUID,
+        selected: JointSelection,
+    ) -> JointIdentityManifest:
+        """Resolve inside the short queue-admission transaction; no external IO."""
+        self.require_owner(owner)
+        return self.admission.selection_in(uow, owner, selected, self.configuration)
+
+    def controlled_for_selection(
+        self,
+        owner: UUID,
+        selected: JointSelection,
+        *,
+        expected_identity: JointIdentityManifest | None = None,
+    ) -> ControlledResearchAdmission:
+        window, manifest = self._selection_authority(owner, selected)
+        if expected_identity is not None and manifest != expected_identity:
+            # Queued work cannot silently bind a replacement identity while waiting.
+            raise JointStop("identity_admission")
         scope = manifest.scope
         return ControlledResearchAdmission(
             ControlledResearchConfiguration(
@@ -628,12 +662,21 @@ class BffTrialResearch:
         )
 
     async def direct(
-        self, owner: UUID, selected: JointSelection
+        self,
+        owner: UUID,
+        selected: JointSelection,
+        *,
+        expected_identity: JointIdentityManifest | None = None,
     ) -> BffDirectResearchRuntime:
         from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 
         controlled = await await_worker(
-            partial(self.controlled_for_selection, owner, selected)
+            partial(
+                self.controlled_for_selection,
+                owner,
+                selected,
+                expected_identity=expected_identity,
+            )
         )
         child = build_joint_direct_runtime(
             self.history,

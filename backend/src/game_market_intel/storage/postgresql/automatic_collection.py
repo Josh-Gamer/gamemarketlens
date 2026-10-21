@@ -9,20 +9,13 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from game_market_intel.research_reports.automatic_collection_plan import (
-    AutomaticCollectionBinding,
-    bind_target_collection,
-)
 from game_market_intel.research_reports.automatic_collection_run import (
     AutomaticCollectionRun,
 )
-from game_market_intel.research_reports.automatic_research_plan import (
-    AutomaticResearchPlan,
+from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticCollectionInput,
 )
-from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.joint_report import JointReportExport
-from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 
 REGISTER = text(
@@ -43,35 +36,20 @@ def canonical(value: BaseModel) -> bytes:
 
 def register_target(
     session: Session,
-    execution: AutomaticResearchPlan,
-    target: AutomaticCollectionBinding,
-    original_bytes: bytes,
+    prepared: AutomaticCollectionInput,
     run_id: UUID,
 ) -> AutomaticCollectionRun:
-    """Reconstruct exact immutable inputs; SQL owns current identity and time.
+    """SQL rechecks exact stored inputs and current authority before dispatch.
 
-    The comparison time only reconstructs the original deterministic binding.
-    It is never used for current admission or to extend a persisted deadline.
-    Lost commit acknowledgement must be inspected before any source dispatch.
+    Pure binding reconstruction has completed before the caller locks execution.
+    A lost commit acknowledgement still requires inspection, never a retry.
     """
     if type(run_id) is not UUID or not run_id.int:
         raise ResearchCostUnavailable()
-    original = JointReportExport.model_validate_json(original_bytes)
-    context = ProductExecutionContext(
-        execution.owner_user_id, execution.attempt_id, execution.request_sha256
-    )
-    expected = bind_target_collection(
-        execution,
-        context,
-        execution.policy,
-        report_id=target.original_report_id,
-        original_sha256=target.original_sha256,
-        original_bytes=original_bytes,
-        now=max(execution.created_at, original.report.generated_at),
-    )
-    if target != expected or target.plan is None:
+    execution, target = prepared.execution, prepared.target
+    if target.plan is None:
         raise ResearchCostUnavailable()
-    rows = tuple(CollectionReceipt(call=call) for call in target.plan.calls)
+    original, rows = prepared.original, prepared.receipts
     session.execute(text("SET LOCAL statement_timeout='5s'"))
     session.execute(text("SET LOCAL lock_timeout='1s'"))
     result = risk_command(

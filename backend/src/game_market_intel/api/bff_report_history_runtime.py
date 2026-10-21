@@ -140,6 +140,7 @@ async def build_report_history_bff_runtime(
     token_client_credential: OidcTokenClientCredential,
     transport: httpx.AsyncBaseTransport | None = None,
     presentation_assets: IgdbPresentationAssets | None = None,
+    pdf_render_seconds: int = 12,
     web_presentation: WebPresentation | None = None,
     translation: BffReportTranslationRuntime | None = None,
     strategy: BffStrategyRuntime | None = None,
@@ -200,7 +201,7 @@ async def build_report_history_bff_runtime(
                     authenticated_uow_factory, clock=clock
                 ),
             ),
-            ("pdf", PdfEngine(presentation_assets)),
+            ("pdf", PdfEngine(presentation_assets, render_seconds=pdf_render_seconds)),
             ("translation", translation),
             ("strategy", strategy),
             ("products", products),

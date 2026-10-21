@@ -11,6 +11,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
 from game_market_intel.storage.auth import AuthPersistenceGateway
 from game_market_intel.storage.authenticated_ports import (
     AuthenticatedAccountRepository,
@@ -55,14 +58,14 @@ from game_market_intel.storage.postgresql.model_execution import (
 from game_market_intel.storage.postgresql.model_queue import (
     PostgresqlModelQueueRepository,
 )
-from game_market_intel.storage.postgresql.owner_context import (
-    set_transaction_local_owner_context,
-)
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.pre_auth_resolver import (
     PostgresqlPreAuthResolver,
+)
+from game_market_intel.storage.postgresql.product_job_repository import (
+    PostgresqlProductJobRepository,
 )
 from game_market_intel.storage.postgresql.report_history_repositories import (
     PostgresqlAutomaticReportRepository,
@@ -379,6 +382,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def product_jobs(self) -> PostgresqlProductJobRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlProductJobRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
     def model_queue(self) -> PostgresqlModelQueueRepository:
         self._assert_repository_active()
         assert self._session is not None
@@ -476,13 +487,10 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._terminal_outcome = None
         try:
             session.begin()
-            # Bound each authenticated database statement and lock wait.
+            # Set the same local limits, owner and execution proof together.
             # Operation-specific repositories keep their explicit bounded limits.
-            session.execute(text("SET LOCAL statement_timeout = '5s'"))
-            session.execute(text("SET LOCAL lock_timeout = '1s'"))
-            set_transaction_local_owner_context(session, self._owner_user_id)
             bind_transaction_authorization(session, self._owner_user_id)
-        except PersistenceError as error:
+        except (PersistenceError, SessionAuthorizationRequired) as error:
             self._close_after_entry_failure(session, error)
         except SQLAlchemyError as error:
             self._close_after_entry_failure(
@@ -524,7 +532,7 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
     def _close_after_entry_failure(
         self,
         session: Session,
-        original_error: PersistenceError,
+        original_error: PersistenceError | SessionAuthorizationRequired,
     ) -> None:
         translated = original_error
         try:

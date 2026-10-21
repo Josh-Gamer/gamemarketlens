@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import threading
 from functools import partial
@@ -17,6 +18,11 @@ from game_market_intel.api.bff_product_extension import (
     TranslationProductInput,
     execute_extension,
     extension_request_id,
+    release_extension,
+)
+from game_market_intel.api.bff_product_job_response import (
+    job_admission_response,
+    job_conflict_response,
 )
 from game_market_intel.api.bff_product_runtime import product_request_context
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
@@ -38,6 +44,10 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.product_job_commands import (
+    StoredProductCommand,
+    TranslationJobCommand,
+)
 from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
 )
@@ -51,7 +61,10 @@ from game_market_intel.services.owned_report_translation import (
     TranslationExecutionFailed,
     TranslationView,
 )
-from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+from game_market_intel.storage.persistence_errors import (
+    PersistenceConflictError,
+    PersistenceNotFoundError,
+)
 
 
 def response(view: TranslationView) -> Response:
@@ -170,6 +183,27 @@ def _translation(
             product = product_request_context(
                 context.user_id, product_request_id, "translation", command
             )
+            if runtime.products.jobs is not None:
+                if not translation.language_versions:
+                    return safe_report_error(503, "service_unavailable")
+                stored = StoredProductCommand(
+                    command=TranslationJobCommand(
+                        report_id=report_id,
+                        original_sha256=hashlib.sha256(view.original).hexdigest(),
+                        language=selected
+                        or view.report.descriptor.report_language
+                        or "en",
+                        mode=mode or ("retry" if prior_attempt is not None else "add"),
+                        prior_attempt=prior_attempt,
+                    )
+                )
+                try:
+                    result = job_admission_response(
+                        runtime.products.jobs.accept_extension(product, stored)
+                    )
+                except PersistenceConflictError:
+                    result = job_conflict_response()
+                return release_extension(result, context, authorize(False))
             return execute_extension(
                 runtime.products,
                 product,
@@ -288,21 +322,23 @@ async def translation_request(
     )
     cancelled = threading.Event()
     dispatched, token = begin_dispatch_scope()
+    operation = partial(
+        _translation,
+        runtime,
+        metadata,
+        report_id,
+        "execute" if execute else "read",
+        prior_attempt,
+        cancelled,
+        selection,
+        mode,
+        product_request_id=product_id,
+    )
+    products = runtime.products
     task = asyncio.create_task(
-        common.await_worker(
-            partial(
-                _translation,
-                runtime,
-                metadata,
-                report_id,
-                "execute" if execute else "read",
-                prior_attempt,
-                cancelled,
-                selection,
-                mode,
-                product_request_id=product_id,
-            )
-        )
+        products.submit_response(partial(products.admit, operation))
+        if execute and products is not None and products.jobs is not None
+        else common.await_worker(operation)
     )
 
     async def observe_disconnect() -> None:

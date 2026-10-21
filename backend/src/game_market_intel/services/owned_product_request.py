@@ -44,6 +44,8 @@ class ProductStart:
     strategy_plan: StrategyPlan | None
     competition_authority: CompetitionProductAuthority | None = None
     automatic_plan: AutomaticResearchPlan | None = None
+    resumed: bool = False
+    collection_run_id: UUID | None = None
 
     @property
     def context(self) -> ProductExecutionContext:
@@ -118,6 +120,15 @@ class OwnedProductRequestService:
         This is not a cancellation or refund API. An executing linked operation
         makes the transaction fail; expiry/recovery retains its original risk.
         """
+        # A closed journal cannot reopen. Observe it in a separate owned read
+        # transaction so a completed task does not compete for the global lock.
+        # An unfinished observation grants no write authority: re-read under the
+        # original execution lock below before asking SQL to fence and close.
+        prior = self.read(context.owner_user_id, context.attempt_id)
+        if prior is None or prior.request_sha256 != context.request_sha256:
+            raise PersistenceConflictError()
+        if prior.closed_at is not None:
+            return prior
         with self._factory(context.owner_user_id) as uow:
             if uow.owner_user_id != context.owner_user_id:
                 raise PersistenceValidationError()

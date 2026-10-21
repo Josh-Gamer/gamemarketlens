@@ -161,7 +161,10 @@ def test_missing_b_runtime_fails_without_falling_back_to_a(candidate: bool) -> N
                 await execute_initial_product_strategy(
                     history, selected, db.current.report_id
                 )
-            existing.assert_called_once_with(history, selected, db.current.report_id)
+            existing.assert_called_once()
+            assert existing.call_args.args == (history, selected, db.current.report_id)
+            assert set(existing.call_args.kwargs) == {"cancelled"}
+            assert existing.call_args.kwargs["cancelled"]() is False
 
     asyncio.run(run())
 

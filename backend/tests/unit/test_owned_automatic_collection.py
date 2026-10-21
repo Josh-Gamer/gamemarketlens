@@ -8,7 +8,7 @@ import threading
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Literal, cast
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import UUID
 
 import httpx
@@ -20,6 +20,10 @@ from game_market_intel.authentication.business_session import authorization_scop
 from game_market_intel.authentication.password_revalidation_scope import completing_only
 from game_market_intel.research_reports.automatic_collection_run import (
     AutomaticCollectionRun,
+)
+from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticCollectionInput,
+    prepare_target,
 )
 from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
@@ -133,10 +137,15 @@ class AutomaticOwner(CollectionTransactions):
         value.validate.side_effect = validate
         return value
 
-    def register(self, execution: Any, binding: Any, raw: bytes, run: UUID) -> Any:
+    def register(self, prepared: AutomaticCollectionInput, run: UUID) -> Any:
         self.event("register")
         assert not completing_only()
-        assert (execution, binding, raw, run) == (
+        assert (
+            prepared.execution,
+            prepared.target,
+            prepared.original_bytes,
+            run,
+        ) == (
             self.execution,
             self.target,
             self.originals[self.target.original_report_id],
@@ -231,6 +240,39 @@ def test_owner_flow_reads_registers_collects_and_publishes_once(
         db.daily_products.reserve.assert_not_called()
         db.daily_products.finish.assert_not_called()
         assert cast(Mock, db.operation.execution).mock_calls == []
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("invalid", [False, True])
+def test_registration_prepares_before_transaction_and_dispatch(invalid: bool) -> None:
+    async def run() -> None:
+        db = AutomaticOwner()
+        loop_thread = threading.get_ident()
+        preparations: list[int] = []
+
+        def prepare(*args: Any) -> AutomaticCollectionInput:
+            assert not db.open
+            preparations.append(threading.get_ident())
+            if invalid:
+                raise ResearchCostUnavailable()
+            return prepare_target(*args)
+
+        with patch(
+            "game_market_intel.services.owned_competition_collection.prepare_target",
+            side_effect=prepare,
+        ):
+            if invalid:
+                with pytest.raises(ResearchCostUnavailable):
+                    await db.execute()
+                db.strategy.register_automatic_target.assert_not_called()
+                db.strategy.publish_collection.assert_not_called()
+                assert db.profiles.called == [] and db.history_calls == 0
+                assert db.action_names() == ["original"]
+            else:
+                assert (await db.execute()).receipt.state == "collected"
+        assert len(preparations) == 1 and preparations[0] != loop_thread
+        assert not db.open
 
     asyncio.run(run())
 

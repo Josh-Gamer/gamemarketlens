@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
 from typing import Literal
@@ -25,6 +26,7 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
+from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
@@ -142,10 +144,90 @@ class ProductPreparation:
     selected: ResearchObject | None = None
 
 
+class ProductSubmissionBusy(RuntimeError):
+    """This HTTP submission never entered its operation; prior tasks are unknown."""
+
+
+# Bounded short HTTP ingress, separate from durable capacity and execution slots.
+# The 1-CPU probe accepted 20 requests in 7.174s. Two active checks plus at most
+# 22 waiting inputs bound the backlog near that observed 8s throughput. Waiting
+# beyond 8s is refused; this is not a guarantee that every input fits or starts.
+# These are offline candidates; production adoption needs separate approval.
+SUBMISSION_LIMIT = 24
+SUBMISSION_WAIT_SECONDS = 8.0
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class BffProductRuntime:
     requests: OwnedProductRequestService
     completion: OwnedProductCompletionService
+    jobs: OwnedProductJobService | None = None
+    # Existing tasks remain readable/cancellable when new queue work is disabled.
+    retained_jobs: OwnedProductJobService | None = None
+    _admission_slots: asyncio.Semaphore = field(
+        default_factory=lambda: asyncio.Semaphore(2), repr=False, compare=False
+    )
+
+    _submission_slots: asyncio.Semaphore = field(
+        default_factory=lambda: asyncio.Semaphore(2), repr=False, compare=False
+    )
+
+    _submission_pending: set[object] = field(
+        default_factory=set, repr=False, compare=False
+    )
+
+    async def submit_response(
+        self, operation: Callable[[], Awaitable[Response]]
+    ) -> Response:
+        try:
+            return await self.submit(operation)
+        except ProductSubmissionBusy:
+            from game_market_intel.api.bff_product_job_response import (
+                submission_busy_response,
+            )
+
+            return submission_busy_response()
+
+    async def submit[T](self, operation: Callable[[], Awaitable[T]]) -> T:
+        """Finish one short submission before later submitters enter its phases.
+
+        Hold across authentication, atomic admission and response authorization.
+        Nested DB checks use admit() and drain before cancellation releases this
+        gate. No model/source execution, reads or cancellation belong in it.
+        """
+        if self.jobs is None:
+            raise RuntimeError("Product queue admission is unavailable.")
+        if len(self._submission_pending) >= SUBMISSION_LIMIT:
+            raise ProductSubmissionBusy()
+        ticket = object()
+        self._submission_pending.add(ticket)
+        try:
+            try:
+                async with asyncio.timeout(SUBMISSION_WAIT_SECONDS):
+                    await self._submission_slots.acquire()
+            except TimeoutError:
+                raise ProductSubmissionBusy() from None
+            try:
+                # The ingress timeout never cancels an operation that has begun.
+                return await operation()
+            finally:
+                self._submission_slots.release()
+        finally:
+            self._submission_pending.remove(ticket)
+
+    async def admit[T](self, operation: Callable[[], T]) -> T:
+        """Bound short submission checks without occupying worker threads in wait.
+
+        These two slots are neither durable queue capacity nor model execution
+        slots. Reads, cancellation and background execution do not use them.
+        SQL still owns atomic admission across processes; no permission is cached.
+        Cancellation while waiting issues no work; once started, await_worker
+        drains the transaction before this slot is released.
+        """
+        if self.jobs is None:
+            raise RuntimeError("Product queue admission is unavailable.")
+        async with self._admission_slots:
+            return await common.await_worker(operation)
 
     async def execute(
         self,

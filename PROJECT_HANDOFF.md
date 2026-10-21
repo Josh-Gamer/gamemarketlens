@@ -96,18 +96,54 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. The approved task-only Linux setup and standalone PDF measurement are complete;
-   [resource evidence](docs/project/deployment-documentation-maintenance.md#local-linux-renderer-results)
-   does not justify increasing PDF caps. Measure HTTP/database/research/read/PDF
-   overlap next. The updated Goal requires durable queue implementation, adoption
-   and normal user acceptance; a proposal alone cannot close it. Prepare the precise
-   restructuring boundary, exercise bursts and sustained arrivals, and freeze limits
-   from evidence. No hosted stress or paid window is open.
-   Keep production concurrency, fees and access unchanged until precise adoption
-   approval, independent readback and appropriate effect verification.
-   Reader acceptance and A/B adoption evidence are complete within their stated
-   bounds; do not repeat their paid runs. Login remains an explicitly bounded
-   unknown, not a claimed fix.
+1. Finish the approved durable queue and isolated Linux capacity batch on
+   codex/durable-product-queue. Preserve separate C drafts. The
+   [capacity record](docs/project/queue-fairness-capacity.md#implementation-boundary-and-separate-production-approval)
+   owns detailed test results, failures, receipts and proposed adoption scope;
+   do not repeat its execution history here. A/B's completed paid acceptance is
+   retained. No hosted stress or real-provider window is open; production settings
+   are unchanged and production queue/schema adoption is not approved.
+
+   SC39/SC40 migration, restricted permissions, burst/overload, expiry, cancellation,
+   restart/checkpoint recovery, owner isolation and complete/partial/failed accounting
+   have isolated evidence. Reuse it and its exact limits. The invalid historical
+   zero-success readback remains NOT PASSED; unknown fees are never cleared.
+   Product 6/model 3 is only an offline candidate. The fixed-model 6/8 comparison
+   did not favor 8; no larger product or model-5 search is planned.
+
+   Current diagnostic: pure registration and translation/strategy validation now
+   run outside global locks, with protected exact-snapshot checks retained. A
+   completed-request cleanup no longer takes the global execution lock; 69 focused
+   cases, typing/static checks and native held-lock/unchanged-row proof pass.
+   The latest owner-row renewal recovered before its confirmed expiry with no
+   takeover or duplicate dispatch. Earlier uncaptured claim/cancellation causes
+   remain unknown; their failed groups are not relabelled reliable. Independent
+   saved-result, fee and partial-not-full-success protection evidence is retained.
+
+   The matched native-filesystem PDF 12/16s overlap pair is complete: all three
+   12s exports timed out; all three 16s exports returned, with CN taking 12.694s
+   inside the guard. Both eight-product arms have matching saves/counts/fees.
+   PDF concurrency 1, AS 192 MiB, CPU 15s and whole-engine 24s are unchanged.
+   Explicit 16s production adoption is recommended in the combined approval
+   checklist; code default 12s is only compatibility, not completed optimization.
+   Four permissions work offline; four actual calls and end-to-end benefit are
+   NOT demonstrated. Saved-report snapshot preparation now precedes model permits,
+   with atomic rechecks retained (50 focused cases plus typing/static pass).
+   Joint source/fee coupling and return validation/settlement remain necessary
+   under the current design. No material bottleneck change or new speedup is
+   established; no extra 3/4 or higher matrix is planned.
+
+   Bounded reliability diagnosis is closed with the historical unknowns retained.
+   The completed shared-source baseline independently verifies 20 full results,
+   saves/counts/fees, no workload SQL error and twelve successful search/preparation
+   interactions. Search/preparation medians were 3.790/6.617s; source serialization
+   contributes but is not the sole identified cause. This is one offline baseline,
+   not hosted scale acceptance. Queue UI acceptance now covers three languages,
+   actual 100%/200%, keyboard and 320/390/640 reflow with synthetic server states.
+   Material CI/delivery and hosted adoption remain open. Freeze exact production
+   differences and obtain the combined approval before adopting or making calls.
+   Ended probes are stopped; verified empty owned networks are retired and evidence
+   remains. The earlier intermittent login cause is still a bounded unknown.
 2. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.

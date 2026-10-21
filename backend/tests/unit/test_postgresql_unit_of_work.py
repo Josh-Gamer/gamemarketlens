@@ -254,7 +254,7 @@ def test_authenticated_enter_orders_begin_context_then_facades(
 
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         set_context,
     )
     unit_of_work = PostgresqlAuthenticatedPersistenceUnitOfWork(
@@ -281,8 +281,6 @@ def test_authenticated_enter_orders_begin_context_then_facades(
 
     assert events == [
         "begin",
-        "SET LOCAL statement_timeout = '5s'",
-        "SET LOCAL lock_timeout = '1s'",
         "context",
         "facades_accessible",
     ]
@@ -305,7 +303,7 @@ def test_authenticated_context_failure_exposes_no_facade_and_closes_once(
 
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         reject_context,
     )
 
@@ -326,7 +324,7 @@ def test_authenticated_terminal_semantics_match_generic_uow(
     session, _factory, authenticated_factory = _authenticated_dependencies()
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         lambda _session, _owner: None,
     )
     unit_of_work = PostgresqlAuthenticatedPersistenceUnitOfWork(
@@ -352,7 +350,7 @@ def test_authenticated_explicit_rollback_is_terminal(
     session, _factory, authenticated_factory = _authenticated_dependencies()
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         lambda _session, _owner: None,
     )
     unit_of_work = PostgresqlAuthenticatedPersistenceUnitOfWork(
@@ -375,7 +373,7 @@ def test_authenticated_clean_exit_rolls_back_uncommitted_work(
     session, _factory, authenticated_factory = _authenticated_dependencies()
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         lambda _session, _owner: None,
     )
 
@@ -395,7 +393,7 @@ def test_authenticated_body_exception_propagates_after_cleanup(
     session, _factory, authenticated_factory = _authenticated_dependencies()
     monkeypatch.setattr(
         unit_of_work_module,
-        "set_transaction_local_owner_context",
+        "bind_transaction_authorization",
         lambda _session, _owner: None,
     )
     marker = RuntimeError("synthetic body marker")

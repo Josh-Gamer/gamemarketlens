@@ -281,7 +281,8 @@ def test_private_links_do_not_enter_publication(url: str) -> None:
 
 
 def test_single_immediate_lease_is_shared_across_runtime_instances() -> None:
-    first, second = PdfEngine(), PdfEngine()
+    first, second = PdfEngine(), PdfEngine(render_seconds=16)
+    assert first.render_seconds == 12 and second.render_seconds == 16
     cancellation = threading.Event()
     with first.lease(cancellation):
         with pytest.raises(PdfBusy):

@@ -18,6 +18,7 @@ from game_market_intel.publication.worker import EncodedImage, RenderInput
 
 _SINGLE_RENDER = threading.Lock()
 RENDER_SECONDS = 12.0
+MAX_RENDER_SECONDS = 16.0
 PREPARATION_SECONDS = 24.0
 
 
@@ -34,7 +35,15 @@ class PdfCancelled(PdfUnavailable):
 
 
 class PdfEngine:
-    def __init__(self, assets: IgdbPresentationAssets | None = None) -> None:
+    def __init__(
+        self,
+        assets: IgdbPresentationAssets | None = None,
+        *,
+        render_seconds: int = 12,
+    ) -> None:
+        if type(render_seconds) is not int or render_seconds not in (12, 16):
+            raise ValueError("PDF render deadline is invalid.")
+        self.render_seconds = render_seconds
         self.assets = assets
         self._closed = threading.Event()
         self._guard = threading.Lock()
@@ -84,7 +93,7 @@ class PdfEngine:
             )
         if cancelled.is_set() or self._closed.is_set():
             raise PdfCancelled()
-        remaining = min(RENDER_SECONDS, deadline - time.monotonic())
+        remaining = min(self.render_seconds, deadline - time.monotonic())
         if remaining <= 0:
             raise PdfUnavailable()
         return isolated_render(publication, assets, cancelled, timeout=remaining)
@@ -97,7 +106,11 @@ def isolated_render(
     *,
     timeout: float = RENDER_SECONDS,
 ) -> bytes:
-    if not 0 < timeout <= RENDER_SECONDS or cancelled.is_set():
+    if (
+        type(timeout) not in (int, float)
+        or not 0 < timeout <= MAX_RENDER_SECONDS
+        or cancelled.is_set()
+    ):
         raise PdfCancelled()
     value = RenderInput(
         publication=publication,

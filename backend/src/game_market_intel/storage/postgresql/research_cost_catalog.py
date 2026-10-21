@@ -201,6 +201,8 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v36-product-expiry",
         "gml-security-v37-strategy-timing",
         "gml-security-v38-semantic-validation",
+        "gml-security-v39-product-queue",
+        "gml-security-v40-model-capacity",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

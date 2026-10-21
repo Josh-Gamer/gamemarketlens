@@ -31,6 +31,7 @@ from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from tools.verification.daily_product_pipeline_wire import ProductWire
 from tools.verification.issuer_cutover_pg import NEW, gateway_for
 from tools.verification.itad_fixtures import KEY as ITAD_KEY
+from tools.verification.offline_source_transport import source_transports
 from tools.verification.password_revalidation_cases import ISSUER, issue
 from tools.verification.password_revalidation_http import configured_values
 from tools.verification.private_research_failures import PrivateFixtures
@@ -43,22 +44,6 @@ from tools.verification.strategy_cases import prepare as strategy_prepare
 @contextmanager
 def mock_source_sockets(fixtures):
     """Intercept source HTTP beneath admission; socket guards remain active."""
-
-    async def dispatch(request):
-        provider = {
-            "api.igdb.com": "igdb",
-            "id.twitch.tv": "igdb",
-            "api.isthereanydeal.com": "itad",
-            "opencritic-api.p.rapidapi.com": "opencritic",
-            "www.wikidata.org": "wikidata",
-            "store.steampowered.com": (
-                "steam_reviews"
-                if request.url.path.startswith("/appreviews/")
-                else "steam_store"
-            ),
-        }.get(request.url.host)
-        assert provider is not None, "Unrequested fixture host."
-        return await fixtures.transport(provider).handle_async_request(request)
 
     # Full exceptions here contain only this fresh fictional fixture's data.
     # Keep the app's safe HTTP response unchanged.
@@ -87,10 +72,7 @@ def mock_source_sockets(fixtures):
 
     event.listen(Engine, "handle_error", database_error)
     with (
-        patch(
-            "httpx.AsyncHTTPTransport",
-            side_effect=lambda **_kwargs: httpx.MockTransport(dispatch),
-        ),
+        source_transports(fixtures),
         patch(
             "game_market_intel.api.bff_direct_research_http.diagnostic_research_failure",
             side_effect=traceback.print_exception,
@@ -157,7 +139,19 @@ def prepare(
     session_policy=V2,
     all_accounts=False,
     app_factory_sink=None,
+    values_sink=None,
+    product_queue=False,
+    capacity_accounts=None,
 ):
+    assert type(product_queue) is bool
+    assert capacity_accounts in (None, 20, 50, 100)
+    source_requests = (
+        30 * capacity_accounts
+        if capacity_accounts is not None
+        else 90
+        if capacity_wire is not None or all_accounts
+        else 30
+    )
     assert session_policy in (V2, V3)
     admin, runtime, url, roles, receiver, checker, owners = resources
     active_owners = owners if capacity_wire is not None or all_accounts else owners[:2]
@@ -167,11 +161,14 @@ def prepare(
         root_cost=root,
         cost_configure=configure_local_cost,
         # Existing case: two roots/one child; capacity/automatic: three owners.
-        source_request_limit=90 if capacity_wire is not None or all_accounts else 30,
+        source_request_limit=source_requests,
         # Cumulative occupations retain request maxima, not actual response bytes.
-        # Ninety requests at the largest preparation cap (512 KiB) are finite.
+        # Lifecycle:90 requests; load:30 per fictional account, max100 accounts.
+        # These finite test-only totals retain the512KiB per-request maximum.
         source_byte_limit=(
-            90 * 524_288 if capacity_wire is not None or all_accounts else 2_097_152
+            source_requests * 524_288
+            if capacity_wire is not None or all_accounts
+            else 2_097_152
         ),
         discovery_wikidata=discovery_wikidata,
         source_streams=source_streams,
@@ -248,6 +245,7 @@ def prepare(
             "GMI_BFF_OIDC_ORIGINS": json.dumps([NEW.rstrip("/")]),
             "GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER": ISSUER,
             "GMI_BFF_RESEARCH_MODE": "joint_trial",
+            "GMI_BFF_PRODUCT_QUEUE_ENABLED": "true" if product_queue else "false",
             "GMI_BFF_REPORT_MODEL": "gpt-6-luna",
             "GMI_BFF_RESEARCH_SESSION_POLICY": session_policy,
             "GMI_BFF_ITAD_API_KEY": ITAD_KEY,
@@ -265,6 +263,9 @@ def prepare(
     if visual_fixture is not None or all_accounts:
         values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
         values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
+    if values_sink is not None:
+        # Fictional isolated-fixture configuration, never a process environment.
+        values_sink.append(dict(values))
     config = load_bff_application_configuration(values)
     assert config is not None
     management_wires = []

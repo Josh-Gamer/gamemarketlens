@@ -22,7 +22,11 @@ from game_market_intel.research_reports.product_execution import ProductExecutio
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
 )
-from game_market_intel.storage.persistence_errors import PersistenceConflictError
+from game_market_intel.storage.persistence_errors import (
+    PersistenceConflictError,
+    PersistenceUnavailableError,
+    PersistenceValidationError,
+)
 from game_market_intel.storage.postgresql.daily_product import DailyProductReservation
 from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
@@ -185,10 +189,48 @@ def test_already_closed_product_remains_read_only() -> None:
     closed = before.fail_after_fencing(NOW)
     uow.reset_mock()
     uow.daily_products.read.return_value = closed
+    uow.daily_products.lock_execution.side_effect = PersistenceUnavailableError()
     assert service.close_unfinished(context) == closed
+    uow.daily_products.lock_execution.assert_not_called()
     uow.daily_products.fail_after_fencing.assert_not_called()
     uow.commit.assert_not_called()
     uow.rollback.assert_called_once()
+
+
+def test_cleanup_rechecks_closure_after_acquiring_execution_lock() -> None:
+    service, uow, context = setup()
+    before = service.begin(context, language=None, strategy_enabled=False).attempt
+    closed = before.fail_after_fencing(NOW)
+    uow.reset_mock()
+    uow.daily_products.read.side_effect = [before, closed]
+    assert service.close_unfinished(context) == closed
+    assert uow.daily_products.read.call_count == 2
+    calls = [str(call[0]) for call in uow.mock_calls]
+    assert calls.index("rollback") < calls.index("daily_products.lock_execution")
+    uow.daily_products.lock_execution.assert_called_once()
+    uow.daily_products.fail_after_fencing.assert_not_called()
+    uow.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("invalid", ["missing", "digest", "owner"])
+def test_cleanup_precheck_preserves_owner_and_request_binding(invalid: str) -> None:
+    service, uow, context = setup()
+    before = service.begin(context, language=None, strategy_enabled=False).attempt
+    uow.reset_mock()
+    uow.daily_products.read.return_value = before.fail_after_fencing(NOW)
+    expected: type[Exception] = PersistenceConflictError
+    if invalid == "missing":
+        uow.daily_products.read.return_value = None
+    elif invalid == "digest":
+        context = ProductExecutionContext(OWNER, context.attempt_id, "c" * 64)
+    else:
+        uow.owner_user_id = uuid4()
+        expected = PersistenceValidationError
+    with pytest.raises(expected):
+        service.close_unfinished(context)
+    uow.daily_products.lock_execution.assert_not_called()
+    uow.daily_products.fail_after_fencing.assert_not_called()
+    uow.commit.assert_not_called()
 
 
 def test_owned_status_is_read_only_and_does_not_refresh_a_lease() -> None:

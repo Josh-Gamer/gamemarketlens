@@ -27,6 +27,9 @@ from game_market_intel.research_reports.automatic_collection_run import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticCollectionInput,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.sources.igdb_competitive_profile import (
@@ -162,7 +165,9 @@ def test_repository_phase_operations_preserve_owner_session_and_scope(
         pytest.raises((ResearchCostUnavailable, SessionAuthorizationRequired)),
     ):
         if action == "register":
-            repo.register_automatic_target(execution, initial, b"unread", prior.run_id)
+            repo.register_automatic_target(
+                Mock(spec=AutomaticCollectionInput, execution=execution), prior.run_id
+            )
         elif action == "read":
             repo.read_automatic_phase(execution, initial, prior.run_id)
         else:

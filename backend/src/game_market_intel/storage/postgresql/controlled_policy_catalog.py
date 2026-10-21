@@ -75,7 +75,15 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v38-semantic-validation":
+    if profile == "gml-security-v40-model-capacity":
+        from game_market_intel.storage.postgresql import model_capacity_catalog
+
+        model_capacity_catalog.admit_model_capacity_catalog(connection)
+    elif profile == "gml-security-v39-product-queue":
+        from game_market_intel.storage.postgresql import product_queue_catalog
+
+        product_queue_catalog.admit_product_queue_catalog(connection)
+    elif profile == "gml-security-v38-semantic-validation":
         from game_market_intel.storage.postgresql import semantic_validation_catalog
 
         semantic_validation_catalog.admit_semantic_validation_catalog(connection)

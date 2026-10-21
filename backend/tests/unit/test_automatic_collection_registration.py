@@ -16,6 +16,7 @@ from game_market_intel.research_reports.automatic_collection_run import (
     AutomaticCollectionRun,
     parse_collection_run,
 )
+from game_market_intel.research_reports.automatic_strategy_inputs import prepare_target
 from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
@@ -107,7 +108,7 @@ def test_repository_validates_acknowledgement_without_committing() -> None:
         return_value=receipt().model_dump(mode="json"),
     ) as call:
         actual = register_target(
-            session, execution, initial, originals(NOW)[0], UUID(int=10)
+            session, prepare_target(execution, initial, originals(NOW)[0]), UUID(int=10)
         )
     assert actual == receipt()
     session.commit.assert_not_called()
@@ -133,9 +134,7 @@ def test_repository_rejects_different_acknowledgement(field: str, value: str) ->
     ):
         register_target(
             Mock(spec=Session),
-            execution,
-            target(execution),
-            originals(NOW)[0],
+            prepare_target(execution, target(execution), originals(NOW)[0]),
             UUID(int=10),
         )
 
@@ -153,9 +152,7 @@ def test_acknowledgement_budget_hash_must_match_execution() -> None:
     ):
         register_target(
             Mock(spec=Session),
-            execution,
-            target(execution),
-            originals(NOW)[0],
+            prepare_target(execution, target(execution), originals(NOW)[0]),
             UUID(int=10),
         )
 

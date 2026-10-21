@@ -66,6 +66,9 @@ from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepo
 from game_market_intel.storage.report_history_ports import (
     AuthenticatedAutomaticReportRepository,
 )
+from game_market_intel.storage.report_history_snapshot import (
+    StoredAutomaticReportSnapshot,
+)
 
 
 class StrategyUnitOfWork(Protocol):
@@ -324,34 +327,53 @@ class OwnedStrategyService:
         )
         binding = fingerprint([str(owner), request.model_dump(mode="json")])
         product = bind_product_operation(self._factory, owner, "strategy", run_id)
+        # Parse authorized snapshots before taking a scarce model queue permit.
+        # Time-sensitive bundle/source checks still run after queueing.
+        with self._factory(owner) as uow:
+            plan = uow.strategy.plan()
+            if plan is None or (
+                expected_plan_sha256 is not None and plan.sha256 != expected_plan_sha256
+            ):
+                raise ResearchCostUnavailable()
+            captured = {
+                row.report_id: uow.automatic_reports.read_active_snapshot(row.report_id)
+                for row in request.selections
+            }
+            uow.rollback()
+        plan.require_current(owner, self._clock())
+        originals = {}
+        for key, snapshot in captured.items():
+            if type(snapshot) is not StoredAutomaticReportSnapshot:
+                raise ResearchCostUnavailable()
+            originals[key] = snapshot.validate().report_json_bytes
         if self._queue is not None:
             self._queue.acquire(owner, "strategy", run_id, cancelled=cancelled)
         commit_attempted = False
         try:
-            # Admission is checked again after leaving the durable queue.
+            bundle = build_bundle(
+                request, originals, plan.source_grants, now=self._clock()
+            )
+            if (
+                bundle.synthetic != plan.cost.synthetic
+                or not any(row.model_allowed for row in bundle.evidence)
+                or cancelled()
+            ):
+                raise ResearchCostUnavailable()
+            # Validation is not authority: recheck all inputs under original locks.
             with self._factory(owner) as uow:
                 uow.daily_products.lock_execution(required=product is not None)
-                plan = uow.strategy.plan()
-                if plan is None or (
-                    expected_plan_sha256 is not None
-                    and plan.sha256 != expected_plan_sha256
-                ):
+                if uow.strategy.plan() != plan:
                     raise ResearchCostUnavailable()
                 plan.require_current(owner, self._clock())
-                originals = {
-                    row.report_id: uow.automatic_reports.read_active(
-                        row.report_id
-                    ).report_json_bytes
-                    for row in request.selections
-                }
-                bundle = build_bundle(
-                    request, originals, plan.source_grants, now=self._clock()
-                )
-                if (
-                    bundle.synthetic != plan.cost.synthetic
-                    or not any(row.model_allowed for row in bundle.evidence)
-                    or cancelled()
-                ):
+                for key, snapshot in captured.items():
+                    current = uow.automatic_reports.read_active_snapshot(key)
+                    if (
+                        type(snapshot) is not StoredAutomaticReportSnapshot
+                        or type(current) is not StoredAutomaticReportSnapshot
+                        or not snapshot.unchanged(current)
+                    ):
+                        raise ResearchCostUnavailable()
+                if cancelled():
                     raise ResearchCostUnavailable()
                 receipt = uow.strategy.command(
                     report_id,

@@ -21,6 +21,9 @@ from game_market_intel.services.owned_strategy import (
     StrategyExecutionFailed,
     StrategyView,
 )
+from game_market_intel.storage.report_history_snapshot import (
+    StoredAutomaticReportSnapshot,
+)
 from tools.verification.strategy_fixtures import originals, request_for
 
 if TYPE_CHECKING:
@@ -46,9 +49,12 @@ def test_execution_deadline_starts_after_queue_and_still_expires(
     unit.__enter__.return_value = unit
     unit.strategy.plan.return_value = policy
     by_id = dict(zip((row.report_id for row in request.selections), raw, strict=True))
-    unit.automatic_reports.read_active.side_effect = lambda key: Mock(
-        report_json_bytes=by_id[key]
-    )
+    snapshots = {
+        key: StoredAutomaticReportSnapshot({"report_id": key}, (), OWNER)
+        for key in by_id
+    }
+    raw_by_snapshot = {snapshots[key]: value for key, value in by_id.items()}
+    unit.automatic_reports.read_active_snapshot.side_effect = snapshots.__getitem__
 
     def command(report: str, run: UUID, action: str, **values: Any) -> Mock:
         return Mock(state="reserved" if action == "reserve" else "completed")
@@ -81,6 +87,11 @@ def test_execution_deadline_starts_after_queue_and_still_expires(
 
     with (
         authorization_scope(proof),
+        patch.object(
+            StoredAutomaticReportSnapshot,
+            "validate",
+            lambda snapshot: Mock(report_json_bytes=raw_by_snapshot[snapshot]),
+        ),
         patch(
             "game_market_intel.services.owned_strategy.time.monotonic",
             side_effect=lambda: elapsed[0],

@@ -23,6 +23,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
 )
 from game_market_intel.api.bff_http_common import await_owned
 from game_market_intel.api.bff_http_resources import BffHttpResources
+from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
 from game_market_intel.api.bff_report_continuation_http import (
     build_report_continuation_router,
 )
@@ -49,12 +50,18 @@ type BffContinuationResourceFactory = Callable[
 ]
 
 
+type BffProductWorkerFactory = Callable[
+    [BffDirectResearchRuntime], AbstractAsyncContextManager[BffProductJobWorker]
+]
+
+
 def create_report_bff_app(
     config: BffAuthenticationHttpConfig | None = None,
     *,
     runtime_factory: BffReportResourceFactory | None = None,
     research_runtime_factory: BffResearchResourceFactory | None = None,
     continuation_runtime_factory: BffContinuationResourceFactory | None = None,
+    product_worker_factory: BffProductWorkerFactory | None = None,
     password_policy_from_database: bool = False,
 ) -> FastAPI:
     selected = BffAuthenticationHttpConfig() if config is None else config
@@ -67,10 +74,13 @@ def create_report_bff_app(
     selected = replace(selected)
     if (
         selected.mode != "disabled"
-        and continuation_runtime_factory is not None
+        and (
+            continuation_runtime_factory is not None
+            or product_worker_factory is not None
+        )
         and research_runtime_factory is None
     ):
-        raise ValueError("Continuation requires the direct research factory.")
+        raise ValueError("Research dependents require the direct research factory.")
     resources = (
         BffHttpResources[BffReportHistoryRuntime]()
         if selected.mode == "auth0"
@@ -78,6 +88,7 @@ def create_report_bff_app(
     )
     direct_runtime: BffDirectResearchRuntime | None = None
     continuation_runtime: BffReportContinuationRuntime | None = None
+    product_worker: BffProductJobWorker | None = None
 
     @asynccontextmanager
     async def borrow_continuation() -> AsyncIterator[BffReportContinuationRuntime]:
@@ -120,7 +131,7 @@ def create_report_bff_app(
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        nonlocal direct_runtime, continuation_runtime
+        nonlocal direct_runtime, continuation_runtime, product_worker
         del application
         if selected.mode == "disabled":
             yield
@@ -178,20 +189,43 @@ def create_report_bff_app(
                                 )
                             continuation.require_available()
                             continuation_runtime = continuation
+                        if product_worker_factory is not None:
+                            worker = await research_resources.enter_async_context(
+                                product_worker_factory(direct)
+                            )
+                            if type(worker) is not BffProductJobWorker:
+                                raise RuntimeError("Product worker is unavailable.")
+                            product_worker = worker
                     resources.runtime = runtime
                     yield
                 finally:
+                    # Refuse new HTTP borrows immediately, before waiting on SQL.
+                    resources.runtime = None
                     try:
-                        await resources.quiesce()
+                        try:
+                            if product_worker is not None:
+                                await await_owned(
+                                    product_worker.quiesce, check_cancelled=False
+                                )
+                        finally:
+                            await resources.quiesce()
                     finally:
                         try:
                             try:
-                                if continuation_runtime is not None:
-                                    await await_owned(
-                                        continuation_runtime.aclose,
-                                        check_cancelled=False,
-                                    )
+                                try:
+                                    if product_worker is not None:
+                                        await await_owned(
+                                            product_worker.aclose,
+                                            check_cancelled=False,
+                                        )
+                                finally:
+                                    if continuation_runtime is not None:
+                                        await await_owned(
+                                            continuation_runtime.aclose,
+                                            check_cancelled=False,
+                                        )
                             finally:
+                                product_worker = None
                                 continuation_runtime = None
                                 direct_runtime = None
                                 await await_owned(
