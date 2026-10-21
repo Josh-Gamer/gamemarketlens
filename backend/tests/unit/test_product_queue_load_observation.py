@@ -73,7 +73,7 @@ def test_malformed_response_still_fails_instead_of_becoming_a_refusal() -> None:
 
 def readable_responses(state: str = "completed") -> list[httpx.Response]:
     report = None if state == "failed" else "report-0123456789ab"
-    status = dict(
+    status: dict[str, object] = dict(
         operation="research_job_status",
         request_id=str(UUID(int=1)),
         state=state,
@@ -100,7 +100,9 @@ def readable_responses(state: str = "completed") -> list[httpx.Response]:
 
 
 @pytest.mark.parametrize("state", ["completed", "partial", "failed"])
-def test_terminal_readability_keeps_partial_and_failure_distinct(state, monkeypatch):
+def test_terminal_readability_keeps_partial_and_failure_distinct(
+    state: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # Both clocks are in the driver; latency includes polling lag and HTTP bytes.
     ticks = iter([20.0, 21.0, 22.0, 23.0, 25.0])
     monkeypatch.setattr(
@@ -131,15 +133,13 @@ def test_terminal_readability_keeps_partial_and_failure_distinct(state, monkeypa
 
 
 @pytest.mark.parametrize("failure", ["timeout", "503", "binding", "cache", "missing"])
-def test_read_failure_never_becomes_success_or_a_zero_latency(failure):
+def test_read_failure_never_becomes_success_or_a_zero_latency(failure: str) -> None:
     responses = readable_responses()
-    if failure == "timeout":
-        responses[1] = httpx.ReadTimeout("private failure details")
-    elif failure == "503":
+    if failure == "503":
         responses[1] = httpx.Response(503)
     elif failure == "cache":
         responses[1].headers["cache-control"] = "public"
-    else:
+    elif failure != "timeout":
         payload = responses[1].json()
         if failure == "binding":
             payload["data"]["summary"]["report_id"] = "report-ffffffffffff"
@@ -148,7 +148,10 @@ def test_read_failure_never_becomes_success_or_a_zero_latency(failure):
         responses[1] = httpx.Response(
             200, headers={"cache-control": "no-store"}, json=payload
         )
-    request_call = Mock(side_effect=responses)
+    side_effects: list[httpx.Response | httpx.ReadTimeout] = list(responses)
+    if failure == "timeout":
+        side_effects[1] = httpx.ReadTimeout("private failure details")
+    request_call = Mock(side_effect=side_effects)
     result = observe_readable_result(
         request_call,
         owner=0,

@@ -15,7 +15,7 @@ from game_market_intel.authentication.password_revalidation import (
     PasswordObservation,
     PasswordRevalidationUnavailable,
 )
-from tools.verification.product_queue_linux import event_records
+from tools.verification.product_queue_events import event_records
 from tools.verification.product_queue_password_transport import password_transport
 
 MANAGEMENT = ManagementConfiguration(

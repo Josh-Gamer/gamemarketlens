@@ -4,6 +4,7 @@ import asyncio
 import json
 from contextvars import ContextVar
 from functools import partial
+from typing import TYPE_CHECKING
 from unittest.mock import Mock, patch
 
 import pytest
@@ -90,7 +91,10 @@ def test_invalid_bound_never_changes_executor(limit: int) -> None:
     "case", ["renewed", "refused", "unavailable", "cancelled", "lock_timeout"]
 )
 def test_renewal_observation_preserves_result_failure_and_identity(case: str) -> None:
-    from tests.unit.test_product_job_start import prepared
+    if TYPE_CHECKING:
+        from test_product_job_start import prepared
+    else:
+        from tests.unit.test_product_job_start import prepared
 
     claim, _plan = prepared()
     worker = object.__new__(BffProductJobWorker)

@@ -5,14 +5,15 @@ below remains historical evidence, not current production capacity acceptance.
 
 ## Product queue proposal — October18
 
-**Local implementation approved; production not adopted.** Original design baseline 52510cab;
+**Implementation delivered; production adoption approved in principle, not executed.**
+Original design baseline 52510cab;
 [runtime baseline](runtime-baseline.md#hosting-and-cost) owns the adopted compute
 plan. The user's later October 18 instruction requests measurements and bounded
 queue implementation for public multi-user scenarios; 20 users is an example,
-not a fixed product ceiling. The candidate values below are comparison points,
-not approved production limits. Measure bursts of 20/50/100 accounts and sustained
-arrivals before freezing capacity. Production migration, permissions and limits
-still need an exact independently approved window. Public registration and current
+not a fixed product ceiling. The selected settings below now have production
+adoption approval; isolated burst/sustained evidence supports the choice without
+proving an optimum. Exact migration/permission and live-call windows remain
+separate execution boundaries. Public registration and current
 account/model/source protections remain unchanged. No new worker service or paid
 subscription is proposed.
 
@@ -38,9 +39,21 @@ by the material CI; no local full-suite pass is claimed.
 
 Production settings are unchanged. The queue UI's three-language 100%/200%,
 keyboard and narrow-screen checks are complete within the synthetic fixture scope.
-Coherent Git / actual CI / automatic deployment, production preflight and separately
-approved adoption/live evidence remain open. Earlier two-progress values and dated
-measurements are historical comparison inputs, not current limits.
+Material 532c9e7a was pushed through the feature/fast-forward path. CI855 stopped
+at complete typing before tests/builds: a test import reached the same fixture
+under two module names. Correcting the import graph also exposed five test-only
+annotation errors. The event parser now has one lightweight owner; its algorithm
+and failure assertions are unchanged. Eleven worker-observation and sixteen
+parser/readability cases pass; five-file Ruff and complete Linux typing (1,377
+files) pass locally. The original CI and local discovery failures remain retained;
+corrected actual CI and automatic deployment are still required.
+
+The user subsequently approved applying the capacity conclusions to production.
+Proceed toward product 6/model-permit 3 and explicit PDF 16s with the unchanged
+source and monetary controls. Before writing, freeze and verify exact migration,
+control before-values and restoration steps; separately identify any new privilege
+or paid-call scope not covered by that approval. No closed live window is reopened.
+Earlier two-progress values and dated measurements remain historical inputs.
 
 ### Pre-queue constraints and measured gap
 

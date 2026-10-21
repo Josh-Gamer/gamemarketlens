@@ -32,30 +32,10 @@ from tools.verification.opencritic_pg_flow import GENERATE
 from tools.verification.product_job_endpoint_cases import CONFIGURE, CONTROL
 from tools.verification.product_job_schema_cases import rejected
 from tools.verification.product_job_terminal_cases import write_fixture
+from tools.verification.product_queue_events import event_records
 from tools.verification.product_queue_readback import record as record_readback
 from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, SEARCH
-
-
-def event_records(content):
-    """Read every complete event, including adjacent pre-fix JSON records.
-
-    Reject truncated or mixed event data; never discard a failed event to make a
-    completed workload pass. Ordinary server log lines are outside this stream.
-    """
-    decoder = json.JSONDecoder()
-    records = []
-    for line in content.splitlines():
-        if not line.startswith('{"event":'):
-            continue
-        remaining = line
-        while remaining:
-            value, end = decoder.raw_decode(remaining)
-            if type(value) is not dict or type(value.get("event")) is not str:
-                raise ValueError("Invalid queue verification event.")
-            records.append(value)
-            remaining = remaining[end:].lstrip()
-    return records
 
 
 class Fixture:

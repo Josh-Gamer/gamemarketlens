@@ -102,7 +102,7 @@ not an instruction to finish every file. Do not resume exhaustive review.
    owns detailed test results, failures, receipts and proposed adoption scope;
    do not repeat its execution history here. A/B's completed paid acceptance is
    retained. No hosted stress or real-provider window is open; production settings
-   are unchanged and production queue/schema adoption is not approved.
+   are unchanged; no exact new migration or live-call window has begun.
 
    SC39/SC40 migration, restricted permissions, burst/overload, expiry, cancellation,
    restart/checkpoint recovery, owner isolation and complete/partial/failed accounting
@@ -140,8 +140,12 @@ not an instruction to finish every file. Do not resume exhaustive review.
    contributes but is not the sole identified cause. This is one offline baseline,
    not hosted scale acceptance. Queue UI acceptance now covers three languages,
    actual 100%/200%, keyboard and 320/390/640 reflow with synthetic server states.
-   Material CI/delivery and hosted adoption remain open. Freeze exact production
-   differences and obtain the combined approval before adopting or making calls.
+   Material 532c9e7a is pushed; CI855 failed during typing before tests/builds.
+   The test import/annotation repair passes focused checks and complete local
+   Linux typing; corrected actual CI/deployment remain open. The user approved
+   applying the capacity conclusions to production. Freeze/read back exact
+   differences and recovery before writing; identify separately uncovered
+   migration privileges or paid-call scope without reopening old windows.
    Ended probes are stopped; verified empty owned networks are retired and evidence
    remains. The earlier intermittent login cause is still a bounded unknown.
 2. Continue C/D, quality-workflow comparison, security and architecture assessment
