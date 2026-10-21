@@ -3294,9 +3294,16 @@ at12:33UTC. They must not be attributed to the later durable-queue runtime.
 - For request74495666-cb07-449f-bf54-638f3c62bb40, nine retained server events show
   start07:53:39.753590, disconnect at6162ms and HTTP400 send-complete at6643ms.
   application_cancelled=false; browser delivery remains unknown. This proves a
-  server-observed disconnect, not its browser/network cause. Earlier independent
-  no-model/no-save and released-hold evidence is retained, not remeasured by these
-  logs. The07:52:44 Steam age handoff remains a normal separate interaction.
+  server-observed disconnect, not its initiating cause. Local Clash/Mihomo proxy
+  or egress instability is a candidate alongside browser-initiated abort and
+  service-side termination. The server flag does not rule out a browser abort;
+  HTTP400 sent after the disconnect does not prove the server initiated it.
+  Attribution needs contemporaneous target-connection/proxy or browser network
+  evidence correlated with this request. Neither today's proxy state nor a later
+  successful retry establishes the historical cause. No proxy configuration is
+  changed. Earlier independent no-model/no-save and released-hold evidence is
+  retained, not remeasured by these logs. The07:52:44 Steam age handoff remains a
+  normal separate interaction.
 - The session boundary, session manager, joint workspace and supplement component
   have unchanged bytes between that runtime and0b17. Ordinary foreground return
   makes a soft session check without changing execution ownership; hard session
@@ -3310,11 +3317,28 @@ at12:33UTC. They must not be attributed to the later durable-queue runtime.
   Both receipts remain. These tests simulate visibility events, not a native
   Alt+Tab or the historical network. No runtime cancellation defect is established,
   so no security/lifecycle change is made on that unproven premise.
+- Existing current-runtime recovery tests are reused: durable job states distinguish
+  accepted/queued from started processing; exact refusal evidence means not accepted.
+  A lost response retains its request reference, recovers by GET and never repeats
+  the POST. Unavailable/404 reads cannot establish no execution, cancellation,
+  zero fees or success. Account-scoped discovery finds accepted work after reload,
+  even without a browser journal. Three-language UI tests distinguish current
+  server state from last-confirmed state and tell users not to resubmit merely to
+  find a task. These checks cover product behavior under simulated connection loss,
+  not Clash/Mihomo itself or the historical browser's received screen.
 
 Current failure evidence, unknown costs and saved results remain intact. These
 checks made no new model/source call, report, translation or acceptance window.
-Full suites for the new regression are CI-owned; unchanged reader/PDF acceptance
-is reused. First historical-risk disposition, C/D and remaining Goal work stay open.
+Full CI866 on e339748d65d29fe65dfa5cd02ae1443f9262bcff passed: 15,686 backend
+cases with two existing skips, both full typing targets, offline CLI with zero
+provider calls, 1,734 frontend cases (including the four new continuity cases),
+162 extension cases and all required builds/loader checks. The reused recovery
+suites also passed in this run. Normal Auto-Deploy dep-dbchma9srm7s73d19m6g reached
+Live at that exact commit; independent readiness at20:07:24UTC returned204 with
+no-store. No manual deployment, runtime-byte change or production-control change
+was needed for this test/documentation batch. Unchanged reader/PDF acceptance is
+reused; no new visual, native Alt+Tab or real-network reproduction is claimed. First
+historical-risk disposition, C/D and remaining Goal work stay open.
 
 **Supplier read-only check, October21.** The existing OpenAI project shows Standard
 as its default tier, and gpt-6-luna inherits2,000,000TPM/5,000RPM (50,000IPM) from

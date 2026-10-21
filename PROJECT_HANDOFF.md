@@ -59,9 +59,11 @@ CI865 and reached Live0b17d6d5 after the approved single deployment; independent
 readiness and saved A-report readback passed. Internal partial state, validation
 and fees remain intact. A's exact draft confirms the sixth finding's conflicting
 evidence roles and five retained findings; its Chinese response is nonempty.
-The later disconnect is confirmed, but Alt+Tab causation and the historical
-screen state remain unproved. Four integrated visibility/session/recovery tests
-and frontend typing pass; the bounded diagnosis is at the same checkpoint.
+The later disconnect is confirmed; Alt+Tab, local Clash/Mihomo/egress instability,
+frontend abort and service termination remain distinct unproved cause candidates.
+The historical screen state is unknown. Full CI866 passes, including the four
+new visibility/session/recovery cases and existing accepted/unknown/no-redispatch
+checks; bounded evidence and remaining gaps are at the same checkpoint.
 First unknown-fee audited disposition remains open; no unknown cost was changed
 to zero. Source/access/quotas remain unchanged.
 
