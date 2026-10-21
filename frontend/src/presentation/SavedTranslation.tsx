@@ -21,7 +21,7 @@ export function SavedTranslation({ value, unitId, original, originalLanguage }: 
     {missing && <small className={styles.notice}>{copy(!missing.modelEligible
       ? "Original text · translation is unavailable for this source."
       : presentation?.version === "joint-report-translation-v3"
-        ? "Original text · this passage or a supporting translation could not be verified."
+        ? "Original text · no checked translation is available for this passage."
         : "Original text · omitted from this older saved translation.")}</small>}
   </>;
   return <div className={styles.translation} lang={presentation!.language}>

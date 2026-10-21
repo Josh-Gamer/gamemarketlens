@@ -1,4 +1,5 @@
 import type { ReportLanguage } from "./reportLanguage";
+import { ReadingNotes, analysisReadingNotes } from "./presentation/ReportReadingNotes";
 import { ReportTime } from "./presentation/ReportTime";
 import { utcNoteTimestamps } from "./presentation/format";
 import type { ReviewedFinding, StrategyFigure, StrategyPresentation, Wording } from "./strategyWire";
@@ -88,8 +89,8 @@ function Figure({ figure: f, language, onInspect, prefix }: { figure: StrategyFi
     </details>
   </figure>;
 }
-export function StrategySection({ value, language, prefix, section, onInspect, onNavigate, criticMetrics = [] }: ReaderProps & {
-  section: string; onInspect: Inspect; onNavigate?: (section: string) => void; criticMetrics?: readonly string[];
+export function StrategySection({ value, language, prefix, section, onInspect, onNavigate, criticMetrics = [], showReadingNotes = true }: ReaderProps & {
+  section: string; onInspect: Inspect; onNavigate?: (section: string) => void; criticMetrics?: readonly string[]; showReadingNotes?: boolean;
 }) {
   const rows = value.findings.filter(r => r.finding.section === section ||
     section === "executive_summary" && value.executive_finding_ids.includes(r.finding.finding_id));
@@ -100,10 +101,7 @@ export function StrategySection({ value, language, prefix, section, onInspect, o
   const partial = value.version === "strategy-reader-v3" && value.partial && section === "executive_summary";
   if (!rows.length && !figures.length && !extra && !partial) return null;
   return <StrategyCitations value={value}><div className={styles.section}>
-    {partial && <p className={styles.scope}>{strategyText(language,
-      "Analysis partially completed. Only validated findings are shown; invalid findings or summary links were omitted. Valid saved evidence remains available.",
-      "分析部分完成。仅展示已通过校验的结论；无效的结论或摘要引用已省略，有效的已保存证据仍可查看。",
-      "分析部分完成。僅展示已通過校驗的結論；無效的結論或摘要引用已省略，有效的已儲存證據仍可查看。")}</p>}
+    {partial && showReadingNotes && <ReadingNotes notes={analysisReadingNotes(value, language)} language={language} />}
     {rows.map(r =>
     <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect}
       prefix={prefix} brief={section === "executive_summary" && r.finding.section !== section}

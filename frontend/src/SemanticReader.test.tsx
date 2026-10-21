@@ -55,7 +55,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("reads partial %s analysis with navig
   const before = JSON.stringify(value);
   const field = language === "en" ? "en" : language === "zh-CN" ? "zh_cn" : "zh_tw";
   const row = value.findings[0], notices = {
-    en: "Analysis partially completed.", "zh-CN": "分析部分完成。", "zh-TW": "分析部分完成。",
+    en: "The report is ready to read with the notes below.", "zh-CN": "可以阅读报告，请留意以下说明。", "zh-TW": "可以閱讀報告，請留意以下說明。",
   };
   const view = render(<StrategySection value={value} language={language} prefix="semantic"
     section="executive_summary" onInspect={inspect} onNavigate={navigate} />);
@@ -81,7 +81,7 @@ it("keeps the partial notice and saved charts when no analysis finding survives"
   expect(value.findings).toHaveLength(0);
   const view = render(<StrategySection value={value} language="en" prefix="semantic"
     section="executive_summary" onInspect={vi.fn()} />);
-  expect(screen.getByText(/Analysis partially completed/)).toBeVisible();
+  expect(screen.getByText("The report is ready to read with the notes below.")).toBeVisible();
   view.rerender(<StrategySection value={value} language="en" prefix="semantic"
     section="pricing_and_promotions" onInspect={vi.fn()} />);
   expect(screen.getByText("Price (USD)")).toBeVisible();
@@ -117,11 +117,11 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("shows %s partial summary without inv
   const view = render(<StrategySection value={value} language={language} prefix="summary-gap"
     section="executive_summary" onInspect={vi.fn()} />);
   const omitted = {
-    en: "invalid findings or summary links were omitted",
-    "zh-CN": "无效的结论或摘要引用已省略",
-    "zh-TW": "無效的結論或摘要引用已省略",
+    en: "Some analysis notes were not included.",
+    "zh-CN": "部分分析说明未收录。",
+    "zh-TW": "部分分析說明未收錄。",
   };
-  expect(screen.getByText(omitted[language], { exact: false })).toBeVisible();
+  expect(screen.getAllByText(omitted[language])[0]).toBeVisible();
   const row = value.findings[0];
   view.rerender(<StrategySection value={value} language={language} prefix="summary-gap"
     section={row.finding.section} onInspect={vi.fn()} />);

@@ -144,7 +144,8 @@ def test_owned_tasks_keep_true_state_private_bounds_and_passive_reads(
                     secure(listing)
                 jobs.cancel.assert_not_called()
                 jobs.reauthorize.assert_not_called()
-                requests.read.assert_not_called()
+                # Only a terminal saved result reads its same-owner execution receipt.
+                requests.read.assert_called_once_with(owner, REQUEST)
                 jobs.accept_report.assert_not_called()
                 jobs.start_report.assert_not_called()
                 headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}

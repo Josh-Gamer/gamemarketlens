@@ -20,6 +20,14 @@ export function recoveryMessage(row: ProductRecovery): string {
     if (row.failure?.code === "response_timeout") return "The request status check timed out. The task may still be running.";
     return "The request status could not be read. No new research was started.";
   }
+  if (row.status?.state === "partial") {
+    const outcome = row.status.operation === "research_job_status" ? row.status.reading_outcome :
+      row.status.stages.some(stage => stage.state === "uncertain") ? undefined :
+      row.status.stages.every(stage => ["complete", "output_received"].includes(stage.state)) ? "outputs_received" : "interrupted";
+    if (outcome === "outputs_received") return "Report saved. You can start reading. Open the report for notes on content not included or passages kept in the original language.";
+    if (outcome === "interrupted") return "Processing ended before all requested work was ready. The saved report is available to read; no automatic retry is scheduled.";
+    return PRODUCT_REQUEST_MESSAGES.research_product_partial;
+  }
   if (row.status?.operation === "research_job_status") {
     if (productPending(row.status) && row.status.cancellation_requested_at)
       return "Cancellation requested. Waiting for server confirmation; saved work and charges are retained.";
@@ -29,7 +37,6 @@ export function recoveryMessage(row: ProductRecovery): string {
     if (message) return message;
   }
   if (row.status?.state === "completed") return "Request completed. Saved results are available.";
-  if (row.status?.state === "partial") return "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.";
   if (row.status?.state === "failed") return "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.";
   if (row.reads >= 60) return "Automatic status checks have paused. You can check the same request again.";
   return "The request is still running on the server. This page only checks its status.";
@@ -42,7 +49,7 @@ const PHASE_MESSAGES: Readonly<Record<ProductJobPhase, string>> = {
 };
 const STATE_LABELS: Readonly<Record<ProductJobState, string>> = {
   queued: "Waiting in queue", processing: "Processing", awaiting_auth: "Confirmation needed",
-  recovering: "Recovering saved work", completed: "Completed", partial: "Partially completed",
+  recovering: "Recovering saved work", completed: "Completed", partial: "Saved report available",
   failed: "Failed", cancelled: "Cancelled", expired: "Waiting time expired"
 };
 const KIND_LABELS = { report: "Report research", translation: "Report translation", strategy: "Strategic analysis" };

@@ -56,9 +56,9 @@ def test_semantic_pdf_retains_valid_findings_and_partial_notice(
     pages = [page.extract_text() for page in pdf.pages]
     compact = "".join("".join(pages).split())
     notice = {
-        "en": "Analysis partially completed.",
-        "zh-CN": "分析部分完成。",
-        "zh-TW": "分析部分完成。",
+        "en": "Report saved. You can start reading.",
+        "zh-CN": "报告已保存，可以开始阅读。",
+        "zh-TW": "報告已儲存，可以開始閱讀。",
     }[language]
     assert ("".join(notice.split()) in compact) is (fault is not None)
     assert "[[N:" not in compact and "Invalid999" not in compact

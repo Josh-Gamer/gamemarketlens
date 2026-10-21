@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
+import { ReadingNotes, analysisReadingNotes, translationReadingNotes } from "./presentation/ReportReadingNotes";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { ReportTime } from "./presentation/ReportTime";
 import Button from "./components/ui/button";
@@ -21,7 +22,7 @@ import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
-import { REPORT_LANGUAGE_NAMES, missingReaderTranslations } from "./reportLanguage";
+import { REPORT_LANGUAGE_NAMES } from "./reportLanguage";
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
@@ -135,7 +136,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   const criticProjection = value.critic_evidence?.projection;
   const criticMetrics = [criticProjection?.top_critic_average, criticProjection?.all_numeric_review_average,
     criticProjection?.critics_recommend_percent].filter((metric): metric is string => typeof metric === "string");
-  const missingTranslations = missingReaderTranslations(value);
+  const readingNotes = [...analysisReadingNotes(strategy.unconfirmed ? null : strategy.data?.analysis, strategyLanguage),
+    ...translationReadingNotes(value, strategyLanguage)];
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
@@ -158,14 +160,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       <UiText text={"Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again."}
         values={{ language: REPORT_LANGUAGE_NAMES[value.presentation.language] }} />
     </p>}
-    {missingTranslations.some(row => row.modelEligible) && <p className="gml-status-banner">
-      <UiText text={value.presentation?.version === "joint-report-translation-v3"
-        ? "Translation is partial: some passages could not be verified. Valid translations and original text remain available."
-        : "Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available."} />
-    </p>}
-    {missingTranslations.some(row => !row.modelEligible) && <p className="gml-status-banner">
-      <UiText text={"Translation is partial: some sources do not permit model translation. Original text is still available."} />
-    </p>}
+    <ReadingNotes notes={readingNotes} language={strategyLanguage}
+      saved={!!saved || capture?.kind === "protected" && capture.value.status === "saved"} />
     {value.descriptor.steam_supplement && <p className="gml-report-note"><UiText text={"Browser supplement received: "} /><ReportTime value={value.descriptor.steam_supplement.received_at} /><UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
         " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}
       {" "}<UiText text={"This is not a same-scope regeneration."} /></p>}
@@ -205,7 +201,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
           {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
-            prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics}
+            prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics} showReadingNotes={false}
             onNavigate={section => jump(idPrefix + "-" + section)}
             onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
           <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>

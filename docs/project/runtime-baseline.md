@@ -4,16 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current schema and restored controls — October21 UTC:** SC39/r6pq0070 is
-installed and its exact catalog/ACL readback passed. Capacity activation failed:
-the application queue flag was omitted, so the live sample used the synchronous
-path. Recovery independently confirmed queue acceptance/claiming off, model/fee2,
-PDF absent/default12, zero active work and unchanged A/B admission/daily rules.
-Code759e0ebd is Live; readiness204. The
-[capacity record](queue-fairness-capacity.md#acceptance-rollout-and-restoration)
-owns the failed sample, retained partial report, USD0.011830025 actual cost,
-remaining unknown hold and exact recovery evidence. Neither queue adoption nor
-hosted PDF16 acceptance is complete. SC40 was not applied.
+**Current capacity controls — October21,16:29UTC observation:** SC39/r6pq0070
+catalog/ACL readback passed. Code47665c1b passed complete CI861 and is Live with
+both queue flags/worker startup verified, queue revision4 enabled,20 maximum
+nonterminal tasks, product6/model-fee3,1800s waiting and explicit PDF16s. PDF1,
+AS192MiB, CPU15s, total24s, shared riskUSD2 and existing daily/account/source
+protections remain. Nonterminal/active execution counts and new held fees are zero;
+continuing A/B admission is enabled. Historical unknown USD0.265572 is retained.
+SC40 was not applied. The
+[capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint)
+owns two saved partial real results, exact fee/count cleanup, existing-report
+three-language PDF files and the remaining complete-result/new-file/hosted-overlap
+and throughput gaps. Controls are adopted; full hosted acceptance is NOT complete.
+Earlier activation failure and restoration remain historical evidence there.
 
 **A/B functional adoption snapshot — October18 UTC:** SC38/r6sv0069 /
 gml-security-v38-semantic-validation was adopted. Continuing revision12 /

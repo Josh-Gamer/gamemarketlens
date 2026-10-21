@@ -149,21 +149,6 @@ def section(layout: _Layout, section_id: str) -> None:
             ),
             size=9,
         )
-        if isinstance(value, SemanticPresentation) and value.partial:
-            layout.paragraph(
-                _text(
-                    layout,
-                    "Analysis partially completed. Only validated findings are shown; "
-                    "invalid findings or summary links were omitted. "
-                    "Valid saved evidence remains available.",
-                    "分析部分完成。仅展示已通过校验的结论；无效的结论或摘要引用"
-                    "已省略，有效的已保存证据仍可查看。",
-                    "分析部分完成。僅展示已通過校驗的結論；無效的結論或摘要引用"
-                    "已省略，有效的已儲存證據仍可查看。",
-                ),
-                size=10,
-                color="#536A79",
-            )
     for row in value.findings:
         finding = row.finding
         summary = section_id == "executive_summary"

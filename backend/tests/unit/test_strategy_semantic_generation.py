@@ -73,6 +73,8 @@ class SemanticResponses(FakeResponses):
                     data["findings"][1]["text"] = word("Unbound 888")
             if self.fault == "unknown_source":
                 data["findings"][0]["supports"] = ("e-unknown",)
+            if self.fault == "overlapping_roles":
+                data["findings"][0]["counterevidence"] = data["findings"][0]["supports"]
             if self.fault == "missing_summary":
                 data["executive_finding_ids"] = (
                     "finding-0",
@@ -160,6 +162,12 @@ def test_semantic_generation_uses_two_bound_calls_and_exact_saved_outputs() -> N
         "DraftSynthesis",
         "DraftReview",
     ]
+    support_schema = transport.requests[0]["text"]["format"]["schema"]["$defs"][
+        "DraftFinding"
+    ]["properties"]["supports"]
+    assert support_schema["maxItems"] == 12
+    assert "Distinct evidence IDs" in support_schema["description"]
+    assert "none may also appear" in support_schema["description"]
     for request in transport.requests:
         assert request["store"] is True and request["tools"] == []
         assert request["tool_choice"] == "none"
@@ -190,7 +198,9 @@ def test_semantic_generation_uses_two_bound_calls_and_exact_saved_outputs() -> N
     assert len(transport.requests) == 2
 
 
-@pytest.mark.parametrize("fault", ["one_invalid", "empty_review", "review_reject"])
+@pytest.mark.parametrize(
+    "fault", ["one_invalid", "overlapping_roles", "empty_review", "review_reject"]
+)
 def test_local_failure_reaches_saved_partial_without_repair_call(fault: str) -> None:
     client, transport, ledger, _ = execute(fault)
     saved = generate(client)
@@ -199,10 +209,15 @@ def test_local_failure_reaches_saved_partial_without_repair_call(fault: str) -> 
     assert saved.artifact.executive == saved.artifact.accepted
     assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
     assert ledger.spent == 880 and len(transport.requests) == 2
-    if fault == "one_invalid":
+    if fault in {"one_invalid", "overlapping_roles"}:
         reviewed = json.loads(transport.requests[1]["input"])["draft"]
-        assert len(reviewed["findings"]) == 1
+        assert [row["finding_id"] for row in reviewed["findings"]] == ["finding-1"]
         assert "Unbound 999" not in transport.requests[1]["input"]
+    if fault == "overlapping_roles":
+        excluded = saved.artifact.synthesis.excluded
+        assert len(excluded) == 1
+        assert excluded[0].unit_id == "finding-0"
+        assert excluded[0].reason == "finding_content_invalid"
 
 
 @pytest.mark.parametrize("fault", ["all_invalid", "unknown_source"])

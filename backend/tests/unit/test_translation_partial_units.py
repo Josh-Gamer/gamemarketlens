@@ -254,4 +254,10 @@ def test_partial_publication_keeps_validation_gap_and_originals() -> None:
         publication.translation_limitations
     )
     assert publication.facts
+    assert publication.reading_notes
+    summaries = " ".join(note[0] for note in publication.reading_notes)
+    reasons = " ".join(note[1] for note in publication.reading_notes)
+    assert "保留原文" in summaries and "沒有可用的已核對譯文" in reasons
+    assert "未區分譯文缺失與譯文被拒絕" in reasons
+    assert "未通過" not in reasons
     assert publication.canonical_sha256 == saved.binding.canonical_sha256

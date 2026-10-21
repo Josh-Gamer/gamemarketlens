@@ -1,4 +1,9 @@
 {
+  "A saved report is available. Open it for reading notes; the reason this request ended is not available here.": "已有儲存的報告可供閱讀。請開啟查看閱讀說明；此處沒有記錄本次請求結束的具體原因。",
+  "Report saved. You can start reading. Open the report for notes on content not included or passages kept in the original language.": "報告已儲存，可以開始閱讀。報告中的閱讀說明會列出未收錄的內容和保留原文的段落。",
+  "Processing ended before all requested work was ready. The saved report is available to read; no automatic retry is scheduled.": "處理已結束，但尚有請求的內容未能完成。可以閱讀已儲存的報告；系統不會自動重試。",
+  "Saved report available": "已有報告可閱讀",
+  "This saved version is ready to read. Some passages remain in the original language; see the reading notes below.": "此已儲存版本可以閱讀。個別段落保留原文，請查看下方閱讀說明。",
   "Start research": "開始研究",
   "No saved artwork is available. The report remains readable.": "沒有可用的已儲存圖片，報告仍可閱讀。",
   "The saved artwork display period has ended. The report remains readable.": "已儲存圖片的展示期限已結束，報告仍可閱讀。",
@@ -50,7 +55,7 @@
   "Translation is partial: some sources do not permit model translation. Original text is still available.": "翻譯部分完成：部分來源不允許模型翻譯，原文仍可查看。",
   "Original text · omitted from this older saved translation.": "保留原文 · 此舊版譯文遺漏了本則摘錄。",
   "Translation is partial: some passages could not be verified. Valid translations and original text remain available.": "翻譯部分完成：部分段落未通過核驗，已驗證的譯文和原文仍可查看。",
-  "Original text · this passage or a supporting translation could not be verified.": "保留原文 · 本段譯文或其依賴的譯文未通過核驗。",
+  "Original text · no checked translation is available for this passage.": "保留原文 · 本段暫無已核對的譯文。",
   "Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again.": "報告語言：{language}。已儲存的 AI 譯文保留原文和引用。重新開啟或切換介面語言不會再次翻譯。",
   "This result has unresolved identity or version conflicts and cannot be selected. Choose another verified game result.": "此結果的遊戲身分或版本關係存在衝突，暫不可研究。請選擇其他已核驗的遊戲結果。",
   "This source record describes a non-game item and cannot be used for research. Choose a game result instead.": "此來源記錄描述的不是遊戲，不能用於研究。請選擇遊戲結果。",

@@ -105,7 +105,10 @@ def bind_wording(template: NumericTemplate, catalog: NumericCatalog) -> BoundWor
 class DraftFinding(FindingContent[NumericTemplate]):
     """Bounded proposals are not releases; content rules run per unit below."""
 
-    supports: tuple[Key, ...] = Field(max_length=12)
+    supports: tuple[Key, ...] = Field(
+        max_length=12,
+        description=FindingContent.model_fields["supports"].description,
+    )
 
     @model_validator(mode="after")
     def actionable(self) -> Self:

@@ -48,7 +48,7 @@ it.each(["running", "completed", "partial", "failed"])(
     const outcome = {
       running: "The request is still running on the server. This page only checks its status.",
       completed: "Request completed. Saved results are available.",
-      partial: "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.",
+      partial: "Processing ended before all requested work was ready. The saved report is available to read; no automatic retry is scheduled.",
       failed: "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made."
     }[state]!;
     expect(screen.getByText(outcome)).toBeVisible();

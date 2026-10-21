@@ -46,22 +46,20 @@ deployment passed. B reopened the saved hosted report; every page of its new
 v29 PDF was reviewed, including the corrected heading/comparison and links.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
-The [capacity batch](docs/project/queue-fairness-capacity.md#acceptance-rollout-and-restoration)
-passed complete CI860 and deployed759e0ebd. SC39 is installed with exact catalog
-readback, including the bounded lease/claim contention fixes. Hosted activation
-failed: the application queue flag was omitted and B used the synchronous path;
-its saved original survived a post-strategy503 caused by a summary reference to
-a missing finding. One paid attempt, zero full successes, exact settled fees and
-no new held/active risk were verified. Recovery is complete: SC39 retained,
-queue off, model2/PDF12, original A/B admission and historical unknown fee preserved.
-The window is closed, with no paid retry. The bounded repair now preserves valid
-reviewed findings as partial and adds an application-startup activation gate;
-focused tests and three-language local Web/PDF checks passed. Complete material
-CI/deployment and the corrected configuration-only executor remain before a new
-explicit window. Keep the first historical unknown fee's audited-disposition
-implementation open; its actual fee remains unknown.
-Public access, source limits and current quotas remain unchanged. Do not treat
-schema installation or earlier offline results as completed capacity adoption.
+The [capacity checkpoint](docs/project/queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint)
+records complete CI861/Live47665c1b, SC39 and independently adopted queue20/product6/
+model3/PDF16. At16:29UTC no active/nonterminal work or new held fees remained;
+formal A/B admission stays enabled. Two real B requests saved readable reports
+with analysis exclusions; full-success count correctly remains zero. Three-language
+existing-report PDF files were inspected. A complete new-path result, the last
+new-report PDF file, genuine hosted research/PDF overlap and hosted throughput
+remain open; configuration adoption is not full acceptance. No further paid retry
+or capacity tuning is scheduled. Current reader-outcome/evidence-role repair
+preserves internal partial state, validation and fees; focused regressions and
+three-language Web100%/200%/keyboard/reflow plus PDF review passed. Complete its
+Git/material-CI/deployment gates, then prioritize A's exact two incidents
+below. First unknown-fee audited disposition remains open; no unknown cost was
+changed to zero. Source/access/quotas remain unchanged.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
@@ -109,14 +107,16 @@ not an instruction to finish every file. Do not resume exhaustive review.
    [capacity record](docs/project/queue-fairness-capacity.md#implementation-boundary-and-separate-production-approval)
    owns detailed test results, failures, receipts and proposed adoption scope;
    do not repeat its execution history here. A/B's completed paid acceptance is
-   retained. No hosted stress or real-provider window is open; SC39 is installed
-   with queue activation and resource controls restored as recorded above.
+   retained. No hosted stress is authorized. The bounded capacity acceptance
+   ends18:39:54UTC October21; no additional call is scheduled. SC39 and adopted
+   controls are recorded above, with hosted gaps explicitly retained.
 
    SC39/SC40 migration, restricted permissions, burst/overload, expiry, cancellation,
    restart/checkpoint recovery, owner isolation and complete/partial/failed accounting
    have isolated evidence. Reuse it and its exact limits. The invalid historical
    zero-success readback remains NOT PASSED; unknown fees are never cleared.
-   Product 6/model 3 is only an offline candidate. The fixed-model 6/8 comparison
+   Product6/model3 is now adopted within the checkpoint's stated limits, not
+   established as an optimal upper bound. The fixed-model6/8 comparison
    did not favor 8; no larger product or model-5 search is planned.
 
    Current diagnostic: pure registration and translation/strategy validation now
@@ -132,8 +132,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
    12s exports timed out; all three 16s exports returned, with CN taking 12.694s
    inside the guard. Both eight-product arms have matching saves/counts/fees.
    PDF concurrency 1, AS 192 MiB, CPU 15s and whole-engine 24s are unchanged.
-   Explicit 16s production adoption is recommended in the combined approval
-   checklist; code default 12s is only compatibility, not completed optimization.
+   Explicit16s production configuration and normal existing-report exports are
+   verified; genuine hosted overlap remains open. Code default12s is compatibility.
    Four permissions work offline; four actual calls and end-to-end benefit are
    NOT demonstrated. Saved-report snapshot preparation now precedes model permits,
    with atomic rechecks retained (50 focused cases plus typing/static pass).
@@ -154,16 +154,14 @@ not an instruction to finish every file. Do not resume exhaustive review.
    the original failure remains recorded. CI859 passed the full backend and CLI,
    then failed three obsolete frontend route inventories. Their read-only discovery
    fixtures are corrected;15 affected tests and frontend typing pass. Corrected
-   full actual CI860/build/deployment passed on759e0ebd. The later activation
-   failure and local repair above are the current work, not another capacity search.
-   The user approved
-   applying the capacity conclusions to production. Freeze/read back exact
-   differences and recovery before writing; identify separately uncovered
-   migration privileges or paid-call scope without reopening old windows.
+   full actual CI860/build/deployment passed on759e0ebd; CI861 and the adopted
+   production controls are recorded at the current checkpoint above. Earlier
+   activation failures and restores remain in that topic. Finish the current
+   reader-outcome repair without another capacity search or reopening old windows.
    Ended probes are stopped; verified empty owned networks are retired and evidence
    remains. The earlier intermittent login cause is still a bounded unknown.
-2. After capacity production adoption and independent acceptance reach a safe
-   checkpoint, diagnose A's saved Expedition33 partial analysis and the specified
+2. After the current outcome/evidence-role batch is safely delivered, prioritize
+   A's saved Expedition33 analysis exclusions and the specified
    Steam-supplement disconnect in one bounded batch. Preserve the exact Goal
    references, valid results and evidence guards; Alt+Tab is only a clue.
    [Historical risk disposition](docs/project/automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)

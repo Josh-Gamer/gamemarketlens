@@ -23,6 +23,7 @@ export interface PublicProductJob {
 export interface ResearchJobStatus extends PublicProductJob {
   operation: "research_job_status";
   status_url: string;
+  reading_outcome?: "outputs_received" | "interrupted";
 }
 export interface ResearchJobList { operation: "research_job_list"; available: boolean; jobs: PublicProductJob[] }
 const FIELDS = ["request_id", "kind", "state", "phase", "revision", "accepted_at", "wait_deadline",
@@ -54,7 +55,10 @@ export const publicJobGuard: Guard<PublicProductJob> = (value): value is PublicP
   keys(value, FIELDS) && coherentJob(value);
 export function jobStatusGuard(expected: string): Guard<ResearchJobStatus> {
   return (value): value is ResearchJobStatus => requestId(expected) &&
-    keys(value, [...FIELDS, "operation", "status_url"]) && coherentJob(value) &&
+    (keys(value, [...FIELDS, "operation", "status_url"]) ||
+      keys(value, [...FIELDS, "operation", "status_url", "reading_outcome"])) && coherentJob(value) &&
+    (value.reading_outcome === undefined || value.state === "partial" &&
+      ["outputs_received", "interrupted"].includes(value.reading_outcome as string)) &&
     value.operation === "research_job_status" && value.request_id === expected &&
     value.status_url === "/api/v1/research-products/" + expected;
 }

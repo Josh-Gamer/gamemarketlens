@@ -6,6 +6,7 @@ import { isJointReport } from "./jointReport";
 import { JointReportResult } from "./JointReportResult";
 import { formatUi, InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { SavedTranslation } from "./presentation/SavedTranslation";
+import { translationReadingNotes } from "./presentation/ReportReadingNotes";
 import { missingReaderTranslations, translationSources, type ReportLanguage, type TranslationVersion } from "./reportLanguage";
 import fixture from "./test/reader-unselected.json";
 import inferenceFixture from "./test/joint-root.json";
@@ -67,7 +68,7 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("discloses old omitted excerpt
     <JointReportResult value={value} enabled={false} />
     <SavedTranslation value={value} unitId={omitted.unitId} original={omitted.original} />
   </InterfaceLanguageProvider>);
-  const coverage = screen.queryByText(formatUi("Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available.", language));
+  const coverage = screen.queryByRole("region", { name: language === "en" ? "Reading notes" : language === "zh-CN" ? "阅读说明" : "閱讀說明" });
   const notice = screen.queryByText(formatUi("Original text · omitted from this older saved translation.", language));
   if (language === "en") {
     expect(coverage).not.toBeInTheDocument();
@@ -124,8 +125,10 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("keeps valid v3 units and orig
   </InterfaceLanguageProvider>);
   expect(screen.getByText(omitted.original)).toBeVisible();
   if (language !== "en") {
-    expect(screen.getByText(formatUi("Translation is partial: some passages could not be verified. Valid translations and original text remain available.", language))).toBeVisible();
-    expect(screen.getByText(formatUi("Original text · this passage or a supporting translation could not be verified.", language))).toBeVisible();
+    const notes = translationReadingNotes(value, language);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(notes.map(row => row.summary).join(" "))[0]).toBeVisible();
+    expect(screen.getByText(formatUi("Original text · no checked translation is available for this passage.", language))).toBeVisible();
   }
   expect(JSON.stringify(value)).toBe(before);
   expect(network).not.toHaveBeenCalled();

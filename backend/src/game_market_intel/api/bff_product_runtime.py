@@ -72,7 +72,9 @@ def product_status(attempt: ProductAttempt) -> ProductStatus:
             ProductStageStatus(
                 stage=row.stage,
                 state=(
-                    "complete"
+                    "uncertain"
+                    if row.reconciled_at is not None
+                    else "complete"
                     if row.state == "native_language"
                     or (row.state == "settled" and attempt.result is not None)
                     else "output_received"

@@ -57,9 +57,11 @@ shared service protections. Details are in the
    capacity. Follow its progress or status-read controls rather than submitting
    another request. Leaving the page does not necessarily stop dispatched work
    or its cost.
-5. When the report opens, check its completion and saved status. A partial result
-   can still be readable; a saved original does not mean every required research,
-   analysis and language stage succeeded.
+5. When the report opens, check its saved status and **Reading notes**. The report
+   may be ready to read with a few analysis findings omitted or passages retained
+   in their original language. **View explanation** shows what the saved record
+   can establish; older records may lack individual reasons. This differs from
+   processing that ended before all requested work was ready.
 
 Optional **Add a missing source**, Steam identity and purchase-option reviews
 require you to inspect and confirm the matching record. Confirmation alone
@@ -210,7 +212,8 @@ Use the [extension guide](../../webextension/README.md) for setup and local targ
 | --- | --- |
 | Research is running or capacity is busy | Wait and follow the status controls. Storage availability does not guarantee an execution slot. Avoid repeated submissions. |
 | Connection lost or outcome unknown | Use **Retry status read** for the existing request. Reload/status reads do not resubmit it. A timeout does not prove remote work stopped or cost is zero. |
-| Partial research result | Read the available saved report and the listed missing stages. Do not treat an original-only save as full completion. |
+| Report saved with reading notes | Start reading, then open **View explanation** for omitted analysis or original-language passages. Reopening does not regenerate or translate missing content. |
+| Processing ended before all requested work was ready | Read the available saved report and its limitations. A saved original does not mean every requested stage succeeded; no automatic retry is scheduled. |
 | Translation failed or is uncertain | Earlier saved versions remain available. Check status first; an offered retry/new translation is an explicit operation, not an automatic repair. |
 | Library refresh failed | Previously verified rows may remain with a stale-list notice. Use **Refresh**; the old list does not confirm current capacity or authorization. |
 | Reading saved artwork | Wait for that image. The report remains readable. |

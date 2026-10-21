@@ -42,7 +42,7 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
     : activeLanguage ? "A translation is in progress or awaiting confirmation. Saved versions remain available."
     : data?.state === "failed_after_settlement" || data?.state === "failed_before_dispatch"
       ? "The latest translation failed. Any earlier saved version remains available."
-    : data?.availability === "partial" ? "This language version is partial. Some reader excerpts remain in their original language."
+    : data?.availability === "partial" ? "This saved version is ready to read. Some passages remain in the original language; see the reading notes below."
     : data?.source === "original" ? "The saved original already provides this language. No translation was needed."
     : data?.availability === "complete" ? "Saved language version ready."
     : "This language has not been added. Showing the saved original below.";

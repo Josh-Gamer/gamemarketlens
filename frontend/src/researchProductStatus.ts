@@ -16,7 +16,7 @@ export const PRODUCT_REQUEST_MESSAGES: Readonly<Record<string, string>> = {
   research_product_pending: "This request has already been submitted. Its existing status will be checked; no duplicate was started.",
   research_product_running: "The request is still running on the server. This page only checks its status.",
   research_product_completed: "Request completed. Saved results are available.",
-  research_product_partial: "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.",
+  research_product_partial: "A saved report is available. Open it for reading notes; the reason this request ended is not available here.",
   research_product_failed: "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made."
 };
 export type ProductStage = "extraction" | "synthesis" | "strategic_synthesis" | "strategic_review" | "language";

@@ -29,6 +29,7 @@ from game_market_intel.publication.model import (
     TextBlock,
 )
 from game_market_intel.publication.reader import critic_metric_text
+from game_market_intel.publication.reading_notes import label as reading_label
 from game_market_intel.publication.strategy import evidence as strategy_evidence
 from game_market_intel.publication.strategy import section as strategy_section
 from game_market_intel.publication.translation import translation_label
@@ -907,8 +908,31 @@ class _Layout:
                 color="#536A79",
                 after=16,
             )
-        for limitation in self.p.translation_limitations:
-            self.paragraph(limitation, size=10, color="#845820", after=12)
+        if self.p.reading_notes:
+            self.anchor("reading-notes-overview")
+            self.paragraph(
+                reading_label(
+                    self.p.report_language,
+                    "Report saved. You can start reading.",
+                    "报告已保存，可以开始阅读。",
+                    "報告已儲存，可以開始閱讀。",
+                ),
+                size=11,
+            )
+            for reading_summary, _ in self.p.reading_notes:
+                self.paragraph(reading_summary, size=10, color="#536A79", after=7)
+            self.paragraph(
+                reading_label(
+                    self.p.report_language,
+                    "View explanation (appendix)",
+                    "查看说明（附录）",
+                    "查看說明（附錄）",
+                ),
+                size=10,
+                color=self.accent,
+                destination="reading-notes",
+                after=16,
+            )
         for i, section in enumerate(self.p.sections, 1):
             if self.p.strategy is not None and any(
                 figure.section == section.key for figure in self.p.strategy.figures
@@ -1080,6 +1104,35 @@ class _Layout:
             )
             for section_key, block in details:
                 self.block(block, section=section_key)
+        if self.p.reading_notes:
+            self.heading(
+                reading_label(
+                    self.p.report_language, "Reading notes", "阅读说明", "閱讀說明"
+                ),
+                key="reading-notes",
+            )
+            for reading_summary, explanation in self.p.reading_notes:
+                self.ensure(85)
+                self.paragraph(reading_summary, size=11)
+                self.paragraph(explanation, size=10, color="#536A79")
+            self.paragraph(
+                reading_label(
+                    self.p.report_language,
+                    "Reading or reopening this saved version does not start "
+                    "new research or translation.",
+                    "阅读或重开此已保存版本，不会重新研究或翻译。",
+                    "閱讀或重開此已儲存版本，不會重新研究或翻譯。",
+                ),
+                size=10,
+            )
+            self.paragraph(
+                reading_label(
+                    self.p.report_language, "Return to reading", "返回正文", "返回正文"
+                ),
+                size=10,
+                color=self.accent,
+                destination="reading-notes-overview",
+            )
         strategy_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(

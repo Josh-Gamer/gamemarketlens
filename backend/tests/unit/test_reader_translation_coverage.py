@@ -137,6 +137,12 @@ def test_legacy_bytes_stay_valid_but_missing_reader_coverage_is_disclosed(
     assert publication.translation_limitations == (
         evidence_text("zh-CN", "translation_legacy_gap"),
     )
+    assert len(publication.reading_notes) == 1
+    summary, explanation = publication.reading_notes[0]
+    assert summary == "1 段评论保留原文。"
+    assert "专业媒体评价" in explanation
+    assert "旧版语言记录" in explanation
+    assert "未通过" not in explanation
     assert publication.canonical_sha256 == hashlib.sha256(original).hexdigest()
     raw = json.loads(data)
     raw["presentation"]["version"] = "joint-report-translation-v2"

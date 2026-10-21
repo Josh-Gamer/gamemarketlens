@@ -16,6 +16,15 @@ const refused = (reason: string) => ({ data: { operation: "research_job_rejected
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); sessionStorage.clear(); });
 
 describe("durable task wire and recovery", () => {
+  it("accepts only server-bound partial reading outcomes without changing terminal state", () => {
+    const partial = syntheticJob("partial");
+    for (const reading_outcome of ["outputs_received", "interrupted"]) {
+      expect(jobStatusGuard(JOB_ID)({ ...partial, reading_outcome })).toBe(true);
+      expect(jobStatusGuard(JOB_ID)({ ...syntheticJob("completed"), reading_outcome })).toBe(false);
+    }
+    expect(jobStatusGuard(JOB_ID)({ ...partial, reading_outcome: "success" })).toBe(false);
+    expect(jobStatusGuard(JOB_ID)({ ...partial, reading_outcome: null })).toBe(false);
+  });
   it("separates a never-processed submission from an existing task and never retries automatically", async () => {
     const busy = { data: { operation: "research_submission_busy", processed: false },
       warnings: [], errors: [{ code: "research_submission_busy" }] };

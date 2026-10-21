@@ -114,7 +114,7 @@ def test_complete_strategic_pdf(language: ReportLanguage, tmp_path: Path) -> Non
     publication = from_joint(
         raw[0], exported_at=now, presentation=presentation, strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v29"
+    assert publication.template_version == "gamemarketlens-joint-a4-v30"
     assert len(publication.sections) == 14
     assert publication.strategy == reader
     original_reader = reader.model_dump_json()

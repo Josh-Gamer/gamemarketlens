@@ -18,11 +18,12 @@ const active = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), s
   absolute_expires_at: "2026-09-12T00:00:00Z" } };
 const response = (data: unknown, status = 200, errors: unknown[] = []) =>
   new Response(JSON.stringify({ data, warnings: [], errors }), { status, headers: { "Content-Type": "application/json" } });
-function product(state: ResearchProductStatus["state"] = "completed"): Response {
+function product(state: ResearchProductStatus["state"] = "completed",
+  stageState?: ResearchProductStatus["stages"][number]["state"]): Response {
   return response({ operation: "research_product_status", request_id: ID, state,
     report_id: state === "failed" ? null : REPORT, created_at: "2026-10-08T12:00:00Z",
     closed_at: state === "running" ? null : "2026-10-08T12:10:00Z",
-    stages: [{ stage: "language", state: state === "completed" ? "complete" : "uncertain" }] },
+    stages: [{ stage: "language", state: stageState ?? (state === "completed" ? "complete" : "uncertain") }] },
   state === "running" ? 202 : 200);
 }
 const accounts: AccountSession[] = [];
@@ -201,13 +202,38 @@ it("does not turn a claim, cancellation request or failed read into completed wo
     .toBe("The server is checking interrupted work. Saved results and unresolved charges are retained. No new request was started.");
 });
 
+it("distinguishes content omissions, interrupted work, missing context and an unavailable read", () => {
+  const status = syntheticJob("partial");
+  const row = { requestId: ID, phase: "finished" as const, status, reads: 1, failure: null };
+  expect(recoveryMessage({ ...row, status: { ...status, reading_outcome: "outputs_received" } }))
+    .toMatch(/^Report saved. You can start reading./);
+  expect(recoveryMessage({ ...row, status: { ...status, reading_outcome: "interrupted" } }))
+    .toMatch(/^Processing ended before all requested work was ready./);
+  expect(recoveryMessage(row)).toContain("reason this request ended is not available here");
+  expect(recoveryMessage({ ...row, phase: "unavailable" }))
+    .toBe("The request status could not be read. No new research was started.");
+  expect(status.state).toBe("partial");
+});
+
+it("keeps uncertain legacy output distinct from interrupted or received output", () => {
+  const status: ResearchProductStatus = { operation: "research_product_status", request_id: ID,
+    state: "partial", report_id: REPORT, created_at: "2026-10-08T12:00:00Z",
+    closed_at: "2026-10-08T12:10:00Z", stages: [{ stage: "language", state: "uncertain" }] };
+  const row = { requestId: ID, phase: "finished" as const, status, reads: 1, failure: null };
+  expect(recoveryMessage(row)).toContain("reason this request ended is not available here");
+  expect(recoveryMessage({ ...row, status: { ...status, stages: [{ stage: "language", state: "failed" }] } }))
+    .toMatch(/^Processing ended before all requested work was ready./);
+  expect(recoveryMessage({ ...row, status: { ...status, stages: [{ stage: "language", state: "output_received" }] } }))
+    .toMatch(/^Report saved. You can start reading./);
+});
+
 describe("product recovery in the protected workspace", () => {
   it.each([
-    ["en", "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.", "Open saved report"],
-    ["zh-CN", "部分结果已保存，但必要阶段未全部完成。请打开已保存的报告查看限制。", "打开已保存的报告"],
-    ["zh-TW", "部分結果已儲存，但必要階段未全部完成。請開啟已儲存的報告查看限制。", "開啟已儲存的報告"]
+    ["en", "Processing ended before all requested work was ready. The saved report is available to read; no automatic retry is scheduled.", "Open saved report"],
+    ["zh-CN", "处理已结束，但尚有请求的内容未能完成。可以阅读已保存的报告；系统不会自动重试。", "打开已保存的报告"],
+    ["zh-TW", "處理已結束，但尚有請求的內容未能完成。可以閱讀已儲存的報告；系統不會自動重試。", "開啟已儲存的報告"]
   ] as const)("restores a partial result honestly in %s without a new model request", async (language, copy, link) => {
-    const { fetcher } = setup(async () => product("partial"), language);
+    const { fetcher } = setup(async () => product("partial", "failed"), language);
     expect(await screen.findByText(copy)).toBeVisible();
     expect(screen.getByRole("link", { name: link })).toHaveAttribute("href", "/reports/" + REPORT);
     expect(screen.queryByText(completedCopy)).not.toBeInTheDocument();

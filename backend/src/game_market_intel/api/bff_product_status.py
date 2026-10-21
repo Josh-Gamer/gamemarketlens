@@ -18,6 +18,7 @@ from game_market_intel.authentication.current_session import (
     SafeAuthenticatedSessionContext,
 )
 from game_market_intel.authentication.mutation_guard import http_origin_matches
+from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.product_jobs import PublicProductJob
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
@@ -35,12 +36,40 @@ def request_identity(request: Request) -> UUID:
         raise common.RejectedRequest() from None
 
 
-def job_status_response(job: PublicProductJob) -> Response:
+def reading_outcome(
+    job: PublicProductJob, attempt: ProductAttempt | None
+) -> str | None:
+    """Describe recorded execution, never infer full success from settled charges."""
+    if (
+        job.state != "partial"
+        or attempt is None
+        or attempt.closed_at is None
+        or attempt.attempt_id != job.request_id
+        or attempt.original is None
+        or attempt.original.report_id != job.report_id
+        or any(
+            row.state in {"uncertain", "unconfirmed"}
+            or row.reconciled_at is not None
+            or row.late_invocation_observed_at is not None
+            for row in attempt.stages
+        )
+    ):
+        return None
+    if all(row.state in {"settled", "native_language"} for row in attempt.stages):
+        return "outputs_received"
+    return "interrupted"
+
+
+def job_status_response(
+    job: PublicProductJob, attempt: ProductAttempt | None = None
+) -> Response:
+    outcome = reading_outcome(job, attempt)
     return _job_response(
         {
             "operation": "research_job_status",
             **job.model_dump(mode="json"),
             "status_url": "/api/v1/research-products/" + str(job.request_id),
+            **({"reading_outcome": outcome} if outcome is not None else {}),
         },
         status=200 if job.terminal else 202,
     )
@@ -156,7 +185,12 @@ def read_status(
     else:
         job = jobs.read(before.user_id, value.request_id) if jobs is not None else None
         if job is not None:
-            response = job_status_response(job)
+            attempt = (
+                products.requests.read(before.user_id, value.request_id)
+                if job.state == "partial"
+                else None
+            )
+            response = job_status_response(job, attempt)
         else:
             attempt = products.requests.read(before.user_id, value.request_id)
             if attempt is None:

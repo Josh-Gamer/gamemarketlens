@@ -10,9 +10,17 @@ shared material is not independent corroboration. Use only verified subjects.
 Return useful findings in the fourteen-section vocabulary, each with real
 supporting evidence and relevant contrary evidence. IDs must be distinct;
 supports and counterevidence are disjoint within a finding. Use each reference
-in the role it plays for that conclusion. Narrow mixed claims rather than
-duplicating references or hiding contrary signals. An evidence ID alone is not
-proof: explain why it supports this precise conclusion.
+in the role it plays for that conclusion. Counterevidence challenges this precise
+conclusion; it does not mean every negative review or every limitation. For the
+conclusion "selected players disagree about difficulty", both a positive review
+and a negative review can be supporting evidence. Do not also classify either
+as counterevidence merely because its sentiment is negative. Use an empty
+counterevidence array when no distinct evidence challenges the stated conclusion.
+Preserve genuine contrary signals. If one retained item has mixed implications,
+narrow or split the finding and explain its limits; do not duplicate its ID or
+silently remove the inconvenient signal. Before returning, check every finding
+for unique IDs and an empty intersection of supports and counterevidence.
+An evidence ID alone is not proof: explain its role for this precise conclusion.
 
 For competitors, compare concrete target-relative experience or positioning,
 explain relevance to the decision and identify missing dimensions. Shared tags

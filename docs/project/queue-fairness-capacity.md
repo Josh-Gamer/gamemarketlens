@@ -3111,7 +3111,7 @@ no global layout/typography or real-zoom trigger changed. Test PDFs and UI recei
 remain in gml-capacity-repair-20261021-pytest01 and gml-summary-repair-ui-20261021.
 Complete material CI, automatic deployment and hosted acceptance remain pending.
 
-**Next configuration-only proposal; no window is open.** SC39 is already installed;
+**Historical configuration-only plan (adopted in the checkpoint below).** SC39 is already installed;
 reuse its exact catalog/ACL proof after fresh readback. No migration, new permission,
 SC40, new account grant or old-window replay is proposed. The previous live bounds
 below are retained as the proposed ceiling, requiring a new explicit window.
@@ -3147,6 +3147,120 @@ or catch missed overlap. Missing samples/overlap and hosted three-call throughpu
 remain unverified. Any failure or unknown write outcome stops; no window reopens
 automatically. After commit keep the compatible schema, stop acceptance/claims,
 drain or fence tasks and preserve every result/fee before restoring lower controls.
+
+### October21 capacity adoption and reader-outcome checkpoint
+
+Observed on production47665c1be3d20452772133f9cc406b0d3b14f7cc after complete CI861.
+The approved configuration window began15:33:55UTC; the three-hour acceptance
+window ends18:39:54UTC and is not permission for further unrequested calls.
+SC39/r6pq0070 remains installed; SC40 was not applied. Independent16:29:37UTC
+catalog/control readback confirms queue revision4 accepting/claiming,20 maximum
+nonterminal tasks,6 progressing products,20 accepted/minute,3 per owner/minute,
+one nonterminal task per owner and1800s waiting. Model/fee active limits are3;
+max_unresolved3 and shared held-risk USD2 are unchanged. Both application flags,
+PDF16s, the replacement process and queue-worker startup were independently
+verified. Later automatic deployment dep-dbcdtq0473hc73acg410 was Live on the
+same commit. PDF concurrency1, AS192MiB, CPU15s and whole-engine24s remain.
+
+Two real durable requests for B were accepted and reached readable saved results:
+23914f82-61ec-476d-9b9a-0ad4b8ee70e4 saved report-c55a8a1c9e0e;
+the user's separately authorized single retry0a5cc49c-7290-42c6-856a-b88745455425
+saved report-5e3728713383. Each has one claim and five settled model calls, cleared
+execution input and released save reservation. Actual charges were respectively
+USD0.019319625 and USD0.016296330. Neither is full success: first8 retained
+findings/1 excluded and19/20 translations; retry4 retained/3 excluded and29/29
+translations. At16:29:06UTC independent typed accounting checks confirmed both
+partial states, active saved reports, no new held/active cost and zero full-success
+credit. The day's3 product attempts also include the preserved earlier synchronous
+failure. Historical unknown USD0.265572 is unchanged, not settled or cleared.
+
+**Passed within scope:** durable acceptance/status/terminal finding, saved reads,
+originals/images/Evidence, bounded per-request dispatch, protected counters/fees
+and quiescent cleanup. Existing account-isolation and offline recovery evidence
+is reused, not claimed as a fresh paid run for every account. Five existing-report
+PDF export events have independently read-back files across English48 pages,
+Simplified52 pages and Traditional49 pages; image/link inventories and rendered
+pages were checked. A final new-report export was requested, but its new file was
+not found in the known download folder at this checkpoint; no duplicate export
+is authorized to replace missing evidence. The resource observer measured at most
+one PDF child, AS192MiB/CPU15s and child RSS below134MB, but child lifetime is not
+the guarded renderer clock.
+
+**Still open:** a complete (rather than saved-with-exclusions) real result on the
+new durable path, the final new-report PDF file, genuine hosted research/PDF
+overlap, and hosted multi-user/model3 throughput. Saved reads overlapped research;
+measured PDF exports followed it. Neither serial export nor20 offline completions
+is proof of those missing gates. Product6/model3 is an evidence-backed choice,
+not an established optimal upper bound. No further capacity tuning or live retry
+is scheduled in this checkpoint.
+
+**Current recovery state:** no rollback was needed in this successful configuration
+window. At16:29:37UTC nonterminal tasks and model/source/collection/recovery/owner
+execution counts were zero; admission and continuing A/B revision12/all_admitted
+remained enabled. Adopted controls remain in effect under the existing approval;
+closing the acceptance window does not expire formal operation. If later safety
+requires restoration, close acceptance/claiming, safely drain/fence, preserve
+results and unresolved fees, then restore the frozen predecessor controls through
+the approved interfaces. Do not silently reopen a closed window. This is a safe
+checkpoint with explicitly incomplete hosted acceptance, not full capacity closure.
+
+**Bounded content/presentation repair.** Narrow inspection of the two saved B
+outcomes and their exact draft logs found supporting IDs repeated as contrary
+IDs. The semantic draft supports field had dropped its inherited role description;
+it now retains that description, and the synthesis prompt distinguishes negative
+sentiment supporting a mixed-feedback claim from evidence contradicting that claim.
+The overlap validator still excludes the offending finding; valid independent
+findings, costs and incomplete-success protection remain. This reduces ambiguity
+in the contract; improved live model compliance has NOT been verified by another
+call. The single missing first-sample translation retained its original text.
+
+Web and PDFv30 now describe saved/readable content and actual omitted-unit counts,
+with reasons behind a disclosure/appendix link. Saved translations supply chapter
+mapping and permission/older-version/missing-checked-translation distinctions.
+Older analysis projections expose an exclusion count, but not each chapter or
+exact reason; the UI explicitly says those details are not recorded. It does not
+invent the B-specific citation conflict or translation diagnosis for other reports.
+A read-only same-owner execution receipt separates settled-output notes from
+unfinished processing; failed status reads remain unknown, never stopped. A final
+review also found that late fee reconciliation can leave every stage settled
+without proving output receipt. Durable and legacy status now retain an unknown
+outcome for that case; late settlement cannot relabel it as content-only omissions.
+The original fee record and partial-success protection are unchanged. Targeted
+backend67/frontend34 cases, three-file typing and frontend typecheck passed; these
+supplement the earlier results below and do not change the PDF layout.
+Internal partial state, validators, full-success counting and fee rules are unchanged.
+
+Focused frontend184 tests and backend101 tests passed, including valid/partial/
+failed accounting, owner-only reads, source-role overlap, translation preservation
+and nine actual three-language PDFs. Twelve-file focused typing passed after fixing
+a local renderer variable-name collision; the earlier failed typing result remains.
+An initial backend run lost its observable final exit and is NOT counted as passed;
+the corrected scoped run completed with exit0. A subsequent PDF/version selection
+completed74 cases with zero failures/errors in its saved JUnit result; the outer
+output was truncated, so that XML and the finished process are its retained proof.
+Final v30 overview/appendix pages were rendered and visually reviewed in all three
+languages. On October21 the same offline reading-notes Chrome tab passed the
+user-confirmed100% and200% checks (CSS viewport1536 to768; DPR1.25 to2.5),
+EN/CN/TW, light/dark, keyboard disclosure/focus and320/390/640px reflow. Content
+omissions, interrupted execution and unavailable status retain distinct messages;
+counts1/3 and an unspecified exclusion count were checked. No horizontal overflow,
+console warning/error or external request was observed in this bounded pass.
+Native PNG signatures/IHDR/chunks/hashes and DOM measurements are retained. An
+initial ARIA selector mismatch and one HMR connection timeout were resolved by
+reading the actual DOM; neither was counted as a product failure or a pass.
+The fixture imports existing report styles and uses synthetic saved projections;
+it does not prove live model behavior or every production route. Actual material
+CI/deployment remain pending. Evidence remains in task-local
+gml-capacity-renewed-20261021. No raw provider output or private report content
+was committed.
+
+After this coherent delivery reaches its safe checkpoint, investigate A's exact
+report-bcf64c31f284 at06:42UTC and request74495666-cb07-449f-bf54-638f3c62bb40
+at07:53:46UTC, using their own saved/log evidence. B's diagnosis does not prove A's
+cause or historical screen state. Alt+Tab remains only a clue; the07:52:44UTC Steam
+age handoff is normal. Do not insert nonessential capacity optimization, regenerate
+reports for diagnosis, or reopen old windows. First historical-risk disposition,
+C/D and the remaining Goal stay open.
 
 **Supplier read-only check, October21.** The existing OpenAI project shows Standard
 as its default tier, and gpt-6-luna inherits2,000,000TPM/5,000RPM (50,000IPM) from

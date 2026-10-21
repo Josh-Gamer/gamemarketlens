@@ -25,6 +25,10 @@ from game_market_intel.publication.reader import (
     rounded,
     shown,
 )
+from game_market_intel.publication.reading_notes import (
+    analysis_notes,
+    translation_notes,
+)
 from game_market_intel.publication.steam_purchase import (
     purchase_catalog_note,
     purchase_offer_text,
@@ -54,7 +58,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v29"] = "gamemarketlens-joint-a4-v29"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v30"] = "gamemarketlens-joint-a4-v30"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -150,6 +154,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v27",
         "gamemarketlens-joint-a4-v28",
         "gamemarketlens-joint-a4-v29",
+        "gamemarketlens-joint-a4-v30",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -161,6 +166,7 @@ class Publication(Closed):
     canonical_sha256: str
     report_language: ReportLanguage | None = None
     translation_limitations: tuple[str, ...] = ()
+    reading_notes: tuple[tuple[str, str], ...] = Field(default=(), max_length=8)
     generated_at: str
     exported_at: str
     synthetic: bool
@@ -832,6 +838,8 @@ def from_joint(
             )
             if applies
         ),
+        reading_notes=analysis_notes(strategy, language)
+        + translation_notes(value, missing, language),
         generated_at=r.generated_at.isoformat(),
         exported_at=exported_at.isoformat(),
         synthetic=r.provider_metadata.provider == "mock"
