@@ -54,8 +54,16 @@ now have shared data owners; the architecture assertion is unchanged. All301
 affected regressions, 26-file Ruff/format and 22-file focused typing pass. An
 initial local typing command added verification tools as roots and duplicated a
 test module; the corrected command uses CI's src/tests discovery boundary. No
-SQL, permission, timeout or product rule changed. Original failures are retained;
-corrected complete CI, CLI/frontend/extension and deployment remain required.
+SQL, permission, timeout or product rule changed. CI859 on f9027bca subsequently
+passed complete backend typing/tests, Ruff and the canonical offline CLI, then
+failed three frontend route inventories (1,721 passed). All three omitted the
+new read-only task-discovery endpoint. The corrected fixtures explicitly model
+disabled SC38 discovery and retain exact GET/no-generation and owner boundaries.
+Fifteen affected tests and frontend typing pass. Local tightening initially
+misclassified the existing saved-image POST read and omitted the language query;
+both fixture errors and the original CI failure remain recorded. No product
+code, assertions, timeout, worker or retry policy was weakened. Final full actual
+CI, frontend/build/extension and automatic deployment remain required.
 
 The user subsequently approved applying the capacity conclusions to production.
 Proceed toward product 6/model-permit 3 and explicit PDF 16s with the unchanged

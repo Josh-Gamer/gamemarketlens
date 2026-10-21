@@ -34,9 +34,12 @@ function mount(fetcher: typeof fetch) {
 
 describe("R5 absent-history first-use presentation", () => {
   it("uses the ordinary validated session, empty history and no automatic generation", async () => {
-    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = String(input);
       if (url === "/api/v1/session") return json(active);
+      if (url === "/api/v1/research-products") return json({
+        operation: "research_job_list", available: false, jobs: []
+      });
       if (url === "/api/v1/reports") return json(empty);
       if (url === "/api/v1/reports?view=capacity") return json({ active_count: 0, retention: empty.retention });
       if (url === "/api/v1/sessions/revocation-intent") return json({ outcome: "empty", intent: null });
@@ -50,9 +53,13 @@ describe("R5 absent-history first-use presentation", () => {
     fireEvent.click(library);
     await act(async () => { await vi.dynamicImportSettled(); });
     await screen.findByRole("heading", { name: "Recent reports" });
-    expect(fetcher.mock.calls.every(([url]) =>
-      ["/api/v1/session", "/api/v1/reports", "/api/v1/reports?view=capacity",
-        "/api/v1/sessions/revocation-intent"].includes(String(url)))).toBe(true);
+    expect(fetcher.mock.calls.every(([url, init]) => {
+      const method = init?.method ?? "GET";
+      return url === "/api/v1/sessions/revocation-intent" ? method === "POST" : method === "GET" &&
+        ["/api/v1/session", "/api/v1/reports", "/api/v1/reports?view=capacity",
+          "/api/v1/research-products"].includes(String(url));
+    })).toBe(true);
+    expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/research-products")).toHaveLength(1);
     expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/session")).toHaveLength(1);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);

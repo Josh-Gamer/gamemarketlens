@@ -143,7 +143,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
    Material 532c9e7a and its typing correction are pushed. CI857 passed both
    complete typing targets but exposed stale route inventories and a storage
    import boundary. The scoped repair passes301 focused cases and22-file typing;
-   the original failure remains recorded. Corrected full CI/deployment remain open.
+   the original failure remains recorded. CI859 passed the full backend and CLI,
+   then failed three obsolete frontend route inventories. Their read-only discovery
+   fixtures are corrected;15 affected tests and frontend typing pass. Corrected
+   full actual CI/build/deployment remain open.
    The user approved
    applying the capacity conclusions to production. Freeze/read back exact
    differences and recovery before writing; identify separately uncovered
@@ -154,9 +157,11 @@ not an instruction to finish every file. Do not resume exhaustive review.
    checkpoint, diagnose A's saved Expedition33 partial analysis and the specified
    Steam-supplement disconnect in one bounded batch. Preserve the exact Goal
    references, valid results and evidence guards; Alt+Tab is only a clue.
-   Historical risk closure is approved for the two USD0.531144 holds, subject to
-   individual usage proof or an audited unknown-cost disposition proposal; no
-   zero-cost inference, fresh model call or budget increase.
+   [Historical risk disposition](docs/project/automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)
+   settled the second hold from verified usage and independently confirmed release.
+   The first USD0.265572 remains unknown; its audited closure needs a compatible
+   implementation/manifest and separate production adoption. Sensitive-action
+   freshness UI remains a known defect; the five-minute server guard is retained.
 3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.

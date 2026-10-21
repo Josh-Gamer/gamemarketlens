@@ -189,6 +189,135 @@ This supersedes only the absence of an implemented finite automatic cost check
 and the inclusion of resolved events in SC18's repeated-unknown trigger. It does
 not close production adoption, public daily budget/attempt parameters, sustained
 fairness/capacity, stable loading/footer/admin work or unified-report A–D.
-E and the full Phase6G remain separate. Goal active.
+E and the full Phase6G remain separate; the existing Goal remains active.
+
+## Historical unknown-risk disposition — October21 proposal
+
+Role: bounded settlement evidence and a first-hold disposition proposal. The
+second hold is settled; the proposed unknown-risk closure is not implemented.
+The user explicitly authorized closing the two historical holds without new
+model generation, invented zero cost or increased production limits. An absent
+response ID does not leave the first hold indefinitely waiting for a receipt.
+
+| Extraction operation | Original hold | Existing evidence / current outcome |
+| --- | ---: | --- |
+| 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 | USD0.265572 | October7 05:26:06UTC HTTP500; provider request req_5f9c63dcfe1c4330a18e49bbc951e78d; no response ID or verified usage. Actual cost remains unknown; propose explicit risk closure. |
+| 2e2a9e54-3b24-4117-b187-9bf5ffb95487 | USD0.265572 | October21 12:00:14UTC: the existing guarded saved-response check verified terminal usage, settled USD0.00170705 and released the entire hold. No new generation. |
+
+**Second hold settled.** Request812643f2-cffd-4f41-8103-d5a7b099ffa9
+used one saved-response GET after purpose-bound authentication at11:55:47UTC;
+its five-minute deadline remained12:00:47. The completed response
+resp_0fefa4190dc8e774006ac604c31fe887d0be9e1472c850920c matches the operation,
+model and request digest. Usage is8329 input (0 cache-read,8326 cache-write),
+1332 output including963 reasoning,9661 total. The frozen short-context formula
+is3×100 +8326×125 +1332×500 =1707050 usd_nano. Its immutable recovery receipt
+retains the full policy and evidence hashes; the original reserve is not rewritten.
+
+Independent readback confirms extraction settled, execution still released,
+recovery job settled, one manual request/check and one settlement receipt.
+Platform spent/held changed from USD0.513814260/USD0.531144 to
+USD0.515521310/USD0.265572; active0/max2 and monetary limits are unchanged.
+The database-clock12:04:32UTC owner/binding readback confirms second-owner
+spent USD0.378630420 and held0; first-owner spent USD0.022811450 and
+held USD0.265572 are unchanged. Neither exact operation has a daily-product
+binding; settlement creates no new attempt, full success or report.
+The management page independently shows the second stage settled, held0 and
+USD0.00170705 actual. An earlier readback used the workstation completion clock;
+use the receipt/database times for ordering, not that clock's earlier timestamp.
+
+**First hold remains open.** Its state hash is unchanged:
+8802cff54649dd7f5db81645f83a7cf15574553c5af96f7aca563d86c5549b4b.
+It still has no verified response/usage, checks or settlement. Original isolation
+and provision amounts remain USD0.265572. The proposed closure below would
+release that amount from its owner and, at this snapshot, the platform's remaining
+hold; actual spent remains unchanged. Re-read balances before applying it.
+The [original concurrency record](research-concurrency-acceptance.md) owns the
+failure and retained provider-request evidence.
+
+**Freshness UI defect remains open.** The earlier requests
+6a33d610-1a68-447f-b933-312b1064721f and
+3dd9df03-2a87-442c-aee2-b89d885d8da2 were denied, with no committed request/check,
+supplier GET or fee change. Timestamp-only readback after the first login attempt
+still showed authentication10:53:57 and sensitive deadline10:58:57, although
+observation assurance lasted until14:53:57. A later explicit management login
+did refresh the bound assurance and enabled the successful check above.
+The UI uses observation reauthentication to offer sensitive actions after their
+separate five-minute freshness ends. Expose the existing purpose-bound renewal
+path and distinguish those two permissions; do not extend or weaken the guard.
+Successful settlement does not prove that this UI defect has been repaired.
+
+### Proposed first-hold closure and later settlement
+
+Use a normal compatible successor, never rewrite an old migration or directly
+edit balances. Freeze its exact predecessor, function/ACL manifest and catalog
+before requesting production adoption. This proposal does not install a schema.
+
+- Add one append-only historical-risk-disposition ledger. Record exact owner,
+  kind/operation/stage, original reservation and state digest, request/response
+  references when present, failure reason, inspected evidence digests, explicit
+  approval reference, actor/time, idempotency key and prior disposition revision.
+  Closure, reinstatement and later settlement linkage are separate immutable
+  entries. Actual cost remains null/unknown until supported by real usage.
+- Add operator-only inspect/apply functions and an internal effective-hold helper;
+  ordinary web/runtime roles receive no disposition command or table access.
+  The apply command accepts only an exact approved target, amount and expected
+  state. No age-triggered closure, wildcard batch, renewed execution permission,
+  automatic provider check or automatic extension to future unknown fees.
+- For the first exact extraction, require closed/released execution, elapsed
+  recovery horizon, no active check/lease, no existing settlement, matching
+  original USD0.265572 and no daily-product binding requiring a different ledger
+  path. Otherwise refuse and prepare the actual additional difference.
+- Atomically append the disposition and release USD0.265572 from the owner and
+  platform active held balances. Keep the original operation, null extraction
+  cost, isolation, provision amount/time, failure, policy and all earlier audit
+  bytes. Do not mark the model remotely finished, the report successful, or the
+  cost settled. No spending, attempts, report counts or budget limits increase.
+- Separate original reservation, currently effective hold and historical unknown
+  cost in incident/detail/attention/export projections. Show
+  "Historical risk closed; actual cost unknown" rather than "zero cost" or
+  "fees verified". Net held reconciliation must include the disposition ledger;
+  old per-stage reservation fields are historical bounds, not newly available
+  balance after closure.
+- Amend existing operator/bound reconciliation so a later correctly bound usage
+  receipt adds its exact actual cost once and releases only a remaining effective
+  hold. Never subtract the already released reservation again. Keep the closure
+  receipt and link the later settlement. Missing/mismatched usage remains unknown;
+  an invoice without the required binding needs its own reviewed evidence path.
+- Preserve lock order, CAS, idempotence, owner isolation and released execution.
+  Known settlement racing closure has one outcome; replay cannot release twice.
+  Existing recovery horizons, generation guards and new-risk protection remain.
+
+### Preflight, independent acceptance and recovery
+
+Before any write, independently read the exact schema/catalog, both target
+states, owner/platform balances, check leases, product bindings and immutable
+receipt counts. Freeze a no-generation, maximum30-minute operation window,
+closure request UUID and restoration values; close/drain new admission only if
+required by the frozen successor. Preserve the second hold's completed settlement
+receipt above; it is no longer a target for unknown-risk closure.
+
+Use isolated tests for missing response/usage, complete usage, stale state,
+wrong owner, live execution/check refusal, double submission, settlement races,
+late exact settlement, transaction rollback and append-only access denial.
+Check conservation: unchanged actual spent on unknown closure; effective held
+reduced by exactly the approved amount; no other owner's held value, fee limit,
+report, product count, source permission or queue occupancy changes.
+
+Independent production readback must repeat those invariants, confirm the
+unknown-cost label and retained provenance, and record whether the original
+budget obstruction is removed. An unapplied proposal is not a closed item.
+
+Before commit, rollback is atomic. After commit, restoration is an appended
+reinstatement that reserves the same amount again under closed/drained admission,
+only while no actual settlement exists and the unchanged limits permit it. If
+restoration would exceed a limit, keep new admission closed and stop for a safe
+disposition; do not raise limits or erase the closure receipt. Once actual usage
+is settled, preserve it and fix forward rather than restoring an unknown hold.
+Retain a code version compatible with the successor; do not downgrade/drop audit.
+
+This supersedes indefinite active-budget occupancy only for individually
+approved historical dispositions. All other automatic recovery and unknown-cost
+protections above remain. Implementation/catalog freezing, production approval,
+closure and final independent acceptance are still outstanding.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

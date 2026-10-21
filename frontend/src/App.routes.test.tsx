@@ -24,9 +24,15 @@ function setup(owned = true) {
     absolute_expires_at: new Date(now + 3600000).toISOString() } };
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
-  const fetcher = vi.fn((input: RequestInfo | URL) => {
+  const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
+    const savedImage = path === `/api/v1/reports/${id}/presentation?read=saved` ||
+      path === `/api/v1/reports/${id}/presentation?read=saved&view=thumbnail`;
+    expect(init?.method ?? "GET").toBe(savedImage ? "POST" : "GET");
     if (path === "/api/v1/session") return pending;
+    if (path === "/api/v1/research-products") return Promise.resolve(json({
+      operation: "research_job_list", available: false, jobs: []
+    }));
     if (path === "/api/v1/administration/access") return Promise.resolve(new Response(
       JSON.stringify({ data: null, warnings: [], errors: [{ code: "not_found" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
@@ -58,8 +64,14 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   expect(screen.getByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
   expect(window.location.pathname).toBe(`/reports/${id}`);
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
-  expect(fetcher.mock.calls.every(([path]) => String(path).startsWith("/api/v1/reports") ||
-    path === "/api/v1/session" || path === "/api/v1/administration/access")).toBe(true);
+  expect(fetcher.mock.calls.map(([path, init]) => [String(path), init?.method ?? "GET"])
+    .filter(([path, method]) => {
+      if (path === `/api/v1/reports/${id}/presentation?read=saved`) return method !== "POST";
+      return method !== "GET" || !["/api/v1/reports", `/api/v1/reports/${id}`,
+        `/api/v1/reports/${id}/strategy`, `/api/v1/reports/${id}/translation?language=en`,
+        "/api/v1/session", "/api/v1/administration/access", "/api/v1/research-products"].includes(path);
+    })).toEqual([]);
+  expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products")).toHaveLength(1);
   expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation?read=saved&view=thumbnail"))).toHaveLength(0);
   const priorLists = fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports").length;
   fireEvent.click(within(screen.getByLabelText("Product destinations", { selector: "nav" })).getByRole("link", { name: "Library" }));

@@ -144,23 +144,32 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
   it("clears history navigation before a changed credential can initialize a replacement private tree", async () => {
     const fresh = deferred<Response>();
     let sessionCalls = 0;
-    const fetcher = vi.fn((url: string) => url === "/api/v1/session"
-      ? ++sessionCalls === 1 ? Promise.resolve(json(active)) : fresh.promise
-      : Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention: {
+    const fetcher = vi.fn((url: string, init?: RequestInit) => {
+      expect(init?.method ?? "GET").toBe("GET");
+      if (url === "/api/v1/session") return ++sessionCalls === 1 ? Promise.resolve(json(active)) : fresh.promise;
+      if (url === "/api/v1/research-products") return Promise.resolve(json({
+        operation: "research_job_list", available: false, jobs: []
+      }));
+      if (url === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention: {
         policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
-      } })));
+      } }));
+      throw new Error("Unexpected private request: " + url);
+    });
     const { account } = setup(fetcher, true); await screen.findByLabelText("Game name");
     const heading = brand();
     fireEvent.click(screen.getByRole("link", { name: "Library" }));
-    // One shared entry capacity read and one explicit history navigation read.
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+    // The entry shares its fresh report list with Library and discovers existing tasks once.
+    await waitFor(() => expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/session", "/api/v1/reports", "/api/v1/research-products"
+    ]));
     let checking!: Promise<void>; act(() => { checking = account.check(); });
     await act(async () => { fresh.resolve(json({ ...active, csrf_token: "c1.changed." + "b".repeat(43) })); await checking; });
     expect(brand()).toBe(heading);
     expect(await screen.findByLabelText("Game name")).toBeVisible();
     expect(screen.getByRole("link", { name: "Research" })).toHaveAttribute("aria-current", "page");
-    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
-      "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session", "/api/v1/reports"
+    expect(fetcher.mock.calls.map(([url, init]) => [url, init?.method ?? "GET"])).toEqual([
+      ["/api/v1/session", "GET"], ["/api/v1/reports", "GET"], ["/api/v1/research-products", "GET"],
+      ["/api/v1/session", "GET"], ["/api/v1/reports", "GET"], ["/api/v1/research-products", "GET"]
     ]);
   });
   it.each([false, true])("keeps the same report workspace visible and respects focus choice during a soft check (%s)", async (userChoice) => {

@@ -21,8 +21,11 @@ record owns exact CI/deploy, migration/window, request, account and fee evidence
 Ordinary B's Celeste Chinese normal flow completed, saved/reopened and exported
 an inspected52-page PDF. All five model stages settled forUSD0.01839325; one
 product attempt/complete success was counted, with no new held risk or occupied
-slot. Historical unknown riskUSD0.531144 remains. Reader-polish and intermittent
-login unknowns are explicitly retained. This formal A/B checkpoint does not
+slot. That October18 snapshot retained historical unknown riskUSD0.531144.
+The [October21 historical settlement](automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)
+later verified USD0.00170705 actual and released the second USD0.265572 hold;
+the first USD0.265572 remains unknown, with audited disposition still proposed.
+Reader-polish and intermittent login unknowns are explicitly retained. This formal A/B checkpoint does not
 close hosted capacity, C/D, public access or the entire Goal. Earlier dated
 failed/closed-window statements below describe their historical observations.
 
