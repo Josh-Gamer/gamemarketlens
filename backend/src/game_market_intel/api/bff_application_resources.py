@@ -1303,6 +1303,8 @@ class BffApplicationResources:
         self._queue_worker = worker
         try:
             worker.start()
+            if self._observation is not None:
+                self._observation.product_queue_started()
             yield worker
         finally:
             try:

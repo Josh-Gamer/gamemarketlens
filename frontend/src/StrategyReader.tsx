@@ -101,9 +101,9 @@ export function StrategySection({ value, language, prefix, section, onInspect, o
   if (!rows.length && !figures.length && !extra && !partial) return null;
   return <StrategyCitations value={value}><div className={styles.section}>
     {partial && <p className={styles.scope}>{strategyText(language,
-      "Analysis partially completed. Only validated findings are shown; affected findings and their summary entries were omitted. Valid saved evidence remains available.",
-      "分析部分完成。仅展示已通过校验的结论；受影响的结论及摘要条目已省略，有效的已保存证据仍可查看。",
-      "分析部分完成。僅展示已通過校驗的結論；受影響的結論及摘要條目已省略，有效的已儲存證據仍可查看。")}</p>}
+      "Analysis partially completed. Only validated findings are shown; invalid findings or summary links were omitted. Valid saved evidence remains available.",
+      "分析部分完成。仅展示已通过校验的结论；无效的结论或摘要引用已省略，有效的已保存证据仍可查看。",
+      "分析部分完成。僅展示已通過校驗的結論；無效的結論或摘要引用已省略，有效的已儲存證據仍可查看。")}</p>}
     {rows.map(r =>
     <Finding key={r.finding.finding_id} row={r} language={language} onInspect={onInspect}
       prefix={prefix} brief={section === "executive_summary" && r.finding.section !== section}

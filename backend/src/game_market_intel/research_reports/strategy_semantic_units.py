@@ -44,6 +44,7 @@ _WORD_FIELDS = (
 type ExclusionReason = Literal[
     "numeric_wording_invalid",
     "finding_content_invalid",
+    "summary_reference_invalid",
     "review_wording_invalid",
     "review_missing",
     "review_incomplete",
@@ -131,23 +132,40 @@ class UnitExclusion(Closed):
 class PreparedSynthesis(Closed):
     findings: tuple[BoundFinding, ...] = Field(max_length=16)
     executive_finding_ids: tuple[Key, ...] = Field(max_length=3)
-    excluded: tuple[UnitExclusion, ...] = Field(max_length=16)
+    # At most sixteen excluded findings plus three dangling summary references.
+    excluded: tuple[UnitExclusion, ...] = Field(max_length=19)
     provider_output_sha256: Hash
 
     @model_validator(mode="after")
     def exact_partition(self) -> Self:
         ids = {row.finding_id for row in self.findings}
         excluded = {row.unit_id for row in self.excluded}
+        summary = {
+            row.unit_id
+            for row in self.excluded
+            if row.reason == "summary_reference_invalid"
+        }
         if (
             len(ids) != len(self.findings)
             or len(excluded) != len(self.excluded)
             or None in excluded
             or any(
-                row.reason not in {"numeric_wording_invalid", "finding_content_invalid"}
+                row.reason
+                not in {
+                    "numeric_wording_invalid",
+                    "finding_content_invalid",
+                    "summary_reference_invalid",
+                }
                 for row in self.excluded
             )
             or ids & excluded
-            or not 1 <= len(ids) + len(excluded) <= 16
+            or len(summary) + len(self.executive_finding_ids) > 3
+            or any(
+                row.input_sha256 != fingerprint({"executive_finding_id": row.unit_id})
+                for row in self.excluded
+                if row.reason == "summary_reference_invalid"
+            )
+            or not 1 <= len(ids) + len(excluded - summary) <= 16
             or not set(self.executive_finding_ids) <= ids
             or len(set(self.executive_finding_ids)) != len(self.executive_finding_ids)
         ):
@@ -162,11 +180,15 @@ class PreparedSynthesis(Closed):
 def _require_graph(
     draft: DraftSynthesis | PreparedSynthesis,
     bundle: StrategyBundle | CompetitionBundle,
+    *,
+    allow_dangling_summary: bool = False,
 ) -> None:
     evidence = {row.evidence_id: row for row in bundle.evidence}
     subjects = {row.subject_id for row in bundle.scope.subjects}
     ids = {row.finding_id for row in draft.findings}
-    if len(ids) != len(draft.findings) or not set(draft.executive_finding_ids) <= ids:
+    if len(ids) != len(draft.findings) or (
+        not allow_dangling_summary and not set(draft.executive_finding_ids) <= ids
+    ):
         raise ValueError("Synthesis identity or summary reference mismatch.")
     if len(set(draft.executive_finding_ids)) != len(draft.executive_finding_ids):
         raise ValueError("Duplicate summary identity.")
@@ -216,11 +238,22 @@ def prepare_synthesis(
 ) -> PreparedSynthesis:
     draft = DraftSynthesis.model_validate_json(draft.model_dump_json())
     catalog = build_numeric_catalog(bundle, now=now)
-    _require_graph(draft, bundle)
+    # A dangling summary link authorizes no finding, evidence or subject.
+    # Discard only that link; ambiguous finding identities and authority stay fatal.
+    _require_graph(draft, bundle, allow_dangling_summary=True)
     for row in draft.findings:
         _require_numeric_scope(row, catalog)
     accepted: list[BoundFinding] = []
-    excluded: list[UnitExclusion] = []
+    known_ids = {row.finding_id for row in draft.findings}
+    excluded = [
+        UnitExclusion(
+            unit_id=key,
+            reason="summary_reference_invalid",
+            input_sha256=fingerprint({"executive_finding_id": key}),
+        )
+        for key in draft.executive_finding_ids
+        if key not in known_ids
+    ]
     for row in draft.findings:
         data = row.model_dump()
         numeric_ready = False
@@ -295,7 +328,12 @@ class PreparedReview(Closed):
             or (self.limitations is None) != (None in omitted)
             or any(
                 (row.unit_id is None) != (row.reason == "review_limitations_invalid")
-                or row.reason in {"numeric_wording_invalid", "finding_content_invalid"}
+                or row.reason
+                in {
+                    "numeric_wording_invalid",
+                    "finding_content_invalid",
+                    "summary_reference_invalid",
+                }
                 for row in self.excluded
             )
         ):

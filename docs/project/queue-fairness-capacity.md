@@ -5,7 +5,7 @@ below remains historical evidence, not current production capacity acceptance.
 
 ## Product queue proposal — October18
 
-**Implementation delivered; production adoption approved in principle, not executed.**
+**SC39 installed; hosted capacity acceptance failed and controls were restored.**
 Original design baseline 52510cab;
 [runtime baseline](runtime-baseline.md#hosting-and-cost) owns the adopted compute
 plan. The user's later October 18 instruction requests measurements and bounded
@@ -37,8 +37,10 @@ by the material CI; no local full-suite pass is claimed.
 | PDF | Recommend explicit production `GMI_BFF_PDF_RENDER_SECONDS=16`; compatibility default remains 12s. Retain one render, AS 192 MiB, CPU 15s and whole-engine 24s | The matched native pair includes three 12s failures and three 16s completions, including a 12.694s normal CN render. This supports the render-only change, not hosted acceptance. The rollout checklist below requires approval, independent readback and normal/overlap exports. |
 | Schema | SC38→SC39 is sufficient for this candidate; SC40 only adds optional range support for 4 | Both successors are implemented for compatibility; shipping code does not apply either migration or enable the queue. Exact function/ACL scope is maintained in the adoption boundary below. |
 
-Production settings are unchanged. The queue UI's three-language 100%/200%,
-keyboard and narrow-screen checks are complete within the synthetic fixture scope.
+Current production retains SC39 with queue acceptance/claiming disabled and the
+original model2/PDF12 controls restored after failed hosted acceptance below.
+The queue UI's three-language100%/200%, keyboard and narrow-screen checks remain
+complete only within their synthetic fixture scope.
 Material 532c9e7a was pushed through the feature/fast-forward path. CI855 stopped
 at complete typing before tests/builds: a test import reached the same fixture
 under two module names. Correcting the import graph also exposed five test-only
@@ -62,8 +64,11 @@ disabled SC38 discovery and retain exact GET/no-generation and owner boundaries.
 Fifteen affected tests and frontend typing pass. Local tightening initially
 misclassified the existing saved-image POST read and omitted the language query;
 both fixture errors and the original CI failure remain recorded. No product
-code, assertions, timeout, worker or retry policy was weakened. Final full actual
-CI, frontend/build/extension and automatic deployment remain required.
+code, assertions, timeout, worker or retry policy was weakened. Corrected commit
+759e0ebd passed complete actual CI860 (run39597891500/job119214668712),
+including backend, CLI, frontend, protected build and extension plus the final
+required-step check. Automatic Render deployment dep-dbcb24dg1s2s738l09bg
+is Live on that exact commit; readiness returned204.
 
 The user subsequently approved applying the capacity conclusions to production.
 Proceed toward product 6/model-permit 3 and explicit PDF 16s with the unchanged
@@ -3010,12 +3015,151 @@ cost/hold conservation. Three-language UI must render server facts. Also measure
 polling/SQL pressure, sources, saved reads and PDF overlap. Simulated providers
 remain distinct from hosted/paid acceptance; no dozens of live calls.
 
-Deliver compatible code with the queue disabled and PDF default 12s. The single
-production approval checklist must cover the exact SC39 manifest above, selected
-queue/model/fee controls, the PDF field below and a separately bounded real-call
-window. It is not ready to execute until material CI/deployment, current catalog,
-account/supplier limits and the exact before-values have been verified. SC40 and
-model 4 are not needed for the product-6/model-3 candidate.
+Deliver compatible code with the queue disabled and PDF default 12s. The bounded
+production checklist uses SC38/r6sv0069 → SC39/r6pq0070 and the exact manifest
+above; SC40 and model 4 are excluded. Before writing, require complete actual CI,
+that compatible commit Live, exact catalog/ACL/predecessor readback, valid existing
+account/source authority and zero active work. The first window started at
+12:37:24UTC. Fee admission closed and read back, but a60s outer tool wait reset
+the credential session. No migration, service suspension or paid call occurred.
+Original admission was restored at12:47:16; independent12:48:27 readback matches
+all baseline controls, owner/daily digests, fees and zero active work; readiness204.
+The failed receipt is retained. The explicitly renewed12:52:52–13:22:52UTC window
+then stopped on OperationalError after134.348s in the migration action. The
+original executor omitted SQLSTATE/phase, so the database cause is unknown.
+Independent catalog readback proves SC38 remained intact; no SC39 commit occurred.
+At13:03:40UTC, the separate recovery read matches every original control, owner/
+daily digest, fee balance and zero active work. Original service759e0ebd is Live
+again (resumption dep-dbcbetqfngtc739log40), readiness204. PDF16 was only an unsaved
+draft and was discarded; the field remains absent. No model/source sample ran.
+
+The independent credential broker passed15 fake cross-process checks and retained
+access throughout recovery. A proposed renewed executor adds safe phase, statement
+hash/timing and SQLSTATE records only;32 window guards and6 error/privacy checks
+pass offline. SQL10s, lock3s and connection30s bounds remain unchanged. Later
+read-only settings show idle-transaction5min/transaction-timeout0; its later empty
+blocking-PID/selected-lock view cannot identify the original blocker.
+
+The explicitly approved diagnostic window began13:14:12UTC. SC39/r6pq0070
+committed with full catalog/ACL checks; independent13:22:31 readback confirmed
+queue revision2, model/fee3 and preserved policy/owner limits. The original service
+resumed Live at13:24:50 on759e0ebd (dep-dbcbphon74is7381d3u0), with PDF16 read
+back in the replacement environment. This success does not explain the earlier
+OperationalError. New test operations stopped when the failure was identified.
+
+**Activation omission and failed live acceptance.** The checklist omitted
+`GMI_BFF_PRODUCT_QUEUE_ENABLED=true`. The field remained absent/default false;
+B therefore used the synchronous route and no durable job was created. Database
+queue controls alone did not enable the product path. Request
+8a5a6976-8f9c-4797-9936-45ee88ae0864 saved report-b8bb14d3d088, then ended503 at
+13:43:15 after strategic synthesis. Subsequent bounded inspection of the existing
+supplier log found the concrete rejection: summary IDs were f-exec/f-feedback/
+f-competitors, but the eleven finding IDs omitted f-feedback. The original
+summary-membership validator rejected the whole draft before independent review.
+Only IDs, references and lengths were retained in strategy-output-shape.json;
+no private response prose was copied. The14:04:55 independent database read
+confirms synthesis settled, review not dispatched/released, strategic execution
+released and no stored strategic artifact. This does not establish that every
+remaining finding would pass all semantic checks. Three model stages settled
+forUSD0.011830025; review/language were cancelled. Validated owner/day readback proves one paid
+attempt, zero complete successes and no new held/active risk. Existing unknown
+USD0.265572 remains unchanged. Browser TLS/status-read failures also occurred;
+no causal link to the model result is established and no generation was retried.
+
+The independent reader's original missing owner context and wrong strict Python
+JSON entry point failed; their receipts remain. Corrected transaction-local owner
+context and model_validate_json match the actual storage adapter. A later read
+connection failed with SQLSTATE null/disconnect; the separate successful safety
+read validated stored attempts/usage, saved report and fee deltas without writes.
+Five PDF exports were requested (three serial/two while the UI still showed the
+research running); complete temporal overlap was not established. New English/
+Traditional files were verified, but Simplified filesystem and complete overlap/
+timing gates were not. Sampled children retained AS192MiB/CPU15s. The observer
+initially missed worker-thread children and later lost its final summary on Shell
+reconnection; no complete resource/hosted PDF pass is claimed.
+
+Recovery kept SC39 and all saved/fee records. Independent13:50:16 readback confirms
+queue revision3 accepting/claiming false, model/fee2, zero active jobs/executions,
+original revision12/all_admitted and daily controls, spent527351335 and
+held265572000 USD-nano. PDF16 was removed, restoring its absent/12 state; recovery
+deployment dep-dbcc59lg1s2s739nu6s0 is Live at13:49:56 on the same code. New instance
+ddl8k independently reports PDF12 and absent queue flag; readiness204. Receipts
+remain in gml-capacity-renewed-20261021 in the task temporary area. A corrected
+activation plan must include both application flags, bootstrap/route readback and
+failure diagnosis before requesting a new bounded window. This window is closed;
+SC39 installation does not complete capacity adoption or authorize another paid run.
+
+**Bounded local repair, October21.** A missing summary target now produces a
+finite, hashed `summary_reference_invalid` exclusion; existing valid findings
+still undergo their independent review and save as partial. No substitute finding
+is invented, and summary omissions do not inflate rejected-finding counts.
+Duplicate identities, unbound evidence/subjects, permissions, numeric bindings,
+owner/execution and cost protections remain hard stops. Safe diagnostics add only
+allowlisted component names/line numbers, never model text or exception messages.
+No stored report is rewritten or paid request retried. The extended saved-v3
+exclusion vocabulary sets a compatibility floor: after a new exclusion is saved,
+rollback must retain this reader support; do not revert to759e0ebd and strand it.
+
+Local verification:318 focused backend cases,13-file Ruff/format and typing,
+30 frontend cases and TypeScript passed. The initially incorrect test assumption
+that the generator itself releases an unused review reservation was corrected:
+the operation owner owns that cleanup. Nine synthetic PDF cases passed; all three
+new partial-notice pages were visually read. The existing reader component passed
+three-language320/390/640 reflow, keyboard evidence/return focus and no console
+errors. Real Chrome200% was not independently verified for this copy-only change;
+no global layout/typography or real-zoom trigger changed. Test PDFs and UI receipts
+remain in gml-capacity-repair-20261021-pytest01 and gml-summary-repair-ui-20261021.
+Complete material CI, automatic deployment and hosted acceptance remain pending.
+
+**Next configuration-only proposal; no window is open.** SC39 is already installed;
+reuse its exact catalog/ACL proof after fresh readback. No migration, new permission,
+SC40, new account grant or old-window replay is proposed. The previous live bounds
+below are retained as the proposed ceiling, requiring a new explicit window.
+
+| Configuration | Exact proposed adoption / restoration |
+| --- | --- |
+| Application path | Set `GMI_BFF_PRODUCT_QUEUE_ENABLED=true` on the existing service; it is currently absent/default false. Read back only this field and the PDF field, then verify the replacement process and bootstrap receipt before any paid sample. Restore the exact original absent state after safely closing/draining durable work. |
+| Queue | Fresh CAS from recovered revision3/off to revision4: accepting/claiming true, maximum_nonterminal20, maximum_progress6, accepted_per_minute20, accepted_per_owner_minute3, wait_seconds1800, lease_seconds30, recovery_batch10. A changed predecessor requires a revised exact plan. |
+| Model/fees | Quiescent CAS changes both active limits2→3. Keep max_unresolved3, max_held_units2000000000, global monetary limit null, frozen policies and all owner/daily limits. Restore active2 through the same function only after drain and exact held/unresolved checks; never clear an unknown hold. |
+| Existing formal policy | Keep revision12/all_admitted, null expiry and its hash. Briefly close fee admission during configuration, restore its exact prior enabled state after independent control/application checks. No new account or source permission. |
+| PDF | Explicit16s in the same process replacement, preserving all other limits. Restore the exact original absent/12 field state if required. |
+
+Application preflight uses `capacity_activation_check.verify_application_activation`:
+exact deployed/runtime SHA, ready204, effective PDF16, both explicit flags, fresh
+startup and product_queue_started receipts sharing boot/ordered sequence, and a
+protected research_job_list response. Startup proves submission wiring and worker
+start, not claim/cost correctness. Task listing alone works with the queue off and
+cannot prove activation. Its22 local cases cover missing/false/stale evidence and
+the actual enabled/disabled/failing resource bootstrap. The next operator executor
+must consume independently collected observations, with a current window timestamp;
+synthetic fixtures are never production evidence. Database/control/account readback
+and normal202/task/result/fee acceptance remain separate mandatory gates.
+
+The proposed new maximum30-minute configuration and maximum3-hour verification
+windows retain the previous ceiling: ordinary B selects Celeste and generates Simplified Chinese
+once; at most five gpt-6-luna/default model creates, USD1.203188 risk,51 content
+source requests and19 artwork requests. Reuse the frozen five-stage per-request
+input/output ceilings and zero creation retries. Retain up to six existing-report
+exports and twelve saved reads below. Verify202/task finding, refresh, terminal
+full/partial semantics, save/reopen, images/Evidence/PDF, owner isolation and exact
+attempt/success/actual/held counters. No extra generation to force three live calls
+or catch missed overlap. Missing samples/overlap and hosted three-call throughput
+remain unverified. Any failure or unknown write outcome stops; no window reopens
+automatically. After commit keep the compatible schema, stop acceptance/claims,
+drain or fence tasks and preserve every result/fee before restoring lower controls.
+
+**Supplier read-only check, October21.** The existing OpenAI project shows Standard
+as its default tier, and gpt-6-luna inherits2,000,000TPM/5,000RPM (50,000IPM) from
+the organization; its rate editor shows the same values and was cancelled unchanged.
+The organization lists20,000,000TPD under the separate Batch queue column. The
+project has no spend limit; the organization USD100 display says not enforced.
+Neither is substituted for application fee protection. SDK2.54.0 creation/retrieval
+uses max_retries0; the application does not repeat a failed creation. These limits
+are [rate bounds](https://developers.openai.com/api/docs/guides/rate-limits#how-do-these-rate-limits-work),
+not simultaneous-call or latency guarantees. Three maximum922000-input requests
+can exceed the2M token-minute limit; the conservative input cap must not be mistaken
+for expected usage, and no worst-case three-call supplier pass is claimed. This
+read grants no provider setting, spending or retry change.
 
 **PDF recommendation: explicitly adopt 16 seconds, not merely ship an option.**
 This configuration-only portion needs no database or permission change.
@@ -3035,17 +3179,18 @@ normal/overlap results; offline 16s support alone does not complete adoption.
 The combined approval request must state its real research/model/source ceiling
 separately rather than treating PDF-only work as permission for paid calls.
 
-For queue adoption, quiesce current work, migrate atomically, independently read
-catalog/ACL/control and then enable under the approved verification plan. Precommit
-failure rolls back. After commit, stop new admission/claims, retain jobs/results/
+For the next configuration-only window, quiesce work and independently read
+the installed SC39 catalog/ACL/control; do not repeat migration. Atomic control
+failure rolls back. After activation, stop new admission/claims, retain jobs/results/
 fees, drain or fence work and keep the compatible schema; never downgrade away
 accepted jobs or replay unknown calls. Binary rollback cannot bypass queue ownership
-through the old synchronous entry. No production change has been executed here.
+through the old synchronous entry or lose the new saved-exclusion reader support.
+The closed migration outcome above is separate from this unexecuted proposal.
 
 ### Preparation evidence and remaining gates
 
-The current batch changes only the compute reconstruction reference and two
-queue-error messages plus translation-in-progress copy. Messages no longer claim
+The earlier preparation batch changed only the compute reconstruction reference
+and two queue-error messages plus translation-in-progress copy. Messages no longer claim
 one minute or that the entire product incurred no earlier model calls. Stage
 refusal remains distinct from earlier valid work and actual charges. No queue,
 rate, concurrency, schema, permission or fee setting is changed.

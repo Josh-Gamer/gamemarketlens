@@ -4,8 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current A/B adoption — October18 UTC:** SC38/r6sv0069 /
-gml-security-v38-semantic-validation is adopted. Continuing revision12 /
+**Current schema and restored controls — October21 UTC:** SC39/r6pq0070 is
+installed and its exact catalog/ACL readback passed. Capacity activation failed:
+the application queue flag was omitted, so the live sample used the synchronous
+path. Recovery independently confirmed queue acceptance/claiming off, model/fee2,
+PDF absent/default12, zero active work and unchanged A/B admission/daily rules.
+Code759e0ebd is Live; readiness204. The
+[capacity record](queue-fairness-capacity.md#acceptance-rollout-and-restoration)
+owns the failed sample, retained partial report, USD0.011830025 actual cost,
+remaining unknown hold and exact recovery evidence. Neither queue adoption nor
+hosted PDF16 acceptance is complete. SC40 was not applied.
+
+**A/B functional adoption snapshot — October18 UTC:** SC38/r6sv0069 /
+gml-security-v38-semantic-validation was adopted. Continuing revision12 /
 uniform-research-policy-v6 is enabled for all_admitted, with no per-account/game
 list or arbitrary expiry. Its canonical SHA256 is
 bfb1a9bd243c43e58d9b9c6121062a8d3e75dcd9aa1b40ab66eaf0ec81eb0928.

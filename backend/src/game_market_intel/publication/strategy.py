@@ -154,11 +154,11 @@ def section(layout: _Layout, section_id: str) -> None:
                 _text(
                     layout,
                     "Analysis partially completed. Only validated findings are shown; "
-                    "affected findings and their summary entries were omitted. "
+                    "invalid findings or summary links were omitted. "
                     "Valid saved evidence remains available.",
-                    "分析部分完成。仅展示已通过校验的结论；受影响的结论及摘要条目"
+                    "分析部分完成。仅展示已通过校验的结论；无效的结论或摘要引用"
                     "已省略，有效的已保存证据仍可查看。",
-                    "分析部分完成。僅展示已通過校驗的結論；受影響的結論及摘要條目"
+                    "分析部分完成。僅展示已通過校驗的結論；無效的結論或摘要引用"
                     "已省略，有效的已儲存證據仍可查看。",
                 ),
                 size=10,

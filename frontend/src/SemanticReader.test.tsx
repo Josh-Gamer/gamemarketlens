@@ -107,3 +107,24 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("keeps %s numeric scope out of the su
   fireEvent.click(within(details).getByRole("button", { name: "[" + number + "]" }));
   expect(inspect).toHaveBeenCalledWith(context.evidence_id);
 });
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("shows %s partial summary without inventing rejected findings", language => {
+  const value = fixture("complete");
+  value.partial = true;
+  value.executive_finding_ids = [];
+  expect(value.excluded_findings).toBe(0);
+  expect(isStrategyPresentation(value)).toBe(true);
+  const view = render(<StrategySection value={value} language={language} prefix="summary-gap"
+    section="executive_summary" onInspect={vi.fn()} />);
+  const omitted = {
+    en: "invalid findings or summary links were omitted",
+    "zh-CN": "无效的结论或摘要引用已省略",
+    "zh-TW": "無效的結論或摘要引用已省略",
+  };
+  expect(screen.getByText(omitted[language], { exact: false })).toBeVisible();
+  const row = value.findings[0];
+  view.rerender(<StrategySection value={value} language={language} prefix="summary-gap"
+    section={row.finding.section} onInspect={vi.fn()} />);
+  const field = language === "en" ? "en" : language === "zh-CN" ? "zh_cn" : "zh_tw";
+  expect(screen.getByText(row.finding.text[field])).toBeVisible();
+});

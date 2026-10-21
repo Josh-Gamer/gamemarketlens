@@ -198,7 +198,10 @@ def present_semantic(
         raise ValueError("Semantic reader evidence permission mismatch.")
     excluded = (
         len(artifact.synthesis.findings)
-        + len(artifact.synthesis.excluded)
+        + sum(
+            row.reason != "summary_reference_invalid"
+            for row in artifact.synthesis.excluded
+        )
         - len(findings)
     )
     return SemanticPresentation(

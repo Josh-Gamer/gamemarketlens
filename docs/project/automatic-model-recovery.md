@@ -281,8 +281,12 @@ before requesting production adoption. This proposal does not install a schema.
 - Amend existing operator/bound reconciliation so a later correctly bound usage
   receipt adds its exact actual cost once and releases only a remaining effective
   hold. Never subtract the already released reservation again. Keep the closure
-  receipt and link the later settlement. Missing/mismatched usage remains unknown;
-  an invoice without the required binding needs its own reviewed evidence path.
+  receipt and link the later settlement. Missing or mismatched usage remains
+  unknown; an unbound invoice needs its own reviewed evidence path. The current
+  model_cost_recoveries.released_units constraint starts at1; the successor must
+  permit an audited zero effective release after closure while still bounding
+  actual cost by the original reservation. Separate that original bound from the
+  balance decrement and retain existing receipt values unchanged.
 - Preserve lock order, CAS, idempotence, owner isolation and released execution.
   Known settlement racing closure has one outcome; replay cannot release twice.
   Existing recovery horizons, generation guards and new-risk protection remain.

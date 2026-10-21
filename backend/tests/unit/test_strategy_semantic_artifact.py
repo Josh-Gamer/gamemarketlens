@@ -47,7 +47,11 @@ else:
 
 
 def saved(
-    *, bad_synthesis: bool = False, bad_review: bool = False, competition: bool = False
+    *,
+    bad_synthesis: bool = False,
+    bad_review: bool = False,
+    competition: bool = False,
+    bad_summary: bool = False,
 ) -> SavedSemanticResearch:
     source = competitive() if competition else bundle()
     proposed = draft().model_dump()
@@ -65,6 +69,11 @@ def saved(
         proposed["executive_finding_ids"] = (finding["finding_id"],)
     if bad_synthesis:
         proposed["findings"][0]["text"] = word("Invalid 999")
+    if bad_summary:
+        proposed["executive_finding_ids"] = (
+            *proposed["executive_finding_ids"],
+            "missing-feedback",
+        )
     synthesis = prepare_synthesis(
         DraftSynthesis.model_validate(proposed), source, now=NOW
     )

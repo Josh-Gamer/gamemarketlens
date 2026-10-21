@@ -135,10 +135,12 @@ def test_broken_recommendation_is_local_without_relaxing_release_contract() -> N
 
 
 @pytest.mark.parametrize(
-    "change", ["unknown_source", "foreign_subject", "duplicate_id", "unknown_summary"]
+    "change", ["unknown_source", "foreign_subject", "duplicate_id", "duplicate_summary"]
 )
 def test_global_graph_failure_is_not_downgraded_to_partial(change: str) -> None:
     data = draft().model_dump()
+    # A dangling summary cannot mask an independent authority/identity failure.
+    data["executive_finding_ids"] = ("unknown",)
     if change == "unknown_source":
         data["findings"][0]["supports"] = ("e-unknown",)
     elif change == "foreign_subject":
@@ -146,9 +148,64 @@ def test_global_graph_failure_is_not_downgraded_to_partial(change: str) -> None:
     elif change == "duplicate_id":
         data["findings"][1]["finding_id"] = "finding-0"
     else:
-        data["executive_finding_ids"] = ("unknown",)
+        data["executive_finding_ids"] = ("finding-0", "finding-0")
     with pytest.raises(ValueError, match="identity|permission|reference"):
         prepare_synthesis(DraftSynthesis.model_validate(data), bundle(), now=NOW)
+
+
+@pytest.mark.parametrize("only_missing", [False, True])
+def test_dangling_summary_is_isolated_without_inventing_a_replacement(
+    only_missing: bool,
+) -> None:
+    data = draft().model_dump()
+    data["executive_finding_ids"] = (
+        ("missing-feedback",)
+        if only_missing
+        else ("finding-0", "missing-feedback", "finding-1")
+    )
+    proposed = DraftSynthesis.model_validate(data)
+    original = proposed.model_dump_json()
+    prepared = prepare_synthesis(proposed, bundle(), now=NOW)
+    assert [row.finding_id for row in prepared.findings] == ["finding-0", "finding-1"]
+    assert prepared.executive_finding_ids == (
+        () if only_missing else ("finding-0", "finding-1")
+    )
+    assert len(prepared.excluded) == 1
+    excluded = prepared.excluded[0]
+    assert excluded.unit_id == "missing-feedback"
+    assert excluded.reason == "summary_reference_invalid"
+    assert excluded.input_sha256 == fingerprint(
+        {"executive_finding_id": "missing-feedback"}
+    )
+    assert prepared.provider_output_sha256 == fingerprint(
+        proposed.model_dump(mode="json")
+    )
+    assert proposed.model_dump_json() == original
+    assert PreparedSynthesis.model_validate_json(prepared.model_dump_json()) == prepared
+    approved = prepare_review(review(prepared), prepared, bundle(), now=NOW)
+    assert len(approved.decisions) == 2
+    assert prepared.partial and approved.partial
+    assert approved.executive_finding_ids == prepared.executive_finding_ids
+
+
+@pytest.mark.parametrize("bad_findings", [False, True])
+def test_summary_exclusions_do_not_consume_the_sixteen_finding_bound(
+    bad_findings: bool,
+) -> None:
+    data = draft().model_dump()
+    template = data["findings"][0]
+    data["findings"] = tuple(
+        {**template, "finding_id": f"finding-{index}"} for index in range(16)
+    )
+    if bad_findings:
+        for row in data["findings"]:
+            row["text"] = word("Invented 999")
+    data["executive_finding_ids"] = ("missing-a", "missing-b", "missing-c")
+    prepared = prepare_synthesis(DraftSynthesis.model_validate(data), bundle(), now=NOW)
+    assert len(prepared.findings) == (0 if bad_findings else 16)
+    assert len(prepared.excluded) == (19 if bad_findings else 3)
+    assert not prepared.executive_finding_ids and prepared.partial
+    assert PreparedSynthesis.model_validate_json(prepared.model_dump_json()) == prepared
 
 
 def test_denied_source_remains_global_even_beside_bad_wording() -> None:

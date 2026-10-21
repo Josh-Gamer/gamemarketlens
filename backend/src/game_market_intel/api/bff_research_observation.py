@@ -104,6 +104,13 @@ class BffResearchObservation:
             },
         )
 
+    def product_queue_started(self) -> None:
+        """Startup wiring only; claims, limits and paid acceptance are separate."""
+        self._emit(
+            "product_queue_started",
+            {"durable_submission": True, "worker_started": True},
+        )
+
     def joint_source_stop(self, stream: Stream, phase: str, reason: StopReason) -> None:
         if (
             stream not in STREAMS

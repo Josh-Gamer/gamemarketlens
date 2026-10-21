@@ -27,7 +27,7 @@ else:
 
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
-@pytest.mark.parametrize("fault", [None, "one_invalid"])
+@pytest.mark.parametrize("fault", [None, "one_invalid", "missing_summary"])
 def test_semantic_pdf_retains_valid_findings_and_partial_notice(
     language: ReportLanguage, fault: str | None, tmp_path: Path
 ) -> None:
@@ -62,7 +62,7 @@ def test_semantic_pdf_retains_valid_findings_and_partial_notice(
     }[language]
     assert ("".join(notice.split()) in compact) is (fault is not None)
     assert "[[N:" not in compact and "Invalid999" not in compact
-    assert len(reader.findings) == (1 if fault else 2)
+    assert len(reader.findings) == (1 if fault == "one_invalid" else 2)
     appendix_link = {
         "en": "AI review and evidence context (appendix)",
         "zh-CN": "AI 审查与证据说明（附录）",

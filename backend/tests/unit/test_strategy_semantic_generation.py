@@ -73,6 +73,12 @@ class SemanticResponses(FakeResponses):
                     data["findings"][1]["text"] = word("Unbound 888")
             if self.fault == "unknown_source":
                 data["findings"][0]["supports"] = ("e-unknown",)
+            if self.fault == "missing_summary":
+                data["executive_finding_ids"] = (
+                    "finding-0",
+                    "missing-feedback",
+                    "finding-1",
+                )
             return SimpleNamespace(output_parsed=DraftSynthesis.model_validate(data))
         assert kwargs["text_format"] is DraftReview
         source = json.loads(kwargs["input"])["draft"]
@@ -312,7 +318,9 @@ def test_owned_collection_model_and_saved_read_keep_semantic_protocol(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("fault", [None, "one_invalid", "empty_review"])
+@pytest.mark.parametrize(
+    "fault", [None, "one_invalid", "empty_review", "missing_summary"]
+)
 def test_partial_artifact_cannot_reach_complete_product_transaction(
     fault: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:

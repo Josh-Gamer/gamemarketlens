@@ -39,6 +39,12 @@ _COMPONENTS.update(
             "research_reports.joint_synthesis",
             "research_reports.joint_report",
             "research_reports.cost_provider",
+            "api.bff_initial_strategy",
+            "services.owned_competition_models",
+            "services.strategy_model_work",
+            "research_reports.strategy_agents",
+            "research_reports.strategy_provider",
+            "research_reports.strategy_semantic_units",
         )
     }
 )

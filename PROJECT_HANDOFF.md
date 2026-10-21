@@ -46,14 +46,22 @@ deployment passed. B reopened the saved hosted report; every page of its new
 v29 PDF was reviewed, including the corrected heading/comparison and links.
 The bounded login readback found no proven cause or safe configuration fix.
 Source references and facts remain; no comparison/ranking semantics are invented.
-The [capacity preparation](docs/project/queue-fairness-capacity.md#product-queue-proposal--october18)
-has reached safe delivery: compute reference and queue/translation waiting copy
-passed focused checks, complete actual CI and automatic deployment. The user
-requests measurement and bounded durable-queue work for public multi-user use;
-20 is an example, not a fixed user ceiling. Current limits remain unchanged. The
-[resource assessment](docs/project/deployment-documentation-maintenance.md#resource-assessment--october18)
-remains partial until comparable resource/overlap evidence exists. Production
-migration, privileges and limit changes need an exact separately approved window.
+The [capacity batch](docs/project/queue-fairness-capacity.md#acceptance-rollout-and-restoration)
+passed complete CI860 and deployed759e0ebd. SC39 is installed with exact catalog
+readback, including the bounded lease/claim contention fixes. Hosted activation
+failed: the application queue flag was omitted and B used the synchronous path;
+its saved original survived a post-strategy503 caused by a summary reference to
+a missing finding. One paid attempt, zero full successes, exact settled fees and
+no new held/active risk were verified. Recovery is complete: SC39 retained,
+queue off, model2/PDF12, original A/B admission and historical unknown fee preserved.
+The window is closed, with no paid retry. The bounded repair now preserves valid
+reviewed findings as partial and adds an application-startup activation gate;
+focused tests and three-language local Web/PDF checks passed. Complete material
+CI/deployment and the corrected configuration-only executor remain before a new
+explicit window. Keep the first historical unknown fee's audited-disposition
+implementation open; its actual fee remains unknown.
+Public access, source limits and current quotas remain unchanged. Do not treat
+schema installation or earlier offline results as completed capacity adoption.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
@@ -101,8 +109,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
    [capacity record](docs/project/queue-fairness-capacity.md#implementation-boundary-and-separate-production-approval)
    owns detailed test results, failures, receipts and proposed adoption scope;
    do not repeat its execution history here. A/B's completed paid acceptance is
-   retained. No hosted stress or real-provider window is open; production settings
-   are unchanged; no exact new migration or live-call window has begun.
+   retained. No hosted stress or real-provider window is open; SC39 is installed
+   with queue activation and resource controls restored as recorded above.
 
    SC39/SC40 migration, restricted permissions, burst/overload, expiry, cancellation,
    restart/checkpoint recovery, owner isolation and complete/partial/failed accounting
@@ -146,7 +154,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
    the original failure remains recorded. CI859 passed the full backend and CLI,
    then failed three obsolete frontend route inventories. Their read-only discovery
    fixtures are corrected;15 affected tests and frontend typing pass. Corrected
-   full actual CI/build/deployment remain open.
+   full actual CI860/build/deployment passed on759e0ebd. The later activation
+   failure and local repair above are the current work, not another capacity search.
    The user approved
    applying the capacity conclusions to production. Freeze/read back exact
    differences and recovery before writing; identify separately uncovered
