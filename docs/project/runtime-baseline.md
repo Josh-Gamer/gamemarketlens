@@ -4,14 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current capacity controls — October21,16:29UTC observation:** SC39/r6pq0070
-catalog/ACL readback passed. Code47665c1b passed complete CI861 and is Live with
-both queue flags/worker startup verified, queue revision4 enabled,20 maximum
-nonterminal tasks, product6/model-fee3,1800s waiting and explicit PDF16s. PDF1,
-AS192MiB, CPU15s, total24s, shared riskUSD2 and existing daily/account/source
-protections remain. Nonterminal/active execution counts and new held fees are zero;
-continuing A/B admission is enabled. Historical unknown USD0.265572 is retained.
-SC40 was not applied. The
+**Current schema and controls — October22,22:25–22:26UTC observation:** approved
+SC39→SC40→SC41/r6hr0072 / gml-security-v41-historical-risk adoption passed frozen
+catalog/ACL and unchanged-data checks. CI869-tested8b5af92b resumed Live with both
+queue flags/worker startup verified and readiness204/no-store. Queue revision6
+restores20 maximum nonterminal tasks, product6/model-fee3 and1800s waiting.
+PDF16s/PDF1/AS192MiB/CPU15s/total24s, USD2 shared risk, daily/account/source limits
+and continuing A/B revision12 remain unchanged; SC40's permitted range4 is not an
+adopted concurrency increase. Active/nonterminal counts and effective held risk
+are zero. The first USD0.265572 hold is closed; its actual cost remains unknown.
+The [historical closure receipt](automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22)
+owns exact disposition/recovery evidence and the passed protected management-page readback.
+The
 [capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint)
 owns two saved partial real results, exact fee/count cleanup, existing-report
 three-language PDF files and the remaining complete-result/new-file/hosted-overlap
@@ -38,7 +42,7 @@ product attempt/complete success was counted, with no new held risk or occupied
 slot. That October18 snapshot retained historical unknown riskUSD0.531144.
 The [October21 historical settlement](automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)
 later verified USD0.00170705 actual and released the second USD0.265572 hold;
-the first USD0.265572 remains unknown, with audited disposition still proposed.
+the first actual cost remains unknown after its separately approved October22 risk closure.
 Reader-polish and intermittent login unknowns are explicitly retained. This formal A/B checkpoint does not
 close hosted capacity, C/D, public access or the entire Goal. Earlier dated
 failed/closed-window statements below describe their historical observations.

@@ -3,6 +3,14 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October22 UTC — SC41 historical risk closure
+
+[Production receipt](../project/automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22):
+approved SC39→SC41 migration and one USD0.265572 hold closure passed independent
+catalog/accounting readback; actual cost stays unknown and original audit remains.
+Original limits/admission and service were restored with readiness204; the normal
+protected management-page readback confirmed closed risk and unknown actual cost.
+
 ## October12 UTC — Authorized Celeste replacement
 
 [Replacement receipt](../project/recovered-report-artwork.md#october12-authorized-celeste-replacement):

@@ -193,16 +193,15 @@ E and the full Phase6G remain separate; the existing Goal remains active.
 
 ## Historical unknown-risk disposition — October21 proposal
 
-Role: bounded settlement evidence, implemented/offline-tested disposition, and
-pending production-adoption plan. The second hold is settled. SC41 code does not
-itself close the first hold; production remains at its separately adopted SC39.
-The user explicitly authorized closing the two historical holds without new
-model generation, invented zero cost or increased production limits. An absent
-response ID does not leave the first hold indefinitely waiting for a receipt.
+Role: bounded settlement and disposition evidence, with the approved October22
+SC41 production receipt below. The second hold is settled; the first hold is
+closed without assigning an actual cost. The user explicitly authorized this
+without new model generation, invented zero cost or increased production limits.
+The retained missing response ID does not keep the old hold in the active budget.
 
 | Extraction operation | Original hold | Existing evidence / current outcome |
 | --- | ---: | --- |
-| 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 | USD0.265572 | October7 05:26:06UTC HTTP500; provider request req_5f9c63dcfe1c4330a18e49bbc951e78d; no response ID or verified usage. Actual cost remains unknown; propose explicit risk closure. |
+| 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 | USD0.265572 | October7 05:26:06UTC HTTP500; provider request req_5f9c63dcfe1c4330a18e49bbc951e78d; no response ID or verified usage. October22 22:22:34UTC audited risk closure released the hold; actual cost remains unknown. |
 | 2e2a9e54-3b24-4117-b187-9bf5ffb95487 | USD0.265572 | October21 12:00:14UTC: the existing guarded saved-response check verified terminal usage, settled USD0.00170705 and released the entire hold. No new generation. |
 
 **Second hold settled.** Request812643f2-cffd-4f41-8103-d5a7b099ffa9
@@ -324,9 +323,10 @@ Retain a code version compatible with the successor; do not downgrade/drop audit
 
 This supersedes indefinite active-budget occupancy only for individually
 approved historical dispositions. All other automatic recovery and unknown-cost
-protections above remain. Implementation/catalog freezing and the isolated checks
-below are complete. Material CI, production approval, closure and final independent
-acceptance remain outstanding; no production balance was changed by this batch.
+protections above remain. Implementation/catalog freezing, isolated checks and
+complete material CI are verified. The separately approved October22 production
+receipt below records the migration, exact hold release and independent readback;
+normal protected-page confirmation is tracked separately from database acceptance.
 
 ### SC41 implementation and bounded verification — October22
 
@@ -385,14 +385,29 @@ CI868 on `a7399796` stopped at the backend suite:10 migration-chain expectations
 still named SC40/the71-revision chain;15,705 passed and2 skipped. Later CI gates
 were skipped, not passed. The correction explicitly adds the SC41→SC40 edge,
 updates the unique head/count, and preserves every predecessor and immutable hash.
-All63 affected-file tests and their Ruff checks pass locally. No runtime bytes,
-provider budgets or database state changed; complete corrected CI remains required.
-The original failed run is retained at
-[CI868](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39824495467).
+All63 affected-file tests and their Ruff checks pass locally. The correction
+changes no runtime bytes, provider budgets or database state. The original failed
+[CI868](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39824495467)
+is preserved. Corrected complete
+[CI869](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39827619683)
+on `8b5af92b459adb9ce820cadc022a7c13cdbc5791` passes both typing targets,15,715
+backend tests (2 skipped), CLI,1,748 frontend tests,162 extension tests, both
+builds, protected-bundle admission and the final required-step gate.
 
-### Exact production difference and recovery — pending approval
+The original Render service automatically deployed that exact commit as
+`dep-dbd54g3ncjis73eeeekg`; its log records Live at18:14:54UTC October22 and
+both durable submission and the background worker started. Independent readiness
+at18:20:38UTC returned204 with no-store. No manual deployment was needed.
+This is compatible-code acceptance on SC39, not adoption of SC41 or fee closure.
 
-Production currently needs the normal SC39→SC40→SC41 lineage, in one atomic
+The earlier17:59:52UTC read-only preflight passed SC39, found no active work and
+preserved both fee records. A fresh22:16:08UTC baseline, after the user's separate
+approval, repeated those checks before the30-minute window began. Earlier
+snapshots were not substituted for that current-state check.
+
+### Exact production difference and recovery — approved boundary
+
+The approved production path uses the normal SC39→SC40→SC41 lineage in one atomic
 migration transaction. SC40 contributes its previously delivered range constraint
 and configuration-function support for4; **actual model concurrency stays3**.
 Across both revisions there are three new functions and nine distinct replaced
@@ -400,8 +415,8 @@ functions (the above eight plus `configure_model_risk`). No daily limit, shared
 USD2 held-risk bound, source limit, product6/queue20, PDF16, account qualification
 or A/B all-admitted policy changes. No model/source request or new report is needed.
 
-Use one proposed maximum30-minute adoption/disposition window after compatible
-code has passed complete CI and reached Live. First read the exact current schema,
+The approved maximum30-minute adoption/disposition window requires compatible
+code that has passed complete CI and reached Live. First read the exact current schema,
 catalog, target ownership/reservation, operation/execution/recovery/check state,
 controls, balances and counts. Require no active/nonterminal work. Preserve a
 baseline and stop on changed ownership, target evidence, schema or active work.
@@ -430,4 +445,41 @@ do not increase budget or erase audit. A settled actual cost is never converted
 back into unknown. Restore the original service/admission state only after its
 invariants are verified. A failed/closed window is not reopened automatically.
 
-Delivery was authorized, but no executable tag or Release contract was part of this slice.
+### SC41 production adoption and historical closure — October22
+
+The approved window began at22:16:08UTC, with deadline22:46:08UTC. Queue revision5
+closed acceptance/claiming and research admission, all work was drained, and the
+original Render service was suspended. The atomic normal SC39→SC40→SC41 migration
+passed independent frozen-catalog/ACL and unchanged-data readback at22:20:59UTC.
+No new login role or direct runtime table access was granted.
+
+At22:22:34.300987UTC the guarded operator interface appended close receipt
+`23912e73-a2f2-4306-974a-f311d4159a2d`, revision1, for the first hold only.
+Fresh connections and21 cross-checks at22:25:09UTC confirmed one exact receipt;
+platform and target-owner held risk each fell from265572000 to0 usd_nano. Actual
+cost remains null/unknown; original reservation, operation hash, isolation,
+provision, execution release, second settlement, other owners, reports and product
+attempt/full-success counts were preserved. Platform spent remains579225415
+usd_nano. This is risk closure, not a zero-cost or estimated-cost settlement.
+
+Original research admission and queue settings were restored under revision6.
+Product6/model3, queue20/wait1800s, USD2 shared risk and continuing A/B revision12
+remain unchanged. The service's Resume action rebuilt the same8b5af92b commit as
+`dep-dbd8qdbrjlhs73cdhbrg`, Live22:26:23UTC; startup confirmed both durable submission
+and the worker. Independent22:26:39UTC readiness returned204/no-store. The
+credential broker was then closed; no model/source call, report generation,
+reinstatement, budget increase or additional deployment action was performed.
+After normal main-account login, the protected management page independently
+read the exact operation at22:33:29UTC: original reserveUSD0.265572, heldUSD0,
+actual unknown/not zero, released execution and the exact close receipt. Current
+risk protection remains enabled with3 permits/3 unresolved/USD2 held maximum.
+No manual supplier check or fee action was submitted. Production is restored and
+healthy; this disposition acceptance is complete, not the broader capacity Goal.
+
+Evidence stays together in the task temporary directory
+`gml-historical-risk-window-20261022`: baseline, per-action receipts, independent
+final checks, health response and suspension/restoration screenshots. Earlier
+CI868 failure and preparation-only marker/distribution-name lookup errors remain
+recorded; those lookup errors were corrected before the production window, with
+no dependency repair or production change. No failure occurred in the approved
+production window. No executable tag or Release contract was part of this slice.

@@ -64,16 +64,17 @@ frontend abort and service termination remain distinct unproved cause candidates
 The historical screen state is unknown. Full CI866 passes, including the four
 new visibility/session/recovery cases and existing accepted/unknown/no-redispatch
 checks; bounded evidence and remaining gaps are at the same checkpoint.
-First unknown-fee disposition now has a compatible SC41 implementation and
-isolated migration/accounting/browser evidence at the
-[recovery record](docs/project/automatic-model-recovery.md#sc41-implementation-and-bounded-verification--october22).
-CI868 found10 stale migration-chain expectations; the correction passes63 focused
-tests, with corrected full CI still required. Exact SC39→SC40→SC41 production
-adoption/closure remains pending; actual fees stay unknown and no production balance
-changed. Close the first
-USD0.265572 hold safely before investigating the two A-account missing-image
-reports. Do not reopen the bounded disconnect diagnosis. Source/access/quotas
-remain unchanged.
+The [October22 SC41 adoption and historical closure](docs/project/automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22)
+passed the approved migration, exact USD0.265572 hold release, independent catalog/
+accounting checks and original service/admission restoration. Actual cost remains
+unknown, with original reservation and append-only audit retained. Complete CI869,
+resumed Live8b5af92b and readiness204 pass; CI868's earlier failure is preserved.
+The [runtime baseline](docs/project/runtime-baseline.md) owns current SC41/control
+facts. Normal protected management-page readback at22:33:29UTC also passed;
+production is healthy, the window is closed and the credential broker has ended.
+Next investigate A's October21 Expedition33 and October19 Jedi:Survivor missing
+images. Do not repeat closure/migration, renew old image permits or reopen the
+bounded disconnect diagnosis. Source/access/quotas are unchanged.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
