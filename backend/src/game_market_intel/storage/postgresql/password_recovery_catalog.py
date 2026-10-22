@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision in {
+    if revision == "gml-security-v41-historical-risk":
+        from game_market_intel.storage.postgresql.historical_risk_catalog import (
+            historical_risk_snapshot,
+        )
+
+        return historical_risk_snapshot(connection)
+    elif revision in {
         "gml-security-v39-product-queue",
         "gml-security-v40-model-capacity",
     }:
@@ -431,7 +437,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v40-model-capacity":
+    if revision == "gml-security-v41-historical-risk":
+        from game_market_intel.storage.postgresql import historical_risk_catalog
+
+        historical_risk_catalog.admit_historical_risk_catalog(connection)
+        return
+    elif revision == "gml-security-v40-model-capacity":
         from game_market_intel.storage.postgresql import model_capacity_catalog
 
         model_capacity_catalog.admit_model_capacity_catalog(connection)

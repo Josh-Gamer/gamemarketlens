@@ -31,6 +31,14 @@ export function AdministrationOperationView({ value }: { value: OperationState }
               ["Still held", <Money value={stage.held_units} />],
               ["Actual cost", <Money value={stage.actual_units} />]
             ]} />
+            {stage.risk_disposition && <>
+              <p><strong><UiText text={stage.risk_disposition.action === "close" ? "Historical risk closed" : "Historical risk reinstated"} /></strong>
+                {stage.actual_units === null && <> <span><UiText text="Actual cost remains unknown; releasing a hold is not a zero-cost settlement." /></span></>}</p>
+              <Facts rows={[
+                ["Disposition reference", stage.risk_disposition.request_id],
+                ["Disposition time", <Time value={stage.risk_disposition.changed_at} />]
+              ]} />
+            </>}
           </div>)}
         <h6><UiText text="Remote observations" /></h6>
         {operation.remote.length === 0 ? <p><UiText text="No remote observation is recorded." /></p> :

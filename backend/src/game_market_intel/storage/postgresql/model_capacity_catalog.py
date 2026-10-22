@@ -12,7 +12,9 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 
 CONTRACT = "gml-security-v40-model-capacity"
 REVISION = "r6mc0071"
-PRODUCT_JOB_CONTRACTS = frozenset({"gml-security-v39-product-queue", CONTRACT})
+PRODUCT_JOB_CONTRACTS = frozenset(
+    {"gml-security-v39-product-queue", CONTRACT, "gml-security-v41-historical-risk"}
+)
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
 MODEL_CAPACITY_SHA256 = (
     "0703989e717fb4bd72e927f6fe63c3e24a04da632b043365b563965aee2b37cf"
@@ -29,7 +31,13 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == CONTRACT:
+    if profile == "gml-security-v41-historical-risk":
+        from game_market_intel.storage.postgresql.historical_risk_catalog import (
+            admit_historical_risk_catalog,
+        )
+
+        admit_historical_risk_catalog(connection)
+    elif profile == CONTRACT:
         admit_model_capacity_catalog(connection)
     elif profile == "gml-security-v39-product-queue":
         admit_product_queue_catalog(connection)

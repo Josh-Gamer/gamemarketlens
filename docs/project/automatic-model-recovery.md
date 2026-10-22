@@ -193,8 +193,9 @@ E and the full Phase6G remain separate; the existing Goal remains active.
 
 ## Historical unknown-risk disposition — October21 proposal
 
-Role: bounded settlement evidence and a first-hold disposition proposal. The
-second hold is settled; the proposed unknown-risk closure is not implemented.
+Role: bounded settlement evidence, implemented/offline-tested disposition, and
+pending production-adoption plan. The second hold is settled. SC41 code does not
+itself close the first hold; production remains at its separately adopted SC39.
 The user explicitly authorized closing the two historical holds without new
 model generation, invented zero cost or increased production limits. An absent
 response ID does not leave the first hold indefinitely waiting for a receipt.
@@ -273,7 +274,9 @@ before requesting production adoption. This proposal does not install a schema.
   bytes. Do not mark the model remotely finished, the report successful, or the
   cost settled. No spending, attempts, report counts or budget limits increase.
 - Separate original reservation, currently effective hold and historical unknown
-  cost in incident/detail/attention/export projections. Show
+  cost in the current incident detail and operator readback. Historical event
+  amounts remain dated observations; unknown-cost attention is not a budget hold.
+  Existing account-budget reads use the actual held balance. Show
   "Historical risk closed; actual cost unknown" rather than "zero cost" or
   "fees verified". Net held reconciliation must include the disposition ledger;
   old per-stage reservation fields are historical bounds, not newly available
@@ -321,7 +324,101 @@ Retain a code version compatible with the successor; do not downgrade/drop audit
 
 This supersedes indefinite active-budget occupancy only for individually
 approved historical dispositions. All other automatic recovery and unknown-cost
-protections above remain. Implementation/catalog freezing, production approval,
-closure and final independent acceptance are still outstanding.
+protections above remain. Implementation/catalog freezing and the isolated checks
+below are complete. Material CI, production approval, closure and final independent
+acceptance remain outstanding; no production balance was changed by this batch.
+
+### SC41 implementation and bounded verification — October22
+
+The normal `r6hr0072` migration follows SC40/r6mc0071. It adds one append-only
+`historical_model_risk_dispositions` table, three functions (two operator-only
+inspect/apply commands and one internal effective-hold reader), and one nullable
+settlement-receipt revision/FK. A zero released amount requires a linked audit;
+actual usage remains bounded by the original reservation. Eight existing SC40
+functions change: four password/version guards, the contract marker, two guarded
+settlement paths and the current incident-detail reader. No new login or direct
+runtime table access is introduced. The non-login auth function owner receives
+SELECT/INSERT on the audit table plus limited SELECT columns/policies on the two
+existing administration recovery tables; it cannot update/delete the audit.
+The existing administration function owner can execute only the internal hold
+reader. Other signatures and grants remain intact.
+
+The application, password receiver/revalidator and operator admit the frozen
+SC41 catalog explicitly. Old SC39/SC40 remain supported; there is no fallback
+from a rejected SC41 catalog. Full/compact SHA256 values are frozen in
+[historical_risk_catalog.py](../../backend/src/game_market_intel/storage/postgresql/historical_risk_catalog.py).
+The migration does not create a disposition or change any adopted control.
+
+Evidence: `gml-historical-risk-9b3e70d33326` under the task's local temporary root,
+PostgreSQL18.6, one CPU/1GiB, loopback-only published port and the existing
+provider-denying verifier guards. No live provider or production SQL was used.
+[The verifier](../../backend/tools/verification/historical_risk_pg.py) passed normal
+Alembic installation, rollback/preservation, exact principal admission, independent
+catalog/state reads, expanded-ACL refusal, concurrent identical closure, bounded
+reinstatement, late exact settlement and closure/settlement competition. Twenty
+negative cases preserve balances/audit, including wrong owner/amount/digest,
+unauthorized roles, open admission/active execution/claiming, repeated closure,
+insufficient restoration budget, wrong request binding and audit update/delete.
+Closure preserves original operations and null actual fees; exact later settlement
+releases zero again and adds actual cost once. Reports, product attempts and jobs
+are unchanged. Containers/logs are retained; owned empty networks were removed.
+
+Earlier failures remain in their original temporary batches: a SQL result-column
+ambiguity, diagnostic count-shape error, missing password-admission return, an
+uninitialized queue fixture, a mismatched synthetic request hash, and an internal
+Docker-network fixture that exposed no host port. The last failed race therefore
+is not a product binding failure; the corrected test reads the original request
+hash and separately proves that a wrong one is rejected. No retry/timeout or
+protection was relaxed. Valid earlier results are retained.
+
+Focused backend regression:74 passed; changed-source/test typing:27 files passed;
+Ruff check/format:29 files passed. Frontend:33 focused cases and typing passed.
+The actual component was inspected in English/Simplified/Traditional at320/390/640
+CSS pixels; closure, original reserve, zero effective hold and **unknown actual**
+are distinct. Keyboard navigation/focus and console checks passed. Two missing
+receipt labels were corrected and read back. This is local component acceptance,
+not a production readback; real Chrome200% was not independently verified and is
+not a mandatory gate for this local text-only addition. PDF bytes are unchanged.
+Full suites/builds remain owned by the actual material CI run, not repeated locally.
+
+### Exact production difference and recovery — pending approval
+
+Production currently needs the normal SC39→SC40→SC41 lineage, in one atomic
+migration transaction. SC40 contributes its previously delivered range constraint
+and configuration-function support for4; **actual model concurrency stays3**.
+Across both revisions there are three new functions and nine distinct replaced
+functions (the above eight plus `configure_model_risk`). No daily limit, shared
+USD2 held-risk bound, source limit, product6/queue20, PDF16, account qualification
+or A/B all-admitted policy changes. No model/source request or new report is needed.
+
+Use one proposed maximum30-minute adoption/disposition window after compatible
+code has passed complete CI and reached Live. First read the exact current schema,
+catalog, target ownership/reservation, operation/execution/recovery/check state,
+controls, balances and counts. Require no active/nonterminal work. Preserve a
+baseline and stop on changed ownership, target evidence, schema or active work.
+Close new task acceptance/claiming and research admission through existing guarded
+interfaces, suspend the same service, then atomically migrate and independently
+read the frozen SC41 catalog and unchanged original data/limits. Do not synchronize
+Blueprint or change service identity. Temporary controls are restored exactly
+(with the required new queue-control audit revision).
+
+For operation56f60bc7-60ba-485b-9e26-e64c7e6e3b62 only, use a fresh inspected-state
+hash and explicit approval/evidence references to close265572000 usd_nano once.
+Read independently on a new connection: exactly one close receipt; platform and
+that owner's effective held balance decrease by265572000; spent, other owners,
+original reserve, actual null, isolation/provision and second settlement remain
+unchanged. Product attempts, full-success counters, reports and execution slots
+must not change. Resume the service/original controls, verify readiness and the
+normal protected management detail: historical risk closed, actual cost unknown.
+No public web disposition endpoint is added.
+
+Failure before commit rolls back. After schema commit retain SC41-compatible
+code/audit; read before any retry and never repeat an indeterminate write. If an
+applied closure must be reversed, append `reinstate` through the same guarded
+interface, only within unchanged budgets, then independently verify the balance.
+If that cannot fit, keep new admission closed and stop for a reviewed remedy;
+do not increase budget or erase audit. A settled actual cost is never converted
+back into unknown. Restore the original service/admission state only after its
+invariants are verified. A failed/closed window is not reopened automatically.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

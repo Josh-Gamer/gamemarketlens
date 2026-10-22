@@ -25,6 +25,22 @@ class IncidentStateQuery(AdministrationRecord):
     incident_id: NonzeroId
 
 
+class HistoricalRiskDisposition(SnapshotRecord):
+    request_id: NonzeroId
+    revision: int = Field(ge=1, le=1000)
+    action: Literal["close", "reinstate"]
+    original_units: Units
+    changed_at: datetime
+
+    @model_validator(mode="after")
+    def check_revision(self) -> Self:
+        if self.original_units == 0 or (self.revision % 2 == 1) != (
+            self.action == "close"
+        ):
+            raise ValueError("Historical risk receipt is inconsistent.")
+        return self
+
+
 class FeeStage(AdministrationRecord):
     stage: Literal["extraction", "synthesis", "translation"]
     state: Literal[
@@ -40,11 +56,23 @@ class FeeStage(AdministrationRecord):
     reserved_units: Units
     actual_units: Units | None
     held_units: Units
+    # Absent on old catalogs. A smaller unknown hold requires this bound receipt.
+    risk_disposition: HistoricalRiskDisposition | None = None
 
     @model_validator(mode="after")
     def check_ledger(self) -> Self:
         held = self.state in {"reserved", "dispatched", "uncertain"}
         expected = self.reserved_units if held and self.actual_units is None else 0
+        disposition = self.risk_disposition
+        if disposition is not None:
+            if (
+                disposition.original_units != self.reserved_units
+                or self.stage != "extraction"
+                or self.state not in {"dispatched", "settled"}
+            ):
+                raise ValueError("Historical risk stage binding is inconsistent.")
+            if disposition.action == "close":
+                expected = 0
         if (
             self.reserved_units == 0
             or self.held_units != expected
@@ -148,6 +176,13 @@ class OperationSnapshot(AdministrationRecord):
                 self.ledger is not None
                 and tuple(s.stage for s in self.ledger.stages) != expected
             )
+            or (
+                self.ledger is not None
+                and any(
+                    stage.risk_disposition is not None for stage in self.ledger.stages
+                )
+                and (self.operation_kind != "research" or not self.ledger.slot_released)
+            )
             or len({r.stage for r in self.remote}) != len(self.remote)
             or any(r.stage not in expected for r in self.remote)
         ):
@@ -169,6 +204,12 @@ class IncidentOperationState(SnapshotRecord):
             raise ValueError("Operation listing is inconsistent.")
         if any(
             r.updated_at > self.observed_at for o in self.operations for r in o.remote
+        ) or any(
+            stage.risk_disposition is not None
+            and stage.risk_disposition.changed_at > self.observed_at
+            for operation in self.operations
+            if operation.ledger is not None
+            for stage in operation.ledger.stages
         ):
             raise ValueError("Operation observation is in the future.")
         return self

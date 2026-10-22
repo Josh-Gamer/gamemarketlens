@@ -65,6 +65,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v38-semantic-validation",
         "gml-security-v39-product-queue",
         "gml-security-v40-model-capacity",
+        "gml-security-v41-historical-risk",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

@@ -92,6 +92,7 @@ def admit_administration_principal(
         "gml-security-v38-semantic-validation",
         "gml-security-v39-product-queue",
         "gml-security-v40-model-capacity",
+        "gml-security-v41-historical-risk",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -108,6 +109,7 @@ def admit_administration_principal(
         "gml-security-v38-semantic-validation",
         "gml-security-v39-product-queue",
         "gml-security-v40-model-capacity",
+        "gml-security-v41-historical-risk",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

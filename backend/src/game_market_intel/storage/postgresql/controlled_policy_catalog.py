@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v40-model-capacity":
+    if profile == "gml-security-v41-historical-risk":
+        from game_market_intel.storage.postgresql import historical_risk_catalog
+
+        historical_risk_catalog.admit_historical_risk_catalog(connection)
+    elif profile == "gml-security-v40-model-capacity":
         from game_market_intel.storage.postgresql import model_capacity_catalog
 
         model_capacity_catalog.admit_model_capacity_catalog(connection)

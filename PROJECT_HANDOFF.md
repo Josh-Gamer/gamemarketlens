@@ -64,8 +64,14 @@ frontend abort and service termination remain distinct unproved cause candidates
 The historical screen state is unknown. Full CI866 passes, including the four
 new visibility/session/recovery cases and existing accepted/unknown/no-redispatch
 checks; bounded evidence and remaining gaps are at the same checkpoint.
-First unknown-fee audited disposition remains open; no unknown cost was changed
-to zero. Source/access/quotas remain unchanged.
+First unknown-fee disposition now has a compatible SC41 implementation and
+isolated migration/accounting/browser evidence at the
+[recovery record](docs/project/automatic-model-recovery.md#sc41-implementation-and-bounded-verification--october22).
+Material CI and exact SC39→SC40→SC41 production adoption/closure are still pending;
+actual fees remain unknown and no production balance changed. Close the first
+USD0.265572 hold safely before investigating the two A-account missing-image
+reports. Do not reopen the bounded disconnect diagnosis. Source/access/quotas
+remain unchanged.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,

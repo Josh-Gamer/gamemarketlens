@@ -87,6 +87,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v38-semantic-validation", ()),
     ("gml-security-v39-product-queue", ("product_queue",)),
     ("gml-security-v40-model-capacity", ()),
+    ("gml-security-v41-historical-risk", ()),
 )
 
 

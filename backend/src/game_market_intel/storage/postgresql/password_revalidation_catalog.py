@@ -238,7 +238,11 @@ def admit_revalidation_principal(engine: Engine) -> bool:
         admit_password_catalog(connection, revision=revision)
         if shared_probe != (
             revision
-            in {"gml-security-v39-product-queue", "gml-security-v40-model-capacity"}
+            in {
+                "gml-security-v39-product-queue",
+                "gml-security-v40-model-capacity",
+                "gml-security-v41-historical-risk",
+            }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")
         return shared_probe
