@@ -67,8 +67,10 @@ checks; bounded evidence and remaining gaps are at the same checkpoint.
 First unknown-fee disposition now has a compatible SC41 implementation and
 isolated migration/accounting/browser evidence at the
 [recovery record](docs/project/automatic-model-recovery.md#sc41-implementation-and-bounded-verification--october22).
-Material CI and exact SC39→SC40→SC41 production adoption/closure are still pending;
-actual fees remain unknown and no production balance changed. Close the first
+CI868 found10 stale migration-chain expectations; the correction passes63 focused
+tests, with corrected full CI still required. Exact SC39→SC40→SC41 production
+adoption/closure remains pending; actual fees stay unknown and no production balance
+changed. Close the first
 USD0.265572 hold safely before investigating the two A-account missing-image
 reports. Do not reopen the bounded disconnect diagnosis. Source/access/quotas
 remain unchanged.

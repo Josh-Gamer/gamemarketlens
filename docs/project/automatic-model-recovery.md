@@ -381,6 +381,15 @@ not a production readback; real Chrome200% was not independently verified and is
 not a mandatory gate for this local text-only addition. PDF bytes are unchanged.
 Full suites/builds remain owned by the actual material CI run, not repeated locally.
 
+CI868 on `a7399796` stopped at the backend suite:10 migration-chain expectations
+still named SC40/the71-revision chain;15,705 passed and2 skipped. Later CI gates
+were skipped, not passed. The correction explicitly adds the SC41→SC40 edge,
+updates the unique head/count, and preserves every predecessor and immutable hash.
+All63 affected-file tests and their Ruff checks pass locally. No runtime bytes,
+provider budgets or database state changed; complete corrected CI remains required.
+The original failed run is retained at
+[CI868](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/39824495467).
+
 ### Exact production difference and recovery — pending approval
 
 Production currently needs the normal SC39→SC40→SC41 lineage, in one atomic
