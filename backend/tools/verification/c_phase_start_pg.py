@@ -2,6 +2,11 @@
 
 from sqlalchemy import text
 
+from game_market_intel.storage.postgresql import (
+    news_binding_authority as news_authority,
+)
+from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
+from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
 from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
@@ -26,6 +31,14 @@ from game_market_intel.storage.postgresql.durable_artwork_catalog import (
 from tools.verification import c_phase_start_cases
 from tools.verification.c_source_foundation_pg import install as install_foundation
 from tools.verification.product_jobs_pg import function_inventory
+
+NEWS_HELPERS = (
+    (news_values.CANONICAL_SIGNATURE, news_values.CANONICAL),
+    (news_values.TIME_SIGNATURE, news_values.TIME),
+    (news_values.IDENTITY_SIGNATURE, news_values.IDENTITY),
+    (news_derive.SIGNATURE, news_derive.DERIVE),
+    (news_authority.SIGNATURE, news_authority.REQUIRE),
+)
 
 TRANSFORMS = {
     "read_competition_collection(uuid,text,uuid)": collection.saved_read,
@@ -134,6 +147,9 @@ def verify(engine, proof, root_fixture, renewal_proof):
             ):
                 c.execute(text(definition))
                 c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
+            for signature, definition in NEWS_HELPERS:
+                c.execute(text(definition))
+                c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
             for definition in definitions:
                 c.execute(text(definition))
             c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
@@ -142,7 +158,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             )
             c.exec_driver_sql("RESET ROLE")
             current = function_inventory(c)
-            assert set(current) - set(previous) == {
+            assert set(current) - set(previous) == {s for s, _ in NEWS_HELPERS} | {
                 collection_handoff.REFERENCE_SIGNATURE,
                 collection_handoff.SIGNATURE,
                 phase_start.SIGNATURE,
@@ -168,10 +184,15 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 source_phase.BIND_SIGNATURE,
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
+            for signature, _ in NEWS_HELPERS:
+                assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "22 replacements preserve ACLs; nine candidate helpers ungranted"
+                "22 replacements preserve ACLs; fourteen candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            from tools.verification.c_news_binding_cases import verify as binding_cases
+
+            passed.extend(binding_cases(c))
             for profiles in (0, 1, 4):
                 cases = c_phase_start_cases.verify(
                     c,
@@ -197,7 +218,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         not_verified=[
             "natural expiry and later-stage recovery",
             "canonical C publication and completed news/model phases",
-            "later news/source ownership and whole worker remain unintegrated",
+            "original-only news persistence and whole worker remain unintegrated",
             "C source/model results, worker composition and successor migration",
         ],
     )

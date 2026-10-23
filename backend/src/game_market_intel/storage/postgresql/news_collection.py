@@ -54,7 +54,7 @@ class PostgresqlNewsCollectionRepository:
         run_id: UUID,
         binding: AutomaticNewsBinding,
     ) -> NewsCollectionRun:
-        """Requires the pending SQL binding owner; Python validation grants nothing."""
+        """Requires the SQL binding owner; Python validation grants nothing."""
         binding = AutomaticNewsBinding.model_validate_json(binding.model_dump_json())
         if (
             context.owner_user_id != self._owner

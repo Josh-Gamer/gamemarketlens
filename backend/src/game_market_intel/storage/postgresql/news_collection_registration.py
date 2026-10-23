@@ -1,7 +1,6 @@
-"""C source registration awaits the independent automatic-binding SQL owner.
+"""C registration requires the independently derived, current-phase SQL binding.
 
-require_automatic_news_binding is a mandatory pending dependency, not a caller
-assertion. No fallback derives a C identity from a B model result or account ID.
+No fallback derives a C identity from a B model result or account ID.
 """
 
 from game_market_intel.storage.postgresql.news_collection_schema import PROJECTION
@@ -76,7 +75,8 @@ BEGIN
     stamp:=clock_timestamp();
     cutoff:=created+make_interval(secs=>98*cardinality(p_sources));
     IF created IS NULL OR NOT isfinite(created) OR created>stamp
-       OR created<execution.created_at OR created<stamp-interval '30 seconds'
+       OR created<execution.created_at OR job.request_id IS NULL
+       OR created IS DISTINCT FROM ((convert_from(job.execution_checkpoint_content,'UTF8')::jsonb)#>>'{current,started_at}')::timestamptz
        OR (cardinality(p_sources)>0 AND cutoff<=stamp)
        OR cutoff>=gmi.daily_product_deadline(attempt.state)
     THEN RAISE EXCEPTION 'News source time unavailable.'; END IF;
@@ -85,6 +85,7 @@ BEGIN
         THEN RAISE EXCEPTION 'News source bytes unavailable.'; END IF;
         source:=convert_from(source_bytes,'UTF8')::jsonb;
         IF source IS DISTINCT FROM sources->position
+           OR source_bytes IS DISTINCT FROM gmi.news_binding_canonical(source,0)
         THEN RAISE EXCEPTION 'News source order differs.'; END IF;
         receipts:=receipts || jsonb_build_array(jsonb_build_object(
             'source_sha256',encode(sha256(source_bytes),'hex'),'state','reserved',

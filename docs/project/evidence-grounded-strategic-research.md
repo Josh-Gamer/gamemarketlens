@@ -1250,8 +1250,40 @@ was corrected to wait in the test process; no database limit was increased.
 The task-owned container/network were removed after log capture. No live provider,
 production, UI, actual CI or main push ran; the coherent C batch remains local.
 
-Remaining integration includes news-phase custody/completion and source
-ownership, worker progression and final publication. Only the new version may
+The subsequent inactive binding owner independently derives the exact C subject,
+feed-use, item-count and time-window inventory from stored root/B custody.
+Five new ungranted internal helpers cover bounded integer-JSON canonical bytes,
+UTC encoding, identity disposition, inventory derivation and current authority.
+Registration now requires the original checkpoint start rather than a fresh
+30-second preparation timestamp; canonical source bytes and request binding remain
+mandatory. Registration and each dispatch reacquire current policy, owner, lease,
+phase and custody checks. Unknown source effects and 400/401/403 remain hard stops;
+a safely observed/settled 503 records an ordinary omission without losing the root.
+
+The gml-c-binding-547fe274cfb3 evidence records 167 native groups after correction,
+including ten finite/continuing/capped/absent/conflicted SQL/Python inventory
+comparisons. Real restricted registration replaces the earlier seeded C journal;
+replay, altered bindings, revocation, source-turn ownership, 503 closure and
+post-settlement permission refusal preserve accounting. The same transaction
+restores exact SC42 functions, ACLs and three constraints. The 143 selected
+input/preparation/journal/source/competitor cases, eight-file Ruff/format and
+five-production-module typing pass. Response metadata remains synthetic.
+
+Preserved failures include a missing SQL parenthesis, a computed deadline
+incorrectly read from serialized execution JSON, and a strict fixture parsed
+through the Python rather than JSON entry. Deadline derivation now uses the saved
+creation time and validated execution budget; missing budget explicitly rejects.
+Formatting failures and the exact-edit helper's empty-replacement postcondition
+errors remain documented; immediate full readback confirmed those three intended
+deletions. The evidence-record check's PowerShell property-count mistake was
+corrected and all eight file hashes independently reread without rerunning the
+product. Logs were captured before removing the owned container and empty network.
+No production setting, timeout or assertion was relaxed; no UI, actual CI, main
+push or live provider ran. This supersedes only the earlier missing-binding-guard/seeded-journal limitation;
+original-only registration, C projection publication and complete C remain open.
+
+Remaining integration includes news-phase custody/completion, original-only
+persistence, worker progression and final publication. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

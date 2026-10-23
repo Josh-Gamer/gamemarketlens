@@ -1,8 +1,7 @@
-"""Shared news queue proof with a seeded journal, not registration acceptance.
+"""C registration and source queue proof through real restricted interfaces.
 
-The preceding root/B/checkpoint is produced by its real restricted interfaces.
-Only the C journal is a private synthetic fixture: its automatic binding guard
-is still absent and must continue to refuse dispatch. No provider is called.
+The root/B/checkpoint and C source journal use their persistence owners.
+Response metadata is synthetic; no source or model provider is called.
 """
 
 import json
@@ -12,11 +11,7 @@ from uuid import uuid4
 
 from sqlalchemy import text
 
-from game_market_intel.research_reports.news_collection_completion import (
-    NewsCollectionReceipt,
-)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.storage.postgresql.automatic_collection import canonical
 from tools.verification.c_phase_handoff_cases import ACCOUNTING, denied
 from tools.verification.competition_store_cases import QUEUE
@@ -25,6 +20,12 @@ from tools.verification.product_job_execution_cases import LEASE
 PARENT = text("SELECT gmi.source_parent_deadline(:owner,:run,'report')")
 SOURCE = text("SELECT gmi.require_product_job_source(:owner,:run,:family)")
 ROWS = text("SELECT count(*) FROM gmi.source_turns WHERE operation_id=:run")
+
+
+def encoded(value):
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode()
 
 
 def verify(c, p, captured, checkpoint):
@@ -39,40 +40,48 @@ def verify(c, p, captured, checkpoint):
         started_at=checkpoint.current.started_at,
     )
     assert binding.plan is not None and len(binding.plan.sources) == 1
-    receipt = NewsCollectionReceipt(
-        source_sha256=fingerprint(binding.plan.sources[0].model_dump(mode="json")),
-        updated_at=binding.created_at,
-    )
     run = uuid4()
     args = p | dict(run=run, family="news")
     denied(c, SOURCE, args, "News source parent unavailable")
+    register = text(
+        "SELECT gmi.register_news_collection(:owner,:request,:run,:binding,:sources)"
+    )
+    registered = args | dict(
+        binding=canonical(binding), sources=[canonical(s) for s in binding.plan.sources]
+    )
     with c.begin_nested() as seeded:
-        c.execute(
-            text(
-                "INSERT INTO gmi.news_collection_runs(run_id,owner_user_id,attempt_id,"
-                "request_sha256,report_id,original_sha256,execution_sha256,binding_content,"
-                "binding_sha256,binding,collection_receipts,session_id,credential_digest,"
-                "session_policy,created_at,updated_at,source_deadline_at) "
-                "SELECT :run,j.owner_user_id,j.request_id,j.request_sha256,"
-                ":report,:original,:execution,:content,:hash,CAST(:binding AS jsonb),"
-                "CAST(:receipts AS jsonb),j.session_id,j.credential_digest,"
-                "j.session_policy,:created,:stamp,:cutoff FROM gmi.product_jobs j "
-                "WHERE j.owner_user_id=:owner AND j.request_id=:request"
-            ),
-            args
-            | dict(
-                report=binding.original.report_id,
-                original=binding.original.content_sha256,
-                execution=binding.execution_sha256,
-                content=canonical(binding),
-                hash=binding.sha256,
-                binding=binding.model_dump_json(),
-                receipts=json.dumps([receipt.model_dump(mode="json")]),
-                created=binding.created_at,
-                stamp=now,
-                cutoff=binding.created_at + timedelta(seconds=98),
-            ),
-        )
+        for field, changed in (
+            ("created_at", (binding.created_at + timedelta(seconds=1)).isoformat()),
+            ("execution_sha256", "0" * 64),
+        ):
+            invalid = binding.model_dump(mode="json") | {field: changed}
+            denied(
+                c,
+                register,
+                registered | dict(binding=encoded(invalid)),
+                "News binding differs",
+            )
+        for field, changed in (("steam_app_id", 999), ("count", 1)):
+            invalid = binding.model_dump(mode="json")
+            invalid["plan"]["sources"][0]["request"][field] = changed
+            denied(
+                c,
+                register,
+                registered | dict(binding=encoded(invalid)),
+                "News binding differs",
+            )
+        denied(c, register, registered | dict(owner=uuid4()), "authority unavailable")
+        with c.begin_nested() as revoked:
+            c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))
+            denied(c, register, registered, "policy unavailable")
+            revoked.rollback()
+        c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
+        row = c.scalar(register, registered)
+        assert row["revision"] == 1 and row["state"] == "collecting"
+        assert c.scalar(register, registered) == row
+        c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+        denied(c, register, registered | dict(run=uuid4()), "closed or unresolved")
+        assert c.scalar(ROWS, args) == 0
         expected = binding.created_at + timedelta(seconds=98)
         assert c.scalar(PARENT, args) == expected
         assert c.scalar(SOURCE, args) is True
@@ -117,27 +126,79 @@ def verify(c, p, captured, checkpoint):
         assert row.service_seconds == 8 and row.parent_deadline == expected
         assert row.lease_until <= expected
         assert c.scalar(PARENT, args) == expected
-        # Queue admission is not dispatch authority. The not-yet-implemented
-        # binding guard stays mandatory; never install a permissive test stub.
-        denied(
-            c,
-            text(
-                "SELECT gmi.news_collection_command("
-                ":owner,:run,:hash,1,'dispatch',0,NULL)"
-            ),
-            args | dict(hash=binding.sha256),
-            "News dispatch binding unavailable",
+        command = text(
+            "SELECT gmi.news_collection_command("
+            ":owner,:run,:hash,:revision,:action,:index,:payload)"
         )
-        assert (
-            c.scalar(
-                text(
-                    "SELECT collection_receipts->0->>'state' "
-                    "FROM gmi.news_collection_runs WHERE run_id=:run"
-                ),
-                args,
+        action = args | dict(
+            hash=binding.sha256, revision=1, action="dispatch", index=0, payload=None
+        )
+        # A source turn is necessary as well as the freshly rederived binding.
+        denied(c, command, action, "Source dispatch turn")
+        c.execute(
+            text("SELECT set_config('app.source_turn_id',:ticket,true)"),
+            dict(ticket=str(queue["ticket"])),
+        )
+        with c.begin_nested() as revoked:
+            c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))
+            denied(c, command, action, "policy unavailable")
+            revoked.rollback()
+        for status in (400, 401, 403):
+            with c.begin_nested() as permission_failure:
+                c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
+                c.execute(command, action)
+                observed = dict(
+                    status_code=status,
+                    received_bytes=0,
+                    body_complete=True,
+                    elapsed_ms=8,
+                )
+                c.execute(
+                    command,
+                    action
+                    | dict(
+                        revision=2,
+                        action="return",
+                        payload=json.dumps(observed).encode(),
+                    ),
+                )
+                c.execute(command, action | dict(revision=3, action="settle"))
+                denied(c, command, action | dict(revision=4), "closed or unresolved")
+                permission_failure.rollback()
+        with c.begin_nested() as completed:
+            c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
+            result = c.scalar(command, action)
+            assert result["collection_receipts"][0]["state"] == "dispatched"
+            denied(c, command, action | dict(revision=2), "closed or unresolved")
+            observed = dict(
+                status_code=503, received_bytes=12, body_complete=True, elapsed_ms=8
             )
-            == "reserved"
-        )
+            for revision, verb, payload in (
+                (2, "return", json.dumps(observed).encode()),
+                (3, "settle", None),
+                (4, "ordinary_failure", b'{"reason":"news_upstream"}'),
+                (5, "close", None),
+            ):
+                result = c.scalar(
+                    command,
+                    action
+                    | dict(
+                        revision=revision,
+                        action=verb,
+                        payload=payload,
+                        index=None if verb == "close" else 0,
+                    ),
+                )
+            assert result["state"] == "known"
+            assert result["collection_receipts"][0]["spent_usd_nano"] == 0
+            assert (
+                result["collection_receipts"][0]["outcome"]["kind"]
+                == "ordinary_failure"
+            )
+            c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            assert c.execute(ACCOUNTING, p).one() == accounting
+            completed.rollback()
+        c.execute(text("SELECT set_config('app.source_turn_id','',true)"))
         with c.begin_nested() as stale:
             c.execute(text(LEASE), dict(worker=str(uuid4()), fence=str(p["fence"])))
             denied(c, SOURCE, args, "execution lease")
@@ -183,10 +244,11 @@ def verify(c, p, captured, checkpoint):
     assert c.execute(ACCOUNTING, p).one() == accounting
     return [
         *expiry_results,
-        "seeded C journal uses original news phase and 98-second fixed source deadline",
+        "registered C uses the original phase and fixed 98-second source deadline",
         "shared queue uses eight-second Steam service; too-short wait creates no turn",
         "wrong owner/family/worker/fence/provider/step rejected without queue mutation",
         "lost execution permits cleanup only; duplicate step cannot redispatch",
-        "missing binding guard remains fail-closed; no dispatch or fee change",
-        "source-only seeded fixture rolled back; registration/full C remain unverified",
+        "changed identity/count/time/hash/replay and revoked policy refuse dispatch",
+        "400/401/403 hard-stop after settlement; safe 503 closes without fee changes",
+        "registered source proof rolled back; acquisition/full C remain unverified",
     ]
