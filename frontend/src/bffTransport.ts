@@ -99,6 +99,8 @@ const specs = {
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  artworkStatus: ["GET", "/api/v1/reports/", 1024, 0, false],
+  prepareArtwork: ["POST", "/api/v1/reports/", 1024, 1024, false],
   executeStrategy: ["POST", "/api/v1/reports/", REPORT, SMALL, false],
   translateReport: ["POST", "/api/v1/reports/", REPORT, 1024, false],
   deleteReport: ["DELETE", "/api/v1/reports/", SMALL, 1024, false],
@@ -144,9 +146,10 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     return base + id + action;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
-    "reportStrategy", "executeStrategy"].includes(operation)) {
+    "reportStrategy", "executeStrategy", "artworkStatus", "prepareArtwork"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
-    const suffix = operation === "createIntent" ? "/regeneration-intents"
+    const suffix = operation === "artworkStatus" || operation === "prepareArtwork" ? "/artwork"
+      : operation === "createIntent" ? "/regeneration-intents"
       : operation === "reportStrategy" || operation === "executeStrategy" ? "/strategy"
       : operation === "reportTranslation" || operation === "translateReport" ? "/translation" : "";
     return base + id + suffix + query;

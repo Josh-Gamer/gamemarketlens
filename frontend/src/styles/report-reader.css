@@ -1,4 +1,6 @@
 .gml-report-header { display: grid; grid-template-columns: minmax(14rem, .8fr) minmax(0, 1.2fr); gap: 2.5rem; align-items: center; padding-block: .5rem 2rem; border-bottom: 1px solid var(--gml-line); }
+.gml-report-artwork { min-width: 0; }
+.gml-report-artwork button { white-space: normal; overflow-wrap: anywhere; }
 .gml-report-header .gml-report-identity h2 { font-size: clamp(2rem, 4vw, 3.8rem); line-height: 1.04; margin: .5rem 0 1.25rem; scroll-margin-top: 1.5rem; }
 .gml-report-meta { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; font-size: .8rem; color: var(--gml-muted); }
 .gml-report-meta span { display: inline-flex; align-items: center; gap: .4rem; }

@@ -169,17 +169,43 @@ class VisualPreparation:
             return AssetBundle()
         bundle = self._prepare()
         if bundle.images:
-            with visual_step("cache_store"):
-                payload = encode_bundle(bundle, c)
-                if (
-                    not self.active()
-                    or self.owner.admission.cache(
-                        c, self.use, "store", self.claim, payload
-                    )
-                    != b"\x01"
-                ):
-                    raise ValueError("Private visual cache persistence unavailable.")
+            try:
+                with visual_step("cache_store"):
+                    payload = encode_bundle(bundle, c)
+                    if (
+                        not self.active()
+                        or self.owner.admission.cache(
+                            c, self.use, "store", self.claim, payload
+                        )
+                        != b"\x01"
+                    ):
+                        raise ValueError(
+                            "Private visual cache persistence unavailable."
+                        )
+            except Exception:
+                # The restricted receipt refuses failure if bytes actually
+                # committed. An ambiguous store/receipt remains unknown (or ready
+                # on independent cache read), never a manufactured failure.
+                try:
+                    self._record_outcome("save_failed")
+                except Exception as error:
+                    visual_event("cache_store", "failed", error=error)
+                raise
+        elif self.consumed:
+            self._record_outcome(
+                "no_suitable_image"
+                if bundle.stopped_after == "complete"
+                else "fetch_failed"
+            )
         return bundle
+
+    def _record_outcome(self, state: str) -> None:
+        if not self.owner.record_outcomes or not self.consumed or not self.active():
+            return
+        if not self.owner.admission.record_outcome(
+            self.owner.config, self.use, self.claim, state
+        ):
+            raise ValueError("Image preparation outcome could not be confirmed.")
 
     def _prepare(self) -> AssetBundle:
         deadline = 20 + time.monotonic()
@@ -240,7 +266,10 @@ class SavedVisualDelivery:
         credentials: Callable[[], tuple[str, str]],
         clock: Callable[[], datetime],
         transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
+        *,
+        record_outcomes: bool = False,
     ) -> None:
+        self.record_outcomes = record_outcomes
         self.config, self.admission = config, admission
         self.credentials, self.clock, self.transport = credentials, clock, transport
         self.closed = threading.Event()

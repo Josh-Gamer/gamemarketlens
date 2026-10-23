@@ -84,6 +84,31 @@ class SavedVisualAdmission:
             transaction.commit()
         return result
 
+    def record_outcome(
+        self,
+        config: SavedReportVisualConfiguration,
+        use: VisualUse,
+        claim: UUID,
+        state: str,
+    ) -> bool:
+        snapshot, original = self._original(config.owner_user_id, config.report_id)
+        if not self._matches(original, config):
+            return False
+        with self._factory(config.owner_user_id) as transaction:
+            transaction.bound_saved_visual_queries()
+            current = transaction.automatic_reports.read_active_snapshot(
+                config.report_id
+            )
+            if not snapshot.unchanged(current) or not self._current(
+                transaction, config
+            ):
+                return False
+            accepted = transaction.record_artwork_outcome(
+                json.dumps(config.document(), separators=(",", ":")), use, claim, state
+            )
+            transaction.commit()
+        return accepted
+
     def check(
         self,
         config: SavedReportVisualConfiguration,

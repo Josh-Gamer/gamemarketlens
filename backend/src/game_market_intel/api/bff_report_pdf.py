@@ -26,8 +26,12 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
 from game_market_intel.publication.download_name import pdf_disposition
+from game_market_intel.publication.durable_artwork_pdf import DurablePdfArtwork
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit, from_joint
+from game_market_intel.publication.private_saved_visual import (
+    PrivateSavedVisualDelivery,
+)
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
@@ -124,7 +128,27 @@ def _pdf(
                 ),
             )
             visual = None
-            if runtime.saved_visual is not None and publication.igdb_id is not None:
+            saved_artwork = None
+            if (
+                isinstance(runtime.saved_visual, PrivateSavedVisualDelivery)
+                and runtime.saved_visual.durable_artwork
+                and publication.igdb_id is not None
+            ):
+                saved_artwork = DurablePdfArtwork(
+                    runtime.saved_visual,
+                    report_id,
+                    publication.canonical_sha256,
+                    publication.igdb_id,
+                    context.user_id,
+                )
+                visual_scope.callback(saved_artwork.close)
+                data = runtime.pdf.render(
+                    publication,
+                    cancelled,
+                    owner_user_id=context.user_id,
+                    prepare_assets=saved_artwork.prepare,
+                )
+            elif runtime.saved_visual is not None and publication.igdb_id is not None:
                 visual = visual_scope.enter_context(
                     runtime.saved_visual.lease(
                         "pdf",
@@ -207,6 +231,7 @@ def _pdf(
                     and visual.bundle.images
                     and not visual.release_permitted()
                 )
+                or (saved_artwork is not None and not saved_artwork.release_permitted())
             ):
                 raise PdfCancelled()
             headers = dict(common.SECURITY_HEADERS)

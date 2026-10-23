@@ -1332,9 +1332,9 @@ class _Layout:
             self.copy(
                 "Image availability is separate from six-stream research coverage. "
                 "IGDB is the retrieval service; it is not asserted to own all image "
-                "copyrights. Images are held only for this export unless separately "
-                "retained. Later exports may receive different assets; future "
-                "recovery of unsaved image bytes is not promised."
+                "copyrights. Image retention follows the report's applicable image "
+                "permission. Exporting does not extend that permission or guarantee "
+                "recovery of unsaved image bytes."
             ),
             size=9,
             color="#536A79",

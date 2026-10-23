@@ -73,6 +73,8 @@ REPORT_HISTORY_OPERATIONS = (
     ("POST", "/api/v1/reports/{report_id}/translation"),
     ("GET", "/api/v1/reports/{report_id}/strategy"),
     ("POST", "/api/v1/reports/{report_id}/strategy"),
+    ("GET", "/api/v1/reports/{report_id}/artwork"),
+    ("POST", "/api/v1/reports/{report_id}/artwork"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -93,6 +95,8 @@ type Operation = Literal[
     "translation_execute",
     "strategy_read",
     "strategy_execute",
+    "artwork_read",
+    "artwork_prepare",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -108,6 +112,7 @@ class _Input:
     after: ReportHistoryCursor | None = None
     selection: LanguageSelection | None = None
     saved_image_only: bool = False
+    artwork_use: Literal["web", "pdf"] | None = None
 
 
 def _metadata(
@@ -197,6 +202,8 @@ def _metadata(
         expected_path += "/translation"
     if operation in ("strategy_read", "strategy_execute"):
         expected_path += "/strategy"
+    if operation in ("artwork_read", "artwork_prepare"):
+        expected_path += "/artwork"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(
@@ -223,6 +230,7 @@ def _metadata(
         "presentation",
         "translation_execute",
         "strategy_execute",
+        "artwork_prepare",
     )
     if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
@@ -314,7 +322,7 @@ def _operation(
     metadata = value.metadata
     committed = False
     try:
-        if operation in ("delete", "presentation"):
+        if operation in ("delete", "presentation", "artwork_prepare"):
             authorization = session.mutation_guard.authorize(
                 metadata, business_activity=True
             )
@@ -328,7 +336,9 @@ def _operation(
             resolution = session.current_session.resolve(
                 metadata.session_cookie,
                 correlation_id=metadata.correlation_id,
-                business_activity=not value.capacity_check,
+                business_activity=(
+                    not value.capacity_check and operation != "artwork_read"
+                ),
             )
             if type(resolution) is not CurrentSessionResolution:
                 raise ValueError("Report authentication is unavailable.")
@@ -368,6 +378,19 @@ def _operation(
         projected = report_detail(detail, owner, value.report_id)
         if operation == "read":
             return _response(projected, limit=MAX_DETAIL_RESPONSE_BYTES)
+        if operation in ("artwork_read", "artwork_prepare"):
+            from game_market_intel.api.bff_report_artwork import artwork_response
+
+            if type(projected.json_export) is not JointReportExport:
+                return safe_report_error(404, "report_not_found")
+            return artwork_response(
+                runtime,
+                metadata,
+                context,
+                detail,
+                projected.json_export,
+                value.artwork_use if operation == "artwork_prepare" else None,
+            )
         if operation == "presentation":
             from game_market_intel.api.bff_report_presentation import (
                 private_presentation,
@@ -463,9 +486,12 @@ def build_report_history_router(
                             "pdf",
                             "presentation",
                             "translation_execute",
+                            "artwork_prepare",
                         ),
                         fields=(
-                            frozenset(
+                            frozenset({"use"})
+                            if operation == "artwork_prepare"
+                            else frozenset(
                                 {"prior_attempt", "mode"}
                                 if value.selection is not None
                                 else {"prior_attempt"}
@@ -474,6 +500,13 @@ def build_report_history_router(
                             else None
                         ),
                     )
+                    if operation == "artwork_prepare":
+                        use = body.get("use")
+                        if type(use) is not str or use not in ("web", "pdf"):
+                            raise common.RejectedRequest()
+                        value = replace(
+                            value, artwork_use="web" if use == "web" else "pdf"
+                        )
                     if operation in ("translation_read", "translation_execute"):
                         from game_market_intel.api.bff_report_translation import (
                             translation_request,
@@ -542,6 +575,8 @@ def build_report_history_router(
         "translation_execute",
         "strategy_read",
         "strategy_execute",
+        "artwork_read",
+        "artwork_prepare",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

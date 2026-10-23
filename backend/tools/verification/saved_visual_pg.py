@@ -90,6 +90,12 @@ def seed(admin, owner, value, run_id=UUID(int=173)):
     now = datetime.now(UTC)
     row = pg._report_projection(candidate, owner, now)
     with admin.begin() as c:
+        # SC39 publication guards read the parent through owner-scoped RLS.
+        # Synthetic setup keeps that guard active rather than disabling triggers.
+        c.execute(
+            text("SELECT set_config('app.current_user_id',:owner,true)"),
+            dict(owner=str(owner)),
+        )
         c.execute(pg._REPORT_TABLE.insert().values(row))
         for kind, media, data in (
             ("json", "application/json", candidate.report_json_bytes),

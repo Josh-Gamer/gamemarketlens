@@ -1,4 +1,22 @@
 {
+  "Web artwork": "网页图片",
+  "PDF artwork": "PDF 图片",
+  "Prepare Web artwork": "准备网页图片",
+  "Prepare PDF artwork": "准备 PDF 图片",
+  "Check artwork status": "检查图片状态",
+  "Artwork has not been prepared. The report is saved and readable.": "图片尚未准备。报告已保存，可以阅读。",
+  "Artwork preparation is in progress. You can leave this page and check again later.": "图片正在准备中。可以离开此页，稍后再检查。",
+  "Artwork is saved.": "图片已保存。",
+  "No suitable artwork was found in this permitted preparation.": "本次获准的图片准备未找到合适图片。",
+  "Artwork could not be retrieved. The saved report remains readable.": "未能获取图片。已保存的报告仍可阅读。",
+  "Artwork was retrieved but could not be saved. The report remains readable.": "图片已获取，但未能保存。报告仍可阅读。",
+  "The original artwork permission or retention period has ended.": "原图片许可或保留期限已结束。",
+  "Permission for this artwork has been withdrawn.": "此图片的使用许可已撤销。",
+  "The previous artwork attempt has no confirmed result. Its allowance cannot be reused automatically.": "此前图片准备的结果尚未确认，不能自动再次使用该额度。",
+  "Artwork is not available under the current report or source permissions.": "当前报告或来源许可不允许提供图片。",
+  "This uses the report’s unused image allowance once. It does not regenerate the report or call a model.": "将使用该报告尚未使用的一次图片额度，不会重新生成报告或调用模型。",
+  "Artwork status cannot be confirmed right now. Check status before attempting preparation again.": "暂时无法确认图片状态。再次准备前，请先检查状态。",
+  "Checking or preparing artwork. Your saved report remains readable.": "正在检查或准备图片。已保存的报告仍可阅读。",
   "A saved report is available. Open it for reading notes; the reason this request ended is not available here.": "已有保存的报告可供阅读。请打开查看阅读说明；此处没有记录本次请求结束的具体原因。",
   "Report saved. You can start reading. Open the report for notes on content not included or passages kept in the original language.": "报告已保存，可以开始阅读。报告中的阅读说明会列出未收录的内容和保留原文的段落。",
   "Processing ended before all requested work was ready. The saved report is available to read; no automatic retry is scheduled.": "处理已结束，但尚有请求的内容未能完成。可以阅读已保存的报告；系统不会自动重试。",
@@ -2171,5 +2189,7 @@
   "Partially completed": "部分完成",
   "Waiting time expired": "等待已超时",
   "Report research": "报告研究",
-  "Report translation": "报告翻译"
+  "Report translation": "报告翻译",
+  "This artwork allowance is unavailable for preparation. Check its saved status.": "此图片额度当前不能用于准备图片，请查询其保存状态。",
+  "The saved report changed. Reopen it before preparing artwork.": "已保存的报告发生变化，请重新打开后再准备图片。"
 }

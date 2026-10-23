@@ -3,7 +3,7 @@ import { useCallback, type ReactNode } from "react";
 import { useReportWorkflow } from "../reportWorkflow";
 import type { JointReportExport } from "../jointReport";
 import { dateLabel } from "../presentation/format";
-import { PrivateGameVisual } from "./PrivateGameVisual";
+import { ReportArtwork } from "./ReportArtwork";
 import "../styles/report-reader.css";
 import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
 
@@ -15,7 +15,7 @@ export function ReportHeader({ value, saved, headingId, children, reportId, enab
     workflow.products.takeRecoveredArtwork(reportId), [reportId, workflow.products]);
   const r = value.report;
   return <header className="gml-report-header">
-    <PrivateGameVisual title={r.research_object.title} reportId={reportId} enabled={enabled} initial={!saved}
+    <ReportArtwork title={r.research_object.title} reportId={reportId} enabled={enabled} initial={!saved}
       takeRecoveredArtwork={takeRecoveredArtwork} version={r.generated_at} />
     <div className="gml-report-identity"><p className="gml-kicker">{saved ? <UiText text={"Saved research · Read-only"} /> : <UiText text={"Game research"} />}</p>
       <h2 id={headingId} tabIndex={-1}>{r.research_object.title}</h2>

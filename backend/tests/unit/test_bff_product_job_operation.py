@@ -33,6 +33,10 @@ from game_market_intel.product_job_commands import (
 )
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.product_job_quotes import ProductJobQuote
+from game_market_intel.publication.artwork_status import ArtworkStatus
+from game_market_intel.publication.private_saved_visual import (
+    PrivateSavedVisualDelivery,
+)
 from game_market_intel.research_reports.automatic_research_plan import (
     compile_research_plan,
 )
@@ -389,6 +393,84 @@ def test_resuming_saved_stages_never_repeats_them(
             for call in case.runtime.history.products.jobs.checkpoint.call_args_list
         ]
         assert "sources" not in phases
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "web_state", ["not_started", "ready", "unknown", "fetch_failed"]
+)
+def test_saved_original_resume_prepares_only_unused_artwork_without_browser(
+    saved: tuple[StoredAutomaticReportSnapshot, ...],
+    web_state: Literal["not_started", "ready", "unknown", "fetch_failed"],
+) -> None:
+    """Adapter resume proof; fake image IO, not process-kill/restart acceptance."""
+
+    async def run() -> None:
+        case = report_case(saved)
+        attempt = case.product.attempt
+        for charge in attempt.stages:
+            attempt = attempt.dispatch(charge.stage, NOW).settle(charge.stage, 1, NOW)
+        attempt = attempt.bind_original(
+            case.detail.report.report_id, case.detail.json_sha256, NOW
+        )
+        product = replace(case.product, attempt=attempt, resumed=True)
+        admission, credentials = Mock(), Mock(side_effect=AssertionError("No provider"))
+        admission.artwork_status.side_effect = [
+            ArtworkStatus(state=web_state, can_prepare=False),
+            ArtworkStatus(state="not_started", can_prepare=False),
+        ]
+        # Disable only the unrelated cleanup thread and image IO. The actual
+        # operation and prepare_product_artwork execute with the saved checkpoint.
+        with patch(
+            "game_market_intel.publication.private_saved_visual.PrivateVisualExpiry"
+        ):
+            delivery = PrivateSavedVisualDelivery(
+                admission, credentials, lambda: NOW, Mock(), durable_artwork=True
+            )
+        case.runtime.history.saved_visual = delivery
+        cancelled = Event()
+        try:
+            with (
+                product_job_execution_scope(
+                    case.claim.lease, case.claim.authorization, now=NOW
+                ),
+                patch.object(delivery, "lease") as lease,
+                patch(
+                    "game_market_intel.api.bff_product_job_operation.execute_initial_product_strategy",
+                    new_callable=AsyncMock,
+                ) as strategy,
+            ):
+                await case.operation(case.claim, product, cancelled)
+                expected = (["web"] if web_state == "not_started" else []) + ["pdf"]
+                assert [call.args[0] for call in lease.call_args_list] == expected
+                assert (
+                    lease.return_value.__enter__.return_value.prepare.call_count
+                    == len(expected)
+                )
+                for call in lease.call_args_list:
+                    assert call.args[1:3] == (
+                        case.detail.report.report_id,
+                        case.detail.json_sha256,
+                    )
+                    assert call.args[4:] == (
+                        case.claim.context.owner_user_id,
+                        cancelled,
+                    )
+                strategy.assert_not_called()
+            assert admission.artwork_status.call_count == 2
+            assert case.runtime.history.reports.read.call_count == 2
+            case.runtime._trial.direct.assert_not_called()
+            case.child.generate.assert_not_called()
+            case.runtime.history.reports.publish.assert_not_called()
+            case.runtime.history.translation.execute.assert_not_called()
+            case.runtime.history.products.requests.begin.assert_not_called()
+            case.runtime.history.products.completion.finish.assert_called_once_with(
+                case.claim.context, None
+            )
+            credentials.assert_not_called()
+        finally:
+            delivery.close()
 
     asyncio.run(run())
 

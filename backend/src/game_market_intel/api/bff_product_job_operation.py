@@ -17,7 +17,10 @@ from game_market_intel.api.bff_direct_research_runtime import (
     PreparedDirectReport,
 )
 from game_market_intel.api.bff_http_common import await_owned, await_worker
-from game_market_intel.api.bff_initial_strategy import execute_initial_product_strategy
+from game_market_intel.api.bff_initial_strategy import (
+    execute_initial_product_strategy,
+)
+from game_market_intel.api.bff_product_job_artwork import prepare_product_artwork
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
 )
@@ -109,6 +112,19 @@ class BffProductJobOperation:
                 )
             self._check(claim, product, cancelled)
             await self._checkpoint(claim, "publication", report_id)
+            await await_worker(
+                partial(
+                    prepare_product_artwork,
+                    self._runtime.history,
+                    claim.context.owner_user_id,
+                    report_id,
+                    original_sha256,
+                    cancelled,
+                    partial(self._check, claim, product, cancelled),
+                ),
+                on_cancel=cancelled.set,
+            )
+            self._check(claim, product, cancelled)
             if product.strategy_plan is not None and self._needs_stage(
                 product, "strategic_synthesis"
             ):

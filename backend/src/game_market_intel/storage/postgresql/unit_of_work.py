@@ -279,6 +279,35 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         ).one()
         return row[0], row[1], row[2]
 
+    def read_artwork_status(
+        self, trial: UUID, report: str, digest: str, game: int, use: str
+    ) -> object:
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        return self._session.execute(
+            text(
+                "SELECT gmi.read_saved_artwork_status("
+                ":trial,:report,:digest,:game,:use)"
+            ),
+            dict(trial=trial, report=report, digest=digest, game=game, use=use),
+        ).scalar_one()
+
+    def record_artwork_outcome(
+        self, document: str, use: str, claim: UUID, state: str
+    ) -> bool:
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        return (
+            self._session.execute(
+                text(
+                    "SELECT gmi.record_saved_artwork_outcome("
+                    "CAST(:document AS jsonb),:use,:claim,:state)"
+                ),
+                dict(document=document, use=use, claim=claim, state=state),
+            ).scalar_one()
+            is True
+        )
+
     def prepared_visual_command(
         self,
         trial: UUID,

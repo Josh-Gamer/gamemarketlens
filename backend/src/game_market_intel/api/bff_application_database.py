@@ -1424,14 +1424,24 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] not in recovery_names]
             if visual_rows:
+                visual_functions = VISUAL_FUNCTIONS
+                visual_authenticated = VISUAL_AUTHENTICATED_FUNCTIONS
+                if product_execution_profile == "gml-security-v42-durable-artwork":
+                    from game_market_intel.storage.postgresql.visual_catalog import (
+                        ARTWORK_AUTHENTICATED_FUNCTIONS,
+                        ARTWORK_FUNCTIONS,
+                    )
+
+                    visual_functions = ARTWORK_FUNCTIONS
+                    visual_authenticated = ARTWORK_AUTHENTICATED_FUNCTIONS
                 for row in functions:
-                    if row[0] in VISUAL_FUNCTIONS:
+                    if row[0] in visual_functions:
                         permitted = category == "authenticated" and (
-                            row[0] in VISUAL_AUTHENTICATED_FUNCTIONS
+                            row[0] in visual_authenticated
                         )
                         if row[4] != permitted or row[5] != permitted:
                             raise BffDatabaseAdmissionError()
-                functions = [row for row in functions if row[0] not in VISUAL_FUNCTIONS]
+                functions = [row for row in functions if row[0] not in visual_functions]
             if prepared_rows:
                 prepared_functions = [
                     row

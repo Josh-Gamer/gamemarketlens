@@ -344,19 +344,19 @@ COPY: dict[str, tuple[str, str]] = {
     (
         "Image availability is separate from six-stream research coverage. IGDB "
         "is the retrieval service; it is not asserted to own all image "
-        "copyrights. Images are held only for this export unless separately "
-        "retained. Later exports may receive different assets; future recovery "
-        "of unsaved image bytes is not promised."
+        "copyrights. Image retention follows the report's applicable image "
+        "permission. Exporting does not extend that permission or guarantee "
+        "recovery of unsaved image bytes."
     ): (
         (
             "图片可用性与六条证据流的研究覆盖分别计算。IGDB 提供图片获取服务"
-            "，不代表其拥有全部图片版权。除另行保留外，图片仅用于本次导出。后续导"
-            "出可能获取不同图片；无法保证恢复未保存的图片文件。"
+            "，不代表其拥有全部图片版权。图片保留遵循报告适用的图片许可。导出不会"
+            "延长该许可，也不保证恢复未保存的图片文件。"
         ),
         (
             "圖片可用性與六條證據流的研究涵蓋分別計算。IGDB 提供圖片取得服務"
-            "，不代表其擁有全部圖片著作權。除另行保留外，圖片僅用於本次匯出。後續"
-            "匯出可能取得不同圖片；無法保證復原未儲存的圖片檔案。"
+            "，不代表其擁有全部圖片著作權。圖片保留遵循報告適用的圖片許可。匯出"
+            "不會延長該許可，也不保證復原未儲存的圖片檔案。"
         ),
     ),
     "; retrieved ": (

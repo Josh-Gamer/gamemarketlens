@@ -180,9 +180,12 @@ access to exact originals in the PDF appendix. Changing interface language alone
 does not translate the download.
 
 Export does not rerun research, refresh facts, call a model or use another report
-slot. Artwork has separate permissions: PDF preparation may use an allowed image
-acquisition, while reopening a saved report only reads its existing permitted
-images. A missing image does not change research coverage.
+slot. On the durable-artwork runtime, the report task prepares permitted Web/PDF
+images after saving the original, even if the first result page is closed. Reading
+and PDF export reuse saved images. If preparation has not started and an unused
+allowance is still valid, the report offers an explicit preparation action; it
+does not regenerate the report. Older runtimes retain their existing acquisition
+rules. A missing image does not change research coverage.
 
 **Advanced downloads · Canonical originals** provides original JSON/Markdown.
 Older report families retain their available original formats; PDF is supported
@@ -218,7 +221,10 @@ Use the [extension guide](../../webextension/README.md) for setup and local targ
 | Library refresh failed | Previously verified rows may remain with a stale-list notice. Use **Refresh**; the old list does not confirm current capacity or authorization. |
 | Reading saved artwork | Wait for that image. The report remains readable. |
 | Artwork temporarily unreadable | Use **Retry artwork reading** if offered. It only rereads saved bytes; it cannot fetch replacements, reset allowances or extend display permission. |
-| No saved artwork or display permission ended | Read the report or no-image PDF. Reopening does not create a new image allowance, and images can expire before the report does. |
+| Artwork not yet prepared | If **Prepare Web artwork** or **Prepare PDF artwork** is offered, it uses that report's unused allowance once. Ordinary reopening does not start collection. |
+| Artwork preparation in progress | The report remains readable. **Check artwork status** reads the saved state; it does not start another attempt. |
+| No suitable artwork, retrieval/save failure or uncertain outcome | Read the saved report and its explanation. A consumed or uncertain attempt is not automatically retried; missing images do not require regenerating the report. |
+| Artwork permission ended or was withdrawn | Read the report or no-image PDF. Reopening cannot renew old permission or extend a finite historical retention period. New saved artwork follows the report's approved retention and deletion rules. |
 | Saved content or PDF preparation could not be confirmed | Use the affected area's read-only retry where offered. Do not regenerate the report just to clear a loading error. |
 | Login check failed or session expired | Follow the specific sign-in message. A password safety-check failure does not itself mean your password is wrong or needs resetting. |
 

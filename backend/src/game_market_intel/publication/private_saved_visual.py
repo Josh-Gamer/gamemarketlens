@@ -37,7 +37,10 @@ class PrivateSavedVisualDelivery:
         clock: Callable[[], datetime],
         engine: Engine,
         transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
+        *,
+        durable_artwork: bool = False,
     ) -> None:
+        self.durable_artwork = durable_artwork
         self.admission, self.credentials, self.clock = admission, credentials, clock
         self.engine, self.transport = engine, transport
         self.closed = threading.Event()
@@ -75,7 +78,12 @@ class PrivateSavedVisualDelivery:
                 "unavailable",
             )
         child = SavedVisualDelivery(
-            config, self.admission, self.credentials, self.clock, self.transport
+            config,
+            self.admission,
+            self.credentials,
+            self.clock,
+            self.transport,
+            record_outcomes=self.durable_artwork,
         )
         with self._guard:
             if self.closed.is_set():

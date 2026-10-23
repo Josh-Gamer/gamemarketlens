@@ -7,7 +7,10 @@ import json
 from collections.abc import Callable
 from uuid import UUID
 
-from game_market_intel.publication.saved_image_read import SavedImageSnapshot
+from game_market_intel.publication.artwork_status import ArtworkStatus
+from game_market_intel.publication.saved_image_read import (
+    SavedImageSnapshot,
+)
 from game_market_intel.publication.visual_configuration import (
     VISUAL_KEY,
     SavedReportVisualConfiguration,
@@ -57,6 +60,27 @@ class PrivateVisualAdmission(SavedVisualAdmission):
         if document is None:
             return None
         return load_visual_configuration({VISUAL_KEY: json.dumps(document)})
+
+    def artwork_status(
+        self, owner: UUID, report: str, digest: str, game: int, use: VisualUse
+    ) -> ArtworkStatus:
+        snapshot, original = self._original(owner, report)
+        value = JointReportExport.model_validate_json(original.report_json_bytes)
+        if (
+            hashlib.sha256(original.report_json_bytes).hexdigest() != digest
+            or bound_visual_game_id(value) != game
+        ):
+            return ArtworkStatus(state="unavailable", can_prepare=False)
+        with self._factory(owner) as transaction:
+            transaction.bound_saved_visual_queries()
+            current = transaction.automatic_reports.read_active_snapshot(report)
+            if not snapshot.unchanged(current):
+                return ArtworkStatus(state="unavailable", can_prepare=False)
+            result = transaction.read_artwork_status(
+                self.trial, report, digest, game, use
+            )
+            transaction.rollback()
+        return ArtworkStatus.model_validate(result)
 
     def saved_reader(
         self,

@@ -366,7 +366,7 @@ class BffApplicationResources:
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
-        self._product_queue_schema = False
+        self._product_queue_schema = self._durable_artwork_schema = False
         self._source_schedule_schema = False
         self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
@@ -430,6 +430,7 @@ class BffApplicationResources:
                 capabilities = application_capabilities(admitted_profile)
                 if category == "authenticated":
                     self._product_queue_schema = "product_queue" in capabilities
+                    self._durable_artwork_schema = "durable_artwork" in capabilities
                     if config.product_queue_enabled:
                         if "product_queue" not in capabilities:
                             raise RuntimeError("Product queue migration is required.")
@@ -714,6 +715,7 @@ class BffApplicationResources:
                     self._factories.utc_clock,
                     engines[0],
                     self._factories.private_visual_transport,
+                    durable_artwork=self._durable_artwork_schema,
                 )
                 owned.own_client(visual)
                 if await await_worker(
@@ -999,7 +1001,7 @@ class BffApplicationResources:
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
             self._daily_product_schema = False
-            self._product_queue_schema = False
+            self._product_queue_schema = self._durable_artwork_schema = False
             self._source_schedule_schema = False
             self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None

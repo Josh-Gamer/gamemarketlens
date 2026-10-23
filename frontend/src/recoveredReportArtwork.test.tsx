@@ -89,6 +89,11 @@ async function renderRecovery(options: { translation?: boolean; initialRoute?: s
       return json({ operation: "research_job_list", available: false, jobs: [] });
     }
     if (path === "/api/v1/research-products/" + ID) return json(result);
+    // These retained cases exercise the explicit SC41 compatibility response.
+    if (path === `/api/v1/reports/${REPORT}/artwork`) return json({
+      enabled: false, web: { state: "unavailable", can_prepare: false },
+      pdf: { state: "unavailable", can_prepare: false }
+    });
     expect([imagePath, imagePath + "?read=saved"]).toContain(path);
     expect(init?.method).toBe("POST");
     expect(new Headers(init?.headers).get("X-GMI-CSRF")).toBe("c1.test." + "a".repeat(43));

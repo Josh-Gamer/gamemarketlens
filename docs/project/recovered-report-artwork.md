@@ -1,12 +1,252 @@
 # Recovered report artwork and short notes
 
-Status: October12, 2026 implementation and bounded verification record.
+Status: October23, 2026 approved durable-artwork implementation and bounded
+acceptance in progress. The October22 diagnosis and October12 acceptance below
+retain their dates and limits.
 Current Git/CI/deployment status is in [the handoff](../../PROJECT_HANDOFF.md).
-This record supersedes only the newly found recovered-result Web-image omission
-and the three short-note width rules; prior failures and independent acceptance
-remain. The unfinished B integration is excluded.
+No image acquisition, claim reset, renewal or production mutation was made in
+this diagnosis. A/B and capacity adoption retain their independent evidence.
 
-## Diagnosis and scope
+## Missing A-account artwork — October22 diagnosis
+
+At pushed main255e149d (runtime8b5af92b, SC41), read-only production transactions
+inspected only two active saved originals and their image metadata:
+
+| Saved report | Saved UTC | Verified IGDB identity | Image admissions, including closed | Web/PDF cache |
+| --- | --- | --- | --- | --- |
+| report-bcf64c31f284, Expedition33 | October21 06:42:43.338893 | 305152, canonical_igdb | 0 | absent / absent |
+| report-e4b612fa3956, Jedi:Survivor | October19 19:43:17.429896 | 201156, canonical_igdb | 0 | absent / absent |
+
+Both originals retain substantive IGDB evidence. The same owner has one other
+saved-image row, so the absence is not inferred from an empty/RLS-filtered table.
+At22:55:42UTC, membership, trial and account were enabled/active. Separate reads
+found one unrevoked eligible manifest for201156 and twelve for305152. These
+counts are identity provenance, not extra acquisition allowances. No credentials,
+claim proofs, raw report bodies or supplier responses were exported.
+
+The existing acquisition path commits configuration and claim before obtaining
+credentials or dispatching a supplier request. Expiry clears cache bytes but
+retains admissions/claims. Thus there is no durable evidence that either report
+reached acquisition admission. The evidence does not establish that the source
+had no suitable image, that downloading failed, or that downloaded bytes failed
+to save. Failure before admission and a request never being sent remain distinct
+historical possibilities.
+
+Bounded Render searches cover October21 06:35–07:05UTC and October19
+19:35–20:05UTC. Visible events include saved-only cache misses/404 and a positive
+cache-hit/200 control. They omit report identity, so timing alone cannot bind a
+particular request to either report. A report-ID search found no match; this is
+not proof that no HTTP request occurred. Original browser navigation/abort state
+is unavailable. Partial analysis, Alt+Tab and local proxy are not assigned causes.
+Sanitized evidence is retained in the task-owned external directory
+`gml-missing-artwork-h7vUuD` (metadata, identity, eligibility and bounded logs).
+
+The implementation gap is separate: the queued report operation saves text,
+analysis and language but never prepares artwork. `PrivateGameVisual` supplies
+first acquisition only from a new-result flag or the October12 in-memory recovery
+intent. Reload/new-tab/ordinary Library entry cannot restore that intent and use
+saved-only reads. Moreover, disconnect/unmount currently cancels an acquisition
+that did start. A persisted report therefore does not prove persisted images.
+The October12 fix covered a same-tab recovered-result link, not durable delivery.
+
+## Bounded durable-artwork repair proposal
+
+Implementation and offline acceptance approved on October22. On October23 the
+user also authorized production migration and first artwork preparation for the
+two existing reports below, and granted standing approval for necessary production
+migrations in this conversation. Do not request the same migration authority again.
+Exact changes, offline checks, compatibility, bounded execution, fresh preflight,
+independent readback and recovery remain required. This does not authorize model
+calls, quota resets, expired-permission renewal or unrelated configuration changes.
+No production migration or image collection has run for this repair yet.
+The bounded scope:
+
+- Reuse the existing report worker after validated original publication, before
+  optional analysis/language can fail. Prepare each original Web/PDF allowance
+  at most once and retain the exact owner, report digest and IGDB identity.
+  Report text remains readable if images cannot finish. No model call, new
+  product attempt or complete-success rule changes. No image budget increases.
+- Preserve every existing claim, expiry, revocation, session check and saved
+  byte contract. Worker image dispatch/store must additionally validate the
+  live task lease/fence and original binding; application cancellation checks
+  alone are insufficient. No arbitrary retained-image cutoff is introduced.
+- Proposed SC41 successor: two nullable bounded outcome columns on the existing
+  image-admission table; no new table or login role. Add three restricted
+  functions: owner-only status read, terminal attempt-outcome recording, and an
+  internal task/original guard. Update `private_report_visual`,
+  `saved_report_visual_command` and `saved_report_visual_cache` to apply that
+  guard and preserve request/claim binding. Keep existing public signatures and
+  grants; only the new status/record interfaces need runtime EXECUTE. Catalog,
+  strict version admission, migration and ACL tests must change together.
+- Status derives from stored admission/claim/cache/outcome, never a browser timer.
+  Distinguish not started, preparing, ready, no suitable image, fetch failure,
+  persistence failure, expired/revoked and uncertain outcome. A consumed historical
+  claim without a terminal receipt remains unknown. A failed status write cannot
+  be presented as a proven fetch/save failure.
+- Ordinary reopen remains read-only. Offer an explicit first-preparation action
+  only for an eligible unconsumed original allowance. Duplicate submission and
+  a lost response query the same stored state. An accepted bounded preparation
+  may finish saving after HTTP disconnect; logout, revocation, task fence loss,
+  process shutdown and the existing deadline still stop unsafe work. Consumed,
+  expired or ambiguous claims cannot be reset/retried through this action.
+- Offline acceptance: new/partial report, no first-page visit, refresh/disconnect,
+  saved reopen, parallel duplicate, lease loss/restart, revoke/account switch,
+  failed fetch/store and unknown commit. Independently read claim/cache/status;
+  verify Web/PDF use separation, no redispatch and unchanged report/count/fees.
+  Cover trilingual reader messages, keyboard, narrow reflow and actual zoom.
+
+The approved successor is SC42/r6da0073/gml-security-v42-durable-artwork. Its
+three new functions are `require_saved_artwork_original` (internal),
+`read_saved_artwork_status` and `record_saved_artwork_outcome` (existing runtime
+EXECUTE); existing visual signatures/grants remain. In addition to the three
+visual function bodies, four password/session helper version guards and
+`security_contract_version` advance: eight existing functions replaced in total,
+without a new grant on them. Freeze and independently verify the exact
+function/ACL catalog before production. Compatible code must
+pass actual CI and reach Live before the authorized atomic migration. No new
+login role, direct runtime table privilege or source/model budget is introduced.
+Production adoption and normal report readback are still incomplete.
+
+The migration window is bounded to30 minutes after exact CI/Live and fresh
+preflight. It closes queue acceptance/claiming and research admission, confirms
+all work drained, suspends the existing service, migrates atomically and reads
+back through independent connections before restoring the original controls.
+No queue/model/PDF/source limit or formal A/B policy changes. Queue/cost closure
+alone does not disable browser artwork preparation; service suspension is the
+write barrier. On failure before commit the transaction rolls back. Unknown or
+failed post-commit verification keeps the service suspended until exact catalog
+and conserved-data checks pass or compatible code is available. SC42/receipts
+are never downgraded or erased. Service resumption is a separate observed action,
+followed by health and normal reader/backfill verification.
+The external executor passed26 offline guard cases and50 read-only queries on
+the retained synthetic SC42 database. Three absent synthetic controls were
+explicitly tagged only by its test adapter; production preflight rejects missing
+rows. Those query checks are not a rehearsal of production control writes.
+Credentials remain in the separate memory broker; no operation is registered
+until the exact material CI/Live version is frozen.
+
+For the two existing reports, no prior allocation exists to renew or reset. Fresh
+normal first preparation is technically eligible at the observed time, subject
+to fresh session, unchanged originals and source permission checks at dispatch.
+The approved backfill envelope is one Web plus one PDF preparation per report:
+four preparations, at most28 HTTP requests total (each: token1, validate1,
+IGDB metadata1, CDN≤3, revoke1), image bytes≤8MiB per preparation. Zero model calls,
+no report regeneration, no paid subscription or fee-cap increase; proceed only
+under existing zero-extra-source-fee conditions. This is a request ceiling, not
+predicted usage or proof of source-image availability. The existing20-second
+acquisition and separate4-second cleanup bounds remain. The October23 approval
+covers migration and this exact first-preparation scope; do not request it again.
+No real request has run. Fresh preflight and final normal Web/PDF readback remain
+open; an existing consumed, expired or revoked claim cannot be reset or renewed.
+
+## October23 local acceptance and retained failures
+
+This is implementation evidence, not production adoption. New SC42 status and
+claim guards are paired with saved-only Web/PDF readers and the existing worker's
+new and resumed original checkpoints. Four resume-adapter cases verify that
+unused Web/PDF work runs without repeating extraction, models, publication or
+product attempts; a consumed Web claim is not reused. Real process-kill/restart
+acceptance for this successor remains distinct from those adapter checks.
+
+Focused results retained so far: 84 outcome/cache/job cases; 32 worker/outcome
+cases; 12 ASGI cases; 71 image/PDF compatibility cases; 69 migration-graph cases;
+44 frontend cases in three files and typecheck. The later keyboard regression
+first reproduced a removed status button, then passed all19 owning-file cases:
+while rechecking after failure the same disabled button stays mounted, retaining
+focus and preventing duplicate requests. Complete backend, strict src/tests
+Linux/win32 typing, frontend suite/build and CLI remain actual-material-CI gates.
+An incorrectly scoped test-only mypy probe omitted src and produced import errors;
+it is not a passed gate or evidence of product type debt. The correctly scoped
+check then found19 missing/imprecise test annotations in four new files. Exact
+annotations and a typed Web/PDF tuple corrected those without weakening rules;
+all11 affected owners pass focused typing. The new process-input owner separately
+passes typing and six no-database process/input-authority cases, including real
+Windows child termination. Full typing remains CI-owned. The new GET/POST artwork
+routes also required exact inventory updates in eight existing test owners:
+the stale counts first failed, then all11 selected cases and focused typing passed.
+Explicit artwork-route assertions were added; original permission checks remain.
+The legacy visual-catalog test connection also lacked the new read-only version
+query: its seven failures were reproduced, then the connection seam was corrected
+without changing production admission. All18 historical and exact-SC42 marker/hash
+cases, focused typing and lint pass; similar/future markers do not gain SC42 access.
+
+The real isolated PDF engine rendered12 synthetic saved reports (English,
+Simplified and Traditional; saved/not-started/fetch-failed/preparing), 26 pages
+each. Twenty-four affected cover/provenance PNGs were visually inspected with
+verified signatures, dimensions and hashes. No clipping, overlap or missing
+glyphs was observed. The provenance note now separates applicable image custody
+from export; export does not extend permission or recover unsaved artwork.
+The receipt directory is `gml-durable-artwork-pdf-678f33fd95c4` under Windows Temp.
+These are local render proofs with a mocked database boundary, not hosted files,
+real image collection or a new whole-report interior/capacity acceptance.
+
+Native connected Chrome used one loopback extensionless artwork-review page.
+The user independently confirmed100% and then200%. Three-language statuses,
+light/dark appearance, keyboard and saved reopen were checked. At100% the
+inner/client/scroll widths were1536/1521/1521; at200%768/760/760. Nine responsive
+language/width combinations measured320/390/640 CSSpx, with client=scroll
+305/375/625 and no overflowing artwork controls. Those overrides were reset
+before200%; they are not substituted for browser zoom. Focus outlines measured
+2.4px and2.8px respectively. A held synthetic preparation completed after the
+report component closed; reopening read saved state without another preparation.
+Web and PDF each dispatched once in that scenario. Failed status reads stayed
+uncertain and readable; consumed/expired/revoked states offered no new claim.
+No warning/error console entries or external provider requests were observed.
+Screenshots, state matrices and hashes are in `gml-artwork-browser-BkNbX4` under
+Windows Temp. The fixture unmount/remount is not an actual process restart.
+
+The independent PostgreSQL verifier retains failed batches separately: an
+operator SET ROLE was rejected because the command requires its real login;
+the helper now uses the existing isolated operator engine. A subsequent task
+network was incorrectly internal and lacked a host port; it failed before
+bootstrap and was removed after stopping its owned container. The next native
+worker admission assertion failed without preserving its reason. Exact code
+reconstruction found catalog-only setup leaves daily policy unconfigured; the
+selected owner also had at least nine saved originals. The corrected fixture
+uses a finite rollback-only daily policy and the existing non-exempt second
+owner with spare capacity, preserving the five-report limit. Rejections now
+retain their safe JSON. No production guard, timeout or assertion was relaxed.
+The corrected native batch `gml-artwork-final-abdaa046ae37` passed all13 grouped
+assertions: successor rollback/Alembic/startup, real worker fences and lease
+expiry, once-only parallel claims, cache/outcome atomicity, cross-owner/ACL denial
+and independent report/count/fee preservation. Saved Web/PDF each had123390 bytes,
+separately hashed and bound to their original claims before revocation cleanup.
+Full/compact catalog SHA256 values are
+a2068df277dc2a96b339a07490d32f35f361e71eb182589cf1cd6531ab4bf008 and
+ac2bcaf5f52367f52e6fdc93a010bf1b86cbc2dc4f987f52ed4ac0437cec2ac7.
+The independent worker probes use real database expiry but simulated transfer;
+the targeted process-loss proof below closes that additional gap. Logs and stopped
+containers remain; empty owned networks are retired. No production write or
+source/model call occurred. Final Python lint passed63 changed files; five
+format-only issues were corrected with identical before/after AST and their
+owning checks passed. The final frontend typecheck also passed.
+
+The later `gml-artwork-final-fc9f194fc45d` process-loss check stopped at a PID
+identity assertion after a committed claim. Its Windows launch handle and the
+actual interpreter reported different PIDs; this failure is retained and is not
+process-restart acceptance. The corrected helper owns the actual interpreter
+through a native Windows handle and retains launcher/interpreter identities.
+A targeted continuation first stopped before claiming because its synthetic
+password-safety observation had expired; session and image permission remained
+valid. Normal mocked revalidation refreshed only that safety observation,
+preserving the recorded password-reset value, old request and complete session.
+The subsequent actual-client proof passed: one committed Web claim survived
+forced interpreter termination (exit73); a fresh process (exit0) read unknown
+and refused another Web claim, while unused PDF remained available. The complete
+post-preparation snapshot preserved all other rows, reports, counts and fees.
+Evidence is retained under the same batch in
+`targeted-process-recheck/safety-rechecked-process`; no historical bootstrap was
+repeated and no consumed claim was reset. This is actual image-client process
+loss, not a whole-BFF-worker/container restart. The stopped container and failed
+receipts remain, and its exact empty labelled network was removed.
+
+October23 read-only Actions inspection found3,318 repository workflow minutes
+and568 job runs for the current month; that is usage, not a readback of remaining
+paid/free allowance. Recent complete runs871/872 took24m23s/21m20s; the latest
+document-only873 took14s. This batch retains one coherent main delivery and the
+existing full CI/checksPass gates; no workflow or paid-budget change is proposed.
+
+## October12 diagnosis and scope
 
 The two highlighted report areas inherited the general paragraph maximum of78ch.
 The download explanation occupied568px of a684px identity column; the language

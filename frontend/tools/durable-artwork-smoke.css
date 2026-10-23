@@ -1,0 +1,13 @@
+.artwork-fixture { margin-inline: auto; max-width: 76rem; padding: 1rem; }
+.artwork-fixture-controls { border: 1px solid var(--gml-line); padding: 1rem; margin-block-end: 1.5rem; }
+.artwork-fixture-controls > h1 { font-size: 1.25rem; }
+.artwork-fixture-fields { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: end; }
+.artwork-fixture-fields label { display: grid; gap: .3rem; max-width: 100%; }
+.artwork-fixture-fields input[type="checkbox"] { width: auto; }
+.artwork-fixture-fields select { max-width: 100%; }
+.artwork-fixture-controls button { margin: .75rem .75rem 0 0; white-space: normal; }
+.artwork-fixture-controls output { display: block; overflow-wrap: anywhere; margin-block-start: .8rem; font-size: .8rem; }
+.artwork-fixture-report { padding: 1.25rem; background: var(--gml-paper-raised); border: 1px solid var(--gml-line); }
+.artwork-fixture-copy { max-width: 70ch; margin-block-start: 2rem; }
+.artwork-fixture-copy h3 { font-size: 1.2rem; }
+@media (max-width: 640px) { .artwork-fixture { padding: .6rem; } .artwork-fixture-report { padding: .75rem; } }

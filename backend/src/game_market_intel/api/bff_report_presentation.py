@@ -88,7 +88,16 @@ def private_presentation(
     saved_only: bool = False,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
+    from game_market_intel.publication.private_saved_visual import (
+        PrivateSavedVisualDelivery,
+    )
 
+    # SC42 owns first preparation in the task or explicit recovery endpoint.
+    # Older browser initial-result flags cannot dispatch a second acquisition.
+    saved_only = saved_only or (
+        isinstance(runtime.saved_visual, PrivateSavedVisualDelivery)
+        and runtime.saved_visual.durable_artwork
+    )
     # Artwork follows an admitted IGDB binding, never a native numeric lookalike.
     game_id = bound_visual_game_id(report)
     if game_id is None:

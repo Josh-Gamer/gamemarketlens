@@ -54,6 +54,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v39-product-queue'::text",
         "SELECT 'gml-security-v40-model-capacity'::text",
         "SELECT 'gml-security-v41-historical-risk'::text",
+        "SELECT 'gml-security-v42-durable-artwork'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

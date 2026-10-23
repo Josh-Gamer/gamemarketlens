@@ -8,6 +8,7 @@ import io
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, Mock
 from uuid import UUID
 
 import httpx
@@ -22,6 +23,9 @@ from game_market_intel.publication.assets import (
     SafeImage,
     VisualAdmission,
     safe_image,
+)
+from game_market_intel.publication.private_saved_visual import (
+    PrivateSavedVisualDelivery,
 )
 from game_market_intel.publication.web_images import WebImage, WebPresentation
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -126,6 +130,56 @@ def test_saved_read_cannot_fall_back_to_first_acquisition(
                 ).status_code == 400
             assert len(provider.calls) == calls
             assert memory.saved[(owner, original.report.report_id)] == original
+            web.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("query", ["", "?view=thumbnail", "?read=saved"])
+def test_sc42_initial_browser_flags_cannot_acquire_artwork(
+    key: rsa.RSAPrivateKey,
+    joint_original: JointReportExport,
+    query: str,
+) -> None:
+    async def run() -> None:
+        memory = ReportMemory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            original = memory.add(owner, saved_joint(owner, joint_original))
+            web, grant, _ = admitted(memory, owner, original, joint_original)
+            delivery = MagicMock(spec=PrivateSavedVisualDelivery)
+            delivery.durable_artwork = True
+            delivery.lease.side_effect = AssertionError("No first acquisition")
+            delivery.credentials = Mock(side_effect=AssertionError("No credentials"))
+            reader = delivery.read_saved.return_value
+            reader.load.return_value = "not_saved"
+            assert memory.report_runtime is not None
+            object.__setattr__(memory.report_runtime, "saved_visual", delivery)
+            object.__setattr__(memory.report_runtime, "web_presentation", web)
+            calls = len(provider.calls)
+            response = await client.post(
+                f"{BASE}/{original.report.report_id}/presentation{query}",
+                headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf},
+                json={},
+            )
+            assert response.status_code == 404
+            assert response.json()["errors"][0]["code"] == "image_not_saved"
+            assert response.headers["cache-control"] == "no-store"
+            delivery.read_saved.assert_called_once_with(
+                "web",
+                original.report.report_id,
+                grant.canonical_sha256,
+                grant.game_id,
+                owner,
+            )
+            reader.load.assert_called_once_with()
+            reader.close.assert_called_once_with()
+            delivery.lease.assert_not_called()
+            delivery.credentials.assert_not_called()
+            assert len(provider.calls) == calls
+            assert memory.saved[(owner, original.report.report_id)] == original
+            assert memory.active == 0
             web.close()
 
     asyncio.run(run())

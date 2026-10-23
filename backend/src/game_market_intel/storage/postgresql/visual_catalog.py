@@ -33,6 +33,19 @@ REPORT_BOUND_VISUAL_CATALOG_SHA256 = (
     "c569cccdca25254592252e4052c3f736c004cf40ef3f7bbeae9526605927885b"
 )
 VISUAL_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 12, 28, 3, 2, 6)._asdict())
+ARTWORK_FUNCTIONS = VISUAL_FUNCTIONS | {
+    "require_saved_artwork_original",
+    "read_saved_artwork_status",
+    "record_saved_artwork_outcome",
+}
+ARTWORK_AUTHENTICATED_FUNCTIONS = VISUAL_AUTHENTICATED_FUNCTIONS | {
+    "read_saved_artwork_status",
+    "record_saved_artwork_outcome",
+}
+ARTWORK_CATALOG_SHA256 = (
+    "36f361807dfe5ddbea28e53cd01ff688ff2643d715deb6c2a3fb6609d441b4b3"
+)
+ARTWORK_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 14, 22, 3, 2, 9)._asdict())
 
 
 def visual_catalog_snapshot(connection: Connection) -> object:
@@ -51,6 +64,25 @@ def admit_visual_catalog(
     application_inventory: bool = False,
     durable: bool = False,
 ) -> None:
+    # Catalog-only migration principals need no USAGE/EXECUTE on gmi objects.
+    marker = connection.execute(
+        text(
+            "SELECT p.prosrc FROM pg_proc p "
+            "JOIN pg_namespace n ON n.oid=p.pronamespace "
+            "WHERE n.nspname='gmi' AND p.proname='security_contract_version' "
+            "AND p.pronargs=0"
+        )
+    ).scalar_one_or_none()
+    if marker is not None and marker.strip() == (
+        "SELECT 'gml-security-v42-durable-artwork'::text"
+    ):
+        snapshot = connection.execute(
+            text(ARTWORK_SQL),
+            {"tables": [VISUAL_TABLE], "functions": sorted(ARTWORK_FUNCTIONS)},
+        ).scalar_one()
+        if catalog_fingerprint(snapshot) != ARTWORK_CATALOG_SHA256:
+            raise ValueError("Saved visual catalog unavailable.")
+        return
     digest = catalog_fingerprint(visual_catalog_snapshot(connection))
     accepted = {DURABLE_VISUAL_CATALOG_SHA256, REPORT_BOUND_VISUAL_CATALOG_SHA256}
     if not durable:

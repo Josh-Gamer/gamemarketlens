@@ -180,11 +180,20 @@ not an instruction to finish every file. Do not resume exhaustive review.
    invalid draft and saved-result wording; the disconnect's initiating cause
    remains unknown after targeted logs/code and offline checks. Do not reopen
    paid windows or alter session protection on an unproved Alt+Tab hypothesis.
-   [Historical risk disposition](docs/project/automatic-model-recovery.md#historical-unknown-risk-disposition--october21-proposal)
-   settled the second hold from verified usage and independently confirmed release.
-   The first USD0.265572 remains unknown; its audited closure needs a compatible
-   implementation/manifest and separate production adoption. Sensitive-action
-   freshness UI remains a known defect; the five-minute server guard is retained.
+   [Historical risk closure](docs/project/automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22)
+   is complete: the first USD0.265572 hold is released with actual cost still
+   unknown and audit preserved; the second is settled from verified usage.
+   Sensitive-action freshness UI remains a known defect; the five-minute server
+   guard is retained. The [durable image repair](docs/project/recovered-report-artwork.md#bounded-durable-artwork-repair-proposal)
+   is approved for implementation, SC42 migration and bounded first preparation
+   for the two A reports. Worker preparation, stored outcomes and explicit unused
+   allowance recovery are implemented; focused regressions, trilingual native
+   100%/200%/keyboard/reflow and local PDF inspection passed. Native database
+   fences/claims/fee readback and targeted actual image-client process-loss proof
+   passed; retained fixture failures and scope limits remain at the topic owner.
+   Actual material CI and Live adoption remain open. Initial-page dependence is
+   confirmed; historical trigger failures remain unknown. Production
+   is still SC41; no image collection, claim renewal/reset or migration has run.
 3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.
