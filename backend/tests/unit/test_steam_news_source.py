@@ -11,6 +11,9 @@ import httpx
 import pytest
 
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
+from game_market_intel.research_reports.news_collection_completion import (
+    NewsCollectionReceipt,
+)
 from game_market_intel.sources.steam_news import NEWS_BYTES, SteamNewsRequest
 from game_market_intel.sources.steam_news_source import (
     NEWS_ENDPOINT,
@@ -229,6 +232,69 @@ def test_network_failure_keeps_dispatched_request_without_return_receipt(
         asyncio.run(source.acquire())
     assert str(failure.value) == ("news_timeout" if timeout else "news_upstream")
     assert len(probe.requests) == 1 and probe.observations == []
+
+
+class InterruptedBody(httpx.AsyncByteStream):
+    def __init__(self, error_type: type[httpx.HTTPError]) -> None:
+        self.error_type = error_type
+        self.closed = False
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        yield b"x" * 8192
+        raise self.error_type("Synthetic interrupted response body")
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.parametrize("error_type", [httpx.ReadError, httpx.RemoteProtocolError])
+def test_interrupted_200_body_keeps_known_observation_and_ordinary_failure(
+    error_type: type[httpx.HTTPError],
+) -> None:
+    probe = Probe()
+    stream = InterruptedBody(error_type)
+    probe.response = httpx.Response(
+        200, stream=stream, headers={"content-type": "application/json"}
+    )
+    source = probe.source()
+    with pytest.raises(SteamNewsSourceError) as failure:
+        asyncio.run(source.acquire())
+    assert failure.value.code == "news_response_invalid"
+    assert stream.closed and len(probe.requests) == 1
+    assert len(probe.observations) == 1
+    observed = probe.observations[0]
+    assert observed.status_code == 200 and not observed.body_complete
+    assert observed.received_bytes == 8192
+    receipt = (
+        NewsCollectionReceipt(source_sha256="a" * 64, updated_at=NOW)
+        .advance("dispatched", NOW)
+        .advance("returned", NOW, observation=observed)
+        .advance("settled", NOW)
+        .fail(failure.value.code, NOW)
+    )
+    assert receipt.outcome is not None and receipt.outcome.kind == "ordinary_failure"
+    assert receipt.outcome.reason == "news_response_invalid"
+    with pytest.raises(ValueError, match="cannot be replayed"):
+        asyncio.run(source.acquire())
+    assert len(probe.requests) == 1
+
+
+def test_interrupted_body_observation_failure_is_not_ordinary_coverage_loss() -> None:
+    probe = Probe()
+    stream = InterruptedBody(httpx.ReadError)
+    probe.response = httpx.Response(
+        200, stream=stream, headers={"content-type": "application/json"}
+    )
+    error = RuntimeError("Synthetic journal unavailable")
+    probe.observe_error = error
+    source = probe.source()
+    with pytest.raises(RuntimeError) as failure:
+        asyncio.run(source.acquire())
+    assert failure.value is error
+    assert stream.closed and len(probe.requests) == 1 and not probe.observations
+    with pytest.raises(ValueError, match="cannot be replayed"):
+        asyncio.run(source.acquire())
+    assert len(probe.requests) == 1
 
 
 class WaitingBody(httpx.AsyncByteStream):

@@ -100,11 +100,13 @@ query and receipt bytes are preserved. Component delivery does not establish C
 admission. Durable C
 admission, product evidence composition and the selected production budget remain
 open. The [local C checkpoint](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
-adds the explicit successor version chain, frozen phase/quote receipts and
-saved-outcome/readback validation, with focused offline checks. Old bytes and
-whole-plan session gates remain unchanged: 3602s still exceeds fresh 3600s idle
-coverage. Atomic SQL pause/fence, source/model ownership, worker progression and
-final publication are not yet integrated. Continue those owners on the current
+adds the successor version chain, frozen phase/quote receipts, saved-outcome
+validation and a tested B collection/model boundary. Inactive C journal/checkpoint
+SQL passes bounded PostgreSQL compilation, permissions, inventory and rollback
+checks; its full binding guard and writer remain absent. Old bytes and whole-plan
+session gates stay unchanged: 3602s still exceeds fresh 3600s idle coverage.
+Atomic pause/fence, source/model ownership, worker progression and final publication
+are not yet integrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production
 activation or real collection is established. The topic owns retained failures,
 exact check scope and remaining integration boundaries.

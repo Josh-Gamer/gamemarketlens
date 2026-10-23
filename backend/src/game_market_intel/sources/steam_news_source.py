@@ -162,6 +162,10 @@ class SteamNewsSource:
         except httpx.TimeoutException:
             raise SteamNewsSourceError("news_timeout") from None
         except httpx.HTTPError:
+            # Headers identify this call, but an interrupted 200 body is not a
+            # usable projection. Keep the observation and classify that failure.
+            if status == 200 and not complete:
+                raise SteamNewsSourceError("news_response_invalid") from None
             raise SteamNewsSourceError("news_upstream") from None
         except SteamNewsInvalid:
             raise SteamNewsSourceError("news_response_invalid") from None

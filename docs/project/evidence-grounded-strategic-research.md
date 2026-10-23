@@ -927,15 +927,51 @@ were corrected and retained. Saved-C logs remain in the task-owned temporary
 typing targets remain CI-owned at coherent batch delivery, not passed here.
 No live calls, migration, configuration change or main push ran.
 
-The next coherent integration must also separate B's persisted collection from
-strategy readiness: do not bypass the planned C fee stages to bind strategy.
-Reuse exact `automatic_collection_candidates.prior_receipts` through a restricted
-read instead of reconstructing earlier receipts from final state. Only the new
-version may use a persisted strategy-phase deadline; the existing deadline is
-anchored to B collection creation and would otherwise be consumed by C. The
-no-collection branch must still perform C identity/absence handling. SC43 must
-freeze these owners together with checkpoint, source/model, completion and
-catalog/ACL changes; the complete migration inventory is not yet frozen.
+The next local increment separates `OwnedCompetitionProduct.prepare` from
+`analyze`, while retaining `execute` as the current A/B wrapper. Preparation does
+not acquire a model permit; analysis rechecks current authority and independently
+reads the exact saved collection. Automatic, extension and original-only paths,
+expired/logout/cancelled authority, duplicate analysis and changed saved bytes
+pass the four focused A/B test files. No C caller bypasses the existing SQL guard.
+
+Inactive SQL components add two nullable checkpoint columns, two C source-journal
+tables and six functions. They are not wired into an installer/catalog or runtime
+route. The journal binds owner/request/original/source bytes and fixed clocks;
+CAS revisions preserve unknown dispatch and late observations. Fresh dispatch
+must take the complete binding/lease guards before owner/C-row locks. An empty
+or settled journal is not a published C result or full success. The complete
+`require_automatic_news_binding` dependency is deliberately still absent.
+
+PostgreSQL18.6 component verification now passes function compilation, unchanged
+existing definitions/ACLs, forced RLS with no direct runtime table grants, eight
+SQL/Python phase-inventory comparisons, malformed-policy rejection and exact SC42
+rollback. It reused the prepared labelled cluster under the existing restricted
+migration session identity, not a production connection. Evidence is in
+`gml-c-foundation-5a55594d862e/prepared-09`; the earlier fresh CLI reached SC42 but
+failed its inspection, and is not recorded as a complete CLI pass. The corrected
+prepared check uses the same verifier body. No source/model call ran.
+
+Retained failures distinguish the invalid direct r5na0027 bootstrap (missing the
+explicit issuer-cutover plan), premature function revocation in the test installer,
+two checkpoint SQL CASE parsing errors, and schema-name lookup by a migration
+login without direct schema usage. Corrections use existing fixture preparation,
+create-before-revoke, parenthesized expressions and existing-role/catalog reads;
+no production or runtime privilege was expanded. Initial formatter and test-name
+length failures are also preserved. The final 50 source/journal tests, seven
+checkpoint SQL tests and affected Ruff/format/mypy checks pass. Interrupted
+HTTP200 bodies now retain their observation as invalid response coverage;
+unconfirmed dispatch and persistence failures remain unresolved failures.
+
+Still integrate the atomic checkpoint writer/pause/fence, current source and model
+owners, worker progression and final publication. Reuse exact
+`automatic_collection_candidates.prior_receipts` through a restricted read instead
+of reconstructing earlier receipts from final state. Only the new version may use
+a persisted strategy-phase deadline; the existing deadline is anchored to B
+collection creation and would otherwise be consumed by C. The no-collection
+branch must still perform C identity/absence handling. SC43 must freeze these
+owners with the catalog/ACL changes; its complete migration inventory remains
+unfrozen. No C runtime, actual CI, production activation or real acceptance is
+claimed by these local component checks.
 
 ## Work packages and remaining gates
 

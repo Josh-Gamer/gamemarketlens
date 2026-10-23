@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -56,7 +57,26 @@ from game_market_intel.services.research_report_execution import (
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class PreparedCompetitionProduct:
+    """A collected source boundary, never a model or resume authorization.
+
+    The model owner independently reads the saved collection and current guards.
+    Keep this value separate from a durable phase checkpoint: it cannot authorize
+    reauthentication, advance a product, or replace its SQL proof.
+    """
+
+    report_id: str
+    operation: ResearchCostOperation
+    request: CompetitionRequest
+    execution: AutomaticResearchPlan | None
+    target: AutomaticCollectionBinding | None
+    collected: CollectedCompetition | None
+
+
 class OwnedCompetitionProduct:
+    """Prepare source evidence independently before guarded model execution."""
+
     def __init__(
         self,
         factory: Callable[[UUID], StrategyUnitOfWork],
@@ -391,17 +411,20 @@ class OwnedCompetitionProduct:
         # compares it to this exact bundle. No new as-of instant or collection.
         return CollectedCompetition(bundle, receipt)
 
-    async def execute(
+    async def prepare(
         self,
         product: ProductStart,
         report_id: str,
         request: CompetitionRequest,
         *,
-        client_factory: Callable[[], OpenAIClient],
-        prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
-        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> CompletedCompetition | CompletedOriginal:
+    ) -> PreparedCompetitionProduct:
+        """Bind and save source evidence, with no model client or queue permit.
+
+        The current SQL binding still admits only the existing A/B flow. A future
+        C caller needs its distinct phase/source binding; this split does not
+        bypass that admission or the model stage's predecessor checks.
+        """
         # Revalidate nested copied values before any durable binding.
         request = CompetitionRequest.model_validate_json(request.model_dump_json())
         if request.selections[0].report_id != report_id or cancelled():
@@ -428,15 +451,8 @@ class OwnedCompetitionProduct:
             raise ResearchCostUnavailable()
         if execution is not None and target is not None:
             if target.plan is None:
-                return await self._models.execute_original(
-                    operation,
-                    execution,
-                    target,
-                    request,
-                    client_factory=client_factory,
-                    prior=prior,
-                    cancelled=cancelled,
-                    on_response=on_response,
+                return PreparedCompetitionProduct(
+                    report_id, operation, request, execution, target, None
                 )
             if product.collection_run_id is not None:
                 (collected, request), was_cancelled = await _drain(
@@ -483,15 +499,90 @@ class OwnedCompetitionProduct:
                 )
         if cancelled():
             raise ResearchCostUnavailable()
+        return PreparedCompetitionProduct(
+            report_id, operation, request, execution, target, collected
+        )
+
+    async def analyze(
+        self,
+        prepared: PreparedCompetitionProduct,
+        *,
+        client_factory: Callable[[], OpenAIClient],
+        prior: UUID | None = None,
+        cancelled: Callable[[], bool] = lambda: False,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+    ) -> CompletedCompetition | CompletedOriginal:
+        """Recheck the same authority, then let models reread exact saved evidence.
+
+        Preparing evidence does not reserve a model permit or make an old session
+        current. Durable reauthentication must reconstruct a newly authorized
+        operation from its persisted binding, not reuse this in-memory value.
+        """
+        operation = prepared.operation
+        proof = operation.authorization
+        request = CompetitionRequest.model_validate_json(
+            prepared.request.model_dump_json()
+        )
+        execution, target = prepared.execution, prepared.target
+        if (
+            cancelled()
+            or proof is None
+            or current_authorization() != proof
+            or proof.owner != operation.owner
+            or self._clock() >= proof.admission_deadline
+            or operation.product is None
+            or current_product_execution(operation.owner) != operation.product
+            or request.selections[0].report_id != prepared.report_id
+            or (execution is None) != (target is None)
+            or (
+                target is not None
+                and (prepared.collected is None) != (target.plan is None)
+            )
+        ):
+            raise ResearchCostUnavailable()
+        if prepared.collected is None:
+            if execution is None or target is None:
+                raise ResearchCostUnavailable()
+            return await self._models.execute_original(
+                operation,
+                execution,
+                target,
+                request,
+                client_factory=client_factory,
+                prior=prior,
+                cancelled=cancelled,
+                on_response=on_response,
+            )
         return await self._models.execute(
-            report_id,
+            prepared.report_id,
             operation,
             request,
-            collected,
+            prepared.collected,
             client_factory=client_factory,
             prior=prior,
             cancelled=cancelled,
             on_response=on_response,
             execution=execution,
             target=target,
+        )
+
+    async def execute(
+        self,
+        product: ProductStart,
+        report_id: str,
+        request: CompetitionRequest,
+        *,
+        client_factory: Callable[[], OpenAIClient],
+        prior: UUID | None = None,
+        cancelled: Callable[[], bool] = lambda: False,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+    ) -> CompletedCompetition | CompletedOriginal:
+        """Preserve the existing A/B entry while exposing its saved boundary."""
+        prepared = await self.prepare(product, report_id, request, cancelled=cancelled)
+        return await self.analyze(
+            prepared,
+            client_factory=client_factory,
+            prior=prior,
+            cancelled=cancelled,
+            on_response=on_response,
         )
