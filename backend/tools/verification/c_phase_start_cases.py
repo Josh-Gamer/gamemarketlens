@@ -22,13 +22,14 @@ from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.product_job_phase_start import INITIALIZE
-from tests.unit.test_joint_game_evidence import manifest, scope
+from tests.unit.test_joint_game_evidence import manifest
 from tools.verification import c_phase_coverage_cases, c_phase_handoff_cases
 from tools.verification.automatic_plan_fixture import canonical
 from tools.verification.c_policy_cases import current_policy
@@ -117,7 +118,10 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
         dict(version=limits["version"]),
     )
     now = c.scalar(text("SELECT clock_timestamp()"))
-    identity = manifest(scope(("igdb", "steam_store"))).model_copy(
+    original = JointReportExport.model_validate_json(
+        next(a["content"] for a in root_fixture[1] if a["artifact_kind"] == "json")
+    )
+    identity = manifest(original.descriptor.scope).model_copy(
         update=dict(verified_at=now, expires_at=now + timedelta(hours=1))
     )
     command = StoredProductCommand(

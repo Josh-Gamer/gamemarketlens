@@ -1153,11 +1153,36 @@ verifier line-length errors. Only those causes were corrected. Logs, corrected
 results, hashes and cleanup remain together; the owned container and empty network
 were removed. No main push, actual CI, live call or production change ran.
 
-Remaining integration includes collection registration, later-phase custody/
-completion, news/source ownership, worker progression and final publication. Registration must recapture
-and check this snapshot under its complete current authority. Only the new version
-may use a persisted strategy-phase deadline; the existing deadline is anchored to B
-collection creation and would otherwise be consumed by C. The no-collection
+The October23 registration component now extends the exact v7 plan/policy pair,
+manual custody and continuing candidate permissions through the existing target/
+collection owners. C registers against its persisted collection-phase deadline,
+including the 30s settlement reserve; preparation and replay cannot restart it.
+A/B retain their original timing branch. Current resumed authentication, the
+saved typed root, operation binding and fixed call inventory remain mandatory.
+The collection version constraint adds only v7; no runtime grant is added.
+
+The retained gml-c-registration-4d1f0e9f7ce1/run-06 passes 93 native groups,
+including normal and reauthenticated registration through the existing runtime
+grant. Missing binding/calls, changed replay, stale execution, revoked policy and
+injected phase/source-window expiry reject atomically. Exact replay preserves
+clocks/events; independent task, journal, success and fee readbacks remain
+unchanged. Seventeen replacements preserve ACLs; seven helpers remain ungranted;
+rollback restores SC42 functions and both constraints. This is synthetic saved-
+root/role-switch evidence, not collection execution or a generated C report.
+
+The 133 existing focused regression cases, seven-file Ruff/format and two-source-
+file typing pass. Retained native failures distinguish two case-dependent
+receipt-message expectations from the missing v7 table constraint; the constraint
+was added to the inactive successor component, not a historical migration.
+The fixture now binds the actual selected root subject and internal report ID.
+Formatting/line-length corrections and final hashes remain with the evidence.
+The owned container and empty network were removed after log capture.
+No main push, actual CI, real provider call or production change ran.
+
+Remaining integration includes later-phase custody/completion, news/source
+ownership, worker progression and final publication. Only the new version may
+use its persisted strategy-phase deadline; the old model deadline is anchored to
+B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains
 unfrozen. No C runtime activation, main push, actual CI, production operation or

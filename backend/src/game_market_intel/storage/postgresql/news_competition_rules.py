@@ -6,6 +6,9 @@ successor must also bind policy, source scheduling, phase/fence and model owners
 
 from game_market_intel.sources.igdb_competitive_profile import COMPETITIVE_FIELDS
 from game_market_intel.sources.igdb_news_identity import NEWS_IDENTITY_FIELDS
+from game_market_intel.storage.postgresql.news_policy_rules import (
+    include_news as include_news_policy,
+)
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
 from game_market_intel.storage.postgresql.semantic_validation_collection_rules import (
     SEMANTIC_VERSIONS,
@@ -60,7 +63,7 @@ def profile_query_suffix() -> str:
 
 
 def append(previous: str) -> str:
-    value = include_news(previous, "item.plan", count=1)
+    value = include_news_policy(include_news(previous, "item.plan", count=1), "policy")
     old = "E';\nfields " + COMPETITIVE_FIELDS.replace("'", "''") + ";\nlimit 1;'"
     return replace_once(value, old, profile_query_suffix())
 

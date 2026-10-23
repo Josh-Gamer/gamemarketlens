@@ -3,6 +3,9 @@
 from sqlalchemy import text
 
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import (
+    product_job_phase_collection as collection,
+)
 from game_market_intel.storage.postgresql import product_job_phase_coverage as coverage
 from game_market_intel.storage.postgresql import product_job_phase_handoff as handoff
 from game_market_intel.storage.postgresql import product_job_phase_model as model_phase
@@ -40,12 +43,29 @@ TRANSFORMS = {
     "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": model_phase.bind,
     "require_product_job_operation(uuid,text,uuid,boolean)": model_phase.operation,
     "require_product_job_source(uuid,uuid,text)": source_phase.source,
+    "register_automatic_collection(uuid,uuid,uuid,bytea,jsonb,bytea,bytea)": (
+        collection.target
+    ),
+    (
+        "register_competition_collection"
+        "(uuid,text,uuid,uuid,text,text,text,jsonb,boolean)"
+    ): collection.registration,
+    "automatic_collection_allowed(uuid,uuid,uuid,jsonb)": collection.authority,
+    "competition_collection_command(uuid,text,uuid,text,text,text,jsonb,bytea)": (
+        collection.command
+    ),
 }
 CONSTRAINT = text(
     "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
     "JOIN pg_class t ON t.oid=k.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
     "WHERE k.conname='daily_product_attempts_state_check2' "
     "AND n.nspname='gmi' AND t.relname='daily_product_attempts'"
+)
+COLLECTION_CONSTRAINT = text(
+    "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
+    "JOIN pg_class t ON t.oid=k.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
+    "WHERE k.conname='collection_plan_version' "
+    "AND n.nspname='gmi' AND t.relname='competition_collection_runs'"
 )
 
 
@@ -56,6 +76,9 @@ def verify(engine, proof, root_fixture, renewal_proof):
         original = function_inventory(c)
         constraint = c.scalar(CONSTRAINT)
         assert "<= 5" in constraint
+        collection_constraint = c.scalar(COLLECTION_CONSTRAINT)
+        assert "strategic-competition-plan-v6" in collection_constraint
+        assert "strategic-competition-plan-v7" not in collection_constraint
         c.rollback()
         tx = c.begin()
         try:
@@ -66,6 +89,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
             ]
             c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
             c.execute(text(rules.DDL))
+            c.execute(text(collection.DDL))
+            assert "strategic-competition-plan-v7" in c.scalar(COLLECTION_CONSTRAINT)
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for signature, definition in (
@@ -110,7 +135,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "thirteen replacements preserve ACLs; seven candidate helpers ungranted"
+                "17 replacements preserve ACLs; seven candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for profiles in (0, 1, 4):
@@ -127,7 +152,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
             tx.rollback()
         admit_artwork_catalog(c)
         assert function_inventory(c) == original and c.scalar(CONSTRAINT) == constraint
-        passed.append("exact SC42 functions and stage constraint restored by rollback")
+        assert c.scalar(COLLECTION_CONSTRAINT) == collection_constraint
+        passed.append("exact SC42 functions and both constraints restored by rollback")
     return dict(
         passed=passed,
         production_adoption=False,
@@ -135,7 +161,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         fixture_scope="isolated role switches; synthetic root storage, not generation",
         not_verified=[
             "natural expiry and later-stage recovery",
-            "completion/advance after research and canonical C publication",
+            "completion/advance after collection and canonical C publication",
             "later news/source ownership and whole worker remain unintegrated",
             "C source/model results, worker composition and successor migration",
         ],

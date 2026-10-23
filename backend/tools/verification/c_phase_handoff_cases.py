@@ -1,6 +1,7 @@
 """Rollback-only saved-root fixtures; storage handoff, not canonical C generation."""
 
 import json
+from hashlib import sha256
 from uuid import uuid4
 
 from sqlalchemy import insert, text
@@ -8,6 +9,7 @@ from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.daily_product_usage import DailyUsage
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.postgresql.product_job_phase_handoff import HANDOFF
 from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
@@ -54,6 +56,17 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     operation = uuid4()
     assert c.scalar(text(GATE), p | dict(operation=operation, bind=True))
     report = "report-" + uuid4().hex[:12]
+    # A cloned publication must also carry the new report ID inside its typed
+    # JSON artifact; DB keys alone are insufficient collection evidence.
+    saved = [dict(a) for a in saved]
+    artifact = next(a for a in saved if a["artifact_kind"] == "json")
+    document = json.loads(artifact["content"])
+    document["report"]["report_id"] = report
+    original = JointReportExport.model_validate_json(json.dumps(document))
+    content = original.model_dump_json().encode("utf-8")
+    artifact.update(
+        content=content, byte_count=len(content), sha256=sha256(content).hexdigest()
+    )
     value = command.command
     row = source | dict(
         owner_user_id=p["owner"],
@@ -200,11 +213,15 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     from tools.verification.c_phase_source_cases import after_root as source_after_root
 
     source_results = source_after_root(c, p, checkpoint)
+    from tools.verification.c_phase_collection_cases import verify as verify_collection
+
+    collection_results = verify_collection(c, p, checkpoint)
     assert c.scalar(ROW, p) == after
     assert c.execute(ACCOUNTING, p).one() == after_accounting
     return [
         model_result,
         *source_results,
+        *collection_results,
         *resume_results,
         "saved root enters the next phase on the original deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",

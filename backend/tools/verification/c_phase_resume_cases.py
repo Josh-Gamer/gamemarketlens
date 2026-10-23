@@ -169,7 +169,13 @@ def verify(c, p, proof, paused_content):
         "rewrites history",
     )
     assert c.scalar(ROW, p) == resumed
+    from tools.verification.c_phase_collection_cases import verify as verify_collection
+
+    registered = verify_collection(c, current, receipt)
+    assert c.scalar(ROW, p) == resumed
+    assert c.execute(ACCOUNTING, p).one() == accounting
     return [
+        *(f"after reauthentication: {item}" for item in registered),
         "new synthetic session rebinds paused task; repeat is idempotent",
         "new worker enters next phase; old fence and history rewrite rejected",
         "phase replay preserves bytes/clocks/events without repeating root",
