@@ -108,12 +108,14 @@ permissions, inventory, missing-custody rejection and rollback checks. Inactive
 v7/v3 collection guards and C policy/time/quote owners now pass native parity,
 malformed-input, exact-risk and unchanged-ACL checks; 40 quote/phase tests pass.
 Retained failures and prepared-rerun limits are at the same topic. The inactive
-first-checkpoint writer now passes native atomic start, rollback, fixed-byte replay,
-lease fencing and independent daily/shared accounting checks; 95 focused cases pass.
+first-checkpoint and saved-root handoff writers pass native atomic start/advance,
+rollback, fixed-byte replay and daily/shared accounting checks; 95 focused cases pass.
+A narrowed-coverage injection also proves atomic pause/fence and owner readback.
+Real expiry/reauthentication/resume and later-phase completion are still unverified.
 Positive persisted-v3 readback remains open. Old bytes and whole-plan session gates
 stay unchanged: the four-subject 3602s plan still exceeds fresh 3600s idle coverage.
-Checkpoint completion/advance, atomic pause/fence, source/model ownership, worker
-progression and final publication are not yet integrated. Continue those owners on the current
+Phase-aware admission, source/model ownership, worker progression and final
+publication remain unintegrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production
 activation or real collection is established. The topic owns retained failures,
 exact check scope and remaining integration boundaries.

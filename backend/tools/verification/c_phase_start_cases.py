@@ -29,6 +29,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 )
 from game_market_intel.storage.postgresql.product_job_phase_start import INITIALIZE
 from tests.unit.test_joint_game_evidence import manifest, scope
+from tools.verification import c_phase_handoff_cases
 from tools.verification.automatic_plan_fixture import canonical
 from tools.verification.c_policy_cases import current_policy
 from tools.verification.c_quote_cases import TOGGLE
@@ -61,7 +62,7 @@ def unchanged(c, p):
     ).one()
 
 
-def verify(c, proof):
+def verify(c, proof, root_fixture):
     saved = c.begin_nested()
     c.execute(TOGGLE, dict(enabled=False))
     policy, _ = current_policy(ongoing=True, profiles=0, histories=0)
@@ -266,11 +267,13 @@ def verify(c, proof):
         )
         == 0
     )
+    handoff_results = c_phase_handoff_cases.verify(c, p, command, attempt, root_fixture)
     saved.rollback()
     return [
+        *handoff_results,
         "C acceptance/claim/start binds a six-stage reservation and initial checkpoint",
         "late checkpoint fault rolls back plan, reservation, task clock and events",
         "replay preserves bytes; stale worker/fence and checkpoint rewrite rejected",
         "one reservation; no paid attempt, success or spend; global risk unchanged",
-        "no model/source operation or completed result; fixture writes rolled back",
+        "start has no operation; synthetic handoff has no full success; rollback",
     ]

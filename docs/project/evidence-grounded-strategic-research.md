@@ -1046,8 +1046,30 @@ two-source typing and 95 focused checkpoint/quote/start tests pass. The owned
 container and empty network were removed after preserving evidence. No new CI,
 main push, provider call or production operation ran.
 
-Remaining integration includes checkpoint completion/advance and atomic pause/fence,
-current source and model owners, worker progression and final publication. Registration
+The inactive saved-root handoff now reuses publication checks before appending
+one completed research phase; it enters the next phase or atomically pauses and
+fences the worker without renewing any clock or touching fees. PostgreSQL18.6
+`gml-c-handoff-672eae6fd6ae/run-08` passes exact replay, event-count conservation,
+late-write rollback, receipt rewrite/stale-worker rejection and independent daily/
+shared accounting. A stricter computed-session-coverage injection proves pause and
+owner readback; actual expiry/reauthentication/resume is **not verified**. The root
+is an explicitly rebound synthetic storage fixture, not canonical C generation.
+This proof switches existing roles within a task-admin session; the separate
+prepared foundation retains the actual restricted-migration-login proof. No
+runtime grant was added; rollback restores SC42 and its stage constraint.
+
+Runs01–03 exposed fixture RLS/publication-role setup errors; run04 passed the base
+handoff. Runs05–06 correctly rejected direct session-row narrowing, so that fixture
+was removed without weakening session protections. Run07 passed narrowed-coverage
+fault injection; run08 added event-count readback. All logs and source hashes are
+retained together. Four-file Ruff/format, source typing and the unchanged 95 focused
+checkpoint/quote/start cases pass. No main push, actual CI, provider call or
+production operation occurred. The owned container and empty network are removed
+after preserving evidence; prepared component proof does not accept the full worker.
+
+Remaining integration includes phase-aware initial admission, reauthorization/
+resume, later-phase custody/completion, current source and model owners, worker
+progression and final publication. Registration
 must recapture and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
