@@ -194,7 +194,13 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
             denied(c, CALL, p, "execution lease")
             point.rollback()
         assert c.scalar(ROW, p) == after
+    from tools.verification.c_phase_model_cases import after_root
+
+    model_result = after_root(c, p)
+    assert c.scalar(ROW, p) == after
+    assert c.execute(ACCOUNTING, p).one() == after_accounting
     return [
+        model_result,
         *resume_results,
         "saved root enters the next phase on the original deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",

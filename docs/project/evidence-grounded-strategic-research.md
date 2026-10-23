@@ -1107,16 +1107,36 @@ corrected results and hashes remain together. Native proof uses synthetic storag
 and sessions; natural expiry and real C content are unverified. Task-only resources
 were removed after saving evidence. No main push, actual CI or live call ran.
 
-Remaining integration includes phase-aware model-budget coverage, later-phase
-custody/completion, current source and model owners, worker progression and final
-publication. Registration
-must recapture and check this snapshot under its complete current authority. Only the new version
+The October23 model-admission component now reads the validated persisted receipt
+in the same transaction after the current SQL execution gate. Budgetv4 requires
+complete current-phase session coverage and operation/completion time; future
+phases and protected headroom stay inside the original deadline. Legacy whole-plan
+coverage is unchanged. The inactive SQL guard rejects fresh binding/queue/dispatch
+outside the current phase; bound fee settlement retains its separate authority.
+It does not require another complete operation budget merely to finish an operation.
+
+PostgreSQL18.6 `gml-c-model-phase-95ddeacb26df/run-01` passes 68 groups across
+zero/one/four-profile plans. Twelve exact replacements preserve ACLs, five internal
+helpers remain ungranted, and rollback restores SC42. Injected phase expiry, stale
+worker/fence and post-root-handoff dispatch are rejected, with unchanged task,
+reservation, success and fee records. This extends the prior native proof, not
+natural expiry or a generated C report. The 25 new timing/repository cases,
+nine-file Ruff/format and five-file typing pass; prior focused regressions remain
+valid. Initial checks exposed a strategy120/270 timing bug and an invalid short-
+session fixture; both were corrected, as were test typing/import/format issues.
+Failures, result files, final source hashes and cleanup are retained together.
+Native-verifier edits after that pass only change result-description strings;
+the original output is preserved. The owned container and empty network were removed after log capture.
+
+Remaining integration includes later-phase custody/completion, news/source
+ownership, worker progression and final publication. Registration must recapture
+and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains
-unfrozen. No C runtime, actual CI, production activation or real acceptance is
-claimed by these local component checks.
+unfrozen. No C runtime activation, main push, actual CI, production operation or
+live provider call is established by these local component checks.
 
 ## Work packages and remaining gates
 

@@ -272,12 +272,17 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
         )
         == 0
     )
+    from tools.verification.c_phase_model_cases import before_root
+
+    model_results = before_root(c, p)
+    assert unchanged(c, p) == after
     handoff_results = c_phase_handoff_cases.verify(
         c, p, command, attempt, root_fixture, renewal_proof
     )
     saved.rollback()
     return [
         coverage_result,
+        *model_results,
         *handoff_results,
         "C acceptance/claim/start binds a six-stage reservation and initial checkpoint",
         "late checkpoint fault rolls back plan, reservation, task clock and events",

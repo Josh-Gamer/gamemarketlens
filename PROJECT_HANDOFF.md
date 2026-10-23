@@ -113,16 +113,16 @@ rollback, fixed-byte replay and daily/shared accounting checks; 95 focused cases
 Narrowed coverage proves atomic pause/fence; saved-root continuation now passes
 native reauthorization with a second synthetic session, new-worker claiming,
 fixed next-phase clocks and unchanged accounting for no-B/one-profile paths.
-The successor compiler and inactive SQL now pass phase-aware initial claiming,
-plan binding and reauthorization, including the 3602s four-subject plan under
-unchanged 3600s idle sessions. Legacy coverage and total clocks stay fixed;
-100 focused cases and native checks pass. Natural expiry, later-phase completion
-and positive persisted-v3 readback remain open. Phase-aware model-budget coverage,
-source/model ownership, worker progression and final publication remain
-unintegrated. Continue those owners on the current
-feature branch as one coherent delivery batch; no C runtime route, production
-activation or real collection is established. The topic owns retained failures,
-exact check scope and remaining integration boundaries.
+The successor compiler and inactive SQL pass phase-aware initial claiming, plan
+binding, reauthorization and model admission, including the 3602s four-subject
+plan under unchanged 3600s idle sessions. Current-phase dispatch and independent
+fee settlement retain exact request/worker binding; total clocks stay fixed.
+The new 25 timing/repository cases and 68 native check groups pass, with prior
+focused results retained. Natural expiry, later-phase completion and positive
+persisted-v3 readback remain open. Continue news/source ownership, worker
+progression and publication on the current feature branch as one coherent batch;
+no C runtime activation or real collection is established. The topic owns exact
+scope, retained failures, cleanup and remaining integration boundaries.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

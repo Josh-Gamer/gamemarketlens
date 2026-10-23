@@ -38,6 +38,7 @@ from game_market_intel.daily_product_usage import (
     VerifiedOriginalLanguage,
     VerifiedProductResult,
 )
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.product_job_execution import current_product_job_execution
 from game_market_intel.product_jobs import ProductJobPhase
 from game_market_intel.product_policy import AccountProductPolicy
@@ -644,8 +645,33 @@ class PostgresqlDailyProductRepository:
                     or retained[0].request_sha256 != context.request_sha256
                 ):
                     raise PersistenceConflictError()
+                checkpoint = None
+                budget = retained[0].execution_budget
+                if (
+                    isinstance(budget, AutomaticProductBudget)
+                    and budget.version == "automatic-product-v4"
+                ):
+                    # The preceding SQL operation gate proves the current lease.
+                    # This restricted read validates exact plan/quote/custody in
+                    # the same transaction; no caller-supplied receipt is used.
+                    raw = self._session.scalar(
+                        text("SELECT gmi.read_product_job_checkpoint(:owner,:request)"),
+                        {"owner": self._owner, "request": context.attempt_id},
+                    )
+                    if not isinstance(raw, (bytes, memoryview)):
+                        raise PersistenceValidationError()
+                    try:
+                        checkpoint = ProductJobCheckpoint.model_validate_json(
+                            bytes(raw)
+                        )
+                    except ValueError:
+                        raise PersistenceValidationError() from None
                 require_product_execution_budget(
-                    retained[0], kind, self._now(), current_authorization()
+                    retained[0],
+                    kind,
+                    self._now(),
+                    current_authorization(),
+                    checkpoint=checkpoint,
                 )
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None

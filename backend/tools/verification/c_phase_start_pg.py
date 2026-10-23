@@ -5,6 +5,7 @@ from sqlalchemy import text
 from game_market_intel.storage.postgresql import news_execution_rules as rules
 from game_market_intel.storage.postgresql import product_job_phase_coverage as coverage
 from game_market_intel.storage.postgresql import product_job_phase_handoff as handoff
+from game_market_intel.storage.postgresql import product_job_phase_model as model_phase
 from game_market_intel.storage.postgresql import (
     product_job_phase_resume as phase_resume,
 )
@@ -33,6 +34,8 @@ TRANSFORMS = {
     "product_job_authorization_state(gmi.product_jobs,boolean)": coverage.authorization,
     "reauthorize_product_job(uuid,uuid)": coverage.reauthorization,
     "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
+    "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": model_phase.bind,
+    "require_product_job_operation(uuid,text,uuid,boolean)": model_phase.operation,
 }
 CONSTRAINT = text(
     "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
@@ -66,6 +69,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 (handoff.SIGNATURE, handoff.HANDOFF),
                 (phase_resume.SIGNATURE, phase_resume.ENTER),
                 (coverage.SIGNATURE, coverage.COVERAGE),
+                (model_phase.SIGNATURE, model_phase.REQUIRE),
             ):
                 c.execute(text(definition))
                 c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
@@ -82,6 +86,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 handoff.SIGNATURE,
                 phase_resume.SIGNATURE,
                 coverage.SIGNATURE,
+                model_phase.SIGNATURE,
             }
             for key, value in previous.items():
                 assert current[key][1:] == value[1:]
@@ -91,10 +96,11 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 handoff.SIGNATURE,
                 phase_resume.SIGNATURE,
                 coverage.SIGNATURE,
+                model_phase.SIGNATURE,
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "ten replacements preserve ACLs; four internal helpers ungranted"
+                "twelve replacements preserve ACLs; five internal helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for profiles in (0, 1, 4):
@@ -120,7 +126,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         not_verified=[
             "natural expiry and later-stage recovery",
             "completion/advance after research and canonical C publication",
-            "model budget/source owners and whole worker remain unintegrated",
+            "later news/source ownership and whole worker remain unintegrated",
             "C source/model results, worker composition and successor migration",
         ],
     )
