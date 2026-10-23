@@ -104,8 +104,10 @@ adds the successor version chain, frozen phase/quote receipts, saved-outcome
 validation and a tested B collection/model boundary. Authenticated B-to-C input
 capture now rebuilds exact saved inputs outside locks; 32 focused cases pass.
 Inactive C journal/checkpoint/input SQL passes bounded PostgreSQL compilation,
-permissions, inventory, missing-custody rejection and rollback checks. Positive
-persisted-v3 readback, the full binding guard and writer remain open. Old bytes
+permissions, inventory, missing-custody rejection and rollback checks. Inactive
+v7/v3 collection guards now pass native identity/query/custody and unchanged-ACL
+checks; retained failures and the prepared-rerun limit are at the same topic.
+Positive persisted-v3 readback, the full binding guard and writer remain open. Old bytes
 and whole-plan session gates stay unchanged: 3602s still exceeds fresh 3600s idle
 coverage.
 Atomic pause/fence, source/model ownership, worker progression and final publication

@@ -1,7 +1,7 @@
 """Execute inactive C SQL components on isolated SC42, not C adoption proof.
 
-Only inventory arithmetic, DDL/function compilation, rollback and ACLs are
-covered. New phase writes, C source admission/publication, fees and recovery
+Inventory arithmetic, DDL/function compilation, C-aware collection guards,
+rollback and ACLs are covered. New phase writes, source dispatch, fees and recovery
 remain separate gates. No replacement guard or production connection is used.
 """
 
@@ -27,7 +27,15 @@ from game_market_intel.storage.postgresql import (
     news_collection_registration as register,
 )
 from game_market_intel.storage.postgresql import news_collection_schema as news
+from game_market_intel.storage.postgresql import news_competition_identity as identities
+from game_market_intel.storage.postgresql import news_competition_rules as collection
 from game_market_intel.storage.postgresql import product_job_phase_schema as checkpoint
+from game_market_intel.storage.postgresql.automatic_candidate_append import (
+    SIGNATURE as APPEND_SIGNATURE,
+)
+from game_market_intel.storage.postgresql.competition_collection_publication import (
+    PUBLISH_SIGNATURE,
+)
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
     REVISION,
     admit_artwork_catalog,
@@ -37,6 +45,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 )
 from tests.unit.test_automatic_news_planning import news_policy
 from tests.unit.test_automatic_research_planning import compile
+from tools.verification import c_competition_cases
 from tools.verification import postgresql_foundation as pg
 from tools.verification.automatic_plan_fixture import prepare
 from tools.verification.offline_isolation import (
@@ -56,11 +65,19 @@ FUNCTIONS = (
     (commands.SIGNATURE, commands.COMMAND, True),
     (news.READ_SIGNATURE, news.READ, True),
     (inputs.SIGNATURE, inputs.READ, True),
+    (identities.SIGNATURE, identities.VALIDATE, False),
 )
+TRANSFORMS = {
+    "validate_competition_plan(jsonb)": collection.validator,
+    APPEND_SIGNATURE: collection.append,
+    PUBLISH_SIGNATURE: collection.publication,
+}
 
 
 def install(c: Connection) -> None:
     """Test-only installation; caller rolls back, no version/catalog changed."""
+    previous = function_inventory(c)
+    replacements = [change(previous[key][0]) for key, change in TRANSFORMS.items()]
     c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     for definition in (checkpoint.DDL, news.DDL):
         c.execute(text(definition))
@@ -79,6 +96,8 @@ def install(c: Connection) -> None:
                 f"GRANT EXECUTE ON FUNCTION gmi.{signature} "
                 "TO gmi_authenticated_runtime"
             )
+    for definition in replacements:
+        c.execute(text(definition))
     c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     c.exec_driver_sql("REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner")
     c.exec_driver_sql("RESET ROLE")
@@ -125,9 +144,15 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                 install(c)
                 current = function_inventory(c)
                 assert set(current) - set(before) == {row[0] for row in FUNCTIONS}
-                assert all(current[key] == value for key, value in before.items())
+                for key, value in before.items():
+                    if key in TRANSFORMS:
+                        assert current[key][0] == TRANSFORMS[key](value[0])
+                        assert current[key][1:] == value[1:]
+                    else:
+                        assert current[key] == value
                 passed.append(
-                    "seven functions compile; existing functions and ACLs unchanged"
+                    "eight functions compile; three exact replacements preserve ACLs; "
+                    "other existing functions unchanged"
                 )
                 # The migration login intentionally has no direct schema
                 # usage. Inspect through its existing no-login function owner.
@@ -204,6 +229,7 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                     else:
                         raise AssertionError("Malformed phase inventory accepted")
                 passed.append("missing policy fields explicitly rejected")
+                passed.extend(c_competition_cases.verify(c))
                 if proof is not None:
                     with (
                         authorization_scope(proof),

@@ -984,6 +984,28 @@ logs and results remain; the ended container and verified empty network were
 removed. Initial line-length/format failures and corrected 32-case results remain
 part of this checkpoint. No production, provider/model call or main push ran.
 
+The next inactive collection component extends the exact SC42 plan validator,
+candidate-query builder and publication owner for v7/v3, preserving old query
+bytes and ACLs. Its internal identity helper binds each retained cross-ID to its
+profile; canonical fingerprints remain checked by Python, not by hashing JSONB
+rendering. Prepared PostgreSQL proof `gml-c-collection-43b43fb5d040/run-03` passes
+six valid/17 rejected identity graphs, ten SQL/Python query comparisons, finite
+and continuing v6/v7 custody, expiry/timing/retry protections and exact rollback.
+Eight new functions compile; only the three reviewed predecessor bodies change.
+Four-file Ruff/format and two-source-file mypy pass. Existing authenticated input
+proof is reused; this prepared rerun does not renew that proof or establish a
+successful persisted-v3 publication/read or runtime dispatch.
+
+Run01 exposed missing parentheses in JSONB concatenation; run02 then rejected a
+test grant whose refreshed expiry exceeded its unchanged historical custody date.
+The expression and synthetic fixture were corrected without weakening either
+guard. The first prepared launcher also lacked its backend import path and failed
+before connecting. Logs/results remain with the scoped proof; only the verified
+owned container and empty network were removed. The exact-edit postcheck initially
+matched retained import text inside its replacement; immediate readback confirmed
+the intended single edit and no repeated write. No historical migration was edited,
+no runtime installer or C route enabled, and no production/provider call ran.
+
 Still integrate the atomic checkpoint writer/pause/fence, current source and model
 owners, worker progression and final publication. Registration must recapture and
 check this snapshot under its complete current authority. Only the new version
