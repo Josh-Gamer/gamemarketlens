@@ -197,10 +197,14 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     from tools.verification.c_phase_model_cases import after_root
 
     model_result = after_root(c, p)
+    from tools.verification.c_phase_source_cases import after_root as source_after_root
+
+    source_results = source_after_root(c, p, checkpoint)
     assert c.scalar(ROW, p) == after
     assert c.execute(ACCOUNTING, p).one() == after_accounting
     return [
         model_result,
+        *source_results,
         *resume_results,
         "saved root enters the next phase on the original deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",

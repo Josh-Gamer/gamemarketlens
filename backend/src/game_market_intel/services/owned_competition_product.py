@@ -284,12 +284,23 @@ class OwnedCompetitionProduct:
                 check_parent(uow.daily_products.read(product.context.attempt_id))
                 if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
                     raise ResearchCostUnavailable()
-                uow.daily_products.operation(
-                    product.context,
-                    "strategy",
-                    run_id,
-                    bind=product.collection_run_id is None,
-                )
+                if execution.version == "automatic-research-plan-v5":
+                    if target.plan is None:
+                        # The no-B C input/publication owner is separate. Do not
+                        # silently use the model gate before news has completed.
+                        raise ResearchCostUnavailable()
+                    uow.daily_products.collection_operation(
+                        product.context,
+                        run_id,
+                        bind=product.collection_run_id is None,
+                    )
+                else:
+                    uow.daily_products.operation(
+                        product.context,
+                        "strategy",
+                        run_id,
+                        bind=product.collection_run_id is None,
+                    )
                 check()
                 committing = True
                 uow.commit()
@@ -421,9 +432,9 @@ class OwnedCompetitionProduct:
     ) -> PreparedCompetitionProduct:
         """Bind and save source evidence, with no model client or queue permit.
 
-        The current SQL binding still admits only the existing A/B flow. A future
-        C caller needs its distinct phase/source binding; this split does not
-        bypass that admission or the model stage's predecessor checks.
+        C uses its distinct phase/source binding, without admitting a model.
+        Its registration, handoff and worker composition remain separate gates;
+        an inactive or missing successor schema cannot fall back to A/B binding.
         """
         # Revalidate nested copied values before any durable binding.
         request = CompetitionRequest.model_validate_json(request.model_dump_json())

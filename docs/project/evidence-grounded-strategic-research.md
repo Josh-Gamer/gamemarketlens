@@ -1128,8 +1128,33 @@ Failures, result files, final source hashes and cleanup are retained together.
 Native-verifier edits after that pass only change result-description strings;
 the original output is preserved. The owned container and empty network were removed after log capture.
 
-Remaining integration includes later-phase custody/completion, news/source
-ownership, worker progression and final publication. Registration must recapture
+The October23 source-admission component separates C collection binding from
+its later strategic-model gate while preserving the same owner/request/operation.
+The exact persisted competition phase, settled root, untouched later stages,
+session coverage and current worker/fence are required. Fresh joint/report source
+turns now check their persisted C phase; the legacy source path remains unchanged.
+Source turns retain the owner/job lock order without acquiring the shared model-fee
+lock; the one-time identity binding retains the existing execution lock. This is
+an admission check, not a source permission, model permit or fee reservation.
+
+`gml-c-source-phase-221d397f7f41/run-01` passes 77 native groups, including the prior
+start/handoff/reauthentication cases plus no-B refusal and one/four-profile source
+bindings. Duplicate binding, mismatched hash/family, unbound operations, stale
+workers and injected phase expiry reject; fresh model admission remains closed.
+Independent task/journal/daily/shared-fee readback is unchanged. Thirteen exact
+replacements preserve ACLs; seven candidate helpers remain ungranted; rollback
+restores SC42. These are restricted synthetic fixtures, not natural expiry,
+source dispatch, completed collection or a generated C report.
+
+The 63 focused cases (six new) pass, with seven-file Ruff/format and four-file typing.
+Retained failures include a malformed JUnit command, two new assertions using the
+wrong operation field, an unexposed task-container port before bootstrap, and six
+verifier line-length errors. Only those causes were corrected. Logs, corrected
+results, hashes and cleanup remain together; the owned container and empty network
+were removed. No main push, actual CI, live call or production change ran.
+
+Remaining integration includes collection registration, later-phase custody/
+completion, news/source ownership, worker progression and final publication. Registration must recapture
 and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection

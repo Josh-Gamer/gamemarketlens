@@ -117,8 +117,10 @@ The successor compiler and inactive SQL pass phase-aware initial claiming, plan
 binding, reauthorization and model admission, including the 3602s four-subject
 plan under unchanged 3600s idle sessions. Current-phase dispatch and independent
 fee settlement retain exact request/worker binding; total clocks stay fixed.
-The new 25 timing/repository cases and 68 native check groups pass, with prior
-focused results retained. Natural expiry, later-phase completion and positive
+C source binding now preserves the same request/operation without admitting its
+later model stage; current-phase source gates reject stale/expired execution.
+The 63 focused cases and 77 native groups pass, with prior evidence retained.
+Natural expiry, collection registration, later-phase completion and positive
 persisted-v3 readback remain open. Continue news/source ownership, worker
 progression and publication on the current feature branch as one coherent batch;
 no C runtime activation or real collection is established. The topic owns exact

@@ -9,6 +9,9 @@ from game_market_intel.storage.postgresql import product_job_phase_model as mode
 from game_market_intel.storage.postgresql import (
     product_job_phase_resume as phase_resume,
 )
+from game_market_intel.storage.postgresql import (
+    product_job_phase_source as source_phase,
+)
 from game_market_intel.storage.postgresql import product_job_phase_start as phase_start
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
     admit_artwork_catalog,
@@ -36,6 +39,7 @@ TRANSFORMS = {
     "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
     "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": model_phase.bind,
     "require_product_job_operation(uuid,text,uuid,boolean)": model_phase.operation,
+    "require_product_job_source(uuid,uuid,text)": source_phase.source,
 }
 CONSTRAINT = text(
     "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
@@ -70,6 +74,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 (phase_resume.SIGNATURE, phase_resume.ENTER),
                 (coverage.SIGNATURE, coverage.COVERAGE),
                 (model_phase.SIGNATURE, model_phase.REQUIRE),
+                (source_phase.PHASE_SIGNATURE, source_phase.PHASE),
+                (source_phase.BIND_SIGNATURE, source_phase.BIND),
             ):
                 c.execute(text(definition))
                 c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
@@ -87,6 +93,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 phase_resume.SIGNATURE,
                 coverage.SIGNATURE,
                 model_phase.SIGNATURE,
+                source_phase.PHASE_SIGNATURE,
+                source_phase.BIND_SIGNATURE,
             }
             for key, value in previous.items():
                 assert current[key][1:] == value[1:]
@@ -97,10 +105,12 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 phase_resume.SIGNATURE,
                 coverage.SIGNATURE,
                 model_phase.SIGNATURE,
+                source_phase.PHASE_SIGNATURE,
+                source_phase.BIND_SIGNATURE,
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "twelve replacements preserve ACLs; five internal helpers ungranted"
+                "thirteen replacements preserve ACLs; seven candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for profiles in (0, 1, 4):

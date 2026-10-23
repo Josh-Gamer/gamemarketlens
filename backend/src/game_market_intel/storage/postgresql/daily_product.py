@@ -676,6 +676,48 @@ class PostgresqlDailyProductRepository:
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
+    def collection_operation(
+        self,
+        context: ProductExecutionContext,
+        operation_id: UUID,
+        *,
+        bind: bool = False,
+    ) -> None:
+        """Bind C's source run without admitting its later strategic model stage.
+
+        SQL requires the exact persisted source phase, settled root and untouched
+        later journal. The shared operation identity never grants a model permit.
+        """
+        self._assert_active()
+        if (
+            context.owner_user_id != self._owner
+            or type(operation_id) is not UUID
+            or not operation_id.int
+            or type(bind) is not bool
+        ):
+            raise PersistenceValidationError()
+        try:
+            with self._session.begin_nested():
+                admit_product_transaction(self._session)
+                self._lock_execution()
+                accepted = self._session.scalar(
+                    text(
+                        "SELECT gmi.bind_product_job_collection("
+                        ":owner,:request,:hash,:operation,:bind)"
+                    ),
+                    {
+                        "owner": self._owner,
+                        "request": context.attempt_id,
+                        "hash": context.request_sha256,
+                        "operation": operation_id,
+                        "bind": bind,
+                    },
+                )
+                if accepted is not True:
+                    raise PersistenceConflictError()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
     def claim_bound(
         self,
         context: ProductExecutionContext,
