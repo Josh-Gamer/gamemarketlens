@@ -3,6 +3,15 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October23 UTC — SC42 durable-artwork adoption
+
+[Production receipt](../project/recovered-report-artwork.md#sc42-production-adoption--october23):
+CI874-tested1cdba323 and SC42 passed independent catalog/data checks; original
+admission, queue limits and service were restored. The two approved old reports
+then completed Web/PDF image preparation, saved reopen and actual PDF image checks.
+Independent readback confirmed four ready claims and conserved reports/counts/fees;
+no model call, report regeneration, old-permission renewal or claim reset ran.
+
 ## October22 UTC — SC41 historical risk closure
 
 [Production receipt](../project/automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22):

@@ -1,11 +1,12 @@
 # Recovered report artwork and short notes
 
-Status: October23, 2026 approved durable-artwork implementation and bounded
-acceptance in progress. The October22 diagnosis and October12 acceptance below
-retain their dates and limits.
+Status: October23, 2026 SC42 adoption and the two-report Web/PDF backfill have
+reached a safe checkpoint: saved images, normal reopen, actual PDF files and
+independent conservation readback passed. The October22 diagnosis and October12
+acceptance below retain their dates and limits.
 Current Git/CI/deployment status is in [the handoff](../../PROJECT_HANDOFF.md).
 No image acquisition, claim reset, renewal or production mutation was made in
-this diagnosis. A/B and capacity adoption retain their independent evidence.
+the October22 diagnosis. A/B and capacity adoption retain their independent evidence.
 
 ## Missing A-account artwork — October22 diagnosis
 
@@ -58,7 +59,7 @@ migrations in this conversation. Do not request the same migration authority aga
 Exact changes, offline checks, compatibility, bounded execution, fresh preflight,
 independent readback and recovery remain required. This does not authorize model
 calls, quota resets, expired-permission renewal or unrelated configuration changes.
-No production migration or image collection has run for this repair yet.
+SC42 adoption and the bounded two-report backfill are recorded in the receipt below.
 The bounded scope:
 
 - Reuse the existing report worker after validated original publication, before
@@ -105,7 +106,7 @@ without a new grant on them. Freeze and independently verify the exact
 function/ACL catalog before production. Compatible code must
 pass actual CI and reach Live before the authorized atomic migration. No new
 login role, direct runtime table privilege or source/model budget is introduced.
-Production adoption and normal report readback are still incomplete.
+SC42 adoption and normal two-report Web/PDF readback passed within the scope below.
 
 The migration window is bounded to30 minutes after exact CI/Live and fresh
 preflight. It closes queue acceptance/claiming and research admission, confirms
@@ -118,12 +119,12 @@ failed post-commit verification keeps the service suspended until exact catalog
 and conserved-data checks pass or compatible code is available. SC42/receipts
 are never downgraded or erased. Service resumption is a separate observed action,
 followed by health and normal reader/backfill verification.
-The external executor passed26 offline guard cases and50 read-only queries on
+The external executor passed28 offline guard cases and50 read-only queries on
 the retained synthetic SC42 database. Three absent synthetic controls were
 explicitly tagged only by its test adapter; production preflight rejects missing
 rows. Those query checks are not a rehearsal of production control writes.
-Credentials remain in the separate memory broker; no operation is registered
-until the exact material CI/Live version is frozen.
+Credentials remain in the separate memory broker. The reviewed operations were
+registered only after the exact material CI/Live version was frozen.
 
 For the two existing reports, no prior allocation exists to renew or reset. Fresh
 normal first preparation is technically eligible at the observed time, subject
@@ -136,8 +137,84 @@ under existing zero-extra-source-fee conditions. This is a request ceiling, not
 predicted usage or proof of source-image availability. The existing20-second
 acquisition and separate4-second cleanup bounds remain. The October23 approval
 covers migration and this exact first-preparation scope; do not request it again.
-No real request has run. Fresh preflight and final normal Web/PDF readback remain
-open; an existing consumed, expired or revoked claim cannot be reset or renewed.
+The four preparations and final normal Web/PDF readback passed as recorded below.
+An existing consumed, expired or revoked claim still cannot be reset or renewed.
+
+## SC42 production adoption — October23
+
+Material1cdba323 passed actual CI874/run39932019959:15816 backend tests passed,
+2 skipped;1767 frontend tests in142 files and162 extension tests in15 files
+passed. Both complete typing targets, guarded offline CLI and production builds
+passed. Auto-deploy dep-dbdiq6u417fc738lm3u0 reached Live on that exact commit;
+startup09:48:33UTC confirmed the durable queue worker. No CI rerun or manual
+deployment was needed.
+
+The approved09:55:05–10:25:05UTC window closed research/queue admission and
+claiming, independently confirmed no active work, and suspended the service.
+SC41/r6hr0072 advanced atomically to SC42/r6da0073. Independent10:01:29UTC
+readback passed compact catalog
+ac2bcaf5f52367f52e6fdc93a010bf1b86cbc2dc4f987f52ed4ac0437cec2ac7
+and visual catalog36f361807dfe5ddbea28e53cd01ff688ff2643d715deb6c2a3fb6609d441b4b3.
+All21 ledger inventories,114 reports,63 derived artifacts,90 visual records,
+target originals, accounts, usage and policies were preserved. Spent cost stayed
+579225415usd_nano; held risk and active counts remained zero. Migration took150.256s.
+
+Independent10:03:56UTC restoration returned research admission and queue
+accepting/claiming to true at revision8, preserving all original limits.
+Resumed deployment dep-dbdj2l9srm7s73bu2cjg reached Live on1cdba323; worker startup
+10:06:42UTC and readiness204/no-store passed. The migration window is safely
+closed. Product6/model-permit3,20 nonterminal tasks/1800s wait, PDF16s/one render/
+AS192MiB/CPU15s/24s total, USD2 shared risk and A/B revision12 remain unchanged.
+The historical risk closure and unknown actual cost were preserved.
+
+Independent10:06:26UTC and fresh10:54:21UTC pre-backfill reads passed SC42
+status and conservation checks: both originals/private bindings were valid,
+with no target image admissions or claims. After normal saved-credential A login,
+each report used exactly one Web and one PDF first-preparation action.
+
+Independent11:01:00UTC readback passed: two new admissions, four claims and four
+ready outcomes/cache hashes; total visual admissions90->92. Expedition33 stores
+346738 bytes per use and Jedi:Survivor223095. Both originals, all untargeted image
+records, reports, product/success counts, fee records, policies and shared source
+ledgers were conserved. No model call, report regeneration, quota reset or old
+permission renewal ran. New saved artwork has no display expiry and follows
+manual report deletion; the separate finite acquisition windows are unchanged.
+
+Both hosted readers and Library covers decoded264x352. Survivor passed a browser
+reload; Expedition33 passed normal Library reopen. Reopening remained saved-only,
+with no additional claims. Both actual Simplified Chinese PDFs downloaded directly
+to the resolved Windows Downloads folder, without a native Save As handoff:
+
+| Report | Pages / bytes | PDF SHA-256 |
+| --- | --- | --- |
+| Expedition33 | 58 / 1209121 | c2620a592f0f272a089d5bd5714d5a10d6cf342930505ffb45746f69bb40697f |
+| Jedi:Survivor | 50 / 973498 | 47f07f544bc8e95aaa6664929fcfb067f25e41f989b6b6661275f9880cb7ba82 |
+
+Each PDF embeds the264x352 cover on page1 and two1280x720 screenshots on page6.
+Fourteen rendered pages (each1/2/5/6/7 and final two) passed image placement,
+adjacent-page and source/permission-caption checks. The low-resolution cover is
+visibly soft: Web labels it, while PDF lists exact dimensions in the appendix
+without a matching low-resolution badge. This is not a full new content audit.
+Local file timestamps and database outcome timestamps use different host clocks;
+neither is used alone to infer dispatch ordering.
+
+Backfill/storage and normal Web/PDF acceptance reached their bounded checkpoint.
+No real new research, production worker crash, live disconnect during acquisition
+or new B-account isolation run was performed; their existing offline/earlier
+evidence retains its stated scope. Historical first-trigger causes remain unknown.
+Illustrative hosted JPEGs are in gml-artwork-live-z4vFUs; actual PDF inventories,
+14 native PNG renders and visual-review.json are in
+gml-artwork-production-pdf-c2deb2e18467. Evidence is retained outside Git.
+
+External receipt directory: gml-artwork-access-6fc5ae8f3fa4. Executor guards28
+and readback guards31 passed offline before use; the latter's previously unrun
+SQL now passed the no-image production read. A displayed-UTC concern was corrected:
+original JSON was already UTC, while PowerShell converted its display to local
+time. Explicit aware-time normalization is defensive, not a production bug fix.
+The Render recovery screenshot is native JPEG, correctly named; two CDP PNG
+attempts were unavailable during a paused-document response. It is illustrative,
+not additional native-PNG UI acceptance. Earlier required native-PNG/zoom evidence
+retains its separate completed scope.
 
 ## October23 local acceptance and retained failures
 

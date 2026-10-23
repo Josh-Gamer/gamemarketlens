@@ -781,20 +781,129 @@ existing personal permission is retained and is not being requested again.
 Tavily discovery snippets and generated answers are not original source evidence.
 Both integrations remain unimplemented and have no new live-call approval here.
 
+### October22 integration recheck against the durable product path
+
+Role: code review and implementation planning at pushed main
+`255e149d98dbe8d01b7be7461cf5278c253614a1`, not a new production readback,
+implemented C route, or live acceptance. Existing component checks above remain
+valid within their stated scope; unchanged suites were not rerun for this review.
+The SC41 catalog admission does not itself connect the preparatory C components.
+
+| Boundary | Confirmed implementation gap / next requirement |
+| --- | --- |
+| Current policy and timing | `UniformResearchPolicy` permits news only in preparatory v4. It selects strategic-plan-v1/120s; current A/B v6 selects semantic strategic-plan-v3/270s. A successor must compose C with current semantics and timing, retaining old serialized plans unchanged. Reusing v4 would not preserve the adopted A/B behavior. |
+| Durable acceptance/start | `product_job_validate_quote` and `start_product_job` still derive the A/B stage inventory and budget. Add C only through matching quote, plan, stage reservations and exact SQL validation; never silently omit its two roles or charge them as new product attempts. |
+| Source/model ownership | `NewsCostAdmission.require_news` remains a protocol without a production owner. Persist and rederive the automatic news binding, source receipts, permitted excerpts and exact role inputs; source dispatch and settlement must validate the same job lease/fence. `require_product_job_source` currently accepts only joint/report operation families, so C cannot simply bypass or reuse an unrelated operation. |
+| Worker/recovery | `BffProductJobOperation` invokes root, strategy and language paths but no news owner. Add bounded C progression and restart classification to the same task; replay saved stages, retain uncertain dispatch/fees, and never recollect because an HTTP response or worker was lost. |
+| Publication/full success | `OwnedProductCompletionService` independently captures original, strategy and language artifacts, but no C artifact. A successor must capture/validate the reviewed news artifact or exact no-evidence receipt, compare the unchanged snapshot under the final lock, and count full success only after the applicable saved content reopens. Paid/settled C roles alone are insufficient. |
+| Reader/custody | Connect the reviewed artifact to report evidence, applicable translation and Web/PDF projections. Retain source permissions, versioned excerpts, publication/event-date distinctions, useful partial content and truthful result notes; reopening must not trigger collection. |
+
+There is also a concrete timing incompatibility to resolve before selecting a
+C production plan. With the current four-profile/one-history A/B inventory,
+`CompetitionBudget(..., 270)` gives 2580s. The preparatory four-subject news bound
+adds `4 * (90 + 8) + 330 + 270 + 30 = 1022s`, giving 3602s. These equations were
+independently recalculated from the named code constants; they are conservative
+protection bounds, not measured latency. A fresh existing research session has
+at most 3600s idle admission coverage, and `BusinessSessionAuthorization` uses the
+earlier idle/absolute deadline. The straightforward combined envelope therefore
+cannot fit that fresh proof; waiting without qualifying activity further reduces
+remaining coverage.
+
+The bounded follow-up also checked the actual guard paths:
+`compile_research_plan` requires coverage of the whole plan, and
+`product_job_authorization_state(..., true)` requires the whole quoted execution
+interval before start. `reauthorize_product_job` preserves the original wait and
+execution deadlines; for started work it requires coverage through the remaining
+execution deadline. Thus a fresh login alone cannot admit the hypothetical 3602s
+plan before start. It is not an implemented between-stage authentication solution.
+The successor design must reconcile finite product duration, per-stage authority
+and safe checkpoint/reauthentication behavior across these guards and the source/
+model owners. Any changed admission semantics require a reviewed compatible
+migration and approval; removing only the Python check would leave SQL refusal.
+Do not subtract arbitrary headroom, weaken source/model limits, extend old
+executions or change the 60-minute idle policy merely to pass this check. Current
+A/B behavior is unaffected; no policy change is implemented or adopted here.
+
+The next bounded design must freeze that compatible version path, durable
+functions/ACLs and recovery behavior before requesting any additional schema
+implementation authority. Reuse the component cases, then add actual isolated
+SQL/worker tests for one attempt across C, no-evidence release, partial/unknown
+results, cancellation, lease loss, restart, duplicate dispatch and cross-owner
+isolation. Derive the complete new risk/call inventory from the selected plan;
+the earlier USD1.682620 example remains conditional, not a current authorization.
+No source/model call, dependency change, runtime edit or database write occurred.
+At this October22 review, image repair was awaiting approval; the later
+[SC42 adoption](recovered-report-artwork.md#sc42-production-adoption--october23)
+supersedes that approval/adoption status, not the C implementation gaps above.
+
+### October23 bounded session/checkpoint proposal
+
+Role: proposed next C integration boundary, reviewed against actual pushed
+main1cdba323553265d88dfa2a036cfe2dd95d5ac982. Native fetch, all local refs, direct
+remote main and connector agree. This is not implemented or production-adopted.
+At this proposal snapshot the artwork runtime was frozen for A-account acceptance;
+the later SC42 receipt records that completed bounded backfill.
+The3602s calculation remains a protection bound, not measured completion time.
+
+- Introduce an explicitly versioned successor policy/quote/plan/budget for C;
+  preserve serialized A/B and preparatory plans. Keep a fixed total execution
+  deadline and all remaining-work bounds. Separately require live session
+  coverage for the next complete, safely settleable phase, including its queue,
+  call and completion time. Do not cut two seconds, reduce source coverage or
+  extend the60-minute idle/four-hour absolute policy to make admission pass.
+- Change the coverage rule consistently in `compile_research_plan`,
+  `product_job_authorization_state`, `reauthorize_product_job` and
+  `require_product_execution_budget`. Retain the full1022s C-phase coverage in
+  `NewsExecutionPlan.require_current`; do not split its paired roles sharing270s.
+  Source/model owners still recheck current account, permission, exact input,
+  fees and execution fence before dispatch and publication. Extend the current
+  operation/source closed sets with exact C bindings, not a disguised strategy
+  or joint operation. No pause may permit an old fence to dispatch or publish.
+- At a safe phase boundary, insufficient session coverage may commit
+  `awaiting_auth` with an exact checkpoint and release execution/scheduling
+  occupancy. Keep the same task, request, reservations, known results, unknown
+  fees and original deadlines. Reauthentication neither creates an attempt nor
+  restarts completed collection. If too little total time remains, finish with
+  the valid saved result and an accurate interruption reason.
+- The current worker catches session exceptions and normally calls
+  `close_unfinished` in its `finally` block. A new pause must have a separately
+  verified atomic transition; merely throwing `SessionAuthorizationRequired`
+  would not implement safe continuation. Unknown transition/dispatch outcomes
+  remain recovery cases; do not skip terminal closure for every session error.
+- `OwnedProductCompletionService._capture` presently captures originals,
+  strategy and translation only. Add the reviewed C artifact or exact persisted
+  no-evidence receipt to both snapshot comparisons and final validation before
+  full-success accounting. Settled news stages alone never prove readable C.
+
+The next implementation must freeze the precise SQL/ACL/catalog changes and
+phase inventory together. Its minimum paired checks are old-plan compatibility,
+fresh admission beyond3600s with a sufficient first phase, insufficient current
+phase refusal, fixed-deadline reauthentication, cancellation/revocation/lease loss,
+restart without duplicate calls, unknown-fee preservation, no-evidence release,
+and complete/partial/failed saved-artifact readback. Reuse existing component and
+queue cases; add only these missing integration cases. Real C source permissions,
+model inputs, calls and cost range still need their own accurate live plan.
+No runtime, database, dependency, session or production limit changed in this
+review; no source/model request or new performance test ran.
+
 ## Work packages and remaining gates
+
+Current adoption is owned by the linked handoff/runtime records; older checkpoints
+above retain their original dates and do not undo later A/B acceptance.
 
 | Package | Status |
 | --- | --- |
-| A — strategic synthesis and chart vertical slice | Core implemented and accepted offline; full material CI passed; handoff owns delivery; real model/new-source acceptance remains open |
-| B — multi-subject acquisition and price history | Reader code delivered; uniform product integration, production adoption and real acceptance remain open; see the [current B record](competition-product-integration.md#remaining-required-work) |
-| C — events, web material and commercial adapters | Offline Steam News acquisition, excerpt custody, event candidates and independent review orchestration tested; product integration, delivery and real acceptance remain open; see the bounded protocol preparation above |
+| A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
+| B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
+| C — events, web material and commercial adapters | Preparatory components delivered with the recorded offline checks. Durable admission, current-policy composition, product publication/readers and real acceptance remain open; see the integration recheck above. |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 
-A's protected HTTP, isolated PostgreSQL, final PDF and browser/download checks
-above are local synthetic evidence. Full material CI passed as recorded above;
-the current handoff owns Git delivery. SC12 keeps strategic execution closed without new readiness
-requirements. E needs separately authorized real inputs, rights, costs and users;
+A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
+above remain local synthetic evidence. Its SC12 closed-by-default state was an
+initial compatibility boundary, superseded for formal A/B operation only by the
+linked later adoption. It is not the current production schema or activation
+state. E still needs separately authorized real inputs, rights, costs and users;
 synthetic two-role fixtures are not live multi-agent or strategic-quality proof.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;

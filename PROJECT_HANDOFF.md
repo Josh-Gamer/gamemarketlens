@@ -69,12 +69,15 @@ passed the approved migration, exact USD0.265572 hold release, independent catal
 accounting checks and original service/admission restoration. Actual cost remains
 unknown, with original reservation and append-only audit retained. Complete CI869,
 resumed Live8b5af92b and readiness204 pass; CI868's earlier failure is preserved.
-The [runtime baseline](docs/project/runtime-baseline.md) owns current SC41/control
-facts. Normal protected management-page readback at22:33:29UTC also passed;
-production is healthy, the window is closed and the credential broker has ended.
-Next investigate A's October21 Expedition33 and October19 Jedi:Survivor missing
-images. Do not repeat closure/migration, renew old image permits or reopen the
-bounded disconnect diagnosis. Source/access/quotas are unchanged.
+Normal protected management-page readback at22:33:29UTC also passed; that fee
+window and its broker ended. The [runtime baseline](docs/project/runtime-baseline.md)
+now records SC42 adopted October23, with original controls and healthy service
+restored. The two A reports now have saved Web/PDF artwork: normal preparation,
+Library reopen, actual PDF images and independent11:01UTC conservation readback
+passed. The [artwork receipt](docs/project/recovered-report-artwork.md#sc42-production-adoption--october23)
+owns counts, files and remaining offline/live distinctions. Continue C/D without
+repeating migration/backfill, renewing claims or reopening the bounded disconnect
+diagnosis. Source/access/quotas are unchanged.
 
 Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
 has local offline Steam News acquisition, excerpt custody, publication associations,
@@ -96,9 +99,15 @@ exact scope and corrected failures remain at the topic owner. Existing A/B
 query and receipt bytes are preserved. Component delivery does not establish C
 admission. Durable C
 admission, product evidence composition and the selected production budget remain
-open. No runtime
-route, production integration or real collection is added, and real semantic
-quality is not established. The topic preserves failures and exact check scope.
+open. The [current-path recheck](docs/project/evidence-grounded-strategic-research.md#october22-integration-recheck-against-the-durable-product-path)
+identifies the old C/current A-B version gap and a prospective 3602s combined
+bound that exceeds fresh 3600s idle coverage. Preserve current semantic/timing
+protections when designing the successor. The
+[phase-admission proposal](docs/project/evidence-grounded-strategic-research.md#october23-bounded-sessioncheckpoint-proposal)
+now separates the fixed product deadline from current-phase session coverage,
+with atomic pause/fence and saved-C-result verification requirements. This remains
+planning: no runtime route, production integration or real collection is added,
+and real semantic quality is not established. The topic preserves failures and exact check scope.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.
@@ -191,9 +200,14 @@ not an instruction to finish every file. Do not resume exhaustive review.
    100%/200%/keyboard/reflow and local PDF inspection passed. Native database
    fences/claims/fee readback and targeted actual image-client process-loss proof
    passed; retained fixture failures and scope limits remain at the topic owner.
-   Actual material CI and Live adoption remain open. Initial-page dependence is
-   confirmed; historical trigger failures remain unknown. Production
-   is still SC41; no image collection, claim renewal/reset or migration has run.
+   Material1cdba323 passed complete CI874 and automatic Live deployment. SC42
+   migration/catalog/data readback and service/admission restoration passed;
+   queue revision8 preserves the original limits. Initial-page dependence is
+   repaired in the worker; historical trigger failures remain unknown. The two
+   reports' normal Web/PDF preparations, saved reopen, actual downloaded image
+   pages and independent conservation readback passed. This bounded checkpoint
+   does not imply a real new-report worker-crash or hosted capacity acceptance.
+   Do not repeat migration/backfill; preserved evidence remains at the topic owner.
 3. Continue C/D, quality-workflow comparison, security and architecture assessment
    in the existing Goal. Do not repeat completed administration, runtime
    convergence, A/B adoption, branding or repository renaming.

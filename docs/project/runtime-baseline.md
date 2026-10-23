@@ -4,7 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current schema and controls — October22,22:25–22:26UTC observation:** approved
+**Current schema and controls — October23,10:03–10:07UTC observation:**
+SC42/r6da0073/gml-security-v42-durable-artwork passed exact catalog/ACL and
+conserved-data readback. Original admission and queue controls were restored at
+revision8; CI874-tested1cdba323 resumed Live with worker startup and
+readiness204/no-store. All runtime limits and A/B revision12 remain unchanged.
+The subsequent11:01UTC backfill readback confirmed two new image admissions and
+four ready Web/PDF claims, with conserved reports, counts, fees and other images.
+Normal saved reopen and actual PDF image verification passed; no model call ran.
+The [SC42 receipt](recovered-report-artwork.md#sc42-production-adoption--october23)
+owns the exact migration, recovery, backfill and remaining live-test distinctions.
+
+**Historical SC41 adoption snapshot — October22,22:25–22:26UTC:** approved
 SC39→SC40→SC41/r6hr0072 / gml-security-v41-historical-risk adoption passed frozen
 catalog/ACL and unchanged-data checks. CI869-tested8b5af92b resumed Live with both
 queue flags/worker startup verified and readiness204/no-store. Queue revision6
