@@ -148,6 +148,29 @@ def test_phase_structure_rejects_skipped_order_duplicate_and_exhausted_headroom(
         ProductJobPhaseInventory.model_validate({**data, "phases": tuple(rows)})
 
 
-def test_new_quote_does_not_alone_relax_existing_session_admission() -> None:
+@pytest.mark.parametrize("translate", [False, True])
+@pytest.mark.parametrize("coverage", [629, 630, 3600])
+def test_successor_requires_whole_first_phase_without_shortening_product(
+    translate: bool,
+    coverage: int,
+) -> None:
+    selected = news_policy(version="uniform-research-policy-v7")
+    if coverage < 630:
+        with pytest.raises(SessionAuthorizationRequired):
+            compile(selected, translate=translate, session_seconds=coverage)
+        return
+    result = compile(selected, translate=translate, session_seconds=coverage)
+    original = candidate(translate=translate)
+    assert result == original
+    assert result.deadline_seconds == 3602
+    assert result.sha256 == original.sha256
+    assert result.reserved_usd_nano == original.reserved_usd_nano
+
+
+@pytest.mark.parametrize("with_news", [False, True])
+def test_legacy_compiler_still_requires_whole_plan_coverage(with_news: bool) -> None:
+    selected = news_policy() if with_news else policy()
+    baseline = compile(selected)
     with pytest.raises(SessionAuthorizationRequired):
-        compile(news_policy(version="uniform-research-policy-v7"), session_seconds=3600)
+        compile(selected, session_seconds=baseline.deadline_seconds - 1)
+    assert compile(selected, session_seconds=baseline.deadline_seconds) == baseline

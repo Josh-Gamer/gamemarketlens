@@ -113,11 +113,13 @@ rollback, fixed-byte replay and daily/shared accounting checks; 95 focused cases
 Narrowed coverage proves atomic pause/fence; saved-root continuation now passes
 native reauthorization with a second synthetic session, new-worker claiming,
 fixed next-phase clocks and unchanged accounting for no-B/one-profile paths.
-Natural expiry, later-phase completion and positive persisted-v3 readback remain
-open. Old bytes and whole-plan session gates stay unchanged: the four-subject
-3602s plan still exceeds fresh 3600s idle coverage. Phase-aware admission and
-reauthorization coverage, source/model ownership, worker progression and final
-publication remain unintegrated. Continue those owners on the current
+The successor compiler and inactive SQL now pass phase-aware initial claiming,
+plan binding and reauthorization, including the 3602s four-subject plan under
+unchanged 3600s idle sessions. Legacy coverage and total clocks stay fixed;
+100 focused cases and native checks pass. Natural expiry, later-phase completion
+and positive persisted-v3 readback remain open. Phase-aware model-budget coverage,
+source/model ownership, worker progression and final publication remain
+unintegrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production
 activation or real collection is established. The topic owns retained failures,
 exact check scope and remaining integration boundaries.

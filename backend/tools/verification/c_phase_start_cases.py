@@ -29,7 +29,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 )
 from game_market_intel.storage.postgresql.product_job_phase_start import INITIALIZE
 from tests.unit.test_joint_game_evidence import manifest, scope
-from tools.verification import c_phase_handoff_cases
+from tools.verification import c_phase_coverage_cases, c_phase_handoff_cases
 from tools.verification.automatic_plan_fixture import canonical
 from tools.verification.c_policy_cases import current_policy
 from tools.verification.c_quote_cases import TOGGLE
@@ -62,10 +62,10 @@ def unchanged(c, p):
     ).one()
 
 
-def verify(c, proof, root_fixture, renewal_proof, *, profiles=0):
+def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
     saved = c.begin_nested()
     c.execute(TOGGLE, dict(enabled=False))
-    policy, _ = current_policy(ongoing=True, profiles=profiles, histories=0)
+    policy, _ = current_policy(ongoing=True, profiles=profiles, histories=histories)
     data = policy.model_dump(mode="json")
     data["revision"] = c.scalar(
         text("SELECT COALESCE(max(revision),0)+1 FROM gmi.uniform_research_policies")
@@ -147,6 +147,10 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0):
     )
     assert c.scalar(ADMIT, p)["accepted"]
     assert c.scalar(ADMIT, p)["accepted"]
+    coverage_result = c_phase_coverage_cases.initial(c, p, quote)
+    if profiles == 4 and histories == 1:
+        assert quote.execution_seconds == 3602
+        assert (proof.admission_deadline - now).total_seconds() <= 3600
     lease = c.scalar(
         text("SELECT gmi.claim_product_job(:worker)"), dict(worker=uuid4())
     )
@@ -210,6 +214,7 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0):
     assert checkpoint.current.phase == "research" and not checkpoint.completed
     assert checkpoint.current.started_at == began
     assert checkpoint.current.deadline_at == began + timedelta(seconds=630)
+    assert c.scalar(c_phase_coverage_cases.BOUND, p) == checkpoint.current.deadline_at
     after = unchanged(c, p)
     assert after[0:2] == (1, 1) and after[3] is False
     # Parse required stored fields; computed ProductAttempt properties are not
@@ -272,6 +277,7 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0):
     )
     saved.rollback()
     return [
+        coverage_result,
         *handoff_results,
         "C acceptance/claim/start binds a six-stage reservation and initial checkpoint",
         "late checkpoint fault rolls back plan, reservation, task clock and events",

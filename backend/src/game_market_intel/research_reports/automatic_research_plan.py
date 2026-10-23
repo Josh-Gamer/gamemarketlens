@@ -261,6 +261,14 @@ def compile_research_plan(
         root_cost=root_cost,
         translation_cost=translation_cost,
     )
-    if authorization.admission_deadline < plan.deadline_at:
+    required_until = plan.deadline_at
+    if plan.version == "automatic-research-plan-v5":
+        # Only the explicit successor uses phase coverage. SQL independently
+        # checks the accepted inventory; this plan alone grants no dispatch.
+        from game_market_intel.product_job_phase import ProductJobPhaseInventory
+
+        first = ProductJobPhaseInventory.automatic(plan).phases[0]
+        required_until = now + timedelta(seconds=first.seconds)
+    if authorization.admission_deadline < required_until:
         raise SessionAuthorizationRequired()
     return plan

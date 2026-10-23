@@ -1088,9 +1088,28 @@ results and hashes. Six-file Ruff/format and two-source-file mypy pass; prior 95
 pure cases are reused, not rerun. No CI, main push, provider or production call ran.
 The owned container and empty network are removed after preserving evidence.
 
-Remaining integration includes phase-aware initial admission and reauthorization
-coverage, later-phase custody/completion, current source and model owners, worker
-progression and final publication. Registration
+The next coverage component supersedes the whole-plan session limitation only
+for the explicit C successor's compiler and inactive task SQL. Initial claiming,
+plan binding and reauthorization derive the complete current phase from the
+accepted quote/frozen policy or validated checkpoint; entered clocks never reset.
+Legacy coverage, total execution duration and finite source licenses stay intact.
+PostgreSQL18.6 `gml-c-coverage-2b70ce2686db/run-02` passes 56 check groups across
+zero/one/four-profile plans, including the 3602s four-subject/one-history case with
+unchanged 3600s idle sessions. The prior atomicity, cancellation, fence and fee
+checks pass; altered inventories and insufficient coverage reject. Ten exact
+predecessor replacements preserve ACLs and four internal helpers remain ungranted;
+rollback restores SC42. This does not yet integrate model/source dispatch.
+
+The 100 focused compiler/news/quote cases and three-file typing pass. Six-file
+Ruff/format pass after formatting corrections. The launcher suffix-count error
+and run01 import-path failure occurred before database verification; failures,
+corrected results and hashes remain together. Native proof uses synthetic storage
+and sessions; natural expiry and real C content are unverified. Task-only resources
+were removed after saving evidence. No main push, actual CI or live call ran.
+
+Remaining integration includes phase-aware model-budget coverage, later-phase
+custody/completion, current source and model owners, worker progression and final
+publication. Registration
 must recapture and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
