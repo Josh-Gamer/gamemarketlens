@@ -17,8 +17,11 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
 
+from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.product_job_phase import ProductJobPhaseInventory
+from game_market_intel.storage.postgresql import automatic_news_input_schema as inputs
 from game_market_intel.storage.postgresql import news_collection_commands as commands
 from game_market_intel.storage.postgresql import (
     news_collection_registration as register,
@@ -28,6 +31,9 @@ from game_market_intel.storage.postgresql import product_job_phase_schema as che
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
     REVISION,
     admit_artwork_catalog,
+)
+from game_market_intel.storage.postgresql.password_authorization import (
+    bind_transaction_authorization,
 )
 from tests.unit.test_automatic_news_planning import news_policy
 from tests.unit.test_automatic_research_planning import compile
@@ -49,6 +55,7 @@ FUNCTIONS = (
     (register.SIGNATURE, register.REGISTER, True),
     (commands.SIGNATURE, commands.COMMAND, True),
     (news.READ_SIGNATURE, news.READ, True),
+    (inputs.SIGNATURE, inputs.READ, True),
 )
 
 
@@ -92,14 +99,16 @@ def verify(resources, output: Path) -> None:
         # Existing preparation supplies the explicit issuer cutover and the
         # separately adopted visual/administration prerequisites. A direct
         # r5na0027-to-SC42 migration is not a valid seeded-cluster bootstrap.
-        prepare(resources, output / "foundation", schema_preparation=predecessor)
+        proofs, *_ = prepare(
+            resources, output / "foundation", schema_preparation=predecessor
+        )
     except BaseException:
         migration.dispose()
         raise
-    verify_prepared(migration, output)
+    verify_prepared(migration, output, proof=proofs[0])
 
 
-def verify_prepared(migration, output: Path) -> None:
+def verify_prepared(migration, output: Path, *, proof=None) -> None:
     """Verify exact SC42 components; close the caller's restricted engine.
 
     This split lets a labelled task database retain its valid preparation after
@@ -118,7 +127,7 @@ def verify_prepared(migration, output: Path) -> None:
                 assert set(current) - set(before) == {row[0] for row in FUNCTIONS}
                 assert all(current[key] == value for key, value in before.items())
                 passed.append(
-                    "six functions compile; existing functions and ACLs unchanged"
+                    "seven functions compile; existing functions and ACLs unchanged"
                 )
                 # The migration login intentionally has no direct schema
                 # usage. Inspect through its existing no-login function owner.
@@ -195,6 +204,48 @@ def verify_prepared(migration, output: Path) -> None:
                     else:
                         raise AssertionError("Malformed phase inventory accepted")
                 passed.append("missing policy fields explicitly rejected")
+                if proof is not None:
+                    with (
+                        authorization_scope(proof),
+                        Session(
+                            bind=c, join_transaction_mode="create_savepoint"
+                        ) as session,
+                    ):
+                        bind_transaction_authorization(session, proof.owner)
+                        assert (
+                            session.scalar(
+                                text("SELECT gmi.password_business_guard(:owner)"),
+                                dict(owner=proof.owner),
+                            )
+                            is True
+                        )
+                        session.commit()  # Release only this read's savepoint.
+                    for owner, message in (
+                        (proof.owner, "custody unavailable"),
+                        (None, "authentication unavailable"),
+                    ):
+                        try:
+                            with c.begin_nested():
+                                c.execute(
+                                    text(
+                                        "SELECT gmi.read_automatic_news_input("
+                                        ":owner,:attempt,:execution)"
+                                    ),
+                                    dict(
+                                        owner=owner,
+                                        attempt=proof.session,
+                                        execution="0" * 64,
+                                    ),
+                                )
+                        except DBAPIError as error:
+                            assert error.orig.sqlstate == "P0001"
+                            assert message in str(error.orig)
+                        else:
+                            raise AssertionError("Absent news input accepted")
+                    passed.append(
+                        "authenticated SQL query resolves and rejects missing custody; "
+                        "unauthenticated input rejected"
+                    )
                 missing_guard = c.scalar(
                     text(
                         "SELECT to_regprocedure("
@@ -221,6 +272,7 @@ def verify_prepared(migration, output: Path) -> None:
             source_or_model_calls=0,
             not_verified=[
                 "checkpoint writer and complete historical readback",
+                "persisted v3 collection-to-C positive read and source binding",
                 "source registration/current dispatch guard",
                 "successful source projection/absence publication",
                 "model costs, atomic completion and durable restart",

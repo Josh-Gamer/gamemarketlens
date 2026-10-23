@@ -64,6 +64,7 @@ from game_market_intel.storage.competition_snapshot import StoredCompetitionSnap
 from game_market_intel.storage.postgresql import (
     automatic_candidates,
     automatic_collection,
+    automatic_news_input,
     automatic_original,
 )
 from game_market_intel.storage.postgresql.automatic_candidates import (
@@ -176,6 +177,16 @@ class PostgresqlStrategyRepository:
         self._bound()
         require_transaction_authorization(self._session, self._owner)
         return automatic_candidates.read_phase(self._session, execution, target, run_id)
+
+    def capture_automatic_news_input(
+        self, execution: AutomaticResearchPlan
+    ) -> dict[str, object]:
+        """Capture only; rederive after closing this authenticated transaction."""
+        if execution.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_news_input.read_document(self._session, execution)
 
     def append_automatic_phase(
         self,

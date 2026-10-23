@@ -935,7 +935,7 @@ expired/logout/cancelled authority, duplicate analysis and changed saved bytes
 pass the four focused A/B test files. No C caller bypasses the existing SQL guard.
 
 Inactive SQL components add two nullable checkpoint columns, two C source-journal
-tables and six functions. They are not wired into an installer/catalog or runtime
+tables and seven functions. They are not wired into an installer/catalog or runtime
 route. The journal binds owner/request/original/source bytes and fixed clocks;
 CAS revisions preserve unknown dispatch and late observations. Fresh dispatch
 must take the complete binding/lease guards before owner/C-row locks. An empty
@@ -962,11 +962,32 @@ checkpoint SQL tests and affected Ruff/format/mypy checks pass. Interrupted
 HTTP200 bodies now retain their observation as invalid response coverage;
 unconfirmed dispatch and persistence failures remain unresolved failures.
 
+The authenticated `read_automatic_news_input` component now captures exact root,
+execution, B binding, immutable pre-expansion receipts and completed collection in
+one statement. `AutomaticNewsInput` rebuilds the graph outside the transaction;
+missing B custody cannot silently become an original-only path. Ordinary source
+failure with settled receipts still preserves independent target identity. This
+snapshot grants no dispatch authority. All 32 focused cases pass, including owner,
+policy, byte/size/hash, missing-state and altered-journal rejection. Six-file
+Ruff/format and five-file production/test mypy pass. Extra verifier-only typing
+commands used incompatible fixture module roots and are not recorded as passed;
+the CLI is outside the configured strict `src tests` target. No dependency or
+assertion was weakened to hide those command errors.
+
+A fresh PostgreSQL18.6 run (`gml-c-input-93e1fe7a9279/run-02`) passes the seven-function
+inventory/ACL/rollback checks plus authenticated SQL resolution, missing-custody
+rejection and unauthenticated rejection. Positive persisted-v3 B-to-C readback is
+still unverified. Run01 failed before database preparation because the internal
+Docker network had no published port; its log remains. Only that empty owned
+container/network was replaced using the existing fixture network pattern. Final
+logs and results remain; the ended container and verified empty network were
+removed. Initial line-length/format failures and corrected 32-case results remain
+part of this checkpoint. No production, provider/model call or main push ran.
+
 Still integrate the atomic checkpoint writer/pause/fence, current source and model
-owners, worker progression and final publication. Reuse exact
-`automatic_collection_candidates.prior_receipts` through a restricted read instead
-of reconstructing earlier receipts from final state. Only the new version may use
-a persisted strategy-phase deadline; the existing deadline is anchored to B
+owners, worker progression and final publication. Registration must recapture and
+check this snapshot under its complete current authority. Only the new version
+may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains

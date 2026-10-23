@@ -101,10 +101,13 @@ admission. Durable C
 admission, product evidence composition and the selected production budget remain
 open. The [local C checkpoint](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
 adds the successor version chain, frozen phase/quote receipts, saved-outcome
-validation and a tested B collection/model boundary. Inactive C journal/checkpoint
-SQL passes bounded PostgreSQL compilation, permissions, inventory and rollback
-checks; its full binding guard and writer remain absent. Old bytes and whole-plan
-session gates stay unchanged: 3602s still exceeds fresh 3600s idle coverage.
+validation and a tested B collection/model boundary. Authenticated B-to-C input
+capture now rebuilds exact saved inputs outside locks; 32 focused cases pass.
+Inactive C journal/checkpoint/input SQL passes bounded PostgreSQL compilation,
+permissions, inventory, missing-custody rejection and rollback checks. Positive
+persisted-v3 readback, the full binding guard and writer remain open. Old bytes
+and whole-plan session gates stay unchanged: 3602s still exceeds fresh 3600s idle
+coverage.
 Atomic pause/fence, source/model ownership, worker progression and final publication
 are not yet integrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production
