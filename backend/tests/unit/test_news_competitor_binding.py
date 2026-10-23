@@ -50,12 +50,16 @@ else:
     from tests.unit.test_strategy_core import NOW
 
 
-def expanded_plan() -> CompetitionPlan:
+def expanded_plan(version: int = 4) -> CompetitionPlan:
     data = old_plan().model_dump()
+    if version == 7:
+        data["model_plan"].update(version="strategic-plan-v3", deadline_seconds=270)
     data.update(
-        version="strategic-competition-plan-v4",
+        version=f"strategic-competition-plan-v{version}",
         deadline_seconds=CompetitionBudget(
-            len(data["profiles"]), len(data["histories"])
+            len(data["profiles"]),
+            len(data["histories"]),
+            data["model_plan"]["deadline_seconds"],
         ).strategy_seconds,
     )
     return CompetitionPlan.model_validate(data)
@@ -88,9 +92,12 @@ class IdentityUpstream(Upstream):
         return response
 
 
-def test_expanded_query_has_distinct_receipts_and_preserves_four_call_cleanup() -> None:
+@pytest.mark.parametrize("version", [4, 7])
+def test_expanded_query_has_distinct_receipts_and_preserves_four_call_cleanup(
+    version: int,
+) -> None:
     previous = old_plan()
-    current = expanded_plan()
+    current = expanded_plan(version)
     assert current.source_calls == previous.source_calls
     assert current.source_response_bytes == previous.source_response_bytes
     assert current.calls[-1] == previous.calls[-1]  # History is independent.
@@ -121,9 +128,12 @@ def test_expanded_query_has_distinct_receipts_and_preserves_four_call_cleanup() 
     assert "synthetic-token" not in result.model_dump_json()
 
 
+@pytest.mark.parametrize("version", [4, 7])
 @pytest.mark.parametrize("wrong", ["old-method", "old-plan", "old-journal"])
-def test_query_scope_cannot_reuse_old_method_plan_or_receipts(wrong: str) -> None:
-    plan = expanded_plan()
+def test_query_scope_cannot_reuse_old_method_plan_or_receipts(
+    wrong: str, version: int
+) -> None:
+    plan = expanded_plan(version)
     ledger = Ledger(old_plan() if wrong == "old-journal" else plan)
     upstream = IdentityUpstream(ledger)
     service = source(upstream)
@@ -150,9 +160,12 @@ def test_query_scope_cannot_reuse_old_method_plan_or_receipts(wrong: str) -> Non
     assert all(row.state == "reserved" for row in ledger.rows.values())
 
 
+@pytest.mark.parametrize("version", [4, 7])
 @pytest.mark.parametrize("stage", ["token", "validate", "games", "revoke"])
-def test_new_query_unknown_effects_and_custody_remain_unsettled(stage: str) -> None:
-    plan = expanded_plan()
+def test_new_query_unknown_effects_and_custody_remain_unsettled(
+    stage: str, version: int
+) -> None:
+    plan = expanded_plan(version)
     ledger = Ledger(plan)
     upstream = IdentityUpstream(ledger, failure=stage)
     service = source(upstream)
@@ -179,11 +192,12 @@ def test_new_query_unknown_effects_and_custody_remain_unsettled(stage: str) -> N
         assert upstream.stages == before
 
 
+@pytest.mark.parametrize("version", [4, 7])
 @pytest.mark.parametrize("cancel", [False, True])
 def test_new_query_receipt_fault_still_cleans_up_and_does_not_publish(
-    cancel: bool,
+    cancel: bool, version: int
 ) -> None:
-    plan = expanded_plan()
+    plan = expanded_plan(version)
     ledger = Ledger(plan, fail=("games", "returned"), cancel=cancel)
     upstream = IdentityUpstream(ledger)
     with pytest.raises(asyncio.CancelledError if cancel else ResearchCostUncertain):
@@ -198,11 +212,23 @@ def test_new_query_receipt_fault_still_cleans_up_and_does_not_publish(
 
 
 def prepared(
-    *, owner: int = 1, ongoing: bool = False, maximum: int = 4, no_target: bool = False
+    *,
+    owner: int = 1,
+    ongoing: bool = False,
+    maximum: int = 4,
+    no_target: bool = False,
+    version: int = 4,
 ) -> tuple[Any, bytes, dict[str, Any]]:
     policy = news_policy(ongoing=ongoing).model_dump()
     policy["news"]["maximum_subjects"] = maximum
-    execution = compile(news_policy(ongoing=ongoing, news=policy["news"]), owner=owner)
+    execution = compile(
+        news_policy(
+            ongoing=ongoing,
+            news=policy["news"],
+            version=f"uniform-research-policy-v{version}",
+        ),
+        owner=owner,
+    )
     raw = originals(NOW, prices=not no_target, steam_identity=not no_target)[0]
     rows, discovery = initial(execution, raw)
     candidate, expanded = append_candidate_receipts(
@@ -214,7 +240,8 @@ def prepared(
         discovery,
         now=READY,
     )
-    assert candidate.plan and candidate.plan.version == "strategic-competition-plan-v4"
+    assert candidate.plan
+    assert candidate.plan.version == f"strategic-competition-plan-v{version}"
     ledger = Ledger(candidate.plan)
     ledger.rows.update({row.call.call_id: row for row in expanded})
     upstream = IdentityUpstream(ledger)
@@ -238,13 +265,14 @@ def prepared(
     )
 
 
+@pytest.mark.parametrize("version", [4, 7])
 @pytest.mark.parametrize(
     "owner,ongoing", [(1, False), (2, True), (3, True), (100000, True)]
 )
 def test_normal_eligible_accounts_plan_competitor_news_without_extra_attempts(
-    owner: int, ongoing: bool
+    owner: int, ongoing: bool, version: int
 ) -> None:
-    execution, raw, supplied = prepared(owner=owner, ongoing=ongoing)
+    execution, raw, supplied = prepared(owner=owner, ongoing=ongoing, version=version)
     binding = derive(execution, raw, changes=supplied)
     assert binding.version == "automatic-news-binding-v2"
     assert binding.plan and binding.plan.source_calls == 4
@@ -296,8 +324,11 @@ def test_explicit_subject_cap_and_absent_target_still_keep_valid_competitors() -
         "future",
     ],
 )
-def test_binding_refuses_incomplete_or_foreign_query_provenance(case: str) -> None:
-    execution, raw, supplied = prepared()
+@pytest.mark.parametrize("version", [4, 7])
+def test_binding_refuses_incomplete_or_foreign_query_provenance(
+    case: str, version: int
+) -> None:
+    execution, raw, supplied = prepared(version=version)
     rows = list(supplied["candidate_receipts"])
     identities = list(supplied["competitor_identities"])
     index = next(

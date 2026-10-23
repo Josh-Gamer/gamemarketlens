@@ -13,7 +13,10 @@ class AutomaticProductBudget(BaseModel):
     model_config = ConfigDict(strict=True, frozen=True, extra="forbid")
 
     version: Literal[
-        "automatic-product-v1", "automatic-product-v2", "automatic-product-v3"
+        "automatic-product-v1",
+        "automatic-product-v2",
+        "automatic-product-v3",
+        "automatic-product-v4",
     ] = "automatic-product-v1"
     policy_revision: int = Field(ge=1, le=2_147_483_647)
     plan_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -25,7 +28,7 @@ class AutomaticProductBudget(BaseModel):
 
     @model_validator(mode="after")
     def exact_version(self) -> Self:
-        if (self.version == "automatic-product-v2") != (
+        if (self.version in {"automatic-product-v2", "automatic-product-v4"}) != (
             self.news_subjects is not None
         ) or (
             self.news_subjects is not None
@@ -36,16 +39,20 @@ class AutomaticProductBudget(BaseModel):
 
     @property
     def strategy_model_seconds(self) -> Literal[120, 270]:
-        # V3 is the A/B timing successor; V2 news plans retain their own bounds.
-        return 270 if self.version == "automatic-product-v3" else 120
+        # V4 combines explicit news with V3 timing; V2 retains its old bounds.
+        return (
+            270
+            if self.version in {"automatic-product-v3", "automatic-product-v4"}
+            else 120
+        )
 
     @property
     def news_seconds(self) -> int:
         if self.news_subjects is None:
             return 0
-        # Frozen v2 bound: each source queue90 + service8, then model queue330,
+        # V2/V4 news bound: each source queue90 + service8, then model queue330,
         # two roles sharing operation270 and completion30. Tests compare the
-        # source/model owners. This does not extend an already bound v1 request.
+        # source/model owners. This never extends an already bound request.
         return self.news_subjects * 98 + 630
 
     @property

@@ -42,6 +42,7 @@ class AutomaticResearchPlan(Closed):
         "automatic-research-plan-v2",
         "automatic-research-plan-v3",
         "automatic-research-plan-v4",
+        "automatic-research-plan-v5",
     ] = "automatic-research-plan-v1"
     policy: UniformResearchPolicy
     owner_user_id: UUID
@@ -60,7 +61,9 @@ class AutomaticResearchPlan(Closed):
             self.owner_user_id, self.attempt_id, self.request_sha256
         )
         expected_version = (
-            "automatic-research-plan-v4"
+            "automatic-research-plan-v5"
+            if self.policy.version == "uniform-research-policy-v7"
+            else "automatic-research-plan-v4"
             if self.policy.version == "uniform-research-policy-v6"
             else "automatic-research-plan-v3"
             if self.policy.version == "uniform-research-policy-v5"
@@ -239,7 +242,9 @@ def compile_research_plan(
     if authorization is None or authorization.owner != context.owner_user_id:
         raise SessionAuthorizationRequired()
     plan = AutomaticResearchPlan(
-        version="automatic-research-plan-v4"
+        version="automatic-research-plan-v5"
+        if policy.version == "uniform-research-policy-v7"
+        else "automatic-research-plan-v4"
         if policy.version == "uniform-research-policy-v6"
         else "automatic-research-plan-v3"
         if policy.version == "uniform-research-policy-v5"

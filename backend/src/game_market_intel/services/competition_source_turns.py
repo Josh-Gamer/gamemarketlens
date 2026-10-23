@@ -185,7 +185,7 @@ class CompetitionSourceTurns:
     async def profile(
         self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
     ) -> RetainedCompetitiveProfile:
-        if self._plan.version == "strategic-competition-plan-v4":
+        if self._plan.supports_news_identity:
             raise ResearchCostUnavailable()
         result = await self._profile(source, use)
         if not isinstance(result, RetainedCompetitiveProfile):
@@ -195,7 +195,7 @@ class CompetitionSourceTurns:
     async def news_identity(
         self, source: CompetitiveProfileSource, use: CompetitiveProfileUse
     ) -> RetainedNewsIdentity:
-        if self._plan.version != "strategic-competition-plan-v4":
+        if not self._plan.supports_news_identity:
             raise ResearchCostUnavailable()
         result = await self._profile(source, use)
         if not isinstance(result, RetainedNewsIdentity):
@@ -224,7 +224,7 @@ class CompetitionSourceTurns:
             async with self._gate.provider(work):
                 self._check()
                 accounting = _TurnAccounting(self._gate, work, calls, self._accounting)
-                if self._plan.version == "strategic-competition-plan-v4":
+                if self._plan.supports_news_identity:
                     return await source.acquire_news_identity(
                         self._plan, use, accounting, check=self._check
                     )

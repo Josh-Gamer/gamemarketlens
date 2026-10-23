@@ -77,7 +77,7 @@ def collection_payload(
     receipt = parse_collection_run(receipt.model_dump_json())
     if (
         (bundle.schema_version == "strategy_evidence_v3")
-        != (receipt.plan.version == "strategic-competition-plan-v4")
+        != receipt.plan.supports_news_identity
         or bundle.base != expected_base
         or bundle.base.scope.subjects[0].original_report_id != receipt.report_id
         or bundle.synthetic != receipt.plan.model_plan.cost.synthetic

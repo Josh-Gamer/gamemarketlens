@@ -202,8 +202,13 @@ def test_normal_saved_identity_automatically_binds_eligible_accounts(
     )
 
 
-def test_zero_verified_identities_release_only_unused_news_and_preserve_root() -> None:
-    execution = compile(news_policy(), translate=True)
+@pytest.mark.parametrize("version", [4, 7])
+def test_zero_verified_identities_release_only_unused_news_and_preserve_root(
+    version: int,
+) -> None:
+    execution = compile(
+        news_policy(version=f"uniform-research-policy-v{version}"), translate=True
+    )
     raw = originals(NOW, prices=False, steam_identity=False)[0]
     value = saved(execution, raw)
     binding = derive(execution, raw, current=value)

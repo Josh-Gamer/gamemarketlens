@@ -149,8 +149,13 @@ def test_one_eligible_account_rule_derives_exact_combined_inventory(
     assert usage(current).held_units == value.reserved_usd_nano
 
 
-def test_success_charges_all_internal_stages_as_one_product_attempt() -> None:
-    plan = compile(news_policy(), translate=True)
+@pytest.mark.parametrize("version", [4, 7])
+def test_success_charges_all_internal_stages_as_one_product_attempt(
+    version: int,
+) -> None:
+    plan = compile(
+        news_policy(version=f"uniform-research-policy-v{version}"), translate=True
+    )
     value = root_finished(attempt(plan))
     for stage in value.stages[2:]:
         value = value.dispatch(stage.stage, NOW).settle(stage.stage, 1, NOW)
@@ -169,8 +174,13 @@ def test_success_charges_all_internal_stages_as_one_product_attempt() -> None:
         DailyUsage.from_attempts(UUID(int=2), value.window, (value,))
 
 
-def test_claim_loss_holds_only_ambiguous_news_and_never_reopens_publication() -> None:
-    value = root_finished(attempt(compile(news_policy())))
+@pytest.mark.parametrize("version", [4, 7])
+def test_claim_loss_holds_only_ambiguous_news_and_never_reopens_publication(
+    version: int,
+) -> None:
+    value = root_finished(
+        attempt(compile(news_policy(version=f"uniform-research-policy-v{version}")))
+    )
     claimed = value.claim_bound(binding(), NOW)
     closed = claimed.fail_after_fencing(NOW + timedelta(seconds=1))
     assert [s.state for s in closed.stages] == [

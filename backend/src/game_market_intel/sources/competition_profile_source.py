@@ -51,7 +51,7 @@ class CompetitiveProfileSource:
         *,
         check: Callable[[], None],
     ) -> RetainedCompetitiveProfile:
-        if plan.version == "strategic-competition-plan-v4":
+        if plan.supports_news_identity:
             raise ResearchCostUnavailable()
         result = await self._acquire(plan, use, accounting, check=check)
         if not isinstance(result, RetainedCompetitiveProfile):
@@ -66,7 +66,7 @@ class CompetitiveProfileSource:
         *,
         check: Callable[[], None],
     ) -> RetainedNewsIdentity:
-        if plan.version != "strategic-competition-plan-v4":
+        if not plan.supports_news_identity:
             raise ResearchCostUnavailable()
         result = await self._acquire(plan, use, accounting, check=check)
         if not isinstance(result, RetainedNewsIdentity):

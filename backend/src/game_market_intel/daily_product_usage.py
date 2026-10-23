@@ -387,10 +387,12 @@ class ProductAttempt(StrictRecord):
             allowed = (("language",),)
         else:
             allowed = (("strategic_synthesis", "strategic_review"),)
-        has_news_budget = (
-            isinstance(self.execution_budget, AutomaticProductBudget)
-            and self.execution_budget.version == "automatic-product-v2"
-        )
+        has_news_budget = isinstance(
+            self.execution_budget, AutomaticProductBudget
+        ) and self.execution_budget.version in {
+            "automatic-product-v2",
+            "automatic-product-v4",
+        }
         if has_news_budget:
             if self.kind != "report":
                 raise ValueError("News belongs to the existing report request.")

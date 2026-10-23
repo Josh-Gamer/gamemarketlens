@@ -95,6 +95,7 @@ class CompetitionPlan(Closed):
         "strategic-competition-plan-v4",
         "strategic-competition-plan-v5",
         "strategic-competition-plan-v6",
+        "strategic-competition-plan-v7",
     ] = "strategic-competition-plan-v1"
     model_plan: StrategyPlan
     collection_authorization_reference: str = Field(min_length=1, max_length=160)
@@ -111,6 +112,7 @@ class CompetitionPlan(Closed):
     # explicitly binds the C cross-identity query, with the same call/byte caps.
     # V5 binds A/B strategic-plan-v2 timing with unchanged collection calls.
     # V6 binds the semantic model protocol with the same time and call envelope.
+    # V7 combines that protocol with V4's explicit C cross-identity query.
     deadline_seconds: int = Field(default=300, ge=300, le=1956)
 
     @model_validator(mode="after")
@@ -123,7 +125,10 @@ class CompetitionPlan(Closed):
             not uses
             or (self.version == "strategic-competition-plan-v5")
             != (self.model_plan.version == "strategic-plan-v2")
-            or (self.version == "strategic-competition-plan-v6")
+            or (
+                self.version
+                in {"strategic-competition-plan-v6", "strategic-competition-plan-v7"}
+            )
             != (self.model_plan.version == "strategic-plan-v3")
             or (
                 self.version
@@ -131,6 +136,7 @@ class CompetitionPlan(Closed):
                     "strategic-competition-plan-v4",
                     "strategic-competition-plan-v5",
                     "strategic-competition-plan-v6",
+                    "strategic-competition-plan-v7",
                 }
                 and (self.version == "strategic-competition-plan-v3")
                 != any(row.retention_until is None for row in uses)
@@ -174,6 +180,15 @@ class CompetitionPlan(Closed):
             "strategic-competition-plan-v4",
             "strategic-competition-plan-v5",
             "strategic-competition-plan-v6",
+            "strategic-competition-plan-v7",
+        }
+
+    @property
+    def supports_news_identity(self) -> bool:
+        """Query capability only; it grants no collection or dispatch authority."""
+        return self.version in {
+            "strategic-competition-plan-v4",
+            "strategic-competition-plan-v7",
         }
 
     def profile_query(self, igdb_id: int) -> str:
@@ -181,7 +196,7 @@ class CompetitionPlan(Closed):
             raise ValueError("Profile query is outside the exact collection plan.")
         adapter = (
             IgdbNewsIdentityAdapter()
-            if self.version == "strategic-competition-plan-v4"
+            if self.supports_news_identity
             else IgdbCompetitiveProfileAdapter()
         )
         return adapter.build_query(igdb_id)

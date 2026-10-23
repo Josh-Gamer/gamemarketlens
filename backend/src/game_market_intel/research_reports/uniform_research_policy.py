@@ -131,8 +131,9 @@ class UniformResearchPolicy(Closed):
     is still finite. V4 adds explicitly bounded news to either a finite window
     or continuing operation. V5 binds the longer A/B strategic operation budget,
     without enabling news. V6 selects semantic numeric wording and local unit
-    isolation with V5 time, source and cost bounds. No version activates
-    registration or a disabled account.
+    isolation with V5 time, source and cost bounds. V7 combines V6 strategy
+    with explicitly bounded news. No version activates registration or a
+    disabled account.
     """
 
     version: Literal[
@@ -142,6 +143,7 @@ class UniformResearchPolicy(Closed):
         "uniform-research-policy-v4",
         "uniform-research-policy-v5",
         "uniform-research-policy-v6",
+        "uniform-research-policy-v7",
     ] = "uniform-research-policy-v1"
     revision: int = Field(ge=1, le=2_147_483_647)
     authorization_reference: str = Field(min_length=1, max_length=160)
@@ -177,6 +179,7 @@ class UniformResearchPolicy(Closed):
                 "uniform-research-policy-v4",
                 "uniform-research-policy-v5",
                 "uniform-research-policy-v6",
+                "uniform-research-policy-v7",
             }
             and self.expires_at is None
         )
@@ -190,7 +193,11 @@ class UniformResearchPolicy(Closed):
         if self.news is not None:
             uses += (self.news.permission,)
         if (
-            (self.version == "uniform-research-policy-v4") != (self.news is not None)
+            (
+                self.version
+                in {"uniform-research-policy-v4", "uniform-research-policy-v7"}
+            )
+            != (self.news is not None)
             or (
                 self.news is not None
                 and (
@@ -263,8 +270,13 @@ class UniformResearchPolicy(Closed):
     def budget_version(
         self,
     ) -> Literal[
-        "automatic-product-v1", "automatic-product-v2", "automatic-product-v3"
+        "automatic-product-v1",
+        "automatic-product-v2",
+        "automatic-product-v3",
+        "automatic-product-v4",
     ]:
+        if self.version == "uniform-research-policy-v7":
+            return "automatic-product-v4"
         if self.version in {"uniform-research-policy-v5", "uniform-research-policy-v6"}:
             return "automatic-product-v3"
         return "automatic-product-v2" if self.news else "automatic-product-v1"
@@ -293,10 +305,12 @@ class UniformResearchPolicy(Closed):
         revised_timing = self.version in {
             "uniform-research-policy-v5",
             "uniform-research-policy-v6",
+            "uniform-research-policy-v7",
         }
         plan = StrategyPlan(
             version="strategic-plan-v3"
-            if self.version == "uniform-research-policy-v6"
+            if self.version
+            in {"uniform-research-policy-v6", "uniform-research-policy-v7"}
             else "strategic-plan-v2"
             if revised_timing
             else "strategic-plan-v1",

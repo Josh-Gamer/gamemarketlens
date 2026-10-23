@@ -165,7 +165,7 @@ def _competitor_identities(
                 "Planned competitor identities require the complete C query journal."
             )
         return {}
-    if plan is None or plan.version != "strategic-competition-plan-v4":
+    if plan is None or not plan.supports_news_identity:
         raise ValueError("Competitor news requires its exact expanded query plan.")
     prior = {row.call.call_id: row for row in target_receipts}
     if (

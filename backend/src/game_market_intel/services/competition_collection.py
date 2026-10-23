@@ -164,7 +164,7 @@ async def _collect_competition(
             raise ValueError("Competitive profile service is unavailable.")
         check()
         try:
-            if plan.version == "strategic-competition-plan-v4":
+            if plan.supports_news_identity:
                 identity = await turns.news_identity(profiles, uses[igdb_id])
                 news_identities.append(identity)
                 return identity.profile
@@ -284,11 +284,9 @@ async def _collect_competition(
     check()
     return CompetitionBundle(
         schema_version="strategy_evidence_v3"
-        if plan.version == "strategic-competition-plan-v4"
+        if plan.supports_news_identity
         else "strategy_evidence_v2",
-        news_identities=tuple(news_identities)
-        if plan.version == "strategic-competition-plan-v4"
-        else None,
+        news_identities=tuple(news_identities) if plan.supports_news_identity else None,
         base=base,
         collected_at=clock(),
         discovery=discovery,

@@ -99,15 +99,15 @@ exact scope and corrected failures remain at the topic owner. Existing A/B
 query and receipt bytes are preserved. Component delivery does not establish C
 admission. Durable C
 admission, product evidence composition and the selected production budget remain
-open. The [current-path recheck](docs/project/evidence-grounded-strategic-research.md#october22-integration-recheck-against-the-durable-product-path)
-identifies the old C/current A-B version gap and a prospective 3602s combined
-bound that exceeds fresh 3600s idle coverage. Preserve current semantic/timing
-protections when designing the successor. The
-[phase-admission proposal](docs/project/evidence-grounded-strategic-research.md#october23-bounded-sessioncheckpoint-proposal)
-now separates the fixed product deadline from current-phase session coverage,
-with atomic pause/fence and saved-C-result verification requirements. This remains
-planning: no runtime route, production integration or real collection is added,
-and real semantic quality is not established. The topic preserves failures and exact check scope.
+open. The [local C checkpoint](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
+adds the explicit successor version chain, frozen phase/quote receipts and
+saved-outcome/readback validation, with focused offline checks. Old bytes and
+whole-plan session gates remain unchanged: 3602s still exceeds fresh 3600s idle
+coverage. Atomic SQL pause/fence, source/model ownership, worker progression and
+final publication are not yet integrated. Continue those owners on the current
+feature branch as one coherent delivery batch; no C runtime route, production
+activation or real collection is established. The topic owns retained failures,
+exact check scope and remaining integration boundaries.
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

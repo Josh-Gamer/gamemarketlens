@@ -250,7 +250,7 @@ async def _acquire_profile(
         wrapped,
         resolved_credentials,
         adapter=IgdbNewsIdentityAdapter()
-        if plan.version == "strategic-competition-plan-v4"
+        if plan.supports_news_identity
         else IgdbCompetitiveProfileAdapter(),
         deadline_clock=clock,
         utc_clock=utc_clock,
@@ -263,7 +263,7 @@ async def _acquire_profile(
     wrapped.require_settled()
     check()
     use.authorize(use.igdb_id, utc_clock())
-    if plan.version == "strategic-competition-plan-v4":
+    if plan.supports_news_identity:
         if not isinstance(result, NewsIgdbProfile):
             raise ResearchCostUnavailable()
         return RetainedNewsIdentity.retain(result, use)

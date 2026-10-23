@@ -886,6 +886,57 @@ model inputs, calls and cost range still need their own accurate live plan.
 No runtime, database, dependency, session or production limit changed in this
 review; no source/model request or new performance test ran.
 
+### October23 successor and saved-C implementation checkpoint
+
+Role: local implementation evidence based on890535818979fa5d8ef3eee4890c443f47d4b2c8;
+not C runtime admission, SQL adoption, full CI or real-source acceptance. This
+supersedes only the proposal's unimplemented pure-value boundaries. The durable
+phase transition, worker and publication requirements above remain open.
+
+- The explicit successor is policy-v7 / automatic-plan-v5 / automatic-product-v4 /
+  strategic-plan-v3 / competition-plan-v7. It combines the adopted semantic270s
+  strategy with C identity queries and the unchanged1022s news bound. Frozen
+  v1-v6 policy/plan/budget/target bytes match pre-edit SHA fixtures. Current whole-
+  plan session gates still reject3602s against3600s; no gate was weakened.
+- Quote-v2 binds the exact phase inventory and protected headroom. Reissuing a
+  quote may change only its issue time; resume keeps the original plan and clocks.
+  This inventory is not proof that any phase completed or may dispatch.
+- `ProductJobCheckpoint` validates the accepted quote separately from the issued
+  plan, exact account/request binding, a continuous completed prefix and immutable
+  first-entry clocks. An unentered next phase differs from one already running.
+  Historical reads need no current execution lease. The type has no transition
+  factory and cannot prove SQL custody, grant dispatch or count full success.
+- `SavedNewsOutcome` and `StoredNewsSnapshot` separate creation-time source/input
+  validation from saved reads. Creation derives the automatic binding and matches
+  exact projections; reads require independently captured outcome/journal/model
+  seals, original bytes, owner/request, two completed calls and both actual fees.
+  They do not require discarded source prose or the latest prompt. Execution
+  expiry does not invalidate saved reads; old finite excerpt retention remains.
+  Incomplete reviews and rejected events remain readable without making a full
+  success. These types do not establish transactional custody or SQL authority.
+
+Focused verification: 75 planning/legacy cases, 184 C identity/collection/scheduler
+cases, 40 quote cases, 25 checkpoint cases and 32 saved-C cases pass; their scoped
+Ruff/format/mypy checks pass. The earlier 47 timing-review cases remain valid and
+were not rerun. First metadata checks used the wrong distribution name; project
+metadata resolved it without dependency changes. Initial formatting failures,
+16 fixture failures (role chronology and a no-identity sample requesting prices),
+typing search-path errors, budget-union narrowing and checkpoint stage-key typing
+were corrected and retained. Saved-C logs remain in the task-owned temporary
+`gml-c-saved-news-20261023-4457` directory. Complete offline suites and both full
+typing targets remain CI-owned at coherent batch delivery, not passed here.
+No live calls, migration, configuration change or main push ran.
+
+The next coherent integration must also separate B's persisted collection from
+strategy readiness: do not bypass the planned C fee stages to bind strategy.
+Reuse exact `automatic_collection_candidates.prior_receipts` through a restricted
+read instead of reconstructing earlier receipts from final state. Only the new
+version may use a persisted strategy-phase deadline; the existing deadline is
+anchored to B collection creation and would otherwise be consumed by C. The
+no-collection branch must still perform C identity/absence handling. SC43 must
+freeze these owners together with checkpoint, source/model, completion and
+catalog/ACL changes; the complete migration inventory is not yet frozen.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

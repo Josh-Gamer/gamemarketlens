@@ -316,13 +316,16 @@ def test_wrong_version_method_rejects_before_scheduling_or_http(use_news: bool) 
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("version", [4, 7])
 @pytest.mark.parametrize("failed", [None, 100, 103])
 @pytest.mark.parametrize("excluded", [False, True])
 def test_automatic_graph_plans_news_from_retained_qualified_subjects(
-    failed: int | None, excluded: bool
+    failed: int | None, excluded: bool, version: int
 ) -> None:
     async def run() -> None:
-        execution = compile(news_policy(ongoing=True))
+        execution = compile(
+            news_policy(ongoing=True, version=f"uniform-research-policy-v{version}")
+        )
         raw = saved_originals(NOW)[0]
         initial = target(execution, raw)
         assert initial.plan

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import datetime
-from typing import Self
+from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -27,6 +27,7 @@ from game_market_intel.product_job_commands import (
     ReportJobCommand,
     StoredProductCommand,
 )
+from game_market_intel.product_job_phase import ProductJobPhaseInventory
 from game_market_intel.product_jobs import (
     JobRecord,
 )
@@ -44,6 +45,14 @@ from game_market_intel.research_reports.strategy_contract import Hash, fingerpri
 
 
 class ProductJobQuote(JobRecord):
+    # Historical quotes keep their exact unversioned JSON. V2 is the explicit
+    # C successor, not permission to reinterpret an old quote or its deadlines.
+    version: Literal["product-job-quote-v2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    phase_inventory: ProductJobPhaseInventory | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     owner_user_id: UUID = Field(repr=False)
     request_id: UUID
     request_sha256: Hash = Field(repr=False)
@@ -63,6 +72,17 @@ class ProductJobQuote(JobRecord):
         )
         require_utc(self.quoted_at)
         names = tuple(stage.stage for stage in self.stages)
+        if (self.version is None) != (self.phase_inventory is None):
+            raise ValueError("C quote requires its explicit phase inventory version.")
+        if self.phase_inventory is not None:
+            phase_names = tuple(row.phase for row in self.phase_inventory.phases)
+            if (
+                self.kind != "report"
+                or "news_research" not in names
+                or ("language" in names) != ("translation" in phase_names)
+                or self.execution_seconds != self.phase_inventory.execution_seconds
+            ):
+                raise ValueError("C quote phases differ from the priced product.")
         if sum(stage.reserved_units for stage in self.stages) > MAX_MONEY:
             raise ValueError("Queue quote risk exceeds the accounting bound.")
         if any(
@@ -124,7 +144,14 @@ class ProductJobQuote(JobRecord):
     @classmethod
     def automatic(cls, candidate: AutomaticResearchPlan) -> Self:
         """Candidate time is for quoting only; do not persist it as an issued plan."""
+        phases = (
+            ProductJobPhaseInventory.automatic(candidate)
+            if candidate.version == "automatic-research-plan-v5"
+            else None
+        )
         return cls(
+            version="product-job-quote-v2" if phases is not None else None,
+            phase_inventory=phases,
             owner_user_id=candidate.owner_user_id,
             request_id=candidate.attempt_id,
             request_sha256=candidate.request_sha256,
