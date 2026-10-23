@@ -3,6 +3,7 @@
 from sqlalchemy import text
 
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
     product_job_collection_handoff as collection_handoff,
 )
@@ -53,7 +54,13 @@ TRANSFORMS = {
     "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
     "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": model_phase.bind,
     "require_product_job_operation(uuid,text,uuid,boolean)": model_phase.operation,
-    "require_product_job_source(uuid,uuid,text)": source_phase.source,
+    "require_product_job_source(uuid,uuid,text)": lambda prior: news_source.source(
+        source_phase.source(prior)
+    ),
+    "source_parent_deadline(uuid,uuid,text)": news_source.parent,
+    "source_turn_command(uuid,uuid,uuid,text,text,text,text,integer)": (
+        news_source.command
+    ),
     "register_automatic_collection(uuid,uuid,uuid,bytea,jsonb,bytea,bytea)": (
         collection.target
     ),
@@ -78,6 +85,12 @@ COLLECTION_CONSTRAINT = text(
     "WHERE k.conname='collection_plan_version' "
     "AND n.nspname='gmi' AND t.relname='competition_collection_runs'"
 )
+SOURCE_CONSTRAINT = text(
+    "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
+    "JOIN pg_class t ON t.oid=k.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
+    "WHERE k.conname='source_turns_step_check' "
+    "AND n.nspname='gmi' AND t.relname='source_turns'"
+)
 
 
 def verify(engine, proof, root_fixture, renewal_proof):
@@ -88,6 +101,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
         constraint = c.scalar(CONSTRAINT)
         assert "<= 5" in constraint
         collection_constraint = c.scalar(COLLECTION_CONSTRAINT)
+        source_constraint = c.scalar(SOURCE_CONSTRAINT)
+        assert "news-" not in source_constraint
         assert "strategic-competition-plan-v6" in collection_constraint
         assert "strategic-competition-plan-v7" not in collection_constraint
         c.rollback()
@@ -101,6 +116,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
             c.execute(text(rules.DDL))
             c.execute(text(collection.DDL))
+            c.execute(text(news_source.DDL))
+            assert "news-[0-5]" in c.scalar(SOURCE_CONSTRAINT)
             assert "strategic-competition-plan-v7" in c.scalar(COLLECTION_CONSTRAINT)
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
@@ -152,7 +169,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "20 replacements preserve ACLs; nine candidate helpers ungranted"
+                "22 replacements preserve ACLs; nine candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for profiles in (0, 1, 4):
@@ -170,7 +187,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
         admit_artwork_catalog(c)
         assert function_inventory(c) == original and c.scalar(CONSTRAINT) == constraint
         assert c.scalar(COLLECTION_CONSTRAINT) == collection_constraint
-        passed.append("exact SC42 functions and both constraints restored by rollback")
+        assert c.scalar(SOURCE_CONSTRAINT) == source_constraint
+        passed.append("exact SC42 functions and three constraints restored by rollback")
     return dict(
         passed=passed,
         production_adoption=False,

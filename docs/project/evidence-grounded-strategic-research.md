@@ -1230,6 +1230,26 @@ same evidence directory. No SQL/native rerun, UI, actual CI or live adoption ran
 The preparation value is not a database permit: restricted news registration
 must still independently bind its fixed phase and exact saved source inventory.
 
+The inactive C source-queue bridge now resolves the persisted news run to its
+original product job and fixed news phase. It retains the existing fair queue,
+per-provider concurrency, 90-second waiting ceiling and eight-second Steam
+service allowance. Wrong owner/family/worker/fence/provider/step rejects; an
+expired turn cannot renew or dispatch, while exact cleanup remains possible.
+No additional model permit, user attempt or fee reservation is created.
+
+The gml-c-source-cb8b843dbf02 evidence records 159 native groups, including two
+real eight-second lease expirations and exact SC42 function/ACL/three-constraint
+rollback. The C journal is an explicitly seeded private fixture; original/B
+custody and checkpoint use the existing restricted interfaces. Automatic news
+registration is **not** passed: its missing binding guard still refuses dispatch.
+The 43 affected source/journal tests, four-file Ruff/format and production-module
+strict typing pass. The original launcher import failure, test SQL sleep exceeding
+the unchanged statement timeout, formatting failures and an optional tools-mypy
+invocation outside configured src/tests scope remain recorded. Natural expiry
+was corrected to wait in the test process; no database limit was increased.
+The task-owned container/network were removed after log capture. No live provider,
+production, UI, actual CI or main push ran; the coherent C batch remains local.
+
 Remaining integration includes news-phase custody/completion and source
 ownership, worker progression and final publication. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to

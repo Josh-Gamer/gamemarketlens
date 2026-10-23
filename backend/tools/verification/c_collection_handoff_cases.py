@@ -211,7 +211,11 @@ def verify(c, p, execution, target, receipt, raw, checkpoint, renewal):
         p | dict(content=json.dumps(altered).encode()),
         "collection reference differs",
     )
+    from tools.verification.c_news_source_cases import verify as verify_news_source
+
+    source_results = verify_news_source(c, p, captured, result)
     return [
+        *source_results,
         "ordinary IGDB failure retains root; configured independent history dispatches",
         "v3 bundle publishes, reads and replays through restricted runtime interfaces",
         "persisted B-to-C snapshot rederives a typed news binding without providers",
