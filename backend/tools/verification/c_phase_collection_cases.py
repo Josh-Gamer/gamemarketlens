@@ -32,7 +32,7 @@ ROWS = text(
 )
 
 
-def verify(c, p, checkpoint):
+def verify(c, p, checkpoint, renewal_proof=None):
     if checkpoint.current.phase != "competition_collection":
         return []
     execution = AutomaticResearchPlan.model_validate_json(
@@ -211,9 +211,15 @@ def verify(c, p, checkpoint):
                 )
                 == 0
             )
+        from tools.verification.c_collection_handoff_cases import verify as handoff
+
+        handoff_results = handoff(
+            c, p, execution, target, receipt, content, checkpoint, renewal_proof
+        )
         batch.rollback()
     assert tuple(c.execute(ROWS, args).one()) == (0, 0, 0)
     return [
+        *handoff_results,
         "typed saved root registers v7 collection under the existing runtime grant",
         "registration uses fixed phase/source deadlines; replay adds no time/events",
         "unbound/stale/expired/revoked registration rolls back target, run and events",

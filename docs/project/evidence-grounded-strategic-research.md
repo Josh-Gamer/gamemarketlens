@@ -775,9 +775,14 @@ route, production policy, schema or configuration changed.
 Public protocol review also located the [Gamalytic API](https://api.gamalytic.com/reference/)
 and [Tavily search contract](https://docs.tavily.com/documentation/api-reference/endpoint/search).
 Gamalytic distinguishes direct Steam sales, owners, players, base-game gross
-revenue and total revenue. Current tier, currency/units, history/overlap coverage
-and exact model/display/export/retention rights still need targeted verification;
-existing personal permission is retained and is not being requested again.
+revenue and total revenue. On October23 the user confirmed, via the authorized
+side-chat handoff, permission for all admitted accounts' analysis/charts/PDF,
+necessary model inputs, report/supporting-snapshot retention until manual deletion
+and continued reading after subscription ends. This is user-confirmed scope, not
+independent inspection of the original supplier agreement; do not re-request it.
+The subscription is not yet purchased. Implement and verify offline first; before
+a real trial, verify the required fields, history, currency/units, overlap and API
+allowance against the then-current tier. No purchase or added live budget follows.
 Tavily discovery snippets and generated answers are not original source evidence.
 Both integrations remain unimplemented and have no new live-call approval here.
 
@@ -1179,7 +1184,33 @@ Formatting/line-length corrections and final hashes remain with the evidence.
 The owned container and empty network were removed after log capture.
 No main push, actual CI, real provider call or production change ran.
 
-Remaining integration includes later-phase custody/completion, news/source
+The October23 collection-completion component now publishes and independently
+reads a retained v3 bundle through existing restricted interfaces, then records
+one append-only collection-to-news handoff. It preserves fixed clocks, root
+evidence, request/fee binding and historical custody; current artifact availability
+is checked again on continuation. Candidate freezing uses source-phase authority,
+and saved reads recognize v7 manual custody. Neither grants a model permit.
+
+The retained gml-c-handoff-6d80e5001f37/run-08 passes 133 native groups, including
+ordinary IGDB failure with retained root, independent configured history dispatch,
+publication/replay, typed saved B-to-C reconstruction, pause/reauthentication,
+new-worker claiming, custody/fence/expiry refusal and atomic failure rollback.
+Twenty replacements retain ACLs; nine internal helpers remain ungranted.
+Task/journal/success/fee readbacks are conserved; rollback restores exact SC42.
+These are synthetic source receipts and saved-root fixtures, not a generated C report.
+
+Single-source blocking is an explicit acceptance requirement. Six new real async
+stall/deadline tests retain the other sources; six all-requested, single-survivor
+tests still generate limited reports. Existing all-empty/identity-only and hard-stop
+checks remain. The corrected 49-case source suite and other selected phase/news/
+source regressions pass, with final 12-case affected rerun, 11-file Ruff/format and
+five-file typing. Failures remain with the evidence: candidate freezing incorrectly
+requested model authority; v7 manual-custody reads were absent; fixture timing/call
+arguments, SQL precedence, result-label expectations and check setup were corrected.
+Logs, hashes and limits stay together; the owned container and empty network were
+removed after log capture. No main push, actual CI or live/production action ran.
+
+Remaining integration includes news-phase custody/completion and source
 ownership, worker progression and final publication. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection

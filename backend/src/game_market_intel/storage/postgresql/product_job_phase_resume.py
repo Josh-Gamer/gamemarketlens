@@ -30,10 +30,10 @@ BEGIN
         RETURN job.execution_checkpoint_content;
     END IF;
     stamp:=clock_timestamp();
-    next_phase:=value#>'{inventory,phases,1}';
+    next_phase:=value#>'{inventory,phases}'->jsonb_array_length(value->'completed');
     SELECT sum((item->>'seconds')::integer) INTO remaining
         FROM jsonb_array_elements(value#>'{inventory,phases}') WITH ORDINALITY s(item,ordinal)
-        WHERE ordinal>1;
+        WHERE ordinal>jsonb_array_length(value->'completed');
     remaining:=remaining+(value#>>'{inventory,protected_headroom_seconds}')::integer;
     IF remaining IS NULL OR stamp+make_interval(secs=>remaining)>job.execution_deadline
     THEN RAISE EXCEPTION 'Remaining phases no longer fit the product deadline.'; END IF;
@@ -64,7 +64,7 @@ def eligible(previous: str) -> str:
     value = replace_once(
         previous,
         "    owner_context text; original_missing boolean;",
-        "    owner_context text; original_missing boolean; checkpoint_value jsonb;",
+        "    owner_context text; original_missing boolean; checkpoint_value jsonb; collection_reference jsonb;",
     )
     value = replace_once(
         value,
@@ -73,7 +73,11 @@ def eligible(previous: str) -> str:
             IF j.execution_checkpoint_content IS NULL
                OR j.execution_checkpoint_sha256 IS DISTINCT FROM encode(sha256(j.execution_checkpoint_content),'hex')
             THEN original_missing:=true;
-            ELSE checkpoint_value:=gmi.validate_product_job_checkpoint(j,j.execution_checkpoint_content);
+            ELSE
+                checkpoint_value:=gmi.validate_product_job_checkpoint(j,j.execution_checkpoint_content);
+                IF jsonb_array_length(checkpoint_value->'completed')=2 THEN
+                    collection_reference:=gmi.product_job_collection_reference(j,stamp);
+                END IF;
             END IF;
         END IF;
     EXCEPTION WHEN OTHERS THEN
@@ -85,18 +89,26 @@ def eligible(previous: str) -> str:
         """    IF plan->>'version'='automatic-research-plan-v5' THEN
         RETURN COALESCE(NOT original_missing AND checkpoint_value IS NOT NULL
             AND j.report_id=original->>'report_id'
-            AND jsonb_array_length(checkpoint_value->'completed')=1
+            AND jsonb_array_length(checkpoint_value->'completed') IN(1,2)
             AND checkpoint_value#>>'{completed,0,phase}'='research'
             AND (checkpoint_value->'current'='null'::jsonb OR
-                (checkpoint_value#>'{current,phase}'=checkpoint_value#>'{inventory,phases,1,phase}'
+                (checkpoint_value#>'{current,phase}'=
+                    checkpoint_value#>'{inventory,phases}'->jsonb_array_length(checkpoint_value->'completed')->'phase'
                     AND (checkpoint_value#>>'{current,deadline_at}')::timestamptz>stamp))
             AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(stages) s
                 WHERE s->>'state' IS DISTINCT FROM (CASE WHEN s->>'stage' IN('extraction','synthesis')
                     THEN 'settled' ELSE 'planned' END))
             AND (SELECT count(*) FROM gmi.daily_product_operations
-                WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)=1
-            AND NOT EXISTS(SELECT 1 FROM gmi.competition_collection_runs
-                WHERE owner_user_id=j.owner_user_id AND product_attempt_id=j.request_id)
+                WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)=jsonb_array_length(checkpoint_value->'completed')
+            AND ((jsonb_array_length(checkpoint_value->'completed')=1
+                AND NOT EXISTS(SELECT 1 FROM gmi.competition_collection_runs
+                    WHERE owner_user_id=j.owner_user_id AND product_attempt_id=j.request_id))
+                OR (jsonb_array_length(checkpoint_value->'completed')=2
+                    AND checkpoint_value#>>'{completed,1,phase}'='competition_collection'
+                    AND checkpoint_value#>'{completed,1,reference}'=collection_reference
+                    AND NOT EXISTS(SELECT 1 FROM gmi.daily_product_operations o
+                        JOIN gmi.model_executions m ON m.owner_user_id=o.owner_user_id AND m.operation_id=o.operation_id
+                        WHERE o.owner_user_id=j.owner_user_id AND o.attempt_id=j.request_id AND o.kind='strategy')))
             AND NOT EXISTS(SELECT 1 FROM gmi.news_collection_runs
                 WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)
             AND (plan->'translation_cost'='null'::jsonb OR EXISTS(

@@ -49,6 +49,23 @@ def command(previous: str) -> str:
     return collection.include_news(previous, "p_plan", count=1)
 
 
+def saved_read(previous: str) -> str:
+    """Include C's explicit manual custody; finite historical expiry is unchanged."""
+    return collection.include_news(previous, "t.plan", count=1)
+
+
+def candidates(previous: str) -> str:
+    """Candidate freezing consumes source authority, not a model-stage permit."""
+    return replace_once(
+        previous,
+        "gmi.daily_product_operation(p_owner,target.attempt_id,execution.request_sha256,'strategy',p_run,false) IS DISTINCT FROM true",
+        """(CASE WHEN execution.plan->>'version'='automatic-research-plan-v5'
+            THEN gmi.bind_product_job_collection(p_owner,target.attempt_id,execution.request_sha256,p_run,false)
+            ELSE gmi.daily_product_operation(p_owner,target.attempt_id,execution.request_sha256,'strategy',p_run,false)
+            END) IS DISTINCT FROM true""",
+    )
+
+
 def registration(previous: str) -> str:
     value = replace_once(
         previous,

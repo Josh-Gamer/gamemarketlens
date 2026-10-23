@@ -4,6 +4,9 @@ from sqlalchemy import text
 
 from game_market_intel.storage.postgresql import news_execution_rules as rules
 from game_market_intel.storage.postgresql import (
+    product_job_collection_handoff as collection_handoff,
+)
+from game_market_intel.storage.postgresql import (
     product_job_phase_collection as collection,
 )
 from game_market_intel.storage.postgresql import product_job_phase_coverage as coverage
@@ -24,6 +27,14 @@ from tools.verification.c_source_foundation_pg import install as install_foundat
 from tools.verification.product_jobs_pg import function_inventory
 
 TRANSFORMS = {
+    "read_competition_collection(uuid,text,uuid)": collection.saved_read,
+    (
+        "append_automatic_candidates(uuid,uuid,text,"
+        "bytea,jsonb,jsonb,bytea,bytea,bytea[])"
+    ): collection.candidates,
+    "validate_product_job_checkpoint(gmi.product_jobs,bytea)": (
+        collection_handoff.validation
+    ),
     "bind_automatic_research_plan(uuid,bytea)": lambda prior: coverage.bind(
         rules.bind(prior)
     ),
@@ -94,6 +105,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for signature, definition in (
+                (collection_handoff.REFERENCE_SIGNATURE, collection_handoff.REFERENCE),
+                (collection_handoff.SIGNATURE, collection_handoff.HANDOFF),
                 (phase_start.SIGNATURE, phase_start.INITIALIZE),
                 (handoff.SIGNATURE, handoff.HANDOFF),
                 (phase_resume.SIGNATURE, phase_resume.ENTER),
@@ -113,6 +126,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.exec_driver_sql("RESET ROLE")
             current = function_inventory(c)
             assert set(current) - set(previous) == {
+                collection_handoff.REFERENCE_SIGNATURE,
+                collection_handoff.SIGNATURE,
                 phase_start.SIGNATURE,
                 handoff.SIGNATURE,
                 phase_resume.SIGNATURE,
@@ -125,6 +140,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 assert current[key][1:] == value[1:]
                 assert (current[key][0] != value[0]) == (key in TRANSFORMS)
             for signature in (
+                collection_handoff.REFERENCE_SIGNATURE,
+                collection_handoff.SIGNATURE,
                 phase_start.SIGNATURE,
                 handoff.SIGNATURE,
                 phase_resume.SIGNATURE,
@@ -135,7 +152,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "17 replacements preserve ACLs; seven candidate helpers ungranted"
+                "20 replacements preserve ACLs; nine candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             for profiles in (0, 1, 4):
@@ -161,7 +178,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         fixture_scope="isolated role switches; synthetic root storage, not generation",
         not_verified=[
             "natural expiry and later-stage recovery",
-            "completion/advance after collection and canonical C publication",
+            "canonical C publication and completed news/model phases",
             "later news/source ownership and whole worker remain unintegrated",
             "C source/model results, worker composition and successor migration",
         ],

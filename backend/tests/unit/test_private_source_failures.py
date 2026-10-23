@@ -13,7 +13,12 @@ from pydantic import SecretStr
 
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.identity.service import IdentityCredentials
-from game_market_intel.research_reports.joint_contract import STREAMS, JointStop, Stream
+from game_market_intel.research_reports.joint_contract import (
+    STREAM_SECONDS,
+    STREAMS,
+    JointStop,
+    Stream,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.services.joint_game_evidence import (
     JointCollectorResources,
@@ -111,6 +116,73 @@ def test_one_provider_failure_keeps_other_evidence(stream: Stream, status: int) 
     assert set(admission.excluded) == {stream}
     assert len(model.calls) == 2 and admission.actions[-1] == "close"
     assert JointReportExport.model_validate_json(result.model_dump_json()) == result
+
+
+@pytest.mark.parametrize("survivor", STREAMS)
+def test_one_remaining_substantive_source_still_generates_report(
+    survivor: Stream,
+) -> None:
+    fixtures = JointFixtures()
+    fixtures.failures = {stream: 503 for stream in STREAMS if stream != survivor}
+    result, admission, model = run(fixtures)
+    assert isinstance(result, JointReportExport)
+    assert result.coverage == "limited"
+    assert {row.stream for row in result.report.source_records} == {survivor}
+    assert result.report.structured_facts
+    assert set(admission.excluded) == set(STREAMS) - {survivor}
+    assert all(
+        row.disposition == "missing"
+        and row.reason
+        == ("no_data" if row.stream == "steam_reviews" else "upstream_unavailable")
+        and row.authorized_dispatch_count > 0
+        for row in result.outcomes
+        if row.stream != survivor
+    )
+    assert len(model.calls) == 2 and admission.actions[-1] == "close"
+    assert JointReportExport.model_validate_json(result.model_dump_json()) == result
+
+
+@pytest.mark.parametrize("failed", STREAMS)
+def test_blocked_source_deadline_releases_wait_and_preserves_other_sources(
+    failed: Stream, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from game_market_intel.services import joint_game_evidence as service
+
+    # Shorten only the blocked stream's fixture clock; retain the real timeout
+    # owner, cancellation/permit cleanup and other sources' independent budgets.
+    monkeypatch.setattr(service, "STREAM_SECONDS", {**STREAM_SECONDS, failed: 0.05})
+    entered: list[Stream] = []
+    unwound: list[Stream] = []
+
+    class Fixtures(JointFixtures):
+        def transport(self, stream: Stream) -> httpx.MockTransport:
+            if stream != failed:
+                return super().transport(stream)
+
+            async def blocked(request: httpx.Request) -> httpx.Response:
+                entered.append(stream)
+                try:
+                    await asyncio.Event().wait()
+                finally:
+                    unwound.append(stream)
+                raise AssertionError("Synthetic blocked source unexpectedly returned.")
+
+            return httpx.MockTransport(blocked)
+
+    result, admission, model = run(Fixtures())
+    assert entered == unwound == [failed]
+    assert isinstance(result, JointReportExport)
+    assert result.coverage == "partial"
+    assert {row.stream for row in result.report.source_records} == set(STREAMS) - {
+        failed
+    }
+    assert admission.excluded == {failed: "timeout"}
+    outcome = next(row for row in result.outcomes if row.stream == failed)
+    assert outcome.reason == "timeout" and outcome.disposition == "missing"
+    assert outcome.authorized_dispatch_count == 1
+    assert outcome.observed_response_count == 0
+    assert len(model.calls) == 2 and admission.actions[-1] == "close"
+    assert "finish" in admission.actions
 
 
 @pytest.mark.parametrize("stream", ["opencritic", "itad"])

@@ -26,6 +26,8 @@ EVENTS = text("SELECT count(*) FROM gmi.product_job_events WHERE request_id=:req
 
 
 def verify(c, p, proof, paused_content):
+    prior = ProductJobCheckpoint.model_validate_json(paused_content)
+    completed_count = len(prior.completed)
     paused = c.scalar(ROW, p)
     accounting = c.execute(ACCOUNTING, p).one()
     events = c.scalar(EVENTS, p)
@@ -74,7 +76,7 @@ def verify(c, p, proof, paused_content):
     variants = (
         (
             "    stamp:=clock_timestamp();",
-            "    stamp:=clock_timestamp()+interval '700 seconds';",
+            "    stamp:=job.execution_deadline;",
             "Remaining phases no longer fit",
         ),
         (
@@ -129,15 +131,18 @@ def verify(c, p, proof, paused_content):
     assert c.execute(ACCOUNTING, p).one() == accounting
     result = c.scalar(RESUME, current)
     assert result["started"] and result["replayed"]
-    assert result["collection_run_id"] is None
+    assert result["collection_run_id"] == (
+        str(prior.completed[-1].reference.operation_id)
+        if completed_count == 2
+        else None
+    )
     resumed = c.scalar(ROW, p)
     content = bytes(c.scalar(READ, p))
     receipt = ProductJobCheckpoint.model_validate_json(content)
-    prior = ProductJobCheckpoint.model_validate_json(paused_content)
     receipt.require_continuation(prior)
     assert receipt.completed == prior.completed
-    assert receipt.current.phase == receipt.inventory.phases[1].phase
-    assert receipt.current.started_at >= prior.completed[0].completed_at
+    assert receipt.current.phase == receipt.inventory.phases[completed_count].phase
+    assert receipt.current.started_at >= prior.completed[-1].completed_at
     assert receipt.execution_deadline == prior.execution_deadline
     assert resumed["revision"] == claimed["revision"] + 1
     assert resumed["fence"] == claimed["fence"] and resumed["state"] == "processing"
@@ -154,7 +159,7 @@ def verify(c, p, proof, paused_content):
             ),
             p,
         )
-        == 1
+        == completed_count
     )
     denied(
         c,

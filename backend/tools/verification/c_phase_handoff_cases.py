@@ -215,7 +215,7 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     source_results = source_after_root(c, p, checkpoint)
     from tools.verification.c_phase_collection_cases import verify as verify_collection
 
-    collection_results = verify_collection(c, p, checkpoint)
+    collection_results = verify_collection(c, p, checkpoint, renewal_proof)
     assert c.scalar(ROW, p) == after
     assert c.execute(ACCOUNTING, p).one() == after_accounting
     return [

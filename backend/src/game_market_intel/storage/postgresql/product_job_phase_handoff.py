@@ -101,7 +101,7 @@ $handoff_job_research$;
 
 
 def transition(previous: str) -> str:
-    """Extend the initial-only trigger with one append-only root transition."""
+    """Allow root and collected-source completion; later phase writers stay closed."""
     old = """        -- This version permits only the initial receipt. Completion/advance is
         -- separately owned; neither an empty prefix nor edited bytes is proof.
         IF OLD.execution_checkpoint_content IS NOT NULL OR OLD.execution_checkpoint_sha256 IS NOT NULL"""
@@ -116,20 +116,25 @@ def transition(previous: str) -> str:
                OR NEW.execution_checkpoint_content IS NULL OR NEW.execution_checkpoint_sha256 IS NULL
                OR OLD.state<>'processing' OR NEW.state NOT IN('processing','awaiting_auth')
                OR gmi.require_product_job_lease(OLD,true) IS DISTINCT FROM true
-               OR convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb->'completed'<>'[]'::jsonb
+               OR jsonb_array_length(convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb->'completed') NOT IN(0,1)
+               OR (checkpoint_value->'completed')-(jsonb_array_length(checkpoint_value->'completed')-1) IS DISTINCT FROM
+                    convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb->'completed'
                OR checkpoint_value-ARRAY['completed','current'] IS DISTINCT FROM
                     convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb-ARRAY['completed','current']
-               OR jsonb_array_length(checkpoint_value->'completed')<>1
-               OR (checkpoint_value#>'{completed,0}')-ARRAY['completed_at','reference'] IS DISTINCT FROM
+               OR jsonb_array_length(checkpoint_value->'completed')<>1+
+                    jsonb_array_length(convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb->'completed')
+               OR (checkpoint_value#>'{completed,-1}')-ARRAY['completed_at','reference'] IS DISTINCT FROM
                     convert_from(OLD.execution_checkpoint_content,'UTF8')::jsonb->'current'
-               OR checkpoint_value#>>'{completed,0,phase}' IS DISTINCT FROM 'research'
-               OR (checkpoint_value#>>'{completed,0,completed_at}')::timestamptz>clock_timestamp()
+               OR checkpoint_value#>>'{completed,-1,phase}' IS DISTINCT FROM
+                    (CASE jsonb_array_length(checkpoint_value->'completed')
+                        WHEN 1 THEN 'research' WHEN 2 THEN 'competition_collection' END)
+               OR (checkpoint_value#>>'{completed,-1,completed_at}')::timestamptz>clock_timestamp()
                OR (NEW.state='processing' AND (checkpoint_value->'current'='null'::jsonb
                     OR NEW.worker_id IS DISTINCT FROM OLD.worker_id OR NEW.fence<>OLD.fence
-                    OR checkpoint_value#>'{current,started_at}' IS DISTINCT FROM checkpoint_value#>'{completed,0,completed_at}'))
+                    OR checkpoint_value#>'{current,started_at}' IS DISTINCT FROM checkpoint_value#>'{completed,-1,completed_at}'))
                OR (NEW.state='awaiting_auth' AND (checkpoint_value->'current'<>'null'::jsonb
                     OR NEW.worker_id IS NOT NULL OR NEW.fence<>OLD.fence+1))
-            THEN RAISE EXCEPTION 'Checkpoint research handoff rewrites history or ownership.'; END IF;
+            THEN RAISE EXCEPTION 'Checkpoint phase handoff rewrites history or ownership.'; END IF;
         ELSE
         IF OLD.execution_checkpoint_sha256 IS NOT NULL""",
     )

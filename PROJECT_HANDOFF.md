@@ -119,12 +119,15 @@ plan under unchanged 3600s idle sessions. Current-phase dispatch and independent
 fee settlement retain exact request/worker binding; total clocks stay fixed.
 C source binding now preserves the same request/operation without admitting its
 later model stage; current-phase source gates reject stale/expired execution.
-C collection registration now uses the fixed persisted source-phase deadline and
-current resumed session without model admission. The 133 focused cases and 93
-native groups pass; prior evidence and failures remain at the topic.
-Natural expiry, later-phase completion and positive persisted-v3 readback remain
-open. Continue news/source ownership, worker progression and publication on the
-current feature branch as one coherent batch;
+C registration and collection-to-news completion now retain fixed source-phase
+clocks, saved v3 custody and current resumed authentication without model admission.
+The 133 native groups pass; missing custody, stale/expired execution, replay,
+pause/reauthentication and independent accounting are covered. Six source-stall
+and six single-survivor cases pass through the retained joint report flow; the
+49-case source suite and affected phase/news regressions retain the no-evidence
+and safety stops. Natural expiry, news/model completion and whole-worker
+integration remain open. Continue those owners and publication on the current
+feature branch as one coherent batch;
 no C runtime activation or real collection is established. The topic owns exact
 scope, retained failures, cleanup and remaining integration boundaries.
 Do not repeat migration, qualification or manual journal repair. The user
