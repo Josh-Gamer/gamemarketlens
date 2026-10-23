@@ -105,11 +105,12 @@ validation and a tested B collection/model boundary. Authenticated B-to-C input
 capture now rebuilds exact saved inputs outside locks; 32 focused cases pass.
 Inactive C journal/checkpoint/input SQL passes bounded PostgreSQL compilation,
 permissions, inventory, missing-custody rejection and rollback checks. Inactive
-v7/v3 collection guards now pass native identity/query/custody and unchanged-ACL
-checks; retained failures and the prepared-rerun limit are at the same topic.
-Positive persisted-v3 readback, the full binding guard and writer remain open. Old bytes
-and whole-plan session gates stay unchanged: 3602s still exceeds fresh 3600s idle
-coverage.
+v7/v3 collection guards and C policy/time/quote owners now pass native parity,
+malformed-input, exact-risk and unchanged-ACL checks; 40 quote/phase tests pass.
+Retained failures and the prepared-rerun limits are at the same topic. Positive
+persisted-v3 readback, the full binding guard and writer remain open. Old bytes
+and whole-plan session gates stay unchanged: the four-subject 3602s plan still
+exceeds fresh 3600s idle coverage.
 Atomic pause/fence, source/model ownership, worker progression and final publication
 are not yet integrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production

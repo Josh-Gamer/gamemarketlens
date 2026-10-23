@@ -1006,9 +1006,34 @@ matched retained import text inside its replacement; immediate readback confirme
 the intended single edit and no repeated write. No historical migration was edited,
 no runtime installer or C route enabled, and no production/provider call ran.
 
-Still integrate the atomic checkpoint writer/pause/fence, current source and model
-owners, worker progression and final publication. Registration must recapture and
-check this snapshot under its complete current authority. Only the new version
+The inactive policy/quote extension requires matching v7 policy, v4 time budget
+and v2 phase quote for C. It derives both news model charges and the full phase
+inventory from current stored policy; legacy quotes retain their exact shape and
+cannot acquire news fields. Finite licenses, source permissions, model allowlists
+and versioned time budgets remain enforced (3602 seconds for four profiles, one
+history and four news subjects). No installer or runtime route adopts these
+replacements yet.
+
+Prepared PostgreSQL18.6 proof `gml-c-policy-f31cea057b03/run-03` passes 32 policy/
+derived-plan and 72 time-budget comparisons, 30 malformed policies and 12 malformed
+budgets rejected, plus eight C/legacy quote comparisons and 134 changed binding,
+clock, stage or cost rejections. Quote validation created no task, attempt, spend
+or reserve. Eight functions compile and eight exact predecessor replacements
+preserve ACLs; rollback restores the exact SC42 catalog. This reuses the prepared
+restricted migration identity; the prior authenticated input proof is not rerun.
+
+Run01 reached SC42 but failed SQL compilation because a CASE expression needed
+parentheses; its transaction rolled back. Corrected run02 passed policy/time
+checks and run03 added quote checks. These prepared results are not a fresh full
+CLI acceptance. Initial Ruff/format failures remain recorded; final five-file
+Ruff/format, two-source-file mypy, focused policy/planning tests and 40 quote/phase
+tests pass. Logs, result files and exact source hashes remain together; only this
+batch's verified owned container and empty network were removed. No live source,
+model, production change, main push or actual CI ran for this component.
+
+Remaining integration includes the atomic checkpoint writer/pause/fence, current
+source and model owners, worker progression and final publication. Registration
+must recapture and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

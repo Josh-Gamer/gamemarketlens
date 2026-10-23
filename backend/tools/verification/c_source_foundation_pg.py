@@ -29,6 +29,8 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_collection_schema as news
 from game_market_intel.storage.postgresql import news_competition_identity as identities
 from game_market_intel.storage.postgresql import news_competition_rules as collection
+from game_market_intel.storage.postgresql import news_policy_rules as policy_rules
+from game_market_intel.storage.postgresql import news_quote_rules as quote_rules
 from game_market_intel.storage.postgresql import product_job_phase_schema as checkpoint
 from game_market_intel.storage.postgresql.automatic_candidate_append import (
     SIGNATURE as APPEND_SIGNATURE,
@@ -45,7 +47,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 )
 from tests.unit.test_automatic_news_planning import news_policy
 from tests.unit.test_automatic_research_planning import compile
-from tools.verification import c_competition_cases
+from tools.verification import c_competition_cases, c_policy_cases, c_quote_cases
 from tools.verification import postgresql_foundation as pg
 from tools.verification.automatic_plan_fixture import prepare
 from tools.verification.offline_isolation import (
@@ -67,10 +69,16 @@ FUNCTIONS = (
     (inputs.SIGNATURE, inputs.READ, True),
     (identities.SIGNATURE, identities.VALIDATE, False),
 )
+FINITE_PLAN_SIGNATURE = "automatic_strategy_plan(uuid,jsonb,timestamp with time zone)"
 TRANSFORMS = {
     "validate_competition_plan(jsonb)": collection.validator,
     APPEND_SIGNATURE: collection.append,
     PUBLISH_SIGNATURE: collection.publication,
+    "validate_uniform_research_policy(jsonb)": policy_rules.uniform_validator,
+    "automatic_strategy_plan(uuid,jsonb)": policy_rules.strategy_plan,
+    FINITE_PLAN_SIGNATURE: policy_rules.finite_plan,
+    "automatic_product_seconds(jsonb)": policy_rules.seconds,
+    "product_job_validate_quote(uuid,uuid,text,jsonb,jsonb)": quote_rules.quote,
 }
 
 
@@ -151,7 +159,7 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                     else:
                         assert current[key] == value
                 passed.append(
-                    "eight functions compile; three exact replacements preserve ACLs; "
+                    "eight functions compile; eight exact replacements preserve ACLs; "
                     "other existing functions unchanged"
                 )
                 # The migration login intentionally has no direct schema
@@ -230,6 +238,8 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                         raise AssertionError("Malformed phase inventory accepted")
                 passed.append("missing policy fields explicitly rejected")
                 passed.extend(c_competition_cases.verify(c))
+                passed.extend(c_policy_cases.verify(c))
+                passed.extend(c_quote_cases.verify(c))
                 if proof is not None:
                     with (
                         authorization_scope(proof),
