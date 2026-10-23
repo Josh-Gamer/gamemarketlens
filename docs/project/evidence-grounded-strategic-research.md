@@ -1210,6 +1210,26 @@ arguments, SQL precedence, result-label expectations and check setup were correc
 Logs, hashes and limits stay together; the owned container and empty network were
 removed after log capture. No main push, actual CI or live/production action ran.
 
+The October23 news-preparation component now binds its query window and waiting
+budget to the saved phase's first entry. Preparation at a later time keeps exact
+source/binding bytes and later-stage headroom, while current policy and retained
+custody are checked at the current time. Wrong owner/quote/plan, mismatched saved
+collection, future/expired phase and pre-custody starts reject. An already elapsed
+source window reaches an ordinary queue omission without HTTP or renewed time.
+
+The retained gml-c-news-clock-7f60a8e3439b evidence covers 107 distinct focused
+cases across the initial run and affected reruns, plus five-file Ruff/format and
+strict typing. Three added real async stalls distinguish a known incomplete
+response (other news subjects continue, previous projections retained) from
+pre-header unknown dispatch (risk retained, no later call or retry). The synthetic
+transport timeout is 50ms; production source/queue/model limits are unchanged.
+The later one-case failure was nested event-loop fixture setup; moving synthetic
+capture before the loop resolved it. Initial formatting and a test-only mypy
+invocation missing the source search path were corrected; failures remain in the
+same evidence directory. No SQL/native rerun, UI, actual CI or live adoption ran.
+The preparation value is not a database permit: restricted news registration
+must still independently bind its fixed phase and exact saved source inventory.
+
 Remaining integration includes news-phase custody/completion and source
 ownership, worker progression and final publication. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to

@@ -411,3 +411,87 @@ def test_wall_clock_rollback_cannot_extend_frozen_collection_deadline() -> None:
         assert len(probe.requests) == 2
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("blocked_index", [0, 1])
+def test_blocked_body_times_out_without_losing_other_news_subjects(
+    blocked_index: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Shorten only the synthetic transport deadline, not scheduler/phase limits.
+    monkeypatch.setattr(
+        "game_market_intel.sources.steam_news_source.NEWS_SECONDS", 0.05
+    )
+
+    async def scenario() -> None:
+        probe = Probe()
+        probe.plan = plan(sources=tuple(source(index) for index in range(3)))
+        turns = probe.turns()
+        stream = WaitingBody()
+        retained = []
+        for index, planned in enumerate(probe.plan.sources):
+            probe.stream = stream if index == blocked_index else None
+            if index == blocked_index:
+                with pytest.raises(SteamNewsSourceError, match="news_timeout"):
+                    await turns.acquire(planned)
+                assert stream.entered.is_set() and stream.closed
+                observed = probe.observations[-1]
+                assert observed.status_code == 200 and not observed.body_complete
+                assert observed.received_bytes == 8192
+            else:
+                retained.append(await turns.acquire(planned))
+            assert probe.scheduler.state.active == probe.scheduler.state.waiting == 0
+        assert [item.request.subject_id for item in retained] == [
+            row.request.subject_id
+            for index, row in enumerate(probe.plan.sources)
+            if index != blocked_index
+        ]
+        assert len(probe.requests) == len(probe.observations) == 3
+        assert set(probe.states.values()) == {"settled"}
+        with pytest.raises(ResearchCostUnavailable):
+            await turns.acquire(probe.plan.sources[blocked_index])
+
+    asyncio.run(scenario())
+
+
+def test_block_before_headers_preserves_unknown_dispatch_and_stops(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "game_market_intel.sources.steam_news_source.NEWS_SECONDS", 0.05
+    )
+
+    async def scenario() -> None:
+        probe = Probe()
+        entered, drained = asyncio.Event(), asyncio.Event()
+
+        async def blocked(request: httpx.Request) -> httpx.Response:
+            probe.requests.append(request)
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+                raise AssertionError(
+                    "Synthetic blocked transport unexpectedly resumed."
+                )
+            finally:
+                drained.set()
+
+        turns = NewsSourceTurns(
+            probe.gate,
+            probe.plan,
+            OPERATION,
+            probe,
+            check=probe.check,
+            transport=httpx.MockTransport(blocked),
+            clock=lambda: probe.now,
+        )
+        with pytest.raises(ResearchCostUncertain):
+            await turns.acquire(probe.plan.sources[0])
+        assert entered.is_set() and drained.is_set()
+        assert len(probe.requests) == 1 and not probe.observations
+        assert probe.states == {"target": "dispatched"}
+        assert probe.scheduler.state.active == probe.scheduler.state.waiting == 0
+        with pytest.raises(ResearchCostUnavailable):
+            await turns.acquire(probe.plan.sources[1])
+
+    asyncio.run(scenario())

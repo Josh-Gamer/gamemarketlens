@@ -223,6 +223,7 @@ def bind_automatic_news(
     now: datetime,
     candidate_receipts: tuple[CollectionReceipt, ...] | None = None,
     competitor_identities: tuple[RetainedNewsIdentity, ...] = (),
+    started_at: datetime | None = None,
 ) -> AutomaticNewsBinding:
     """Use exact saved Steam bindings; do not guess comparator IDs from titles.
 
@@ -236,6 +237,17 @@ def bind_automatic_news(
     """
     execution.require_bound(context, current_policy, now)
     saved = _require_attempt(execution, attempt, now)
+    started = utc(started_at) if started_at is not None else now
+    if (
+        not saved.bound_at <= started <= now
+        or (discovery is not None and discovery.content.retrieved_at > started)
+        or any(
+            row.profile.content.retrieved_at > started for row in competitor_identities
+        )
+    ):
+        raise ValueError("News start precedes its saved identity or is in the future.")
+    # Current authority/custody is checked at now. A persisted phase start only
+    # freezes the query window and waiting budget; it grants no renewed lease.
     target = bind_target_collection(
         execution,
         context,
@@ -352,7 +364,7 @@ def bind_automatic_news(
             parent_execution_sha256=execution.sha256,
             policy_sha256=execution.policy.sha256,
             authorization_reference=execution.policy.authorization_reference,
-            created_at=now,
+            created_at=started,
             product_deadline_at=execution.deadline_at,
             cost=policy.cost,
             sources=tuple(
@@ -360,8 +372,8 @@ def bind_automatic_news(
                     request=SteamNewsRequest(
                         subject_id=subject_id,
                         steam_app_id=app_id,
-                        window_start=now - timedelta(days=policy.lookback_days),
-                        window_end=now,
+                        window_start=started - timedelta(days=policy.lookback_days),
+                        window_end=started,
                         count=per_subject + int(index < extra),
                     ),
                     identity_sha256=digest,
@@ -377,7 +389,11 @@ def bind_automatic_news(
         later_seconds = QUEUE_WAIT_SECONDS + remaining_execution_seconds(
             attempt, "strategy"
         )
-        if plan.deadline_at + timedelta(seconds=later_seconds) > execution.deadline_at:
+        if (
+            now >= plan.deadline_at
+            or plan.deadline_at + timedelta(seconds=later_seconds)
+            > execution.deadline_at
+        ):
             raise ValueError("News collection leaves insufficient later-stage budget.")
     return AutomaticNewsBinding(
         version="automatic-news-binding-v2"
@@ -399,7 +415,7 @@ def bind_automatic_news(
         target_receipts_sha256=fingerprint(
             [row.model_dump(mode="json") for row in target_receipts]
         ),
-        created_at=now,
+        created_at=started,
         plan=plan,
         omissions=tuple(omissions),
     )

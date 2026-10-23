@@ -145,8 +145,13 @@ class AutomaticNewsInput:
         current_policy: UniformResearchPolicy,
         *,
         now: datetime,
+        started_at: datetime | None = None,
     ) -> AutomaticNewsBinding:
-        """Recompute the B/C graph outside locks; do not acquire or resume work."""
+        """Recompute current custody; optionally retain a checked phase's clock.
+
+        started_at is not authority. The phase owner must bind it to the saved
+        checkpoint before registration; current permissions still use now.
+        """
         execution, attempt = self.execution, self.attempt
         if attempt.original is None:
             raise ValueError("Saved root is missing.")
@@ -182,6 +187,7 @@ class AutomaticNewsInput:
                 (),
                 None,
                 now=now,
+                started_at=started_at,
             )
         if (
             self.candidate is None
@@ -213,6 +219,7 @@ class AutomaticNewsInput:
             or receipt.updated_at > now
             or receipt.deadline_at > execution.deadline_at
             or receipt.closed_at is None
+            or (started_at is not None and receipt.closed_at > started_at)
             or not receipt.created_at <= bundle.collected_at <= receipt.closed_at
             or bundle.discovery != self.discovery
             or len(bundle.base.scope.subjects) != 1
@@ -241,4 +248,5 @@ class AutomaticNewsInput:
             now=now,
             candidate_receipts=receipt.collection_receipts,
             competitor_identities=identities,
+            started_at=started_at,
         )

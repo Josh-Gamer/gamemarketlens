@@ -125,9 +125,12 @@ The 133 native groups pass; missing custody, stale/expired execution, replay,
 pause/reauthentication and independent accounting are covered. Six source-stall
 and six single-survivor cases pass through the retained joint report flow; the
 49-case source suite and affected phase/news regressions retain the no-evidence
-and safety stops. Natural expiry, news/model completion and whole-worker
-integration remain open. Continue those owners and publication on the current
-feature branch as one coherent batch;
+and safety stops. News preparation now preserves the saved phase's first-entry
+window rather than restarting source wait; 107 focused cases cover current
+custody, clock bounds and known/unknown blocked transport behavior. Natural expiry,
+restricted news registration, news/model completion and whole-worker integration
+remain open. Continue those owners and publication on the current feature branch
+as one coherent batch;
 no C runtime activation or real collection is established. The topic owns exact
 scope, retained failures, cleanup and remaining integration boundaries.
 Do not repeat migration, qualification or manual journal repair. The user
