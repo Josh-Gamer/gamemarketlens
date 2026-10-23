@@ -38,7 +38,9 @@ def denied(c, statement, p, message):
         raise AssertionError("Invalid research handoff was accepted")
 
 
-def verify(c, p, command, attempt, root_fixture):
+def verify(c, p, command, attempt, root_fixture, renewal_proof):
+    from tools.verification.c_phase_resume_cases import verify as verify_resume
+
     reports = AutomaticReportRow.__table__
     artifacts = AutomaticReportArtifactRow.__table__
     # Captured by the synthetic fixture owner before the restricted transaction;
@@ -116,7 +118,7 @@ def verify(c, p, command, attempt, root_fixture):
             assert c.scalar(events, p) == original_events
             point.rollback()
     # Fault injection narrows computed coverage without changing any session
-    # row or guard. This proves the pause transaction, not real expiry/reauth.
+    # row or guard. This proves the pause transaction, not natural expiry.
     with c.begin_nested() as point:
         c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
         c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
@@ -134,7 +136,7 @@ def verify(c, p, command, attempt, root_fixture):
         paused = c.scalar(ROW, p)
         receipt = ProductJobCheckpoint.model_validate_json(paused_content)
         assert len(receipt.completed) == 1 and receipt.current is None
-        assert receipt.next_phase == "news"
+        assert receipt.next_phase == receipt.inventory.phases[1].phase
         assert paused["state"] == "awaiting_auth"
         assert paused["worker_id"] is paused["lease_expires_at"] is None
         assert paused["fence"] == before["fence"] + 1
@@ -146,6 +148,7 @@ def verify(c, p, command, attempt, root_fixture):
         # Read under the owner-only context, since the old worker is fenced.
         c.execute(text(LEASE), dict(worker="", fence=""))
         assert bytes(c.scalar(READ, p)) == paused_content
+        resume_results = verify_resume(c, p, renewal_proof, paused_content)
         point.rollback()
     assert c.scalar(ROW, p) == before
     assert c.execute(ACCOUNTING, p).one() == accounting
@@ -156,7 +159,8 @@ def verify(c, p, command, attempt, root_fixture):
         bytes.fromhex(before["execution_checkpoint_content"][2:])
     )
     checkpoint.require_continuation(prior)
-    assert len(checkpoint.completed) == 1 and checkpoint.current.phase == "news"
+    assert len(checkpoint.completed) == 1
+    assert checkpoint.current.phase == checkpoint.inventory.phases[1].phase
     assert checkpoint.completed[0].reference.content_sha256 == digest
     assert checkpoint.current.started_at == checkpoint.completed[0].completed_at
     assert after["state"] == "processing" and after["fence"] == before["fence"]
@@ -191,7 +195,8 @@ def verify(c, p, command, attempt, root_fixture):
             point.rollback()
         assert c.scalar(ROW, p) == after
     return [
-        "saved root appends one phase and enters news on the original deadline",
+        *resume_results,
+        "saved root enters the next phase on the original deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",
         "replay preserves exact receipt; stale worker/fence cannot hand off",
         "daily attempt/success/actual/held and shared fee records unchanged",

@@ -110,11 +110,13 @@ malformed-input, exact-risk and unchanged-ACL checks; 40 quote/phase tests pass.
 Retained failures and prepared-rerun limits are at the same topic. The inactive
 first-checkpoint and saved-root handoff writers pass native atomic start/advance,
 rollback, fixed-byte replay and daily/shared accounting checks; 95 focused cases pass.
-A narrowed-coverage injection also proves atomic pause/fence and owner readback.
-Real expiry/reauthentication/resume and later-phase completion are still unverified.
-Positive persisted-v3 readback remains open. Old bytes and whole-plan session gates
-stay unchanged: the four-subject 3602s plan still exceeds fresh 3600s idle coverage.
-Phase-aware admission, source/model ownership, worker progression and final
+Narrowed coverage proves atomic pause/fence; saved-root continuation now passes
+native reauthorization with a second synthetic session, new-worker claiming,
+fixed next-phase clocks and unchanged accounting for no-B/one-profile paths.
+Natural expiry, later-phase completion and positive persisted-v3 readback remain
+open. Old bytes and whole-plan session gates stay unchanged: the four-subject
+3602s plan still exceeds fresh 3600s idle coverage. Phase-aware admission and
+reauthorization coverage, source/model ownership, worker progression and final
 publication remain unintegrated. Continue those owners on the current
 feature branch as one coherent delivery batch; no C runtime route, production
 activation or real collection is established. The topic owns retained failures,

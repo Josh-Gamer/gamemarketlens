@@ -1,4 +1,4 @@
-"""Native atomic C starts with synthetic sessions; no phase dispatch or resume proof."""
+"""Native C start/root continuation; no provider or final C publication proof."""
 
 from __future__ import annotations
 
@@ -62,10 +62,10 @@ def unchanged(c, p):
     ).one()
 
 
-def verify(c, proof, root_fixture):
+def verify(c, proof, root_fixture, renewal_proof, *, profiles=0):
     saved = c.begin_nested()
     c.execute(TOGGLE, dict(enabled=False))
-    policy, _ = current_policy(ongoing=True, profiles=0, histories=0)
+    policy, _ = current_policy(ongoing=True, profiles=profiles, histories=0)
     data = policy.model_dump(mode="json")
     data["revision"] = c.scalar(
         text("SELECT COALESCE(max(revision),0)+1 FROM gmi.uniform_research_policies")
@@ -267,7 +267,9 @@ def verify(c, proof, root_fixture):
         )
         == 0
     )
-    handoff_results = c_phase_handoff_cases.verify(c, p, command, attempt, root_fixture)
+    handoff_results = c_phase_handoff_cases.verify(
+        c, p, command, attempt, root_fixture, renewal_proof
+    )
     saved.rollback()
     return [
         *handoff_results,

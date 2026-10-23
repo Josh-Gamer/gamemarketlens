@@ -4,6 +4,9 @@ from sqlalchemy import text
 
 from game_market_intel.storage.postgresql import news_execution_rules as rules
 from game_market_intel.storage.postgresql import product_job_phase_handoff as handoff
+from game_market_intel.storage.postgresql import (
+    product_job_phase_resume as phase_resume,
+)
 from game_market_intel.storage.postgresql import product_job_phase_start as phase_start
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
     admit_artwork_catalog,
@@ -20,9 +23,11 @@ TRANSFORMS = {
     "start_product_job(uuid,uuid,uuid,bigint,timestamp with time zone,bytea)": (
         phase_start.start
     ),
-    "product_job_transition_guard()": lambda previous: handoff.transition(
-        phase_start.transition(previous)
+    "product_job_transition_guard()": lambda previous: phase_resume.transition(
+        handoff.transition(phase_start.transition(previous))
     ),
+    "product_job_resumable(gmi.product_jobs)": phase_resume.eligible,
+    "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
 }
 CONSTRAINT = text(
     "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
@@ -32,7 +37,7 @@ CONSTRAINT = text(
 )
 
 
-def verify(engine, proof, root_fixture):
+def verify(engine, proof, root_fixture, renewal_proof):
     passed = []
     with engine.connect() as c:
         admit_artwork_catalog(c)
@@ -54,6 +59,7 @@ def verify(engine, proof, root_fixture):
             for signature, definition in (
                 (phase_start.SIGNATURE, phase_start.INITIALIZE),
                 (handoff.SIGNATURE, handoff.HANDOFF),
+                (phase_resume.SIGNATURE, phase_resume.ENTER),
             ):
                 c.execute(text(definition))
                 c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
@@ -68,17 +74,26 @@ def verify(engine, proof, root_fixture):
             assert set(current) - set(previous) == {
                 phase_start.SIGNATURE,
                 handoff.SIGNATURE,
+                phase_resume.SIGNATURE,
             }
             for key, value in previous.items():
                 assert current[key][1:] == value[1:]
                 assert (current[key][0] != value[0]) == (key in TRANSFORMS)
-            for signature in (phase_start.SIGNATURE, handoff.SIGNATURE):
+            for signature in (
+                phase_start.SIGNATURE,
+                handoff.SIGNATURE,
+                phase_resume.SIGNATURE,
+            ):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "six replacements preserve ACLs; both internal writers remain ungranted"
+                "eight replacements preserve ACLs; three internal writers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
-            passed.extend(c_phase_start_cases.verify(c, proof, root_fixture))
+            for profiles in (0, 1):
+                cases = c_phase_start_cases.verify(
+                    c, proof, root_fixture, renewal_proof, profiles=profiles
+                )
+                passed.extend(f"profiles={profiles}: {case}" for case in cases)
         finally:
             tx.rollback()
         admit_artwork_catalog(c)
@@ -90,7 +105,7 @@ def verify(engine, proof, root_fixture):
         source_or_model_calls=0,
         fixture_scope="isolated role switches; synthetic root storage, not generation",
         not_verified=[
-            "phase-aware initial admission, real expiry/reauthentication and recovery",
+            "phase-aware initial admission, natural expiry and later-stage recovery",
             "completion/advance after research and canonical C publication",
             "whole-plan session guard still applies; four-subject C remains unadmitted",
             "C source/model results, worker composition and successor migration",

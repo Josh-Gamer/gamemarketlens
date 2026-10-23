@@ -1067,8 +1067,29 @@ checkpoint/quote/start cases pass. No main push, actual CI, provider call or
 production operation occurred. The owned container and empty network are removed
 after preserving evidence; prepared component proof does not accept the full worker.
 
-Remaining integration includes phase-aware initial admission, reauthorization/
-resume, later-phase custody/completion, current source and model owners, worker
+Saved-root continuation now passes PostgreSQL18.6 proof
+`gml-c-resume-c63fa1ca30fe/run-03`: a second synthetic application session
+reauthorizes and claims the same task, with one immutable next-phase entry and
+unchanged attempt/success/fee records. Both no-B and one-profile paths pass;
+old workers, receipt rewrites, cancellation, revoked policy and a dispatched tail
+are rejected. Remaining-budget/session refusals and a late-write fault roll back
+atomically. Eight predecessor functions retain ACLs; three internal writers stay
+ungranted; rollback restores SC42. The handoff's redundant remaining-budget check
+now reads validated `execution_seconds`, not the nonpersisted inventory property
+`total_seconds`. These inactive components do not change production behavior.
+
+This supersedes only run08's unverified reauthentication/resume status for the
+untouched saved-root boundary. Natural expiry, later-stage recovery and canonical
+C generation remain unverified. The local proof retains the synthetic storage/
+role-switch scope above; `prepared-02` independently used the restricted migration
+login. The first empty-network port failure and two verifier property-name failures
+(including one unchanged rerun after a wrong-path edit) remain with corrected
+results and hashes. Six-file Ruff/format and two-source-file mypy pass; prior 95
+pure cases are reused, not rerun. No CI, main push, provider or production call ran.
+The owned container and empty network are removed after preserving evidence.
+
+Remaining integration includes phase-aware initial admission and reauthorization
+coverage, later-phase custody/completion, current source and model owners, worker
 progression and final publication. Registration
 must recapture and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B

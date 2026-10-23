@@ -77,7 +77,7 @@ BEGIN
                 AT TIME ZONE 'UTC',format_value)) END);
     -- Even a pause cannot promise work that no longer fits the original total
     -- deadline. The recovery owner retains the saved root and real fee state.
-    IF stamp+make_interval(secs=>(value#>>'{inventory,total_seconds}')::integer
+    IF stamp+make_interval(secs=>job.execution_seconds
         -(value#>>'{inventory,phases,0,seconds}')::integer)>job.execution_deadline
     THEN RAISE EXCEPTION 'Remaining phases no longer fit the product deadline.'; END IF;
     content:=convert_to(value::text,'UTF8');
