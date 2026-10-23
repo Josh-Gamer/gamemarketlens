@@ -1031,8 +1031,23 @@ tests pass. Logs, result files and exact source hashes remain together; only thi
 batch's verified owned container and empty network were removed. No live source,
 model, production change, main push or actual CI ran for this component.
 
-Remaining integration includes the atomic checkpoint writer/pause/fence, current
-source and model owners, worker progression and final publication. Registration
+The inactive initial-checkpoint owner now atomically binds a v5 C plan, six-stage
+reservation and fixed first-phase receipt. Prepared PostgreSQL18.6 proof
+`gml-c-start-c945e0a6a0f0/run-07` passes start/readback, late-write rollback,
+byte-stable replay, stale-worker/fence and receipt-mutation rejection. Independent
+stored daily usage confirms one reservation, matching quote risk, no paid attempt,
+success or spend, and unchanged shared cost counters. Six exact existing functions
+retain their ACLs; one internal initializer has no runtime grant. Rollback restores
+SC42 and its original stage constraint. This is a single-subject, no-B, no-translation
+component proof under the unchanged whole-plan session guard, not a normal C worker
+or four-subject admission. Initial fixture/catalog/role setup failures, corrected
+results and source hashes remain in that proof directory. Four-file Ruff/format,
+two-source typing and 95 focused checkpoint/quote/start tests pass. The owned
+container and empty network were removed after preserving evidence. No new CI,
+main push, provider call or production operation ran.
+
+Remaining integration includes checkpoint completion/advance and atomic pause/fence,
+current source and model owners, worker progression and final publication. Registration
 must recapture and check this snapshot under its complete current authority. Only the new version
 may use a persisted strategy-phase deadline; the existing deadline is anchored to B
 collection creation and would otherwise be consumed by C. The no-collection
