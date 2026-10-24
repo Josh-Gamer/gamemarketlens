@@ -2133,6 +2133,47 @@ whole-worker integration, natural expiry/restart, successor installation and
 live acceptance remain unverified. No UI/PDF, material CI, main push, production
 change or live provider call occurred in this checkpoint.
 
+October24 UTC: paid C translation now reuses the existing owned service and
+saved presentation validator, with an inactive SQL reference that checks the
+same account/request, canonical original, target language, exact artifact and
+settled charge. Prospective final checkpoint validation rejects changed hashes
+or operation IDs. This extends the preceding checkpoint's paid-translation
+evidence only; native-language short circuit, final checkpoint writer and whole
+worker routing remain unfinished.
+
+The native run found a real successor defect: after C sealed an empty/known
+no-response news outcome, translation admission still demanded every preceding
+stage be settled. The narrow correction permits only the two unused news stages,
+only for a C translation, and only after rechecking the independent absence
+seal. Root/strategy evidence, identity, current phase/session/fence and unknown
+fees remain required. No absence is inferred from a label or a provider failure.
+
+Evidence: gml-c-translation-save-0d9aa257daaa retains 95 focused passes,
+seven-file Ruff/format and two-file strict typing. Native no-B/B runs passed
+88/110 overlapping records, each including eight paid-translation cases across
+reviewed/absent C, valid/partial analysis and valid/partial translation. Canonical
+completion counts only full results; original bytes and product-attempt counts
+remain unchanged, usable translations reopen, and actual metered charges match.
+Each saved reference rejects nine mismatches without mutation. The original
+source-failure/no-evidence proofs are reused, not reported as new passes.
+
+Failures remain recorded: Docker's internal network did not publish the requested
+loopback port; the task-owned network was corrected before database work. One
+test initially queried slot_released on the public receipt instead of its actual
+SQL column; it now independently reads that column. Native02 exposed the real
+absence/admission defect above. Native04 rejected the old outer lease after
+extended nested rollback testing. A focused run passed; then the verifier was
+corrected to run downstream acquisition/models/translation once in the primary
+branch, retaining reauthentication and post-reauth registration assertions.
+Native06 passed that combined selection without changing lease duration,
+timeouts, retries or product assertions. Formatting/read-locator errors are
+also retained. The unchanged projection/recovery suite was not rerun.
+
+Independent fresh read-only SQL confirmed exact SC42 catalog rollback before
+shutdown. This batch's owned container, exclusive volume and empty network were
+removed; logs, failures, readbacks and file hashes remain. No UI/PDF, complete
+material CI, main push, production adoption or real provider call is claimed.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

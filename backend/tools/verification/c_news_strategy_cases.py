@@ -243,6 +243,14 @@ def verify(c, p, captured, factory, quote, *, reviewed):
             results.append(verify_handoff(c, p, factory, quote, partial=partial))
             completion = OwnedProductCompletionService(factory)
             translation_planned = captured.execution.translation_cost is not None
+            if translation_planned:
+                from tools.verification.c_translation_reference_cases import (
+                    verify as verify_translation,
+                )
+
+                results.extend(
+                    verify_translation(c, p, factory, context, partial=partial)
+                )
             if partial or translation_planned:
                 try:
                     completion.finish(context, "zh-CN" if translation_planned else None)

@@ -100,10 +100,13 @@ completed prefixes and usable evidence. The inactive strategy handoff now verifi
 saved original/B/C/strategy custody and current policy atomically, then enters
 translation or final validation under fixed clocks. Translation coverage can
 pause/rebind without replay; valid partial analysis stays readable without full
-success. Focused and native no-B/B/translation-plan checks, accounting and exact
-SC42 rollback pass. The topic owns counts, reused proofs, failures and cleanup.
-Translation publication/final worker routing, runtime composition, expiry/
-recovery/admin/custody and SC43 catalog remain open. No current C material CI,
+success. Paid translation now has independently checked saved bytes, language,
+product binding and fees. A proven empty C outcome no longer blocks translation;
+its unused stages require the existing independent seal. No-B/B full and partial
+translation checks preserve originals and complete-success rules; exact SC42
+rollback passes. The topic owns counts, reused proofs, failures and cleanup.
+Native-language/final checkpoint handoff, worker routing, runtime composition,
+expiry/recovery/admin/custody and SC43 catalog remain open. No current C material CI,
 production activation, real source/model or complete product-flow acceptance
 is established.
 Continue these owners without repeating adopted A/B, capacity, artwork or

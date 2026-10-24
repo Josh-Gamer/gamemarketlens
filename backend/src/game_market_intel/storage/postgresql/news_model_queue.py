@@ -60,8 +60,13 @@ $news_operation$;
 
 
 def bind(previous: str) -> str:
-    return replace_once(
+    value = replace_once(
         previous,
+        "    charge jsonb; wanted text[]; preceding boolean:=true; selected integer:=0;",
+        "    charge jsonb; wanted text[]; preceding boolean:=true; selected integer:=0; news_absent boolean:=false;",
+    )
+    value = replace_once(
+        value,
         "\nBEGIN\n",
         """
 BEGIN
@@ -69,6 +74,26 @@ BEGIN
         RETURN gmi.bind_news_product_operation(p_owner,p_attempt,p_request,p_operation,p_bind);
     END IF;
 """,
+    )
+    value = replace_once(
+        value,
+        "    wanted:=CASE p_kind WHEN 'research' THEN ARRAY['extraction','synthesis']",
+        """    IF p_kind='translation' AND attempt.state#>>'{execution_budget,version}'='automatic-product-v4'
+       AND jsonb_typeof(attempt.state->'news_absence')='object' THEN
+        -- An independently sealed empty C source phase is not failed research.
+        -- Do not infer absence from a stage label or release uncertain charges.
+        SELECT gmi.product_job_news_reference(j,clock_timestamp())->>'kind'='news_absence'
+            INTO news_absent FROM gmi.product_jobs j
+            WHERE j.owner_user_id=p_owner AND j.request_id=p_attempt;
+    END IF;
+    wanted:=CASE p_kind WHEN 'research' THEN ARRAY['extraction','synthesis']""",
+    )
+    return replace_once(
+        value,
+        "        ELSIF selected=0 AND charge->>'state' IS DISTINCT FROM 'settled' THEN",
+        """        ELSIF selected=0 AND charge->>'state' IS DISTINCT FROM 'settled'
+            AND NOT(COALESCE(news_absent,false) AND charge->>'stage' IN('news_research','news_review')
+                AND charge->>'state'='no_evidence') THEN""",
     )
 
 

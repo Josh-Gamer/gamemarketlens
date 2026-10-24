@@ -176,7 +176,10 @@ def verify(c, p, proof, paused_content):
     assert c.scalar(ROW, p) == resumed
     from tools.verification.c_phase_collection_cases import verify as verify_collection
 
-    registered = verify_collection(c, current, receipt)
+    # Prove registration after reauthentication here. The primary collection
+    # branch covers the entire C/strategy/translation tail once; replaying that
+    # unrelated tail inside this savepoint restores an elapsed outer lease.
+    registered = verify_collection(c, current, receipt, downstream=False)
     assert c.scalar(ROW, p) == resumed
     assert c.execute(ACCOUNTING, p).one() == accounting
     return [
