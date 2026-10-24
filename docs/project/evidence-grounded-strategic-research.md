@@ -2313,6 +2313,44 @@ No UI/PDF, material CI/main push, production or live provider action ran.
 Successor installation/admission, full worker/restart and real C acceptance remain
 open; this checkpoint does not change supported/adopted public/runtime limits.
 
+October24 UTC installer/catalog checkpoint: C's foundation, phase transforms
+and finite runtime grants now have production-owned installers. Both native
+verifiers invoke those installers instead of carrying a separate assembly.
+The atomic SC42-to-SC43 candidate retains the existing close/drain gates, lock/
+statement limits, four password-helper guards and caller-owned rollback.
+It installs five private tables and50 new functions; C policy, quotas, old plans
+and data are not activated or rewritten.
+
+Evidence `gml-c-successor-install-de41ea63c1ae`: the full candidate capture on
+PostgreSQL18.6 produced120 tables,991 columns,1945 constraints,242 indexes,
+265 policies and310 function signatures (309 names), with362 relations and33
+triggers. Frozen full/compact fingerprints and one-overflow bounds are in
+`news_product_catalog.py`; expected hashes are not learned at runtime.
+Native faults reject enabled research/queue controls and a changed predecessor
+before installation. Seven successor mutations (RLS, table/function ACLs,
+search path, added function/column and disabled triggers) are rejected.
+Restricted authentication/runtime roles can independently check the catalog;
+no application table access or temporary schema CREATE remains.
+
+The existing no-B/original-language and B/paid-translation scenarios pass165/197
+overlapping records against the extracted installers. All existing rows survive
+candidate installation/rollback. Focused123 tests pass in13.067s with no failures,
+errors or skips, including36 malformed-catalog cases and source blocking,
+ordinary failure, sole-substantive-survivor and no-evidence behavior. Nine files
+pass Ruff/format and six source/test files pass strict typing. Initial format/
+lint failures, an installer-extraction locator error and the native verifier's
+missing SELECT are retained; the corrected independent verifier passed.
+A fresh read-only connection confirms exact SC42 rollback before removal of
+only this batch's labelled container, volume and empty network; logs remain.
+
+The catalog/installer is verified but not yet an Alembic head or registered
+application capability. Committed migration, complete consumer admission,
+native whole-worker/expiry/restart, admin/custody and real C acceptance remain
+open. Full local suites are NOT RERUN — material CI-owned at coherent delivery;
+no new UI/PDF, main push, material CI, production or live provider action ran.
+Prior interface/composition evidence remains applicable. Public/runtime guides
+stay unchanged because this candidate is not adopted or supported there.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

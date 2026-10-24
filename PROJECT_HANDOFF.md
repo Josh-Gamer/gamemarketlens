@@ -105,14 +105,15 @@ and exact SC42 rollback evidence remain separate from these routing tests.
 
 Application construction shares the source gate, model queue, phase clock and
 recovery notification with C, behind a separately validated news capability.
-The candidate now installs thirteen finite runtime entries, retaining guarded
-bodies and no direct table grants. Restricted-role checkpoint/owner isolation and
-root handoff passed inside the isolated no-B/B runs; their165/197 scenario records
-overlap. The topic owns91 additional focused passes and exact SC42 rollback/
-cleanup evidence. The current registry still grants no news capability.
-Whole-worker native execution, natural expiry/restart, admin/custody and the
-SC43 catalog remain open. This is a local feature checkpoint, not material CI,
-production activation, live source/model or complete product-flow acceptance.
+Production-owned installers now compose the candidate C schema and its finite
+runtime entries. Exact SC43 full/compact catalog capture, close/drain refusal,
+seven catalog-drift checks,165/197 overlapping native scenario records and123
+focused tests pass. Independent SC42 rollback and task-owned cleanup pass;
+the topic retains failures and precise scope. Alembic/application registration,
+whole-worker native execution, natural expiry/restart and admin/custody remain
+open. The current registry still grants no news capability. This local feature
+checkpoint is not material CI, production activation, live source/model or
+complete product-flow acceptance.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 
