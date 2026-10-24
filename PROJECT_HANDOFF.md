@@ -160,9 +160,15 @@ Inactive native C fee dispatch/receipts, known settlement and unknown-risk isola
 now pass 358 native groups plus 121 focused tests. Running admission preserves
 saved input/bindings and fixed clocks after the first stage; no extra attempt or
 full success is counted. Exact SC42 rollback/independent readback passed.
-Runtime atomic registration/daily-claim composition, later cost reconciliation,
-reviewed publication, completion, whole-worker continuation, deletion/custody
-cleanup and the successor migration remain open. No C transport or live use passed.
+Inactive application dispatch now commits fees, request receipts and daily claims
+before transport; lost commit acknowledgement grants no call. Known settlement
+and closure preserve original ownership. C's first model reports extraction while
+its logical stage remains distinct. 228 focused tests and 363 native groups pass;
+independent SC42 rollback/readback and scoped resource cleanup passed.
+Mocked-UoW transport and native repository proofs are separate: real-UoW C
+reservation/dispatch composition, later cost reconciliation, reviewed publication,
+completion, whole-worker continuation, deletion/custody cleanup and the successor
+migration remain open. No C live use or whole-worker acceptance passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact

@@ -743,7 +743,7 @@ class PostgresqlDailyProductRepository:
                     else "translation"
                     if kind == "translation"
                     else "extraction"
-                    if execution.stage == "extraction"
+                    if binding.stage == "extraction"
                     else "synthesis"
                 )
                 PostgresqlProductJobRepository(

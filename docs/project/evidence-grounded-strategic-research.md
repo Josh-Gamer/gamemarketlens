@@ -1501,8 +1501,31 @@ Prior source-stall/single-survivor evidence remains valid. No live call, product
 change or main/CI delivery ran. Logs and hashes are retained; this batch's owned
 database and empty labelled network were removed, keeping the cached image.
 
-Remaining integration includes the atomic runtime C fee/registration/daily-claim
-adapter, later unknown-cost reconciliation/recovery owners and catalog admission,
+October24 UTC: the inactive application adapter now commits C fee dispatch,
+request registration and the logical daily claim together before transport.
+Known settlement shares its transaction with daily accounting; lost commit
+acknowledgements grant no call or no-call-release proof. It accepts one exact
+reserved operation and never acquires source/model capacity itself. C's first
+model now reports extraction rather than synthesis, while logical C stages and
+root accounting stay distinct.
+
+Evidence: gml-c-atomic-142a779e9e7d has 228 focused tests, including transaction
+faults, two-role synthetic transport, source waits/failures and retained single-source
+inputs; six-file Ruff/format and three-source strict typing pass. Run02 passes
+363 native groups, adding actual repository SQL for exact binding and both fees
+across five paths. Native daily claims remain typed fixtures; mocked-UoW atomic
+transport tests do not establish whole-worker/database commit composition.
+The initial unit check expected the inner cost exception instead of the provider
+wrapper; both are now asserted at their correct boundary. Native run01 retains
+a test-only mixed invocation/settlement argument failure, corrected without
+changing product rules. Independent readback restores SC42, five absent candidate
+tables, exact kind constraints and zero fixture fee/risk occupancy. Prior six
+stall and six single-survivor joint proofs are reused. No provider/production,
+main push, actual CI or new browser/PDF acceptance occurred. Logs, hashes and
+corrections are retained; the owned database and empty network were removed.
+
+Remaining integration includes real-UoW C reservation/registration/daily-claim
+composition, later unknown-cost reconciliation/recovery owners and catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may

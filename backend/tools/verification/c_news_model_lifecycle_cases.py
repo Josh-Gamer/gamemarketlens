@@ -7,12 +7,17 @@ import json
 from uuid import uuid4
 
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from game_market_intel.daily_product_usage import (
     ProductAttempt,
     ProductExecutionBinding,
 )
 from game_market_intel.research_reports.model_execution import ModelRequestBinding
+from game_market_intel.research_reports.news_provider import NewsModelBinding
+from game_market_intel.storage.postgresql.news_cost_execution import (
+    PostgresqlNewsModelCostRepository,
+)
 from tools.verification.c_news_cost_recovery_cases import EXPIRE, REAP, RECOVERED
 from tools.verification.c_news_model_cost_cases import COST, ROW, TICKET, encode
 from tools.verification.c_news_model_queue_cases import BIND
@@ -82,6 +87,35 @@ def verify(c, p, prepared):
     row = c.execute(ROW, p).one()
     ticket = c.execute(TICKET, p).one()
     expected = encode([r.model_dump(mode="json") for r in prepared.records])
+    # Actual repository SQL with isolated savepoint ownership. Daily claim is
+    # still the explicit typed fixture: whole runtime composition is not claimed.
+    with Session(bind=c, join_transaction_mode="create_savepoint") as session:
+        repository = PostgresqlNewsModelCostRepository(
+            session, p["owner"], lambda: None
+        )
+        frozen = NewsModelBinding.model_validate_json(p["binding"])
+        for index, stage in enumerate(("extraction", "synthesis"), 1):
+            repository.require_binding(frozen)
+            args = arguments(p, stage)
+            repository.command(frozen, "dispatch", stage)
+            assert c.scalar(RECORD, args) is True
+            claim(c, args)
+            c.scalar(COMPLETE, args)
+            observe(c, args)
+            repository.command(frozen, "settle", stage, index)
+            repository.command(frozen, "settle", stage, index)
+            c.scalar(COMPLETE, args | dict(model=None, amount=index))
+        repository.require_binding(frozen)
+        repository.command(frozen, "close")
+        repository.command(frozen, "close")
+        assert c.execute(COST, p).one() == (
+            owner[0] + 3,
+            owner[1] - row[1] - row[2],
+            owner[2] - 1,
+        )
+        session.rollback()
+    assert c.execute(ROW, p).one() == row
+    assert c.execute(ACCOUNTING, p).one() == initial
     first = arguments(p, "extraction")
     second = arguments(p, "synthesis")
     close = p | dict(action="close", stage=None, amount=None)
@@ -311,6 +345,7 @@ def verify(c, p, prepared):
     assert c.execute(COST, p).one() == owner
     assert c.execute(ACCOUNTING, p).one() == initial
     return [
+        "C repository reads exact binding and executes both fees without raw rows",
         "C dispatch preserves saved custody/fixed cutoff and rejects stale authority",
         "C native fees/daily settlement preserve one attempt and no success",
         "C known settlement is idempotent; late counter fault rolls back atomically",
