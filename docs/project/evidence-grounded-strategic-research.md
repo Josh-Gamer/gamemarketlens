@@ -2237,6 +2237,32 @@ or live provider call ran. Whole-worker routing/composition, natural expiry/rest
 successor installation and live acceptance remain open; public/source/runtime
 guides need no change because no supported or adopted boundary changed.
 
+October24 UTC routing checkpoint: `OwnedProductReportPhases` now composes the
+existing root/optional B/C owners, saved artwork, strategy, paid/native language
+and canonical completion. The BFF operation accepts an explicitly injected owner;
+v5 without that owner is refused rather than sent through the old A/B sequence.
+Runtime installation remains pending. Account/request/fee binding, fixed clocks,
+independent saved-artifact validation and complete-success rules are unchanged.
+Verified empty C continues to strategy; partial strategy still reaches language
+completion without becoming full success. Settled stages never replay; only an
+acknowledged authentication pause returns control after releasing the worker.
+
+Evidence `gml-c-worker-routing-1792851344295`: 272 focused tests passed, including
+actual BFF routing, owned phase/source/worker regression, paid/native language,
+reauthenticated continuation and the existing per-source failure, sole substantive
+survivor, all-evidence-missing and transport-timeout guards. Five changed Python
+files pass Ruff/format and focused strict typing; complete suites remain CI-owned.
+Initial new BFF fixtures failed on nested event-loop preparation and a mismatched
+fake callback signature; corrected fixture wiring passes without weakening product
+guards. Formatting/lint, initial focused typing import-path and metadata-preflight
+lookup errors remain in the evidence, not concealed as product passes.
+
+No database/container, UI/PDF, live source/model, production or main/CI operation
+ran in this checkpoint. Prior SQL custody/rollback evidence is reused unchanged;
+whole-worker native execution and runtime composition, natural expiry/restart,
+successor installation and live acceptance remain open. Public/source/runtime
+guides need no change because no supported or adopted boundary changed.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

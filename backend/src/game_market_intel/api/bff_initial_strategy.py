@@ -54,6 +54,21 @@ def _initial_request(
     )
 
 
+def initial_competition_request(
+    runtime: BffReportHistoryRuntime, product: ProductStart, report_id: str
+) -> CompetitionRequest:
+    """Rebuild the frozen saved-report request without collecting sources."""
+    request = _initial_request(runtime, product, report_id)
+    payload = {**request.model_dump(), "version": "strategic-competition-request-v1"}
+    if product.automatic_plan is not None:
+        policy = product.automatic_plan.policy
+        payload.update(
+            maximum_comparisons=policy.maximum_comparisons,
+            history_days=policy.history_days,
+        )
+    return CompetitionRequest.model_validate(payload)
+
+
 async def execute_initial_product_strategy(
     runtime: BffReportHistoryRuntime,
     product: ProductStart,
@@ -77,15 +92,9 @@ async def execute_initial_product_strategy(
     strategy = runtime.strategy
     if strategy is None or strategy.competition is None:
         raise ResearchCostUnavailable()
-    request = await await_worker(partial(_initial_request, runtime, product, report_id))
-    payload = {**request.model_dump(), "version": "strategic-competition-request-v1"}
-    if product.automatic_plan is not None:
-        policy = product.automatic_plan.policy
-        payload.update(
-            maximum_comparisons=policy.maximum_comparisons,
-            history_days=policy.history_days,
-        )
-    competitive = CompetitionRequest.model_validate(payload)
+    competitive = await await_worker(
+        partial(initial_competition_request, runtime, product, report_id)
+    )
     result = await strategy.competition.execute(
         product,
         report_id,

@@ -95,25 +95,19 @@ retain actual response headers; acknowledged included-price B/C transport failur
 have consumed no-response outcomes, without invented evidence or provider retries.
 Unknown commits/model fees and IGDB token custody remain protected.
 
-The source-phase coordinator advances root/optional B/C to strategy, retaining
-completed prefixes and usable evidence. The inactive strategy handoff now verifies
-saved original/B/C/strategy custody and current policy atomically, then enters
-translation or final validation under fixed clocks. Translation coverage can
-pause/rebind without replay; valid partial analysis stays readable without full
-success. Paid translation now has independently checked saved bytes, language,
-product binding and fees. A proven empty C outcome no longer blocks translation;
-its unused stages require the existing independent seal. The final paid-language
-checkpoint now commits atomically; reentry before or after that receipt reuses
-saved translation under its original clock without redispatch or counting success.
-No-B/B full and partial checks preserve originals, fees and complete-success
-rules; exact SC42 rollback passes. Proven original-language receipts now close
-the unused translation phase without a model, invented charge or full-success
-mark. Single-substantive-source and ordinary-failure regressions pass; reviewed/
-absent C and partial analysis retain their independent completion decision.
-The topic owns evidence, failures and cleanup. Worker routing, runtime composition,
-natural expiry/restart, admin/custody and SC43 catalog remain open. No current C
-material CI, production activation, real source/model or complete product-flow
-acceptance is established.
+The injected report-phase coordinator now joins root/optional B/C, saved artwork,
+strategy, paid/native language and canonical completion through the actual BFF
+operation. Typed receipts retain the same account/request/fees and fixed phase
+clocks. A verified C absence continues; settled stages are not dispatched again.
+Only acknowledged authentication pauses release the worker; valid partial content
+remains saved without a complete-success count. The existing inactive SQL handoffs
+and exact SC42 rollback evidence remain separate from these routing tests.
+
+The topic owns 272 focused passes, five-file typing/lint, retained fixture failures
+and prior native evidence. Runtime installation and whole-worker native execution,
+natural expiry/restart, admin/custody and SC43 catalog remain open. This is a local
+feature checkpoint, not material CI, production activation, live source/model or
+complete product-flow acceptance.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

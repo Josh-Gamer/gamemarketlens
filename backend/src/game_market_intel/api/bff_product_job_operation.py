@@ -19,6 +19,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
 from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_initial_strategy import (
     execute_initial_product_strategy,
+    initial_competition_request,
 )
 from game_market_intel.api.bff_product_job_artwork import prepare_product_artwork
 from game_market_intel.api.bff_report_continuation_runtime import (
@@ -42,6 +43,10 @@ from game_market_intel.research_reports.report_history_validation import (
 )
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.translation_revision import TranslationMode
+from game_market_intel.services.owned_product_phase import ProductPhaseProgress
+from game_market_intel.services.owned_product_report_phases import (
+    OwnedProductReportPhases,
+)
 from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.services.report_regeneration_intents import (
     RegenerationIntentBinding,
@@ -58,9 +63,12 @@ class BffProductJobOperation:
         self,
         runtime: BffDirectResearchRuntime,
         continuation: BffReportContinuationRuntime | None = None,
+        *,
+        report_phases: OwnedProductReportPhases | None = None,
     ) -> None:
         self._runtime = runtime
         self._continuation = continuation
+        self._report_phases = report_phases
 
     def __repr__(self) -> str:
         return "BffProductJobOperation()"
@@ -96,9 +104,14 @@ class BffProductJobOperation:
 
     async def __call__(
         self, claim: ProductJobClaim, product: ProductStart, cancelled: Event
-    ) -> None:
+    ) -> ProductPhaseProgress | None:
         self._check(claim, product, cancelled)
         command = claim.stored.command
+        if (
+            product.automatic_plan is not None
+            and product.automatic_plan.version == "automatic-research-plan-v5"
+        ):
+            return await self._phased_report(claim, product, cancelled)
         language: ReportLanguage | None = None
         if isinstance(command, ReportJobCommand):
             if product.resumed:
@@ -217,6 +230,70 @@ class BffProductJobOperation:
             raise ResearchCostUnavailable()
         # Reopens and validates exact saved stages before any complete-success count.
         await await_worker(partial(products.completion.finish, claim.context, language))
+        return None
+
+    async def _phased_report(
+        self, claim: ProductJobClaim, product: ProductStart, cancelled: Event
+    ) -> ProductPhaseProgress | None:
+        phases, strategy = self._report_phases, self._runtime.history.strategy
+        command = claim.stored.command
+        if (
+            phases is None
+            or strategy is None
+            or not isinstance(command, ReportJobCommand)
+        ):
+            # A C plan must never silently use the old A/B sequence.
+            raise ResearchCostUnavailable()
+
+        async def saved(current: ProductStart) -> None:
+            report, digest = await await_worker(
+                partial(self._saved_original, claim, current)
+            )
+            self._check(claim, current, cancelled)
+            await await_worker(
+                partial(
+                    prepare_product_artwork,
+                    self._runtime.history,
+                    claim.context.owner_user_id,
+                    report,
+                    digest,
+                    cancelled,
+                    partial(self._check, claim, current, cancelled),
+                ),
+                on_cancel=cancelled.set,
+            )
+
+        async def translate(report: str, digest: str) -> None:
+            language = command.report_language
+            if language is None:
+                raise ResearchCostUnavailable()
+            await await_worker(
+                partial(
+                    self._translate,
+                    claim.context.owner_user_id,
+                    report,
+                    digest,
+                    language,
+                    None,
+                    "add",
+                    cancelled,
+                    initial=True,
+                ),
+                on_cancel=cancelled.set,
+            )
+
+        return await phases.execute(
+            claim,
+            product,
+            generate_original=partial(self._report, claim, product, cancelled),
+            request_for=partial(initial_competition_request, self._runtime.history),
+            prepare_saved=saved,
+            translate=translate,
+            client_factory=strategy.client_factory,
+            cancelled=cancelled.is_set,
+            check=partial(self._check, claim, product, cancelled),
+            on_response=diagnostic_provider_response,
+        )
 
     @staticmethod
     def _needs_stage(product: ProductStart, stage: str) -> bool:
