@@ -16,8 +16,12 @@ CREATE TABLE gmi.news_model_operations (
     policy jsonb NOT NULL CHECK(policy=binding->'cost'),
     extraction_reserved bigint NOT NULL CHECK(extraction_reserved BETWEEN 1 AND 9000000000000000),
     synthesis_reserved bigint NOT NULL CHECK(synthesis_reserved BETWEEN 1 AND 9000000000000000),
-    extraction_state text NOT NULL DEFAULT 'reserved' CHECK(extraction_state IN('reserved','released')),
-    synthesis_state text NOT NULL DEFAULT 'reserved' CHECK(synthesis_state IN('reserved','released')),
+    extraction_state text NOT NULL DEFAULT 'reserved' CHECK(extraction_state IN('reserved','dispatched','settled','released')),
+    synthesis_state text NOT NULL DEFAULT 'reserved' CHECK(synthesis_state IN('reserved','dispatched','settled','released')),
+    extraction_spent bigint CHECK(extraction_spent BETWEEN 0 AND extraction_reserved),
+    synthesis_spent bigint CHECK(synthesis_spent BETWEEN 0 AND synthesis_reserved),
+    CHECK((extraction_state='settled')=(extraction_spent IS NOT NULL)),
+    CHECK((synthesis_state='settled')=(synthesis_spent IS NOT NULL)),
     closed boolean NOT NULL DEFAULT false,
     slot_released boolean NOT NULL DEFAULT false,
     session_id uuid NOT NULL,
@@ -32,14 +36,15 @@ CREATE TABLE gmi.news_model_operations (
     CHECK(binding->>'owner_user_id' IS NOT DISTINCT FROM owner_user_id::text),
     CHECK(binding->>'attempt_id' IS NOT DISTINCT FROM attempt_id::text),
     CHECK(binding->>'operation_id' IS NOT DISTINCT FROM operation_id::text),
-    CHECK(closed=slot_released AND closed=(closed_at IS NOT NULL)),
-    CHECK(closed=(extraction_state='released') AND closed=(synthesis_state='released'))
+    CHECK((NOT slot_released OR closed) AND closed=(closed_at IS NOT NULL)),
+    CHECK(NOT closed OR (extraction_state<>'reserved' AND synthesis_state<>'reserved')),
+    CHECK((extraction_state<>'released' AND synthesis_state<>'released') OR closed)
 );
 ALTER TABLE gmi.news_model_operations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gmi.news_model_operations FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON gmi.news_model_operations FROM PUBLIC;
 GRANT SELECT,INSERT ON gmi.news_model_operations TO gmi_auth_function_owner;
-GRANT UPDATE(extraction_state,synthesis_state,closed,slot_released,closed_at)
+GRANT UPDATE(extraction_state,synthesis_state,extraction_spent,synthesis_spent,closed,slot_released,closed_at)
     ON gmi.news_model_operations TO gmi_auth_function_owner;
 CREATE POLICY news_model_internal ON gmi.news_model_operations TO gmi_auth_function_owner
     USING(true) WITH CHECK(true);

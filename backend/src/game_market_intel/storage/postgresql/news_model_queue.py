@@ -36,7 +36,12 @@ BEGIN
     IF NOT p_bind THEN
         IF linked.owner_user_id IS DISTINCT FROM p_owner OR linked.attempt_id IS DISTINCT FROM p_attempt
         THEN RAISE EXCEPTION 'News operation binding unavailable.'; END IF;
-        PERFORM gmi.require_news_model_input(p_owner,p_attempt,300);
+        IF EXISTS(SELECT 1 FROM gmi.news_model_operations WHERE owner_user_id=p_owner
+            AND attempt_id=p_attempt AND operation_id=p_operation) THEN
+            PERFORM gmi.read_running_news_model_input(p_owner,p_attempt);
+        ELSE
+            PERFORM gmi.require_news_model_input(p_owner,p_attempt,300);
+        END IF;
         RETURN true;
     END IF;
     IF linked.operation_id IS NOT NULL OR EXISTS(SELECT 1 FROM gmi.daily_product_operations

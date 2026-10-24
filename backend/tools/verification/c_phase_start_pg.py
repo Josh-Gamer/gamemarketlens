@@ -9,10 +9,15 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
 from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import (
+    news_model_continuation as news_continue,
+)
 from game_market_intel.storage.postgresql import news_model_cost as news_cost
 from game_market_intel.storage.postgresql import (
     news_model_cost_recovery as news_recovery,
 )
+from game_market_intel.storage.postgresql import news_model_execution as news_execution
+from game_market_intel.storage.postgresql import news_model_lifecycle as news_lifecycle
 from game_market_intel.storage.postgresql import news_model_queue as news_queue
 from game_market_intel.storage.postgresql import news_model_records as news_records
 from game_market_intel.storage.postgresql import news_plan_time as news_time
@@ -67,6 +72,10 @@ NEWS_HELPERS = (
     (news_queue.SIGNATURE, news_queue.BIND),
     (news_cost.RESERVE_SIGNATURE, news_cost.RESERVE),
     (news_recovery.CLOSE_SIGNATURE, news_recovery.CLOSE),
+    (news_continue.PROGRESS_SIGNATURE, news_continue.PROGRESS),
+    (news_continue.KNOWN_SIGNATURE, news_continue.KNOWN),
+    (news_continue.INPUT_SIGNATURE, news_continue.INPUT),
+    (news_lifecycle.SIGNATURE, news_lifecycle.COMMAND),
 )
 
 TRANSFORMS = {
@@ -105,7 +114,9 @@ TRANSFORMS = {
         lambda prior: news_queue.bind(model_phase.bind(prior))
     ),
     "require_product_job_operation(uuid,text,uuid,boolean)": (
-        lambda prior: news_queue.operation(model_phase.operation(prior))
+        lambda prior: news_continue.operation(
+            news_queue.operation(model_phase.operation(prior))
+        )
     ),
     "model_queue_command(uuid,text,uuid,text)": news_queue.queue,
     "daily_product_operations_fenced(uuid,uuid)": lambda prior: news_recovery.fenced(
@@ -113,7 +124,13 @@ TRANSFORMS = {
     ),
     "guard_model_risk_reservation()": news_recovery.risk,
     "guard_model_queue()": news_recovery.queue,
-    "reap_model_queue()": news_recovery.reap,
+    "reap_model_queue()": lambda prior: news_execution.reap(news_recovery.reap(prior)),
+    "model_execution_item(uuid,text,uuid)": news_execution.item,
+    "record_model_execution(uuid,text,uuid,text,jsonb,jsonb)": news_execution.record,
+    "release_model_execution(uuid,text,uuid)": news_execution.release,
+    "record_bound_daily_product(uuid,uuid,text,text,uuid,text,jsonb,bigint)": (
+        news_execution.completion
+    ),
     "require_product_job_source(uuid,uuid,text)": lambda prior: news_source.source(
         source_phase.source(prior)
     ),
@@ -168,9 +185,9 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
                 "ORDER BY conname"
             ),
-            dict(names=list(news_queue.CONSTRAINTS)),
+            dict(names=list(news_queue.CONSTRAINTS + news_execution.CONSTRAINTS)),
         ).all()
-        assert len(queue_constraints) == 2
+        assert len(queue_constraints) == 5
         assert all("news" not in row[1] for row in queue_constraints)
         assert "news-" not in source_constraint
         assert "strategic-competition-plan-v6" in collection_constraint
@@ -191,6 +208,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.execute(text(absence.DDL))
             c.execute(text(news_queue.DDL))
             c.execute(text(news_cost.DDL))
+            c.execute(text(news_execution.DDL))
             # Match existing migration ownership: temporary trigger-installer
             # grants only, removed before any restricted application checks.
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
@@ -284,7 +302,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 )
             ).one() == (True, True)
             passed.append(
-                "30 replacements preserve ACLs; 26 candidate helpers ungranted"
+                "34 replacements preserve ACLs; 30 candidate helpers ungranted"
             )
             passed.append(
                 "C fees retain forced RLS and no runtime/operator table grant"
@@ -319,11 +337,11 @@ def verify(engine, proof, root_fixture, renewal_proof):
                     "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
                     "ORDER BY conname"
                 ),
-                dict(names=list(news_queue.CONSTRAINTS)),
+                dict(names=list(news_queue.CONSTRAINTS + news_execution.CONSTRAINTS)),
             ).all()
             == queue_constraints
         )
-        passed.append("exact SC42 functions and five constraints restored by rollback")
+        passed.append("exact SC42 functions and eight constraints restored by rollback")
     return dict(
         passed=passed,
         production_adoption=False,

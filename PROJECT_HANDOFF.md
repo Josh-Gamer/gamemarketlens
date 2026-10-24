@@ -156,8 +156,13 @@ Earlier source isolation, fencing/cancellation and SC42 rollback evidence remain
 Undispatched C fees now bind exact saved inputs after queue claim; 114 focused
 tests and 333 native groups cover budgets, unknown-risk refusal, atomic release,
 injected expiry and unchanged daily accounting. Independent SC42 readback passed.
-Actual C dispatch/settlement/recovery, reviewed publication, completion, whole-worker
-continuation, deletion/custody cleanup and the successor migration remain open.
+Inactive native C fee dispatch/receipts, known settlement and unknown-risk isolation
+now pass 358 native groups plus 121 focused tests. Running admission preserves
+saved input/bindings and fixed clocks after the first stage; no extra attempt or
+full success is counted. Exact SC42 rollback/independent readback passed.
+Runtime atomic registration/daily-claim composition, later cost reconciliation,
+reviewed publication, completion, whole-worker continuation, deletion/custody
+cleanup and the successor migration remain open. No C transport or live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact

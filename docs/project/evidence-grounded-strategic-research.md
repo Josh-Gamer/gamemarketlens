@@ -1473,7 +1473,36 @@ production or main/CI operation ran; this is not paid C dispatch acceptance.
 Logs and source hashes are retained; only this batch's database and verified
 empty labelled network were removed, preserving the cached PostgreSQL image.
 
-Remaining integration includes C model dispatch/settlement and unknown recovery,
+October24 UTC: inactive native C fee dispatch, exact request registration, known
+settlement, closure and bounded unknown-risk isolation now reuse the shared
+execution owners. Running checks retain saved evidence/session/request bindings
+and the original 270-second model clock; they no longer demand untouched C stages
+or another full 300-second window after the first call. The initial queue and
+reservation headroom checks remain. Both C stages retain one product attempt;
+neither these receipts nor fee settlement publish a successful report.
+
+Evidence: gml-c-lifecycle-bbc430461543 has 121 focused tests and 358 native groups
+(run06; run04/05 also passed before the final custody/cutoff/binding checks).
+It covers first and review-stage unknown fees, terminal release, risk isolation,
+injected expiry, duplicate refusal, revoked/stale authority, missing retained
+evidence, immutable settlement and late counter rollback across five paths.
+Daily claims are explicitly typed fixtures; bound invocation/settlement and fee
+commands are real restricted SQL. This is not runtime transport/claim atomicity,
+provider usage verification, natural expiry or complete C acceptance.
+Run01 preserves a new SQL CASE syntax defect; run02 preserves an outdated test
+assumption that unknown execution could not release its permit. Current-catalog
+readback confirmed bounded isolation and exposed the missing C reserve mapping,
+now corrected for both stages. Run03 preserves the old risk-status expectation;
+the assertion now checks the actual SC42 cooldown. No protection was relaxed.
+Eight-file Ruff/format and five-source strict typing pass. The native verifier
+restores all eight changed constraints and exact functions/ACLs. Independent
+readback confirms SC42, five kind constraints, absent candidate state and zero fees.
+Prior source-stall/single-survivor evidence remains valid. No live call, production
+change or main/CI delivery ran. Logs and hashes are retained; this batch's owned
+database and empty labelled network were removed, keeping the cached image.
+
+Remaining integration includes the atomic runtime C fee/registration/daily-claim
+adapter, later unknown-cost reconciliation/recovery owners and catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may
