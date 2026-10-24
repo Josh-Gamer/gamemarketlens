@@ -1345,12 +1345,29 @@ Eleven-file Ruff/format and six-file typing pass. Eleven source/test hashes were
 independently reread; final database logs were saved before removing only this
 task's container and now-empty network. Existing independent evidence is retained.
 
-This closes successful source-projection storage as an isolated component, not
-canonical C report publication or automatic continuation. Final outcome validation
-must consume this sealed representation without needing discarded unpermitted
-prose; phase absence/model completion, worker recovery, report deletion/custody
-cleanup and the complete successor migration remain integration gates. No runtime
-route, production migration, UI, actual CI/main push or live provider ran.
+October24 UTC: final C outcome validation now accepts the permission-filtered
+projection captured through the owned restricted reader, without recollection or
+discarded unpermitted prose. Complete known-journal capture compares both journal
+reads and every successful projection's observation, source and snapshot seals;
+missing bytes or changed observations cannot silently become zero evidence.
+Final creation rederives the automatic binding, all permitted items and exact
+model/output or unused-stage absence proof. The final SQL publication owner must
+still recapture these seals atomically; this pure validation grants no dispatch.
+
+The gml-c-saved-projection-5af2a5235efb evidence records 76 affected tests and
+207 native groups with exact SC42 function/ACL/three-constraint rollback. Cases
+include a failed target plus a substantive competitor, safe timeout/queue/upstream
+omission, unpermitted-feed redaction, execution-expired saved reads, and rejection
+of missing/changed evidence or forged zero counts. No ordinary omission loses the
+root, repeats a product attempt, promotes full success or clears unknown costs.
+Five native paths capture the known inventory before/after policy shutdown,
+including renewed authentication. Seven-file Ruff/format and six-file typing pass;
+initial formatting failures and the test fixture's union-type error are retained.
+Seven source/test hashes were independently read back; database logs remain,
+and only this batch's database and empty labelled network were removed.
+No runtime route, production change, actual CI/main push or live provider ran.
+The earlier six stalled-source and six single-survivor joint-flow proofs remain
+applicable. Whole-worker completion and canonical C publication are still open.
 
 Remaining integration includes news-phase completion, original-only worker
 progression, later model continuation and final publication. Only the new version may

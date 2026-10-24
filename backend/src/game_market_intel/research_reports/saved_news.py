@@ -42,6 +42,9 @@ from game_market_intel.research_reports.news_collection_completion import (
     NewsProjectionOutcome,
     verify_news_absence,
 )
+from game_market_intel.research_reports.news_projection_custody import (
+    RetainedNewsProjection,
+)
 from game_market_intel.research_reports.news_provider import NewsModelBinding
 from game_market_intel.research_reports.news_review import NewsEventArtifact
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
@@ -106,9 +109,10 @@ class NewsSaveEvidence:
     """Exact separately captured runtime evidence, never browser input.
 
     Pre-C attempt is the actual pre-dispatch snapshot, not a reset final attempt.
-    Projections are required ephemeral validation inputs; this module does not
-    persist unpermitted feed prose. A durable source owner must retain an approved
-    verification representation before claiming equivalent saved-read validation.
+    Projections may be transient complete responses or the permission-filtered
+    representation independently read from the durable source owner. This pure
+    value does not authenticate that capture or reconstruct withheld prose. The
+    final publication owner must recapture the same journal/projection seals.
     Creation without projections/output seals fails closed. Normal saved reads
     use a separately captured journal seal, not discarded unpermitted prose.
     """
@@ -122,7 +126,7 @@ class NewsSaveEvidence:
     candidate_receipts: tuple[CollectionReceipt, ...] | None
     competitor_identities: tuple[RetainedNewsIdentity, ...]
     collection: tuple[NewsCollectionReceipt, ...]
-    projections: tuple[SteamNewsSnapshot, ...]
+    projections: tuple[SteamNewsSnapshot | RetainedNewsProjection, ...]
     model_completion: NewsModelCompletion | None
 
 
@@ -302,16 +306,12 @@ class SavedNewsOutcome(Closed):
             saved._validate_model(evidence.after, evidence.model_completion)
         return saved._journal_seal(evidence.model_completion)
 
-    def _validate_projections(self, projections: tuple[SteamNewsSnapshot, ...]) -> None:
+    def _validate_projections(
+        self, projections: tuple[SteamNewsSnapshot | RetainedNewsProjection, ...]
+    ) -> None:
         plan = self.binding.plan
-        expected = tuple(
-            row.outcome.snapshot_sha256
-            for row in self.collection
-            if isinstance(row.outcome, NewsProjectionOutcome)
-        )
-        if (
-            tuple(fingerprint(row.model_dump(mode="json")) for row in projections)
-            != expected
+        if len(projections) != sum(
+            isinstance(row.outcome, NewsProjectionOutcome) for row in self.collection
         ):
             raise ValueError(
                 "Saved news lacks the exact complete projection inventory."
@@ -329,11 +329,25 @@ class SavedNewsOutcome(Closed):
         ):
             if not isinstance(receipt.outcome, NewsProjectionOutcome):
                 continue
-            projection = next(remaining)
+            captured = next(remaining)
+            projection = (
+                RetainedNewsProjection.capture(source, captured, now=receipt.updated_at)
+                if isinstance(captured, SteamNewsSnapshot)
+                else RetainedNewsProjection.model_validate_json(
+                    captured.model_dump_json()
+                )
+            )
+            if projection.snapshot_sha256 != receipt.outcome.snapshot_sha256:
+                raise ValueError(
+                    "Saved news lacks the exact complete projection inventory."
+                )
             unclassified = NewsCollectionReceipt.model_validate(
                 {**receipt.model_dump(), "outcome": None}
             )
-            if unclassified.project(source, projection, receipt.updated_at) != receipt:
+            if (
+                projection.classify(unclassified, source, now=receipt.updated_at)
+                != receipt
+            ):
                 raise ValueError(
                     "Saved source outcome cannot be independently reproduced."
                 )

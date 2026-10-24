@@ -40,6 +40,7 @@ def prepared() -> tuple[
     assert run.binding.plan is not None
     source = run.binding.plan.sources[0]
     snapshot = case.evidence.projections[0]
+    assert isinstance(snapshot, SteamNewsSnapshot)
     at = snapshot.retrieved_at
     prior = observed(source, size=snapshot.response_bytes).advance("settled", at)
     before = changed(run, collection_receipts=(prior,), revision=4, updated_at=at)

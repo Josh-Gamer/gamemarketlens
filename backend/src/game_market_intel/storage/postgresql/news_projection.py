@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.news_collection_completion import (
+    NewsCollectionReceipt,
     NewsProjectionOutcome,
 )
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
@@ -101,6 +102,37 @@ class PostgresqlNewsProjectionRepository:
         journal = PostgresqlNewsCollectionRepository(
             self._session, self._owner, self._active
         ).read(report, run)
+        return self._read_projection(journal, index)
+
+    def capture_known(
+        self, expected: NewsCollectionRun
+    ) -> tuple[RetainedNewsProjection, ...]:
+        """Capture a complete known inventory, without recollection or new work.
+
+        This read is not publication authority. The final owner must compare
+        these immutable seals under its own transaction before changing stages.
+        Ordinary failures have no projection; missing successful bytes fail.
+        """
+        expected = NewsCollectionRun.model_validate_json(expected.model_dump_json())
+        if expected.owner_user_id != self._owner or expected.state != "known":
+            raise ResearchCostUnavailable()
+        journals = PostgresqlNewsCollectionRepository(
+            self._session, self._owner, self._active
+        )
+        if journals.read(expected.report_id, expected.run_id) != expected:
+            raise ResearchCostUnavailable()
+        result = tuple(
+            self._read_projection(expected, index)
+            for index, receipt in enumerate(expected.collection_receipts)
+            if isinstance(receipt.outcome, NewsProjectionOutcome)
+        )
+        if journals.read(expected.report_id, expected.run_id) != expected:
+            raise ResearchCostUnavailable()
+        return result
+
+    def _read_projection(
+        self, journal: NewsCollectionRun, index: int
+    ) -> RetainedNewsProjection:
         if (
             type(index) is not int
             or journal.binding.plan is None
@@ -110,7 +142,12 @@ class PostgresqlNewsProjectionRepository:
         raw = risk_command(
             self._session,
             text("SELECT gmi.read_news_projection(:owner,:report,:run,:index)"),
-            dict(owner=self._owner, report=report, run=run, index=index),
+            dict(
+                owner=self._owner,
+                report=journal.report_id,
+                run=journal.run_id,
+                index=index,
+            ),
         )
         if not isinstance(raw, (bytes, memoryview)) or not 0 < len(raw) <= 524288:
             raise ResearchCostUnavailable()
@@ -126,5 +163,10 @@ class PostgresqlNewsProjectionRepository:
             != (len(result.items) if source.permission.model_text else 0)
             or any(row.feed_name not in source.feed_names for row in result.items)
         ):
+            raise ResearchCostUnavailable()
+        prior = NewsCollectionReceipt.model_validate(
+            {**receipt.model_dump(), "outcome": None}
+        )
+        if result.classify(prior, source, now=receipt.updated_at) != receipt:
             raise ResearchCostUnavailable()
         return result

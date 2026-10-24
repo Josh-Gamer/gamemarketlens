@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_projection_custody import (
@@ -13,6 +14,9 @@ from game_market_intel.research_reports.news_projection_custody import (
 )
 from game_market_intel.sources.steam_news import project_steam_news
 from game_market_intel.storage.postgresql.automatic_collection import canonical
+from game_market_intel.storage.postgresql.news_projection import (
+    PostgresqlNewsProjectionRepository,
+)
 from tools.verification.c_phase_handoff_cases import ACCOUNTING, denied
 from tools.verification.product_job_execution_cases import LEASE
 
@@ -171,6 +175,11 @@ def verify(c, p, binding, command, action):
         )
         assert result["state"] == "known"
         assert bytes(c.scalar(READ, read_args)) == canonical(expected)
+        known = NewsCollectionRun.model_validate_json(json.dumps(result))
+        with Session(bind=c, join_transaction_mode="create_savepoint") as session:
+            repo = PostgresqlNewsProjectionRepository(session, p["owner"], lambda: None)
+            assert repo.capture_known(known) == (expected,)
+            session.commit()  # Release this read-only savepoint, not the outer test.
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
         assert (
             c.scalar(
@@ -197,6 +206,12 @@ def verify(c, p, binding, command, action):
             c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))
             c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
             assert bytes(c.scalar(READ, read_args)) == canonical(expected)
+            with Session(bind=c, join_transaction_mode="create_savepoint") as session:
+                repo = PostgresqlNewsProjectionRepository(
+                    session, p["owner"], lambda: None
+                )
+                assert repo.capture_known(known) == (expected,)
+                session.commit()
             stopped.rollback()
         scope.rollback()
     return [
@@ -205,6 +220,7 @@ def verify(c, p, binding, command, action):
         "foreign owner, stale lease/fence, revoked policy and changed replay rejected",
         "known collection remains readable; projection publication creates one event",
         "late failure rolls back projection/journal; stopped policy retains reads",
+        "complete known-journal adapter capture before/after stopped policy",
     ]
 
 

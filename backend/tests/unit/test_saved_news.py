@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from test_automatic_research_planning import compile, context, target
     from test_news_agents import Client, outputs
     from test_news_collection_completion import FINISHED, observed, snapshot
+    from test_news_competitor_binding import prepared
     from test_strategy_core import NOW
 else:
     from tests.unit.test_automatic_news_binding import READY, initial, saved
@@ -54,6 +55,7 @@ else:
     from tests.unit.test_automatic_research_planning import compile, context, target
     from tests.unit.test_news_agents import Client, outputs
     from tests.unit.test_news_collection_completion import FINISHED, observed, snapshot
+    from tests.unit.test_news_competitor_binding import prepared
     from tests.unit.test_strategy_core import NOW
 
 
@@ -72,6 +74,7 @@ def fixture(
     *,
     ongoing: bool = True,
     successor: bool = True,
+    source_failure: bool = False,
 ) -> Fixture:
     selected = news_policy(
         ongoing=ongoing,
@@ -83,6 +86,11 @@ def fixture(
     canonical = originals(
         NOW, steam_identity=kind != "identity", prices=kind != "identity"
     )[1]
+    supplied = None
+    if source_failure:
+        parent, canonical, supplied = prepared(
+            ongoing=ongoing, maximum=2, version=7 if successor else 4
+        )
     before = saved(parent, canonical)
     rows, discovery = initial(parent, canonical)
     target_binding = target(parent, canonical)
@@ -101,6 +109,9 @@ def fixture(
         and any(row.call.call_id not in initial_ids for row in expanded)
         else None
     )
+    identities = supplied["competitor_identities"] if supplied else ()
+    if supplied is not None:
+        candidates = supplied["candidate_receipts"]
     binding = bind_automatic_news(
         parent,
         context(),
@@ -111,30 +122,43 @@ def fixture(
         discovery,
         now=READY,
         candidate_receipts=candidates,
+        competitor_identities=identities,
     )
     plan = binding.plan
     projections = (
         tuple(
             snapshot(source, feed="synthetic-news-feed" if kind == "reviewed" else None)
-            for source in plan.sources
+            for index, source in enumerate(plan.sources)
+            if not source_failure or index > 0
         )
         if plan is not None
         else ()
     )
-    collection = tuple(
-        observed(source, size=projection.response_bytes)
-        .advance("settled", FINISHED)
-        .project(source, projection, FINISHED)
-        for source, projection in zip(
-            plan.sources if plan else (), projections, strict=True
-        )
-    )
+    projected = iter(projections)
+    collection_rows = []
+    for index, source in enumerate(plan.sources if plan else ()):
+        if source_failure and index == 0:
+            receipt = (
+                observed(source, status=503)
+                .advance("settled", FINISHED)
+                .fail("news_upstream", FINISHED)
+            )
+        else:
+            projection = next(projected)
+            receipt = (
+                observed(source, size=projection.response_bytes)
+                .advance("settled", FINISHED)
+                .project(source, projection, FINISHED)
+            )
+        collection_rows.append(receipt)
+    collection = tuple(collection_rows)
     completed = FINISHED + timedelta(seconds=2)
     completion: NewsModelCompletion | None = None
     outcome: ReviewedSavedNews | AbsentSavedNews
     if kind == "reviewed":
         assert plan is not None and len(projections) == 1
-        projection, source = projections[0], plan.sources[0]
+        projection = projections[0]
+        source = next(row for row in plan.sources if row.request == projection.request)
         item = projection.items[0]
         use = NewsExcerptUse(
             owner_user_id=str(parent.owner_user_id),
@@ -233,7 +257,7 @@ def fixture(
         target_receipts=rows,
         discovery=discovery,
         candidate_receipts=candidates,
-        competitor_identities=(),
+        competitor_identities=identities,
         collection=collection,
         projections=projections,
         model_completion=completion,
