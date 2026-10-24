@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any, Literal, Protocol
 from uuid import UUID
 
@@ -22,10 +23,12 @@ from game_market_intel.research_reports.model_execution import (
     ModelRequestBinding,
     ProductModelExecutionRecorder,
 )
+from game_market_intel.research_reports.news_model_input import PreparedNewsInput
 from game_market_intel.research_reports.news_provider import NewsModelBinding
 from game_market_intel.research_reports.product_execution import (
     current_product_execution,
 )
+from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.product_request_registration import (
     ProductRegistrationUnitOfWork,
     confirm_product_registration,
@@ -35,12 +38,33 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 
 
 class PostgresqlNewsModelCostRepository:
-    """Candidate restricted calls expose booleans, never fee rows or credentials."""
+    """Candidate restricted calls expose checked receipts, never credential rows."""
 
     def __init__(
         self, session: Session, owner: UUID, assert_active: Callable[[], None]
     ) -> None:
         self._session, self._owner, self._assert_active = session, owner, assert_active
+
+    def reserve(self, prepared: PreparedNewsInput, operation: UUID) -> NewsModelBinding:
+        """Recapture stored authority and reserve on the database's fixed clock."""
+        self._assert_active()
+        if (
+            prepared.journal.owner_user_id != self._owner
+            or type(operation) is not UUID
+            or not operation.int
+        ):
+            raise ResearchCostUnavailable()
+        stamp = self._session.scalar(text("SELECT clock_timestamp()"))
+        if type(stamp) is not datetime or stamp.utcoffset() is None:
+            raise ResearchCostUnavailable()
+        binding = prepared.model_binding(operation, now=stamp)
+        digest = self._session.scalar(
+            text("SELECT gmi.reserve_news_models(:owner,:operation,:binding)"),
+            dict(owner=self._owner, operation=operation, binding=canonical(binding)),
+        )
+        if type(digest) is not str or digest != binding.sha256:
+            raise ResearchCostUnavailable()
+        return binding
 
     def require_binding(self, binding: NewsModelBinding) -> None:
         self._assert_active()

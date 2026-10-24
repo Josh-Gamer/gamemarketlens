@@ -88,6 +88,9 @@ def verify(c, p, prepared):
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
         denied(c, BIND, args, "projection inventory differs")
         missing.rollback()
+    from tools.verification.c_news_reservation_cases import verify as reserve_models
+
+    reservation_checks = reserve_models(c, args, prepared)
     with c.begin_nested() as bound:
         c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
         assert c.scalar(BIND, args) is True
@@ -173,6 +176,7 @@ def verify(c, p, prepared):
     assert c.scalar(TICKET, args) is None
     assert c.execute(ACCOUNTING, p).one() == accounting
     clock_checks.extend(cost_checks)
+    clock_checks.extend(reservation_checks)
     return clock_checks + [
         "C model input recaptured byte-exact from saved projection and permissions",
         "single substantive source admits a distinct bound C queue operation",

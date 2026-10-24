@@ -1538,7 +1538,29 @@ table; that incomplete record is retained, and the corrected readback explicitly
 checks saved_news_outcomes with the other four tables before stopping PostgreSQL.
 No source/model call, production change, main push, CI or UI/PDF rerun occurred.
 
-Remaining integration includes C reservation/runtime factory composition,
+October24 UTC: the inactive reservation factory now binds the original request,
+waits in the shared model queue without holding an application transaction or C
+fees, then reserves against the database clock and exact retained input. It gives
+no executable result after a lost commit acknowledgement. Cancellation before
+reservation holds no fee; failed writes roll back atomically, while an uncertain
+commit retains the queue/risk for recovery without redispatch.
+
+Evidence: gml-c-reserve-611f48a11b50/run03 passes 423 native groups, including
+actual reservation-to-two-stage UoW composition in five paths. The same exact
+candidate-catalog fixture limitation above applies. 139 distinct focused tests
+pass, with the 25 affected admission tests rerun after a typing correction;
+seven-file Ruff/format and three-file strict typing pass. Initial focused typing
+also needed the existing integration-test import path. Run01 retains reuse of an
+expired source permit in the verifier; run02 retains worker expiry during its
+source-expiry check. Independent cases now own rolled-back source turns and use
+the existing worker-renewal interface. Source, worker and outer deadlines are
+unchanged; no assertion or production protection was relaxed. Independent SC42
+readback confirms absent candidate state and zero fixture fees/risk. Logs, hashes
+and failures are retained; the owned database container and empty labelled network
+were removed. Earlier source-stall/single-survivor proofs remain valid. No source
+or model call, main push, actual CI or production/UI acceptance occurred.
+
+Remaining integration includes runtime worker construction/continuation,
 later unknown-cost reconciliation/recovery owners and frozen catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor

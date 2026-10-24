@@ -86,10 +86,10 @@ def fail_after(c, marker):
         event.remove(c, "after_cursor_execute", inject)
 
 
-def verify(c, p):
-    frozen = NewsModelBinding.model_validate_json(p["binding"])
-    before = snapshot(c, p)
-    job = before[4]
+@contextmanager
+def application(c, p):
+    """Exact synthetic authority and application UoWs, never production admission."""
+    job = c.scalar(JOB, p)
     idle = c.scalar(
         text(
             "SELECT idle_expires_at FROM gmi.application_sessions "
@@ -142,6 +142,13 @@ def verify(c, p):
             lease, proof, now=c.scalar(text("SELECT clock_timestamp()"))
         ),
     ):
+        yield factory, proof
+
+
+def verify(c, p):
+    frozen = NewsModelBinding.model_validate_json(p["binding"])
+    before = snapshot(c, p)
+    with application(c, p) as (factory, proof):
         notices = []
         recorder = BoundModelExecution(
             factory,

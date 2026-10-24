@@ -50,6 +50,13 @@ def verify(c, p, captured, checkpoint):
         binding=canonical(binding), sources=[canonical(s) for s in binding.plan.sources]
     )
     with c.begin_nested() as seeded:
+        # The growing composition proof runs without a background worker. Use
+        # its existing renewal interface so the later source-lease expiry test
+        # isolates that lease, instead of accidentally testing worker expiry.
+        renewed = c.scalar(
+            text("SELECT gmi.renew_product_job(:owner,:request,:worker,:fence)"), p
+        )
+        assert renewed is not None and renewed["fence"] == p["fence"]
         for field, changed in (
             ("created_at", (binding.created_at + timedelta(seconds=1)).isoformat()),
             ("execution_sha256", "0" * 64),
@@ -115,6 +122,31 @@ def verify(c, p, captured, checkpoint):
             == "source_budget_insufficient"
         )
         assert c.scalar(ROWS, args) == 0
+        command = text(
+            "SELECT gmi.news_collection_command("
+            ":owner,:run,:hash,:revision,:action,:index,:payload)"
+        )
+        action = args | dict(
+            hash=binding.sha256, revision=1, action="dispatch", index=0, payload=None
+        )
+        from tools.verification.c_news_projection_cases import (
+            verify as projection_cases,
+        )
+
+        # Downstream model proofs outlive an eight-second source turn. Give the
+        # independent projection case its own rolled-back turn; never reuse or
+        # extend that elapsed permit for the later source-dispatch checks.
+        with c.begin_nested() as projected:
+            assert c.scalar(QUEUE, queue)["outcome"] == "running"
+            c.execute(
+                text("SELECT set_config('app.source_turn_id',:ticket,true)"),
+                dict(ticket=str(queue["ticket"])),
+            )
+            projection_results = projection_cases(
+                c, p, binding, command, action, captured, checkpoint
+            )
+            projected.rollback()
+        assert c.scalar(ROWS, args) == 0
         assert c.scalar(QUEUE, queue)["outcome"] == "running"
         row = c.execute(
             text(
@@ -126,13 +158,6 @@ def verify(c, p, captured, checkpoint):
         assert row.service_seconds == 8 and row.parent_deadline == expected
         assert row.lease_until <= expected
         assert c.scalar(PARENT, args) == expected
-        command = text(
-            "SELECT gmi.news_collection_command("
-            ":owner,:run,:hash,:revision,:action,:index,:payload)"
-        )
-        action = args | dict(
-            hash=binding.sha256, revision=1, action="dispatch", index=0, payload=None
-        )
         # A source turn is necessary as well as the freshly rederived binding.
         denied(c, command, action, "Source dispatch turn")
         c.execute(
@@ -143,13 +168,6 @@ def verify(c, p, captured, checkpoint):
             c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))
             denied(c, command, action, "policy unavailable")
             revoked.rollback()
-        from tools.verification.c_news_projection_cases import (
-            verify as projection_cases,
-        )
-
-        projection_results = projection_cases(
-            c, p, binding, command, action, captured, checkpoint
-        )
         for status in (400, 401, 403):
             with c.begin_nested() as permission_failure:
                 c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")

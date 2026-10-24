@@ -165,13 +165,14 @@ before transport; lost commit acknowledgement grants no call. Known settlement
 and closure preserve original ownership. C's first model reports extraction while
 its logical stage remains distinct. 228 focused tests and 363 native groups pass;
 independent SC42 rollback/readback and scoped resource cleanup passed.
-Real application UoW dispatch/registration/daily-claim/settlement now passes
-383 native groups with post-write faults in five paths and independent SC42
-readback/cleanup. Its exact candidate catalog is a verifier-only fixture under
-function-owner role; runtime-role admission and whole-worker acceptance remain open.
-C reservation/runtime factory composition, later cost reconciliation, reviewed
-publication, completion, worker continuation, deletion/custody cleanup and the
-successor migration remain open. No C live use passed.
+Inactive C reservation now composes original request binding, shared queue,
+database-clock fees and two-stage application dispatch. Waiting holds no C fees
+or application transaction; unknown commits grant no call. 139 focused tests
+and 423 native groups pass, including five native UoW paths and independent SC42
+readback/cleanup. The exact candidate catalog remains a verifier-only fixture;
+runtime-role admission and whole-worker acceptance remain open. Runtime worker
+construction, later cost reconciliation, reviewed publication, completion,
+deletion/custody cleanup and the successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
