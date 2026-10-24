@@ -193,9 +193,11 @@ clock and the original admitted quote, preserving account/request/fee binding.
 The 104 affected tests and no-B/B native checks pass, including exact expiry,
 unchanged accounting and quote replacement refusal. Source-stall/single-survivor
 evidence is reused. Independent SC42 rollback and scoped cleanup pass; the topic
-retains fixture failures and the corrected quote defect. Runtime worker routing,
-news evidence in later analysis, expiry/recovery/admin owners, custody and the
-successor migration remain open.
+retains fixture failures and the corrected quote defect. The inactive saved-C
+composition now preserves base evidence across ordinary failures/absence and
+separates source gaps from reviewed-event coverage; 89 affected checks are covered.
+Runtime routing, strategy numeric/model consumers and readers, expiry/recovery/admin
+owners, custody and the successor migration remain open.
 No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

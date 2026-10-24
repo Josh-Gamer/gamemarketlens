@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from pydantic import ValidationError
@@ -336,7 +336,10 @@ def test_absent_model_authority_cannot_produce_an_independent_review_input() -> 
         )
 
 
-def test_rejected_event_stays_in_audit_but_is_never_published() -> None:
+@pytest.mark.parametrize("channel", ["web", "pdf", "model"])
+def test_rejected_event_stays_in_audit_but_is_never_published(
+    channel: Literal["web", "pdf", "model"],
+) -> None:
     result = artifact()
     review = result.review.model_dump(mode="python")
     review["decisions"][0]["status"] = "reject"
@@ -345,7 +348,7 @@ def test_rejected_event_stays_in_audit_but_is_never_published() -> None:
     )
     assert (
         publishable_events(
-            rejected, owner_user_id=OWNER, channel="web", now=NOW, check=lambda: None
+            rejected, owner_user_id=OWNER, channel=channel, now=NOW, check=lambda: None
         )
         == ()
     )
@@ -373,11 +376,29 @@ def test_channel_permissions_are_independent() -> None:
     assert [row.event.event_id for row in exported] == ["event-two"]
     assert pdf.item.excerpt not in visible[0].model_dump_json()
     assert web.item.excerpt not in exported[0].model_dump_json()
+    modeled = publishable_events(
+        result, owner_user_id=OWNER, channel="model", now=NOW, check=lambda: None
+    )
+    assert [row.event.event_id for row in modeled] == ["event-one", "event-two"]
 
 
-@pytest.mark.parametrize("cause", ["rejected", "permission"])
-def test_hidden_predecessor_closes_entire_relation_chain(cause: str) -> None:
-    first = record(display=cause != "permission")
+@pytest.mark.parametrize(
+    ("cause", "channel"),
+    [
+        ("rejected", "web"),
+        ("rejected", "pdf"),
+        ("rejected", "model"),
+        ("permission", "web"),
+        ("permission", "pdf"),
+    ],
+)
+def test_hidden_predecessor_closes_entire_relation_chain(
+    cause: str, channel: Literal["web", "pdf", "model"]
+) -> None:
+    first = record(
+        display=cause != "permission" or channel != "web",
+        export=cause != "permission" or channel != "pdf",
+    )
     second = record(gid="99002", text="First correction.")
     third = record(gid="99003", text="Second correction.")
     events = (
@@ -404,7 +425,7 @@ def test_hidden_predecessor_closes_entire_relation_chain(cause: str) -> None:
     )
     assert (
         publishable_events(
-            result, owner_user_id=OWNER, channel="web", now=NOW, check=lambda: None
+            result, owner_user_id=OWNER, channel=channel, now=NOW, check=lambda: None
         )
         == ()
     )

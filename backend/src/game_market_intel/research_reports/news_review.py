@@ -214,11 +214,11 @@ def publishable_events(
     artifact: NewsEventArtifact,
     *,
     owner_user_id: str,
-    channel: Literal["web", "pdf"],
+    channel: Literal["web", "pdf", "model"],
     now: datetime,
     check: Callable[[], None],
 ) -> tuple[ReviewedNewsEvent, ...]:
-    """Rejects and permission-incomplete relation chains cannot reach a reader.
+    """Rejects and permission-incomplete chains cannot reach readers or models.
 
     This does not save, collect, renew permission, or prove that model dispatch
     actually occurred. The owning product must verify current access/revocation
@@ -230,7 +230,7 @@ def publishable_events(
     if (
         artifact.owner_user_id != owner_user_id
         or now < artifact.generated_at
-        or channel not in ("web", "pdf")
+        or channel not in ("web", "pdf", "model")
     ):
         raise ValueError("Owned event presentation is unavailable.")
     records = {record.sha256: record for record in artifact.records}
@@ -242,7 +242,13 @@ def publishable_events(
     for event in artifact.draft.events:
         support = event_support(event, indexed)
         if decisions[event.event_id].status != "reject" and all(
-            records[key].use.display if channel == "web" else records[key].use.export
+            (
+                records[key].use.model_text
+                if channel == "model"
+                else records[key].use.display
+                if channel == "web"
+                else records[key].use.export
+            )
             for key in support
         ):
             visible.add(event.event_id)

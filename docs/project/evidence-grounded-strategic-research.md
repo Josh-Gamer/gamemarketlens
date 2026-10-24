@@ -1738,9 +1738,29 @@ Independent final readback confirms SC42 rollback and zero fixture risk/fees;
 owned container/empty-network cleanup passed, preserving logs and cached image.
 No whole-worker, runtime-role, UI/PDF, main/CI or production acceptance is claimed.
 
+October24 UTC: the inactive `NewsStrategyBundle` joins the exact saved C
+outcome with an unchanged original/B graph. Creation verifies independently
+captured custody, request and candidate bindings. Model projection retains raw
+permitted excerpts and separately labels reviewed events; rejected/dependent
+events are excluded. Collection gaps and retained-input review coverage remain
+distinct. Ordinary source failures, timeouts and queue omissions preserve all
+valid base evidence, including when C has no usable news. Unknown outcomes,
+revocation, real retention expiry and fixed evidence/byte limits still refuse.
+
+Evidence: gml-c-news-graph-5129a2b1fb12/focused02 passes 85 cases and retains
+three boundary-fixture failures (lists supplied to strict tuple fields).
+Corrected boundary03 passes those three. Composition04 then passes all 30
+composition cases after adding current-time B retention validation; unchanged
+review/projection cases bring current coverage to 89, not a new full-suite run.
+Four-file Ruff/format and strict typing pass. Existing blocked-source and
+single-survivor runtime checks remain
+applicable. No dispatch, fee, schema or production setting changed. Strategy
+model/numeric consumers and saved readers do not yet accept this new graph;
+these component checks do not establish whole-worker or live C acceptance.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression, news evidence in later analysis,
+original-only worker progression, C evidence/numeric consumption and saved readers,
 deletion/custody cleanup and the complete successor migration. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains
