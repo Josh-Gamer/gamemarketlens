@@ -65,7 +65,7 @@ def setup() -> tuple[
     jobs.start_report.return_value = start
     jobs.start_extension.return_value = start
     requests = Mock(spec=OwnedProductRequestService)
-    operation = AsyncMock()
+    operation = AsyncMock(return_value=None)
     worker = BffProductJobWorker(store, jobs, requests, operation, clock=lambda: NOW)
     return worker, store, jobs, requests, operation, claim, start
 

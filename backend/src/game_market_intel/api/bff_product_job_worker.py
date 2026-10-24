@@ -38,6 +38,7 @@ from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.product_jobs import ProductJobLease, ProductJobStartRefused
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.services.owned_product_job import OwnedProductJobService
+from game_market_intel.services.owned_product_phase import ProductPhaseProgress
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
@@ -61,7 +62,9 @@ _LOG = logging.getLogger(__name__)
 _MAX_LOCAL_TASKS = 32
 _POLL_SECONDS = 2.0
 _FAILURE_SECONDS = (2.0, 5.0, 15.0, 60.0)
-type JobOperation = Callable[[ProductJobClaim, ProductStart, Event], Awaitable[None]]
+type JobOperation = Callable[
+    [ProductJobClaim, ProductStart, Event], Awaitable[ProductPhaseProgress | None]
+]
 
 
 class BffProductJobWorker:
@@ -263,6 +266,7 @@ class BffProductJobWorker:
         heartbeat: asyncio.Task[None] | None = None
         finished = asyncio.Event()
         start: ProductStart | None = None
+        paused = False
         try:
             with product_job_execution_scope(
                 claim.lease, claim.authorization, now=self._clock()
@@ -291,7 +295,21 @@ class BffProductJobWorker:
                         return
                     if cancelled.is_set():
                         raise asyncio.CancelledError()
-                    await self._operation(claim, start, cancelled)
+                    outcome = await self._operation(claim, start, cancelled)
+                    if outcome is not None:
+                        if (
+                            type(outcome) is not ProductPhaseProgress
+                            or start.automatic_plan is None
+                        ):
+                            raise PersistenceValidationError()
+                        outcome.require_authentication_pause(
+                            claim, start.automatic_plan
+                        )
+                        # The committed handoff already fenced this worker and
+                        # preserved its task, results, reservations and clocks.
+                        # Stop renewal without closing the unfinished product.
+                        paused = True
+                        finished.set()
                 except (
                     PersistenceConflictError,
                     PersistenceNotFoundError,
@@ -318,7 +336,12 @@ class BffProductJobWorker:
                             "Product execution stopped before complete acceptance."
                         )
                 finally:
-                    if start is not None and not start.replayed and not self._stopping:
+                    if (
+                        start is not None
+                        and not start.replayed
+                        and not self._stopping
+                        and not paused
+                    ):
                         # Shutdown leaves the finite lease/checkpoint to recovery.
                         # Operation has drained its workers; SQL independently
                         # refuses closure while any owned paid work is unfenced.

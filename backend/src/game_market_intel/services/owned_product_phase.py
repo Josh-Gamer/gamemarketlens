@@ -8,7 +8,7 @@ finished phase; unknown dispatch and safety failures cannot be skipped.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
@@ -37,12 +37,37 @@ class ProductPhaseProgress:
     execution: AutomaticResearchPlan
     attempt: ProductAttempt
     checkpoint: ProductJobCheckpoint
+    released_worker: tuple[UUID, int] | None = None
 
     @property
     def awaiting_authentication(self) -> bool:
         return (
             self.checkpoint.current is None and self.checkpoint.next_phase is not None
         )
+
+    def require_authentication_pause(
+        self, claim: ProductJobClaim, started: AutomaticResearchPlan
+    ) -> None:
+        """Validate a committed handoff receipt, never create execution authority.
+
+        Only advance supplies the released worker after commit acknowledgement.
+        A checkpoint read or session exception cannot stand in for that receipt.
+        """
+        if (
+            self.execution != started
+            or not self.awaiting_authentication
+            or not self.checkpoint.completed
+            or self.released_worker != (claim.lease.worker_id, claim.lease.fence)
+            or self.attempt.closed_at is not None
+            or self.attempt.result is not None
+        ):
+            raise PersistenceConflictError()
+        try:
+            self.checkpoint.require_bound(
+                claim.context, claim.quote, self.execution, self.attempt
+            )
+        except (ValueError, TypeError):
+            raise PersistenceConflictError() from None
 
 
 PhaseAction = Literal["enter", "research", "competition_collection", "news"]
@@ -180,6 +205,10 @@ class OwnedProductPhase:
             if committing:
                 raise ResearchCostUncertain() from None
             raise
-        # A pause deliberately fences this worker; do not turn its successful
-        # commit into a session failure or attempt another stage under this lease.
-        return after
+        # A pause deliberately fences this worker. Only an acknowledged commit
+        # produces this local receipt; it is not a new lease or persisted input.
+        return (
+            replace(after, released_worker=(claim.lease.worker_id, claim.lease.fence))
+            if after.awaiting_authentication
+            else after
+        )

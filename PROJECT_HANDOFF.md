@@ -79,160 +79,33 @@ owns counts, files and remaining offline/live distinctions. Continue C/D without
 repeating migration/backfill, renewing claims or reopening the bounded disconnect
 diagnosis. Source/access/quotas are unchanged.
 
-Independent [C preparation](docs/project/evidence-grounded-strategic-research.md#c-protocol-preparation--october-15-2026)
-has local offline Steam News acquisition, excerpt custody, publication associations,
-event/date candidates, independent review, metered roles, a bound source/time
-inventory, shared Steam scheduling and cross-component composition (325 focused
-tests plus 22 existing scheduler cases). A subsequent local combined-budget
-review and successor policy/plan bind C source purposes, fees and finite time to
-the same product request; targeted planning/accounting regressions pass. Local
-known-source completion now proves when both unused C model reservations can be
-released without losing the saved root or unknown costs. Automatic target-news
-planning now uses verified saved Steam identity and explicit identity omissions;
-318 focused cases and 21-file typing pass. Those preparatory increments are
-included in corrected actual CI and automatic deployment with the PDF batch.
-The later local competitor Steam cross-ID preparation now uses the shared
-collection queue and retains exact identity snapshots. Automatic B selection and
-C planning share comparison eligibility; retained but unqualified candidates do
-not become news subjects. Focused graph/planning/storage-binding regressions and 40-file typing pass;
-exact scope and corrected failures remain at the topic owner. Existing A/B
-query and receipt bytes are preserved. Component delivery does not establish C
-admission. Durable C
-admission, product evidence composition and the selected production budget remain
-open. The [local C checkpoint](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
-adds the successor version chain, frozen phase/quote receipts, saved-outcome
-validation and a tested B collection/model boundary. Authenticated B-to-C input
-capture now rebuilds exact saved inputs outside locks; 32 focused cases pass.
-Inactive C journal/checkpoint/input SQL passes bounded PostgreSQL compilation,
-permissions, inventory, missing-custody rejection and rollback checks. Inactive
-v7/v3 collection guards and C policy/time/quote owners now pass native parity,
-malformed-input, exact-risk and unchanged-ACL checks; 40 quote/phase tests pass.
-Retained failures and prepared-rerun limits are at the same topic. The inactive
-first-checkpoint and saved-root handoff writers pass native atomic start/advance,
-rollback, fixed-byte replay and daily/shared accounting checks; 95 focused cases pass.
-Narrowed coverage proves atomic pause/fence; saved-root continuation now passes
-native reauthorization with a second synthetic session, new-worker claiming,
-fixed next-phase clocks and unchanged accounting for no-B/one-profile paths.
-The successor compiler and inactive SQL pass phase-aware initial claiming, plan
-binding, reauthorization and model admission, including the 3602s four-subject
-plan under unchanged 3600s idle sessions. Current-phase dispatch and independent
-fee settlement retain exact request/worker binding; total clocks stay fixed.
-C source binding now preserves the same request/operation without admitting its
-later model stage; current-phase source gates reject stale/expired execution.
-C registration and collection-to-news completion now retain fixed source-phase
-clocks, saved v3 custody and current resumed authentication without model admission.
-The 133 native groups pass; missing custody, stale/expired execution, replay,
-pause/reauthentication and independent accounting are covered. Six source-stall
-and six single-survivor cases pass through the retained joint report flow; the
-49-case source suite and affected phase/news regressions retain the no-evidence
-and safety stops. News preparation now preserves the saved phase's first-entry
-window rather than restarting source wait; 107 focused cases cover current
-custody, clock bounds and known/unknown blocked transport behavior. The inactive
-C shared-source bridge retains fixed parent/step/lease gates and natural
-eight-second expiry. Its independent binding guard now passes real restricted
-registration and simulated-response dispatch/settlement: 167 native groups and
-143 focused cases pass, with exact SC42 rollback and unchanged accounting.
-Original-only pre-C storage now passes restricted registration, replay, input
-readback and source-gate checks without early model admission: 177 native groups
-and 93 affected tests pass. C source projections now pass atomic restricted
-publication, permission-filtered persistence, exact replay and saved readback.
-Final outcome validation consumes this retained representation; one failed source
-does not erase other evidence or certify absence. Known-journal capture and final
-validation pass 76 affected tests and 207 native groups with exact SC42 rollback.
-No unpermitted prose is stored; prior failures and source-stall evidence remain.
-Known-absence publication now atomically saves its proof, releases only untouched
-C holds and continues to strategy; a substantive retained news item forbids that
-skip. Authentication pause/new-worker resume, late rollback, independent saved
-read and unchanged success/actual/shared-fee accounting pass: 110 focused tests
-and 237 native groups. Saved C model input preparation now preserves every
-permitted item and safe source omission against the original quote/checkpoint;
-115 focused tests and 242 native groups pass, with no dispatch or fee change.
-Inactive C model-queue admission now independently recaptures permitted saved
-input, binds its own product operation and preserves single-source sufficiency.
-The subsequent clock fix derives deadlines from persisted fields rather than a
-nonserialized Python property; 117 focused tests and 297 native groups pass,
-including exact input/publication cutoffs and unchanged accounting on refusal.
-Earlier source isolation, fencing/cancellation and SC42 rollback evidence remains.
-Undispatched C fees now bind exact saved inputs after queue claim; 114 focused
-tests and 333 native groups cover budgets, unknown-risk refusal, atomic release,
-injected expiry and unchanged daily accounting. Independent SC42 readback passed.
-Inactive native C fee dispatch/receipts, known settlement and unknown-risk isolation
-now pass 358 native groups plus 121 focused tests. Running admission preserves
-saved input/bindings and fixed clocks after the first stage; no extra attempt or
-full success is counted. Exact SC42 rollback/independent readback passed.
-Inactive application dispatch now commits fees, request receipts and daily claims
-before transport; lost commit acknowledgement grants no call. Known settlement
-and closure preserve original ownership. C's first model reports extraction while
-its logical stage remains distinct. 228 focused tests and 363 native groups pass;
-independent SC42 rollback/readback and scoped resource cleanup passed.
-Inactive C reservation now composes original request binding, shared queue,
-database-clock fees and two-stage application dispatch. Waiting holds no C fees
-or application transaction; unknown commits grant no call. 139 focused tests
-and 423 native groups pass, including five native UoW paths and independent SC42
-readback/cleanup. The exact candidate catalog remains a verifier-only fixture;
-runtime-role admission and whole-worker acceptance remain open. C late-cost
-recovery now passes 113 focused tests and 473 native groups, including 50 checks
-for both stages, fenced closure and once-only settlement without extra success.
-Independent SC42 readback and scoped cleanup pass. C source ownership now composes
-registration, shared turns, per-source saving and safe closure; 158 focused cases
-and 488 native groups pass, including 15 real queue/UoW paths with mock HTTP.
-Known source failures retain independent evidence; ambiguous responses/commits
-preserve safety stops. Completed-model capture and reviewed publication now bind
-retained input, both responses and exact daily fees to the saved artifact, then
-advance the same task to strategy atomically. No-evidence and reviewed paths share
-sealed handoff, replay and reauthentication checks. Application publication now
-captures authority, validates outside the read transaction, saves/hands off and
-reads back accounting atomically. Lost acknowledgements preserve readable results
-without redispatch. 109 affected tests and all three partitioned native paths
-pass; independent SC42 rollback/readback and scoped cleanup pass. Single-source
-evidence and analysis exclusions preserve the original without counting full
-success. Owned C phase composition joins collection, shared model waiting,
-two metered roles and atomic publication; its eighteen native cases and 227
-focused checks remain applicable. Post-C analysis now uses its own fixed phase
-clock and the original admitted quote, preserving account/request/fee binding.
-The 104 affected tests and no-B/B native checks pass, including exact expiry,
-unchanged accounting and quote replacement refusal. Source-stall/single-survivor
-evidence is reused. Independent SC42 rollback and scoped cleanup pass; the topic
-retains fixture failures and the corrected quote defect. The inactive saved-C
-composition preserves base evidence across ordinary failures/absence and
-separates source gaps from reviewed-event coverage. Inactive v4 strategy
-construction now carries C through both roles and exact saved-proof validation,
-including precision-preserving date facts; source failures/absence and local
-wording exclusions retain independent results. 258 distinct focused cases pass,
-including 34 new C cases; 13-file Ruff/format and 21-file strict typing pass.
-Post-C model owners now read sealed C without recollection before fee
-reservation. Original-only semantic return and empty-candidate binding gaps are
-corrected. 187 distinct affected cases pass, including six worker/cost-facade
-cases for reviewed/absent/timed-out news and local exclusions; nine-file
-Ruff/format and sixteen-file strict typing pass. The topic retains failures,
-synthetic transaction limits and reused evidence. Protected C saved readers now
-validate independent custody/fees, preserve ordinary source loss and use the
-correct historical model interval. Completion accepts proved news absence but
-keeps exclusions out of full-success counts. The 265 distinct focused passes
-include 46 new reader/completion cases; eleven-file Ruff/format and typing pass.
-Inactive C SQL publication and owned reopening now distinguish the original
-target from C's empty-candidate boundary. Fifteen native post-C cases cover
-no-B/B, known absence, local exclusion, reauthentication, exact fees and counts;
-tampered C bytes reject. The 121 focused tests, nine-file Ruff/format and
-eight-file typing pass. Independent SC42 rollback and scoped cleanup pass.
-The topic retains the failed long p1 batch, focused selection/reused recovery
-evidence and synthetic-root limits. The owned job service now exposes an inactive
-phase adapter, preserving saved gaps, pauses, exact clocks and unknown commits.
-141 focused cases, five-file Ruff/format and eight-file typing pass; its storage
-double checks do not replace native application-role proof or whole-worker routing.
-Original-only preparation and post-C reopening now preserve eligible root
-evidence, verified news absence and the original operation without recollection.
-117 distinct focused cases, four-file Ruff/format and seven-file typing pass.
-Native C resume now preserves the original operation even without B collection;
-reviewed/absent C and one-subject B paths retain exact fees, clocks and custody.
-The topic records the reproduced missing-ID defect, passing component checks,
-SC42 rollback/cleanup and the still-closed successor catalog gateway.
-Whole-worker routing, later handoffs, expiry/recovery/admin owners, custody
-and the successor migration remain open. No C live use passed.
-Continue these owners on the current
-feature branch as one coherent batch; no C runtime activation or real collection
-is established. The topic owns exact
-scope, retained failures, cleanup and remaining integration boundaries.
+Independent [C integration](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
+continues on the feature branch as one coherent batch. Existing Steam News,
+shared-source scheduling, bounded acquisition, retained projections, two metered
+roles, saved C publication and post-C strategy components have focused and
+isolated PostgreSQL evidence. Ordinary source failure/timeout and a single
+substantive survivor preserve usable evidence; no-evidence and independent
+identity/session/fee/fence stops remain distinct. Existing A/B query and receipt
+bytes, budgets, original reports and unknown costs stay unchanged.
+
+The inactive successor policy/plan/quote and phase checkpoints preserve the
+fixed product deadline while checking current-phase session coverage. Native
+proof covers pause/reauthentication, restricted ownership, no-B/B preparation,
+reviewed/absent news, post-C publication, exact accounting and SC42 rollback.
+Original-only recovery now retains its original preparation operation; current
+worker coordination accepts only an acknowledged pause for the same request,
+plan and released worker/fence. The latest 121 focused cases include 15 new
+pause-routing cases; four-file Ruff/format and seven-file typing pass.
+The topic owns exact earlier checks, failures, synthetic/native boundaries,
+retained evidence and scoped cleanup; do not add overlapping counts together.
+
+Whole-worker C routing, its publication handoff receipt, strategy/translation
+handoffs, expiry/recovery/admin owners, custody and the SC43 migration/catalog
+remain unfinished. The full successor catalog gate remains closed. No current
+C material CI, production activation, real source/model acceptance or complete
+product-flow acceptance is established. Continue those owners without repeating
+adopted A/B, capacity or artwork work.
+
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

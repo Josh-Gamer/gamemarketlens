@@ -1953,8 +1953,29 @@ the changed runtime file's typing pass. Exact SC42 functions and ten constraints
 were independently restored before scoped database/network cleanup; logs remain.
 No live calls, UI/PDF rerun, actual CI, main push or production change occurred.
 
-The next integration boundary remains the whole-worker C route and the
-strategy/translation handoffs. SC43 must freeze these owners with catalog/ACL,
+The worker now distinguishes an acknowledged phase pause from an ordinary
+return or exception. The phase owner emits the released worker/fence only after
+commit; the worker matches the exact request, quote, plan and saved prefix before
+stopping renewal without closing the unfinished product. A read-only checkpoint,
+foreign/old worker, active phase, conflicting binding, session error, cancellation
+or unknown commit cannot authorize that path. This is local coordination, not a
+new database permission, lease, fee release or success receipt.
+
+Evidence: gml-c-worker-pause-20261024/case-readback.json records 121 distinct
+focused passes, including 15 new worker/phase cases, four-file Ruff/format and
+seven-file typing. Four cases run against the preceding worker reproduce its
+unconditional close after a committed pause; the current cases pass, including
+known C absence. These use storage doubles and reuse prior native pause/fence
+proofs; no new native whole-worker run is claimed. Retained failures include a
+wrong-worker fixture UUID matching the real fixture, initial line wrapping, an
+exact-edit postcondition collision resolved by readback, and a diagnostic runner
+combining CLI and pytest guards that blocked Windows's private event-loop pair.
+The corrected diagnostic uses unchanged pytest-owned isolation. Production,
+providers, UI/PDF, complete suites and actual CI were not exercised this round.
+
+The next integration boundary remains the whole-worker C route, C publication's
+acknowledged handoff receipt and the strategy/translation handoffs. SC43 must
+freeze these owners with catalog/ACL,
 expiry/recovery/admin and custody changes; its complete migration inventory
 remains unfrozen. Preparation and the exposed phase adapter do not activate C
 or satisfy whole-product acceptance.
