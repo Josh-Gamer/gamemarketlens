@@ -95,15 +95,17 @@ retain actual response headers; acknowledged included-price B/C transport failur
 have consumed no-response outcomes, without invented evidence or provider retries.
 Unknown commits/model fees and IGDB token custody remain protected.
 
-The new source-phase coordinator advances root/optional B/C to strategy and
-retains completed prefixes on recovery. Saved strategy references now independently
-check original/B/C custody and settled fees, retaining valid partial analysis
-without granting full success or fresh authority. Focused and native no-B/B
-checks, accounting and exact SC42 rollback pass; the live worker is not yet
-composed. The topic owns counts, reused proofs, failures and resource cleanup.
-Strategy/translation handoff writers, runtime composition, expiry/recovery/admin/
-custody and SC43 catalog remain open. No current C material CI, production
-activation, real source/model or complete product-flow acceptance is established.
+The source-phase coordinator advances root/optional B/C to strategy, retaining
+completed prefixes and usable evidence. The inactive strategy handoff now verifies
+saved original/B/C/strategy custody and current policy atomically, then enters
+translation or final validation under fixed clocks. Translation coverage can
+pause/rebind without replay; valid partial analysis stays readable without full
+success. Focused and native no-B/B/translation-plan checks, accounting and exact
+SC42 rollback pass. The topic owns counts, reused proofs, failures and cleanup.
+Translation publication/final worker routing, runtime composition, expiry/
+recovery/admin/custody and SC43 catalog remain open. No current C material CI,
+production activation, real source/model or complete product-flow acceptance
+is established.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

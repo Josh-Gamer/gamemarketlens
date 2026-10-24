@@ -14,13 +14,16 @@ import pytest
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
-from game_market_intel.daily_product_usage import VerifiedNewsAbsence
+from game_market_intel.daily_product_usage import ProductStage, VerifiedNewsAbsence
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.services.owned_product_phase import OwnedProductPhase
+from game_market_intel.services.owned_product_phase import (
+    OwnedProductPhase,
+    PhaseAction,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceValidationError,
@@ -62,7 +65,7 @@ def case(
     attempt = root_saved(attempt)
     before = receipt(plan, quote, prefix=prefix, entered=not paused)
     after = receipt(plan, quote, prefix=prefix if paused else prefix + 1)
-    if prefix == 2:
+    if prefix >= 2:
         if absence:
             assert attempt.original is not None
             empty = VerifiedNewsAbsence(
@@ -81,10 +84,19 @@ def case(
             after = ProductJobCheckpoint.model_validate(data)
         else:
             for role in ("news_research", "news_review"):
-                assert role in {"news_research", "news_review"}
+                assert role == "news_research" or role == "news_review"
                 attempt = attempt.dispatch(role, plan.created_at).settle(
                     role, 2, plan.created_at
                 )
+    if prefix >= 3:
+        strategy_roles: tuple[ProductStage, ...] = (
+            "strategic_synthesis",
+            "strategic_review",
+        )
+        for strategy_role in strategy_roles:
+            attempt = attempt.dispatch(strategy_role, plan.created_at).settle(
+                strategy_role, 2, plan.created_at
+            )
     work = MagicMock()
     work.__enter__.return_value = work
     work.owner_user_id = plan.owner_user_id
@@ -107,7 +119,7 @@ def case(
     return service, claim, work, state, commands, after
 
 
-@pytest.mark.parametrize("prefix", [0, 1, 2])
+@pytest.mark.parametrize("prefix", [0, 1, 2, 3])
 def test_each_sealed_phase_advances_without_sources_models_or_new_attempt(
     prefix: int,
 ) -> None:
@@ -118,7 +130,7 @@ def test_each_sealed_phase_advances_without_sources_models_or_new_attempt(
         before = service.read(claim)
         assert before.checkpoint.current is not None
         action = before.checkpoint.current.phase
-        assert action in ("research", "competition_collection", "news")
+        assert action in ("research", "competition_collection", "news", "strategy")
         result = service.advance(claim, before, action)
     assert result.checkpoint == after and state[0] == after
     assert result.attempt == before.attempt
@@ -151,19 +163,25 @@ def test_known_news_absence_advances_without_counting_success() -> None:
     assert work.commit.call_count == 1
 
 
-def test_authentication_pause_is_saved_without_post_fence_reads_or_error() -> None:
-    service, claim, work, _state, commands, after = case(1)
+@pytest.mark.parametrize(
+    ("prefix", "action", "next_phase"),
+    [(1, "competition_collection", "news"), (3, "strategy", "translation")],
+)
+def test_authentication_pause_is_saved_without_post_fence_reads_or_error(
+    prefix: int, action: PhaseAction, next_phase: str
+) -> None:
+    service, claim, work, _state, commands, after = case(prefix)
     paused = after.model_copy(update=dict(current=None))
     original_command: Callable[[ProductExecutionContext, str], bytes] = (
         work.product_jobs.execution_phase.side_effect
     )
     fenced = [False]
 
-    def command(context: ProductExecutionContext, action: str) -> bytes:
+    def command(context: ProductExecutionContext, incoming: str) -> bytes:
         assert not fenced[0]
-        if action == "competition_collection":
+        if incoming == action:
             fenced[0] = True
-            commands.append(action)
+            commands.append(incoming)
             # The SQL function clears the worker and increments its fence.
             work.strategy.read_automatic_plan_bytes.side_effect = AssertionError(
                 "No protected read under the old fence"
@@ -172,20 +190,23 @@ def test_authentication_pause_is_saved_without_post_fence_reads_or_error() -> No
                 "No fee read under the old fence"
             )
             return paused.model_dump_json().encode()
-        return original_command(context, action)
+        return original_command(context, incoming)
 
     work.product_jobs.execution_phase.side_effect = command
     with product_job_execution_scope(
         claim.lease, claim.authorization, now=claim.lease.claimed_at
     ):
-        result = service.advance(claim, service.read(claim), "competition_collection")
+        result = service.advance(claim, service.read(claim), action)
     assert result.awaiting_authentication
-    assert result.checkpoint.next_phase == "news"
+    assert result.checkpoint.next_phase == next_phase
     assert work.commit.call_count == 1
 
 
-def test_reauthenticated_entry_preserves_saved_prefix_and_original_deadline() -> None:
-    service, claim, work, _state, commands, _after = case(1, paused=True)
+@pytest.mark.parametrize("prefix", [1, 3])
+def test_reauthenticated_entry_preserves_saved_prefix_and_original_deadline(
+    prefix: int,
+) -> None:
+    service, claim, work, _state, commands, _after = case(prefix, paused=True)
     with product_job_execution_scope(
         claim.lease, claim.authorization, now=claim.lease.claimed_at
     ):
@@ -245,15 +266,18 @@ def test_sql_refuses_unresolved_source_or_fee_without_advancing() -> None:
     work.commit.assert_not_called()
 
 
-def test_lost_commit_is_unknown_and_is_never_automatically_repeated() -> None:
-    service, claim, work, _state, commands, _after = case()
+@pytest.mark.parametrize(("prefix", "action"), [(0, "research"), (3, "strategy")])
+def test_lost_commit_is_unknown_and_is_never_automatically_repeated(
+    prefix: int, action: PhaseAction
+) -> None:
+    service, claim, work, _state, commands, _after = case(prefix)
     work.commit.side_effect = ConnectionError("Synthetic lost acknowledgement")
     with product_job_execution_scope(
         claim.lease, claim.authorization, now=claim.lease.claimed_at
     ):
         with pytest.raises(ResearchCostUncertain):
-            service.advance(claim, service.read(claim), "research")
-    assert commands == ["read", "read", "research"]
+            service.advance(claim, service.read(claim), action)
+    assert commands == ["read", "read", action]
     assert work.commit.call_count == 1
 
 
@@ -285,7 +309,8 @@ def test_wrong_claim_cannot_read_or_advance(changed: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "action", ["read", "enter", "research", "competition_collection", "news"]
+    "action",
+    ["read", "enter", "research", "competition_collection", "news", "strategy"],
 )
 def test_repository_uses_fixed_commands_without_caller_receipts(action: str) -> None:
     _service, claim, _work, state, _commands, _after = case()

@@ -14,6 +14,9 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.published_results import (
     canonical_public_json_bytes,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    regeneration_scope_sha256,
+)
 from game_market_intel.research_reports.report_history_validation import (
     validate_active_report,
 )
@@ -69,6 +72,7 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     artifact = next(a for a in saved if a["artifact_kind"] == "json")
     document = json.loads(artifact["content"])
     document["report"]["report_id"] = report
+    document["descriptor"]["report_language"] = command.command.report_language
     for outcome in document["outcomes"]:
         outcome["binding_reference"] = str(command.command.identity.manifest_id)
     original = JointReportExport.model_validate_json(json.dumps(document))
@@ -86,11 +90,13 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
         generation_number=0,
         refinement_kind="initial",
         refinement_note=None,
+        scope_sha256=regeneration_scope_sha256(original.descriptor),
         safe_operation_metadata=source["safe_operation_metadata"]
         | dict(run_id=str(operation), manifest_id=str(value.identity.manifest_id)),
         regeneration_descriptor=source["regeneration_descriptor"]
         | dict(
-            scope=value.identity.scope.model_dump(mode="json"), report_language=None
+            scope=value.identity.scope.model_dump(mode="json"),
+            report_language=value.report_language,
         ),
     )
     saved = [a | dict(owner_user_id=p["owner"], report_id=report) for a in saved]

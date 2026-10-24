@@ -56,6 +56,9 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import product_job_phase_start as phase_start
 from game_market_intel.storage.postgresql import (
+    product_job_strategy_handoff as strategy_handoff,
+)
+from game_market_intel.storage.postgresql import (
     strategy_saved_reference as strategy_ref,
 )
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
@@ -76,6 +79,7 @@ NEWS_HELPERS = (
     (absence.KNOWN_SIGNATURE, absence.KNOWN),
     (news_handoff.REFERENCE_SIGNATURE, news_handoff.REFERENCE),
     (strategy_ref.SIGNATURE, strategy_ref.REFERENCE),
+    (strategy_handoff.SIGNATURE, strategy_handoff.HANDOFF),
     (news_handoff.SIGNATURE, news_handoff.HANDOFF),
     (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
     (absence.READ_SIGNATURE, absence.READ),
@@ -127,11 +131,15 @@ TRANSFORMS = {
     "start_product_job(uuid,uuid,uuid,bigint,timestamp with time zone,bytea)": (
         phase_start.start
     ),
-    "product_job_transition_guard()": lambda previous: news_handoff.transition(
-        phase_resume.transition(handoff.transition(phase_start.transition(previous)))
+    "product_job_transition_guard()": lambda previous: strategy_handoff.transition(
+        news_handoff.transition(
+            phase_resume.transition(
+                handoff.transition(phase_start.transition(previous))
+            )
+        )
     ),
-    "product_job_resumable(gmi.product_jobs)": lambda prior: news_handoff.resumable(
-        phase_resume.eligible(prior)
+    "product_job_resumable(gmi.product_jobs)": lambda prior: strategy_handoff.resumable(
+        news_handoff.resumable(phase_resume.eligible(prior))
     ),
     "product_job_authorization_state(gmi.product_jobs,boolean)": coverage.authorization,
     "reauthorize_product_job(uuid,uuid)": coverage.reauthorization,
@@ -214,7 +222,15 @@ HISTORY_CONSTRAINT = text(
 )
 
 
-def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 4)):
+def verify(
+    engine,
+    proof,
+    root_fixture,
+    renewal_proof,
+    *,
+    profile_counts=(0, 1, 4),
+    translate=False,
+):
     if (
         not profile_counts
         or tuple(sorted(set(profile_counts))) != profile_counts
@@ -290,8 +306,8 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
                 (collection_handoff.SIGNATURE, collection_handoff.HANDOFF),
                 (phase_start.SIGNATURE, phase_start.INITIALIZE),
                 (handoff.SIGNATURE, handoff.HANDOFF),
-                (phase_resume.SIGNATURE, phase_resume.ENTER),
-                (coverage.SIGNATURE, coverage.COVERAGE),
+                (phase_resume.SIGNATURE, strategy_handoff.enter(phase_resume.ENTER)),
+                (coverage.SIGNATURE, strategy_handoff.coverage(coverage.COVERAGE)),
                 (model_phase.SIGNATURE, model_phase.REQUIRE),
                 (source_phase.PHASE_SIGNATURE, source_phase.PHASE),
                 (source_phase.BIND_SIGNATURE, source_phase.BIND),
@@ -380,6 +396,7 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
                     renewal_proof,
                     profiles=profiles,
                     histories=int(profiles == 4),
+                    translate=translate,
                 )
                 passed.extend(f"profiles={profiles}: {case}" for case in cases)
         finally:
@@ -406,6 +423,7 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
     return dict(
         passed=passed,
         profiles_checked=profile_counts,
+        translation_planned=translate,
         production_adoption=False,
         source_or_model_calls=0,
         fixture_scope="isolated role switches; synthetic root storage, not generation",

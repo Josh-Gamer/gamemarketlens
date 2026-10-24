@@ -2106,6 +2106,33 @@ validation only: the strategy handoff writer, translation/final completion,
 runtime composition and SC43 installation remain open. No UI/PDF, material CI,
 main push, production or live provider execution occurred.
 
+October24 UTC: the inactive strategy handoff now commits its independently
+verified saved reference with the next translation clock, or retains the last
+entered clock for final validation. It rechecks current policy and saved
+continuation atomically. Insufficient translation coverage pauses and fences
+the worker; reauthorization resumes the untouched translation tail. No source
+replay, renewed outer deadline, extra attempt or full-success mark is issued.
+Reviewed/absent C and valid partial strategy artifacts preserve usable results.
+
+Evidence: gml-c-strategy-handoff-23a52cfde4ea records 91 focused passes, nine-file
+Ruff/format and four-file strict typing. Native no-B, no-B-with-translation and
+B runs passed 80/80/157 overlapping scenario records; exact SQL accounting
+distinguishes full success, partial analysis and unfinished translation. Checks
+include late-write rollback, stale fences, revoked policy/translation, fixed
+coverage, pause/rebind and idempotence without redispatch. Root/providers are
+synthetic; unchanged projection/recovery cases and earlier source-failure proofs
+are reused. Independent read-only SQL confirms exact SC42 rollback; this batch's
+container, volume and empty network were removed, with logs/hashes retained.
+
+Retained failures: the first native check exposed a missing current-policy
+recheck at handoff, now fixed atomically. The translation fixture initially
+omitted its enabled control, language-dependent scope hash and completion
+language; these test premises were corrected without weakening product guards.
+Typing/formatting and unsuccessful read probes are retained. Translation itself,
+whole-worker integration, natural expiry/restart, successor installation and
+live acceptance remain unverified. No UI/PDF, material CI, main push, production
+change or live provider call occurred in this checkpoint.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

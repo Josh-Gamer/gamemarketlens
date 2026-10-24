@@ -63,7 +63,9 @@ def unchanged(c, p):
     ).one()
 
 
-def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
+def verify(
+    c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0, translate=False
+):
     saved = c.begin_nested()
     c.execute(TOGGLE, dict(enabled=False))
     policy, _ = current_policy(ongoing=True, profiles=profiles, histories=histories)
@@ -124,8 +126,27 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
     identity = manifest(original.descriptor.scope).model_copy(
         update=dict(verified_at=now, expires_at=now + timedelta(hours=1))
     )
+    translation_cost = None
+    if translate:
+        assert cost.synthetic
+        translation_cost = ResearchCostPolicy.model_validate(
+            {
+                **cost.model_dump(),
+                "version": cost.version + ".translation-v1",
+                "translation_output": 512,
+            }
+        )
+        assert c.scalar(
+            text("SELECT gmi.configure_report_translation(CAST(:p AS jsonb),true)"),
+            dict(p=translation_cost.model_dump_json()),
+        )
+        assert c.scalar(text("SELECT policy FROM gmi.report_translation_control")) == (
+            translation_cost.model_dump(mode="json")
+        )
     command = StoredProductCommand(
-        command=ReportJobCommand(identity=identity, report_language=None)
+        command=ReportJobCommand(
+            identity=identity, report_language="zh-CN" if translate else None
+        )
     )
     plan = AutomaticResearchPlan(
         version="automatic-research-plan-v5",
@@ -139,7 +160,7 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
         created_at=now,
         model_plan=policy.model_plan(proof.owner, now),
         root_cost=cost,
-        translation_cost=None,
+        translation_cost=translation_cost,
     )
     quote = ProductJobQuote.automatic(plan)
     p = dict(
@@ -205,7 +226,7 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
     result = c.scalar(START, p)
     assert result["started"] and not result["replayed"]
     attempt = ProductAttempt.model_validate_json(json.dumps(result["attempt"]))
-    assert len(attempt.stages) == 6
+    assert len(attempt.stages) == 6 + int(translate)
     assert attempt.original is None and attempt.result is None
     content = bytes(c.scalar(READ, p))
     checkpoint = ProductJobCheckpoint.model_validate_json(content)
@@ -288,7 +309,7 @@ def verify(c, proof, root_fixture, renewal_proof, *, profiles=0, histories=0):
         coverage_result,
         *model_results,
         *handoff_results,
-        "C acceptance/claim/start binds a six-stage reservation and initial checkpoint",
+        f"C acceptance/claim/start binds {len(attempt.stages)} stages and checkpoint",
         "late checkpoint fault rolls back plan, reservation, task clock and events",
         "replay preserves bytes; stale worker/fence and checkpoint rewrite rejected",
         "one reservation; no paid attempt, success or spend; global risk unchanged",

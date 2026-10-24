@@ -236,15 +236,21 @@ def verify(c, p, captured, factory, quote, *, reviewed):
             )
 
             results.append(verify_reference(c, p, captured.run_id, partial=partial))
+            from tools.verification.c_strategy_handoff_cases import (
+                verify as verify_handoff,
+            )
+
+            results.append(verify_handoff(c, p, factory, quote, partial=partial))
             completion = OwnedProductCompletionService(factory)
-            if partial:
+            translation_planned = captured.execution.translation_cost is not None
+            if partial or translation_planned:
                 try:
-                    completion.finish(context, None)
+                    completion.finish(context, "zh-CN" if translation_planned else None)
                 except PersistenceConflictError:
                     pass
                 else:
                     raise AssertionError(
-                        "Excluded analysis counted as complete success"
+                        "Excluded analysis or unfinished translation counted as success"
                     )
             else:
                 completed = completion.finish(context, None)
@@ -262,7 +268,9 @@ def verify(c, p, captured, factory, quote, *, reviewed):
                 )
             )
             assert daily == DailyUsage.from_attempts(p["owner"], daily.window, attempts)
-            assert daily.successful_reports == int(not partial)
+            assert daily.successful_reports == int(
+                not partial and not translation_planned
+            )
             assert daily.paid_attempts == before[1]["paid_attempts"]
             assert c.execute(COST, p).one() == (cost[0] + 880, cost[1], cost[2])
             assert (
