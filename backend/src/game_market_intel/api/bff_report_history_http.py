@@ -75,6 +75,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("POST", "/api/v1/reports/{report_id}/strategy"),
     ("GET", "/api/v1/reports/{report_id}/artwork"),
     ("POST", "/api/v1/reports/{report_id}/artwork"),
+    ("GET", "/api/v1/reports/{report_id}/news"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -97,6 +98,7 @@ type Operation = Literal[
     "strategy_execute",
     "artwork_read",
     "artwork_prepare",
+    "news_read",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -204,6 +206,8 @@ def _metadata(
         expected_path += "/strategy"
     if operation in ("artwork_read", "artwork_prepare"):
         expected_path += "/artwork"
+    if operation == "news_read":
+        expected_path += "/news"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(
@@ -465,6 +469,17 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
+                    if operation == "news_read":
+                        from game_market_intel.api.bff_news import news_request
+
+                        assert value.report_id is not None
+                        return await news_request(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                            value.content_length,
+                        )
                     if operation in ("strategy_read", "strategy_execute"):
                         from game_market_intel.api.bff_strategy import strategy_request
 
@@ -577,6 +592,7 @@ def build_report_history_router(
         "strategy_execute",
         "artwork_read",
         "artwork_prepare",
+        "news_read",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

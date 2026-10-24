@@ -39,7 +39,6 @@ from game_market_intel.research_reports.strategy_contract import (
     Key,
     StrategyEvidence,
     Wording,
-    fingerprint,
 )
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.steam_news import NEWS_ITEMS
@@ -212,7 +211,7 @@ def present_news(
     else:
         state = outcome.proof.reason
     projection = NewsPresentation(
-        saved_sha256=fingerprint(saved.model_dump(mode="json")),
+        saved_sha256=saved.sha256,
         completed_at=saved.completed_at,
         state=state,
         collection=_coverage(saved, records),

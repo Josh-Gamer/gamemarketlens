@@ -83,6 +83,14 @@ def test_history_and_worker_share_c_owners_only_after_capability(
 
     async def run() -> None:
         async with owner.history() as history:
+            assert history.strategy is not None
+            assert (history.strategy.news is not None) == capable
+            if history.strategy.news is not None:
+                # Saved reading survives closure of new work and has no client.
+                assert history.strategy.news._clock is factories.utc_clock
+                assert (
+                    history.strategy.news._factory is history.strategy.service._factory
+                )
             products = history.products
             assert products is not None and products.retained_jobs is not None
             phases = products.report_phases

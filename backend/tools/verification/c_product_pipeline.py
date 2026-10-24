@@ -199,11 +199,12 @@ def verify(resources, output, cases):
                     (output / (mode + ".json")).write_text(
                         json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
                     )
+                    partial_result = mode in {"model-invalid", "strategy-invalid"}
                     assert job["state"] == (
-                        "partial" if mode == "model-invalid" else "completed"
+                        "partial" if partial_result else "completed"
                     ), receipt
                     assert attempt.closed_at is not None and attempt.held_units == 0
-                    assert attempt.successful_report == (mode != "model-invalid")
+                    assert attempt.successful_report == (not partial_result)
                     assert attempt.original is not None
                     assert job["report_id"] == attempt.original.report_id
                     assert tuple(terminal) == (True, True, True, False, True)
@@ -216,7 +217,9 @@ def verify(resources, output, cases):
                         fixtures.itad.app_id + 1,
                     ]
                     assert stages.count("NewsEventDraft") == (mode != "all-failed")
-                    assert stages.count("NewsEventReview") == (mode == "timeout")
+                    assert stages.count("NewsEventReview") == (
+                        mode in {"timeout", "strategy-invalid"}
+                    )
                     if mode == "model-invalid":
                         assert saved is None
                     else:
@@ -232,12 +235,36 @@ def verify(resources, output, cases):
                             assert failed is not None
                             assert failed.kind == "transport_failure"
                             assert failed.reason == "news_timeout"
-                        else:
+                        elif mode == "all-failed":
                             assert outcome.outcome.kind == "no_evidence"
                             assert attempt.news_absence is not None
+                        else:
+                            assert mode == "strategy-invalid"
+                            assert outcome.outcome.kind == "reviewed"
+                            assert len(outcome.outcome.artifact.records) == 2
                     report = "/api/v1/reports/" + job["report_id"]
                     own = await reader.get(report, headers=headers[1])
                     assert own.status_code == 200
+                    news_read = await reader.get(report + "/news", headers=headers[1])
+                    assert news_read.status_code == 200, news_read.json()
+                    assert news_read.headers["cache-control"] == "no-store"
+                    projection = news_read.json()["data"]["news"]
+                    assert (projection is None) == (mode == "model-invalid")
+                    if projection is not None:
+                        assert projection["saved_sha256"] == outcome.sha256
+                        assert bool(projection["events"]) == (mode != "all-failed")
+                    if mode == "strategy-invalid":
+                        strategy = await reader.get(
+                            report + "/strategy", headers=headers[1]
+                        )
+                        assert strategy.status_code == 200
+                        assert strategy.json()["data"]["analysis"] is None
+                    assert (
+                        await reader.get(report + "/news", headers=headers[0])
+                    ).status_code == 404
+                    (output / (mode + "-news-read.json")).write_text(
+                        json.dumps(news_read.json(), indent=2) + "\n", encoding="utf-8"
+                    )
                     assert (
                         await reader.get(report, headers=headers[0])
                     ).status_code == 404
@@ -298,10 +325,10 @@ def main():
     parser.add_argument(
         "--case",
         action="append",
-        choices=("timeout", "all-failed", "model-invalid"),
+        choices=("timeout", "all-failed", "model-invalid", "strategy-invalid"),
     )
     args = parser.parse_args()
-    cases = args.case or ["timeout", "all-failed", "model-invalid"]
+    cases = args.case or ["timeout", "all-failed", "model-invalid", "strategy-invalid"]
     assert len(cases) == len(set(cases))
     if not args.child:
         result = subprocess.run(

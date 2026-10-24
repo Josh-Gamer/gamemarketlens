@@ -868,6 +868,13 @@ class BffApplicationResources:
                         model_queue,
                         self._source_gate,
                     )
+                news = None
+                if self._news_product_schema:
+                    from game_market_intel.services.owned_news import OwnedNewsService
+
+                    news = OwnedNewsService(
+                        strategy_uow, clock=self._factories.utc_clock
+                    )
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
                         strategy_uow,
@@ -877,6 +884,7 @@ class BffApplicationResources:
                     ),
                     strategy_client,
                     competition,
+                    news,
                 )
             products = None
             if self._daily_product_schema:

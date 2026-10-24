@@ -105,7 +105,10 @@ class NewsWire(ProductWire):
     def create(self, **request):
         name = request["text"]["format"]["name"]
         if name not in {"NewsEventDraft", "NewsEventReview"}:
-            return super().create(**request)
+            response = super().create(**request)
+            if self.mode == "strategy-invalid" and name == "DraftSynthesis":
+                response["output"][0]["content"][0]["text"] = "{}"
+            return response
         self.observations.append(name)
         self.requests.append(request)
         self._assert_database_available()

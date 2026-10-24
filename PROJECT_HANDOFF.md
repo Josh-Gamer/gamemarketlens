@@ -119,8 +119,11 @@ source loss or C absence leaves independent saved content readable. Six added
 reader cases pass with prior related checks. The
 [independent C presentation](docs/project/evidence-grounded-strategic-research.md#independent-saved-c-presentation-checkpoint--october24-utc)
 now preserves source failure details, exact dates and permitted event/evidence
-chains; 74 related cases and focused typing pass. Report-level C lookup, Web/PDF
-wiring, natural expiry/OS restart and real acceptance remain open. Work stays on
+chains. The [owned C read checkpoint](docs/project/evidence-grounded-strategic-research.md#independent-owned-c-read-checkpoint--october24-utc)
+adds protected report-level lookup independent of strategic success. Four actual
+HTTP/worker/isolated-SQL simulations and independent accounting readback pass;
+the reader digest defect and corrected evidence are retained. Web/PDF wiring,
+natural expiry/OS restart and real acceptance remain open. Work stays on
 `codex/c-phase-coverage`; these checkpoints are not material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.

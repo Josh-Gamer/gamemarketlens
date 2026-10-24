@@ -167,11 +167,30 @@ READ = """
 CREATE FUNCTION gmi.read_saved_news_outcome(p_owner uuid,p_report text,p_run uuid)
 RETURNS TABLE(content bytea,seal jsonb,model_completion jsonb) LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY DEFINER
 SET search_path=pg_catalog,gmi,pg_temp AS $saved_news_read$
-DECLARE journal jsonb;
+DECLARE journal jsonb; selected_run uuid:=p_run;
 BEGIN
-    journal:=gmi.read_news_collection(p_owner,p_report,p_run);
+    IF p_owner IS NULL OR p_report IS NULL
+       OR p_owner IS DISTINCT FROM NULLIF(current_setting('app.current_user_id',true),'')::uuid
+       OR gmi.password_business_guard(p_owner) IS DISTINCT FROM true
+    THEN RAISE EXCEPTION 'Saved news read unavailable.'; END IF;
+    IF selected_run IS NULL THEN
+        -- Absence is meaningful only for an active, owned, intact original.
+        IF NOT EXISTS(SELECT 1 FROM gmi.automatic_reports r
+            JOIN gmi.automatic_report_artifacts a
+              ON a.owner_user_id=r.owner_user_id AND a.report_id=r.report_id
+            WHERE r.owner_user_id=p_owner AND r.report_id=p_report
+              AND r.lifecycle_state='active' AND a.artifact_kind='json'
+              AND a.sha256=encode(sha256(a.content),'hex'))
+        THEN RAISE EXCEPTION 'Saved news original unavailable.'; END IF;
+        SELECT s.run_id INTO selected_run FROM gmi.saved_news_outcomes s
+            WHERE s.owner_user_id=p_owner AND s.report_id=p_report
+            ORDER BY s.completed_at DESC,s.run_id DESC LIMIT 1;
+        IF selected_run IS NULL THEN RETURN; END IF;
+    END IF;
+    -- Select before validating; a corrupt latest outcome cannot fall back silently.
+    journal:=gmi.read_news_collection(p_owner,p_report,selected_run);
     RETURN QUERY SELECT s.content,s.seal,s.model_completion FROM gmi.saved_news_outcomes s
-        WHERE s.owner_user_id=p_owner AND s.report_id=p_report AND s.run_id=p_run
+        WHERE s.owner_user_id=p_owner AND s.report_id=p_report AND s.run_id=selected_run
             AND s.sha256=encode(sha256(s.content),'hex')
             AND s.seal->>'automatic_binding_sha256'=journal->>'binding_sha256'
             AND (s.model_completion IS NULL OR s.seal->>'model_completion_sha256'=

@@ -24,7 +24,6 @@ from game_market_intel.research_reports.news_review import (
     NewsEventReview,
 )
 from game_market_intel.research_reports.saved_news import ReviewedSavedNews
-from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.sources.steam_news import SteamNewsSnapshot
 
 if TYPE_CHECKING:
@@ -207,7 +206,7 @@ def test_dates_and_relations_keep_precision_and_do_not_invent_occurrence(
     assert all(not row.independent_fact_confirmation for row in result.events)
     assert len(result.evidence) == 1  # Shared publication is not independent support.
     assert "GLOBAL-" not in result.model_dump_json()
-    assert result.saved_sha256 == fingerprint(case.value.model_dump(mode="json"))
+    assert result.saved_sha256 == hashlib.sha256(case.value.to_bytes()).hexdigest()
 
 
 def test_rejected_predecessor_keeps_valid_sources_but_not_its_dependent_claims(

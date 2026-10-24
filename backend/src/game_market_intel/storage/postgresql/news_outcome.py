@@ -53,6 +53,9 @@ class PostgresqlNewsOutcomeRepository:
     def _bound(self, context: ProductExecutionContext) -> None:
         if context.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
+        self._read_guard()
+
+    def _read_guard(self) -> None:
         self._active()
         self._session.execute(text("SET LOCAL statement_timeout='5s'"))
         self._session.execute(text("SET LOCAL lock_timeout='1s'"))
@@ -147,7 +150,33 @@ class PostgresqlNewsOutcomeRepository:
             text("SELECT * FROM gmi.read_saved_news_outcome(:owner,:report,:run)"),
             dict(owner=self._owner, report=report, run=run),
         ).one()
-        raw, seal_value, completion_value = row
+        return self._snapshot(report, context, *row)
+
+    def read_report(self, report: str) -> StoredNewsSnapshot | None:
+        """Find the latest sealed outcome without requiring a strategic result."""
+        self._read_guard()
+        row = self._session.execute(
+            text("SELECT * FROM gmi.read_saved_news_outcome(:owner,:report,NULL)"),
+            dict(owner=self._owner, report=report),
+        ).one_or_none()
+        if row is None:
+            return None
+        seal = NewsJournalSeal.model_validate_json(json.dumps(row[1]))
+        if seal.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        context = ProductExecutionContext(
+            self._owner, seal.attempt_id, seal.request_sha256
+        )
+        return self._snapshot(report, context, *row)
+
+    def _snapshot(
+        self,
+        report: str,
+        context: ProductExecutionContext,
+        raw: object,
+        seal_value: object,
+        completion_value: object,
+    ) -> StoredNewsSnapshot:
         attempt = PostgresqlDailyProductRepository(
             self._session, self._owner, self._active
         ).read(context.attempt_id)

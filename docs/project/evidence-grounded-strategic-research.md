@@ -2493,6 +2493,57 @@ expiry/OS restart and live acceptance remain open. No schema, production, live
 call, main push or material CI changed; complete suites remain CI-owned at
 coherent delivery.
 
+### Independent owned C read checkpoint — October24 UTC
+
+This closes the report-level lookup gap in the preceding projection checkpoint.
+The existing restricted `read_saved_news_outcome(uuid,text,uuid)` now accepts a
+null run selector only for an authenticated owner with an active, intact report.
+It selects the latest saved run before validating its journal, bytes and model
+completion; invalid latest data cannot silently fall back to an older result.
+The read service captures under the owned transaction, rolls back before graph
+validation and does not consult strategic success. The protected GET
+`/api/v1/reports/{report_id}/news` rechecks session, saved version and custody,
+returns no-store bounded output, and acquires no provider client or execution.
+Pre-C runtimes return no C result after the ordinary owned-original check;
+closing new research does not disable the saved reader.
+
+Evidence `gml-c-owned-news-1792863346973` retains 19 initial service/BFF passes,
+74 related passes, 18 composition passes and 34 affected passes after the digest
+correction, with focused strict typing and formatting/lint. These overlapping
+counts are not distinct-test totals. The first native batch completed and saved
+the source-timeout report but exposed a real reader defect: `saved_sha256` used
+a sorted semantic fingerprint instead of the saved-byte digest. The corrected
+projection matches the captured seal and exact bytes. Its existing report was
+independently read back without regeneration before the fresh corrected batch.
+
+The corrected real HTTP/worker/PostgreSQL simulation passes four cases: one C
+source times out while surviving evidence completes; all C sources fail while
+independent root evidence completes and C model stages are skipped; an invalid C
+draft preserves a readable partial root; and a later invalid strategic draft
+preserves a partial root plus two independently readable C events. Cross-owner
+reads refuse and replay does not dispatch again. Independent readback confirms
+four active roots, two complete and two partial counts, 398800 synthetic USD-nano
+spent, zero held/active shared cost, cleared execution inputs and matching seals.
+No live source/model call occurred. Initial wrong local probe paths/package name,
+a temporary launcher import error and an internal Docker network with no
+published loopback binding are retained; corrected preflight and guarded
+loopback execution passed without dependency repair. Only this batch's labelled
+container, volume and empty network were removed after logs/readback were saved.
+
+Restricted SC43 trial installation rolled back to independently observed SC42;
+the fresh corrected pipeline installed/admitted the updated candidate. Comparison
+with the prior exact catalog changes only the body of the existing saved-news
+read function: no new ACL, signature, table or column. Candidate full digest is
+`5eb1336037b5fdc81610a461d556dda097cc8c93c9355a57defe7283f706bc1b`;
+compact digest is
+`2dde58fdc93276f46075f49005543c8efe109f173241fa09b8e78de2493326c3`.
+These replace the previous unpublished SC43 candidate fingerprints only.
+Production remains SC42 with C inactive. Web/PDF must also keep the original
+readable if an independent C fetch is unavailable. Reader wiring and visual
+acceptance, natural expiry/OS restart and live acceptance remain open; full suites are
+NOT RERUN — material CI-owned at coherent delivery. This is a local feature
+checkpoint, not a main push, actual CI result or production adoption.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints
