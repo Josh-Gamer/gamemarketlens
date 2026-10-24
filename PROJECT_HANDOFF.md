@@ -96,14 +96,16 @@ have consumed no-response outcomes, without invented evidence or provider retrie
 Unknown commits/model fees and IGDB token custody remain protected.
 
 The new source-phase coordinator advances root/optional B/C to strategy and
-retains completed prefixes on recovery. Its 105 distinct focused checks and
-native no-B/B routing, accounting and SC42 rollback pass; it is not yet installed
-in the live worker. The topic owns counts, reused proofs, failures and cleaned
-resource evidence. Runtime composition, strategy/translation handoffs,
-expiry/recovery/admin/custody and SC43 catalog remain open. No current C material
-CI, production activation, real source/model or complete product-flow acceptance
-is established. Continue these owners without repeating adopted A/B, capacity,
-artwork or historical-fee work.
+retains completed prefixes on recovery. Saved strategy references now independently
+check original/B/C custody and settled fees, retaining valid partial analysis
+without granting full success or fresh authority. Focused and native no-B/B
+checks, accounting and exact SC42 rollback pass; the live worker is not yet
+composed. The topic owns counts, reused proofs, failures and resource cleanup.
+Strategy/translation handoff writers, runtime composition, expiry/recovery/admin/
+custody and SC43 catalog remain open. No current C material CI, production
+activation, real source/model or complete product-flow acceptance is established.
+Continue these owners without repeating adopted A/B, capacity, artwork or
+historical-fee work.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

@@ -231,6 +231,11 @@ def verify(c, p, captured, factory, quote, *, reviewed):
             assert after[0]["original"] == before[0]["original"]
             assert after[0]["stages"][:4] == case_before[0]["stages"][:4]
             assert c.execute(COST, p).one() == (cost[0] + 880, cost[1], cost[2])
+            from tools.verification.c_strategy_reference_cases import (
+                verify as verify_reference,
+            )
+
+            results.append(verify_reference(c, p, captured.run_id, partial=partial))
             completion = OwnedProductCompletionService(factory)
             if partial:
                 try:

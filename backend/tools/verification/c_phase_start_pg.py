@@ -55,6 +55,9 @@ from game_market_intel.storage.postgresql import (
     product_job_phase_source as source_phase,
 )
 from game_market_intel.storage.postgresql import product_job_phase_start as phase_start
+from game_market_intel.storage.postgresql import (
+    strategy_saved_reference as strategy_ref,
+)
 from game_market_intel.storage.postgresql.durable_artwork_catalog import (
     admit_artwork_catalog,
 )
@@ -72,6 +75,7 @@ NEWS_HELPERS = (
     (news_authority.SIGNATURE, news_authority.REQUIRE),
     (absence.KNOWN_SIGNATURE, absence.KNOWN),
     (news_handoff.REFERENCE_SIGNATURE, news_handoff.REFERENCE),
+    (strategy_ref.SIGNATURE, strategy_ref.REFERENCE),
     (news_handoff.SIGNATURE, news_handoff.HANDOFF),
     (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
     (absence.READ_SIGNATURE, absence.READ),
@@ -109,7 +113,9 @@ TRANSFORMS = {
         "bytea,jsonb,jsonb,bytea,bytea,bytea[])"
     ): collection.candidates,
     "validate_product_job_checkpoint(gmi.product_jobs,bytea)": (
-        lambda prior: news_handoff.validation(collection_handoff.validation(prior))
+        lambda prior: strategy_ref.validation(
+            news_handoff.validation(collection_handoff.validation(prior))
+        )
     ),
     "daily_product_attempt_immutable()": absence.immutable,
     "bind_automatic_research_plan(uuid,bytea)": lambda prior: coverage.bind(

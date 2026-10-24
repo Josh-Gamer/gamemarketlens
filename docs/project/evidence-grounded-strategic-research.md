@@ -2080,6 +2080,32 @@ cutoff. Formatting and optional-type failures were corrected without loosening
 guards. Full CI, UI/PDF, live calls and production were not run. Runtime worker
 installation, later handoffs, expiry/recovery/admin/custody and SC43 remain open.
 
+October24 UTC: the inactive successor now independently validates a saved
+strategy reference against the frozen product/request, exact original and B/C
+custody, saved artifact hash and both settled model charges. Valid partial
+analysis obtains custody proof without becoming complete success. Historical
+reference checks grant no dispatch/session renewal and change no fees or clocks.
+
+Evidence: gml-c-strategy-reference-b7f9139f4a11 records 104 focused passes,
+four-file Ruff/format and strict typing of the new SQL component. Native no-B/B
+runs passed 76/149 overlapping scenario records. Each new reference case checks
+ten invalid owner/request/report/time/hash/operation variants, historical read,
+prospective checkpoint validation and unchanged job/events/accounting. Existing
+post-C cases independently preserve full versus partial success counts. Providers
+and root generation are synthetic; unchanged projection/recovery checks are reused.
+Fresh read-only SQL confirms the exact SC42 catalog, no candidate relations,
+checkpoint columns or history events. Owned test resources are reclaimed with
+logs and hashes retained.
+
+Retained failures: an external verifier was first invoked without its backend
+module context; a SQL variable conflicted with an existing table column; the
+new verifier initially used strict Python-object validation for JSON-shaped
+input. These were corrected without changing guards, fees, timeouts, dependencies
+or assertions. Formatting failures also remain. This proves saved-reference
+validation only: the strategy handoff writer, translation/final completion,
+runtime composition and SC43 installation remain open. No UI/PDF, material CI,
+main push, production or live provider execution occurred.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints
