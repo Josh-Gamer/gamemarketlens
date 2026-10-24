@@ -80,7 +80,13 @@ def verify(c, p):
     )
     assert recaptured.captured_at >= captured.captured_at
     assert snapshot(c, p) == before
-    return [
+    from tools.verification.c_news_reviewed_cases import verify as publication
+
+    with c.begin_nested() as published:
+        publication_checks = publication(c, p, recaptured)
+        published.rollback()
+    assert snapshot(c, p) == before
+    return publication_checks + [
         "C completed-model recapture checks observations, custody and exact fees",
         "C paid incomplete/failed/cancelled/missing responses cannot complete",
         "C completion rejects stale worker, policy and fee changes without writes",

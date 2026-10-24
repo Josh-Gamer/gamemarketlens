@@ -1634,9 +1634,34 @@ Independent SC42 readback and owned container/empty-network cleanup passed.
 This is completion evidence preparation, not atomic publication, phase handoff,
 worker/runtime-role, UI/PDF, main/CI, production or live-provider acceptance.
 
+October24 UTC: inactive reviewed-C publication now stores the exact artifact and
+a database-recaptured completion seal, then advances the original task to strategy
+in one transaction. Both news outcomes share sealed reference, replay and
+authentication-pause/resume checks. C fees stay settled; attempt/full-success
+counts and saved roots do not change. One nullable completion column and one
+publication helper extend the uninstalled candidate; no runtime grant is added.
+
+Evidence: gml-c-reviewed-0d5e27d763a6/native run04 passes 578 groups, including
+60 new publication checks across ten existing settlement contexts. Exact typed
+readback, incomplete review, forged/stale/revoked input, final-event rollback,
+reauthentication and once-only replay pass. The 82 affected tests, four-file
+strict typing and eight-file Ruff/format pass. Earlier source-stall/single-survivor
+joint-flow evidence is reused. Independent readback confirms SC42, absent candidate
+state and zero fixture risk/fees; owned container/empty-network cleanup passed.
+
+Retained failures: run01 found an ambiguous SQL column, now qualified. Runs02/03
+exposed an ineffective corruption fixture: forced RLS hid the row from its chosen
+role. Run04 uses a rolled-back fixture grant, requires exactly one changed row,
+then proves checkpoint validation and saved-read rejection. The checkpoint read
+primitive is not its validator; tests now invoke the validator explicitly.
+Style feedback is corrected. Run04 predates only whitespace and descriptive
+verifier-label/remaining-scope corrections. Its stale remaining-scope strings do
+not override the passed cases. No worker/runtime-role, UI/PDF, main/CI, production
+or live-provider acceptance is claimed.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-reviewed-news publication and phase handoff, original-only worker progression,
+application publication composition, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to

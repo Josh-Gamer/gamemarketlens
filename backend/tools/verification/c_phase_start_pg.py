@@ -28,6 +28,7 @@ from game_market_intel.storage.postgresql import news_plan_time as news_time
 from game_market_intel.storage.postgresql import (
     news_projection_values as projection_values,
 )
+from game_market_intel.storage.postgresql import news_reviewed_publication as reviewed
 from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
     product_job_collection_handoff as collection_handoff,
@@ -84,6 +85,7 @@ NEWS_HELPERS = (
     (news_complete.KNOWN_SIGNATURE, news_complete.KNOWN),
     (news_complete.INPUT_SIGNATURE, news_complete.INPUT),
     (news_complete.SIGNATURE, news_complete.CAPTURE),
+    (reviewed.SIGNATURE, reviewed.PUBLISH),
 )
 
 TRANSFORMS = {
@@ -321,7 +323,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 )
             ).one() == (True, True)
             passed.append(
-                "41 replacements preserve ACLs; 34 candidate helpers ungranted"
+                "41 replacements preserve ACLs; "
+                f"{len(NEWS_HELPERS)} news helpers plus nine phase helpers ungranted"
             )
             passed.append(
                 "C fees retain forced RLS and no runtime/operator table grant"
@@ -368,8 +371,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         fixture_scope="isolated role switches; synthetic root storage, not generation",
         not_verified=[
             "natural expiry and later-stage recovery",
-            "reviewed C publication and completed news/model phases",
-            "no-identity and empty-feed SQL publication cases",
+            "runtime-role C publication and whole-worker completion",
             "original-only worker and later model continuation remain unintegrated",
             "live C source/model results, worker composition and successor migration",
         ],

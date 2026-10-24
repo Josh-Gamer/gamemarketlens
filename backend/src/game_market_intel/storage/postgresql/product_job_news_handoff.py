@@ -1,39 +1,15 @@
-"""Inactive C-absence to strategy handoff with sealed historical references."""
+"""Inactive reviewed/absent C to strategy handoff with historical references."""
 
+from game_market_intel.storage.postgresql import news_saved_reference
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
 
 # Exact successor SQL, no installed grants.
 # ruff: noqa: E501
-REFERENCE_SIGNATURE = (
-    "product_job_news_absence_reference(gmi.product_jobs,timestamp with time zone)"
-)
-REFERENCE = """
-CREATE FUNCTION gmi.product_job_news_absence_reference(j gmi.product_jobs,p_at timestamptz)
-RETURNS jsonb LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY INVOKER
-SET search_path=pg_catalog,gmi,pg_temp AS $news_absence_reference$
-DECLARE result jsonb;
-BEGIN
-    IF p_at IS NULL OR NOT isfinite(p_at) THEN RAISE EXCEPTION 'News reference time unavailable.'; END IF;
-    SELECT jsonb_build_object('kind','news_absence','report_id',s.report_id,
-        'content_sha256',s.sha256,'operation_id',s.run_id) INTO result
-    FROM gmi.saved_news_outcomes s JOIN gmi.news_collection_runs n USING(owner_user_id,run_id)
-    JOIN gmi.daily_product_attempts a ON a.owner_user_id=s.owner_user_id AND a.attempt_id=s.attempt_id
-    WHERE s.owner_user_id=j.owner_user_id AND s.attempt_id=j.request_id AND s.report_id=j.report_id
-        AND s.sha256=encode(sha256(s.content),'hex') AND s.completed_at<=p_at
-        AND n.state='known' AND n.closed_at<=s.completed_at
-        AND n.request_sha256=j.request_sha256 AND n.attempt_id=s.attempt_id
-        AND s.seal->>'automatic_binding_sha256'=n.binding_sha256
-        AND convert_from(s.content,'UTF8')::jsonb#>>'{outcome,kind}'='no_evidence'
-        AND convert_from(s.content,'UTF8')::jsonb#>'{outcome,proof}'=a.state->'news_absence'
-        AND s.seal->'original'=a.state->'original';
-    IF result IS NULL THEN RAISE EXCEPTION 'News absence reference lacks sealed custody.'; END IF;
-    RETURN result;
-END;
-$news_absence_reference$;
-"""
-SIGNATURE = "handoff_product_job_news_absence(uuid,uuid)"
+REFERENCE_SIGNATURE = news_saved_reference.SIGNATURE
+REFERENCE = news_saved_reference.REFERENCE
+SIGNATURE = "handoff_product_job_news(uuid,uuid)"
 HANDOFF = """
-CREATE FUNCTION gmi.handoff_product_job_news_absence(p_owner uuid,p_request uuid)
+CREATE FUNCTION gmi.handoff_product_job_news(p_owner uuid,p_request uuid)
 RETURNS bytea LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY INVOKER
 SET search_path=pg_catalog,gmi,pg_temp AS $handoff_news_absence$
 DECLARE job gmi.product_jobs%ROWTYPE; value jsonb; finished jsonb; reference jsonb;
@@ -44,7 +20,7 @@ BEGIN
     THEN RAISE EXCEPTION 'News handoff execution unavailable.'; END IF;
     SELECT * INTO job FROM gmi.product_jobs WHERE owner_user_id=p_owner AND request_id=p_request FOR UPDATE;
     value:=gmi.validate_product_job_checkpoint(job,job.execution_checkpoint_content);
-    IF value#>>'{completed,-1,phase}'='news' AND value#>>'{completed,-1,reference,kind}'='news_absence' THEN
+    IF value#>>'{completed,-1,phase}'='news' AND value#>>'{completed,-1,reference,kind}' IN('news','news_absence') THEN
         RETURN job.execution_checkpoint_content;
     END IF;
     IF value#>>'{current,phase}' IS DISTINCT FROM 'news'
@@ -52,7 +28,7 @@ BEGIN
     stamp:=clock_timestamp(); completed:=jsonb_array_length(value->'completed');
     IF stamp>=(value#>>'{current,deadline_at}')::timestamptz
     THEN RAISE EXCEPTION 'News handoff deadline elapsed.'; END IF;
-    reference:=gmi.product_job_news_absence_reference(job,stamp);
+    reference:=gmi.product_job_news_reference(job,stamp);
     finished:=(value->'current')||jsonb_build_object(
         'completed_at',gmi.news_binding_time(stamp),'reference',reference);
     next_phase:=value#>'{inventory,phases}'->(completed+1);
@@ -94,8 +70,8 @@ def validation(previous: str) -> str:
     return replace_once(
         previous,
         "        preceding:=finished;\n",
-        """        IF expected_kind='news' AND (reference->>'kind' IS DISTINCT FROM 'news_absence'
-            OR reference IS DISTINCT FROM gmi.product_job_news_absence_reference(j,finished))
+        """        IF expected_kind='news' AND (reference->>'kind' NOT IN('news','news_absence')
+            OR reference IS DISTINCT FROM gmi.product_job_news_reference(j,finished))
         THEN RAISE EXCEPTION 'Product checkpoint news reference differs.'; END IF;
         preceding:=finished;
 """,
@@ -115,7 +91,7 @@ def transition(previous: str) -> str:
                         WHEN 1 THEN 'research' WHEN 2 THEN 'competition_collection' END)""",
         """               OR checkpoint_value#>>'{completed,-1,phase}' NOT IN('research','competition_collection','news')
                OR (checkpoint_value#>>'{completed,-1,phase}'='news'
-                    AND checkpoint_value#>>'{completed,-1,reference,kind}' IS DISTINCT FROM 'news_absence')""",
+                    AND checkpoint_value#>>'{completed,-1,reference,kind}' NOT IN('news','news_absence'))""",
     )
 
 
@@ -133,20 +109,25 @@ def resumable(previous: str) -> str:
         IF checkpoint_value#>>'{completed,-1,phase}'='news' THEN
             RETURN COALESCE(NOT original_missing AND j.report_id=original->>'report_id'
                 AND jsonb_array_length(checkpoint_value->'completed') IN(2,3)
-                AND checkpoint_value#>>'{completed,-1,reference,kind}'='news_absence'
-                AND checkpoint_value#>'{completed,-1,reference}'=gmi.product_job_news_absence_reference(j,stamp)
+                AND checkpoint_value#>>'{completed,-1,reference,kind}' IN('news','news_absence')
+                AND checkpoint_value#>'{completed,-1,reference}'=gmi.product_job_news_reference(j,stamp)
                 AND (checkpoint_value->'current'='null'::jsonb OR (
                     checkpoint_value#>>'{current,phase}'='strategy'
                     AND (checkpoint_value#>>'{current,deadline_at}')::timestamptz>stamp))
                 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(stages) s
                     WHERE s->>'state' IS DISTINCT FROM CASE
                         WHEN s->>'stage' IN('extraction','synthesis') THEN 'settled'
-                        WHEN s->>'stage' IN('news_research','news_review') THEN 'no_evidence' ELSE 'planned' END)
+                        WHEN s->>'stage' IN('news_research','news_review') THEN CASE
+                            WHEN checkpoint_value#>>'{completed,-1,reference,kind}'='news' THEN 'settled'
+                            ELSE 'no_evidence' END ELSE 'planned' END)
                 AND (SELECT count(*) FROM gmi.daily_product_operations
-                    WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)=2
+                    WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)=CASE
+                        WHEN checkpoint_value#>>'{completed,-1,reference,kind}'='news' THEN 3 ELSE 2 END
                 AND NOT EXISTS(SELECT 1 FROM gmi.daily_product_operations o
                     JOIN gmi.model_executions m USING(owner_user_id,operation_id)
-                    WHERE o.owner_user_id=j.owner_user_id AND o.attempt_id=j.request_id AND o.kind<>'research')
+                    WHERE o.owner_user_id=j.owner_user_id AND o.attempt_id=j.request_id
+                        AND o.kind<> 'research' AND (o.kind<>'news'
+                            OR checkpoint_value#>>'{completed,-1,reference,kind}'<>'news'))
                 AND NOT EXISTS(SELECT 1 FROM gmi.daily_product_operations o
                     JOIN gmi.strategy_attempts s ON s.owner_user_id=o.owner_user_id AND s.run_id=o.operation_id
                     WHERE o.owner_user_id=j.owner_user_id AND o.attempt_id=j.request_id AND o.kind='strategy')

@@ -156,8 +156,9 @@ def verify(c, p, captured, binding, journal):
     )
     denied(c, CALL, args | dict(payload=saved.to_bytes() + b" "), "replay differs")
     denied(c, SAVED, args | dict(owner=uuid4()), "read unavailable")
-    payload, read_seal = c.execute(SAVED, args).one()
+    payload, read_seal, model_completion = c.execute(SAVED, args).one()
     assert bytes(payload) == saved.to_bytes() and read_seal == raw_seal
+    assert model_completion is None
     snapshot = StoredNewsSnapshot.capture(
         bytes(payload),
         owner=p["owner"],
@@ -193,7 +194,7 @@ def verify(c, p, captured, binding, journal):
     ]
 
 
-def verify_pause(c, p, args, accounting, prior_job):
+def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):
     from uuid import UUID
 
     from game_market_intel.storage.postgresql.product_job_news_handoff import HANDOFF
@@ -211,7 +212,7 @@ def verify_pause(c, p, args, accounting, prior_job):
         c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
         c.execute(text(modified))
-        seal = c.scalar(CALL, args)
+        seal = c.scalar(publish, args)
         paused = c.scalar(ROW, p)
         c.execute(text(LEASE), dict(worker="", fence=""))
         checkpoint = ProductJobCheckpoint.model_validate_json(bytes(c.scalar(READ, p)))

@@ -177,12 +177,14 @@ Independent SC42 readback and scoped cleanup pass. C source ownership now compos
 registration, shared turns, per-source saving and safe closure; 158 focused cases
 and 488 native groups pass, including 15 real queue/UoW paths with mock HTTP.
 Known source failures retain independent evidence; ambiguous responses/commits
-preserve safety stops. Completed-model recapture now checks retained input,
-both response records and exact daily fees after closure; 96 focused cases and
-518 native groups pass. Single-source evidence and analysis exclusions preserve
-the root without counting full success. Independent rollback/readback and cleanup
-pass. Runtime worker, remaining expiry/recovery/admin integration, reviewed
-publication/phase handoff, custody and successor migration remain open.
+preserve safety stops. Completed-model capture and reviewed publication now bind
+retained input, both responses and exact daily fees to the saved artifact, then
+advance the same task to strategy atomically. No-evidence and reviewed paths share
+sealed handoff, replay and reauthentication checks. 82 affected tests and 578
+native groups pass; independent SC42 rollback/readback and scoped cleanup pass.
+Single-source evidence and analysis exclusions preserve the original without
+counting full success. Runtime/application publication composition, remaining
+expiry/recovery/admin owners, custody and successor migration remain open.
 No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

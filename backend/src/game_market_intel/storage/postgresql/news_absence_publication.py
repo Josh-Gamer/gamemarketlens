@@ -32,6 +32,8 @@ CREATE TABLE gmi.saved_news_outcomes (
     sha256 text NOT NULL CHECK(sha256=encode(sha256(content),'hex')),
     seal jsonb NOT NULL CHECK(jsonb_typeof(seal)='object' AND octet_length(seal::text)<=4096),
     completed_at timestamptz NOT NULL CHECK(isfinite(completed_at)),
+    model_completion jsonb CHECK(jsonb_typeof(model_completion)='object' AND octet_length(model_completion::text)<=16384),
+    CHECK((model_completion IS NULL)=(seal->>'model_completion_sha256' IS NULL)),
     PRIMARY KEY(owner_user_id,attempt_id),
     UNIQUE(owner_user_id,run_id),
     FOREIGN KEY(owner_user_id,run_id) REFERENCES gmi.news_collection_runs(owner_user_id,run_id),
@@ -146,8 +148,8 @@ BEGIN
     IF usage_value IS NULL OR released IS NULL OR released<=0
        OR NOT usage_value ? 'held_units' OR (usage_value->>'held_units')::bigint<released
     THEN RAISE EXCEPTION 'News absence daily accounting unavailable.'; END IF;
-    INSERT INTO gmi.saved_news_outcomes VALUES(p_owner,item.attempt_id,p_run,item.report_id,
-        p_payload,digest,seal_value,finished);
+    INSERT INTO gmi.saved_news_outcomes(owner_user_id,attempt_id,run_id,report_id,content,sha256,seal,completed_at)
+        VALUES(p_owner,item.attempt_id,p_run,item.report_id,p_payload,digest,seal_value,finished);
     UPDATE gmi.daily_product_days SET usage=jsonb_set(usage_value,'{held_units}',
         to_jsonb((usage_value->>'held_units')::bigint-released),false)
         WHERE owner_user_id=p_owner AND day=attempt.day;
@@ -155,22 +157,24 @@ BEGIN
         WHERE owner_user_id=p_owner AND attempt_id=item.attempt_id RETURNING * INTO attempt;
     INSERT INTO gmi.daily_product_events VALUES(
         p_owner,item.attempt_id,attempt.revision,'publish',revised,stamp);
-    PERFORM gmi.handoff_product_job_news_absence(p_owner,item.attempt_id);
+    PERFORM gmi.handoff_product_job_news(p_owner,item.attempt_id);
     RETURN seal_value;
 END;
 $news_absence$;
 """
 READ = """
 CREATE FUNCTION gmi.read_saved_news_outcome(p_owner uuid,p_report text,p_run uuid)
-RETURNS TABLE(content bytea,seal jsonb) LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY DEFINER
+RETURNS TABLE(content bytea,seal jsonb,model_completion jsonb) LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY DEFINER
 SET search_path=pg_catalog,gmi,pg_temp AS $saved_news_read$
 DECLARE journal jsonb;
 BEGIN
     journal:=gmi.read_news_collection(p_owner,p_report,p_run);
-    RETURN QUERY SELECT s.content,s.seal FROM gmi.saved_news_outcomes s
+    RETURN QUERY SELECT s.content,s.seal,s.model_completion FROM gmi.saved_news_outcomes s
         WHERE s.owner_user_id=p_owner AND s.report_id=p_report AND s.run_id=p_run
             AND s.sha256=encode(sha256(s.content),'hex')
-            AND s.seal->>'automatic_binding_sha256'=journal->>'binding_sha256';
+            AND s.seal->>'automatic_binding_sha256'=journal->>'binding_sha256'
+            AND (s.model_completion IS NULL OR s.seal->>'model_completion_sha256'=
+                encode(sha256(gmi.news_binding_canonical(s.model_completion,0)),'hex'));
     IF NOT FOUND THEN RAISE EXCEPTION 'Saved news outcome unavailable.'; END IF;
 END;
 $saved_news_read$;
