@@ -1986,15 +1986,33 @@ failed diagnostics include an unpublished Docker host port (before SQL), strict
 JSON fixture parsing and incomplete/wrong-path typing inputs; corrected runs
 passed without weakening product rules.
 
-The single-source-blockage review also found a C gap: a timeout before response
-headers currently leaves an explicitly included, zero-incremental-charge Steam
-News request unresolved and stops later sources. Ordinary transport failure must
-be distinguished from an uncertain database commit; no response may be invented,
-no request replayed and genuine fee/session/execution stops remain. That repair,
-whole-worker C routing and strategy/translation handoffs remain open. SC43 must
-freeze these owners with catalog/ACL, expiry/recovery/admin and custody changes;
-its complete migration inventory remains unfrozen. Production, providers, UI/PDF
-and actual material CI were not exercised by this checkpoint.
+The single-source-blockage review found and repaired a C gap: a timeout before
+response headers conflated a missing response with unknown incremental fees.
+An acknowledged dispatch under the exact included-source price now records a
+transport-failure outcome with no response, consumes the request and continues
+independent sources. It never invents headers, retries dispatch or clears an
+unknown commit/model fee. Permission/session/fence/cancellation stops remain.
+The inactive C SQL command independently checks the bound price and single
+unobserved dispatch; its existing signature/grants are unchanged, with one
+additional event action in the unadopted candidate constraint.
+
+The same evidence folder records 278 distinct focused passes across the two
+source-round selections (229 and 54, five shared), 14-file Ruff/format and
+15-file typing. Native no-B/B profiles passed with 72/141 overlapping records:
+no-response collection, no C model on absent evidence, saved root, C-to-strategy
+continuation, unchanged successful counts/fees and exact SC42 rollback. An
+independent final query confirmed the candidate journal/function absent. Owned
+container/volume and verified empty network were removed; logs/readbacks remain.
+Earlier import-cycle, cancellation-fixture and typing failures remain recorded;
+corrections retain strict assertions and real cancellation/unknown-write coverage.
+
+This does not yet close every source path. B's price-history no-response fixture
+still stops its collection as uncertain, while IGDB token/cleanup uncertainty
+has a separate security meaning. Review those exact cases before asserting whole
+product isolation; do not blanket-release unknowns. Whole-worker C routing,
+strategy/translation handoffs and SC43 catalog/ACL, expiry/recovery/admin/custody
+remain open. No production, provider, UI/PDF or material CI acceptance is claimed
+for these feature-branch changes.
 
 ## Work packages and remaining gates
 

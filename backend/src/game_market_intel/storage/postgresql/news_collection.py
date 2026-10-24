@@ -33,7 +33,14 @@ from game_market_intel.storage.postgresql.password_authorization import (
 from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 
 type NewsCollectionAction = Literal[
-    "dispatch", "return", "settle", "ordinary_failure", "queue_release", "close", "fail"
+    "dispatch",
+    "return",
+    "settle",
+    "ordinary_failure",
+    "transport_failure",
+    "queue_release",
+    "close",
+    "fail",
 ]
 
 
@@ -129,6 +136,7 @@ class PostgresqlNewsCollectionRepository:
                 "return",
                 "settle",
                 "ordinary_failure",
+                "transport_failure",
                 "queue_release",
                 "close",
                 "fail",
@@ -143,7 +151,8 @@ class PostgresqlNewsCollectionRepository:
             )
             or (action == "return") != (observation is not None)
             or (observation is not None and observation.received_bytes > NEWS_BYTES)
-            or (action in {"ordinary_failure", "queue_release"}) != (reason is not None)
+            or (action in {"ordinary_failure", "transport_failure", "queue_release"})
+            != (reason is not None)
         ):
             raise ResearchCostUnavailable()
         # Validate closed reason/transition semantics before any SQL call. This
@@ -232,6 +241,10 @@ class PostgresqlNewsCollectionRepository:
             return prior.advance("returned", now, observation=observation)
         if action == "settle":
             return prior.advance("settled", now)
+        if action == "transport_failure" and (
+            reason == "news_timeout" or reason == "news_upstream"
+        ):
+            return prior.transport_failed(reason, now)
         if action == "queue_release" and (
             reason == "source_queue_busy" or reason == "source_wait_expired"
         ):

@@ -17,6 +17,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.news_collection_completion import (
+    NewsTransportFailure,
+)
 from game_market_intel.research_reports.news_plan import (
     NewsExecutionPlan,
     PlannedNewsSource,
@@ -62,6 +65,7 @@ class Probe:
         self.deny_after_dispatch = False
         self.fail_dispatch = False
         self.fail_observe = False
+        self.fail_transport = False
         self.network_error = False
         self.status = 200
         self.stream: WaitingBody | None = None
@@ -105,6 +109,21 @@ class Probe:
         if self.fail_observe:
             raise ResearchCostUncertain()
         self.states[requested.request.subject_id] = "settled"
+
+    async def transport_failed(
+        self,
+        value: NewsExecutionPlan,
+        operation: UUID,
+        requested: PlannedNewsSource,
+        reason: NewsTransportFailure,
+    ) -> None:
+        assert value == self.plan and operation == OPERATION
+        assert requested.source_charge == "explicitly-included-no-incremental-charge"
+        assert self.states[requested.request.subject_id] == "dispatched"
+        assert reason in {"news_timeout", "news_upstream"}
+        if self.fail_transport:
+            raise ResearchCostUncertain()
+        self.states[requested.request.subject_id] = "transport_failed"
 
     async def require_known(self) -> None:
         self.known_checks += 1
@@ -226,7 +245,7 @@ def test_permission_or_request_rejection_stops_remaining_dispatch(status: int) -
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("case", ["dispatch", "observe", "network"])
+@pytest.mark.parametrize("case", ["dispatch", "observe", "transport_ack"])
 def test_unknown_accounting_stops_the_instance_without_refund_or_retry(
     case: str,
 ) -> None:
@@ -234,7 +253,7 @@ def test_unknown_accounting_stops_the_instance_without_refund_or_retry(
         probe = Probe()
         probe.fail_dispatch = case == "dispatch"
         probe.fail_observe = case == "observe"
-        probe.network_error = case == "network"
+        probe.network_error = probe.fail_transport = case == "transport_ack"
         turns = probe.turns()
         with pytest.raises(ResearchCostUncertain):
             await turns.acquire(probe.plan.sources[0])
@@ -454,7 +473,9 @@ def test_blocked_body_times_out_without_losing_other_news_subjects(
     asyncio.run(scenario())
 
 
-def test_block_before_headers_preserves_unknown_dispatch_and_stops(
+@pytest.mark.parametrize("blocked_index", [0, 1])
+def test_block_before_headers_preserves_no_response_and_other_source(
+    blocked_index: int,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
@@ -466,6 +487,10 @@ def test_block_before_headers_preserves_unknown_dispatch_and_stops(
         entered, drained = asyncio.Event(), asyncio.Event()
 
         async def blocked(request: httpx.Request) -> httpx.Response:
+            if int(request.url.params["appid"]) != (
+                probe.plan.sources[blocked_index].request.steam_app_id
+            ):
+                return probe.handle(request)
             probe.requests.append(request)
             entered.set()
             try:
@@ -485,13 +510,19 @@ def test_block_before_headers_preserves_unknown_dispatch_and_stops(
             transport=httpx.MockTransport(blocked),
             clock=lambda: probe.now,
         )
-        with pytest.raises(ResearchCostUncertain):
-            await turns.acquire(probe.plan.sources[0])
+        for index, planned in enumerate(probe.plan.sources):
+            if index == blocked_index:
+                with pytest.raises(SteamNewsSourceError, match="news_timeout"):
+                    await turns.acquire(planned)
+            else:
+                assert (await turns.acquire(planned)).request == planned.request
         assert entered.is_set() and drained.is_set()
-        assert len(probe.requests) == 1 and not probe.observations
-        assert probe.states == {"target": "dispatched"}
+        assert len(probe.requests) == 2 and len(probe.observations) == 1
+        assert probe.states[probe.plan.sources[blocked_index].request.subject_id] == (
+            "transport_failed"
+        )
         assert probe.scheduler.state.active == probe.scheduler.state.waiting == 0
         with pytest.raises(ResearchCostUnavailable):
-            await turns.acquire(probe.plan.sources[1])
+            await turns.acquire(probe.plan.sources[blocked_index])
 
     asyncio.run(scenario())

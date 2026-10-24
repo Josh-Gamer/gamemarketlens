@@ -18,9 +18,9 @@ DECLARE item gmi.news_collection_runs%ROWTYPE;
 BEGIN
     IF p_owner IS NULL OR p_run IS NULL OR p_binding IS NULL OR p_revision IS NULL OR p_action IS NULL
        OR p_owner IS DISTINCT FROM NULLIF(current_setting('app.current_user_id',true),'')::uuid
-       OR p_action NOT IN ('dispatch','return','settle','ordinary_failure','queue_release','close','fail')
+       OR p_action NOT IN ('dispatch','return','settle','ordinary_failure','transport_failure','queue_release','close','fail')
        OR ((p_action IN ('close','fail')) IS DISTINCT FROM (p_index IS NULL))
-       OR ((p_action IN ('return','ordinary_failure','queue_release')) IS DISTINCT FROM (p_payload IS NOT NULL))
+       OR ((p_action IN ('return','ordinary_failure','transport_failure','queue_release')) IS DISTINCT FROM (p_payload IS NOT NULL))
        OR (p_payload IS NOT NULL AND octet_length(p_payload) NOT BETWEEN 1 AND 1024)
     THEN RAISE EXCEPTION 'News command unavailable.'; END IF;
     IF p_action='dispatch' THEN
@@ -94,13 +94,27 @@ BEGIN
                 IS DISTINCT FROM 'explicitly-included-no-incremental-charge'
         THEN RAISE EXCEPTION 'News included-source settlement unavailable.'; END IF;
         row:=row || jsonb_build_object('state','settled','updated_at',stamp,'spent_usd_nano',0);
-    ELSIF p_action IN ('ordinary_failure','queue_release') THEN
+    ELSIF p_action IN ('ordinary_failure','transport_failure','queue_release') THEN
         payload:=convert_from(p_payload,'UTF8')::jsonb;
         IF jsonb_typeof(payload) IS DISTINCT FROM 'object' OR (SELECT count(*) FROM jsonb_object_keys(payload))<>1
            OR NOT payload ? 'reason' OR jsonb_typeof(payload->'reason') IS DISTINCT FROM 'string'
         THEN RAISE EXCEPTION 'News classification reason unavailable.'; END IF;
         reason:=payload->>'reason';
-        IF p_action='queue_release' THEN
+        IF p_action='transport_failure' THEN
+            -- Local transport ended without headers. Retain the consumed dispatch
+            -- and missing response; price is known from the exact included plan.
+            -- This command cannot resolve a lost dispatch/commit acknowledgement.
+            IF row->>'state' IS DISTINCT FROM 'dispatched'
+               OR row->'observation' IS DISTINCT FROM 'null'::jsonb
+               OR row->'outcome' IS DISTINCT FROM 'null'::jsonb
+               OR row->'spent_usd_nano' IS DISTINCT FROM 'null'::jsonb
+               OR reason NOT IN ('news_timeout','news_upstream')
+               OR item.binding#>>ARRAY['plan','sources',p_index::text,'source_charge']
+                    IS DISTINCT FROM 'explicitly-included-no-incremental-charge'
+            THEN RAISE EXCEPTION 'News transport failure lacks included dispatch.'; END IF;
+            row:=row || jsonb_build_object('state','settled','updated_at',stamp,'spent_usd_nano',0,
+                'outcome',jsonb_build_object('kind','transport_failure','reason',reason));
+        ELSIF p_action='queue_release' THEN
             IF row->>'state' IS DISTINCT FROM 'reserved'
                OR reason NOT IN ('source_queue_busy','source_wait_expired')
             THEN RAISE EXCEPTION 'News queue omission is not undispatched.'; END IF;

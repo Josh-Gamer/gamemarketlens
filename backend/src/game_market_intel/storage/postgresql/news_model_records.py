@@ -45,6 +45,10 @@ BEGIN
             IF NOT (
                 (receipt#>>'{outcome,kind}'='ordinary_failure' AND receipt->>'state'='settled'
                  AND receipt#>>'{outcome,reason}' IN('news_timeout','news_rate_limited','news_unavailable','news_upstream','news_response_invalid'))
+                OR (receipt#>>'{outcome,kind}'='transport_failure' AND receipt->>'state'='settled'
+                 AND receipt->'observation'='null'::jsonb AND receipt->'spent_usd_nano'='0'::jsonb
+                 AND source->>'source_charge'='explicitly-included-no-incremental-charge'
+                 AND receipt#>>'{outcome,reason}' IN('news_timeout','news_upstream'))
                 OR (receipt#>>'{outcome,kind}'='queue_omission' AND receipt->>'state'='released'
                  AND receipt#>>'{outcome,reason}' IN('source_queue_busy','source_wait_expired'))
             ) THEN RAISE EXCEPTION 'News model source omission unavailable.'; END IF;

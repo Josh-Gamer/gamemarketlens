@@ -220,7 +220,7 @@ def verify(c, p, captured, binding):
                     assert publication.progress.released_worker is None
                 except Exception as error:
                     failed = error
-                if outcome in {"reviewed", "empty"}:
+                if outcome in {"reviewed", "empty", "source_unknown"}:
                     if failed is not None:
                         raise failed
                     assert saved is not None
@@ -262,7 +262,7 @@ def verify(c, p, captured, binding):
                     )
                 else:
                     assert failed is not None and saved is None, outcome
-                    if outcome in {"source_unknown", "model_unknown"}:
+                    if outcome == "model_unknown":
                         assert isinstance(failed, ResearchCostUncertain), type(failed)
                     count = c.scalar(
                         text(
@@ -350,7 +350,7 @@ def verify(c, p, captured, binding):
             case.rollback()
         assert c.execute(ACCOUNTING, p).one() == before
         assert c.execute(COST, p).one() == cost_before
-        if outcome in {"reviewed", "empty"}:
+        if outcome in {"reviewed", "empty", "source_unknown"}:
             passed.append(
                 f"C to strategy {outcome}: fixed database clock, no renewal or "
                 "accounting change; collected path checks exact SQL expiry"

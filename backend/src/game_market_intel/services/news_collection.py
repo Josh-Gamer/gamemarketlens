@@ -17,7 +17,10 @@ from game_market_intel.services.news_collection_accounting import DurableNewsCol
 from game_market_intel.services.news_source_turns import NewsSourceTurns
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.source_scheduling import SourceWaitRejected
-from game_market_intel.sources.steam_news_source import SteamNewsSourceError
+from game_market_intel.sources.steam_news_source import (
+    SteamNewsSourceError,
+    SteamNewsTransportError,
+)
 
 
 async def collect_saved_news(
@@ -64,6 +67,10 @@ async def collect_saved_news(
                     if reason is None:
                         raise
                     await accounting.omit(index, reason)
+                except SteamNewsTransportError:
+                    # The turn has committed its no-response outcome against the
+                    # exact included price. It consumed the request, not evidence.
+                    pass
                 except SteamNewsSourceError as failure:
                     code = failure.code
                     if code == "news_permission" or code == "news_request_rejected":

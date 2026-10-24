@@ -12,6 +12,9 @@ import httpx
 
 from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.news_collection_completion import (
+    NewsTransportFailure,
+)
 from game_market_intel.research_reports.news_plan import (
     NewsExecutionPlan,
     PlannedNewsSource,
@@ -24,6 +27,7 @@ from game_market_intel.sources.steam_news_source import (
     NEWS_SECONDS,
     SteamNewsSource,
     SteamNewsSourceError,
+    SteamNewsTransportError,
 )
 
 
@@ -33,7 +37,8 @@ class NewsCollectionAccounting(Protocol):
     Each mutation is a short, cancellation-drained transaction. Dispatch is
     compare-and-set once; an uncertain commit must stop this run. Observation
     records safe response metadata and explicit included-source settlement.
-    require_known cannot infer zero risk merely from a missing response ID.
+    transport_failed requires an acknowledged dispatch and the exact included
+    price; require_known cannot infer zero risk from a missing response ID alone.
     The caller owns closure/release of unconsumed reservations on every exit.
     """
 
@@ -49,6 +54,13 @@ class NewsCollectionAccounting(Protocol):
         operation: UUID,
         source: PlannedNewsSource,
         observation: CollectionObservation,
+    ) -> None: ...
+    async def transport_failed(
+        self,
+        plan: NewsExecutionPlan,
+        operation: UUID,
+        source: PlannedNewsSource,
+        reason: NewsTransportFailure,
     ) -> None: ...
     async def require_known(self) -> None: ...
 
@@ -166,6 +178,17 @@ class NewsSourceTurns:
             await self._accounting.require_known()
             self._check()
             return result
+        except SteamNewsTransportError as failure:
+            try:
+                await self._accounting.transport_failed(
+                    self._plan, self._operation, source, failure.reason
+                )
+                await self._accounting.require_known()
+                self._check()
+            except BaseException:
+                self._stopped = True
+                raise
+            raise
         except (SteamNewsSourceError, SourceWaitRejected) as failure:
             ordinary = (
                 failure.code not in {"news_permission", "news_request_rejected"}

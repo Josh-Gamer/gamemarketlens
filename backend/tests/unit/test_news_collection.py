@@ -31,6 +31,7 @@ from game_market_intel.research_reports.news_collection_completion import (
     NewsCollectionReceipt,
     NewsFailureOutcome,
     NewsProjectionOutcome,
+    NewsTransportOutcome,
 )
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_projection_custody import (
@@ -311,7 +312,7 @@ class Probe:
         )
 
 
-@pytest.mark.parametrize("failure", [503, 429, 404, "invalid", "timeout"])
+@pytest.mark.parametrize("failure", [503, 429, 404, "invalid", "timeout", "unknown"])
 @pytest.mark.parametrize("survivor", [0, 1])
 def test_ordinary_failure_preserves_single_substantive_survivor(
     failure: int | str, survivor: int
@@ -341,7 +342,11 @@ def test_ordinary_failure_preserves_single_substantive_survivor(
             row.spent_usd_nano == 0
             and isinstance(
                 row.outcome,
-                NewsProjectionOutcome if i == survivor else NewsFailureOutcome,
+                NewsProjectionOutcome
+                if i == survivor
+                else NewsTransportOutcome
+                if failure == "unknown"
+                else NewsFailureOutcome,
             )
             for i, row in enumerate(result.collection_receipts)
         )
@@ -383,25 +388,20 @@ def test_no_verified_identity_inventory_does_not_dispatch() -> None:
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("failure", ["unknown", 400, 401, 403])
-def test_safety_stop_keeps_previous_evidence_and_unknown_dispatch(
+@pytest.mark.parametrize("failure", [400, 401, 403])
+def test_permission_stop_keeps_previous_evidence(
     failure: int | str,
 ) -> None:
     probe = Probe()
 
     async def run() -> None:
         probe.statuses[1] = failure
-        expected = (
-            ResearchCostUncertain if failure == "unknown" else SteamNewsSourceError
-        )
-        with probe.scope(), pytest.raises(expected):
+        with probe.scope(), pytest.raises(SteamNewsSourceError):
             await probe.collect(await probe.start())
-        assert probe.saved.state == ("uncertain" if failure == "unknown" else "failed")
+        assert probe.saved.state == "failed"
         assert list(probe.projections) == [0]
         assert probe.requests == [0, 1]
-        assert probe.saved.collection_receipts[1].spent_usd_nano == (
-            None if failure == "unknown" else 0
-        )
+        assert probe.saved.collection_receipts[1].spent_usd_nano == 0
         assert probe.scheduler.state.active == probe.scheduler.state.waiting == 0
 
     asyncio.run(run())
@@ -518,6 +518,8 @@ def test_repeated_cancellation_drains_unknown_source_closure() -> None:
 
     probe = Probe()
     probe.statuses[0] = "unknown"
+    # A refused failure write leaves dispatch unresolved and needs closure.
+    probe.fail_command = "transport_failure"
     entered, release = Event(), Event()
     original = probe.commit
 

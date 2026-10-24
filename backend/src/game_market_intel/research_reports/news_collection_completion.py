@@ -36,6 +36,7 @@ type OrdinaryNewsFailure = Literal[
     "news_upstream",
     "news_response_invalid",
 ]
+type NewsTransportFailure = Literal["news_timeout", "news_upstream"]
 type NewsQueueOmission = Literal["source_queue_busy", "source_wait_expired"]
 
 
@@ -50,12 +51,21 @@ class NewsFailureOutcome(Closed):
     reason: OrdinaryNewsFailure
 
 
+class NewsTransportOutcome(Closed):
+    """No response received; the planned included price is independently known."""
+
+    kind: Literal["transport_failure"] = "transport_failure"
+    reason: NewsTransportFailure
+
+
 class NewsQueueOutcome(Closed):
     kind: Literal["queue_omission"] = "queue_omission"
     reason: NewsQueueOmission
 
 
-type NewsOutcome = NewsProjectionOutcome | NewsFailureOutcome | NewsQueueOutcome
+type NewsOutcome = (
+    NewsProjectionOutcome | NewsFailureOutcome | NewsTransportOutcome | NewsQueueOutcome
+)
 
 
 class NewsCollectionReceipt(Closed):
@@ -71,8 +81,11 @@ class NewsCollectionReceipt(Closed):
 
     @model_validator(mode="after")
     def coherent(self) -> Self:
+        unobserved = isinstance(self.outcome, NewsTransportOutcome)
         if (
-            (self.state in {"returned", "settled"}) != (self.observation is not None)
+            (self.state in {"returned", "settled"} and not unobserved)
+            != (self.observation is not None)
+            or (unobserved and self.state != "settled")
             or (self.state == "settled") != (self.spent_usd_nano is not None)
             or (self.state == "released") != isinstance(self.outcome, NewsQueueOutcome)
             or (self.outcome is not None and self.state not in {"settled", "released"})
@@ -153,6 +166,22 @@ class NewsCollectionReceipt(Closed):
     def fail(self, reason: OrdinaryNewsFailure, now: datetime) -> Self:
         self._require_unclassified()
         return self._changed(now, outcome=NewsFailureOutcome(reason=reason))
+
+    def transport_failed(self, reason: NewsTransportFailure, now: datetime) -> Self:
+        """Only the durable owner may acknowledge a known included-source charge.
+
+        This consumes the dispatch; it does not invent a response, prove provider
+        acceptance or refund the request. Unknown transaction commits never enter
+        this transition. The owner must independently check the planned price.
+        """
+        if self.state != "dispatched" or self.outcome is not None:
+            raise ValueError("Transport failure needs one acknowledged dispatch.")
+        return self._changed(
+            now,
+            state="settled",
+            spent_usd_nano=0,
+            outcome=NewsTransportOutcome(reason=reason),
+        )
 
     def release(self, reason: NewsQueueOmission, now: datetime) -> Self:
         if self.state != "reserved":

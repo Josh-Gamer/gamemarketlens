@@ -27,6 +27,7 @@ from game_market_intel.research_reports.cost_policy import (
 )
 from game_market_intel.research_reports.news_collection_completion import (
     NewsQueueOmission,
+    NewsTransportFailure,
     OrdinaryNewsFailure,
 )
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
@@ -202,6 +203,23 @@ class DurableNewsCollection:
             return uow.news_collection.command(returned, "settle", source_index=index)
 
         await self._mutate(command, completing=True)
+
+    async def transport_failed(
+        self,
+        plan: NewsExecutionPlan,
+        operation: UUID,
+        source: PlannedNewsSource,
+        reason: NewsTransportFailure,
+    ) -> None:
+        index = self._source(plan, operation, source)
+        if source.source_charge != "explicitly-included-no-incremental-charge":
+            raise ResearchCostUnavailable()
+        await self._mutate(
+            lambda uow, prior: uow.news_collection.command(
+                prior, "transport_failure", source_index=index, reason=reason
+            ),
+            completing=True,
+        )
 
     async def require_known(self) -> None:
         def inspect() -> None:

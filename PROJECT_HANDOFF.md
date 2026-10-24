@@ -101,11 +101,15 @@ profiles 0/1 pass publication/pause/lost-acknowledgement and SC42 rollback check
 The topic owns exact earlier checks, failures, synthetic/native boundaries,
 retained evidence and scoped cleanup; do not add overlapping counts together.
 
-A C timeout before response headers still conflates ordinary zero-priced source
-failure with unknown accounting; repair that boundary without guessing a response
-or replaying dispatch. Whole-worker C routing, strategy/translation handoffs,
-expiry/recovery/admin owners, custody and the SC43 migration/catalog remain
-unfinished. The full successor catalog gate remains closed. No current
+C now records a bounded no-response transport failure against its exact included
+price and preserves later sources; no response or retry is invented. The source
+round has 278 distinct focused passes, 14-file Ruff/format, 15-file typing and
+native no-B/B conservation, publication/continuation and SC42 rollback evidence.
+Owned test resources are cleaned; logs remain. Next review B's price-history
+no-response stop separately from genuine IGDB token/cleanup uncertainty. The whole
+C worker route, strategy/translation handoffs, expiry/recovery/admin owners,
+custody and the SC43 migration/catalog remain unfinished. The full successor
+catalog gate remains closed. No current
 C material CI, production activation, real source/model acceptance or complete
 product-flow acceptance is established. Continue those owners without repeating
 adopted A/B, capacity or artwork work.

@@ -8,7 +8,6 @@ from uuid import uuid4
 import httpx
 from sqlalchemy import text
 
-from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.services.durable_source_scheduler import DurableSourceScheduler
 from game_market_intel.services.news_collection import collect_saved_news
@@ -82,36 +81,37 @@ def verify(c, p, binding):
                         run_id,
                         check=lambda: None,
                     )
-                    try:
-                        result = await collect_saved_news(
-                            accounting,
-                            gate,
-                            check=lambda: None,
-                            transport=httpx.MockTransport(handle),
-                            clock=lambda: datetime.now(UTC),
-                        )
-                    except ResearchCostUncertain:
-                        assert outcome == "unknown"
-                        result = accounting.journal
+                    result = await collect_saved_news(
+                        accounting,
+                        gate,
+                        check=lambda: None,
+                        transport=httpx.MockTransport(handle),
+                        clock=lambda: datetime.now(UTC),
+                    )
                     with factory(p["owner"]) as work:
                         readback = work.news_collection.read(
                             binding.original.report_id, run_id
                         )
                         assert readback == result
-                        if outcome != "unknown":
-                            projections = work.news_projections.capture_known(readback)
-                            assert len(projections) == int(outcome == "projection")
-                            if projections:
-                                assert len(projections[0].items) == 1
+                        projections = work.news_projections.capture_known(readback)
+                        assert len(projections) == int(outcome == "projection")
+                        if projections:
+                            assert len(projections[0].items) == 1
                     return result
 
                 result = asyncio.run(collect())
             assert len(requests) == 1
-            assert result.state == ("uncertain" if outcome == "unknown" else "known")
+            assert result.state == "known"
             assert result.original_sha256 == original_hash
-            assert result.collection_receipts[0].spent_usd_nano == (
-                None if outcome == "unknown" else 0
-            )
+            receipt = result.collection_receipts[0]
+            assert receipt.spent_usd_nano == 0
+            if outcome == "unknown":
+                # Response remains unknown; the exact included price is known.
+                assert receipt.observation is None
+                assert receipt.outcome.kind == "transport_failure"
+                from tools.verification.c_news_model_queue_cases import verify_absent
+
+                passed.extend(verify_absent(c, p, binding))
             assert c.execute(ACCOUNTING, p).one() == before
             assert (
                 c.scalar(
