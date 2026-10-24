@@ -1430,6 +1430,26 @@ provider or production operation ran. Only the owned database/empty network were
 removed; logs, summaries and cached image remain. Full CI is deferred to the
 coherent C batch; this checkpoint is neither dispatch nor runtime activation.
 
+October24 UTC clock correction: two inactive SQL guards had read
+`plan.deadline_at`, a Python property absent from stored JSON. The old comparison
+was independently reproduced as NULL, so the earlier positive queue/inventory
+checks did not establish those expiry guards. Both now use a restricted helper
+that derives the original cutoff from persisted creation time and source count,
+checks the product deadline, and refuses missing or injected computed fields.
+No phase, permission or retained-data expiry is extended.
+
+Evidence: gml-c-clock-e6ebeb6e5c7f records 117 focused tests and 297 native groups
+(run03), including actual input-guard equality/one-microsecond-short clock
+injection and absence-publication refusal at its cutoff without saving or fee
+release. These are deterministic clock faults, not natural waiting measurements.
+Run01 retains the fault-injector's missing schema privilege; the fixture owner
+now creates the fault and restores restricted execution before testing. Run02
+passed 292 groups before the publication case was added. Seven-file Ruff/format
+and three-source strict typing pass; only test formatting changed after run03.
+Independent readback restores SC42, no C tables/helpers/tickets/links or fees.
+Prior source-stall/single-survivor evidence remains valid. No production, provider
+or main/CI action ran; the complete C fee/dispatch integration remains open.
+
 Remaining integration includes C fee reservation/dispatch, reviewed-news publication,
 news/model completion, original-only worker progression, later model continuation,
 deletion/custody cleanup and the complete successor migration. Only the new version may

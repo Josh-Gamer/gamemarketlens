@@ -59,6 +59,9 @@ def verify(c, p, prepared):
     ).encode()
     assert bytes(c.scalar(INPUT, args)) == expected
     assert bytes(c.scalar(INPUT, args | dict(seconds=300))) == expected
+    from tools.verification.c_news_time_cases import verify as verify_time
+
+    clock_checks = verify_time(c, p, prepared, expected)
     denied(c, INPUT, args | dict(seconds=0), "phase unavailable")
     denied(c, INPUT, args | dict(owner=uuid4()), "execution context")
     denied(c, QUEUE, args, "bound product operation")
@@ -166,7 +169,7 @@ def verify(c, p, prepared):
     assert c.scalar(LINKS, args) == 0
     assert c.scalar(TICKET, args) is None
     assert c.execute(ACCOUNTING, p).one() == accounting
-    return [
+    return clock_checks + [
         "C model input recaptured byte-exact from saved projection and permissions",
         "single substantive source admits a distinct bound C queue operation",
         "wrong owner/request/fence/revoked policy/missing custody reject admission",

@@ -66,6 +66,12 @@ def verify(c, p, captured, binding, journal):
         args | dict(payload=json.dumps(invalid).encode()),
         "stored proof",
     )
+    from tools.verification.c_news_time_cases import verify_absence_clock
+
+    verify_absence_clock(c, CALL, args, stamp)
+    assert c.execute(ACCOUNTING, p).one() == before
+    assert c.scalar(ROW, p) == prior_job
+    assert c.scalar(COUNT, args) == 0
     with c.begin_nested() as stale:
         c.execute(text(LEASE), dict(worker=str(uuid4()), fence=str(p["fence"])))
         denied(c, CALL, args, "execution lease")
@@ -180,6 +186,7 @@ def verify(c, p, captured, binding, journal):
         "known empty C seals typed outcome and advances strategy in one transaction",
         "unused C holds released; root, counts and global fees unchanged",
         "foreign/stale/revoked authority and forged proof rejected",
+        "C absence rejects the exact plan cutoff without saving or releasing fees",
         "final event failure rolls back artifact, fees, attempt and checkpoint",
         "exact replay, independent typed saved read and stopped-policy read pass",
         "sealed C absence remains resumable with untouched strategy tail",

@@ -95,7 +95,7 @@ BEGIN
     finished:=(value->>'completed_at')::timestamptz;
     IF NOT isfinite(finished) OR finished<item.closed_at OR finished>stamp
        OR stamp>=(checkpoint_value#>>'{current,deadline_at}')::timestamptz
-       OR (item.binding->'plan'<>'null'::jsonb AND finished>=(item.binding#>>'{plan,deadline_at}')::timestamptz)
+       OR (item.binding->'plan'<>'null'::jsonb AND finished>=gmi.news_plan_deadline(item.binding->'plan'))
        OR value->>'completed_at' IS DISTINCT FROM gmi.news_binding_time(finished)
     THEN RAISE EXCEPTION 'News absence completion clock differs.'; END IF;
     -- Normalize only stored timestamp spelling, exactly as the typed journal does.

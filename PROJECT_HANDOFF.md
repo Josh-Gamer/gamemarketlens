@@ -149,9 +149,11 @@ permitted item and safe source omission against the original quote/checkpoint;
 115 focused tests and 242 native groups pass, with no dispatch or fee change.
 Inactive C model-queue admission now independently recaptures permitted saved
 input, binds its own product operation and preserves single-source sufficiency.
-99 focused tests and 277 native groups pass, including no-evidence refusal,
-fencing/cancellation, injected ticket expiry and exact SC42 rollback. C fee
-reservation/dispatch, reviewed-news publication, completion, whole-worker continuation,
+The subsequent clock fix derives deadlines from persisted fields rather than a
+nonserialized Python property; 117 focused tests and 297 native groups pass,
+including exact input/publication cutoffs and unchanged accounting on refusal.
+Earlier source isolation, fencing/cancellation and SC42 rollback evidence remains.
+C fee reservation/dispatch, reviewed-news publication, completion, whole-worker continuation,
 deletion/custody cleanup and the successor migration remain open.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

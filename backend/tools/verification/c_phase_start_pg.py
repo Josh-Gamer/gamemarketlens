@@ -11,6 +11,7 @@ from game_market_intel.storage.postgresql import news_binding_values as news_val
 from game_market_intel.storage.postgresql import news_execution_rules as rules
 from game_market_intel.storage.postgresql import news_model_queue as news_queue
 from game_market_intel.storage.postgresql import news_model_records as news_records
+from game_market_intel.storage.postgresql import news_plan_time as news_time
 from game_market_intel.storage.postgresql import (
     news_projection_values as projection_values,
 )
@@ -57,6 +58,7 @@ NEWS_HELPERS = (
     (news_handoff.SIGNATURE, news_handoff.HANDOFF),
     (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
     (absence.READ_SIGNATURE, absence.READ),
+    (news_time.SIGNATURE, news_time.DEADLINE),
     (news_records.SIGNATURE, news_records.REQUIRE),
     (news_queue.SIGNATURE, news_queue.BIND),
 )
@@ -237,7 +239,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "27 replacements preserve ACLs; 23 candidate helpers ungranted"
+                "27 replacements preserve ACLs; 24 candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases

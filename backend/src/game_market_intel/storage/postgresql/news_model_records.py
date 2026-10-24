@@ -27,7 +27,7 @@ BEGIN
     THEN RAISE EXCEPTION 'News model known source custody unavailable.'; END IF;
     stamp:=clock_timestamp();
     IF journal.updated_at>stamp
-       OR (journal.binding#>>'{plan,deadline_at}')::timestamptz<stamp+make_interval(secs=>p_seconds)
+       OR gmi.news_plan_deadline(journal.binding->'plan')<stamp+make_interval(secs=>p_seconds)
     THEN RAISE EXCEPTION 'News model remaining time unavailable.'; END IF;
     IF jsonb_array_length(journal.collection_receipts)<>jsonb_array_length(journal.binding#>'{plan,sources}')
        OR (SELECT count(*) FROM gmi.news_collection_projections WHERE owner_user_id=p_owner AND run_id=journal.run_id)
