@@ -46,6 +46,7 @@ class OwnedProductJobService:
         *,
         competition_enabled: bool = False,
         on_change: Callable[[], None] | None = None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if type(competition_enabled) is not bool:
             raise PersistenceValidationError()
@@ -53,7 +54,7 @@ class OwnedProductJobService:
         self._competition_enabled = competition_enabled
         self._on_change = on_change
         # Inert until a v2 quote and the matching successor SQL are admitted.
-        self.phases = OwnedProductPhase(factory, clock=lambda: datetime.now(UTC))
+        self.phases = OwnedProductPhase(factory, clock=clock)
 
     def accept_extension(
         self,

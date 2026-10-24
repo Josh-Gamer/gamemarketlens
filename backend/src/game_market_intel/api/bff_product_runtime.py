@@ -27,6 +27,9 @@ from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
 from game_market_intel.services.owned_product_job import OwnedProductJobService
+from game_market_intel.services.owned_product_report_phases import (
+    OwnedProductReportPhases,
+)
 from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
@@ -166,6 +169,7 @@ class BffProductRuntime:
     jobs: OwnedProductJobService | None = None
     # Existing tasks remain readable/cancellable when new queue work is disabled.
     retained_jobs: OwnedProductJobService | None = None
+    report_phases: OwnedProductReportPhases | None = None
     _admission_slots: asyncio.Semaphore = field(
         default_factory=lambda: asyncio.Semaphore(2), repr=False, compare=False
     )

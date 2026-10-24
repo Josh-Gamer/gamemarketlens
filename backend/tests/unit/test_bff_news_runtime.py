@@ -1,0 +1,193 @@
+"""C composition shares existing owners; no catalog, SQL or provider is bypassed."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, Mock
+
+import httpx
+import pytest
+
+from game_market_intel.api import bff_application_resources as application
+from game_market_intel.api.bff_application_capabilities import application_capabilities
+from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api.bff_news_runtime import build_news_report_phases
+from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
+from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
+from game_market_intel.api.bff_report_continuation_runtime import (
+    BffReportContinuationRuntime,
+)
+from game_market_intel.services.owned_product_completion import (
+    OwnedProductCompletionService,
+)
+from game_market_intel.services.owned_product_job import OwnedProductJobService
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+
+if TYPE_CHECKING:
+    from test_bff_application_resources import ResourceProbe
+    from test_bff_competition_runtime import configuration
+    from test_strategy_core import NOW
+else:
+    from tests.unit.test_bff_application_resources import ResourceProbe
+    from tests.unit.test_bff_competition_runtime import configuration
+    from tests.unit.test_strategy_core import NOW
+
+
+@pytest.mark.parametrize("capable", [False, True])
+@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("queued", [False, True])
+def test_history_and_worker_share_c_owners_only_after_capability(
+    capable: bool, enabled: bool, queued: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = replace(configuration(enabled), product_queue_enabled=queued)
+    # Only this synthetic composition test supplies the candidate capability.
+    # The real registry still rejects every unvalidated successor.
+    capabilities = {
+        "strategy",
+        "trial",
+        "model_execution",
+        "model_queue",
+        "daily_product",
+        "source_schedule",
+        "competition_product",
+        "automatic_research",
+        "product_queue",
+    }
+    if capable:
+        capabilities.add("news_product")
+    monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
+    read_key = Mock(side_effect=AssertionError("Startup must not read source keys."))
+    monkeypatch.setattr(JointKeySource, "_read", read_key)
+    transport = Mock(
+        return_value=httpx.MockTransport(
+            lambda _: pytest.fail("Composition must not send source requests.")
+        )
+    )
+    factories = replace(
+        probe.factories(),
+        utc_clock=lambda: NOW,
+        joint_synthetic=True,
+        joint_transport=lambda _: httpx.MockTransport(
+            lambda _: pytest.fail("Composition must not collect B.")
+        ),
+        news_transport=transport,
+    )
+    owner = application.BffApplicationResources(config, factories)
+    start, close = Mock(), AsyncMock()
+    monkeypatch.setattr(BffProductJobWorker, "start", start)
+    monkeypatch.setattr(BffProductJobWorker, "aclose", close)
+
+    async def run() -> None:
+        async with owner.history() as history:
+            products = history.products
+            assert products is not None and products.retained_jobs is not None
+            phases = products.report_phases
+            assert (phases is not None) == (capable and enabled and queued)
+            assert products.retained_jobs.phases._clock is factories.utc_clock
+            if phases is not None:
+                assert history.strategy is not None
+                assert phases._phases is products.retained_jobs.phases
+                assert phases._completion is products.completion
+                assert phases._competition is history.strategy.competition
+                assert phases._sources._competition is phases._competition
+                news = phases._sources._news
+                assert news._gate is owner._source_gate and news._gate.scheduled
+                assert news._models._queue is history.strategy.service._queue
+                assert news._factory is products.requests._factory
+                assert news._models._factory is products.requests._factory
+                assert news._clock is news._models._clock is factories.utc_clock
+            if enabled and queued:
+                direct = Mock(spec=BffDirectResearchRuntime)
+                direct.history, direct._trial = history, Mock()
+                owner._direct = direct
+                owner._continuation = Mock(spec=BffReportContinuationRuntime)
+                async with owner.product_worker(direct) as worker:
+                    assert isinstance(worker._operation, BffProductJobOperation)
+                    assert worker._operation._report_phases is phases
+                assert owner._queue_worker is None
+                start.assert_called_once()
+                close.assert_awaited_once()
+                owner._direct = owner._continuation = None
+            read_key.assert_not_called()
+            assert "acquire:model" not in probe.events
+            assert transport.call_count == int(phases is not None)
+        assert not owner._news_product_schema
+        assert not owner._product_queue_schema
+        assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "missing", ["jobs", "competition", "queue", "scheduler", "synthetic", "transport"]
+)
+def test_incomplete_c_composition_stops_before_io(
+    missing: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = replace(configuration(), product_queue_enabled=True)
+    uow = Mock(side_effect=AssertionError("Construction must not open a transaction."))
+    transport = Mock(side_effect=AssertionError("Invalid composition acquired IO."))
+    factories = replace(
+        probe.factories(),
+        joint_synthetic=missing != "synthetic",
+        news_transport=None if missing == "transport" else transport,
+    )
+    jobs = OwnedProductJobService(uow)
+    with pytest.raises(RuntimeError, match="News application resources"):
+        build_news_report_phases(
+            config,
+            factories,
+            uow,
+            None if missing == "jobs" else jobs,
+            OwnedProductCompletionService(uow),
+            None if missing == "competition" else Mock(),
+            None if missing == "queue" else Mock(),
+            SourceAcquisitionGate(scheduler=None if missing == "scheduler" else Mock()),
+            on_change=Mock(),
+        )
+    transport.assert_not_called()
+    uow.assert_not_called()
+    assert not probe.events
+
+
+@pytest.mark.parametrize("mode", ["closed", "queue_off", "no_controlled"])
+def test_disabled_c_acquires_nothing(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = replace(configuration(mode != "closed"), product_queue_enabled=True)
+    if mode == "queue_off":
+        config = replace(config, product_queue_enabled=False)
+    if mode == "no_controlled":
+        config = replace(config, controlled_research=None)
+    transport = Mock(side_effect=AssertionError("Disabled C acquired a transport."))
+    factories = replace(probe.factories(), news_transport=transport)
+    assert (
+        build_news_report_phases(
+            config,
+            factories,
+            Mock(),
+            None,
+            Mock(),
+            None,
+            None,
+            SourceAcquisitionGate(),
+            on_change=Mock(),
+        )
+        is None
+    )
+    transport.assert_not_called()
+    assert not probe.events
+
+
+def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
+    from game_market_intel.api.bff_application_capabilities import _CAPABILITIES
+
+    assert all("news_product" not in caps for caps in _CAPABILITIES.values())
+    with pytest.raises(RuntimeError, match="capability profile"):
+        application_capabilities("gml-security-v43-news-product")

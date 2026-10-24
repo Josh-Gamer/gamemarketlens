@@ -2263,6 +2263,29 @@ whole-worker native execution and runtime composition, natural expiry/restart,
 successor installation and live acceptance remain open. Public/source/runtime
 guides need no change because no supported or adopted boundary changed.
 
+October24 UTC composition follow-up: the application now assembles the report
+coordinator with its existing product owner, source scheduler, model queue,
+completion service, recovery notification and injected clock, and passes it to
+the worker. This closes the construction gap above only. A separately admitted
+news capability is required; no current SC42/predecessor profile grants it.
+Disabled/unqueued operation acquires no C resources; incomplete composition stops
+before transport or database use. No config-only activation or new fee identity.
+
+Evidence `gml-c-composition-1792852632833`: 314 focused tests passed in25.244s
+(zero failures/errors/skips), including18 new composition cases. The selection
+retains source blocking before headers/in bodies, ordinary failure, sole
+substantive survivor, no-evidence refusal, phase recovery and old A/B operation.
+Six changed Python files pass Ruff/format and strict typing. Initial new-test
+format/lint failures and unsuccessful read-locator probes are retained; no
+behavioral test failed. The prior272 routing passes remain their own evidence.
+
+This is synthetic application wiring, not exact successor-catalog admission or
+a real database-backed whole-worker run. Prior SQL custody/rollback evidence is
+reused; SC43 installation, natural expiry/restart and live acceptance remain open.
+No database/container, UI/PDF, live source/model, production or main/CI operation
+ran. Public/source/runtime guides remain unchanged because support and adoption
+did not change.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

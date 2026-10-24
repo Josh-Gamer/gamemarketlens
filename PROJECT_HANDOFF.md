@@ -103,11 +103,13 @@ Only acknowledged authentication pauses release the worker; valid partial conten
 remains saved without a complete-success count. The existing inactive SQL handoffs
 and exact SC42 rollback evidence remain separate from these routing tests.
 
-The topic owns 272 focused passes, five-file typing/lint, retained fixture failures
-and prior native evidence. Runtime installation and whole-worker native execution,
-natural expiry/restart, admin/custody and SC43 catalog remain open. This is a local
-feature checkpoint, not material CI, production activation, live source/model or
-complete product-flow acceptance.
+Application construction now shares the source gate, model queue, phase clock
+and recovery notification with C, only behind a validated news capability.
+The current SC42/predecessor registry grants none; configuration cannot enable C.
+The topic owns 314 focused passes, six-file typing/lint and retained preparation
+failures. Whole-worker native execution, natural expiry/restart, admin/custody and
+SC43 catalog remain open. This is a local feature checkpoint, not material CI,
+production activation, live source/model or complete product-flow acceptance.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

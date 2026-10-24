@@ -28,6 +28,8 @@ ApplicationCapability = Literal[
     "automatic_research",
     "product_queue",
     "durable_artwork",
+    # Reserved composition name; no predecessor or unvalidated successor grants it.
+    "news_product",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;

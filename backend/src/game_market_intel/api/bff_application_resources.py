@@ -257,6 +257,7 @@ class BffApplicationFactories:
     ] = _create_recovery_lookup
     joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
     joint_synthetic: bool = False
+    news_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
     private_visual_transport: Callable[[], httpx.BaseTransport | None] = lambda: None
     presentation_assets: IgdbPresentationAssets | None = None
     web_presentation: WebPresentation | None = None
@@ -367,6 +368,7 @@ class BffApplicationResources:
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
         self._product_queue_schema = self._durable_artwork_schema = False
+        self._news_product_schema = False
         self._source_schedule_schema = False
         self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
@@ -431,6 +433,7 @@ class BffApplicationResources:
                 if category == "authenticated":
                     self._product_queue_schema = "product_queue" in capabilities
                     self._durable_artwork_schema = "durable_artwork" in capabilities
+                    self._news_product_schema = "news_product" in capabilities
                     if config.product_queue_enabled:
                         if "product_queue" not in capabilities:
                             raise RuntimeError("Product queue migration is required.")
@@ -896,6 +899,7 @@ class BffApplicationResources:
                     OwnedProductJobService(
                         product_uow,
                         on_change=recovery_changed,
+                        clock=self._factories.utc_clock,
                         competition_enabled=(
                             self._competition_product_schema
                             and strategy is not None
@@ -905,6 +909,24 @@ class BffApplicationResources:
                     if self._product_queue_schema
                     else None
                 )
+                completion = OwnedProductCompletionService(product_uow)
+                report_phases = None
+                if self._news_product_schema:
+                    from game_market_intel.api.bff_news_runtime import (
+                        build_news_report_phases,
+                    )
+
+                    report_phases = build_news_report_phases(
+                        config,
+                        self._factories,
+                        product_uow,
+                        retained_jobs,
+                        completion,
+                        strategy.competition if strategy is not None else None,
+                        model_queue,
+                        self._source_gate,
+                        on_change=recovery_changed,
+                    )
                 products = BffProductRuntime(
                     OwnedProductRequestService(
                         product_uow,
@@ -920,9 +942,10 @@ class BffApplicationResources:
                             and strategy.competition is not None
                         ),
                     ),
-                    OwnedProductCompletionService(product_uow),
+                    completion,
                     jobs=(retained_jobs if self._queue_store is not None else None),
                     retained_jobs=retained_jobs,
+                    report_phases=report_phases,
                 )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
@@ -1002,6 +1025,7 @@ class BffApplicationResources:
             self._automatic_recovery_schema = False
             self._daily_product_schema = False
             self._product_queue_schema = self._durable_artwork_schema = False
+            self._news_product_schema = False
             self._source_schedule_schema = False
             self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None
@@ -1298,7 +1322,9 @@ class BffApplicationResources:
             self._queue_store,
             products.jobs,
             products.requests,
-            BffProductJobOperation(direct, self._continuation),
+            BffProductJobOperation(
+                direct, self._continuation, report_phases=products.report_phases
+            ),
             clock=self._factories.utc_clock,
             revalidate=self._queue_revalidate,
         )
