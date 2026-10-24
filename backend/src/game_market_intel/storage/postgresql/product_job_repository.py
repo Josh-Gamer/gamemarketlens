@@ -271,6 +271,17 @@ class PostgresqlProductJobRepository:
                 raise PersistenceConflictError()
             return job
 
+    def execution_phase(self, context: ProductExecutionContext, command: str) -> bytes:
+        """Only fixed successor commands; SQL owns the clock and saved proof."""
+        from game_market_intel.storage.postgresql.product_phase_commands import (
+            execution_phase,
+        )
+
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        with self._transaction():
+            return execution_phase(self._session, context, command)
+
     def checkpoint(
         self,
         context: ProductExecutionContext,

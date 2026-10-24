@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from game_market_intel.product_job_claim import ProductJobClaim
@@ -28,6 +28,7 @@ from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.services.owned_product_phase import OwnedProductPhase
 from game_market_intel.services.owned_product_request import ProductStart
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
@@ -51,6 +52,8 @@ class OwnedProductJobService:
         self._factory = factory
         self._competition_enabled = competition_enabled
         self._on_change = on_change
+        # Inert until a v2 quote and the matching successor SQL are admitted.
+        self.phases = OwnedProductPhase(factory, clock=lambda: datetime.now(UTC))
 
     def accept_extension(
         self,

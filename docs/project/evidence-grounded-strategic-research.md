@@ -1893,11 +1893,32 @@ integration includes runtime worker construction/continuation, remaining
 expiry/recovery/admin owners and frozen catalog admission, original-only worker
 progression, runtime-role C publication, deletion/custody cleanup and the
 complete successor migration.
-The no-collection branch must still perform C identity/absence handling in the
-whole worker. SC43 must freeze these owners with the catalog/ACL changes; its
-complete migration inventory remains unfrozen. No C runtime activation, main
-push, actual CI, production operation or live provider call is established by
-these local component checks.
+October24 UTC: the existing owned job service now exposes an inactive C phase
+adapter for the fixed read/enter/research/collection/news SQL commands. It
+cross-checks the admitted quote, issued plan, fee journal, worker and exact saved
+prefix before advancing one boundary; callers cannot supply clocks or evidence
+references. A sealed no-news result can advance to strategy with its original
+base evidence and no full-success count. Authentication pause commits are
+returned without a second protected read under the deliberately fenced worker.
+Lost commit acknowledgement remains uncertain and is never retried here.
+No source/model call or accounting mutation is owned by this adapter.
+
+Evidence: gml-c-phase-progress-20261024/case-readback.json records 141 focused
+passes, including 26 new boundary cases, five-file Ruff/format and eight-file
+strict typing. The first test run retained one fixture failure: the intended
+different worker UUID equalled the fixture's actual UUID. The corrected case
+and final tests pass; initial formatting/type failures were repaired without
+ignores or protection changes. Existing native SQL handoff and source-stall/
+single-survivor evidence is reused. These new adapter cases use storage doubles;
+native application-role adapter proof and full worker routing remain unverified.
+No new UI/PDF, actual CI, main push, provider call or production change occurred.
+
+The next integration boundary is the whole-worker C path, including original-only
+identity/absence preparation, continuation without recollection and the remaining
+strategy/translation handoffs. SC43 must freeze these owners with catalog/ACL,
+expiry/recovery/admin and custody changes; its complete migration inventory
+remains unfrozen. The exposed phase adapter does not activate C or satisfy
+whole-product acceptance.
 
 ## Work packages and remaining gates
 
