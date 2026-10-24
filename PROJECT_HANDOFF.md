@@ -142,13 +142,17 @@ unused reservation and execution released. Nine additional typed product-expiry
 and closed-journal reader cases pass; natural whole-worker product expiry,
 commercial-adapter coverage and real acceptance remain open. Production stays
 SC42/C inactive. The [bounded CI correction](docs/project/evidence-grounded-strategic-research.md#c-material-ci-correction--october24-utc)
-retains the actual CI876/878 failures and fixes. CI880 passes full backend/typing/
-CLI, then finds one stale frontend route inventory. Its read-only mock/allowlist
-correction and denied-owner check pass9 affected tests plus frontend typing.
-Corrected complete actual CI, skipped build/extension steps and automatic
-deployment remain pending; neither C adoption nor full acceptance is claimed.
-Continue these owners without repeating adopted A/B, capacity, artwork or
-historical-fee work.
+retains CI876/878/880 failures and their bounded corrections. Full CI881 passes
+at ff3b783a: backend16855 with2 existing skips, frontend1789, extension162,
+typing/CLI/builds and required-step gate. Automatic Render deploy is Live with
+joint/worker startup and fresh Chrome homepage access. Post-deploy command-line
+readiness remains unconfirmed after TLS failures; pre-deploy204 is not reused.
+C adoption/full acceptance remain open, with no production C activation.
+Next follow the [bounded source sequence](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up):
+Steam review deprecation/compatible migration and a small capability-to-report
+inventory, then C web/commercial/artwork integration. Starter's14-request probe
+is retained, not repeated. Reuse adopted A/B, capacity, artwork and fee evidence;
+do not turn the source inventory into an exhaustive prerequisite.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

@@ -780,9 +780,10 @@ side-chat handoff, permission for all admitted accounts' analysis/charts/PDF,
 necessary model inputs, report/supporting-snapshot retention until manual deletion
 and continued reading after subscription ends. This is user-confirmed scope, not
 independent inspection of the original supplier agreement; do not re-request it.
-The subscription is not yet purchased. Implement and verify offline first; before
-a real trial, verify the required fields, history, currency/units, overlap and API
-allowance against the then-current tier. No purchase or added live budget follows.
+At that October23 review the subscription was not purchased. The October24
+Starter purchase and bounded probe below supersede only that status. Before any
+new real trial, verify the exact required fields, history, currency/units, overlap
+and allowance; the side-chat probe does not grant a production calling budget.
 Tavily discovery snippets and generated answers are not original source evidence.
 Both integrations remain unimplemented and have no new live-call approval here.
 
@@ -2794,9 +2795,64 @@ artwork status GETs were absent from its mock/allowlist. The correction supplies
 their exact read-only responses and asserts no child read after an ownership
 denial;9 affected route/reader tests and frontend typing pass. Runtime bytes,
 timeouts and assertions of forbidden mutation remain unchanged. Original failure
-and corrected logs are retained. Build/extension steps skipped by CI880 remain
-unverified; corrected complete CI and automatic deployment are still required.
-No production C activation, migration or provider/model calls occurred.
+and corrected logs are retained.
+
+[CI881](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/40132411221)
+passes at ff3b783a47017670aa692bbdf3f5a95bda53ece7: full Linux/win32 typing
+(1544 files each),16855 backend cases with2 existing skips, canonical CLI,
+1789 frontend cases,162 extension cases, both builds and required-step validation.
+The push itself selected the full scope; no duplicate full run was needed.
+Render Auto-Deploy dep-dbei4gcs728c73cl1ej0 reached Live at21:26:58UTC with
+joint_trial and durable submission/worker startup. A fresh Chrome homepage read
+passes. Post-deploy command-runner HTTPS readiness reads failed at TLS; a browser
+read is not a204/header proof. The prior21:14UTC204/no-store is pre-deploy only.
+Keep that narrow external-readback gap; no production C activation, migration or
+provider/model call occurred. Production schema/control adoption remains the
+dated SC42 receipt, not a fresh database read in this slice.
+
+The status follow-up's ordinary native Git HTTPS read also failed with TLS EOF.
+Allowlisted Process/User/Machine proxy and Git-specific signals are unset; no
+system/global/local Git proxy entries exist. DNS returned a synthetic address,
+which alone does not establish the cause; the error named no effective proxy.
+Rediscovered, validated loopback-proxy recovery is command-scoped to native Git
+only. Fresh fetch/FETCH_HEAD/main/origin/direct/connector identities agree;
+persistent Windows/Git/repository/Clash/DNS/Environment settings are unchanged.
+Failed attempts are excluded, and this grants no provider transport authority.
+Evidence remains together in gml-c-ci876-diagnosis, including the TLS failures.
+
+### October24 bounded source follow-up
+
+After this Steam News delivery, first verify the reported Steam review endpoint
+deprecation against the [official migration guide](https://partner.steamgames.com/doc/webapi/IUserReviewsService#migrating)
+and prepare compatible handling; deprecation is not evidence of a current outage.
+Maintain one bounded capability/request/saved-evidence/report-use inventory here.
+Reuse valuable existing response fields before adding IGDB modes, playtime samples
+or language support. Check only affected A/B paths; do not make this an exhaustive
+API audit or a long prerequisite for Gamalytic/Tavily.
+
+The authorized side-chat handoff reports Starter purchased. Its filtered
+gml-gamalytic-starter-515ea311-883b-4530-b3ef-97a67840f91d/probe-summary.json
+was independently read:20:30:30-20:31:21UTC,14 requests,6 HTTP200 and8 HTTP403.
+SHA256 c3238c2bff8d116cb2cc02853fb0b7f09fe8b47cd2381b5e397210d753c9517e.
+Successful scope is three game details, their bounded list/stats and one header
+path history; the eight Pro-only refusals are not retried. Do not repeat this
+probe, infer complete/continuous history, treat boolean playtimeData as a
+distribution, equate owners/players/sales, or claim image-file quality from paths.
+Currency, audience overlap and detailed revenue definitions still need checking.
+The source API, image bytes and model were not called by this main-thread read.
+
+Commercial estimates, audience comparison, a qualified short-description fallback
+and static artwork join the same C package with Tavily official material.
+A short description cannot impersonate full Steam text or replace original player/
+critic evidence. Common underlying sources are not independent corroboration.
+Reuse durable artwork custody/recovery, exact provider/game/material/date binding,
+deduplication and relevant captions; distribute a few useful images instead of
+forcing every chapter to contain one. Check image-use rights and account for
+enumeration/download/byte/pixel/storage/PDF costs within current protections.
+Historical visual-change analysis belongs to D. Freeze and reprice the final
+automatic plan before C's normal-flow/live adoption; probe permission does not
+expand production allowance. E retains the existing Goal's separate boundary.
+No new provider call, purchase, production adoption or additional CI is implied.
 
 ## Work packages and remaining gates
 
