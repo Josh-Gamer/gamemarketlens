@@ -19,6 +19,9 @@ from game_market_intel.storage.postgresql import product_job_phase_coverage as c
 from game_market_intel.storage.postgresql import product_job_phase_handoff as handoff
 from game_market_intel.storage.postgresql import product_job_phase_model as model_phase
 from game_market_intel.storage.postgresql import (
+    product_job_phase_original as original_phase,
+)
+from game_market_intel.storage.postgresql import (
     product_job_phase_resume as phase_resume,
 )
 from game_market_intel.storage.postgresql import (
@@ -33,6 +36,7 @@ from tools.verification.c_source_foundation_pg import install as install_foundat
 from tools.verification.product_jobs_pg import function_inventory
 
 NEWS_HELPERS = (
+    (original_phase.SIGNATURE, original_phase.BIND),
     (news_values.CANONICAL_SIGNATURE, news_values.CANONICAL),
     (news_values.TIME_SIGNATURE, news_values.TIME),
     (news_values.IDENTITY_SIGNATURE, news_values.IDENTITY),
@@ -41,6 +45,10 @@ NEWS_HELPERS = (
 )
 
 TRANSFORMS = {
+    "register_automatic_original(uuid,uuid,uuid,bytea,bytea,jsonb)": (
+        original_phase.registration
+    ),
+    "automatic_original_allowed(uuid,text,uuid,jsonb)": original_phase.authority,
     "read_competition_collection(uuid,text,uuid)": collection.saved_read,
     (
         "append_automatic_candidates(uuid,uuid,text,"
@@ -187,7 +195,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "22 replacements preserve ACLs; fourteen candidate helpers ungranted"
+                "24 replacements preserve ACLs; fifteen candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases

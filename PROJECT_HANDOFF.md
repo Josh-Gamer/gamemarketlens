@@ -132,8 +132,11 @@ C shared-source bridge retains fixed parent/step/lease gates and natural
 eight-second expiry. Its independent binding guard now passes real restricted
 registration and simulated-response dispatch/settlement: 167 native groups and
 143 focused cases pass, with exact SC42 rollback and unchanged accounting.
-Original-only persistence, source-result publication, news/model completion and
-whole-worker integration remain open. Continue these owners on the current
+Original-only pre-C storage now passes restricted registration, replay, input
+readback and source-gate checks without early model admission: 177 native groups
+and 93 affected tests pass. Source-result publication, news/model completion,
+original-only worker continuation and whole-worker integration remain open.
+Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
 scope, retained failures, cleanup and remaining integration boundaries.

@@ -1282,8 +1282,37 @@ No production setting, timeout or assertion was relaxed; no UI, actual CI, main
 push or live provider ran. This supersedes only the earlier missing-binding-guard/seeded-journal limitation;
 original-only registration, C projection publication and complete C remain open.
 
+Original-only preparation now persists through the existing restricted registration
+before C, under the current news checkpoint. One ungranted helper reuses the
+collection binding's lease, stage and immutable-operation protections; the
+existing registration and authority functions gain only the new v7/v5 path.
+The later strategy queue still rejects early model work. Old plan branches,
+request identity, source custody and fee rules remain in place.
+
+October24 UTC: gml-c-original-7b7bd72eb239 records 177 native groups, including
+no-B registration/readback, exact replay, altered-root/evidence rejection, owner/
+worker/revocation refusal and ordinary 503 settlement. There is one bound
+strategy identity and no model queue/execution row; product/daily/shared
+accounting and checkpoint bytes remain unchanged. The 93 original-service,
+news-input and phase-preparation tests, four-file Ruff/format and production-owner
+typing pass. Exact SC42 function/ACL/three-constraint rollback passes.
+Initial probe used the wrong distribution name; corrected exact editable
+preflight passed without dependency changes. The first Docker internal network
+provided no host loopback port, so bootstrap stopped before database connection.
+After preserving logs, only that task-owned empty batch was recreated with the
+existing loopback-port method. Initial formatting/lint failures and two malformed
+edit-command submissions remain tool evidence; they did not relax gates.
+Four source/test hashes matched before final log capture and task-owned
+container/empty-network removal.
+No production, UI, provider/model call, actual CI or main push ran.
+
+This closes original-only storage registration, not the complete application
+path: its worker invocation and later model continuation remain open. The native
+runner's broad original-only integration warning must be read with this narrower
+positive storage result, not as a failure of the passed registration checks.
 Remaining integration includes news-phase custody/completion, original-only
-persistence, worker progression and final publication. Only the new version may
+worker progression, later model continuation and final publication. Only the new
+version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

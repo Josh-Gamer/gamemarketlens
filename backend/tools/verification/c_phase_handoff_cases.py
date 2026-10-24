@@ -216,12 +216,16 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     from tools.verification.c_phase_collection_cases import verify as verify_collection
 
     collection_results = verify_collection(c, p, checkpoint, renewal_proof)
+    from tools.verification.c_original_news_cases import verify as verify_original
+
+    original_results = verify_original(c, p, checkpoint)
     assert c.scalar(ROW, p) == after
     assert c.execute(ACCOUNTING, p).one() == after_accounting
     return [
         model_result,
         *source_results,
         *collection_results,
+        *original_results,
         *resume_results,
         "saved root enters the next phase on the original deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",
