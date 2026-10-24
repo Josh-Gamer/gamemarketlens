@@ -21,6 +21,7 @@ from game_market_intel.research_reports.strategy_contract import (
     Text,
     fingerprint,
 )
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_numeric_facts import (
     LANGUAGES,
     NumericCatalog,
@@ -72,6 +73,8 @@ class BoundWording(Closed):
         return self
 
     def require_catalog(self, catalog: NumericCatalog) -> None:
+        if self.numeric_facts.version != catalog.version:
+            raise ValueError("Wording catalog version differs from retained authority.")
         known = {row.reference: row for row in catalog.facts}
         if any(known.get(row.reference) != row for row in self.numeric_facts.facts):
             raise ValueError(
@@ -87,6 +90,7 @@ class BoundWording(Closed):
 def bind_wording(template: NumericTemplate, catalog: NumericCatalog) -> BoundWording:
     references = set(template.references("en"))
     selected = NumericCatalog(
+        version=catalog.version,
         facts=tuple(row for row in catalog.facts if row.reference in references),
         subject_names=tuple(
             row for row in catalog.subject_names if row.reference in references
@@ -182,7 +186,7 @@ class PreparedSynthesis(Closed):
 
 def _require_graph(
     draft: DraftSynthesis | PreparedSynthesis,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     allow_dangling_summary: bool = False,
 ) -> None:
@@ -235,7 +239,7 @@ def _require_numeric_scope(row: DraftFinding, catalog: NumericCatalog) -> None:
 
 def prepare_synthesis(
     draft: DraftSynthesis,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     now: datetime,
 ) -> PreparedSynthesis:
@@ -351,7 +355,7 @@ class PreparedReview(Closed):
 def prepare_review(
     review: DraftReview,
     synthesis: PreparedSynthesis,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     now: datetime,
 ) -> PreparedReview:
@@ -468,7 +472,7 @@ def prepare_review(
 def validate_prepared(
     synthesis: PreparedSynthesis,
     review: PreparedReview,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     now: datetime,
 ) -> None:

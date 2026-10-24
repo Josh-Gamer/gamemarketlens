@@ -1,6 +1,7 @@
 """Versioned saved boundary for independently reviewed semantic units.
 
-This candidate is not enabled by the production generator or database contract.
+The existing v3 boundary remains A/B-only. C v4 construction is inactive until
+runtime ownership, saved-reader dispatch and catalog adoption are integrated.
 Legacy saved v1/v2 documents and their readers remain unchanged.
 """
 
@@ -24,6 +25,7 @@ from game_market_intel.research_reports.strategy_history_figures import (
     HistoryFigure,
     history_figure,
 )
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_numeric_sources import (
     build_numeric_catalog,
 )
@@ -37,12 +39,19 @@ from game_market_intel.sources.itad_projection import Closed
 
 
 def semantic_input(
-    bundle: StrategyBundle | CompetitionBundle, *, now: datetime
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle, *, now: datetime
 ) -> dict[str, object]:
     """One permission-closed catalog; no free model-proposed numeric values."""
     catalog = build_numeric_catalog(bundle, now=now)
+    # Pure input reconstruction also runs during saved-proof validation. The
+    # execution owner must independently fence current authority before dispatch.
+    visible = (
+        bundle.model_input(now=now, check=lambda: None)
+        if isinstance(bundle, NewsStrategyBundle)
+        else bundle.model_input()
+    )
     return {
-        **bundle.model_input(),
+        **visible,
         "wording_protocol": "semantic-numeric-wording-v1",
         "numeric_catalog": {
             "version": catalog.version,
@@ -93,10 +102,12 @@ class SemanticRoleReceipt(Closed):
 
 
 class SemanticArtifact(Closed):
-    schema_version: Literal["strategic_research_v3"] = "strategic_research_v3"
+    schema_version: Literal["strategic_research_v3", "strategic_research_v4"] = (
+        "strategic_research_v3"
+    )
     analysis_id: Key
     generated_at: datetime
-    bundle: StrategyBundle | CompetitionBundle
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle
     synthesis: PreparedSynthesis
     review: PreparedReview
     roles: tuple[SemanticRoleReceipt, SemanticRoleReceipt]
@@ -104,6 +115,10 @@ class SemanticArtifact(Closed):
 
     @model_validator(mode="after")
     def validated_support(self) -> Self:
+        if isinstance(self.bundle, NewsStrategyBundle) != (
+            self.schema_version == "strategic_research_v4"
+        ):
+            raise ValueError("News evidence requires the versioned C artifact.")
         validate_prepared(
             self.synthesis, self.review, self.bundle, now=self.generated_at
         )
@@ -157,11 +172,14 @@ class SemanticArtifact(Closed):
 
 
 def semantic_histories(artifact: SemanticArtifact) -> tuple[HistoryFigure, ...]:
-    if not isinstance(artifact.bundle, CompetitionBundle):
+    bundle = artifact.bundle
+    if isinstance(bundle, NewsStrategyBundle):
+        bundle = bundle.base
+    if not isinstance(bundle, CompetitionBundle):
         return ()
     return tuple(
         figure
-        for row in artifact.bundle.histories
+        for row in bundle.histories
         if (
             figure := history_figure(
                 row.snapshot,
@@ -175,17 +193,26 @@ def semantic_histories(artifact: SemanticArtifact) -> tuple[HistoryFigure, ...]:
 
 
 class SavedSemanticResearch(Closed):
-    schema_version: Literal["saved_strategic_research_v3"] = (
-        "saved_strategic_research_v3"
-    )
+    schema_version: Literal[
+        "saved_strategic_research_v3", "saved_strategic_research_v4"
+    ] = "saved_strategic_research_v3"
     artifact: SemanticArtifact
     figures: tuple[StrategyFigure, ...] = Field(max_length=2)
     history_figures: tuple[HistoryFigure, ...] = Field(max_length=6)
-    language_version: Literal["strategy-presentation-v3"] = "strategy-presentation-v3"
+    language_version: Literal[
+        "strategy-presentation-v3", "strategy-presentation-v4"
+    ] = "strategy-presentation-v3"
     analysis_sha256: Hash
 
     @model_validator(mode="after")
     def deterministic(self) -> Self:
+        news = self.artifact.schema_version == "strategic_research_v4"
+        if (self.schema_version == "saved_strategic_research_v4") != news or (
+            self.language_version == "strategy-presentation-v4"
+        ) != news:
+            raise ValueError(
+                "Saved semantic versions differ from their evidence graph."
+            )
         if (
             self.figures != figures(self.artifact.bundle)
             or self.history_figures != semantic_histories(self.artifact)
@@ -200,5 +227,5 @@ class SavedSemanticResearch(Closed):
         utc(now)
         if now < self.artifact.generated_at:
             raise ValueError("Saved semantic analysis is in the future.")
-        if isinstance(self.artifact.bundle, CompetitionBundle):
+        if isinstance(self.artifact.bundle, (CompetitionBundle, NewsStrategyBundle)):
             self.artifact.bundle.require_retained(now)

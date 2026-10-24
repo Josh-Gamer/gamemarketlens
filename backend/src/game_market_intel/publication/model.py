@@ -6,10 +6,10 @@ import hashlib
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Literal
-from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import Field, model_validator
 
+from game_market_intel.public_links import public_link as public_link
 from game_market_intel.publication.copy import chapter_title, publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
@@ -56,7 +56,7 @@ from game_market_intel.research_reports.strategy_presentation import (
 from game_market_intel.research_reports.strategy_semantic_presentation import (
     SemanticPresentation,
 )
-from game_market_intel.sources.itad_projection import Closed, safe_url
+from game_market_intel.sources.itad_projection import Closed
 
 TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v30"] = "gamemarketlens-joint-a4-v30"
 MAX_CANONICAL_BYTES = 1_048_576
@@ -68,27 +68,6 @@ MAX_PDF_BYTES = 16_777_216
 class PublicationLimit(RuntimeError):
     def __init__(self) -> None:
         super().__init__("This report exceeds the complete PDF publication limit.")
-
-
-def public_link(value: str) -> str:
-    safe_url(value)
-    parts = urlsplit(value)
-    host = parts.hostname or ""
-    if host in {"localhost", "localhost.localdomain"} or host.endswith(".local"):
-        raise ValueError("Publication link is not public.")
-    import ipaddress
-
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        pass
-    else:
-        if not ip.is_global:
-            raise ValueError("Publication link is not public.")
-    private_keys = {"token", "access_token", "key", "api_key", "secret", "code"}
-    if any(k.casefold() in private_keys for k, _ in parse_qsl(parts.query)):
-        raise ValueError("Publication link contains private parameters.")
-    return value
 
 
 class TextBlock(Closed):

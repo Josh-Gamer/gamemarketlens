@@ -1,4 +1,4 @@
-"""Server-owned numeric facts derived from validated A/B source projections.
+"""Server-owned numeric facts from validated A/B and saved C source projections.
 
 No arbitrary prose quantities or model-supplied values. Closed dimensional
 terms retain their source-copy role. Saved proofs must be rebound with this
@@ -18,6 +18,8 @@ from game_market_intel.research_reports.strategy_contract import (
     StrategyBundle,
     StrategyEvidence,
 )
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
+from game_market_intel.research_reports.strategy_news_numeric import news_numeric_facts
 from game_market_intel.research_reports.strategy_numeric_facts import (
     NumericCatalog,
     NumericFact,
@@ -195,13 +197,32 @@ def _description_terms(
 
 
 def build_numeric_catalog(
-    bundle: StrategyBundle | CompetitionBundle, *, now: datetime
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle, *, now: datetime
 ) -> NumericCatalog:
     """Project only exact permitted facts; missing values never become zero."""
     utc(now)
     # Revalidate the retained graph, including metric/source equality, even when
     # a caller obtained a Pydantic model through model_copy/model_construct.
     source = type(bundle).model_validate_json(bundle.model_dump_json())
+    if isinstance(source, NewsStrategyBundle):
+        source.require_retained(now)
+        base = build_numeric_catalog(source.base, now=now)
+        catalog = NumericCatalog(
+            version="semantic-numeric-catalog-v2",
+            facts=(*base.facts, *news_numeric_facts(source, now=now)),
+            subject_names=base.subject_names,
+        )
+        catalog.require_authority(
+            evidence={
+                row.evidence_id: (row.subject_id, row.content_sha256)
+                for row in source.evidence
+                if row.model_allowed
+            },
+            subjects={
+                row.subject_id: row.title for row in source.scope_for("model").subjects
+            },
+        )
+        return catalog
     if now < source.scope.as_of:
         raise ValueError("Numeric source cutoff is in the future.")
     if isinstance(source, CompetitionBundle):
@@ -328,7 +349,7 @@ def build_numeric_catalog(
 
 def validate_numeric_catalog(
     catalog: NumericCatalog,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     now: datetime,
 ) -> None:

@@ -1754,13 +1754,47 @@ composition cases after adding current-time B retention validation; unchanged
 review/projection cases bring current coverage to 89, not a new full-suite run.
 Four-file Ruff/format and strict typing pass. Existing blocked-source and
 single-survivor runtime checks remain
-applicable. No dispatch, fee, schema or production setting changed. Strategy
-model/numeric consumers and saved readers do not yet accept this new graph;
-these component checks do not establish whole-worker or live C acceptance.
+applicable. That composition checkpoint changed no dispatch, fee, schema or
+production setting; the following checkpoint supersedes only its missing
+strategy-consumer status, not its whole-worker/live limitations.
+
+October24 UTC: inactive semantic v4 construction now carries the saved C graph
+through both strategy roles and validates its saved proof. A/B numeric facts,
+figures and original binding remain unchanged. The v2 numeric catalog separately
+binds publisher timestamps and source-stated occurrence/planned/update calendars;
+year/month precision and unspecified event timezone are preserved. Relative
+dates remain prose, not invented dates. Rejected events grant no event-date
+facts. Neither a source hash nor a version tag authorizes changed date meaning.
+Old v1/v2/v3 report dispatch stays unchanged; v4 reader/runtime admission remains
+closed. This is construction and revalidation, not database publication.
+
+The new cases prove ordinary source failure/single surviving news, all-news
+timeout or source-queue expiry, and no eligible news still allow independent
+base analysis. Invalid C wording excludes only that finding, without a correction
+call. Empty overall evidence dispatches no strategy model; revocation still
+stops. Source gap/no-evidence stage records remain intact, without new full-success
+accounting. Current retention is checked before dispatch and on saved read.
+The source-to-publication circular import exposed by integration was removed by
+extracting the identical public-link validator; the old import remains supported.
+
+Evidence: gml-c-news-semantic-87435b3bc3a4/case-readback.json independently
+reconciles 258 distinct passed cases, including 34 new C cases. It reuses 143
+unaffected focused03 passes, nine corrected recovery04 passes, two midnight05
+cases and 104 compatibility06 cases; original09 rechecks the two affected
+original-binding cases without adding to the distinct total. Initial import and
+required-null fixture failures remain. Focused03's nine failures came from
+duplicating pytest's network guard before its Windows socket-pair setup; using
+the existing repository-owned pytest guard corrected the invocation, not the
+product or assertions. Provider authority was absent; all models/sources were
+synthetic. Ruff/format passes 13 changed Python files; strict typing passes 21
+changed/consumer files after correcting the C original unwrapping and diagnostic
+test import paths/input-list duplication. All earlier failure logs remain.
+Complete suites are NOT RERUN - CI-owned. No new UI/PDF visual, native database,
+whole-worker, main/actual-CI, production or live-provider acceptance is claimed.
 
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression, C evidence/numeric consumption and saved readers,
+original-only worker progression, C-aware model owners and saved readers,
 deletion/custody cleanup and the complete successor migration. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains

@@ -194,10 +194,15 @@ The 104 affected tests and no-B/B native checks pass, including exact expiry,
 unchanged accounting and quote replacement refusal. Source-stall/single-survivor
 evidence is reused. Independent SC42 rollback and scoped cleanup pass; the topic
 retains fixture failures and the corrected quote defect. The inactive saved-C
-composition now preserves base evidence across ordinary failures/absence and
-separates source gaps from reviewed-event coverage; 89 affected checks are covered.
-Runtime routing, strategy numeric/model consumers and readers, expiry/recovery/admin
-owners, custody and the successor migration remain open.
+composition preserves base evidence across ordinary failures/absence and
+separates source gaps from reviewed-event coverage. Inactive v4 strategy
+construction now carries C through both roles and exact saved-proof validation,
+including precision-preserving date facts; source failures/absence and local
+wording exclusions retain independent results. 258 distinct focused cases pass,
+including 34 new C cases; 13-file Ruff/format and 21-file strict typing pass.
+The topic retains initial failures and reuse boundaries. Runtime routing,
+C-aware model owners and saved readers, expiry/recovery/admin owners, custody
+and the successor migration remain open.
 No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

@@ -19,6 +19,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, field_validator, model_validator
 
 from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.news_events import EventCalendar
 from game_market_intel.sources.itad_projection import Closed
 
 type NumericLanguage = Literal["en", "zh-CN", "zh-TW"]
@@ -38,6 +39,10 @@ type NumericMeaning = Literal[
     "release_date",
     "duration_hours",
     "description_dimension",
+    "news_publication_time",
+    "news_occurrence_date",
+    "news_planned_date",
+    "news_updated_date",
 ]
 type NumericQualification = Literal[
     "snapshot_not_availability",
@@ -49,6 +54,10 @@ type NumericQualification = Literal[
     "source_release_date",
     "reported_playtime",
     "source_term_only",
+    "publication_not_occurrence",
+    "reported_event_date",
+    "planned_not_occurred",
+    "reported_update_date",
 ]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,79}$")]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -76,10 +85,32 @@ _LABELS: dict[NumericMeaning, tuple[str, str, str]] = {
     "release_date": ("release date", "发行日期", "發行日期"),
     "duration_hours": ("playtime", "游玩时长", "遊玩時長"),
     "description_dimension": ("description term", "描述用语", "描述用語"),
+    "news_publication_time": ("publication time", "发布时间", "發布時間"),
+    "news_occurrence_date": (
+        "reported event date",
+        "来源所述事件日期",
+        "來源所述事件日期",
+    ),
+    "news_planned_date": (
+        "reported planned date",
+        "来源所述计划日期",
+        "來源所述計劃日期",
+    ),
+    "news_updated_date": (
+        "reported update date",
+        "来源所述更新日期",
+        "來源所述更新日期",
+    ),
 }
 _SCORES = {"top_critic_average", "all_numeric_review_average"}
 _PRICE = {"price", "regular_price", "minimum_price", "maximum_price"}
 _COUNTS = {"observations", "missing_observations", "reviews"}
+_NEWS_DATES: dict[NumericMeaning, NumericQualification] = {
+    "news_publication_time": "publication_not_occurrence",
+    "news_occurrence_date": "reported_event_date",
+    "news_planned_date": "planned_not_occurred",
+    "news_updated_date": "reported_update_date",
+}
 _QUALIFICATIONS: dict[NumericQualification, tuple[str, str, str]] = {
     "snapshot_not_availability": (
         "snapshot, not continuous availability",
@@ -121,6 +152,26 @@ _QUALIFICATIONS: dict[NumericQualification, tuple[str, str, str]] = {
         "所述游玩时长，不代表总体估计",
         "所述遊玩時長，不代表總體估計",
     ),
+    "publication_not_occurrence": (
+        "publisher timestamp, not event occurrence",
+        "发布者时间戳，不代表事件发生时间",
+        "發布者時間戳，不代表事件發生時間",
+    ),
+    "reported_event_date": (
+        "source-stated event date; not independently confirmed; timezone unspecified",
+        "来源所述事件日期，未经独立证实；时区未注明",
+        "來源所述事件日期，未經獨立證實；時區未註明",
+    ),
+    "planned_not_occurred": (
+        "source-stated plan, not proof of occurrence; timezone unspecified",
+        "来源所述计划，不代表已经发生；时区未注明",
+        "來源所述計劃，不代表已經發生；時區未註明",
+    ),
+    "reported_update_date": (
+        "source-stated update date; not independently confirmed; timezone unspecified",
+        "来源所述更新日期，未经独立证实；时区未注明",
+        "來源所述更新日期，未經獨立證實；時區未註明",
+    ),
     "source_term_only": (
         "term in source copy; read its context, not an independent classification",
         "来源文案中的用语；须结合原文理解，并非独立分类结论",
@@ -155,6 +206,22 @@ def _instant(value: datetime, language: NumericLanguage) -> str:
     return f"{_day(value.date(), language)} {value:%H:%M:%S} UTC"
 
 
+def _calendar(value: EventCalendar, language: NumericLanguage) -> str:
+    if language == "en":
+        result = f"{value.year:04d}"
+        if value.month is not None:
+            result += f"-{value.month:02d}"
+        if value.day is not None:
+            result += f"-{value.day:02d}"
+        return result
+    result = f"{value.year}年"
+    if value.month is not None:
+        result += f"{value.month}月"
+    if value.day is not None:
+        result += f"{value.day}日"
+    return result
+
+
 class NumericFact(Closed):
     """Server-owned fact: subject, meaning, value, unit and time stay together."""
 
@@ -163,7 +230,7 @@ class NumericFact(Closed):
     evidence_id: Identifier
     evidence_sha256: Digest
     meaning: NumericMeaning
-    value: Decimal | date
+    value: Decimal | date | datetime | EventCalendar
     unit: str = Field(min_length=1, max_length=16)
     observed_at: datetime
     window_start: datetime | None = None
@@ -194,6 +261,26 @@ class NumericFact(Closed):
             utc(self.window_end)
             if not self.window_start <= self.window_end <= self.observed_at:
                 raise ValueError("Numeric time window is reversed or future.")
+        if self.meaning in _NEWS_DATES:
+            if (
+                self.qualification != _NEWS_DATES[self.meaning]
+                or self.window_start is not None
+            ):
+                raise ValueError("News date meaning or qualification changed.")
+            if self.meaning == "news_publication_time":
+                if type(self.value) is not datetime or self.unit != "utc_timestamp":
+                    raise ValueError(
+                        "News publication requires its exact UTC timestamp."
+                    )
+                utc(self.value)
+                if self.value > self.observed_at:
+                    raise ValueError("News publication cannot follow retrieval.")
+            elif (
+                not isinstance(self.value, EventCalendar)
+                or self.unit != "calendar_period"
+            ):
+                raise ValueError("News event dates preserve source calendar precision.")
+            return self
         if self.meaning == "release_date":
             if type(self.value) is not date or self.unit != "calendar_date":
                 raise ValueError("Release dates are dates, not observed counts.")
@@ -245,7 +332,11 @@ class NumericFact(Closed):
         self, language: NumericLanguage, *, detailed: bool = True, inline: bool = False
     ) -> str:
         label = _LABELS[self.meaning][_index(language)]
-        if type(self.value) is date:
+        if isinstance(self.value, EventCalendar):
+            amount = _calendar(self.value, language)
+        elif type(self.value) is datetime:
+            amount = _instant(self.value, language)
+        elif type(self.value) is date:
             amount = _day(self.value, language)
         else:
             assert isinstance(self.value, Decimal)
@@ -322,12 +413,18 @@ class SubjectName(Closed):
 
 
 class NumericCatalog(Closed):
-    version: Literal["semantic-numeric-catalog-v1"] = "semantic-numeric-catalog-v1"
+    version: Literal["semantic-numeric-catalog-v1", "semantic-numeric-catalog-v2"] = (
+        "semantic-numeric-catalog-v1"
+    )
     facts: tuple[NumericFact, ...] = Field(max_length=192)
     subject_names: tuple[SubjectName, ...] = Field(default=(), max_length=6)
 
     @model_validator(mode="after")
     def distinct(self) -> Self:
+        if self.version == "semantic-numeric-catalog-v1" and any(
+            row.meaning in _NEWS_DATES for row in self.facts
+        ):
+            raise ValueError("News date facts require the versioned C catalog.")
         if len({row.reference for row in self.facts}) != len(self.facts):
             raise ValueError("Duplicate numeric fact reference.")
         if len({row.subject_id for row in self.subject_names}) != len(

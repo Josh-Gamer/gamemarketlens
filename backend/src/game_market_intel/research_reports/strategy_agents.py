@@ -28,6 +28,7 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.research_reports.strategy_figures import SavedStrategy, figures
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
     SemanticArtifact,
@@ -80,7 +81,7 @@ def generate_strategy(
 
 @overload
 def generate_strategy(
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     client: OpenAIClient,
     model: str,
@@ -93,7 +94,7 @@ def generate_strategy(
 
 @overload
 def generate_strategy(
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     client: OpenAIClient,
     model: str,
@@ -105,7 +106,7 @@ def generate_strategy(
 
 
 def generate_strategy(
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     client: OpenAIClient,
     model: str,
@@ -123,7 +124,7 @@ def generate_strategy(
 
     def current() -> None:
         authority_check()
-        if isinstance(bundle, CompetitionBundle):
+        if isinstance(bundle, (CompetitionBundle, NewsStrategyBundle)):
             bundle.require_retained(clock())
 
     check = current
@@ -135,6 +136,8 @@ def generate_strategy(
         return _generate_semantic(
             bundle, client=client, model=model, run_id=run_id, clock=clock, check=check
         )
+    if isinstance(bundle, NewsStrategyBundle):
+        raise ValueError("News evidence requires semantic generation.")
     allowed = {row.evidence_id for row in eligible}
     # Permission closure applies before constructing any model input. The model
     # receives neither forbidden facts nor metrics derived from forbidden facts.
@@ -227,7 +230,7 @@ def generate_strategy(
 
 
 def _generate_semantic(
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     *,
     client: OpenAIClient,
     model: str,
@@ -276,6 +279,9 @@ def _generate_semantic(
         row.evidence_id for row in bundle.evidence if row.model_allowed
     )
     artifact = SemanticArtifact(
+        schema_version="strategic_research_v4"
+        if isinstance(bundle, NewsStrategyBundle)
+        else "strategic_research_v3",
         analysis_id="strategy-" + run_id.hex,
         generated_at=clock(),
         bundle=bundle,
@@ -300,6 +306,12 @@ def _generate_semantic(
     )
     check()
     return SavedSemanticResearch(
+        schema_version="saved_strategic_research_v4"
+        if isinstance(bundle, NewsStrategyBundle)
+        else "saved_strategic_research_v3",
+        language_version="strategy-presentation-v4"
+        if isinstance(bundle, NewsStrategyBundle)
+        else "strategy-presentation-v3",
         artifact=artifact,
         figures=figures(bundle),
         history_figures=semantic_histories(artifact),

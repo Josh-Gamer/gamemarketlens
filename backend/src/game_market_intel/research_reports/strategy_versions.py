@@ -11,6 +11,7 @@ from game_market_intel.research_reports.competition_plan import CompetitionPlan
 from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.strategy_receipt import (
     StrategyAction,
@@ -79,6 +80,8 @@ def parse_saved(payload: bytes) -> SavedResearch:
 
 def original_bundle(saved: SavedResearch) -> StrategyBundle:
     bundle = saved.artifact.bundle
+    if isinstance(bundle, NewsStrategyBundle):
+        bundle = bundle.base
     return bundle.base if isinstance(bundle, CompetitionBundle) else bundle
 
 

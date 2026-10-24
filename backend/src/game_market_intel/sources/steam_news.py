@@ -12,7 +12,7 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
-from game_market_intel.publication.model import public_link
+from game_market_intel.public_links import public_link
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.strategy_contract import Hash, Key
 from game_market_intel.sources.itad_prices import bounded_json

@@ -16,6 +16,7 @@ from game_market_intel.research_reports.strategy_contract import (
     Wording,
     fingerprint,
 )
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.sources.itad_projection import Closed
 
 
@@ -54,8 +55,12 @@ def _word(en: str, cn: str, tw: str) -> Wording:
     return Wording(en=en, zh_cn=cn, zh_tw=tw)
 
 
-def figures(bundle: StrategyBundle | CompetitionBundle) -> tuple[StrategyFigure, ...]:
+def figures(
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
+) -> tuple[StrategyFigure, ...]:
     """No imputation, interpolation, sample share, inference or source request."""
+    if isinstance(bundle, NewsStrategyBundle):
+        return figures(bundle.base)
     scope = (
         bundle.scope_for("reader")
         if isinstance(bundle, CompetitionBundle)
