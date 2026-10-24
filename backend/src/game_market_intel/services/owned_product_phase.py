@@ -70,7 +70,9 @@ class ProductPhaseProgress:
             raise PersistenceConflictError() from None
 
 
-PhaseAction = Literal["enter", "research", "competition_collection", "news", "strategy"]
+PhaseAction = Literal[
+    "enter", "research", "competition_collection", "news", "strategy", "translation"
+]
 
 
 class OwnedProductPhase:

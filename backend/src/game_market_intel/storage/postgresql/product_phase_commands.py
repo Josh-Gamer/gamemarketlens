@@ -21,6 +21,7 @@ _COMMANDS = {
     ),
     "news": text("SELECT gmi.handoff_product_job_news(:owner,:request)"),
     "strategy": text("SELECT gmi.handoff_product_job_strategy(:owner,:request)"),
+    "translation": text("SELECT gmi.handoff_product_job_translation(:owner,:request)"),
 }
 
 

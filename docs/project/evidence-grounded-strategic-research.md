@@ -2174,6 +2174,35 @@ shutdown. This batch's owned container, exclusive volume and empty network were
 removed; logs, failures, readbacks and file hashes remain. No UI/PDF, complete
 material CI, main push, production adoption or real provider call is claimed.
 
+October24 UTC follow-up: the inactive paid-translation handoff now commits its
+independently checked reference and audit event atomically. Saved translation
+can reenter before or after the final checkpoint under the same fixed phase
+clock; it creates no fresh model authority, attempts, fees or complete-success
+mark. This closes the paid checkpoint-writer gap above, not native-language
+handling, worker composition or natural process-loss recovery.
+
+Evidence: gml-c-translation-handoff-0feddaf65b25 retains 79 focused passes,
+eight-file Ruff/format and four-file strict typing. Native no-B/B runs passed
+96/118 overlapping scenario records, each including eight final handoffs and
+eight paid-translation cases. Reviewed/absent C, valid/partial strategy and
+valid/partial translation preserve exact root bytes, settled charges and daily
+attempt counts; only complete canonical results count full success. Real SQL
+resume returns the saved phase before/after handoff without another model call.
+Late event failure rolls back checkpoint bytes/revision, altered lease/fence,
+cancelled work and revoked controls refuse continuation, and all model phases
+are closed after the final receipt. A narrow clock injection exercises the
+unchanged expiry guard; this is not natural lease expiry or an OS restart test.
+Lost commit acknowledgement remains unknown in the owned-adapter regression.
+
+The fresh independent read-only connection confirmed exact SC42 catalog rollback
+before shutdown. The owned container, exclusive volume and empty network were
+removed; logs, SQL/accounting assertions, hashes and cleanup evidence remain.
+Initial formatting/lint and unsuccessful read-locator checks are retained; no
+native behavioral check failed in this follow-up. Existing projection/recovery
+and source-failure/one-survivor/no-evidence evidence is reused. No UI/PDF changes,
+complete material CI, main push, production operation or live provider call ran.
+The coherent C batch remains on the feature branch for its remaining integration.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

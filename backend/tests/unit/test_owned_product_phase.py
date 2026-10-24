@@ -97,6 +97,10 @@ def case(
             attempt = attempt.dispatch(strategy_role, plan.created_at).settle(
                 strategy_role, 2, plan.created_at
             )
+    if prefix >= 4:
+        attempt = attempt.dispatch("language", plan.created_at).settle(
+            "language", 2, plan.created_at
+        )
     work = MagicMock()
     work.__enter__.return_value = work
     work.owner_user_id = plan.owner_user_id
@@ -119,7 +123,7 @@ def case(
     return service, claim, work, state, commands, after
 
 
-@pytest.mark.parametrize("prefix", [0, 1, 2, 3])
+@pytest.mark.parametrize("prefix", [0, 1, 2, 3, 4])
 def test_each_sealed_phase_advances_without_sources_models_or_new_attempt(
     prefix: int,
 ) -> None:
@@ -130,7 +134,13 @@ def test_each_sealed_phase_advances_without_sources_models_or_new_attempt(
         before = service.read(claim)
         assert before.checkpoint.current is not None
         action = before.checkpoint.current.phase
-        assert action in ("research", "competition_collection", "news", "strategy")
+        assert action in (
+            "research",
+            "competition_collection",
+            "news",
+            "strategy",
+            "translation",
+        )
         result = service.advance(claim, before, action)
     assert result.checkpoint == after and state[0] == after
     assert result.attempt == before.attempt
@@ -266,7 +276,9 @@ def test_sql_refuses_unresolved_source_or_fee_without_advancing() -> None:
     work.commit.assert_not_called()
 
 
-@pytest.mark.parametrize(("prefix", "action"), [(0, "research"), (3, "strategy")])
+@pytest.mark.parametrize(
+    ("prefix", "action"), [(0, "research"), (3, "strategy"), (4, "translation")]
+)
 def test_lost_commit_is_unknown_and_is_never_automatically_repeated(
     prefix: int, action: PhaseAction
 ) -> None:
@@ -310,7 +322,15 @@ def test_wrong_claim_cannot_read_or_advance(changed: str) -> None:
 
 @pytest.mark.parametrize(
     "action",
-    ["read", "enter", "research", "competition_collection", "news", "strategy"],
+    [
+        "read",
+        "enter",
+        "research",
+        "competition_collection",
+        "news",
+        "strategy",
+        "translation",
+    ],
 )
 def test_repository_uses_fixed_commands_without_caller_receipts(action: str) -> None:
     _service, claim, _work, state, _commands, _after = case()

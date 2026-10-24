@@ -59,6 +59,9 @@ from game_market_intel.storage.postgresql import (
     product_job_strategy_handoff as strategy_handoff,
 )
 from game_market_intel.storage.postgresql import (
+    product_job_translation_handoff as translation_handoff,
+)
+from game_market_intel.storage.postgresql import (
     strategy_saved_reference as strategy_ref,
 )
 from game_market_intel.storage.postgresql import (
@@ -83,6 +86,7 @@ NEWS_HELPERS = (
     (news_handoff.REFERENCE_SIGNATURE, news_handoff.REFERENCE),
     (strategy_ref.SIGNATURE, strategy_ref.REFERENCE),
     (translation_ref.SIGNATURE, translation_ref.REFERENCE),
+    (translation_handoff.SIGNATURE, translation_handoff.HANDOFF),
     (strategy_handoff.SIGNATURE, strategy_handoff.HANDOFF),
     (news_handoff.SIGNATURE, news_handoff.HANDOFF),
     (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
@@ -137,15 +141,21 @@ TRANSFORMS = {
     "start_product_job(uuid,uuid,uuid,bigint,timestamp with time zone,bytea)": (
         phase_start.start
     ),
-    "product_job_transition_guard()": lambda previous: strategy_handoff.transition(
-        news_handoff.transition(
-            phase_resume.transition(
-                handoff.transition(phase_start.transition(previous))
+    "product_job_transition_guard()": lambda previous: translation_handoff.transition(
+        strategy_handoff.transition(
+            news_handoff.transition(
+                phase_resume.transition(
+                    handoff.transition(phase_start.transition(previous))
+                )
             )
         )
     ),
-    "product_job_resumable(gmi.product_jobs)": lambda prior: strategy_handoff.resumable(
-        news_handoff.resumable(phase_resume.eligible(prior))
+    "product_job_resumable(gmi.product_jobs)": (
+        lambda prior: translation_handoff.resumable(
+            strategy_handoff.resumable(
+                news_handoff.resumable(phase_resume.eligible(prior))
+            )
+        )
     ),
     "product_job_authorization_state(gmi.product_jobs,boolean)": coverage.authorization,
     "reauthorize_product_job(uuid,uuid)": coverage.reauthorization,

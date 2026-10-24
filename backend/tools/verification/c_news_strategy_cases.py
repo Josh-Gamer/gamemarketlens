@@ -249,7 +249,7 @@ def verify(c, p, captured, factory, quote, *, reviewed):
                 )
 
                 results.extend(
-                    verify_translation(c, p, factory, context, partial=partial)
+                    verify_translation(c, p, factory, context, quote, partial=partial)
                 )
             if partial or translation_planned:
                 try:

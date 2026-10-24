@@ -114,7 +114,7 @@ def verify_reference(c, p, result):
     assert c.scalar(ROW, p) == job
 
 
-def verify(c, p, factory, context, *, partial):
+def verify(c, p, factory, context, quote, *, partial):
     before = c.execute(ACCOUNTING, p).one()
     costs = c.execute(COST, p).one()
     results = []
@@ -162,6 +162,11 @@ def verify(c, p, factory, context, *, partial):
             assert bool(missing) is bool(fault)
             assert service.read_language(p["owner"], report_id, "zh-CN") == result
             verify_reference(c, p, result)
+            from tools.verification.c_translation_handoff_cases import (
+                verify as verify_handoff,
+            )
+
+            results.append(verify_handoff(c, p, factory, quote))
             current = ProductAttempt.model_validate_json(
                 json.dumps(c.execute(ACCOUNTING, p).one()[0])
             )
