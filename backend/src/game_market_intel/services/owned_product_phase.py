@@ -50,7 +50,7 @@ class ProductPhaseProgress:
     ) -> None:
         """Validate a committed handoff receipt, never create execution authority.
 
-        Only advance supplies the released worker after commit acknowledgement.
+        Phase writers supply the released worker only after commit acknowledgement.
         A checkpoint read or session exception cannot stand in for that receipt.
         """
         if (

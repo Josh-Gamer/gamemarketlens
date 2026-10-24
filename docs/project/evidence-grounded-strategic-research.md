@@ -1973,12 +1973,28 @@ combining CLI and pytest guards that blocked Windows's private event-loop pair.
 The corrected diagnostic uses unchanged pytest-owned isolation. Production,
 providers, UI/PDF, complete suites and actual CI were not exercised this round.
 
-The next integration boundary remains the whole-worker C route, C publication's
-acknowledged handoff receipt and the strategy/translation handoffs. SC43 must
-freeze these owners with catalog/ACL,
-expiry/recovery/admin and custody changes; its complete migration inventory
-remains unfrozen. Preparation and the exposed phase adapter do not activate C
-or satisfy whole-product acceptance.
+C publication now returns its atomically written checkpoint with the saved seal.
+The service independently binds the saved snapshot, request, attempt and one-phase
+continuation, then exposes a released worker/fence only after commit and UoW exit
+are acknowledged. Lost acknowledgements remain uncertain and cannot replay.
+The October24 gml-c-publication-ef2db71a64c1 evidence contains 220 focused passes,
+11-file Ruff/format and ten-file typing. Native profiles 0 and 1 passed with
+149 and 135 overlapping scenario records respectively, including reviewed/absent
+publication, pause, lost acknowledgement, conservation and exact SC42 rollback.
+These are component/transaction proofs, not a complete worker acceptance. Retained
+failed diagnostics include an unpublished Docker host port (before SQL), strict
+JSON fixture parsing and incomplete/wrong-path typing inputs; corrected runs
+passed without weakening product rules.
+
+The single-source-blockage review also found a C gap: a timeout before response
+headers currently leaves an explicitly included, zero-incremental-charge Steam
+News request unresolved and stops later sources. Ordinary transport failure must
+be distinguished from an uncertain database commit; no response may be invented,
+no request replayed and genuine fee/session/execution stops remain. That repair,
+whole-worker C routing and strategy/translation handoffs remain open. SC43 must
+freeze these owners with catalog/ACL, expiry/recovery/admin and custody changes;
+its complete migration inventory remains unfrozen. Production, providers, UI/PDF
+and actual material CI were not exercised by this checkpoint.
 
 ## Work packages and remaining gates
 

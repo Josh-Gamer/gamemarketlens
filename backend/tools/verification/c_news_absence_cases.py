@@ -104,7 +104,8 @@ def verify(c, p, captured, binding, journal):
     from tools.verification.c_news_publication_uow_cases import verify as publish_uow
 
     application_checks = publish_uow(c, p, captured, run, reviewed=False)
-    raw_seal = c.scalar(CALL, args)
+    publication = c.scalar(CALL, args)
+    raw_seal = publication["seal"]
     seal = NewsJournalSeal.model_validate_json(json.dumps(raw_seal))
     after = c.execute(ACCOUNTING, p).one()
     expected = attempt.accept_news_absence(proof)
@@ -119,7 +120,11 @@ def verify(c, p, captured, binding, journal):
     assert checkpoint.completed[-1].phase == "news"
     assert checkpoint.current is not None and checkpoint.current.phase == "strategy"
     assert checkpoint.completed[-1].reference.content_sha256 == saved.sha256
-    assert c.scalar(CALL, args) == raw_seal
+    assert c.scalar(CALL, args) == publication
+    assert (
+        ProductJobCheckpoint.model_validate_json(json.dumps(publication["checkpoint"]))
+        == checkpoint
+    )
     assert bytes(c.scalar(READ, p)) == checkpoint_bytes
     assert c.execute(ACCOUNTING, p).one() == after
     assert c.scalar(COUNT, args) == 1
@@ -218,13 +223,20 @@ def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):
         c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
         c.execute(text(modified))
-        seal = c.scalar(publish, args)
+        publication = c.scalar(publish, args)
+        seal = publication["seal"]
         paused = c.scalar(ROW, p)
         c.execute(text(LEASE), dict(worker="", fence=""))
         checkpoint = ProductJobCheckpoint.model_validate_json(bytes(c.scalar(READ, p)))
         assert paused["state"] == "awaiting_auth" and paused["worker_id"] is None
         assert paused["fence"] == prior_job["fence"] + 1
         assert checkpoint.current is None and checkpoint.completed[-1].phase == "news"
+        assert (
+            ProductJobCheckpoint.model_validate_json(
+                json.dumps(publication["checkpoint"])
+            )
+            == checkpoint
+        )
         after = c.execute(ACCOUNTING, p).one()
         assert (
             c.scalar(text("SELECT gmi.reauthorize_product_job(:owner,:request)"), p)[

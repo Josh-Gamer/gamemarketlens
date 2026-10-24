@@ -206,7 +206,7 @@ def verify(c, p, captured):
         assert c.execute(ACCOUNTING, p).one() == before
         assert not captured.attempt.successful_report
         incomplete.rollback()
-    raw_seal = c.scalar(CALL, args)
+    publication = c.scalar(CALL, args)
     checkpoint_bytes = bytes(c.scalar(READ, p))
     checkpoint = ProductJobCheckpoint.model_validate_json(checkpoint_bytes)
     assert checkpoint.completed[-1].phase == "news"
@@ -215,7 +215,11 @@ def verify(c, p, captured):
     assert checkpoint.current is not None and checkpoint.current.phase == "strategy"
     assert c.execute(ACCOUNTING, p).one() == before
     assert c.scalar(RESUMABLE, p) is True
-    assert c.scalar(CALL, args) == raw_seal
+    assert c.scalar(CALL, args) == publication
+    assert (
+        ProductJobCheckpoint.model_validate_json(json.dumps(publication["checkpoint"]))
+        == checkpoint
+    )
     assert bytes(c.scalar(READ, p)) == checkpoint_bytes
     assert c.scalar(COUNT, args) == 1
     denied(c, CALL, args | dict(payload=saved.to_bytes() + b" "), "replay differs")
@@ -223,6 +227,7 @@ def verify(c, p, captured):
     payload, seal_value, completion_value = c.execute(SAVED, args).one()
     completion = NewsModelCompletion.model_validate_json(json.dumps(completion_value))
     seal = NewsJournalSeal.model_validate_json(json.dumps(seal_value))
+    assert seal_value == publication["seal"]
     assert completion == completed and bytes(payload) == saved.to_bytes()
     snapshot = StoredNewsSnapshot.capture(
         bytes(payload),

@@ -32,7 +32,8 @@ BEGIN
            OR saved.model_completion IS NULL
            OR gmi.product_job_news_reference(job,clock_timestamp())->>'kind' IS DISTINCT FROM 'news'
         THEN RAISE EXCEPTION 'Reviewed news replay differs.'; END IF;
-        RETURN saved.seal;
+        RETURN jsonb_build_object('seal',saved.seal,
+            'checkpoint',convert_from(job.execution_checkpoint_content,'UTF8')::jsonb);
     END IF;
     IF item.revision IS DISTINCT FROM p_revision OR item.state IS DISTINCT FROM 'known'
     THEN RAISE EXCEPTION 'Reviewed news revision unavailable.'; END IF;
@@ -85,8 +86,8 @@ BEGIN
     INSERT INTO gmi.saved_news_outcomes(owner_user_id,attempt_id,run_id,report_id,content,sha256,seal,completed_at,model_completion)
         VALUES(p_owner,item.attempt_id,p_run,item.report_id,p_payload,digest,seal_value,finished,completion);
     -- A failed transition/event rolls back the saved artifact too. Fees remain settled.
-    PERFORM gmi.handoff_product_job_news(p_owner,item.attempt_id);
-    RETURN seal_value;
+    RETURN jsonb_build_object('seal',seal_value,'checkpoint',convert_from(
+        gmi.handoff_product_job_news(p_owner,item.attempt_id),'UTF8')::jsonb);
 END;
 $reviewed_news$;
 """

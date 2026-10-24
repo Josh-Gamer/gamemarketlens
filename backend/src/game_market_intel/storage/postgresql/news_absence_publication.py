@@ -74,7 +74,8 @@ BEGIN
         IF saved.content IS DISTINCT FROM p_payload OR item.revision IS DISTINCT FROM p_revision
            OR saved.sha256 IS DISTINCT FROM encode(sha256(saved.content),'hex')
         THEN RAISE EXCEPTION 'News absence replay differs.'; END IF;
-        RETURN saved.seal;
+        RETURN jsonb_build_object('seal',saved.seal,
+            'checkpoint',convert_from(job.execution_checkpoint_content,'UTF8')::jsonb);
     END IF;
     IF item.revision IS DISTINCT FROM p_revision OR item.state IS DISTINCT FROM 'known'
        OR gmi.require_known_news_binding(p_owner,item.attempt_id,p_run,item.binding_content) IS DISTINCT FROM true
@@ -157,8 +158,8 @@ BEGIN
         WHERE owner_user_id=p_owner AND attempt_id=item.attempt_id RETURNING * INTO attempt;
     INSERT INTO gmi.daily_product_events VALUES(
         p_owner,item.attempt_id,attempt.revision,'publish',revised,stamp);
-    PERFORM gmi.handoff_product_job_news(p_owner,item.attempt_id);
-    RETURN seal_value;
+    RETURN jsonb_build_object('seal',seal_value,'checkpoint',convert_from(
+        gmi.handoff_product_job_news(p_owner,item.attempt_id),'UTF8')::jsonb);
 END;
 $news_absence$;
 """

@@ -52,13 +52,13 @@ from game_market_intel.services.news_collection_accounting import (
 from game_market_intel.services.news_publication import (
     DurableNewsPublication,
     NewsPublicationUnitOfWork,
+    PublishedNewsPhase,
 )
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.services.strategy_model_work import model_worker
-from game_market_intel.storage.news_snapshot import StoredNewsSnapshot
 from game_market_intel.storage.postgresql.news_cost_execution import NewsCostUnitOfWork
 from game_market_intel.storage.postgresql.news_model_admission import NewsModelAdmission
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
@@ -96,7 +96,7 @@ class OwnedNewsPhase:
         cancelled: Callable[[], bool],
         check: Callable[[], None],
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> StoredNewsSnapshot:
+    ) -> PublishedNewsPhase:
         context = ProductExecutionContext(
             execution.owner_user_id, execution.attempt_id, execution.request_sha256
         )
@@ -190,7 +190,9 @@ class OwnedNewsPhase:
         publication = DurableNewsPublication(
             self._factory, self._executor, context, check=active
         )
-        return await publication.publish(before, journal, artifact)
+        return await publication.publish(
+            before, journal, artifact, quote=quote, checkpoint=checkpoint
+        )
 
     async def _models_and_close(
         self,

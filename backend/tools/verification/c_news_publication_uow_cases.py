@@ -2,11 +2,13 @@
 
 import asyncio
 from contextlib import contextmanager
+from uuid import UUID
 
 from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
@@ -45,24 +47,62 @@ def lose_ack(c, marker):
         event.remove(Session, "after_commit", committed)
 
 
+@contextmanager
+def pause_next_phase(c, enabled):
+    if enabled:
+        from game_market_intel.storage.postgresql.product_job_news_handoff import (
+            HANDOFF,
+        )
+
+        original = HANDOFF.replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
+        marker = "    paused:=session_until IS NULL"
+        assert original.count(marker) == 1
+        modified = original.replace(
+            marker,
+            "    session_until:=least(session_until,stamp+interval '1 second');\n"
+            + marker,
+            1,
+        )
+        c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+        c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
+        c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+        c.execute(text(modified))
+    yield
+
+
 def verify(c, p, before, journal, *, reviewed):
     context = ProductExecutionContext(p["owner"], p["request"], journal.request_sha256)
     args = p | dict(run=journal.run_id)
     prior = c.execute(ACCOUNTING, p).one()
     job = c.scalar(ROW, p)
     assert c.scalar(COUNT, args) == 0
+    prior_checkpoint = ProductJobCheckpoint.model_validate_json(
+        bytes(c.scalar(READ, p))
+    )
+    quote = ProductJobQuote.model_validate_json(
+        bytes(
+            c.scalar(
+                text(
+                    "SELECT quote_content FROM gmi.product_jobs "
+                    "WHERE owner_user_id=:owner AND request_id=:request"
+                ),
+                p,
+            )
+        )
+    )
     marker = (
         "SELECT gmi.publish_reviewed_news"
         if reviewed
         else "SELECT gmi.publish_news_absence"
     )
     cases = (
-        ("post_write", "lost_ack", "normal", "incomplete")
+        ("post_write", "lost_ack", "normal", "incomplete", "pause", "pause_lost_ack")
         if reviewed
-        else ("post_write", "lost_ack", "normal")
+        else ("post_write", "lost_ack", "normal", "pause", "pause_lost_ack")
     )
     for case in cases:
-        with c.begin_nested() as scenario:
+        paused = case.startswith("pause")
+        with c.begin_nested() as scenario, pause_next_phase(c, paused):
             with application(c, p) as (factory, _proof):
                 with factory(p["owner"]) as uow:
                     completion = uow.news_outcomes.capture(
@@ -78,7 +118,15 @@ def verify(c, p, before, journal, *, reviewed):
                 )
 
                 def publish():
-                    return asyncio.run(service.publish(before, journal, artifact))
+                    return asyncio.run(
+                        service.publish(
+                            before,
+                            journal,
+                            artifact,
+                            quote=quote,
+                            checkpoint=prior_checkpoint,
+                        )
+                    )
 
                 if case == "post_write":
                     with fail_after(c, marker) as reached:
@@ -92,7 +140,7 @@ def verify(c, p, before, journal, *, reviewed):
                     assert c.execute(ACCOUNTING, p).one() == prior
                     assert c.scalar(ROW, p) == job
                 else:
-                    if case == "lost_ack":
+                    if case in {"lost_ack", "pause_lost_ack"}:
                         with lose_ack(c, marker) as lost:
                             try:
                                 publish()
@@ -123,8 +171,14 @@ def verify(c, p, before, journal, *, reviewed):
                         now=c.scalar(text("SELECT clock_timestamp()")),
                     )
                     assert isinstance(value, SavedNewsOutcome)
-                    if case != "lost_ack":
-                        assert saved == published
+                    if case not in {"lost_ack", "pause_lost_ack"}:
+                        assert saved == published.snapshot
+                        assert published.progress.execution == before.execution
+                        assert published.progress.attempt == saved.attempt
+                        assert published.progress.awaiting_authentication == paused
+                        assert published.progress.released_worker == (
+                            (UUID(job["worker_id"]), job["fence"]) if paused else None
+                        )
                     assert c.scalar(COUNT, args) == 1
                     assert value.outcome.kind == (
                         "reviewed" if reviewed else "no_evidence"
@@ -137,10 +191,29 @@ def verify(c, p, before, journal, *, reviewed):
                     assert (
                         after[1]["successful_reports"] == prior[1]["successful_reports"]
                     )
+                    # Independent verifier read does not reuse the fenced worker API.
+                    current_job = c.scalar(ROW, p)
                     checkpoint = ProductJobCheckpoint.model_validate_json(
-                        bytes(c.scalar(READ, p))
+                        bytes.fromhex(current_job["execution_checkpoint_content"][2:])
                     )
-                    assert checkpoint.current.phase == "strategy"
+                    if paused:
+                        assert checkpoint.current is None
+                        assert current_job["state"] == "awaiting_auth"
+                        assert current_job["worker_id"] is None
+                        assert current_job["fence"] == job["fence"] + 1
+                        from tools.verification.c_phase_handoff_cases import denied
+
+                        denied(c, READ, p, "checkpoint worker differs")
+                    else:
+                        assert checkpoint.current.phase == "strategy"
+                        assert (
+                            ProductJobCheckpoint.model_validate_json(
+                                bytes(c.scalar(READ, p))
+                            )
+                            == checkpoint
+                        )
+                    if case not in {"lost_ack", "pause_lost_ack"}:
+                        assert published.progress.checkpoint == checkpoint
                     assert checkpoint.completed[-1].phase == "news"
                     assert (
                         checkpoint.completed[-1].reference.content_sha256
@@ -166,4 +239,6 @@ def verify(c, p, before, journal, *, reviewed):
         f"C {label} application publication rolls back a post-write fault",
         f"C {label} lost commit is readable and cannot redispatch or repay",
         f"C {label} real UoW read matches original, next phase and unchanged counts",
+        f"C {label} acknowledged pause returns exact history and released worker/fence",
+        f"C {label} lost pause acknowledgement keeps custody without a success receipt",
     ]

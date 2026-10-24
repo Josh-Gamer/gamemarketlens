@@ -205,7 +205,7 @@ def verify(c, p, captured, binding):
                 saved = None
                 failed = None
                 try:
-                    saved = asyncio.run(
+                    publication = asyncio.run(
                         runner.execute(
                             captured.execution,
                             quote,
@@ -214,6 +214,10 @@ def verify(c, p, captured, binding):
                             check=lambda: None,
                         )
                     )
+                    saved = publication.snapshot
+                    assert publication.progress.execution == captured.execution
+                    assert publication.progress.attempt == saved.attempt
+                    assert publication.progress.released_worker is None
                 except Exception as error:
                     failed = error
                 if outcome in {"reviewed", "empty"}:

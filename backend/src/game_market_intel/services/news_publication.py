@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from dataclasses import dataclass, replace
 from typing import Any, Literal, Protocol
 from uuid import UUID
 
@@ -11,7 +12,9 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     current_authorization,
 )
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.product_job_execution import current_product_job_execution
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
 from game_market_intel.research_reports.automatic_news_plan import (
     verify_unplanned_news_absence,
@@ -33,6 +36,7 @@ from game_market_intel.research_reports.saved_news import (
     ReviewedSavedNews,
     SavedNewsOutcome,
 )
+from game_market_intel.services.owned_product_phase import ProductPhaseProgress
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -41,6 +45,12 @@ from game_market_intel.storage.postgresql.news_outcome import (
     NewsPublicationCapture,
     PostgresqlNewsOutcomeRepository,
 )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PublishedNewsPhase:
+    snapshot: StoredNewsSnapshot
+    progress: ProductPhaseProgress
 
 
 class NewsPublicationUnitOfWork(Protocol):
@@ -193,12 +203,18 @@ class DurableNewsPublication:
         evidence: NewsSaveEvidence,
         payload: bytes,
         seal: NewsJournalSeal,
-    ) -> StoredNewsSnapshot:
+        before: AutomaticNewsInput,
+        quote: ProductJobQuote,
+        previous: ProductJobCheckpoint,
+    ) -> PublishedNewsPhase:
         self._active()
+        worker = self._worker
+        if worker is None:
+            raise SessionAuthorizationRequired()
         committing = False
         try:
             with self._factory(self._context.owner_user_id) as uow:
-                uow.news_outcomes.publish(
+                checkpoint = uow.news_outcomes.publish(
                     journal, payload, seal, kind=saved.outcome.kind
                 )
                 actual = uow.news_outcomes.read(
@@ -211,12 +227,31 @@ class DurableNewsPublication:
                     or actual.model_completion != evidence.model_completion
                 ):
                     raise ResearchCostUnavailable()
+                checkpoint.require_bound(
+                    self._context, quote, before.execution, actual.attempt
+                )
+                checkpoint.require_continuation(previous)
+                if (
+                    len(checkpoint.completed) != len(previous.completed) + 1
+                    or checkpoint.completed[-1].phase != "news"
+                    or checkpoint.completed[-1].reference.content_sha256 != saved.sha256
+                    or actual.attempt.closed_at is not None
+                    or actual.attempt.result is not None
+                ):
+                    raise ResearchCostUnavailable()
+                progress = ProductPhaseProgress(
+                    before.execution, actual.attempt, checkpoint
+                )
                 # Handoff may intentionally pause and fence this worker. Do not
                 # recheck its old lease after the atomic transition.
                 committing = True
                 uow.commit()
             self._published = True
-            return actual
+            if progress.awaiting_authentication:
+                progress = replace(
+                    progress, released_worker=(worker.worker_id, worker.fence)
+                )
+            return PublishedNewsPhase(actual, progress)
         except BaseException as error:
             if committing:
                 self._uncertain = True
@@ -228,9 +263,17 @@ class DurableNewsPublication:
         before: AutomaticNewsInput,
         journal: NewsCollectionRun,
         artifact: NewsEventArtifact | None,
-    ) -> StoredNewsSnapshot:
+        *,
+        quote: ProductJobQuote,
+        checkpoint: ProductJobCheckpoint,
+    ) -> PublishedNewsPhase:
         async with self._lock:
             self._active()
+            checkpoint.require_bound(
+                self._context, quote, before.execution, before.attempt
+            )
+            if checkpoint.current is None or checkpoint.current.phase != "news":
+                raise ResearchCostUnavailable()
             if (
                 journal.owner_user_id != self._context.owner_user_id
                 or journal.attempt_id != self._context.attempt_id
@@ -247,5 +290,7 @@ class DurableNewsPublication:
             )
             payload = saved.to_bytes()
             return await self._executor.run(
-                lambda: self._publish(journal, saved, evidence, payload, seal)
+                lambda: self._publish(
+                    journal, saved, evidence, payload, seal, before, quote, checkpoint
+                )
             )

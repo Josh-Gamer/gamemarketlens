@@ -94,14 +94,18 @@ proof covers pause/reauthentication, restricted ownership, no-B/B preparation,
 reviewed/absent news, post-C publication, exact accounting and SC42 rollback.
 Original-only recovery now retains its original preparation operation; current
 worker coordination accepts only an acknowledged pause for the same request,
-plan and released worker/fence. The latest 121 focused cases include 15 new
-pause-routing cases; four-file Ruff/format and seven-file typing pass.
+plan and released worker/fence. C publication now supplies its atomic checkpoint
+and saved seal, independently checked before an acknowledged pause is exposed.
+Latest evidence: 220 focused passes, 11-file Ruff/format, ten-file typing; native
+profiles 0/1 pass publication/pause/lost-acknowledgement and SC42 rollback checks.
 The topic owns exact earlier checks, failures, synthetic/native boundaries,
 retained evidence and scoped cleanup; do not add overlapping counts together.
 
-Whole-worker C routing, its publication handoff receipt, strategy/translation
-handoffs, expiry/recovery/admin owners, custody and the SC43 migration/catalog
-remain unfinished. The full successor catalog gate remains closed. No current
+A C timeout before response headers still conflates ordinary zero-priced source
+failure with unknown accounting; repair that boundary without guessing a response
+or replaying dispatch. Whole-worker C routing, strategy/translation handoffs,
+expiry/recovery/admin owners, custody and the SC43 migration/catalog remain
+unfinished. The full successor catalog gate remains closed. No current
 C material CI, production activation, real source/model acceptance or complete
 product-flow acceptance is established. Continue those owners without repeating
 adopted A/B, capacity or artwork work.

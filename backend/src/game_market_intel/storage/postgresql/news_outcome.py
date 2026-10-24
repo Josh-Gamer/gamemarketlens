@@ -13,6 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_completion_input import NewsCompletionInput
@@ -99,8 +100,8 @@ class PostgresqlNewsOutcomeRepository:
         seal: NewsJournalSeal,
         *,
         kind: Literal["reviewed", "no_evidence"],
-    ) -> None:
-        """Caller validates the graph outside SQL; SQL recaptures exact custody."""
+    ) -> ProductJobCheckpoint:
+        """Return the atomic handoff, including an intentional worker release."""
         context = ProductExecutionContext(
             journal.owner_user_id, journal.attempt_id, journal.request_sha256
         )
@@ -131,8 +132,11 @@ class PostgresqlNewsOutcomeRepository:
                 payload=payload,
             ),
         )
-        if NewsJournalSeal.model_validate_json(json.dumps(raw)) != seal:
+        if not isinstance(raw, dict) or set(raw) != {"seal", "checkpoint"}:
             raise ResearchCostUnavailable()
+        if NewsJournalSeal.model_validate_json(json.dumps(raw["seal"])) != seal:
+            raise ResearchCostUnavailable()
+        return ProductJobCheckpoint.model_validate_json(json.dumps(raw["checkpoint"]))
 
     def read(
         self, context: ProductExecutionContext, report: str, run: UUID
