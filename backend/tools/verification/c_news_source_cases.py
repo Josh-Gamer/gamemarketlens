@@ -143,6 +143,11 @@ def verify(c, p, captured, checkpoint):
             c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))
             denied(c, command, action, "policy unavailable")
             revoked.rollback()
+        from tools.verification.c_news_projection_cases import (
+            verify as projection_cases,
+        )
+
+        projection_results = projection_cases(c, p, binding, command, action)
         for status in (400, 401, 403):
             with c.begin_nested() as permission_failure:
                 c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
@@ -244,6 +249,7 @@ def verify(c, p, captured, checkpoint):
     assert c.execute(ACCOUNTING, p).one() == accounting
     return [
         *expiry_results,
+        *projection_results,
         "registered C uses the original phase and fixed 98-second source deadline",
         "shared queue uses eight-second Steam service; too-short wait creates no turn",
         "wrong owner/family/worker/fence/provider/step rejected without queue mutation",

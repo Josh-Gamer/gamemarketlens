@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql import news_collection_schema as news
 from game_market_intel.storage.postgresql import news_competition_identity as identities
 from game_market_intel.storage.postgresql import news_competition_rules as collection
 from game_market_intel.storage.postgresql import news_policy_rules as policy_rules
+from game_market_intel.storage.postgresql import (
+    news_projection_publication as projection,
+)
 from game_market_intel.storage.postgresql import news_quote_rules as quote_rules
 from game_market_intel.storage.postgresql import product_job_phase_schema as checkpoint
 from game_market_intel.storage.postgresql.automatic_candidate_append import (
@@ -66,6 +69,8 @@ FUNCTIONS = (
     (register.SIGNATURE, register.REGISTER, True),
     (commands.SIGNATURE, commands.COMMAND, True),
     (news.READ_SIGNATURE, news.READ, True),
+    (projection.PUBLISH_SIGNATURE, projection.PUBLISH, True),
+    (projection.READ_SIGNATURE, projection.READ, True),
     (inputs.SIGNATURE, inputs.READ, True),
     (identities.SIGNATURE, identities.VALIDATE, False),
 )
@@ -87,7 +92,7 @@ def install(c: Connection) -> None:
     previous = function_inventory(c)
     replacements = [change(previous[key][0]) for key, change in TRANSFORMS.items()]
     c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
-    for definition in (checkpoint.DDL, news.DDL):
+    for definition in (checkpoint.DDL, news.DDL, projection.DDL):
         c.execute(text(definition))
     for statement in news.security_statements():
         # Function revocations are applied by their owner immediately after
@@ -159,7 +164,7 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                     else:
                         assert current[key] == value
                 passed.append(
-                    "eight functions compile; eight exact replacements preserve ACLs; "
+                    "ten functions compile; eight exact replacements preserve ACLs; "
                     "other existing functions unchanged"
                 )
                 # The migration login intentionally has no direct schema
@@ -179,7 +184,7 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                         dict(signature="gmi." + signature),
                     )
                     assert allowed is public
-                for table in news.TABLES:
+                for table in (*news.TABLES, projection.TABLE):
                     row = c.execute(
                         text(
                             "SELECT relrowsecurity,relforcerowsecurity,"

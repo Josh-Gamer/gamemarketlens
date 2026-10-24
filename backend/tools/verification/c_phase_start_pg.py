@@ -8,6 +8,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
 from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import (
+    news_projection_values as projection_values,
+)
 from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
     product_job_collection_handoff as collection_handoff,
@@ -36,6 +39,7 @@ from tools.verification.c_source_foundation_pg import install as install_foundat
 from tools.verification.product_jobs_pg import function_inventory
 
 NEWS_HELPERS = (
+    (projection_values.SIGNATURE, projection_values.RETAIN),
     (original_phase.SIGNATURE, original_phase.BIND),
     (news_values.CANONICAL_SIGNATURE, news_values.CANONICAL),
     (news_values.TIME_SIGNATURE, news_values.TIME),
@@ -195,7 +199,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "24 replacements preserve ACLs; fifteen candidate helpers ungranted"
+                "24 replacements preserve ACLs; sixteen candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases
@@ -226,7 +230,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         not_verified=[
             "natural expiry and later-stage recovery",
             "canonical C publication and completed news/model phases",
-            "original-only news persistence and whole worker remain unintegrated",
-            "C source/model results, worker composition and successor migration",
+            "original-only worker and later model continuation remain unintegrated",
+            "live C source/model results, worker composition and successor migration",
         ],
     )

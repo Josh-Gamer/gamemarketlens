@@ -50,7 +50,7 @@ CREATE TABLE gmi.news_collection_events (
     owner_user_id uuid NOT NULL,
     run_id uuid NOT NULL,
     revision integer NOT NULL CHECK(revision BETWEEN 1 AND 128),
-    action text NOT NULL CHECK(action IN ('register','dispatch','return','settle','ordinary_failure','queue_release','close','fail')),
+    action text NOT NULL CHECK(action IN ('register','dispatch','return','settle','ordinary_failure','queue_release','projection','close','fail')),
     source_index integer CHECK(source_index BETWEEN 0 AND 5),
     occurred_at timestamptz NOT NULL CHECK(isfinite(occurred_at)),
     collection_receipts jsonb NOT NULL CHECK(jsonb_typeof(collection_receipts)='array'

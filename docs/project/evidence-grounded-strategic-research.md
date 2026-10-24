@@ -1310,9 +1310,50 @@ This closes original-only storage registration, not the complete application
 path: its worker invocation and later model continuation remain open. The native
 runner's broad original-only integration warning must be read with this narrower
 positive storage result, not as a failure of the passed registration checks.
-Remaining integration includes news-phase custody/completion, original-only
-worker progression, later model continuation and final publication. Only the new
-version may
+
+October24 UTC: the inactive C projection owner now seals a permission-filtered
+verification representation and its receipt atomically. One additional private
+table, two restricted publication/read functions and one internal sanitizer retain
+approved excerpts plus omission ordinals/hashes; unpermitted titles, URLs and prose
+are not persisted. The complete transient projection supplies the original digest.
+Saved reads verify the owned root and retention independently of execution expiry;
+they do not reconstruct discarded prose or grant a new source/model dispatch.
+
+The gml-c-projection-7e870f49497a evidence records 202 native groups with exact
+SC42 function/ACL/three-constraint rollback, including SQL/Python projection parity,
+settled observation binding, idempotent publication, owned readback, refusal of
+foreign/stale/revoked/mutated inputs, and late-event fault rollback. Publication
+adds one projection/event without changing product, success, spend or held-risk
+accounting; stopping the uniform policy preserves existing reads. The 91 selected
+custody/journal/saved-result cases and 11 adapter cases pass (three corrected
+read cases rerun separately). An ordinary source failure cannot erase the other
+source's substantive evidence or certify whole-inventory absence.
+
+Preserved setup/test failures: the preflight spelled webextension incorrectly
+and stopped before Python; the corrected exact editable probe passed without
+dependency work. Initial Docker readiness preceded server startup. The first
+temporary runner launch lacked the backend tools import path and did not connect;
+the corrected bounded offline launcher reused the prepared database. The added
+late-failure test initially expected business SQLSTATE P0001 instead of injected
+constraint 23514; its exact code and constraint-name assertions now pass. Two
+new read fixtures used the strict Python entry for JSON-shaped data; corrected
+JSON parsing passes. Formatting/type failures and the literal-edit helper's
+duplicate return-fragment postcondition are retained; full readback confirmed the
+intended edit. No product assertion, timeout, permission or fee rule was relaxed.
+The final native run is followed only by an import-format change to its caller.
+Eleven-file Ruff/format and six-file typing pass. Eleven source/test hashes were
+independently reread; final database logs were saved before removing only this
+task's container and now-empty network. Existing independent evidence is retained.
+
+This closes successful source-projection storage as an isolated component, not
+canonical C report publication or automatic continuation. Final outcome validation
+must consume this sealed representation without needing discarded unpermitted
+prose; phase absence/model completion, worker recovery, report deletion/custody
+cleanup and the complete successor migration remain integration gates. No runtime
+route, production migration, UI, actual CI/main push or live provider ran.
+
+Remaining integration includes news-phase completion, original-only worker
+progression, later model continuation and final publication. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

@@ -134,8 +134,12 @@ registration and simulated-response dispatch/settlement: 167 native groups and
 143 focused cases pass, with exact SC42 rollback and unchanged accounting.
 Original-only pre-C storage now passes restricted registration, replay, input
 readback and source-gate checks without early model admission: 177 native groups
-and 93 affected tests pass. Source-result publication, news/model completion,
-original-only worker continuation and whole-worker integration remain open.
+and 93 affected tests pass. C source projections now pass atomic restricted
+publication, permission-filtered persistence, exact replay and saved readback:
+202 native groups, 91 custody/journal tests and 11 adapter cases, with original
+failures retained and exact SC42 rollback. No unpermitted prose is stored.
+Canonical outcome integration, news/model completion, worker continuation,
+deletion/custody cleanup and the successor migration remain open.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
