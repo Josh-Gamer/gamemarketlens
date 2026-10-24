@@ -541,7 +541,15 @@ class PostgresqlStrategyRepository:
             news = PostgresqlNewsOutcomeRepository(
                 self._session, self._owner, self._assert_active
             ).read(lookup.context, report_id, lookup.run_id)
-            return StoredNewsStrategySnapshot(payload, news, collection), model
+            execution = (
+                self.read_automatic_plan_bytes(lookup.context)
+                if collection is None
+                else None
+            )
+            return (
+                StoredNewsStrategySnapshot(payload, news, collection, execution),
+                model,
+            )
         return (collection if collection is not None else payload), model
 
     def _read_competition_snapshot(

@@ -210,8 +210,15 @@ validate independent custody/fees, preserve ordinary source loss and use the
 correct historical model interval. Completion accepts proved news absence but
 keeps exclusions out of full-success counts. The 265 distinct focused passes
 include 46 new reader/completion cases; eleven-file Ruff/format and typing pass.
-Runtime routing, native C publication/readback, expiry/recovery/admin owners,
-custody and the successor migration remain open. No C live use passed.
+Inactive C SQL publication and owned reopening now distinguish the original
+target from C's empty-candidate boundary. Fifteen native post-C cases cover
+no-B/B, known absence, local exclusion, reauthentication, exact fees and counts;
+tampered C bytes reject. The 121 focused tests, nine-file Ruff/format and
+eight-file typing pass. Independent SC42 rollback and scoped cleanup pass.
+The topic retains the failed long p1 batch, focused selection/reused recovery
+evidence and synthetic-root limits. Runtime routing, runtime-role publication,
+expiry/recovery/admin owners, custody and the successor migration remain open.
+No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact

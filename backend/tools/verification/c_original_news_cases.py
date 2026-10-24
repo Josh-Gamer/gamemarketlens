@@ -134,7 +134,7 @@ def verify(c, p, checkpoint):
         assert c.execute(ACCOUNTING, p).one() == accounting
         from tools.verification.c_news_source_cases import verify as source_cases
 
-        results = source_cases(c, p, captured, checkpoint)
+        results = source_cases(c, p | dict(strategy_as_of=now), captured, checkpoint)
         assert tuple(c.execute(COUNT, args).one()) == (1, 1, 0, 0)
         assert c.scalar(ROW, p) == job
         assert c.execute(ACCOUNTING, p).one() == accounting

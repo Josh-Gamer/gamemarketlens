@@ -31,6 +31,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_reviewed_publication as reviewed
 from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
+    news_strategy_publication as news_strategy,
+)
+from game_market_intel.storage.postgresql import (
     product_job_collection_handoff as collection_handoff,
 )
 from game_market_intel.storage.postgresql import (
@@ -94,7 +97,11 @@ TRANSFORMS = {
     ),
     "automatic_original_allowed(uuid,text,uuid,jsonb)": original_phase.authority,
     "competition_model_guard(uuid,text,uuid,text,text,jsonb,jsonb,bytea)": (
-        model_phase.competition
+        lambda prior: news_strategy.competition(model_phase.competition(prior))
+    ),
+    news_strategy.COMMAND_SIGNATURE: news_strategy.command,
+    "automatic_original_guard(uuid,text,uuid,text,text,jsonb,bytea)": (
+        news_strategy.original
     ),
     "read_competition_collection(uuid,text,uuid)": collection.saved_read,
     (
@@ -334,7 +341,7 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
                 )
             ).one() == (True, True)
             passed.append(
-                "42 replacements preserve ACLs; "
+                f"{len(TRANSFORMS)} replacements preserve ACLs; "
                 f"{len(NEWS_HELPERS)} news helpers plus nine phase helpers ungranted"
             )
             passed.append(

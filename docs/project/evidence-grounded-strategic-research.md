@@ -1849,10 +1849,50 @@ NOT RERUN - CI-owned; native publication, whole-worker and UI/PDF acceptance
 remain open. No new live call, production operation, main push or actual CI
 is established by this local checkpoint.
 
-Remaining integration includes runtime worker construction/continuation,
-remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression, native C model-owner publication/readback,
-deletion/custody cleanup and the complete successor migration.
+October24 UTC: inactive successor publication now binds post-C strategy bytes
+to the independently sealed news journal and original/B evidence, preserving
+the predecessor A/B paths. Original-only strategy uses a target binding, while
+C seals a derived empty-candidate boundary; treating these as the same hash
+incorrectly rejected publication and reopening. The SQL guard derives that
+boundary from stored original custody. The saved reader independently captures
+the immutable request plan and reconstructs it at the historical creation time,
+without recollection or extending execution/retention. Changed embedded C
+evidence is rejected without changing fees.
+
+Evidence: gml-c-strategy-save-3792d2cdbe91/case-readback.json records 121 focused
+passes (including six new binding regressions), nine-file Ruff/format and
+eight-file strict typing. Native run09-p0, run11-p1 and run12-p4 verify no-B,
+one-profile and four-profile/one-history paths. Fifteen post-C cases cover
+reviewed news, known absence and local analysis exclusion, including renewed
+authentication on the collected paths. They use actual application UoWs,
+two simulated metered roles, guarded SQL publication, saved reopening and daily
+count readback. Full-success counts are one only for complete validated content;
+excluded analysis remains readable with zero full success. Embedded news request
+tampering is refused in every case. Each partition independently restores the
+exact SC42 function/ACL inventory and ten constraints by rollback.
+
+The root report and root-stage bindings remain explicit typed storage fixtures;
+these checks do not prove canonical root generation or the complete worker.
+Run10-p1 remains NOT PASSED: its later unchanged recovery checks reached
+Password safety verification unavailable. Focused p1/p4 selections reused those
+unchanged projection/recovery checks rather than extending authentication or
+timeouts; omitted records are excluded from pass counts. Earlier logs retain
+the publication/reader binding defects, SQL alias collision and fixture errors:
+canonical report ID/manifest bytes, replay cutoff, root-stage claim metadata and
+no-B news-subject bound. Typed fixture corrections stayed local to their cases;
+no product integrity, fee, lease or session rule was weakened. A typing-only
+local-name collision was corrected after the focused pass. Initial internal
+Docker network publication failed; isolated loopback preparation then passed.
+The owned container/volume and independently confirmed empty network were
+removed, with logs and cleanup proof retained; a PowerShell empty-count guard
+failure is recorded. Existing source-stall/single-survivor tests remain valid.
+
+Complete suites are NOT RERUN - CI-owned. No new UI/PDF, live source/model call,
+main push, actual CI or production operation is established. Remaining
+integration includes runtime worker construction/continuation, remaining
+expiry/recovery/admin owners and frozen catalog admission, original-only worker
+progression, runtime-role C publication, deletion/custody cleanup and the
+complete successor migration.
 The no-collection branch must still perform C identity/absence handling in the
 whole worker. SC43 must freeze these owners with the catalog/ACL changes; its
 complete migration inventory remains unfrozen. No C runtime activation, main

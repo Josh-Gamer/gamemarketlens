@@ -242,6 +242,20 @@ def verify(c, p, captured, binding):
                     )
 
                     strategy_clock_cases(c, p, captured, phase, factory, quote)
+                    from tools.verification.c_news_strategy_cases import (
+                        verify as strategy_publication_cases,
+                    )
+
+                    passed.extend(
+                        strategy_publication_cases(
+                            c,
+                            p,
+                            captured,
+                            factory,
+                            quote,
+                            reviewed=outcome == "reviewed",
+                        )
+                    )
                 else:
                     assert failed is not None and saved is None, outcome
                     if outcome in {"source_unknown", "model_unknown"}:

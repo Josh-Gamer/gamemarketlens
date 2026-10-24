@@ -38,12 +38,14 @@ from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepo
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
 if TYPE_CHECKING:
+    from test_automatic_news_planning import news_policy
     from test_news_competitor_binding import prepared
     from test_report_extension_snapshot import unit
     from test_saved_news import Fixture, fixture
     from test_strategy_news_bundle import capture
     from test_strategy_news_generation import generate
 else:
+    from tests.unit.test_automatic_news_planning import news_policy
     from tests.unit.test_news_competitor_binding import prepared
     from tests.unit.test_report_extension_snapshot import unit
     from tests.unit.test_saved_news import Fixture, fixture
@@ -69,7 +71,24 @@ def saved_case(
         )
         return parent, raw, inputs
 
-    with patch("tests.unit.test_saved_news.prepared", side_effect=closed_collection):
+    def selected_policy(**changes: Any) -> Any:
+        selected = news_policy(**changes)
+        if source_failure:
+            return selected
+        data = selected.model_dump()
+        data.update(
+            profile_permission=None,
+            history_permission=None,
+            maximum_comparisons=0,
+            source_charge=None,
+        )
+        data["news"]["maximum_subjects"] = 1
+        return type(selected).model_validate(data)
+
+    with (
+        patch("tests.unit.test_saved_news.prepared", side_effect=closed_collection),
+        patch("tests.unit.test_saved_news.news_policy", side_effect=selected_policy),
+    ):
         case = fixture(kind, source_failure=source_failure, ongoing=ongoing)
     saved, responses = generate(case, invalid_news=invalid_news)
     assert len(responses.inputs) == 2
@@ -162,7 +181,23 @@ def saved_case(
             source,
             case.value.context,
         )
-    return case, StoredNewsStrategySnapshot(artifact, news, collection), receipt, saved
+    execution_payload = None
+    if collection is None:
+        parent = case.evidence.execution
+        target = bind_target_collection(
+            parent,
+            case.value.context,
+            parent.policy,
+            report_id=case.value.original.report_id,
+            original_sha256=case.value.original.content_sha256,
+            original_bytes=case.canonical,
+            now=case.value.binding.created_at,
+        )
+        assert target.plan is None
+        receipt = receipt.model_copy(update={"binding_sha256": target.sha256})
+        execution_payload = parent.model_dump_json().encode("utf-8")
+    snapshot = StoredNewsStrategySnapshot(artifact, news, collection, execution_payload)
+    return case, snapshot, receipt, saved
 
 
 @pytest.mark.parametrize("kind", ["reviewed", "empty", "identity"])
@@ -361,6 +396,47 @@ def test_embedded_news_and_expired_custody_cannot_authorize_read() -> None:
         )
 
 
+@pytest.mark.parametrize("kind", ["reviewed", "empty"])
+@pytest.mark.parametrize(
+    "fault", ["missing_plan", "foreign_plan", "candidate_as_model"]
+)
+def test_original_binding_and_candidate_boundary_remain_distinct(
+    kind: Literal["reviewed", "empty"], fault: str
+) -> None:
+    case, snapshot, receipt, saved = saved_case(kind)
+    assert snapshot.competition is None
+    assert receipt.binding_sha256 != case.value.binding.collection_binding_sha256
+    assert (
+        snapshot.validate(
+            receipt.report_id,
+            receipt,
+            canonical=case.canonical,
+            now=case.value.completed_at,
+        )
+        == saved
+    )
+    if fault == "missing_plan":
+        snapshot = replace(snapshot, execution_payload=None)
+    elif fault == "foreign_plan":
+        assert snapshot.execution_payload is not None
+        document = json.loads(snapshot.execution_payload)
+        document["request_sha256"] = "f" * 64
+        snapshot = replace(
+            snapshot, execution_payload=json.dumps(document).encode("utf-8")
+        )
+    else:
+        receipt = receipt.model_copy(
+            update={"binding_sha256": case.value.binding.collection_binding_sha256}
+        )
+    with pytest.raises((ValueError, ResearchCostUnavailable)):
+        snapshot.validate(
+            receipt.report_id,
+            receipt,
+            canonical=case.canonical,
+            now=case.value.completed_at,
+        )
+
+
 def test_repository_captures_news_once_without_parsing_or_writing() -> None:
     case, snapshot, receipt, _ = saved_case()
     session = MagicMock()
@@ -377,6 +453,11 @@ def test_repository_captures_news_once_without_parsing_or_writing() -> None:
         patch.object(
             StoredNewsStrategySnapshot, "validate", side_effect=AssertionError
         ),
+        patch.object(
+            repository,
+            "read_automatic_plan_bytes",
+            return_value=snapshot.execution_payload,
+        ) as plan,
     ):
         news.return_value.read.return_value = snapshot.news
         assert repository.read_product_snapshot(receipt.report_id) == (
@@ -388,6 +469,7 @@ def test_repository_captures_news_once_without_parsing_or_writing() -> None:
         news.return_value.read.assert_called_once_with(
             case.value.context, receipt.report_id, lookup.run_id
         )
+        plan.assert_called_once_with(case.value.context)
     session.commit.assert_not_called()
     session.execute.assert_not_called()
 

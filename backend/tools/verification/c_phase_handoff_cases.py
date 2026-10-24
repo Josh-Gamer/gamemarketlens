@@ -9,7 +9,14 @@ from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.daily_product_usage import DailyUsage
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.research_reports.joint_contract import digest as identity_digest
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.published_results import (
+    canonical_public_json_bytes,
+)
+from game_market_intel.research_reports.report_history_validation import (
+    validate_active_report,
+)
 from game_market_intel.storage.postgresql.product_job_phase_handoff import HANDOFF
 from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
@@ -55,15 +62,17 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
     assert c.scalar(ROW, p) == initial
     operation = uuid4()
     assert c.scalar(text(GATE), p | dict(operation=operation, bind=True))
-    report = "report-" + uuid4().hex[:12]
+    report = "report-" + identity_digest(str(operation))[:12]
     # A cloned publication must also carry the new report ID inside its typed
     # JSON artifact; DB keys alone are insufficient collection evidence.
     saved = [dict(a) for a in saved]
     artifact = next(a for a in saved if a["artifact_kind"] == "json")
     document = json.loads(artifact["content"])
     document["report"]["report_id"] = report
+    for outcome in document["outcomes"]:
+        outcome["binding_reference"] = str(command.command.identity.manifest_id)
     original = JointReportExport.model_validate_json(json.dumps(document))
-    content = original.model_dump_json().encode("utf-8")
+    content = canonical_public_json_bytes(original)
     artifact.update(
         content=content, byte_count=len(content), sha256=sha256(content).hexdigest()
     )
@@ -84,6 +93,9 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
             scope=value.identity.scope.model_dump(mode="json"), report_language=None
         ),
     )
+    saved = [a | dict(owner_user_id=p["owner"], report_id=report) for a in saved]
+    # A cloned fixture must pass the real canonical reader before SQL insertion.
+    validate_active_report(row, saved, p["owner"])
     # Publication uses its existing application grant, not extra owner rights.
     c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")
     c.execute(insert(reports).values(**row))

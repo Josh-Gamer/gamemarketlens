@@ -5,6 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from game_market_intel.research_reports.automatic_collection_plan import (
+    bind_discovered_candidates,
+    bind_target_collection,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_contract import fingerprint
@@ -26,6 +33,7 @@ class StoredNewsStrategySnapshot:
     artifact: StoredStrategyPayload
     news: StoredNewsSnapshot
     competition: StoredCompetitionSnapshot | None = None
+    execution_payload: bytes | None = None
 
     @property
     def reports(self) -> tuple[str, ...]:
@@ -55,15 +63,14 @@ class StoredNewsStrategySnapshot:
         ):
             raise ResearchCostUnavailable()
         news = self.news.validate(canonical, now=current)
-        if (
-            lookup.execution_sha256 != news.binding.execution_sha256
-            or model.binding_sha256 != news.binding.collection_binding_sha256
-        ):
+        if lookup.execution_sha256 != news.binding.execution_sha256:
             raise ResearchCostUnavailable()
         saved: SavedResearch
         if self.competition is not None:
             if (
-                self.competition.artifact != self.artifact
+                self.execution_payload is not None
+                or model.binding_sha256 != news.binding.collection_binding_sha256
+                or self.competition.artifact != self.artifact
                 or self.competition.product != self.product
                 or self.competition.collection.binding_sha256
                 != news.binding.collection_binding_sha256
@@ -78,6 +85,43 @@ class StoredNewsStrategySnapshot:
                 raise ResearchCostUnavailable()
             saved = self.competition.validate(report_id, model, now=current, news=news)
         else:
+            # Reconstruct the empty candidate boundary from the independently
+            # captured immutable request. Read-time expiry never grants execution
+            # and must not invalidate a legitimately retained saved report.
+            raw = self.execution_payload
+            if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
+                raise ResearchCostUnavailable()
+            execution = AutomaticResearchPlan.model_validate_json(raw)
+            if (
+                execution.sha256 != news.binding.execution_sha256
+                or execution.owner_user_id != self.product.owner_user_id
+                or execution.attempt_id != self.product.attempt_id
+                or execution.request_sha256 != self.product.request_sha256
+            ):
+                raise ResearchCostUnavailable()
+            target = bind_target_collection(
+                execution,
+                self.product,
+                execution.policy,
+                report_id=report_id,
+                original_sha256=news.original.content_sha256,
+                original_bytes=canonical,
+                now=news.binding.created_at,
+            )
+            candidate = bind_discovered_candidates(
+                execution,
+                self.product,
+                execution.policy,
+                target,
+                None,
+                now=news.binding.created_at,
+            )
+            if (
+                target.plan is not None
+                or model.binding_sha256 != target.sha256
+                or candidate.sha256 != news.binding.collection_binding_sha256
+            ):
+                raise ResearchCostUnavailable()
             saved = self.artifact.validate(report_id, model, news=news)
         if (
             not isinstance(saved, SavedSemanticResearch)
@@ -108,16 +152,16 @@ class StoredNewsStrategySnapshot:
             (model.synthesis_spent, model.review_spent),
             strict=True,
         ):
-            execution = stage.execution
+            bound = stage.execution
             if (
                 stage.state != "settled"
                 or stage.cost_policy != model.plan.cost
                 or stage.actual_units != spent
-                or execution is None
-                or execution.kind != "strategy"
-                or execution.request.operation_id != model.run_id
-                or execution.request.stage != role
-                or execution.request.model != model.plan.cost.model
+                or bound is None
+                or bound.kind != "strategy"
+                or bound.request.operation_id != model.run_id
+                or bound.request.stage != role
+                or bound.request.model != model.plan.cost.model
             ):
                 raise ResearchCostUnavailable()
         saved.require_readable(current)
