@@ -145,22 +145,25 @@ SC42/C inactive. The [bounded CI correction](docs/project/evidence-grounded-stra
 retains CI876/878/880 failures and their bounded corrections. Full CI881 passes
 at ff3b783a: backend16855 with2 existing skips, frontend1789, extension162,
 typing/CLI/builds and required-step gate. Automatic Render deploy is Live with
-joint/worker startup and fresh Chrome homepage access. Post-deploy command-line
-readiness remains unconfirmed after TLS failures; pre-deploy204 is not reused.
+joint/worker startup and fresh Chrome homepage access. That checkpoint's direct
+readiness was unconfirmed after TLS failures; the successor's fresh result is below.
 C adoption/full acceptance remain open, with no production C activation.
 The [bounded source follow-up](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up)
-now has version-bound Steam Reviews compatibility, new-request factory wiring
-and a small capability-to-report inventory. Focused backend/schema/frontend
-checks pass, including218 affected normal-entry checks. Four live strata now pass
-across three bounded windows;6 attempts include two retained connection failures
-of unknown cause. No model/image/database call occurred. Production routing is
-unchanged until delivery; current material CI/automatic deployment remain pending.
+delivered version-bound Steam Reviews compatibility at63a1b898. Complete actual
+CI883 passed and automatic Render deployment is Live; joint/worker startup and
+fresh homepage access were read back. New requests use the new protocol while
+saved/queued scopes preserve their binding. Four wire strata passed across three
+bounded windows;6 attempts include two retained connection failures. No model,
+image or database call occurred. A new hosted report was NOT RUN. Fresh native
+refs/GitHub reconciliation and independent readiness204 passed at22:55UTC after
+retained intermittent connection failures; their cause remains unknown.
 The [content-expansion guide](docs/project/report-content-and-source-capabilities.md)
-and existing Goal now require useful new/reworked report sections and the
-capability matrix, with reader/fee/compatibility acceptance. Finish this migration,
-then those staged C web/commercial/artwork additions. Starter's
-14-request probe is retained, not repeated; reuse adopted A/B/capacity/artwork/fee
-evidence rather than expanding the inventory into an exhaustive prerequisite.
+and existing Goal require useful new/reworked report sections and age-gate
+limited-coverage continuation, with reader/fee/compatibility acceptance. Reuse the
+existing continuation/tests and accurate source permissions. Continue staged C
+web/commercial/artwork additions. Starter's14-request probe
+is retained, not repeated; adopted A/B/capacity/artwork/fee evidence remains valid.
+Do not expand the inventory into an exhaustive prerequisite.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

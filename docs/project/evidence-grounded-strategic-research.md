@@ -2830,13 +2830,13 @@ Reuse valuable existing response fields before adding IGDB modes, playtime sampl
 or language support. Check only affected A/B paths; do not make this an exhaustive
 API audit or a long prerequisite for Gamalytic/Tavily.
 
-The October24 compatibility candidate preserves old scope hashes and old-response
-reading. A separately bound web-api review-strata version uses the documented
-GetAppReviews input_json/enums with the same four strata, first20/keep4 limits and
-language-pair isolation. It cannot fall back across endpoints under the same
-request grant. New IGDB/neutral scope builders and default application factories
-now select the new protocol in this candidate; saved/queued scopes retain their
-original binding. Production still uses the delivered old routing. Official
+The October24 compatibility implementation preserves old scope hashes and
+old-response reading. A separately bound web-api review-strata version uses the
+documented GetAppReviews input_json/enums with the same four strata,
+first20/keep4 limits and language-pair isolation. It cannot fall back across
+endpoints under the same request grant. New IGDB/neutral scope builders and
+default application factories select the new protocol; saved/queued scopes retain
+their original binding. Material63a1b898 is deployed as recorded below. Official
 deprecation has no published shutdown date in the inspected guide.
 
 The approved single10-minute, at-most4-request Celeste/AppID504230 wire window
@@ -2874,8 +2874,8 @@ without redirects, retries within a window or old-endpoint fallback.
 English was not repeated. These are local wire/projection results, not a new
 paid product report, hosted throughput or broad provider-quality acceptance.
 
-Deliver the candidate and applicable CI as one batch. If recovery is needed,
-keep dual-protocol saved-report compatibility and revert only new-request routing;
+If recovery is needed, keep dual-protocol saved-report compatibility and revert
+only new-request routing;
 already bound work keeps its protocol or ends safely. Never switch a dispatched
 request to the old endpoint, repeat a stratum, discard valid reports or clear
 unknown fees. No database migration is introduced.
@@ -2898,9 +2898,33 @@ synthetic stop/privacy cases passed with zero live calls; the successor's five-c
 result and correction are separately recorded above.
 Retained failures include the initial JSON fixture entry error, the short-fragment
 edit-verifier false positive and the scoped-typing invocation's missing test-module
-roots; none is relabelled as a product pass. Complete material CI and automatic
-deployment remain pending; four-stratum wire acceptance is recorded above. No visual layout changed, so existing reader acceptance
-is reused. Evidence remains in gml-steam-review-tests-a37c95d0-09cf-4fd3-b77d-7ffa6cd3fce2.
+roots; none is relabelled as a product pass. Material63a1b898 was delivered by
+native feature/main fast-forward and push. Actual CI883/run40138795376 completed
+successfully at22:48:03UTC: both complete typing targets passed1545 files;
+16893 backend tests passed with2 existing skips; canonical CLI,1791 frontend
+and162 extension tests, both builds, the protected loader and required-step
+check passed. Complete local suites were NOT RERUN - CI-owned. No visual layout
+changed, so the applicable reader acceptance is reused.
+
+Render auto-deploy dep-dbejb9mq1p3s73ebfe0g selected that exact SHA and became
+Live at22:49:41UTC. Its22:49:34UTC receipts confirm joint_trial, no internal
+cutoff and durable submission/worker startup. Fresh Chrome homepage and completed
+signed-out session status were readable afterward. No manual deploy, migration,
+production configuration, model call or C activation occurred. New hosted report
+generation with the new review protocol was NOT RUN; bounded wire and offline
+normal-entry proofs are distinct from that acceptance.
+
+Intermittent observation failures remain preserved: native Git TLS EOF, one
+Render Dashboard ERR_SSL_PROTOCOL_ERROR and connector transport failure, followed
+by successful independent CI/Render reads. Normal native fetch/direct read had
+succeeded at22:41UTC; later native closure fetches failed again. The first
+post-deploy readiness attempts produced HTTP000/timeout and HttpRequestException.
+At22:55UTC, ordinary native fetch/FETCH_HEAD/local refs/direct remote and GitHub
+again agreed on63a1b898, and a fresh independent readiness GET returned204
+(6.483s). This closes those readback gaps, not the unknown intermittent cause.
+No persistent network/proxy setting was changed.
+Evidence, including ci883-completion.json and the earlier network checkpoint,
+remains in gml-steam-review-tests-a37c95d0-09cf-4fd3-b77d-7ffa6cd3fce2.
 
 The authorized side-chat handoff reports Starter purchased. Its filtered
 gml-gamalytic-starter-515ea311-883b-4530-b3ef-97a67840f91d/probe-summary.json

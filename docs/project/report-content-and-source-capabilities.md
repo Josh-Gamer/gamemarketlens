@@ -38,9 +38,20 @@ or expandable details. Web/PDF may differ in layout, not supported meaning.
 
 “Available in supplier documentation,” “requested,” “retained,” “implemented
 offline,” “adopted” and “content accepted live” are different states. Before each
-implementation batch, update the affected rows with exact request fields,
-bounded saved projection, purpose, costs/rights and the adopt/defer decision.
-Reuse useful fields already in responses first; do not collect every endpoint.
+implementation batch, make an explicit adopt, defer or decline decision for only
+its affected capabilities. In the affected matrix rows or existing batch record,
+freeze the selected interfaces/fields, exact metric meaning and bounded saved
+projection; reader question; new/reworked section, chart or comparison; and useful
+information the reader gains that the current report lacks. Record incremental
+calls, fees, permissions and required acceptance. Every decision needs a concrete
+reason and status; deferred items also need a condition for reconsideration.
+
+Accept the batch using a report sample with substantive content, separating
+offline proof, real-content acceptance and production adoption. An inventory,
+field connection, heading or switch does not complete report expansion. Do not
+create live calls merely to obtain a sample. Reuse useful response fields and
+existing evidence first. Do not freeze every supplier or enumerate all endpoints
+as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 
 | Capability | Current requested / retained state | Report use and adoption decision | Incremental constraints / unknowns |
 | --- | --- | --- | --- |
@@ -48,8 +59,8 @@ Reuse useful fields already in responses first; do not collect every endpoint.
 | IGDB multiplayer_modes | Detailed platform/co-op type/player-count fields not requested by current profile list. | Prioritize a bounded platform-specific projection for play structure. | Bind online/local/split-screen distinctions and unknown values; calculate added request/byte budget. |
 | IGDB game_time_to_beats | Not currently requested. | Evaluate hastily/normally/completely values with seconds and count. | Missing is unknown; sample count required for interpretation. Not Gamalytic played time or content volume. |
 | IGDB language_supports | Not currently requested. | Prioritize interface/subtitle/voice coverage alongside geography. | Keep category/platform/version distinctions when available; absence is not unsupported language. |
-| Steam Store | Bounded first-party short/About text is requested and retained. | Preserve positioning evidence; evaluate a limited-coverage path when age gates prevent About. | Gamalytic short description plus IGDB/other substantive evidence cannot impersonate detailed About. Retain optional user supplementation where useful. |
-| Steam Reviews | Four bounded language/polarity strata retain text, timestamps and purchase/free/early-access disclosures; new-protocol compatibility is a separate batch. | Reuse dates/disclosures; then assess review-time playtime, helpfulness and qualified developer responses for explanatory value. | New context needs bounded projection, privacy/license and sample review. No bulk collection, author identity or hardware expansion by default; votes do not establish representative sampling. |
+| Steam Store | Bounded first-party short/About text is requested and retained; age-gated coverage remains explicitly incomplete. | Preserve positioning evidence and implement the required age-gate limited-coverage workflow below. | Qualified short descriptions/other substantive evidence cannot impersonate full About or detailed mechanics. The extension remains an optional supplement, not a mandatory route around the gate. |
+| Steam Reviews | Four bounded language/polarity strata retain text, timestamps and purchase/free/early-access disclosures. New-protocol compatibility is deployed with dated four-stratum wire evidence; no new hosted report is claimed. | Reuse dates/disclosures; then assess review-time playtime, helpfulness and qualified developer responses for explanatory value. | New context needs bounded projection, privacy/license and sample review. No bulk collection, author identity or hardware expansion by default; votes do not establish representative sampling. |
 | ITAD info/prices/history | Identity/title/link, two-shop Windows/US offers (amounts/original/discount/times/platform/DRM/exclusions) and B observed price changes are used. Unused info fields are not automatically saved evidence. | Reuse existing prices; evaluate overview/historylow/storelow, bundles/giveaways/subs and relevant info tags/company/review/assets fields. | Bind exact market/edition/time and zero/paid source allowance. Subscription inclusion means game-service availability, not API plan. |
 | ITAD site-interest signals | Not adopted: waitlist target-price/discount distributions and most-waitlisted/collected/popular. | Conditional context only when it answers a report question. | ITAD waitlist is not Steam wishlist; site popularity is not sales; target reminders are not overall willingness to pay. |
 | ITAD internal/personal operations | Independent hltb/players/reviews/wsgf routes marked Internal; personal collection/sync/OAuth writes are outside this expansion. | Defer; do not probe around permissions. Public info fields and Internal endpoints are separate questions. | Documentation listing is not key entitlement; no personal-account write scope. |
@@ -59,6 +70,40 @@ Reuse useful fields already in responses first; do not collect every endpoint.
 | Tavily | C web acquisition remains to be integrated/adopted. | Discover attributable official updates, developer explanations and qualified interviews. | Search snippets/generated answers are not original evidence. Freeze source selection, text retention, calls and fees. |
 | Gamalytic Starter | Purchased Starter; the retained14-request probe had6 success/8 Pro-only403. Three details, bounded list/stats and one header-path history succeeded. Not production report acceptance. | Prioritize bounded commercial estimates, top10 countries, top50 overlap, qualified short-description fallback and static assets. No immediate Pro upgrade justified by this scope. | Confirm currency, sales/revenue/players/owners, refunds/netness, overlap denominator and historical intervals. Description samples207–268characters are not full mechanics. playtimeData=true is Boolean;366history entries do not prove continuity/completeness. |
 | Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Place useful, nonrepetitive assets naturally in summary, experience and comparison. Generalize provider binding where justified. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
+
+## Required Steam age-gate limited-coverage workflow
+
+When identity is reliably confirmed, account/session/source/fee/execution checks
+pass and other approved sources provide usable substantive evidence, unavailable
+age-gated Steam About must not prevent the normal selection-to-report workflow.
+The user can proceed without installing the extension or supplying that text,
+then generate, save, reopen and export a report that accurately identifies the
+coverage difference. The extension remains a useful optional supplement; this
+requirement neither retires it by name nor bypasses age/access/license controls.
+
+A qualified Gamalytic short description with IGDB or other substantive evidence
+may support limited positioning conclusions, never a claim to full About,
+detailed mechanics or content scale. Identity and tags alone are insufficient.
+If a candidate alternative source also fails, evaluate the remaining substantive
+evidence: one valid source may support a limited report; none must produce an
+evidence-insufficient result without report-model dispatch or complete success.
+Use the retained joint flow and preserve every independent hard safety stop.
+
+The existing SteamAccessChoice and bound continue_without_store path already
+provide an explicit continuation. Reuse test_joint_steam_access.py,
+jointProductRecovery.test.ts and the workspace/queued-regeneration coverage.
+Their presence is an implementation starting point, not new live acceptance.
+
+Before accepting the affected implementation, cover age-gate-without-supplement,
+alternative-source success/failure, one substantive survivor and no substantive
+evidence. Verify normal generation, save/reopen, Web/PDF coverage and image status,
+duplicate submissions, disconnect/recovery and product-attempt accounting.
+Missing-text reasons and reader impact must come from saved server results in
+all three languages. Never imply that full text was acquired, that a missing
+source invalidates all useful content, or that the system will fill it later.
+Reuse source-isolation, saved-result, recovery and language tests; add only actual
+gaps. Substantive offline samples do not establish live or production acceptance,
+and this workflow requirement alone authorizes no new collection or paid sample.
 
 ## Evidence provenance and unknowns
 
@@ -85,8 +130,8 @@ Reference documents (provider statements, not new main-thread live probes):
 
 ## Sequence and acceptance
 
-1. Close the current Steam Reviews compatibility batch with its bounded wire
-   results, affected tests, actual CI and automatic deployment.
+1. Reuse the delivered Steam Reviews compatibility batch's bounded wire results,
+   affected tests, complete actual CI and automatic deployment.
 2. Combine selective existing-field/IGDB/review enrichment with C's
    Gamalytic/Tavily integration and useful new/reworked sections. A full supplier
    audit is not a prerequisite. Preserve already accepted A/B foundations.
