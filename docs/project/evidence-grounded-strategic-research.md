@@ -1792,14 +1792,44 @@ test import paths/input-list duplication. All earlier failure logs remain.
 Complete suites are NOT RERUN - CI-owned. No new UI/PDF visual, native database,
 whole-worker, main/actual-CI, production or live-provider acceptance is claimed.
 
+October24 UTC: the model owners now capture sealed C from the same owned
+checkpoint after model queuing and before fee reservation. Two short read
+transactions recheck the frozen plan, phase, request, saved root and outcome;
+large graph validation remains outside SQL. Known source failure/absence retains
+the base. Missing/changed custody, unknown-risk guard rejection, expiry and lost
+worker identity still stop. Reads do not recollect, renew clocks or settle fees.
+
+Integrated original-only checks exposed and corrected two return/binding gaps:
+semantic saved results are valid on the no-B path, and C binds the deterministic
+candidate boundary even when its collection is empty, rather than the earlier
+target boundary. That boundary is independently derived, not trusted from C.
+Six worker/cost-facade unit cases now carry reviewed/empty/timed-out C into
+two bound strategy calls, saved v4 proof and exact settlement; local C wording
+exclusion retains the independent base. Their transactions and providers are
+synthetic, not native publication or a complete product-worker acceptance.
+
+Evidence: gml-c-model-owner-f21245894a7e/case-readback.json reconciles
+187 distinct latest passes, including 29 new cases. Reuse 82 unaffected focused01
+passes; capture02 corrects 17 fixture failures from a missing execution recorder.
+Continuation03 passes 99 cases, including both exhausted-source waits, existing
+bounded scheduling and partial-success accounting. Owned04 preserves six invalid
+fixture-policy failures; owned05 preserves six genuine candidate-binding failures.
+Owned06/07 pass after the binding fix and typed fixture refinement. Ruff/format
+passes nine changed Python files; strict typing passes sixteen changed/consumer
+files. The nonexistent diagnostic consumer path and intermediate lint/type
+failures remain recorded. No retry, timeout or product guard was weakened.
+Complete suites are NOT RERUN - CI-owned; no new UI/PDF or native database gate
+was attempted. Normal v4 reader/SQL publication and runtime activation stay closed.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression, C-aware model owners and saved readers,
-deletion/custody cleanup and the complete successor migration. The no-collection
-branch must still perform C identity/absence handling. SC43 must freeze these
-owners with the catalog/ACL changes; its complete migration inventory remains
-unfrozen. No C runtime activation, main push, actual CI, production operation or
-live provider call is established by these local component checks.
+original-only worker progression, C-aware saved readers and native model-owner
+publication, deletion/custody cleanup and the complete successor migration.
+The no-collection branch must still perform C identity/absence handling in the
+whole worker. SC43 must freeze these owners with the catalog/ACL changes; its
+complete migration inventory remains unfrozen. No C runtime activation, main
+push, actual CI, production operation or live provider call is established by
+these local component checks.
 
 ## Work packages and remaining gates
 

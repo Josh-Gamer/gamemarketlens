@@ -58,6 +58,7 @@ from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
+from game_market_intel.services.automatic_strategy_news import read_news_strategy
 from game_market_intel.services.automatic_strategy_phase import (
     read_strategy_phase_deadline,
 )
@@ -373,6 +374,20 @@ class OwnedCompetitionModels:
                     execution,
                     target,
                 )
+                model_bundle = (
+                    read_news_strategy(
+                        self._factory,
+                        operation,
+                        execution,
+                        bundle,
+                        quote,
+                        collection_binding_sha256=receipt.binding_sha256,
+                        clock=self._clock,
+                        check=check,
+                    )
+                    if phased and execution is not None
+                    else bundle
+                )
                 self._reserve(operation, request, receipt, check, prior)
             except Exception:
                 # This releases only the queue permit, never an uncertain fee.
@@ -397,7 +412,7 @@ class OwnedCompetitionModels:
                 operation,
                 receipt.binding_sha256,
                 plan.model_plan,
-                bundle,
+                model_bundle,
                 client,
                 check=model_check,
                 deadline=model_deadline,

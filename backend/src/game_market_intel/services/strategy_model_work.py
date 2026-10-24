@@ -18,6 +18,7 @@ from game_market_intel.research_reports.cost_provider import ProviderResponseMet
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.strategy_provider import StrategyCostClient
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
@@ -40,7 +41,7 @@ def execute_roles(
     operation: ResearchCostOperation,
     binding: str,
     plan: StrategyPlan,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle,
     client: OpenAIClient,
     *,
     check: Callable[[], None],

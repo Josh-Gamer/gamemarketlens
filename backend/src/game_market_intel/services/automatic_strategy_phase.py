@@ -57,14 +57,14 @@ def strategy_phase_deadline(
     return phase.deadline_at
 
 
-def read_strategy_phase_deadline(
+def read_strategy_phase(
     factory: Callable[[UUID], StrategyUnitOfWork],
     operation: ResearchCostOperation,
     execution: AutomaticResearchPlan,
     quote: ProductJobQuote | None,
     *,
     cancelled: Callable[[], bool],
-) -> datetime:
+) -> tuple[ProductJobCheckpoint, ProductAttempt, datetime]:
     """Short authenticated capture, then parse after releasing SQL locks.
 
     Call before model queuing and again before reservation. Neither read enters
@@ -98,11 +98,26 @@ def read_strategy_phase_deadline(
         or attempt is None
     ):
         raise ResearchCostUnavailable()
-    return strategy_phase_deadline(
+    checkpoint = ProductJobCheckpoint.model_validate_json(raw)
+    deadline = strategy_phase_deadline(
         execution,
         context,
         attempt,
-        ProductJobCheckpoint.model_validate_json(raw),
+        checkpoint,
         quote,
         now=captured_at,
     )
+    return checkpoint, attempt, deadline
+
+
+def read_strategy_phase_deadline(
+    factory: Callable[[UUID], StrategyUnitOfWork],
+    operation: ResearchCostOperation,
+    execution: AutomaticResearchPlan,
+    quote: ProductJobQuote | None,
+    *,
+    cancelled: Callable[[], bool],
+) -> datetime:
+    return read_strategy_phase(
+        factory, operation, execution, quote, cancelled=cancelled
+    )[2]

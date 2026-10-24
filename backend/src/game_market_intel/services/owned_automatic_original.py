@@ -18,6 +18,7 @@ from game_market_intel.authentication.password_revalidation_scope import (
 from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
+    bind_discovered_candidates,
 )
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
@@ -44,6 +45,10 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
+from game_market_intel.services.automatic_strategy_news import read_news_strategy
 from game_market_intel.services.automatic_strategy_phase import (
     read_strategy_phase_deadline,
 )
@@ -57,7 +62,7 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 
 @dataclass(frozen=True, slots=True, repr=False)
 class CompletedOriginal:
-    saved: SavedStrategy
+    saved: SavedStrategy | SavedSemanticResearch
     model_receipt: StrategyReceipt
 
 
@@ -263,6 +268,34 @@ class OwnedAutomaticOriginal:
                 current = self._read(operation, execution, target, base, check)
                 if current != prepared:
                     raise ResearchCostUnavailable()
+                # C seals the candidate boundary even when no B calls exist.
+                # Derive that empty boundary; never trust a hash in saved C alone.
+                news_binding = (
+                    bind_discovered_candidates(
+                        execution,
+                        operation.product,
+                        execution.policy,
+                        target,
+                        None,
+                        now=self._clock(),
+                    )
+                    if phased
+                    else target
+                )
+                model_bundle = (
+                    read_news_strategy(
+                        self._factory,
+                        operation,
+                        execution,
+                        current.bundle,
+                        quote,
+                        collection_binding_sha256=news_binding.sha256,
+                        clock=self._clock,
+                        check=check,
+                    )
+                    if phased
+                    else current.bundle
+                )
                 self._bind(operation, current, check, reserve=True, prior=prior)
             except Exception:
                 try:
@@ -286,13 +319,13 @@ class OwnedAutomaticOriginal:
                 operation,
                 target.sha256,
                 plan,
-                prepared.bundle,
+                model_bundle,
                 client,
                 check=model_check,
                 deadline=model_deadline,
                 on_response=on_response,
             )
-            if not isinstance(saved, SavedStrategy):
+            if not isinstance(saved, (SavedStrategy, SavedSemanticResearch)):
                 raise ResearchCostUncertain()
             return CompletedOriginal(saved, receipt)
 

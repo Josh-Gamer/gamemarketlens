@@ -200,10 +200,14 @@ construction now carries C through both roles and exact saved-proof validation,
 including precision-preserving date facts; source failures/absence and local
 wording exclusions retain independent results. 258 distinct focused cases pass,
 including 34 new C cases; 13-file Ruff/format and 21-file strict typing pass.
-The topic retains initial failures and reuse boundaries. Runtime routing,
-C-aware model owners and saved readers, expiry/recovery/admin owners, custody
-and the successor migration remain open.
-No C live use passed.
+Post-C model owners now read sealed C without recollection before fee
+reservation. Original-only semantic return and empty-candidate binding gaps are
+corrected. 187 distinct affected cases pass, including six worker/cost-facade
+cases for reviewed/absent/timed-out news and local exclusions; nine-file
+Ruff/format and sixteen-file strict typing pass. The topic retains failures,
+synthetic transaction limits and reused evidence. Runtime routing, C-aware saved
+readers/native publication, expiry/recovery/admin owners, custody and the
+successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
