@@ -2752,6 +2752,25 @@ without installs, relaxed assertions or ignored imports. Complete material CI,
 natural whole-worker product expiry, full C scope including commercial adapters,
 and production/live adoption remain open.
 
+### C material CI correction — October24 UTC
+
+The coherent C batch was pushed as33d0e49c. Native fetch, local/remote refs and
+the GitHub connector agree. Actual CI876 (run40127307529) passed formatting/lint
+but stopped in complete mypy: one test's try/except fallback imported the same
+fixture as both `test_saved_news` and `tests.unit.test_saved_news`. The dependency
+graph identifies `test_news_completion_input.py:21`; an earlier speculative
+alias-style change in another file did not resolve it and was reverted.
+
+The correction uses the established TYPE_CHECKING/runtime split, types that
+test's existing cases, and fixes a direct type import and CostStage annotation
+in `test_news_claim_phase.py`. No assertion, product behavior, dependency,
+timeout, runner setting or CI rule changes. Full Linux mypy now passes1544 files;
+the two affected test files pass29 cases and Ruff/format checks. The intermediate
+two-error typing result and original CI/diagnostic failures remain in
+`gml-c-ci876-diagnosis`, beside the successful logs and JUnit. Complete corrected
+CI, including the frontend steps skipped after CI876's failure, remains required.
+No production C activation or migration occurred.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

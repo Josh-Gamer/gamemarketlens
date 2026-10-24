@@ -3,6 +3,7 @@
 import json
 from copy import deepcopy
 from datetime import timedelta
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import pytest
@@ -15,13 +16,13 @@ from game_market_intel.research_reports.news_review import (
 from game_market_intel.research_reports.saved_news import ReviewedSavedNews
 from game_market_intel.research_reports.strategy_contract import fingerprint
 
-try:
-    from test_saved_news import fixture
-except ModuleNotFoundError:
-    from tests.unit.test_saved_news import fixture
+if TYPE_CHECKING:
+    from test_saved_news import Fixture, fixture
+else:
+    from tests.unit.test_saved_news import Fixture, fixture
 
 
-def captured(*, source_failure=False):
+def captured(*, source_failure: bool = False) -> tuple[Fixture, NewsCompletionInput]:
     case = fixture("reviewed", source_failure=source_failure)
     outcome = case.value.outcome
     assert isinstance(outcome, ReviewedSavedNews)
@@ -41,8 +42,8 @@ def captured(*, source_failure=False):
 
 @pytest.mark.parametrize("source_failure", [False, True])
 def test_one_substantive_source_completion_keeps_root_and_success_unchanged(
-    source_failure,
-):
+    source_failure: bool,
+) -> None:
     case, value = captured(source_failure=source_failure)
     before = value.attempt.model_dump_json()
     outcome = case.value.outcome
@@ -61,7 +62,7 @@ def test_one_substantive_source_completion_keeps_root_and_success_unchanged(
 @pytest.mark.parametrize(
     "field", ["observations", "spent_usd_nano", "records", "attempt"]
 )
-def test_missing_captured_field_never_becomes_zero_or_empty(field):
+def test_missing_captured_field_never_becomes_zero_or_empty(field: str) -> None:
     _, value = captured()
     raw = value.model_dump(mode="json")
     del raw[field]
@@ -72,7 +73,7 @@ def test_missing_captured_field_never_becomes_zero_or_empty(field):
 @pytest.mark.parametrize(
     "status", ["unknown", "incomplete", "failed", "cancelled", "in_progress"]
 )
-def test_paid_pair_with_noncompleted_response_is_not_completion(status):
+def test_paid_pair_with_noncompleted_response_is_not_completion(status: str) -> None:
     _, value = captured()
     raw = value.model_dump(mode="json")
     raw["observations"][1]["status"] = status
@@ -81,7 +82,7 @@ def test_paid_pair_with_noncompleted_response_is_not_completion(status):
 
 
 @pytest.mark.parametrize("field", ["response_id", "binding"])
-def test_duplicate_role_or_response_is_rejected(field):
+def test_duplicate_role_or_response_is_rejected(field: str) -> None:
     _, value = captured()
     raw = value.model_dump(mode="json")
     raw["observations"][1][field] = deepcopy(raw["observations"][0][field])
@@ -90,7 +91,9 @@ def test_duplicate_role_or_response_is_rejected(field):
 
 
 @pytest.mark.parametrize("spent", [None, True, "1", -1, 2])
-def test_missing_coerced_or_changed_daily_fee_is_rejected(spent):
+def test_missing_coerced_or_changed_daily_fee_is_rejected(
+    spent: None | bool | str | int,
+) -> None:
     _, value = captured()
     raw = value.model_dump(mode="json")
     raw["spent_usd_nano"][0] = spent
@@ -99,7 +102,7 @@ def test_missing_coerced_or_changed_daily_fee_is_rejected(spent):
 
 
 @pytest.mark.parametrize("key", ["owner_user_id", "attempt_id", "request_sha256"])
-def test_cross_owner_request_or_changed_request_binding_is_rejected(key):
+def test_cross_owner_request_or_changed_request_binding_is_rejected(key: str) -> None:
     _, value = captured()
     raw = value.model_dump(mode="json")
     raw["binding"][key] = "0" * 64 if key == "request_sha256" else str(uuid4())
@@ -107,7 +110,7 @@ def test_cross_owner_request_or_changed_request_binding_is_rejected(key):
         NewsCompletionInput.model_validate_json(json.dumps(raw))
 
 
-def test_no_evidence_or_duplicate_records_cannot_complete_paid_news():
+def test_no_evidence_or_duplicate_records_cannot_complete_paid_news() -> None:
     _, value = captured()
     for records in ((), value.records * 2):
         with pytest.raises(ValueError):
@@ -116,7 +119,7 @@ def test_no_evidence_or_duplicate_records_cannot_complete_paid_news():
             )
 
 
-def test_excluded_analysis_is_retained_without_inventing_complete_success():
+def test_excluded_analysis_is_retained_without_inventing_complete_success() -> None:
     case, value = captured(source_failure=True)
     outcome = case.value.outcome
     assert isinstance(outcome, ReviewedSavedNews)
@@ -141,7 +144,7 @@ def test_excluded_analysis_is_retained_without_inventing_complete_success():
     assert value.attempt.result is None and not value.attempt.successful_report
 
 
-def test_fixed_capture_clock_and_settlement_bounds_remain():
+def test_fixed_capture_clock_and_settlement_bounds_remain() -> None:
     _, value = captured()
     for edits in (
         {"closed_at": value.binding.created_at - timedelta(seconds=1)},
@@ -152,7 +155,7 @@ def test_fixed_capture_clock_and_settlement_bounds_remain():
             NewsCompletionInput.model_validate({**value.model_dump(), **edits})
 
 
-def test_mutated_typed_capture_cannot_skip_validation_or_bind_other_artifact():
+def test_mutated_typed_capture_cannot_skip_validation_or_bind_other_artifact() -> None:
     case, value = captured()
     outcome = case.value.outcome
     assert isinstance(outcome, ReviewedSavedNews)

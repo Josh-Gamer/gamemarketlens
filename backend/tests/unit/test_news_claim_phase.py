@@ -8,7 +8,9 @@ import pytest
 from sqlalchemy.orm import Session
 
 from game_market_intel.daily_product_usage import ProductExecutionBinding
+from game_market_intel.research_reports.cost_policy import CostStage
 from game_market_intel.research_reports.model_execution import ModelRequestBinding
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.storage.postgresql import daily_product as module
 
 if TYPE_CHECKING:
@@ -20,7 +22,7 @@ else:
 @pytest.mark.parametrize("stage", ["extraction", "synthesis"])
 @pytest.mark.parametrize("worker", [False, True])
 def test_news_claim_preserves_logical_stage_and_reports_actual_model_phase(
-    monkeypatch: pytest.MonkeyPatch, stage: str, worker: bool
+    monkeypatch: pytest.MonkeyPatch, stage: CostStage, worker: bool
 ) -> None:
     captured, _, checkpoint = prepared()
     value = captured.attempt
@@ -30,7 +32,7 @@ def test_news_claim_preserves_logical_stage_and_reports_actual_model_phase(
     now = checkpoint.current.started_at
     if stage == "synthesis":
         value = value.dispatch("news_research", now).settle("news_research", 1, now)
-    context = module.ProductExecutionContext(
+    context = ProductExecutionContext(
         value.owner_user_id, value.attempt_id, value.request_sha256
     )
     request = ModelRequestBinding(
