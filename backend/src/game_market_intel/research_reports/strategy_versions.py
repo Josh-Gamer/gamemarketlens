@@ -63,9 +63,10 @@ def parse_saved(payload: bytes) -> SavedResearch:
     if not 1 <= len(payload) <= 1_048_576:
         raise ValueError("Strategic original is outside the byte boundary.")
     value = json.loads(payload)
-    if isinstance(value, dict) and value.get("schema_version") == (
-        "saved_strategic_research_v3"
-    ):
+    if isinstance(value, dict) and value.get("schema_version") in {
+        "saved_strategic_research_v3",
+        "saved_strategic_research_v4",
+    }:
         return SavedSemanticResearch.model_validate_json(payload)
     if isinstance(value, dict) and value.get("schema_version") == (
         "saved_strategic_research_v2"

@@ -50,6 +50,7 @@ from game_market_intel.research_reports.strategy_versions import (
     original_bundle,
 )
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.news_strategy_snapshot import StoredNewsStrategySnapshot
 from game_market_intel.storage.postgresql.daily_product import (
     PostgresqlDailyProductRepository,
 )
@@ -277,11 +278,15 @@ class OwnedStrategyService:
         payload, receipt = stored
         if receipt.owner_user_id != owner:
             raise ResearchCostUnavailable()
-        saved = (
-            payload.validate(report_id, receipt, now=self._clock())
-            if isinstance(payload, StoredCompetitionSnapshot)
-            else payload.validate(report_id, receipt)
-        )
+        saved: SavedResearch
+        if isinstance(payload, StoredNewsStrategySnapshot):
+            saved = payload.validate(
+                report_id, receipt, canonical=canonical, now=self._clock()
+            )
+        elif isinstance(payload, StoredCompetitionSnapshot):
+            saved = payload.validate(report_id, receipt, now=self._clock())
+        else:
+            saved = payload.validate(report_id, receipt)
         for subject in original_bundle(saved).scope.subjects:
             raw = (
                 canonical

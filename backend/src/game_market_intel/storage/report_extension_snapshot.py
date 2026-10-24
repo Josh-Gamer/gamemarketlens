@@ -6,12 +6,13 @@ import hashlib
 import json
 from dataclasses import dataclass
 from typing import Any, overload
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_receipt import CompetitionReceipt
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
@@ -20,7 +21,9 @@ from game_market_intel.research_reports.report_translation_record import (
     MAX_TRANSLATION_ARTIFACT_BYTES,
     SavedReportTranslation,
 )
+from game_market_intel.research_reports.saved_news import SavedNewsOutcome
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
@@ -88,6 +91,41 @@ class StoredTranslationSnapshot:
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class StoredNewsLookup:
+    """Untrusted bounded routing only; owned journal capture must match it."""
+
+    context: ProductExecutionContext
+    execution_sha256: str
+
+    @property
+    def run_id(self) -> UUID:
+        return uuid5(self.context.attempt_id, "news:" + self.execution_sha256)
+
+    @classmethod
+    def capture(cls, value: dict[str, Any]) -> StoredNewsLookup:
+        news = value["news"]
+        execution = news["binding"]["execution_sha256"]
+        if (
+            any(
+                type(news[key]) is not str
+                for key in ("owner_user_id", "attempt_id", "request_sha256")
+            )
+            or type(execution) is not str
+            or len(execution) != 64
+            or any(char not in "0123456789abcdef" for char in execution)
+        ):
+            raise ResearchCostUnavailable()
+        return cls(
+            ProductExecutionContext(
+                UUID(news["owner_user_id"]),
+                UUID(news["attempt_id"]),
+                news["request_sha256"],
+            ),
+            execution,
+        )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class StoredStrategyPayload:
     """Untrusted routing hints are bounded; full graph/figure validation follows."""
 
@@ -95,6 +133,7 @@ class StoredStrategyPayload:
     selected: UUID
     reports: tuple[str, ...]
     competition: bool = False
+    news: StoredNewsLookup | None = None
 
     @classmethod
     def capture(cls, payload: bytes) -> StoredStrategyPayload:
@@ -106,8 +145,17 @@ class StoredStrategyPayload:
             version = value.get("schema_version")
             if type(bundle) is not dict:
                 raise ResearchCostUnavailable()
+            news = None
+            if version == "saved_strategic_research_v4":
+                if bundle.get("schema_version") != "strategy_evidence_v4":
+                    raise ResearchCostUnavailable()
+                news = StoredNewsLookup.capture(bundle)
+                bundle = bundle["base"]
+                if type(bundle) is not dict:
+                    raise ResearchCostUnavailable()
             competition = version == "saved_strategic_research_v2" or (
-                version == "saved_strategic_research_v3"
+                version
+                in {"saved_strategic_research_v3", "saved_strategic_research_v4"}
                 and bundle.get("schema_version")
                 in {
                     "strategy_evidence_v2",
@@ -119,6 +167,7 @@ class StoredStrategyPayload:
             elif version not in {
                 "saved_strategic_research_v1",
                 "saved_strategic_research_v3",
+                "saved_strategic_research_v4",
             }:
                 raise ResearchCostUnavailable()
             subjects = bundle["scope"]["subjects"]
@@ -142,21 +191,44 @@ class StoredStrategyPayload:
             selected,
             reports,
             competition=competition,
+            news=news,
         )
 
     @overload
     def validate(
-        self, report_id: str, receipt: StrategyReceipt
+        self,
+        report_id: str,
+        receipt: StrategyReceipt,
+        *,
+        news: SavedNewsOutcome | None = None,
     ) -> SavedStrategy | SavedSemanticResearch: ...
 
     @overload
     def validate(
-        self, report_id: str, receipt: CompetitionReceipt
+        self,
+        report_id: str,
+        receipt: CompetitionReceipt,
+        *,
+        news: SavedNewsOutcome | None = None,
     ) -> SavedCompetition | SavedSemanticResearch: ...
 
-    def validate(self, report_id: str, receipt: ResearchReceipt) -> SavedResearch:
+    def validate(
+        self,
+        report_id: str,
+        receipt: ResearchReceipt,
+        *,
+        news: SavedNewsOutcome | None = None,
+    ) -> SavedResearch:
+        # C may only be released by the independently captured news reader.
         saved = parse_saved(self.payload)
-        competitive = isinstance(saved.artifact.bundle, CompetitionBundle)
+        bundle = saved.artifact.bundle
+        if isinstance(bundle, NewsStrategyBundle):
+            if news is None or bundle.news != news or self.news is None:
+                raise ResearchCostUnavailable()
+            bundle = bundle.base
+        elif news is not None or self.news is not None:
+            raise ResearchCostUnavailable()
+        competitive = isinstance(bundle, CompetitionBundle)
         if self.competition != competitive or competitive != isinstance(
             receipt, CompetitionReceipt
         ):

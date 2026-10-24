@@ -205,9 +205,13 @@ reservation. Original-only semantic return and empty-candidate binding gaps are
 corrected. 187 distinct affected cases pass, including six worker/cost-facade
 cases for reviewed/absent/timed-out news and local exclusions; nine-file
 Ruff/format and sixteen-file strict typing pass. The topic retains failures,
-synthetic transaction limits and reused evidence. Runtime routing, C-aware saved
-readers/native publication, expiry/recovery/admin owners, custody and the
-successor migration remain open. No C live use passed.
+synthetic transaction limits and reused evidence. Protected C saved readers now
+validate independent custody/fees, preserve ordinary source loss and use the
+correct historical model interval. Completion accepts proved news absence but
+keeps exclusions out of full-success counts. The 265 distinct focused passes
+include 46 new reader/completion cases; eleven-file Ruff/format and typing pass.
+Runtime routing, native C publication/readback, expiry/recovery/admin owners,
+custody and the successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact

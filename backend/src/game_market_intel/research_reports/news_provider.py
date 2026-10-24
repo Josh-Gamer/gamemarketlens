@@ -7,7 +7,7 @@ import json
 import time
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Literal, Protocol, Self, runtime_checkable
+from typing import TYPE_CHECKING, Any, Literal, Protocol, Self, runtime_checkable
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -49,7 +49,9 @@ from game_market_intel.research_reports.providers.openai_provider import (
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.steam_news import NEWS_ITEMS
-from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
+
+if TYPE_CHECKING:
+    from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 
 class NewsModelBinding(Closed):

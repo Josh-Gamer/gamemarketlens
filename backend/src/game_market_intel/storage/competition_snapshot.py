@@ -13,6 +13,8 @@ from game_market_intel.research_reports.competition_collection_run import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.saved_news import SavedNewsOutcome
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
@@ -43,7 +45,12 @@ class StoredCompetitionSnapshot:
         return self.artifact.reports
 
     def validate(
-        self, report_id: str, model: StrategyReceipt, *, now: datetime | None = None
+        self,
+        report_id: str,
+        model: StrategyReceipt,
+        *,
+        now: datetime | None = None,
+        news: SavedNewsOutcome | None = None,
     ) -> SavedCompetition | SavedSemanticResearch:
         current = now if now is not None else datetime.now(UTC)
         source = self.collection
@@ -72,8 +79,15 @@ class StoredCompetitionSnapshot:
         if not isinstance(saved, (SavedCompetition, SavedSemanticResearch)):
             raise ResearchCostUnavailable()
         validate_saved_protocol(saved, model.plan)
+        saved_bundle = saved.artifact.bundle
+        if isinstance(saved_bundle, NewsStrategyBundle):
+            if news is None or saved_bundle.news != news or payload.news is None:
+                raise ResearchCostUnavailable()
+            saved_bundle = saved_bundle.base
+        elif news is not None or payload.news is not None:
+            raise ResearchCostUnavailable()
         if (
-            saved.artifact.bundle != bundle
+            saved_bundle != bundle
             or bundle.sha256 != source.bundle_sha256
             or saved.artifact.analysis_id != "strategy-" + model.run_id.hex
             or tuple(s.original_report_id for s in bundle.base.scope.subjects)
@@ -85,7 +99,11 @@ class StoredCompetitionSnapshot:
             or not source.closed_at <= model.created_at <= saved.artifact.generated_at
             or not saved.artifact.generated_at <= model.updated_at
             or model.updated_at
-            >= source.created_at + timedelta(seconds=source.plan.deadline_seconds)
+            >= (
+                model.created_at + timedelta(seconds=model.plan.deadline_seconds)
+                if news is not None
+                else source.created_at + timedelta(seconds=source.plan.deadline_seconds)
+            )
         ):
             raise ResearchCostUnavailable()
         bundle.require_retained(current)

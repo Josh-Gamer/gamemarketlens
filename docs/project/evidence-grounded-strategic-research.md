@@ -1821,10 +1821,38 @@ failures remain recorded. No retry, timeout or product guard was weakened.
 Complete suites are NOT RERUN - CI-owned; no new UI/PDF or native database gate
 was attempted. Normal v4 reader/SQL publication and runtime activation stay closed.
 
+October24 UTC: protected C strategy reopening now captures its independent
+news seal, product attempt/model fees and (when present) B source journal under
+ownership, then validates outside the transaction. Saved bytes alone cannot
+authorize C. Source absence/failure preserves valid base analysis; normal
+execution expiry does not expire lawful saved custody. C readback uses the
+model's own bounded interval and product deadline, so earlier B collection
+waiting cannot invalidate a later legal strategy result. Legacy A/B timing is
+unchanged. Final completion rechecks the exact snapshots: verified C absence
+may finish, while excluded analysis/incomplete event review remains readable
+without a full-success count. Request, account and fee binding stay mandatory.
+Standalone reader import exposed annotation-only PostgreSQL import cycles;
+moving those annotations behind TYPE_CHECKING removed the cycles without
+changing dispatch or cost policy.
+
+Evidence: gml-c-saved-read-f1ce014a381e18/case-readback.json reconciles 265
+distinct latest passes, including 46 new saved-read/completion cases. These
+cover a failed news source with a survivor, absent/identity-only news with valid
+base evidence, B custody, partial exclusion, execution-versus-retention expiry,
+changed bindings/fees and legacy readers/provider accounting. Eleven-file
+Ruff/format and strict typing pass. Earlier logs retain wrong fixture call
+syntax, an unfinished B receipt, noncanonical collection serialization,
+unbound base-stage/incorrect language premises and an unrecomputed fingerprint;
+each affected final case passes. Initial import and lint/type failures remain.
+No retry, source timeout or protection was relaxed. Complete suites are
+NOT RERUN - CI-owned; native publication, whole-worker and UI/PDF acceptance
+remain open. No new live call, production operation, main push or actual CI
+is established by this local checkpoint.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression, C-aware saved readers and native model-owner
-publication, deletion/custody cleanup and the complete successor migration.
+original-only worker progression, native C model-owner publication/readback,
+deletion/custody cleanup and the complete successor migration.
 The no-collection branch must still perform C identity/absence handling in the
 whole worker. SC43 must freeze these owners with the catalog/ACL changes; its
 complete migration inventory remains unfrozen. No C runtime activation, main

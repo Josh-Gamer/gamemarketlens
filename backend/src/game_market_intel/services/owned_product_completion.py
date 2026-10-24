@@ -25,12 +25,15 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     missing_reader_translations,
 )
+from game_market_intel.research_reports.saved_news import ReviewedSavedNews
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
 from game_market_intel.research_reports.strategy_versions import original_bundle
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.news_strategy_snapshot import StoredNewsStrategySnapshot
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,
@@ -54,7 +57,13 @@ class _SavedProduct:
     originals: dict[str, StoredAutomaticReportSnapshot]
     translation: StoredTranslationSnapshot | None
     strategy: (
-        tuple[StoredStrategyPayload | StoredCompetitionSnapshot, StrategyReceipt] | None
+        tuple[
+            StoredStrategyPayload
+            | StoredCompetitionSnapshot
+            | StoredNewsStrategySnapshot,
+            StrategyReceipt,
+        ]
+        | None
     )
 
     def unchanged(self, other: _SavedProduct) -> bool:
@@ -107,6 +116,13 @@ class OwnedProductCompletionService:
                     raise PersistenceValidationError()
                 if stage.state in {"planned", "native_language"}:
                     continue
+            if (
+                stage.stage in {"news_research", "news_review"}
+                and stage.state == "no_evidence"
+            ):
+                # This is only a routing hint. The independently saved C absence
+                # must still validate below; it never authorizes missing custody.
+                continue
             if stage.state != "settled" or stage.execution is None:
                 raise PersistenceConflictError()
             operation = stage.execution.request.operation_id
@@ -191,14 +207,39 @@ class OwnedProductCompletionService:
                 needs_native = native is None
                 if native is not None and native.language != language:
                     raise PersistenceValidationError()
+        has_news = any(
+            stage.stage in {"news_research", "news_review"} for stage in attempt.stages
+        )
+        if has_news != (
+            captured.strategy is not None
+            and isinstance(captured.strategy[0], StoredNewsStrategySnapshot)
+        ):
+            raise PersistenceConflictError()
         if captured.strategy is not None:
             payload, receipt = captured.strategy
             if (
-                isinstance(payload, StoredCompetitionSnapshot)
+                isinstance(
+                    payload, (StoredCompetitionSnapshot, StoredNewsStrategySnapshot)
+                )
                 and payload.product != context
             ):
                 raise PersistenceValidationError()
-            saved = payload.validate(original.report_id, receipt)
+            saved = (
+                payload.validate(original.report_id, receipt, canonical=canonical)
+                if isinstance(payload, StoredNewsStrategySnapshot)
+                else payload.validate(original.report_id, receipt)
+            )
+            if isinstance(payload, StoredNewsStrategySnapshot):
+                if payload.news.attempt != attempt:
+                    raise PersistenceConflictError()
+                assert isinstance(saved, SavedSemanticResearch)
+                assert isinstance(saved.artifact.bundle, NewsStrategyBundle)
+                outcome = saved.artifact.bundle.news.outcome
+                if (
+                    isinstance(outcome, ReviewedSavedNews)
+                    and outcome.artifact.review.coverage == "incomplete"
+                ):
+                    raise PersistenceConflictError()
             if isinstance(saved, SavedSemanticResearch) and saved.artifact.partial:
                 # Settled model costs and independently valid saved units remain.
                 # The product owner closes partial, never a full success.

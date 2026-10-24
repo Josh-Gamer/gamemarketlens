@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from math import inf, isfinite
-from typing import Any, Literal, Protocol, cast, runtime_checkable
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast, runtime_checkable
 
 from openai import APIStatusError, APITimeoutError, OpenAI
 from openai import __version__ as SDK_VERSION
@@ -37,9 +37,9 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     OpenAIParsedResponse,
 )
-from game_market_intel.storage.postgresql.research_cost import (
-    ResearchCostOperation,
-)
+
+if TYPE_CHECKING:
+    from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 # All model stages share a budget below the existing 300-second queue lease.
 # Leave time for validation/publication; GETs never create a replacement response.
