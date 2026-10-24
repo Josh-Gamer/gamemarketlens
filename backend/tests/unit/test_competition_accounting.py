@@ -145,6 +145,8 @@ class Transactions:
                 "source_return": "returned",
                 "source_settle": "settled",
                 "source_release": "released",
+                "source_timeout": "transport_timeout",
+                "source_failure": "transport_failure",
             }
             state = states[action]
             rows = tuple(

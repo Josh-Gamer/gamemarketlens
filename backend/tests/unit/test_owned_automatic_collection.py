@@ -393,16 +393,17 @@ def test_elapsed_registration_closes_without_starting_a_new_source_budget() -> N
     asyncio.run(run())
 
 
-def test_unknown_source_retains_dispatched_fee_state_without_publication() -> None:
+def test_included_history_timeout_keeps_automatic_publication() -> None:
     async def run() -> None:
         db = AutomaticOwner()
-        with pytest.raises(ResearchCostUncertain):
-            await db.execute(unknown_history=True)
-        assert db.current.receipt.state == "uncertain"
+        result = await db.execute(unknown_history=True)
+        assert db.current.receipt.state == "collected"
         history = db.current.receipt.collection_receipts[-1]
-        assert history.call.stage == "history" and history.state == "dispatched"
-        assert history.spent_usd_nano is None
-        db.strategy.publish_collection.assert_not_called()
+        assert history.call.stage == "history" and history.state == "transport_timeout"
+        assert history.spent_usd_nano == 0 and history.observation is None
+        assert result.bundle.histories == () and result.bundle.evidence
+        assert db.history_calls == 1
+        db.strategy.publish_collection.assert_called_once()
         assert db.scheduler.state.active == db.scheduler.state.waiting == 0
 
     asyncio.run(run())

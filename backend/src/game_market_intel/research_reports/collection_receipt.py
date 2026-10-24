@@ -9,9 +9,14 @@ from pydantic import Field, model_validator
 from game_market_intel.research_reports.competition_plan import CollectionCall
 from game_market_intel.sources.itad_projection import Closed
 
-type CollectionState = Literal[
+type ResponseCollectionState = Literal[
     "reserved", "dispatched", "returned", "settled", "released"
 ]
+type HistoryTransportState = Literal["transport_timeout", "transport_failure"]
+type CollectionState = ResponseCollectionState | HistoryTransportState
+COLLECTION_TERMINAL = frozenset(
+    {"settled", "released", "transport_timeout", "transport_failure"}
+)
 
 
 class CollectionObservation(Closed):
@@ -31,9 +36,12 @@ class CollectionReceipt(Closed):
 
     @model_validator(mode="after")
     def coherent(self) -> Self:
+        transport_failed = self.state in {"transport_timeout", "transport_failure"}
         if (
             (self.state in {"returned", "settled"}) != (self.observation is not None)
-            or (self.state == "settled") != (self.spent_usd_nano is not None)
+            or (transport_failed and self.call.stage != "history")
+            or (self.state == "settled" or transport_failed)
+            != (self.spent_usd_nano is not None)
             or (
                 self.observation is not None
                 and self.observation.received_bytes > self.call.response_bytes
@@ -56,10 +64,12 @@ class CollectionReceipt(Closed):
         """
         allowed: dict[CollectionState, set[CollectionState]] = {
             "reserved": {"dispatched", "released"},
-            "dispatched": {"returned"},
+            "dispatched": {"returned", "transport_timeout", "transport_failure"},
             "returned": {"settled"},
             "settled": set(),
             "released": set(),
+            "transport_timeout": set(),
+            "transport_failure": set(),
         }
         if state not in allowed[self.state] or (
             (state == "returned") != (observation is not None)
@@ -69,5 +79,7 @@ class CollectionReceipt(Closed):
             call=self.call,
             state=state,
             observation=observation if state == "returned" else self.observation,
-            spent_usd_nano=0 if state == "settled" else None,
+            spent_usd_nano=0
+            if state in {"settled", "transport_timeout", "transport_failure"}
+            else None,
         )

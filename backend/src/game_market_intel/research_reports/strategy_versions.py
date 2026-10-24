@@ -25,7 +25,12 @@ type ResearchPlan = StrategyPlan | CompetitionPlan
 type ResearchReceipt = StrategyReceipt | CompetitionReceipt
 type SavedResearch = SavedStrategy | SavedCompetition | SavedSemanticResearch
 type CollectionAction = Literal[
-    "source_dispatch", "source_return", "source_settle", "source_release"
+    "source_dispatch",
+    "source_return",
+    "source_settle",
+    "source_release",
+    "source_timeout",
+    "source_failure",
 ]
 type ResearchAction = StrategyAction | CollectionAction
 

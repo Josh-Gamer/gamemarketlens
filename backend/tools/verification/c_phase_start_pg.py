@@ -200,6 +200,14 @@ SOURCE_CONSTRAINT = text(
 )
 
 
+HISTORY_CONSTRAINT = text(
+    "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
+    "JOIN pg_class t ON t.oid=k.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
+    "WHERE n.nspname='gmi' AND t.relname='competition_collection_events' "
+    "AND k.conname='competition_collection_events_action_check'"
+)
+
+
 def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 4)):
     if (
         not profile_counts
@@ -217,6 +225,8 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
         assert "<= 5" in constraint
         collection_constraint = c.scalar(COLLECTION_CONSTRAINT)
         source_constraint = c.scalar(SOURCE_CONSTRAINT)
+        history_constraint = c.scalar(HISTORY_CONSTRAINT)
+        assert history_constraint and "source_timeout" not in history_constraint
         queue_constraints = c.execute(
             text(
                 "SELECT conname,pg_get_constraintdef(oid) FROM pg_constraint "
@@ -234,6 +244,8 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
         tx = c.begin()
         try:
             install_foundation(c)
+            assert "source_timeout" in c.scalar(HISTORY_CONSTRAINT)
+            assert "source_failure" in c.scalar(HISTORY_CONSTRAINT)
             previous = function_inventory(c)
             definitions = {
                 key: transform(previous[key][0])
@@ -370,6 +382,7 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
         assert function_inventory(c) == original and c.scalar(CONSTRAINT) == constraint
         assert c.scalar(COLLECTION_CONSTRAINT) == collection_constraint
         assert c.scalar(SOURCE_CONSTRAINT) == source_constraint
+        assert c.scalar(HISTORY_CONSTRAINT) == history_constraint
         assert (
             c.execute(
                 text(
@@ -381,7 +394,9 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
             ).all()
             == queue_constraints
         )
-        passed.append("exact SC42 functions and ten constraints restored by rollback")
+        passed.append(
+            "exact SC42 functions and eleven constraints restored by rollback"
+        )
     return dict(
         passed=passed,
         profiles_checked=profile_counts,

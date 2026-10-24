@@ -20,7 +20,10 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.sources.competition_transport import CollectionAccounting
-from game_market_intel.sources.itad_history import ItadHistorySource
+from game_market_intel.sources.itad_history import (
+    ItadHistorySource,
+    ItadHistoryTransportError,
+)
 from game_market_intel.sources.itad_history_contract import (
     HistoryRequest,
     HistorySnapshot,
@@ -99,7 +102,29 @@ class CompetitiveHistorySource:
             utc_clock=self._utc,
             clock=self._clock,
         )
-        result = await source.acquire(history.request, history.use)
+        try:
+            result = await source.acquire(history.request, history.use)
+        except ItadHistoryTransportError as error:
+            if not plan.supports_collection_lifecycle:
+                raise
+            if (
+                not attempted
+                or returned
+                or plan.source_charge != "explicitly-included-no-incremental-charge"
+            ):
+                raise ResearchCostUncertain() from None
+            # This is the already consumed, explicitly included source call.
+            # No response, evidence, refund or retry authority is invented.
+            try:
+                await accounting.transition(
+                    call,
+                    "transport_timeout"
+                    if error.category == "itad_timeout"
+                    else "transport_failure",
+                )
+            except Exception:
+                raise ResearchCostUncertain() from None
+            raise
         if not returned:
             raise ResearchCostUncertain()
         check()

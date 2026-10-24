@@ -9,7 +9,10 @@ from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
-from game_market_intel.research_reports.collection_receipt import CollectionReceipt
+from game_market_intel.research_reports.collection_receipt import (
+    COLLECTION_TERMINAL,
+    CollectionReceipt,
+)
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -73,7 +76,7 @@ class CompetitionReceipt(Closed):
         StrategyReceipt.model_validate_json(json.dumps(payload))
         rows = self.collection_receipts
         ready = not collection_unresolved(rows) and all(
-            row.state in {"settled", "released"} for row in rows
+            row.state in COLLECTION_TERMINAL for row in rows
         )
         if (
             tuple(row.call for row in rows) != self.plan.calls

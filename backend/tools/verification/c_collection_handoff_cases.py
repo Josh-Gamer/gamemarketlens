@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
+from game_market_intel.research_reports.collection_receipt import COLLECTION_TERMINAL
 from game_market_intel.research_reports.competition_bindings import collection_payload
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
@@ -17,6 +18,7 @@ from game_market_intel.storage.postgresql.product_job_collection_handoff import 
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from tools.verification.c_collection_source_cases import settle
 from tools.verification.c_phase_handoff_cases import ACCOUNTING, READ, ROW, denied
+from tools.verification.history_transport_cases import verify as verify_history
 from tools.verification.product_job_execution_cases import LEASE
 from tools.verification.strategy_fixtures import request_for
 
@@ -58,15 +60,7 @@ def verify(c, p, execution, target, receipt, raw, checkpoint, renewal):
         now = session.scalar(text("SELECT clock_timestamp()"))
         phase = append_candidates(session, execution, target, released, None, now=now)
         if receipt.plan.histories:
-            settle(
-                session,
-                p,
-                phase.receipt,
-                "history-0",
-                provider="itad",
-                step="competition-history-0",
-                status=200,
-            )
+            verify_history(session, p, phase.receipt)
         settled = repo.collection_command(
             receipt.report_id,
             receipt.run_id,
@@ -102,7 +96,7 @@ def verify(c, p, execution, target, receipt, raw, checkpoint, renewal):
         saved = repo.publish_collection(settled, payload)
         assert saved.state == "collected" and saved.bundle_sha256 == bundle.sha256
         assert all(
-            row.state in {"settled", "released"} for row in saved.collection_receipts
+            row.state in COLLECTION_TERMINAL for row in saved.collection_receipts
         )
         failed = saved.collection_receipts[0]
         assert failed.state == "settled" and failed.observation.status_code == 503
@@ -110,6 +104,28 @@ def verify(c, p, execution, target, receipt, raw, checkpoint, renewal):
         assert repo.publish_collection(settled, payload) == saved
         session.commit()
     c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+    if receipt.plan.histories:
+        events = c.execute(
+            text(
+                "SELECT action,collection_receipts "
+                "FROM gmi.competition_collection_events "
+                "WHERE run_id=:run AND action IN ('source_timeout','source_failure')"
+            ),
+            dict(run=receipt.run_id),
+        ).all()
+        assert len(events) == 1 and events[0][0] == "source_timeout"
+        history = events[0][1][-1]
+        assert history["state"] == "transport_timeout"
+        assert history["observation"] is None and history["spent_usd_nano"] == 0
+        recovered = c.scalar(
+            text(
+                "SELECT gmi.product_job_collection_checkpoint(j) "
+                "FROM gmi.product_jobs j "
+                "WHERE request_id=:request"
+            ),
+            p,
+        )
+        assert recovered == receipt.run_id
     document = c.scalar(INPUT, p | dict(execution=execution.sha256))
     captured = AutomaticNewsInput.capture(document)
     bound = captured.prepare(
@@ -217,6 +233,18 @@ def verify(c, p, execution, target, receipt, raw, checkpoint, renewal):
     return [
         *source_results,
         "ordinary IGDB failure retains root; configured independent history dispatches",
+        *(
+            [
+                "both no-header history terminals consume one call "
+                "without response/evidence",
+                "foreign owner/binding, closed run and terminal replay refused; "
+                "lost lease cannot advance",
+                "history failure event independently read; "
+                "root and B-to-C handoff preserved",
+            ]
+            if receipt.plan.histories
+            else []
+        ),
         "v3 bundle publishes, reads and replays through restricted runtime interfaces",
         "persisted B-to-C snapshot rederives a typed news binding without providers",
         "missing custody, stale fence and expired phase refuse collection handoff",

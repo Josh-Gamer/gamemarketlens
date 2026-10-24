@@ -122,6 +122,8 @@ class CollectionTransactions(Transactions):
                 "source_return": "returned",
                 "source_settle": "settled",
                 "source_release": "released",
+                "source_timeout": "transport_timeout",
+                "source_failure": "transport_failure",
             }
             rows = tuple(
                 row.advance(states[action], observation=kwargs.get("observation"))

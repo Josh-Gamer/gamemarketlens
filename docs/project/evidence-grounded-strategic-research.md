@@ -2024,14 +2024,38 @@ later focused run has an observed exit0. Original wrong-distribution preflight
 and new-test formatting failures remain; no dependency repair occurred. New
 native SQL, whole-worker, UI/PDF, material CI and production were not run.
 
-Pre-header history failure now has a typed transport classification, but still
-retains its dispatched/unknown receipt until a successor provides the exact
-included-price transition. This remaining gap is not passed. Preserve old
-receipt bytes and adopted SQL; a compatible successor must audit the missing
-response without refund/replay, independently validate source/request/price and
-acknowledged write, and deny use as evidence. IGDB token/cleanup uncertainty has
-a separate security meaning and cannot be blanket-released. Whole-worker C
-routing, strategy/translation handoffs and SC43 catalog/ACL,
+October24 UTC: the inactive successor now gives B history two consumed,
+no-response terminals: transport timeout/failure. The exact included-source
+price, call/owner/request/plan binding and acknowledged write are required.
+There is no HTTP observation, evidence, refund or retry; historical receipt
+shape and adopted SQL remain unchanged. Legacy v1 keeps its old uncertain
+protocol. Modern source publication, saved collection recovery and B-to-C
+derivation accept the new terminals while still requiring a confirmed complete
+response for any retained history evidence. Unknown commits, model fees and
+IGDB token/cleanup custody are not cleared. Existing completion authority can
+record the exact consumed call after lease loss; new dispatch and progression
+still require the current lease.
+
+Evidence: gml-history-terminal-24e295f38c91 records 324 distinct focused passes
+(322 initial; 46 affected final, 44 shared), 23-file Ruff/format and 19-file typing.
+Native profile 4/one-history passed 145 overlapping scenario records, including
+both failure terminals, immutable events, no replay, foreign binding/closed-run
+refusal, lost-lease isolation, saved root, restart reference and B-to-C handoff.
+A separate foundation check verifies 12 exact replacements with unchanged ACLs.
+SC42 functions and 11 constraints were restored; independent final SQL confirms
+the original event constraint, no new history events and no C journal. Owned
+container/volume and empty network are removed; logs remain.
+
+Retained failures: the first readback used a schema-dependent regclass cast
+without that privilege; the candidate constraint omitted existing
+append_candidates and was corrected; one test incorrectly expected bound
+completion to require a live lease, then used an ungranted internal handoff.
+The corrected test follows the existing completion contract and proves fresh
+source acquisition is refused. Wrong-path read probes, mixed verifier/test mypy
+module discovery and formatting failures are also retained; no permission,
+timeout, assertion strength or dependency was loosened. No whole-worker,
+UI/PDF, material CI, main push, live call or production adoption is claimed.
+Whole-worker C routing, strategy/translation handoffs, SC43 catalog/ACL and
 expiry/recovery/admin/custody remain open.
 
 ## Work packages and remaining gates

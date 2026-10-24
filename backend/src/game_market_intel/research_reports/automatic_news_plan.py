@@ -26,7 +26,10 @@ from game_market_intel.research_reports.automatic_collection_plan import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
-from game_market_intel.research_reports.collection_receipt import CollectionReceipt
+from game_market_intel.research_reports.collection_receipt import (
+    COLLECTION_TERMINAL,
+    CollectionReceipt,
+)
 from game_market_intel.research_reports.competition_bundle import (
     automatic_candidate_decision,
 )
@@ -173,7 +176,7 @@ def _competitor_identities(
         or any(
             row.state not in {"settled", "released"}
             if row.call.stage != "history"
-            else row.state not in {"reserved", "settled", "released"}
+            else row.state not in COLLECTION_TERMINAL | {"reserved"}
             for row in receipts
         )
         or any(

@@ -6,6 +6,7 @@ successor must also bind policy, source scheduling, phase/fence and model owners
 
 from game_market_intel.sources.igdb_competitive_profile import COMPETITIVE_FIELDS
 from game_market_intel.sources.igdb_news_identity import NEWS_IDENTITY_FIELDS
+from game_market_intel.storage.postgresql.history_transport_rules import terminal
 from game_market_intel.storage.postgresql.news_policy_rules import (
     include_news as include_news_policy,
 )
@@ -69,7 +70,7 @@ def append(previous: str) -> str:
 
 
 def publication(previous: str) -> str:
-    value = include_news(previous, "p_plan", count=4)
+    value = include_news(terminal(previous), "p_plan", count=4)
     value = replace_once(
         value,
         "document->>'schema_version' IS DISTINCT FROM 'strategy_evidence_v2'",

@@ -389,6 +389,8 @@ class PostgresqlStrategyRepository:
                 "source_return",
                 "source_settle",
                 "source_release",
+                "source_timeout",
+                "source_failure",
             }
             or type(run_id) is not UUID
             or run_id.int == 0
@@ -400,6 +402,14 @@ class PostgresqlStrategyRepository:
             != (call is None)
             or (call is not None and call not in plan.calls)
             or (action == "source_return") != (observation is not None)
+            or (
+                action in {"source_timeout", "source_failure"}
+                and (
+                    call is None
+                    or call.stage != "history"
+                    or plan.source_charge != "explicitly-included-no-incremental-charge"
+                )
+            )
             or (
                 observation is not None
                 and call is not None

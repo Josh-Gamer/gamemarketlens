@@ -10,6 +10,7 @@ from datetime import datetime
 from game_market_intel.research_reports.automatic_collection_run import (
     parse_collection_run,
 )
+from game_market_intel.research_reports.collection_receipt import COLLECTION_TERMINAL
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_collection_run import (
     CompetitionCollectionRun,
@@ -86,8 +87,7 @@ def collection_payload(
         or receipt.updated_at > now
         or collection_unresolved(receipt.collection_receipts)
         or any(
-            row.state not in {"settled", "released"}
-            for row in receipt.collection_receipts
+            row.state not in COLLECTION_TERMINAL for row in receipt.collection_receipts
         )
     ):
         raise ValueError("Collection publication binding is unavailable.")

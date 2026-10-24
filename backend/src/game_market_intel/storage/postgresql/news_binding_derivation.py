@@ -56,7 +56,7 @@ BEGIN
            OR p_input#>>'{collection,binding_sha256}' IS DISTINCT FROM candidate_hash
            OR p_input#>>'{collection,bundle_sha256}' IS DISTINCT FROM encode(sha256(decode(p_input->>'bundle','hex')),'hex')
            OR EXISTS(SELECT 1 FROM jsonb_array_elements(p_input#>'{collection,collection_receipts}') r
-                WHERE r->>'state' NOT IN('settled','released'))
+                WHERE r->>'state' NOT IN('settled','released','transport_timeout','transport_failure'))
         THEN RAISE EXCEPTION 'News collection custody differs.'; END IF;
         PERFORM gmi.validate_competition_news_identities(candidate->'plan',bundle);
         FOR identity_row IN SELECT value FROM jsonb_array_elements(bundle->'news_identities') LOOP

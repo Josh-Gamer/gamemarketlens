@@ -118,6 +118,7 @@ class CollectionOwner(Publications):
         *,
         unknown_source: bool = False,
         history_stream: httpx.AsyncByteStream | None = None,
+        history_transport: httpx.MockTransport | None = None,
     ) -> CollectedCompetition:
         def history(_: httpx.Request) -> httpx.Response:
             assert not self.open
@@ -133,7 +134,7 @@ class CollectionOwner(Publications):
 
         source = CompetitiveHistorySource(
             SecretStr("synthetic-history"),
-            transport=httpx.MockTransport(history),
+            transport=history_transport or httpx.MockTransport(history),
             utc_clock=lambda: self.clock,
         )
         service = OwnedCompetitionCollection(
@@ -243,16 +244,19 @@ def test_repeated_cancellation_keeps_the_only_mutation_outcome(where: str) -> No
     asyncio.run(run())
 
 
-def test_unknown_source_is_closed_once_and_never_published() -> None:
+def test_included_history_timeout_preserves_independent_publication() -> None:
     async def run() -> None:
         db = CollectionOwner()
-        with pytest.raises(ResearchCostUncertain):
-            await db.execute(unknown_source=True)
-        assert db.current.state == "uncertain"
-        assert db.current.collection_receipts[-1].state == "dispatched"
-        assert db.current.collection_receipts[-1].spent_usd_nano is None
-        assert [a[0] for a in db.actions].count("fail") == 1
-        db.strategy.publish_collection.assert_not_called()
+        result = await db.execute(unknown_source=True)
+        assert result.bundle.base == db.bundle.base and result.bundle.evidence
+        assert result.bundle.histories == () and db.current.state == "collected"
+        row = db.current.collection_receipts[-1]
+        assert row.state == "transport_timeout" and row.observation is None
+        assert row.spent_usd_nano == 0
+        assert [a[0] for a in db.actions].count("source_timeout") == 1
+        assert not any(a[0] in {"fail", "expire"} for a in db.actions)
+        db.strategy.publish_collection.assert_called_once()
+        db.daily_products.finish.assert_not_called()
         assert not db.open and db.scheduler.state.active == 0
 
     asyncio.run(run())

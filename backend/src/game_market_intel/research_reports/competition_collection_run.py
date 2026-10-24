@@ -8,7 +8,10 @@ from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
-from game_market_intel.research_reports.collection_receipt import CollectionReceipt
+from game_market_intel.research_reports.collection_receipt import (
+    COLLECTION_TERMINAL,
+    CollectionReceipt,
+)
 from game_market_intel.research_reports.competition_budget import CompetitionBudget
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
 from game_market_intel.research_reports.competition_receipt import collection_unresolved
@@ -50,7 +53,7 @@ class CompetitionCollectionRun(Closed):
     def lifecycle(self) -> Self:
         unresolved = collection_unresolved(self.collection_receipts)
         ready = not unresolved and all(
-            row.state in {"settled", "released"} for row in self.collection_receipts
+            row.state in COLLECTION_TERMINAL for row in self.collection_receipts
         )
         if (
             not self.run_id.int

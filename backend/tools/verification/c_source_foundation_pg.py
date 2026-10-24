@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.product_job_phase import ProductJobPhaseInventory
 from game_market_intel.storage.postgresql import automatic_news_input_schema as inputs
+from game_market_intel.storage.postgresql import history_transport_rules as history
 from game_market_intel.storage.postgresql import news_collection_commands as commands
 from game_market_intel.storage.postgresql import (
     news_collection_registration as register,
@@ -76,6 +77,7 @@ FUNCTIONS = (
 )
 FINITE_PLAN_SIGNATURE = "automatic_strategy_plan(uuid,jsonb,timestamp with time zone)"
 TRANSFORMS = {
+    **history.TRANSFORMS,
     "validate_competition_plan(jsonb)": collection.validator,
     APPEND_SIGNATURE: collection.append,
     PUBLISH_SIGNATURE: collection.publication,
@@ -92,7 +94,7 @@ def install(c: Connection) -> None:
     previous = function_inventory(c)
     replacements = [change(previous[key][0]) for key, change in TRANSFORMS.items()]
     c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
-    for definition in (checkpoint.DDL, news.DDL, projection.DDL):
+    for definition in (checkpoint.DDL, news.DDL, projection.DDL, history.DDL):
         c.execute(text(definition))
     for statement in news.security_statements():
         # Function revocations are applied by their owner immediately after
@@ -164,7 +166,7 @@ def verify_prepared(migration, output: Path, *, proof=None) -> None:
                     else:
                         assert current[key] == value
                 passed.append(
-                    "ten functions compile; eight exact replacements preserve ACLs; "
+                    "ten functions compile; twelve exact replacements preserve ACLs; "
                     "other existing functions unchanged"
                 )
                 # The migration login intentionally has no direct schema

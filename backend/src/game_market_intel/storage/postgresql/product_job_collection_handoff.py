@@ -51,7 +51,7 @@ BEGIN
         AND (b.retention_until IS NULL OR b.retention_until>p_at)
         AND NOT gmi.competition_receipts_unresolved(r.collection_receipts)
         AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r.collection_receipts) x
-            WHERE x->>'state' NOT IN('settled','released'))
+            WHERE x->>'state' NOT IN('settled','released','transport_timeout','transport_failure'))
         AND ((c.discovery_sha256 IS NULL AND d.run_id IS NULL)
             OR (c.discovery_sha256 IS NOT NULL AND d.sha256=c.discovery_bytes_sha256
                 AND d.sha256=encode(sha256(d.content),'hex')

@@ -18,7 +18,9 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.research_reports.collection_receipt import (
     CollectionObservation,
-    CollectionState,
+)
+from game_market_intel.research_reports.collection_receipt import (
+    ResponseCollectionState as CollectionState,
 )
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_plan import (

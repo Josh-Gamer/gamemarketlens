@@ -164,6 +164,8 @@ class CompetitionCollectionAccounting:
                         "source_return": "returned",
                         "source_settle": "settled",
                         "source_release": "released",
+                        "source_timeout": "transport_timeout",
+                        "source_failure": "transport_failure",
                     }[action]
                     row = next(
                         (
@@ -198,11 +200,21 @@ class CompetitionCollectionAccounting:
             "returned": "source_return",
             "settled": "source_settle",
             "released": "source_release",
+            "transport_timeout": "source_timeout",
+            "transport_failure": "source_failure",
         }
         if (
             call not in self._plan.calls
             or state not in actions
             or (state == "returned") != (observation is not None)
+            or (
+                state in {"transport_timeout", "transport_failure"}
+                and (
+                    call.stage != "history"
+                    or self._plan.source_charge
+                    != "explicitly-included-no-incremental-charge"
+                )
+            )
         ):
             raise ResearchCostUnavailable()
         await self._executor.run(
