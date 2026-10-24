@@ -102,6 +102,9 @@ def verify(c, p, captured, binding, journal):
         late.rollback()
     if captured.execution.budget.profiles == 0:
         verify_pause(c, p, args, before, prior_job)
+    from tools.verification.c_news_publication_uow_cases import verify as publish_uow
+
+    application_checks = publish_uow(c, p, captured, run, reviewed=False)
     raw_seal = c.scalar(CALL, args)
     seal = NewsJournalSeal.model_validate_json(json.dumps(raw_seal))
     after = c.execute(ACCOUNTING, p).one()
@@ -191,7 +194,7 @@ def verify(c, p, captured, binding, journal):
         "final event failure rolls back artifact, fees, attempt and checkpoint",
         "exact replay, independent typed saved read and stopped-policy read pass",
         "sealed C absence remains resumable with untouched strategy tail",
-    ]
+    ] + application_checks
 
 
 def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):

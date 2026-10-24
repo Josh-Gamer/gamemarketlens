@@ -2,8 +2,9 @@
 
 The candidate catalog callback is a verifier-only fixture, not SC42 admission.
 All UoWs, repositories, typed daily transitions, SQL guards and commits are real.
-No runtime grant, worker transport, final C publication or successor adoption is
-claimed. The enclosing verifier rolls back every synthetic row and definition.
+No runtime grant, worker transport or successor adoption is claimed. Publication
+uses its own application boundary; the enclosing verifier rolls back every
+synthetic row and definition.
 """
 
 import json
@@ -149,6 +150,20 @@ def verify(c, p):
     frozen = NewsModelBinding.model_validate_json(p["binding"])
     before = snapshot(c, p)
     completion_passed = []
+    from game_market_intel.research_reports.automatic_news_inputs import (
+        AutomaticNewsInput,
+    )
+
+    precaptured = AutomaticNewsInput.capture(
+        c.scalar(
+            text(
+                "SELECT gmi.read_automatic_news_input(:owner,:request,"
+                "(SELECT execution_sha256 FROM gmi.news_collection_runs "
+                "WHERE owner_user_id=:owner AND attempt_id=:request))"
+            ),
+            p,
+        )
+    )
     with application(c, p) as (factory, proof):
         notices = []
         recorder = BoundModelExecution(
@@ -239,6 +254,22 @@ def verify(c, p):
             from tools.verification.c_news_completion_cases import verify as completion
 
             completion_passed = completion(c, p)
+            from tools.verification.c_news_publication_uow_cases import (
+                verify as publish,
+            )
+
+            run = c.scalar(
+                text(
+                    "SELECT run_id FROM gmi.news_collection_runs "
+                    "WHERE owner_user_id=:owner AND attempt_id=:request"
+                ),
+                p,
+            )
+            with factory(p["owner"]) as uow:
+                journal = uow.news_collection.read(
+                    precaptured.attempt.original.report_id, run
+                )
+            completion_passed.extend(publish(c, p, precaptured, journal, reviewed=True))
             lifecycle.rollback()
     assert snapshot(c, p) == before
     return [

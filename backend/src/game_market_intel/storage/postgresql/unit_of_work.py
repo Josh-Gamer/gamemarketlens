@@ -64,6 +64,9 @@ from game_market_intel.storage.postgresql.news_collection import (
 from game_market_intel.storage.postgresql.news_cost_execution import (
     PostgresqlNewsModelCostRepository,
 )
+from game_market_intel.storage.postgresql.news_outcome import (
+    PostgresqlNewsOutcomeRepository,
+)
 from game_market_intel.storage.postgresql.news_projection import (
     PostgresqlNewsProjectionRepository,
 )
@@ -472,6 +475,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlNewsModelCostRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def news_outcomes(self) -> PostgresqlNewsOutcomeRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlNewsOutcomeRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

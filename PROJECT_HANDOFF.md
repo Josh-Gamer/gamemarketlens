@@ -180,11 +180,14 @@ Known source failures retain independent evidence; ambiguous responses/commits
 preserve safety stops. Completed-model capture and reviewed publication now bind
 retained input, both responses and exact daily fees to the saved artifact, then
 advance the same task to strategy atomically. No-evidence and reviewed paths share
-sealed handoff, replay and reauthentication checks. 82 affected tests and 578
-native groups pass; independent SC42 rollback/readback and scoped cleanup pass.
-Single-source evidence and analysis exclusions preserve the original without
-counting full success. Runtime/application publication composition, remaining
-expiry/recovery/admin owners, custody and successor migration remain open.
+sealed handoff, replay and reauthentication checks. Application publication now
+captures authority, validates outside the read transaction, saves/hands off and
+reads back accounting atomically. Lost acknowledgements preserve readable results
+without redispatch. 109 affected tests and all three partitioned native paths
+pass; independent SC42 rollback/readback and scoped cleanup pass. Single-source
+evidence and analysis exclusions preserve the original without counting full
+success. Runtime worker composition, remaining expiry/recovery/admin owners,
+custody and successor migration remain open.
 No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

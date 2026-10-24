@@ -1659,9 +1659,36 @@ verifier-label/remaining-scope corrections. Its stale remaining-scope strings do
 not override the passed cases. No worker/runtime-role, UI/PDF, main/CI, production
 or live-provider acceptance is claimed.
 
+October24 UTC: inactive C publication now composes owned capture, graph validation
+outside the read transaction, atomic save/handoff and exact in-transaction readback.
+The genuine pre-C attempt is retained. Absence uses a prospective transition only
+for validation; SQL independently releases untouched stages, and actual saved
+accounting must match before commit. Lost acknowledgement stops new work while
+preserving queryable results; no provider replay, root rewrite or complete-success
+promotion occurs. No schema or permission change is added by this composition.
+
+Evidence: gml-c-publication-239b17171689/run03-p0, run04-p1 and run05-p4 pass
+129/255/253 groups respectively, including 45 application checks across fifteen
+existing reviewed/absence contexts. Do not add repeated shared checks as unique
+coverage. Post-write rollback, lost-acknowledgement readback, incomplete analysis,
+unchanged fees/counts and exact next-phase references pass. The 109 affected tests
+include ordinary source failures and a single substantive survivor; three-file
+strict typing and seven-file Ruff/format pass. Independent SC42 readback after
+the interrupted run and each partition confirms rollback; owned container and
+empty network cleanup passed, with logs/cached image retained.
+
+Retained failures: run01 inspected the public display phase instead of the durable
+checkpoint; the corrected assertion checks the checkpoint and its saved digest.
+Run02 reached the unchanged 90-second child limit. Existing profile cases were
+then partitioned without removing assertions or extending product/test timeouts.
+Initial typing/style feedback, one incorrect interpreter-relative command and
+an exact-edit readback count collision were corrected and independently checked.
+No whole-worker/runtime-role, UI/PDF, main/CI, production or provider acceptance
+is established by this local application boundary.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-application publication composition, original-only worker progression,
+original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to

@@ -190,7 +190,15 @@ SOURCE_CONSTRAINT = text(
 )
 
 
-def verify(engine, proof, root_fixture, renewal_proof):
+def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 4)):
+    if (
+        not profile_counts
+        or tuple(sorted(set(profile_counts))) != profile_counts
+        or any(
+            type(value) is not int or value not in (0, 1, 4) for value in profile_counts
+        )
+    ):
+        raise ValueError("Select the existing bounded profile cases.")
     passed = []
     with engine.connect() as c:
         admit_artwork_catalog(c)
@@ -336,7 +344,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             from tools.verification.c_news_model_queue_cases import prepare_controls
 
             prepare_controls(c)
-            for profiles in (0, 1, 4):
+            for profiles in profile_counts:
                 cases = c_phase_start_cases.verify(
                     c,
                     proof,
@@ -366,6 +374,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
         passed.append("exact SC42 functions and ten constraints restored by rollback")
     return dict(
         passed=passed,
+        profiles_checked=profile_counts,
         production_adoption=False,
         source_or_model_calls=0,
         fixture_scope="isolated role switches; synthetic root storage, not generation",
