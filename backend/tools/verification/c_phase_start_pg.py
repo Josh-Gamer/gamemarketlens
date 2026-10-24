@@ -9,6 +9,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
 from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import news_model_completion as news_complete
 from game_market_intel.storage.postgresql import (
     news_model_continuation as news_continue,
 )
@@ -79,6 +80,10 @@ NEWS_HELPERS = (
     (news_continue.KNOWN_SIGNATURE, news_continue.KNOWN),
     (news_continue.INPUT_SIGNATURE, news_continue.INPUT),
     (news_lifecycle.SIGNATURE, news_lifecycle.COMMAND),
+    (news_complete.PROGRESS_SIGNATURE, news_complete.PROGRESS),
+    (news_complete.KNOWN_SIGNATURE, news_complete.KNOWN),
+    (news_complete.INPUT_SIGNATURE, news_complete.INPUT),
+    (news_complete.SIGNATURE, news_complete.CAPTURE),
 )
 
 TRANSFORMS = {
@@ -316,7 +321,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 )
             ).one() == (True, True)
             passed.append(
-                "41 replacements preserve ACLs; 30 candidate helpers ungranted"
+                "41 replacements preserve ACLs; 34 candidate helpers ungranted"
             )
             passed.append(
                 "C fees retain forced RLS and no runtime/operator table grant"

@@ -1615,9 +1615,28 @@ single-survivor joint-report evidence is reused. No production, main push, actua
 CI or UI/PDF work occurred. This source adapter is still inactive pending complete
 worker composition and the frozen successor gate.
 
+October24 UTC: inactive completed-C recapture now checks the current worker,
+source custody, both completed response records, exact per-stage fees and the
+unchanged daily journal after fee closure. Known usage alone cannot certify a
+readable result. Typed completion binds the validated artifact without saving it
+or counting full success; a surviving source and excluded analysis remain valid.
+No new table or grant is added; four candidate-only helpers have no runtime ACL.
+
+Evidence: gml-c-completion-a64b6eabe81b/focused03 passes 96 affected cases
+(25 new); native run01 passes 518 groups, including 30 completion checks across
+ten existing settlement contexts. Missing/noncompleted responses, changed fees,
+stale workers and revoked policy are rejected without changing saved roots,
+counters or charges. Two-file strict typing and six-file Ruff/format pass.
+The earlier test used Python parsing for JSON-shaped fixtures; focused02 exposed
+this mismatch. Correct JSON parsing replaces those invalid negative-case results
+in focused03; original logs and style/exact-anchor feedback remain preserved.
+Independent SC42 readback and owned container/empty-network cleanup passed.
+This is completion evidence preparation, not atomic publication, phase handoff,
+worker/runtime-role, UI/PDF, main/CI, production or live-provider acceptance.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-reviewed-news publication, news/model completion, original-only worker progression,
+reviewed-news publication and phase handoff, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to

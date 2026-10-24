@@ -148,6 +148,7 @@ def application(c, p):
 def verify(c, p):
     frozen = NewsModelBinding.model_validate_json(p["binding"])
     before = snapshot(c, p)
+    completion_passed = []
     with application(c, p) as (factory, proof):
         notices = []
         recorder = BoundModelExecution(
@@ -235,6 +236,9 @@ def verify(c, p):
             )
             assert after[2][3:7] == ("settled", "settled", True, True)
             assert after[3][0] == "finished"
+            from tools.verification.c_news_completion_cases import verify as completion
+
+            completion_passed = completion(c, p)
             lifecycle.rollback()
     assert snapshot(c, p) == before
     return [
@@ -242,4 +246,4 @@ def verify(c, p):
         "C post-write faults restore fees, receipts, job, journal and counters",
         "C real UoW settlement preserves root, one attempt and no final success",
         "C UoW catalog fixture is exact but not frozen successor/runtime admission",
-    ]
+    ] + completion_passed
