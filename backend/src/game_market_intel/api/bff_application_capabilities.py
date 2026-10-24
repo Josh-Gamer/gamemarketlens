@@ -28,7 +28,7 @@ ApplicationCapability = Literal[
     "automatic_research",
     "product_queue",
     "durable_artwork",
-    # Reserved composition name; no predecessor or unvalidated successor grants it.
+    # Granted only after exact SC43 admission; predecessors remain closed.
     "news_product",
 ]
 
@@ -92,6 +92,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v40-model-capacity", ()),
     ("gml-security-v41-historical-risk", ()),
     ("gml-security-v42-durable-artwork", ("durable_artwork",)),
+    ("gml-security-v43-news-product", ("news_product",)),
 )
 
 

@@ -2343,13 +2343,44 @@ missing SELECT are retained; the corrected independent verifier passed.
 A fresh read-only connection confirms exact SC42 rollback before removal of
 only this batch's labelled container, volume and empty network; logs remain.
 
-The catalog/installer is verified but not yet an Alembic head or registered
-application capability. Committed migration, complete consumer admission,
-native whole-worker/expiry/restart, admin/custody and real C acceptance remain
-open. Full local suites are NOT RERUN — material CI-owned at coherent delivery;
-no new UI/PDF, main push, material CI, production or live provider action ran.
-Prior interface/composition evidence remains applicable. Public/runtime guides
-stay unchanged because this candidate is not adopted or supported there.
+The installer-only status above is superseded by the October24 UTC admission
+checkpoint: Alembic head r6np0074 and exact SC43 consumer admission are registered.
+SC43 grants the news capability only after its frozen catalog passes; predecessor
+profiles cannot enable it through configuration. Installation does not activate C
+policy or alter existing A/B plans, quotas, source permissions or retained data.
+
+Evidence `gml-c-admission-13c992ba7d48`: an actual restricted migration login
+installed and rolled back SC43, then committed the Alembic migration. All prior
+rows/fields survive; only two initially null checkpoint fields and five empty
+tables are added. Three BFF logins, password receiver/checker, operator and web
+administration admit the exact catalog. Runtime roles cannot directly access C
+tables; all13 unbound interfaces refuse. The unchanged artwork subcatalog passes.
+231 focused tests pass with no failures/errors/skips, including six individually
+blocked sources, sole-substantive-survivor generation and no-evidence refusal.
+34 files pass Ruff/format and32 source/test files pass strict typing.
+
+Evidence `gml-c-queue-a8ecb1dbf0c8`: the existing protected HTTP/owned-worker
+verifier now also targets SC43. Ordinary A/B generation, independent translation
+and strategy, regeneration and Steam supplementation pass without entering C.
+The submitting connection ends before worker execution; saved results remain
+readable, foreign reads refuse and repeated submissions do not dispatch again.
+Fresh read-only SQL agrees with typed result validation: three complete report
+attempts, one translation and one strategy, all closed; all five terminal inputs/
+credentials are purged. Shared held risk and active execution count are zero;
+synthetic actual spend is339100 nano-USD. C collection/model tables remain empty.
+The verifier passes Ruff/format. This proves A/B compatibility on SC43, not C
+generation, OS restart, load or browser acceptance.
+
+Retained preparation failures: incorrect editable-distribution lookup, an internal
+Docker network with no published loopback port (before database connection), and
+initial verifier lint/format issues. Corrected execution passed without weakening
+product assertions or deadlines. Independent SC43 readbacks and owned-resource
+cleanup retain logs; no unrelated Docker resources were changed. Prior165/197
+native records and composition/source-failure tests remain separate evidence.
+Full local suites are NOT RERUN — material CI-owned at coherent delivery. No new
+UI/PDF, main push, material CI, production or live provider operation ran.
+C's native whole-worker/expiry/restart, product readers and real acceptance remain
+open. Public/runtime guides stay unchanged because no adoption occurred.
 
 ## Work packages and remaining gates
 

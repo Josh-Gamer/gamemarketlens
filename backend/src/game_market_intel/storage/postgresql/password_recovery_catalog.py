@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v42-durable-artwork":
+    if revision == "gml-security-v43-news-product":
+        from game_market_intel.storage.postgresql.news_product_catalog import (
+            news_snapshot,
+        )
+
+        return news_snapshot(connection)
+    elif revision == "gml-security-v42-durable-artwork":
         from game_market_intel.storage.postgresql.durable_artwork_catalog import (
             artwork_snapshot,
         )
@@ -443,7 +449,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v42-durable-artwork":
+    if revision == "gml-security-v43-news-product":
+        from game_market_intel.storage.postgresql.news_product_catalog import (
+            admit_news_catalog,
+        )
+
+        admit_news_catalog(connection)
+        return
+    elif revision == "gml-security-v42-durable-artwork":
         from game_market_intel.storage.postgresql import durable_artwork_catalog
 
         durable_artwork_catalog.admit_artwork_catalog(connection)

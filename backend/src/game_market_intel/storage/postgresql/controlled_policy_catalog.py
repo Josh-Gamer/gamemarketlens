@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v42-durable-artwork":
+    if profile == "gml-security-v43-news-product":
+        from game_market_intel.storage.postgresql.news_product_catalog import (
+            admit_news_catalog,
+        )
+
+        admit_news_catalog(connection)
+    elif profile == "gml-security-v42-durable-artwork":
         from game_market_intel.storage.postgresql import durable_artwork_catalog
 
         durable_artwork_catalog.admit_artwork_catalog(connection)

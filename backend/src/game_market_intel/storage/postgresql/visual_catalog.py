@@ -73,9 +73,10 @@ def admit_visual_catalog(
             "AND p.pronargs=0"
         )
     ).scalar_one_or_none()
-    if marker is not None and marker.strip() == (
-        "SELECT 'gml-security-v42-durable-artwork'::text"
-    ):
+    if marker is not None and marker.strip() in {
+        "SELECT 'gml-security-v42-durable-artwork'::text",
+        "SELECT 'gml-security-v43-news-product'::text",
+    }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
             {"tables": [VISUAL_TABLE], "functions": sorted(ARTWORK_FUNCTIONS)},

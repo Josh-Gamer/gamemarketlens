@@ -38,6 +38,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v40-model-capacity",
         "gml-security-v41-historical-risk",
         "gml-security-v42-durable-artwork",
+        "gml-security-v43-news-product",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

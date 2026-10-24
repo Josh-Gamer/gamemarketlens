@@ -104,16 +104,16 @@ remains saved without a complete-success count. The existing inactive SQL handof
 and exact SC42 rollback evidence remain separate from these routing tests.
 
 Application construction shares the source gate, model queue, phase clock and
-recovery notification with C, behind a separately validated news capability.
-Production-owned installers now compose the candidate C schema and its finite
-runtime entries. Exact SC43 full/compact catalog capture, close/drain refusal,
-seven catalog-drift checks,165/197 overlapping native scenario records and123
-focused tests pass. Independent SC42 rollback and task-owned cleanup pass;
-the topic retains failures and precise scope. Alembic/application registration,
-whole-worker native execution, natural expiry/restart and admin/custody remain
-open. The current registry still grants no news capability. This local feature
-checkpoint is not material CI, production activation, live source/model or
-complete product-flow acceptance.
+recovery notification with C. Alembic r6np0074 and exact SC43 admission now cover
+application, password, operator and administration consumers. Actual restricted
+migration/rollback/commit and row conservation pass; runtime C tables remain
+private. The existing A/B worker also passes on SC43: generation, translation,
+strategy, regeneration and Steam supplementation retain replay/isolation,
+single-attempt accounting and released risk. C is not activated by installation.
+The topic owns231 focused tests, prior165/197 native records, independent readback
+and retained failures. Native whole-C execution, natural expiry/restart, product
+readers and live acceptance remain open. This local feature checkpoint is not
+material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

@@ -1,4 +1,4 @@
-"""SC39 protected HTTP to owned worker on fresh PostgreSQL, no live providers."""
+"""Protected queue HTTP/worker on SC39 or compatible SC43, no live providers."""
 
 from __future__ import annotations
 
@@ -33,6 +33,15 @@ from game_market_intel.storage.postgresql.model_capacity_catalog import (
 )
 from game_market_intel.storage.postgresql.model_capacity_catalog import (
     admit_model_capacity_catalog,
+)
+from game_market_intel.storage.postgresql.news_product_catalog import (
+    CONTRACT as NEWS_CONTRACT,
+)
+from game_market_intel.storage.postgresql.news_product_catalog import (
+    REVISION as NEWS_REVISION,
+)
+from game_market_intel.storage.postgresql.news_product_catalog import (
+    admit_news_catalog,
 )
 from game_market_intel.storage.postgresql.product_queue_catalog import (
     CONTRACT,
@@ -75,7 +84,10 @@ def prepare_queue(
     values_sink=None,
     capacity_accounts=None,
     model_capacity=False,
+    news_product=False,
 ):
+    assert type(news_product) is bool
+    assert not (news_product and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
     sources = Sources()
@@ -109,9 +121,17 @@ def prepare_queue(
     )
     try:
         with migration.connect() as connection:
-            revision = MODEL_CAPACITY_REVISION if model_capacity else REVISION
+            revision = (
+                NEWS_REVISION
+                if news_product
+                else MODEL_CAPACITY_REVISION
+                if model_capacity
+                else REVISION
+            )
             pg._run_alembic(connection, "upgrade", revision)
-            if model_capacity:
+            if news_product:
+                admit_news_catalog(connection)
+            elif model_capacity:
                 admit_model_capacity_catalog(connection)
             else:
                 admit_product_queue_catalog(connection)
@@ -288,10 +308,10 @@ def prepare_server_fixture(
     print("Fictional Linux server and driver fixtures prepared.", flush=True)
 
 
-def verify(resources, output):
+def verify(resources, output, *, news_product=False):
     admin, runtime, _url, _roles, *_, owners = resources
     app, headers, fixtures, observations, clients, control, configure, counts = (
-        prepare_queue(resources, output)
+        prepare_queue(resources, output, news_product=news_product)
     )
     results = []
 
@@ -301,7 +321,7 @@ def verify(resources, output):
                 version = connection.scalar(
                     text("SELECT gmi.security_contract_version()")
                 )
-                assert version == CONTRACT
+                assert version == (NEWS_CONTRACT if news_product else CONTRACT)
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app), base_url=ORIGIN
             ) as client:
@@ -622,7 +642,9 @@ def verify(resources, output):
         asyncio.run(run())
     assert all(client.closed for client in clients)
     receipt = dict(
-        scope="SC39 protected HTTP/PostgreSQL/owned worker; synthetic providers",
+        scope="protected HTTP/PostgreSQL/owned worker; synthetic providers",
+        security_contract=NEWS_CONTRACT if news_product else CONTRACT,
+        c_execution_verified=False,
         cases=results,
         model_stages=observations,
         production_sql=0,
@@ -645,11 +667,13 @@ def main():
     parser.add_argument("--server-fixture", action="store_true")
     parser.add_argument("--capacity-accounts", type=int, choices=(20, 50, 100))
     parser.add_argument("--model-capacity", action="store_true")
+    parser.add_argument("--news-product", action="store_true")
     parser.add_argument("--model-slots", type=int, choices=(2, 4), default=2)
     args = parser.parse_args()
     assert args.capacity_accounts is None or args.server_fixture
     assert not args.model_capacity or args.server_fixture
     assert args.model_slots == 2 or args.model_capacity
+    assert not args.news_product or not args.server_fixture
     if not args.child:
         result = subprocess.run(
             [
@@ -665,6 +689,7 @@ def main():
                 "--child",
                 *(["--server-fixture"] if args.server_fixture else []),
                 *(["--model-capacity"] if args.model_capacity else []),
+                *(["--news-product"] if args.news_product else []),
                 "--model-slots",
                 str(args.model_slots),
                 *(
@@ -694,7 +719,7 @@ def main():
                 model_slots=args.model_slots,
             )
         else:
-            verify(resources, args.output)
+            verify(resources, args.output, news_product=args.news_product)
 
 
 if __name__ == "__main__":

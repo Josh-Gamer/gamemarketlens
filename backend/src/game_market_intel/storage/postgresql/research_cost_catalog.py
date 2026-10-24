@@ -205,6 +205,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v40-model-capacity",
         "gml-security-v41-historical-risk",
         "gml-security-v42-durable-artwork",
+        "gml-security-v43-news-product",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

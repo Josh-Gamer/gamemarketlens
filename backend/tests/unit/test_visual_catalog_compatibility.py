@@ -57,14 +57,21 @@ def test_default_remains_current_catalog_only(monkeypatch: pytest.MonkeyPatch) -
         ("f" * 64, False),
     ],
 )
-def test_sc42_marker_requires_exact_catalog_even_for_inventory(
-    monkeypatch: pytest.MonkeyPatch, digest: str, accepted: bool, inventory: bool
+@pytest.mark.parametrize(
+    "profile", ["gml-security-v42-durable-artwork", "gml-security-v43-news-product"]
+)
+def test_durable_marker_requires_exact_catalog_even_for_inventory(
+    monkeypatch: pytest.MonkeyPatch,
+    digest: str,
+    accepted: bool,
+    inventory: bool,
+    profile: str,
 ) -> None:
-    connection = connection_for(" \nSELECT 'gml-security-v42-durable-artwork'::text\n ")
+    connection = connection_for(f" \nSELECT '{profile}'::text\n ")
     snapshot = object()
     connection.execute.return_value.scalar_one.return_value = snapshot
     fingerprint = Mock(return_value=digest)
-    previous = Mock(side_effect=AssertionError("SC42 must not use a legacy fallback"))
+    previous = Mock(side_effect=AssertionError("No durable-image legacy fallback"))
     monkeypatch.setattr(catalog, "catalog_fingerprint", fingerprint)
     monkeypatch.setattr(catalog, "visual_catalog_snapshot", previous)
     if accepted:

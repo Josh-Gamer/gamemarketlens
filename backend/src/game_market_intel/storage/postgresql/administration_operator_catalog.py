@@ -14,6 +14,7 @@ from game_market_intel.storage.postgresql import (
     durable_artwork_catalog,
     historical_risk_catalog,
     model_capacity_catalog,
+    news_product_catalog,
     ordinary_research_catalog,
     product_expiry_recovery_catalog,
     product_queue_catalog,
@@ -46,6 +47,7 @@ def admit_operator_administration_catalog(
     model_capacity: bool = False,
     historical_risk: bool = False,
     durable_artwork: bool = False,
+    news_product: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -67,12 +69,16 @@ def admit_operator_administration_catalog(
                 model_capacity,
                 historical_risk,
                 durable_artwork,
+                news_product,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if durable_artwork:
+    if news_product:
+        catalog = news_product_catalog
+        expected = news_product_catalog.NEWS_SHA256
+    elif durable_artwork:
         catalog = durable_artwork_catalog
         expected = durable_artwork_catalog.ARTWORK_SHA256
     elif historical_risk:
