@@ -151,6 +151,74 @@ class OwnedProductCompletionService:
             raise PersistenceValidationError()
         return _SavedProduct(attempt, originals, translation, strategy)
 
+    def prepare_original_language(
+        self, context: ProductExecutionContext, language: ReportLanguage
+    ) -> ProductAttempt | None:
+        """Seal proven native reader language without declaring complete success.
+
+        Partial analysis does not require a needless translation. This receipt
+        changes no fee, source evidence, phase clock or complete-report counter.
+        None means the original still needs translation, never a failed product.
+        """
+        if language not in {"en", "zh-CN", "zh-TW"}:
+            raise PersistenceValidationError()
+        with self._factory(context.owner_user_id) as uow:
+            captured = self._capture(uow, context, language)
+            uow.rollback()
+        attempt = captured.attempt
+        original = attempt.original
+        assert original is not None
+        detail = captured.originals[original.report_id].validate()
+        if (
+            detail.report.owner_user_id != context.owner_user_id
+            or detail.json_sha256 != original.content_sha256
+            or detail.report.report_family != "joint_game_evidence"
+            or attempt.kind != "report"
+            or attempt.result is not None
+            or captured.translation is not None
+        ):
+            raise PersistenceValidationError()
+        exported = JointReportExport.model_validate_json(detail.report_json_bytes)
+        if exported.descriptor.report_language != language:
+            raise PersistenceValidationError()
+        stage = next(s for s in attempt.stages if s.stage == "language")
+        if not original_has_language(exported, language):
+            if stage.native_language is not None:
+                raise PersistenceValidationError()
+            return None
+        native = stage.native_language
+        if native is not None and (
+            native.language != language or native.original != original
+        ):
+            raise PersistenceValidationError()
+        committing = False
+        try:
+            with self._factory(context.owner_user_id) as uow:
+                uow.daily_products.lock_execution(required=True)
+                current = self._capture(uow, context, language)
+                if not captured.unchanged(current):
+                    raise PersistenceConflictError()
+                if native is None:
+                    native = VerifiedOriginalLanguage(
+                        original=original,
+                        language=language,
+                        verified_at=uow.daily_products.saved_verification_time(),
+                    )
+                updated = uow.daily_products.accept_original_language(context, native)
+                committing = True
+                uow.commit()
+        except Exception:
+            if committing:
+                # Reconcile the journal after an unknown commit, never dispatch
+                # a replacement translation based on a lost acknowledgement.
+                from game_market_intel.research_reports.cost_policy import (
+                    ResearchCostUncertain,
+                )
+
+                raise ResearchCostUncertain() from None
+            raise
+        return updated
+
     def finish(
         self, context: ProductExecutionContext, language: ReportLanguage | None
     ) -> ProductAttempt:

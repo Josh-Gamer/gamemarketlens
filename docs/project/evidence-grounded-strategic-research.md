@@ -2203,6 +2203,40 @@ and source-failure/one-survivor/no-evidence evidence is reused. No UI/PDF change
 complete material CI, main push, production operation or live provider call ran.
 The coherent C batch remains on the feature branch for its remaining integration.
 
+October24 UTC follow-up: proven original-language receipts now close the final
+language checkpoint without creating a translation operation, zero-cost claim
+or complete-success mark. The owned service validates the saved original's
+canonical bytes and language provenance, recaptures under the execution lock,
+and preserves unknown commit outcomes. The inactive SQL independently checks
+the immutable receipt, account/request, frozen plan and saved original. Existing
+paid-translation custody and current phase/session/fence guards are unchanged.
+
+Evidence: gml-c-native-language-43178ea1d68e retains 139 focused passes, eight-file
+Ruff/format and five-file strict typing. This reruns ordinary-source failure,
+single-substantive-survivor and all-evidence-missing rejection regressions. Native
+no-B/B runs passed 88/110 overlapping records, each with four original-language
+handoffs; the paid B regression passed 118. A real synthetic ITAD-only limited
+original follows reviewed/absent C and valid/partial strategy. Native-language
+reuse dispatches no translation, preserves fees/root bytes and refuses changed
+references. Same-lease reentry, cancelled/revoked/fenced work and late-event
+rollback reuse the final handoff checks; canonical completion still refuses
+partial analysis. Ordinary source failures stay local; identity, permission,
+session, fee and execution-ownership stops remain independent.
+
+Retained preparation failures cover a fixture without a language stage, strict
+model construction, invalid provenance/run metadata and expired synthetic source
+permission. They were corrected with real typed fixtures and continuing permission
+at synthetic creation, without weakening guards or renewing old data. Lint/read
+errors and an evidence-summary metadata-key correction are preserved. No native
+product behavior assertion failed after those fixture corrections.
+
+Fresh independent read-only SQL confirms exact SC42 catalog rollback. The owned
+container, exclusive volume and empty network were removed; failures, hashes and
+logs remain. No UI/PDF change, complete material CI, main push, production operation
+or live provider call ran. Whole-worker routing/composition, natural expiry/restart,
+successor installation and live acceptance remain open; public/source/runtime
+guides need no change because no supported or adopted boundary changed.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

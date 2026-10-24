@@ -1,7 +1,7 @@
 """Inactive paid-translation custody proof for a C phase checkpoint.
 
 Saved partial presentations remain valid custody; canonical completion separately
-checks missing reader units. Native-language receipts need their own handoff.
+checks missing reader units. Proven original language uses its own unused receipt.
 """
 
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
@@ -19,6 +19,12 @@ DECLARE model gmi.report_translation_attempts%ROWTYPE; saved gmi.report_translat
     execution gmi.automatic_research_plans%ROWTYPE; original gmi.automatic_report_artifacts%ROWTYPE;
     state jsonb; document jsonb; language_stage jsonb; language text; operation uuid;
 BEGIN
+    IF EXISTS(SELECT 1 FROM gmi.daily_product_attempts a,
+        LATERAL jsonb_array_elements(a.state->'stages') s
+        WHERE a.owner_user_id=j.owner_user_id AND a.attempt_id=j.request_id
+            AND s->>'stage'='language' AND s->>'state'='native_language') THEN
+        RETURN gmi.product_job_native_language_reference(j,p_at);
+    END IF;
     IF j.kind IS DISTINCT FROM 'report' OR j.owner_user_id IS NULL OR j.request_id IS NULL
        OR j.execution_started_at IS NULL OR j.report_id IS NULL
        OR p_at IS NULL OR NOT isfinite(p_at)

@@ -2,6 +2,9 @@
 
 from sqlalchemy import text
 
+from game_market_intel.storage.postgresql import (
+    native_language_saved_reference as native_language_ref,
+)
 from game_market_intel.storage.postgresql import news_absence_publication as absence
 from game_market_intel.storage.postgresql import (
     news_binding_authority as news_authority,
@@ -85,6 +88,7 @@ NEWS_HELPERS = (
     (absence.KNOWN_SIGNATURE, absence.KNOWN),
     (news_handoff.REFERENCE_SIGNATURE, news_handoff.REFERENCE),
     (strategy_ref.SIGNATURE, strategy_ref.REFERENCE),
+    (native_language_ref.SIGNATURE, native_language_ref.REFERENCE),
     (translation_ref.SIGNATURE, translation_ref.REFERENCE),
     (translation_handoff.SIGNATURE, translation_handoff.HANDOFF),
     (strategy_handoff.SIGNATURE, strategy_handoff.HANDOFF),

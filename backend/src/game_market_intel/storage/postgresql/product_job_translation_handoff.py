@@ -1,4 +1,4 @@
-"""Inactive final paid-translation handoff; no dispatch or success accounting."""
+"""Inactive final language handoff; no dispatch or success accounting."""
 
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
 
@@ -77,7 +77,7 @@ def resumable(previous: str) -> str:
                 IF checkpoint_value#>>'{completed,-1,phase}'='translation'
                    OR (checkpoint_value#>>'{current,phase}'='translation' AND EXISTS(
                         SELECT 1 FROM jsonb_array_elements(stages) s
-                        WHERE s->>'stage'='language' AND s->>'state'='settled')) THEN
+                        WHERE s->>'stage'='language' AND s->>'state' IN('settled','native_language'))) THEN
                     translation_reference:=gmi.product_job_translation_reference(j,stamp);
                 END IF;""",
     )
@@ -100,6 +100,7 @@ def resumable(previous: str) -> str:
                         AND (checkpoint_value#>>'{current,deadline_at}')::timestamptz>stamp))
                 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(stages) s
                     WHERE s->>'state' IS DISTINCT FROM CASE
+                        WHEN s->>'stage'='language' AND translation_reference->>'operation_id' IS NULL THEN 'native_language'
                         WHEN s->>'stage' IN('news_research','news_review') THEN CASE
                             WHEN EXISTS(SELECT 1 FROM jsonb_array_elements(checkpoint_value->'completed') cp
                                 WHERE cp->>'phase'='news' AND cp#>>'{reference,kind}'='news') THEN 'settled'
@@ -107,7 +108,8 @@ def resumable(previous: str) -> str:
                 AND (SELECT count(*) FROM gmi.daily_product_operations
                     WHERE owner_user_id=j.owner_user_id AND attempt_id=j.request_id)=CASE
                         WHEN EXISTS(SELECT 1 FROM jsonb_array_elements(checkpoint_value->'completed') cp
-                                WHERE cp->>'phase'='news' AND cp#>>'{reference,kind}'='news') THEN 4 ELSE 3 END
+                                WHERE cp->>'phase'='news' AND cp#>>'{reference,kind}'='news') THEN 3 ELSE 2 END
+                        + CASE WHEN translation_reference->>'operation_id' IS NULL THEN 0 ELSE 1 END
                 AND plan->'translation_cost'<>'null'::jsonb
                 AND EXISTS(SELECT 1 FROM gmi.report_translation_control WHERE singleton=1
                     AND enabled AND policy=plan->'translation_cost'),false);

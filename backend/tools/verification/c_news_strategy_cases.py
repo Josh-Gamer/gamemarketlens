@@ -21,6 +21,9 @@ from game_market_intel.daily_product_usage import (
 )
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.model_execution import ModelRequestBinding
+from game_market_intel.research_reports.original_report_language import (
+    original_has_language,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
@@ -243,15 +246,25 @@ def verify(c, p, captured, factory, quote, *, reviewed):
             results.append(verify_handoff(c, p, factory, quote, partial=partial))
             completion = OwnedProductCompletionService(factory)
             translation_planned = captured.execution.translation_cost is not None
+            native_original = False
             if translation_planned:
+                from game_market_intel.research_reports.joint_report import (
+                    JointReportExport,
+                )
+                from tools.verification.c_native_language_cases import (
+                    verify as verify_native,
+                )
                 from tools.verification.c_translation_reference_cases import (
                     verify as verify_translation,
                 )
 
-                results.extend(
-                    verify_translation(c, p, factory, context, quote, partial=partial)
+                native_original = original_has_language(
+                    JointReportExport.model_validate_json(captured.original_bytes),
+                    "zh-CN",
                 )
-            if partial or translation_planned:
+                selected = verify_native if native_original else verify_translation
+                results.extend(selected(c, p, factory, context, quote, partial=partial))
+            if partial or (translation_planned and not native_original):
                 try:
                     completion.finish(context, "zh-CN" if translation_planned else None)
                 except PersistenceConflictError:
@@ -261,7 +274,9 @@ def verify(c, p, captured, factory, quote, *, reviewed):
                         "Excluded analysis or unfinished translation counted as success"
                     )
             else:
-                completed = completion.finish(context, None)
+                completed = completion.finish(
+                    context, "zh-CN" if translation_planned else None
+                )
                 assert completed.successful_report
             final = c.execute(ACCOUNTING, p).one()
             daily = DailyUsage.model_validate_json(json.dumps(final[1]))
@@ -277,7 +292,7 @@ def verify(c, p, captured, factory, quote, *, reviewed):
             )
             assert daily == DailyUsage.from_attempts(p["owner"], daily.window, attempts)
             assert daily.successful_reports == int(
-                not partial and not translation_planned
+                not partial and (not translation_planned or native_original)
             )
             assert daily.paid_attempts == before[1]["paid_attempts"]
             assert c.execute(COST, p).one() == (cost[0] + 880, cost[1], cost[2])
