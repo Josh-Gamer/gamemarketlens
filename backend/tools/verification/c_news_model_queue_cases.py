@@ -109,6 +109,9 @@ def verify(c, p, prepared):
         assert c.scalar(FENCED, args) is False
         assert c.scalar(LINKS, args) == 1
         assert c.execute(ACCOUNTING, p).one() == accounting
+        from tools.verification.c_news_model_cost_cases import verify as verify_cost
+
+        cost_checks = verify_cost(c, args, prepared)
         assert (
             c.scalar(
                 text(
@@ -169,6 +172,7 @@ def verify(c, p, prepared):
     assert c.scalar(LINKS, args) == 0
     assert c.scalar(TICKET, args) is None
     assert c.execute(ACCOUNTING, p).one() == accounting
+    clock_checks.extend(cost_checks)
     return clock_checks + [
         "C model input recaptured byte-exact from saved projection and permissions",
         "single substantive source admits a distinct bound C queue operation",

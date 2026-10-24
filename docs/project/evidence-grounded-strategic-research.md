@@ -1450,9 +1450,33 @@ Independent readback restores SC42, no C tables/helpers/tickets/links or fees.
 Prior source-stall/single-survivor evidence remains valid. No production, provider
 or main/CI action ran; the complete C fee/dispatch integration remains open.
 
-Remaining integration includes C fee reservation/dispatch, reviewed-news publication,
-news/model completion, original-only worker progression, later model continuation,
-deletion/custody cleanup and the complete successor migration. Only the new version may
+October24 UTC: undispatched C fees now have a private forced-RLS owner bound to
+the exact saved input, plan, prompts, request and session. Waiting does not reserve
+shared execution fees; a ready permit reserves the two exact stages, with its
+deadline anchored to the original binding. Cancellation/expiry releases only
+provably unused holds; any recorded call blocks zero-usage inference. Daily
+attempts/successes, saved root and existing unknown fees remain unchanged.
+
+Evidence: gml-c-fees-752b7f4d51ae has 114 focused source/input/provider cases and
+333 native groups (run03), covering five original-only/B paths, exact input/cost
+bindings, stale authority, missing permits, amount/unknown-risk refusal, atomic
+late-error rollback, idempotent close and injected expiry. Runtime/operator roles
+have no direct new-table privilege; 26 candidate helpers remain ungranted.
+Run01 preserves missing trigger-installer permission; installation now uses the
+existing temporary grant/create/revoke sequence, without persistent expansion.
+Run02 passed 332 groups before the explicit RLS check. The initial wrong-cwd
+launcher failed before connection; formatting/edit readback corrections remain
+in local evidence. Six-file Ruff/format and two-source strict typing pass.
+Independent readback restores SC42, absent candidate tables/helpers/tickets/links
+and zero fixture fees. Source-stall/single-survivor proofs are reused. No provider,
+production or main/CI operation ran; this is not paid C dispatch acceptance.
+Logs and source hashes are retained; only this batch's database and verified
+empty labelled network were removed, preserving the cached PostgreSQL image.
+
+Remaining integration includes C model dispatch/settlement and unknown recovery,
+reviewed-news publication, news/model completion, original-only worker progression,
+later model continuation, deletion/custody cleanup and the complete successor
+migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

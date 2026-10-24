@@ -9,6 +9,10 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
 from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import news_model_cost as news_cost
+from game_market_intel.storage.postgresql import (
+    news_model_cost_recovery as news_recovery,
+)
 from game_market_intel.storage.postgresql import news_model_queue as news_queue
 from game_market_intel.storage.postgresql import news_model_records as news_records
 from game_market_intel.storage.postgresql import news_plan_time as news_time
@@ -61,6 +65,8 @@ NEWS_HELPERS = (
     (news_time.SIGNATURE, news_time.DEADLINE),
     (news_records.SIGNATURE, news_records.REQUIRE),
     (news_queue.SIGNATURE, news_queue.BIND),
+    (news_cost.RESERVE_SIGNATURE, news_cost.RESERVE),
+    (news_recovery.CLOSE_SIGNATURE, news_recovery.CLOSE),
 )
 
 TRANSFORMS = {
@@ -102,7 +108,12 @@ TRANSFORMS = {
         lambda prior: news_queue.operation(model_phase.operation(prior))
     ),
     "model_queue_command(uuid,text,uuid,text)": news_queue.queue,
-    "daily_product_operations_fenced(uuid,uuid)": news_queue.fenced,
+    "daily_product_operations_fenced(uuid,uuid)": lambda prior: news_recovery.fenced(
+        news_queue.fenced(prior)
+    ),
+    "guard_model_risk_reservation()": news_recovery.risk,
+    "guard_model_queue()": news_recovery.queue,
+    "reap_model_queue()": news_recovery.reap,
     "require_product_job_source(uuid,uuid,text)": lambda prior: news_source.source(
         source_phase.source(prior)
     ),
@@ -179,6 +190,22 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.execute(text(news_source.DDL))
             c.execute(text(absence.DDL))
             c.execute(text(news_queue.DDL))
+            c.execute(text(news_cost.DDL))
+            # Match existing migration ownership: temporary trigger-installer
+            # grants only, removed before any restricted application checks.
+            c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            for guard in ("guard_model_queue()", "guard_model_risk_reservation()"):
+                c.exec_driver_sql(
+                    f"GRANT EXECUTE ON FUNCTION gmi.{guard} TO gmi_schema_owner"
+                )
+            c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            c.execute(text(news_cost.TRIGGERS))
+            c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            for guard in ("guard_model_queue()", "guard_model_risk_reservation()"):
+                c.exec_driver_sql(
+                    f"REVOKE EXECUTE ON FUNCTION gmi.{guard} FROM gmi_schema_owner"
+                )
+            c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
             assert "news-[0-5]" in c.scalar(SOURCE_CONSTRAINT)
             assert "strategic-competition-plan-v7" in c.scalar(COLLECTION_CONSTRAINT)
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
@@ -238,8 +265,29 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
+            for role in ("gmi_authenticated_runtime", "gmi_operator_runtime"):
+                for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE"):
+                    assert (
+                        c.scalar(
+                            text(
+                                "SELECT has_table_privilege(:role,"
+                                "'gmi.news_model_operations',:privilege)"
+                            ),
+                            dict(role=role, privilege=privilege),
+                        )
+                        is False
+                    )
+            assert c.execute(
+                text(
+                    "SELECT relrowsecurity,relforcerowsecurity FROM pg_class "
+                    "WHERE oid='gmi.news_model_operations'::regclass"
+                )
+            ).one() == (True, True)
             passed.append(
-                "27 replacements preserve ACLs; 24 candidate helpers ungranted"
+                "30 replacements preserve ACLs; 26 candidate helpers ungranted"
+            )
+            passed.append(
+                "C fees retain forced RLS and no runtime/operator table grant"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases

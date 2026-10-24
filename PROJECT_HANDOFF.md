@@ -153,8 +153,11 @@ The subsequent clock fix derives deadlines from persisted fields rather than a
 nonserialized Python property; 117 focused tests and 297 native groups pass,
 including exact input/publication cutoffs and unchanged accounting on refusal.
 Earlier source isolation, fencing/cancellation and SC42 rollback evidence remains.
-C fee reservation/dispatch, reviewed-news publication, completion, whole-worker continuation,
-deletion/custody cleanup and the successor migration remain open.
+Undispatched C fees now bind exact saved inputs after queue claim; 114 focused
+tests and 333 native groups cover budgets, unknown-risk refusal, atomic release,
+injected expiry and unchanged daily accounting. Independent SC42 readback passed.
+Actual C dispatch/settlement/recovery, reviewed publication, completion, whole-worker
+continuation, deletion/custody cleanup and the successor migration remain open.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
