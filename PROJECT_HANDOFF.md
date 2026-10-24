@@ -80,44 +80,30 @@ repeating migration/backfill, renewing claims or reopening the bounded disconnec
 diagnosis. Source/access/quotas are unchanged.
 
 Independent [C integration](docs/project/evidence-grounded-strategic-research.md#october23-successor-and-saved-c-implementation-checkpoint)
-continues on the feature branch as one coherent batch. Existing Steam News,
-shared-source scheduling, bounded acquisition, retained projections, two metered
-roles, saved C publication and post-C strategy components have focused and
-isolated PostgreSQL evidence. Ordinary source failure/timeout and a single
-substantive survivor preserve usable evidence; no-evidence and independent
-identity/session/fee/fence stops remain distinct. Existing A/B query and receipt
-bytes, budgets, original reports and unknown costs stay unchanged.
+continues on codex/c-phase-coverage as one coherent batch. Steam News, shared-source
+scheduling, bounded acquisition, retained projections, two metered roles, saved C
+publication and post-C strategy have focused and isolated PostgreSQL evidence.
+Ordinary source failure/timeout and a single substantive survivor preserve usable
+evidence. No substantive evidence and identity/session/fee/fence stops remain
+distinct. Existing A/B receipt bytes, budgets, originals and unknown costs remain.
 
-The inactive successor policy/plan/quote and phase checkpoints preserve the
-fixed product deadline while checking current-phase session coverage. Native
-proof covers pause/reauthentication, restricted ownership, no-B/B preparation,
-reviewed/absent news, post-C publication, exact accounting and SC42 rollback.
-Original-only recovery now retains its original preparation operation; current
-worker coordination accepts only an acknowledged pause for the same request,
-plan and released worker/fence. C publication now supplies its atomic checkpoint
-and saved seal, independently checked before an acknowledged pause is exposed.
-Latest evidence: 220 focused passes, 11-file Ruff/format, ten-file typing; native
-profiles 0/1 pass publication/pause/lost-acknowledgement and SC42 rollback checks.
-The topic owns exact earlier checks, failures, synthetic/native boundaries,
-retained evidence and scoped cleanup; do not add overlapping counts together.
+The inactive successor preserves the fixed product deadline and checks each
+phase's session coverage. Atomic C publication supplies an independently bound
+checkpoint/seal; only an acknowledged same-request pause releases its worker.
+Original-only recovery keeps the existing preparation operation. B body failures
+retain actual response headers; acknowledged included-price B/C transport failures
+have consumed no-response outcomes, without invented evidence or provider retries.
+Unknown commits/model fees and IGDB token custody remain protected.
 
-C now records a bounded no-response transport failure against its exact included
-price and preserves later sources; no response or retry is invented. The source
-round has 278 distinct focused passes, 14-file Ruff/format, 15-file typing and
-native no-B/B conservation, publication/continuation and SC42 rollback evidence.
-Owned test resources are cleaned; logs remain. B now preserves received history
-headers on body failure and continues independent evidence after an accounted
-timeout/invalid body. Focused tests cover blocked-body deadlines, publication,
-cancellation and failed accounting; the topic records counts and runner limits.
-Its pre-header failures now have audited consumed/no-response terminals in the
-inactive successor. 324 distinct focused passes and native publication/recovery,
-binding, lease and SC42 rollback checks passed; no response/retry is invented.
-Unknown commits/model fees and IGDB token custody remain protected. The topic
-retains failures and cleaned-resource evidence. C worker routing,
-strategy/translation handoffs, expiry/recovery/admin/custody and SC43 catalog
-remain unfinished. No current C material CI, production activation, real
-source/model or complete product-flow acceptance is established. Continue these
-owners without repeating adopted A/B, capacity or artwork work.
+The new source-phase coordinator advances root/optional B/C to strategy and
+retains completed prefixes on recovery. Its 105 distinct focused checks and
+native no-B/B routing, accounting and SC42 rollback pass; it is not yet installed
+in the live worker. The topic owns counts, reused proofs, failures and cleaned
+resource evidence. Runtime composition, strategy/translation handoffs,
+expiry/recovery/admin/custody and SC43 catalog remain open. No current C material
+CI, production activation, real source/model or complete product-flow acceptance
+is established. Continue these owners without repeating adopted A/B, capacity,
+artwork or historical-fee work.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

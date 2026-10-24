@@ -16,6 +16,7 @@ from game_market_intel.research_reports.automatic_research_plan import (
 from game_market_intel.research_reports.automatic_strategy_inputs import (
     prepare_original,
 )
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.automatic_original import (
@@ -74,8 +75,12 @@ def verify(c, p, checkpoint):
         now=now,
     )
     assert target.plan is None
+    cutoff = max(
+        execution.created_at,
+        JointReportExport.model_validate_json(raw).report.generated_at,
+    )
     prepared = prepare_original(
-        execution, target, request_for((raw,), now), raw, now=now
+        execution, target, request_for((raw,), cutoff), raw, now=now
     )
     run = uuid4()
     args = p | dict(
@@ -134,7 +139,7 @@ def verify(c, p, checkpoint):
         assert c.execute(ACCOUNTING, p).one() == accounting
         from tools.verification.c_news_source_cases import verify as source_cases
 
-        results = source_cases(c, p | dict(strategy_as_of=now), captured, checkpoint)
+        results = source_cases(c, p | dict(strategy_as_of=cutoff), captured, checkpoint)
         assert tuple(c.execute(COUNT, args).one()) == (1, 1, 0, 0)
         assert c.scalar(ROW, p) == job
         assert c.execute(ACCOUNTING, p).one() == accounting

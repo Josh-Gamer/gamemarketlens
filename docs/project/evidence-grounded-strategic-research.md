@@ -2056,7 +2056,29 @@ module discovery and formatting failures are also retained; no permission,
 timeout, assertion strength or dependency was loosened. No whole-worker,
 UI/PDF, material CI, main push, live call or production adoption is claimed.
 Whole-worker C routing, strategy/translation handoffs, SC43 catalog/ACL and
-expiry/recovery/admin/custody remain open.
+expiry/recovery/admin/custody remained open at that checkpoint.
+
+October24 UTC: an inactive source-phase coordinator now advances the saved root,
+optional B collection and C to the exact strategy boundary. Recovery retains
+completed prefixes and the original preparation operation; no root regeneration,
+source replay, new request identity, fee release or full-success mark is inferred.
+Only an acknowledged same-request worker/fence pause returns without a protected
+read afterward. Ordinary source failure/absence preserves independent evidence;
+unknown writes/model fees, cancellation and lost authority still stop dispatch.
+
+Evidence: gml-c-source-routing-06b0bb509059 has 105 distinct focused passes
+(104 plus 28, 27 shared), five-file Ruff/format and two-file strict typing.
+Native no-B/B routing passed 72/141 overlapping scenario records, including
+reviewed/absent news, classified transport failure, invalid/unknown model outcomes,
+cancellation, post-C strategy, exact fees/counts and rollback. Providers/root
+generation are synthetic; unchanged projection/recovery checks are reused.
+Fresh read-only SQL confirmed the exact SC42 catalog and no candidate tables,
+checkpoint columns or transport events. Owned container/volume and empty network
+were removed; logs, hashes and failures remain. The first no-B verifier used a
+fresh cutoff and was correctly refused; it now reconstructs the saved original's
+cutoff. Formatting and optional-type failures were corrected without loosening
+guards. Full CI, UI/PDF, live calls and production were not run. Runtime worker
+installation, later handoffs, expiry/recovery/admin/custody and SC43 remain open.
 
 ## Work packages and remaining gates
 

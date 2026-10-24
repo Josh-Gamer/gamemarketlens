@@ -205,13 +205,22 @@ def verify(c, p, captured, binding):
                 saved = None
                 failed = None
                 try:
+                    from tools.verification.c_source_phase_routing import (
+                        execute as route_sources,
+                    )
+
                     publication = asyncio.run(
-                        runner.execute(
-                            captured.execution,
+                        route_sources(
+                            c,
+                            p,
+                            captured,
                             quote,
-                            client_factory=Client,
-                            cancelled=lambda: cancelled[0],
-                            check=lambda: None,
+                            factory,
+                            _proof,
+                            gate,
+                            runner,
+                            Client,
+                            lambda: cancelled[0],
                         )
                     )
                     saved = publication.snapshot
