@@ -109,6 +109,9 @@ def test_arbitrary_games_keep_distinct_canonical_ids(game_id: int, title: str) -
     assert scope.research_object.canonical_source_id == str(game_id)
     assert scope.research_object.title == title
     assert scope.locale == "zh-CN"
+    assert scope.review_strata == (
+        "english_schinese_positive_negative_first20_keep4_web_api_v1"
+    )
     assert [binding.stream for binding in scope.bindings] == [
         "igdb",
         "wikidata",

@@ -22,11 +22,21 @@ class StoreFixture(MetadataTransport):
         self.review_arrivals: list[str] = []
 
     async def wire(self, request: httpx.Request) -> httpx.Response:
-        if request.url.path == f"/appreviews/{self.app_id}":
-            language, polarity = (
-                request.url.params["language"],
-                request.url.params["review_type"],
-            )
+        web_reviews = (
+            request.url.host == "api.steampowered.com"
+            and request.url.path == "/IUserReviewsService/GetAppReviews/v1/"
+        )
+        if request.url.path == f"/appreviews/{self.app_id}" or web_reviews:
+            if web_reviews:
+                fields = json.loads(request.url.params["input_json"])
+                assert fields["appid"] == self.app_id
+                language = fields["languages"][0]
+                polarity = {1: "positive", 2: "negative"}[fields["review_type"]]
+            else:
+                language, polarity = (
+                    request.url.params["language"],
+                    request.url.params["review_type"],
+                )
             self.review_arrivals.append(f"steam.reviews.{language}.{polarity}")
             assert request.method == "GET"
             assert "cookie" not in request.headers
@@ -36,10 +46,15 @@ class StoreFixture(MetadataTransport):
             )
             # Inspect the synthetic envelope, never a live review.
             assert len(json.loads(response.body)["reviews"]) == 4
+            body = response.body
+            if web_reviews:
+                message = json.loads(body)
+                del message["success"]
+                body = json.dumps({"response": message}).encode("utf-8")
             return httpx.Response(
                 200,
                 headers={"Content-Type": "application/json"},
-                stream=httpx.ByteStream(response.body),
+                stream=httpx.ByteStream(body),
             )
         return self.handle(request)
 

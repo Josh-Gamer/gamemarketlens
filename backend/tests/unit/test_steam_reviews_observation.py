@@ -85,13 +85,20 @@ def test_real_default_factory_hook_arrivals_and_safe_closure(
     config = replace(config, research=source_config.research)
 
     def respond(request: httpx.Request) -> httpx.Response:
-        language = request.url.params["language"]
-        polarity = request.url.params["review_type"]
+        fields = json.loads(request.url.params["input_json"])
+        assert fields["appid"] == 42 and fields["num_per_page"] == 20
+        assert fields["filter"] == 1 and fields["purchase_type"] == 1
+        assert fields["cursor"] == "*"
+        assert set(request.url.params) == {"input_json"}
+        assert len(fields["languages"]) == 1
+        language = fields["languages"][0]
+        polarity = {1: "positive", 2: "negative"}[fields["review_type"]]
         category = f"steam.reviews.{language}.{polarity}"
         arrivals.append(category)
         assert attempted[-1] == category
         assert request.method == "GET"
-        assert request.url.path == "/appreviews/42"
+        assert request.url.host == "api.steampowered.com"
+        assert request.url.path == "/IUserReviewsService/GetAppReviews/v1/"
         assert "cookie" not in request.headers
         assert "authorization" not in request.headers
         if case == "timeout":
@@ -110,7 +117,13 @@ def test_real_default_factory_hook_arrivals_and_safe_closure(
                 for index in range(4)
             ]
         )
-        body = _response(items).body if case != "invalid" else b"invalid"
+        message = json.loads(_response(items).body)
+        del message["success"]
+        body = (
+            json.dumps({"response": message}).encode("utf-8")
+            if case != "invalid"
+            else b"invalid"
+        )
         return httpx.Response(
             200,
             headers={"Content-Type": "application/json"},

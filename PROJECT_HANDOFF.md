@@ -148,11 +148,19 @@ typing/CLI/builds and required-step gate. Automatic Render deploy is Live with
 joint/worker startup and fresh Chrome homepage access. Post-deploy command-line
 readiness remains unconfirmed after TLS failures; pre-deploy204 is not reused.
 C adoption/full acceptance remain open, with no production C activation.
-Next follow the [bounded source sequence](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up):
-Steam review deprecation/compatible migration and a small capability-to-report
-inventory, then C web/commercial/artwork integration. Starter's14-request probe
-is retained, not repeated. Reuse adopted A/B, capacity, artwork and fee evidence;
-do not turn the source inventory into an exhaustive prerequisite.
+The [bounded source follow-up](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up)
+now has version-bound Steam Reviews compatibility, new-request factory wiring
+and a small capability-to-report inventory. Focused backend/schema/frontend
+checks pass, including218 affected normal-entry checks. Four live strata now pass
+across three bounded windows;6 attempts include two retained connection failures
+of unknown cause. No model/image/database call occurred. Production routing is
+unchanged until delivery; current material CI/automatic deployment remain pending.
+The [content-expansion guide](docs/project/report-content-and-source-capabilities.md)
+and existing Goal now require useful new/reworked report sections and the
+capability matrix, with reader/fee/compatibility acceptance. Finish this migration,
+then those staged C web/commercial/artwork additions. Starter's
+14-request probe is retained, not repeated; reuse adopted A/B/capacity/artwork/fee
+evidence rather than expanding the inventory into an exhaustive prerequisite.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

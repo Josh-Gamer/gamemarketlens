@@ -181,6 +181,15 @@ Ten protected family types are defined by [published_results.py](../../backend/s
 | `igdb_opencritic_critic_evidence` | Supplier schema/implementation/task-PG, actual ULTRA and one personal Hollow Knight root accepted | Coverage PARTIAL: mixed platforms, missing type, excluded links; public/commercial/long-term terms and wider quality remain distinct |
 | `joint_game_evidence` | Joint14/six streams/five provider groups, durable grants/permits and C17 implemented; historical September26 Hollow Knight root plus separately recorded [sustained private reports](../project/activated-feature-access.md) and [Wikidata contexts](../project/wikidata-statement-context.md) | The historical HK root was PARTIAL:46 facts/36 claims,9 substantive sections/5 insufficient, original Generate body/history_capture or enum unavailable. Later successful reports do not recover that response; future separately approved complete captures, wider quality and public-use approval remain distinct exits. [Bounded acceptance](../project/joint-live-acceptance.md) is dated evidence, not current inventory |
 
+Steam Reviews supports version-bound old/new service protocols with the same
+four first-page strata and sampling/privacy limits. New requests select the
+[IUserReviewsService protocol](../contracts/sources/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md#october24-compatible-web-api-amendment);
+old saved/queued scopes retain their original protocol and hash. No endpoint
+fallback or extra review field is enabled. Dated wire results and adoption status
+remain in the [source record](../project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up).
+The [content-capability guide](../project/report-content-and-source-capabilities.md)
+defines staged enrichment, not already adopted supplier capabilities.
+
 The legacy single-source restrictions are process-local where their contracts say so. They must not be called durable joint grants. Conversely, durable joint admission does not retroactively upgrade all legacy quota owners.
 
 ## Source-specific acceptance owners

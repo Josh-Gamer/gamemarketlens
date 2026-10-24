@@ -19,6 +19,25 @@ describe("closed fourteen-section joint publication", () => {
     expect(isJointRun({ ...result, run_metadata: { ...result.run_metadata, provider_call_count: 1 } })).toBe(false);
     expect(bffReportDetailGuard(saved.summary.report_id)({ ...saved, metadata_version: 1 })).toBe(false);
   });
+  it.each([
+    "english_schinese_positive_negative_first20_keep4_v1",
+    "english_schinese_positive_negative_first20_keep4_web_api_v1",
+  ])("reads the explicitly bound review protocol %s", (protocol) => {
+    const value = structuredClone(root);
+    value.descriptor.scope.review_strata = protocol;
+    if (protocol.endsWith("_web_api_v1")) {
+      const app = value.descriptor.scope.bindings.find(b => b.stream === "steam_reviews")!;
+      for (const source of value.report.source_records.filter(s => s.stream === "steam_reviews")) {
+        source.canonical_url = `https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=${app.provider_id}`;
+      }
+    }
+    expect(jointSchema(value)).toBe(true);
+    expect(isJointReport(value)).toBe(true);
+    expect(isJointReport(JSON.parse(JSON.stringify(value)))).toBe(true);
+    value.descriptor.scope.review_strata = "unbounded_or_unknown";
+    expect(jointSchema(value)).toBe(false);
+    expect(isJointReport(value)).toBe(false);
+  });
   it("retains verified Steam aliases while rejecting unrelated alias authority", () => {
     const value = structuredClone(root);
     const steam = value.descriptor.scope.bindings.find(b => b.stream === "steam_store")!;

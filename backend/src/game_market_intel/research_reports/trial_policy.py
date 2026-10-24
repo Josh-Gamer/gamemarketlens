@@ -390,4 +390,5 @@ def trial_scope(
         steam_edition=steam_edition,
         edition_base=edition_base,
         locale=selection.language,
+        review_strata="english_schinese_positive_negative_first20_keep4_web_api_v1",
     )

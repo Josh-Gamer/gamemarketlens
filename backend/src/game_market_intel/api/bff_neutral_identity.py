@@ -385,6 +385,7 @@ async def prepare_neutral(
             u.with_deadline(window.retention_until) for u in permissions.use_versions
         ),
         locale=selected.language,
+        review_strata="english_schinese_positive_negative_first20_keep4_web_api_v1",
     )
     additional, discovery_requests, failed, _ = await discover_bindings(
         runtime.admission,

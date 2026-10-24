@@ -587,7 +587,8 @@ def create_app(
                         steam_store_transport or HttpxSteamStoreTransport()
                     ),
                     SteamUserReviewsService(
-                        steam_user_reviews_transport or HttpxSteamUserReviewsTransport()
+                        steam_user_reviews_transport
+                        or HttpxSteamUserReviewsTransport(protocol="web_api_v1")
                     ),
                     runtime_settings,
                     handoff_coordinator=(
@@ -686,7 +687,8 @@ def create_app(
                         steam_store_transport or HttpxSteamStoreTransport()
                     ),
                     SteamUserReviewsService(
-                        steam_user_reviews_transport or HttpxSteamUserReviewsTransport()
+                        steam_user_reviews_transport
+                        or HttpxSteamUserReviewsTransport(protocol="web_api_v1")
                     ),
                     runtime_settings,
                     handoff_coordinator=(

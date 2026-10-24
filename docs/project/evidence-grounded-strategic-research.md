@@ -2830,6 +2830,78 @@ Reuse valuable existing response fields before adding IGDB modes, playtime sampl
 or language support. Check only affected A/B paths; do not make this an exhaustive
 API audit or a long prerequisite for Gamalytic/Tavily.
 
+The October24 compatibility candidate preserves old scope hashes and old-response
+reading. A separately bound web-api review-strata version uses the documented
+GetAppReviews input_json/enums with the same four strata, first20/keep4 limits and
+language-pair isolation. It cannot fall back across endpoints under the same
+request grant. New IGDB/neutral scope builders and default application factories
+now select the new protocol in this candidate; saved/queued scopes retain their
+original binding. Production still uses the delivered old routing. Official
+deprecation has no published shutdown date in the inspected guide.
+
+The approved single10-minute, at-most4-request Celeste/AppID504230 wire window
+ran22:15:19-22:15:28UTC October24 and stopped on its first failure. English positive
+and negative both returned HTTP200, received20/projected4, and passed the strict
+wrapped-response/disclosure checks (15581/14875bytes;2.325/1.817seconds).
+Simplified-positive failed at transport after5.358seconds with no accepted HTTP
+response; Simplified-negative was not attempted. The original adapter retained
+no exception-class detail, so cause remains unknown. This is two valid strata,
+not complete bilingual acceptance. Three anonymous attempts consumed no model,
+image, database or production operation; only safe counts/status/timing/hashes
+remain in approved-live-summary.json. The stopped window is closed.
+
+The user approved the two-Chinese-page follow-up and standing authority for
+subsequent comparable bounded windows/interface checks. Each window still has a
+frozen scope and stops on its first failure; this is not unlimited retry or new
+paid/provider-use authority. The first follow-up at22:21:40UTC stopped after one
+5.273second ConnectError, before an accepted HTTP response; negative was not sent.
+A safe exception-class refinement then passed the same five offline cases and
+the next bounded window at22:22:39-22:22:43UTC passed both Chinese pages:
+HTTP200,20received/4projected each,12383/15711bytes,2.061/1.888seconds.
+All four strata are now wire-accepted across the three dated windows:6 attempted
+requests,4 accepted responses,2 transport failures, no raw retention, models,
+images, account/database/configuration operations or billed cost.
+The same adapter transport settings later succeeded locally; intermittent
+connection cause remains unknown. Synthetic DNS is a clue, not causal proof.
+
+The original and successor summaries/hashes retain every attempt. Successors add
+only allowlisted exception classes, never messages/prose. Their five-case offline
+checks cover success,429, malformed disclosure, timeout and TLS failure.
+The first TLS fixture missed ssl import; its diagnostic assertion failure and
+corrected pass remain separate from real transport failures. Windows stayed
+within10minutes,2requests/20items/512KiB per response,10seconds each/40overall,
+without redirects, retries within a window or old-endpoint fallback.
+English was not repeated. These are local wire/projection results, not a new
+paid product report, hosted throughput or broad provider-quality acceptance.
+
+Deliver the candidate and applicable CI as one batch. If recovery is needed,
+keep dual-protocol saved-report compatibility and revert only new-request routing;
+already bound work keeps its protocol or ends safely. Never switch a dispatched
+request to the old endpoint, repeat a stratum, discard valid reports or clear
+unknown fees. No database migration is introduced.
+
+The [supplier-capability and report-content guide](report-content-and-source-capabilities.md)
+now owns the bounded capability/request/saved-evidence/report-use matrix and the
+October24 user-confirmed expansion direction. The existing Goal includes its
+implementation and acceptance, not just future advice. Chapters may be added,
+combined or reordered around reader questions; useful saved content, uniform
+admission, three-language Web/PDF, old-report compatibility and repriced automatic
+plans are required. This direction does not activate C or expand this wire probe.
+
+Local feedback:402 related backend cases passed; after the type-only correction,
+57 affected cases and9 export/schema cases passed (overlapping counts).
+Focused strict typing for7 changed Python files, Ruff and27 frontend report cases
+passed. Normal new-request/factory wiring then passed101 policy/neutral/observer/
+resource cases and117 API/selection/publication/admission cases; focused typing
+and Ruff passed for its seven affected Python files. The original probe's four
+synthetic stop/privacy cases passed with zero live calls; the successor's five-case
+result and correction are separately recorded above.
+Retained failures include the initial JSON fixture entry error, the short-fragment
+edit-verifier false positive and the scoped-typing invocation's missing test-module
+roots; none is relabelled as a product pass. Complete material CI and automatic
+deployment remain pending; four-stratum wire acceptance is recorded above. No visual layout changed, so existing reader acceptance
+is reused. Evidence remains in gml-steam-review-tests-a37c95d0-09cf-4fd3-b77d-7ffa6cd3fce2.
+
 The authorized side-chat handoff reports Starter purchased. Its filtered
 gml-gamalytic-starter-515ea311-883b-4530-b3ef-97a67840f91d/probe-summary.json
 was independently read:20:30:30-20:31:21UTC,14 requests,6 HTTP200 and8 HTTP403.

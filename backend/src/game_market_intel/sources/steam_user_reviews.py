@@ -53,7 +53,11 @@ STEAM_REVIEWS_TIMEOUT = httpx.Timeout(10.0)
 
 SteamReviewLanguage = Literal["english", "schinese"]
 SteamReviewPolarity = Literal["positive", "negative"]
+SteamReviewProtocol = Literal["store_v1", "web_api_v1"]
 SteamReviewPairStatus = Literal["collected", "source_unavailable"]
+STEAM_REVIEWS_WEB_API = (
+    "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
+)
 SteamUserReviewExpectedFailureCategory = Literal[
     "request_timeout",
     "request_transport",
@@ -227,6 +231,8 @@ class SteamUserReviewsHttpResponse:
     content_encoding: str | None
     content_length: str | None
     body: bytes = field(repr=False)
+    # Assigned by our transport, never taken from the supplier's JSON.
+    protocol: SteamReviewProtocol = "store_v1"
 
 
 class SteamUserReviewsTransport(Protocol):
@@ -248,9 +254,13 @@ class HttpxSteamUserReviewsTransport:
         request_hook: (
             Callable[[SteamReviewLanguage, SteamReviewPolarity], Awaitable[None]] | None
         ) = None,
+        protocol: SteamReviewProtocol = "store_v1",
     ) -> None:
+        if protocol not in ("store_v1", "web_api_v1"):
+            raise ValueError("Unknown Steam Reviews protocol.")
         self._transport = transport
         self._request_hook = request_hook
+        self._protocol = protocol
 
     async def fetch_reviews(
         self,
@@ -281,7 +291,9 @@ class HttpxSteamUserReviewsTransport:
         language: SteamReviewLanguage,
         polarity: SteamReviewPolarity,
     ) -> SteamUserReviewsHttpResponse:
-        url = steam_reviews_request_url(steam_app_id, language, polarity)
+        url = steam_reviews_request_url(
+            steam_app_id, language, polarity, protocol=self._protocol
+        )
         transport = self._transport or httpx.AsyncHTTPTransport(retries=0)
 
         async def observe(request: httpx.Request) -> None:
@@ -316,6 +328,7 @@ class HttpxSteamUserReviewsTransport:
                         content_encoding=content_encoding,
                         content_length=content_length,
                         body=b"",
+                        protocol=self._protocol,
                     )
                 _validate_response_headers(
                     content_type, content_encoding, content_length
@@ -339,6 +352,7 @@ class HttpxSteamUserReviewsTransport:
                     content_encoding=content_encoding,
                     content_length=content_length,
                     body=b"".join(chunks),
+                    protocol=self._protocol,
                 )
 
 
@@ -651,9 +665,16 @@ class SteamUserReviewsService:
             )
 
 
-def steam_reviews_endpoint(steam_app_id: int) -> str:
+def steam_reviews_endpoint(
+    steam_app_id: int, *, protocol: SteamReviewProtocol = "store_v1"
+) -> str:
     if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
         raise ValueError("steam_app_id is outside uint32")
+    if protocol == "web_api_v1":
+        # A shared service path alone would lose the evidence's game binding.
+        return f"{STEAM_REVIEWS_WEB_API}?appid={steam_app_id}"
+    if protocol != "store_v1":
+        raise ValueError("Unknown Steam Reviews protocol.")
     return f"https://{STEAM_REVIEWS_HOST}/appreviews/{steam_app_id}"
 
 
@@ -661,8 +682,27 @@ def steam_reviews_request_url(
     steam_app_id: int,
     language: SteamReviewLanguage,
     polarity: SteamReviewPolarity,
+    *,
+    protocol: SteamReviewProtocol = "store_v1",
 ) -> str:
     _validate_request_identity(steam_app_id, language, polarity)
+    if protocol == "web_api_v1":
+        fields = {
+            "appid": steam_app_id,
+            "filter": 1,
+            "languages": [language],
+            "cursor": "*",
+            "review_type": 1 if polarity == "positive" else 2,
+            "purchase_type": 1,
+            "num_per_page": STEAM_REVIEWS_MAX_RECEIVED_ITEMS,
+        }
+        return (
+            STEAM_REVIEWS_WEB_API
+            + "?"
+            + urlencode({"input_json": json.dumps(fields, separators=(",", ":"))})
+        )
+    if protocol != "store_v1":
+        raise ValueError("Unknown Steam Reviews protocol.")
     query = urlencode(
         (
             ("json", "1"),
@@ -713,8 +753,23 @@ def project_steam_user_review_response(
         raise SteamUserReviewExpectedFailure.for_response_contract(json_failure)
     if not isinstance(payload, dict):
         raise SteamUserReviewExpectedFailure.for_response_contract("top_level_object")
-    if type(payload.get("success")) is not int or payload["success"] != 1:
-        raise SteamUserReviewExpectedFailure.for_response_contract("success_field")
+    if response.protocol == "store_v1":
+        if type(payload.get("success")) is not int or payload["success"] != 1:
+            raise SteamUserReviewExpectedFailure.for_response_contract("success_field")
+    elif response.protocol == "web_api_v1":
+        # Accept a message or the service envelope, never conflicting siblings.
+        if "response" in payload:
+            if set(payload) != {"response"} or not isinstance(
+                payload["response"], dict
+            ):
+                raise SteamUserReviewExpectedFailure.for_response_contract(
+                    "top_level_object"
+                )
+            payload = payload["response"]
+        if "success" in payload:
+            raise SteamUserReviewExpectedFailure.for_response_contract("success_field")
+    else:
+        raise ValueError("Unknown Steam Reviews protocol.")
     reviews = payload.get("reviews")
     if not isinstance(reviews, list):
         raise SteamUserReviewExpectedFailure.for_response_contract("reviews_array")
@@ -744,8 +799,10 @@ def project_steam_user_review_response(
         language_code=language,
         display_language=_DISPLAY_LANGUAGE[language],
         polarity=polarity,
-        endpoint=steam_reviews_endpoint(steam_app_id),
-        request_url=steam_reviews_request_url(steam_app_id, language, polarity),
+        endpoint=steam_reviews_endpoint(steam_app_id, protocol=response.protocol),
+        request_url=steam_reviews_request_url(
+            steam_app_id, language, polarity, protocol=response.protocol
+        ),
         retrieved_at=retrieved_at,
         counts=counts,
         items=projected,

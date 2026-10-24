@@ -1444,8 +1444,11 @@
           "type": "array"
         },
         "review_strata": {
-          "const": "english_schinese_positive_negative_first20_keep4_v1",
           "default": "english_schinese_positive_negative_first20_keep4_v1",
+          "enum": [
+            "english_schinese_positive_negative_first20_keep4_v1",
+            "english_schinese_positive_negative_first20_keep4_web_api_v1"
+          ],
           "title": "Review Strata",
           "type": "string"
         },

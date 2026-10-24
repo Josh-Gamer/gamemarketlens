@@ -131,10 +131,35 @@ def request_boundary(
         ):
             return "store", 1048576
     elif stream == "steam_reviews":
-        if endpoint == (
-            "GET",
-            "store.steampowered.com",
-            f"/appreviews/{binding.provider_id}",
+        if (
+            scope.review_strata
+            == "english_schinese_positive_negative_first20_keep4_web_api_v1"
+            and endpoint
+            == ("GET", "api.steampowered.com", "/IUserReviewsService/GetAppReviews/v1/")
+            and not request.content
+        ):
+            # Deliberately canonical JSON: no duplicate keys, extra filters,
+            # boolean-for-integer coercion or alternate protocol under one grant.
+            for web_language in ("english", "schinese"):
+                for web_polarity, review_type in (("positive", 1), ("negative", 2)):
+                    expected = json.dumps(
+                        {
+                            "appid": int(binding.provider_id),
+                            "filter": 1,
+                            "languages": [web_language],
+                            "cursor": "*",
+                            "review_type": review_type,
+                            "purchase_type": 1,
+                            "num_per_page": 20,
+                        },
+                        separators=(",", ":"),
+                    )
+                    if params == {"input_json": expected}:
+                        return f"{web_language}_{web_polarity}", 524288
+        if (
+            scope.review_strata == "english_schinese_positive_negative_first20_keep4_v1"
+            and endpoint
+            == ("GET", "store.steampowered.com", f"/appreviews/{binding.provider_id}")
         ):
             language, polarity = params.get("language"), params.get("review_type")
             if (

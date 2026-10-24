@@ -178,7 +178,15 @@ class JointCollectorResources:
             )
         if stream == "steam_reviews":
             return await SteamUserReviewsService(
-                HttpxSteamUserReviewsTransport(transport=transport),
+                HttpxSteamUserReviewsTransport(
+                    transport=transport,
+                    protocol=(
+                        "web_api_v1"
+                        if scope.review_strata
+                        == "english_schinese_positive_negative_first20_keep4_web_api_v1"
+                        else "store_v1"
+                    ),
+                ),
             ).collect(int(identity))
         legacy = selected.canonical_source == "IGDB" and (
             stream != "itad"

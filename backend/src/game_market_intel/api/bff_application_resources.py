@@ -1230,10 +1230,14 @@ class BffApplicationResources:
             owned.own_client(steam_transport)
             reviews_transport = (
                 HttpxSteamUserReviewsTransport(
-                    request_hook=observation.steam_reviews_request
+                    request_hook=(
+                        observation.steam_reviews_request
+                        if observation is not None
+                        else None
+                    ),
+                    protocol="web_api_v1",
                 )
-                if observation is not None
-                and factories.reviews_transport is HttpxSteamUserReviewsTransport
+                if factories.reviews_transport is HttpxSteamUserReviewsTransport
                 else factories.reviews_transport()
             )
             owned.own_client(reviews_transport)

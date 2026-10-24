@@ -79,7 +79,31 @@ entries are unchanged. The extension never requests Steam Reviews.
 
 ## Review transport
 
-The backend performs at most four credential-free GETs to
+### October24 compatible Web API amendment
+
+New application requests select `web_api_v1`:
+`GET https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/`,
+with one canonical `input_json` object containing `appid`, `filter:1`
+(Recent), one-element `languages`, `cursor:"*"`, `review_type:1|2`
+(positive/negative), `purchase_type:1` (All) and `num_per_page:20`.
+The four-stratum order and all sampling, disclosure, timeout, response-size,
+privacy, pair-isolation and no-retry boundaries below are unchanged.
+
+Joint new-request scope binds
+`english_schinese_positive_negative_first20_keep4_web_api_v1`; missing/old
+scope fields preserve the old version and hash. A request grant permits only
+its bound protocol. Saved/queued old requests and old report reading remain
+compatible; no automatic endpoint fallback or repeated collection is permitted.
+The new response is a message or its sole `response` wrapper, without the old
+`success` field. Used fields remain strictly checked; missing disclosure
+booleans are not silently false. Unknown/author fields remain discarded.
+The [bounded source record](../../project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up)
+owns dated wire evidence, failures and delivery status. This amendment changes
+protocol selection and decoding only, not provider rights or public access.
+
+### Preserved store_v1 request
+
+The old bound protocol performs at most four credential-free GETs to
 `https://store.steampowered.com/appreviews/{appid}` in this exact order:
 
 1. `english` / `positive`;

@@ -232,6 +232,9 @@ def test_wikidata_only_prepares_real_game_without_fabricating_igdb() -> None:
     assert result.selection.canonical_source_id == "Q42"
     assert result.fresh_source_requests == 1
     scope = admission.scopes[0]
+    assert scope.review_strata == (
+        "english_schinese_positive_negative_first20_keep4_web_api_v1"
+    )
     assert scope.canonical_stream == "wikidata"
     assert scope.locale == "zh-TW"
     assert scope.research_object.revision == 7
@@ -335,6 +338,9 @@ def test_steam_only_verifies_exact_page_and_keeps_real_app_id() -> None:
     )
     assert result.bound_streams == ("steam_store", "steam_reviews")
     assert admission.scopes[0].canonical_binding.method == "canonical_steam"
+    assert admission.scopes[0].review_strata == (
+        "english_schinese_positive_negative_first20_keep4_web_api_v1"
+    )
     assert result.fresh_source_requests == 1
     assert result.steam_candidate is not None
     assert result.steam_candidate.source_url.endswith("/app/123456/")

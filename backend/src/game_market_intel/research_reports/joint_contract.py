@@ -250,9 +250,10 @@ class JointScope(Closed):
     currency: Literal["USD"] = "USD"
     price_platform: Literal["Windows"] = "Windows"
     shops: tuple[Literal[61], Literal[35]] = (61, 35)
-    review_strata: Literal["english_schinese_positive_negative_first20_keep4_v1"] = (
-        "english_schinese_positive_negative_first20_keep4_v1"
-    )
+    review_strata: Literal[
+        "english_schinese_positive_negative_first20_keep4_v1",
+        "english_schinese_positive_negative_first20_keep4_web_api_v1",
+    ] = "english_schinese_positive_negative_first20_keep4_v1"
     critic_policy: Literal["score_desc_asc_first10_keep5_unique_outlet_v1"] = (
         "score_desc_asc_first10_keep5_unique_outlet_v1"
     )
