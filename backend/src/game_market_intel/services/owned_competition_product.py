@@ -24,6 +24,10 @@ from game_market_intel.research_reports.automatic_collection_plan import (
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
+from game_market_intel.research_reports.automatic_strategy_inputs import (
+    AutomaticOriginalInput,
+    prepare_original,
+)
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import (
@@ -40,6 +44,8 @@ from game_market_intel.research_reports.product_execution import (
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_contract import fingerprint
+from game_market_intel.research_reports.strategy_inputs import StrategyRequest
+from game_market_intel.services.automatic_strategy_phase import read_strategy_phase
 from game_market_intel.services.owned_automatic_original import CompletedOriginal
 from game_market_intel.services.owned_competition_collection import (
     CollectedCompetition,
@@ -167,6 +173,8 @@ class OwnedCompetitionProduct:
         product: ProductStart,
         report_id: str,
         request: CompetitionRequest,
+        *,
+        quote: ProductJobQuote | None = None,
     ) -> tuple[ResearchCostOperation, AutomaticCollectionBinding]:
         """Bind one committed request, never a mutable per-account catalog."""
         execution, proof = product.automatic_plan, current_authorization()
@@ -176,6 +184,11 @@ class OwnedCompetitionProduct:
         execution = AutomaticResearchPlan.model_validate_json(
             execution.model_dump_json()
         )
+        post_news = (
+            execution.version == "automatic-research-plan-v5" and quote is not None
+        )
+        if post_news and (not product.resumed or product.collection_run_id is None):
+            raise ResearchCostUnavailable()
 
         def check() -> None:
             if (
@@ -197,6 +210,7 @@ class OwnedCompetitionProduct:
                 )
                 or (
                     product.resumed
+                    and not post_news
                     and any(
                         s.state
                         != (
@@ -273,11 +287,41 @@ class OwnedCompetitionProduct:
             original_bytes=original.report_json_bytes,
             now=self._clock(),
         )
+        original_input: AutomaticOriginalInput | None = None
+        if execution.version == "automatic-research-plan-v5" and target.plan is None:
+            original_input = prepare_original(
+                execution,
+                target,
+                StrategyRequest.model_validate(
+                    request.model_dump(include=set(StrategyRequest.model_fields))
+                ),
+                original.report_json_bytes,
+                now=self._clock(),
+            )
+            # Reconstruct this preparation identically after C or authentication.
+            # The saved original owns the cutoff, never a fresh resume clock.
+            if request.as_of != max(
+                execution.created_at, original_input.original.report.generated_at
+            ):
+                raise ResearchCostUnavailable()
         check()
         run_id = product.collection_run_id or self._new_id()
         recorder = self._execution_factory(run_id, owner, proof)
         if not isinstance(recorder, ProductModelExecutionRecorder):
             raise ResearchCostUnavailable()
+        operation = ResearchCostOperation(
+            run_id,
+            owner,
+            execution.model_plan.cost,
+            authorization=proof,
+            execution=recorder,
+        )
+        if post_news:
+            _, current, _ = read_strategy_phase(
+                self._factory, operation, execution, quote, cancelled=lambda: False
+            )
+            if current != product.attempt:
+                raise ResearchCostUnavailable()
         committing = False
         try:
             with self._factory(owner) as uow:
@@ -286,15 +330,25 @@ class OwnedCompetitionProduct:
                 if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
                     raise ResearchCostUnavailable()
                 if execution.version == "automatic-research-plan-v5":
-                    if target.plan is None:
-                        # The no-B C input/publication owner is separate. Do not
-                        # silently use the model gate before news has completed.
-                        raise ResearchCostUnavailable()
-                    uow.daily_products.collection_operation(
-                        product.context,
-                        run_id,
-                        bind=product.collection_run_id is None,
-                    )
+                    if original_input is not None:
+                        # Registration binds or verifies the same original.
+                        # SQL distinguishes preparation from post-C replay and
+                        # independently checks the active phase in either case.
+                        binding = uow.strategy.register_automatic_original(
+                            original_input, run_id
+                        )
+                        if binding != target.sha256:
+                            raise ResearchCostUnavailable()
+                    elif post_news:
+                        uow.daily_products.operation(
+                            product.context, "strategy", run_id, bind=False
+                        )
+                    else:
+                        uow.daily_products.collection_operation(
+                            product.context,
+                            run_id,
+                            bind=product.collection_run_id is None,
+                        )
                 else:
                     uow.daily_products.operation(
                         product.context,
@@ -309,18 +363,8 @@ class OwnedCompetitionProduct:
             if committing:
                 raise ResearchCostUncertain() from None
             raise
-        # Registration independently verifies current policy, session, selected
-        # original and source permissions before any external call.
-        return (
-            ResearchCostOperation(
-                run_id,
-                owner,
-                execution.model_plan.cost,
-                authorization=proof,
-                execution=recorder,
-            ),
-            target,
-        )
+        # No model permit, fees or new source call are reserved by this binding.
+        return operation, target
 
     def _saved_collection(
         self,
@@ -430,12 +474,13 @@ class OwnedCompetitionProduct:
         request: CompetitionRequest,
         *,
         cancelled: Callable[[], bool] = lambda: False,
+        quote: ProductJobQuote | None = None,
     ) -> PreparedCompetitionProduct:
         """Bind and save source evidence, with no model client or queue permit.
 
-        C uses its distinct phase/source binding, without admitting a model.
-        Its registration, handoff and worker composition remain separate gates;
-        an inactive or missing successor schema cannot fall back to A/B binding.
+        For C, no quote means preparation; a quote requests post-news reopening
+        and must match a current saved strategy checkpoint. The successor SQL
+        independently guards both paths. Missing custody never recollects.
         """
         # Revalidate nested copied values before any durable binding.
         request = CompetitionRequest.model_validate_json(request.model_dump_json())
@@ -451,7 +496,9 @@ class OwnedCompetitionProduct:
             (operation, target), was_cancelled = await _drain(
                 asyncio.create_task(
                     self._executor.run(
-                        lambda: self._bind_automatic(product, report_id, request)
+                        lambda: self._bind_automatic(
+                            product, report_id, request, quote=quote
+                        )
                     )
                 )
             )
@@ -594,7 +641,9 @@ class OwnedCompetitionProduct:
         quote: ProductJobQuote | None = None,
     ) -> CompletedCompetition | CompletedOriginal:
         """Preserve the existing A/B entry while exposing its saved boundary."""
-        prepared = await self.prepare(product, report_id, request, cancelled=cancelled)
+        prepared = await self.prepare(
+            product, report_id, request, cancelled=cancelled, quote=quote
+        )
         return await self.analyze(
             prepared,
             client_factory=client_factory,

@@ -30,13 +30,19 @@ def _initial_request(
     original = JointReportExport.model_validate_json(detail.report_json_bytes)
     now = runtime.pdf_clock()
     plan.require_current(owner, now)
+    execution = product.automatic_plan
+    as_of = (
+        max(execution.created_at, original.report.generated_at)
+        if execution is not None and execution.version == "automatic-research-plan-v5"
+        else now
+    )
     # Permissions come from the exact current explicit strategy plan. Existing
     # report custody alone never grants new-purpose model use.
     return StrategyRequest(
         purpose="Evidence-grounded market and product strategy for the selected game.",
         platform=original.descriptor.scope.price_platform,
         region=original.descriptor.scope.country,
-        as_of=now,
+        as_of=as_of,
         selections=(
             StrategySelection(
                 report_id=report_id,

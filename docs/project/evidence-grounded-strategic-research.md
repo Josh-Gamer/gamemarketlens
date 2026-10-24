@@ -1913,12 +1913,31 @@ single-survivor evidence is reused. These new adapter cases use storage doubles;
 native application-role adapter proof and full worker routing remain unverified.
 No new UI/PDF, actual CI, main push, provider call or production change occurred.
 
-The next integration boundary is the whole-worker C path, including original-only
-identity/absence preparation, continuation without recollection and the remaining
+October24 UTC: C preparation now registers the original-only evidence binding
+without acquiring a model permit. It no longer rejects an eligible saved root
+merely because B has no collection plan. The root's fixed generated-at cutoff
+makes reauthentication and post-C reopening deterministic. Post-C preparation
+requires the admitted quote, saved strategy checkpoint and unchanged attempt;
+it reuses the original operation and canonical B evidence without recollection.
+Verified C absence retains the original evidence. Missing custody, expired or
+paused phases, binding mismatch and unknown commits remain refusals.
+
+Evidence: gml-c-original-preparation-20261024/case-readback.json records 117
+distinct focused passes, including 26 new preparation/reopening cases,
+four-file Ruff/format and seven-file strict typing. The final 26-case run passes.
+Initial failures exposed only test inputs: a no-B policy still declared four
+news subjects, and two B fixtures serialized noncanonical bundle bytes.
+Corrected fixtures passed without weakening product rules. Formatting and
+typing failures are retained. These new checks use synthetic storage; existing
+native registration/handoff and source-stall/single-survivor proofs are reused.
+No new native database, UI/PDF, actual CI, main push, live call or production
+adoption is established; complete suites remain NOT RERUN - CI-owned.
+
+The next integration boundary remains the whole-worker C route and the
 strategy/translation handoffs. SC43 must freeze these owners with catalog/ACL,
 expiry/recovery/admin and custody changes; its complete migration inventory
-remains unfrozen. The exposed phase adapter does not activate C or satisfy
-whole-product acceptance.
+remains unfrozen. Preparation and the exposed phase adapter do not activate C
+or satisfy whole-product acceptance.
 
 ## Work packages and remaining gates
 

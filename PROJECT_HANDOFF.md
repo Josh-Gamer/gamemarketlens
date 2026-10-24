@@ -220,7 +220,11 @@ evidence and synthetic-root limits. The owned job service now exposes an inactiv
 phase adapter, preserving saved gaps, pauses, exact clocks and unknown commits.
 141 focused cases, five-file Ruff/format and eight-file typing pass; its storage
 double checks do not replace native application-role proof or whole-worker routing.
-Original-only progression, later handoffs, expiry/recovery/admin owners, custody
+Original-only preparation and post-C reopening now preserve eligible root
+evidence, verified news absence and the original operation without recollection.
+117 distinct focused cases, four-file Ruff/format and seven-file typing pass;
+the topic retains fixture failures and the synthetic-storage boundary.
+Whole-worker routing, later handoffs, expiry/recovery/admin owners, custody
 and the successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
