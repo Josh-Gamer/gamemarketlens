@@ -120,11 +120,16 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             assert reopened.status_code == 200
             response = await client.post(
                 path + "/pdf",
-                headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf},
+                headers={
+                    **SAME_ORIGIN,
+                    "X-GMI-CSRF": csrf,
+                    "X-GML-News-SHA256": "none",
+                },
                 json={},
             )
             assert response.status_code == 200, response.text[:200]
             assert response.headers["content-type"] == "application/pdf"
+            assert response.headers["x-gml-news-sha256"] == "none"
             assert response.headers["content-length"] == str(len(response.content))
             title = joint_original.report.research_object.title
             date = joint_original.report.generated_at.date().isoformat()
@@ -142,7 +147,7 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             pdf = PdfReader(io.BytesIO(response.content))
             assert len(pdf.pages) > 10
             assert pdf.metadata is not None
-            assert "gamemarketlens-joint-a4-v30" in (pdf.metadata.creator or "")
+            assert "gamemarketlens-joint-a4-v31" in (pdf.metadata.creator or "")
             finding_rows: list[float] = []
 
             def finding_position(

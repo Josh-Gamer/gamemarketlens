@@ -52,6 +52,9 @@ async function mount(options: {
         created_at: "2026-10-08T00:00:00Z", last_seen_at: "2026-10-08T00:00:00Z",
         idle_expires_at: "2026-10-08T00:30:00Z", absolute_expires_at: "2026-10-08T04:00:00Z"
       } }));
+    if (path === "/api/v1/reports/" + id + "/news") return Promise.resolve(json({
+      report_id: id, original_sha256: detail.artifacts.json.sha256, news: null
+    }));
     if (path === "/api/v1/reports/" + id + "/strategy") {
       expect(init?.method).toBe("GET");
       return options.read ? options.read() : Promise.resolve(json(data));
@@ -71,7 +74,7 @@ async function mount(options: {
       "Content-Type": "application/pdf", "Content-Length": String(pdfBytes.length),
       "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
       "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store",
-      "X-GML-Strategy-SHA256": expectedHash
+      "X-GML-Strategy-SHA256": expectedHash, "X-GML-News-SHA256": "none"
     } }));
   });
   vi.stubGlobal("fetch", fetcher);

@@ -218,7 +218,7 @@ def verify(resources, output, cases):
                     ]
                     assert stages.count("NewsEventDraft") == (mode != "all-failed")
                     assert stages.count("NewsEventReview") == (
-                        mode in {"timeout", "strategy-invalid"}
+                        mode in {"timeout", "first-timeout", "strategy-invalid"}
                     )
                     if mode == "model-invalid":
                         assert saved is None
@@ -227,14 +227,23 @@ def verify(resources, output, cases):
                         outcome = SavedNewsOutcome.model_validate_json(bytes(saved))
                         assert outcome.original == attempt.original
                         assert len(outcome.collection) == 2
-                        if mode == "timeout":
-                            assert fixtures.timed_out == [fixtures.itad.app_id + 1]
+                        if mode in {"timeout", "first-timeout"}:
+                            blocked_index = 0 if mode == "first-timeout" else 1
+                            blocked_app = fixtures.itad.app_id + blocked_index
+                            assert fixtures.timed_out.count(blocked_app) == 1
                             assert outcome.outcome.kind == "reviewed"
                             assert len(outcome.outcome.artifact.records) == 1
-                            failed = outcome.collection[1].outcome
+                            failed = outcome.collection[blocked_index].outcome
                             assert failed is not None
                             assert failed.kind == "transport_failure"
                             assert failed.reason == "news_timeout"
+                            survivor = outcome.collection[1 - blocked_index]
+                            assert survivor.outcome is not None
+                            assert survivor.outcome.kind == "projection"
+                            record = outcome.outcome.artifact.records[0]
+                            assert record.request.steam_app_id == (
+                                fixtures.itad.app_id + 1 - blocked_index
+                            )
                         elif mode == "all-failed":
                             assert outcome.outcome.kind == "no_evidence"
                             assert attempt.news_absence is not None
@@ -325,10 +334,22 @@ def main():
     parser.add_argument(
         "--case",
         action="append",
-        choices=("timeout", "all-failed", "model-invalid", "strategy-invalid"),
+        choices=(
+            "timeout",
+            "first-timeout",
+            "all-failed",
+            "model-invalid",
+            "strategy-invalid",
+        ),
     )
     args = parser.parse_args()
-    cases = args.case or ["timeout", "all-failed", "model-invalid", "strategy-invalid"]
+    cases = args.case or [
+        "timeout",
+        "first-timeout",
+        "all-failed",
+        "model-invalid",
+        "strategy-invalid",
+    ]
     assert len(cases) == len(set(cases))
     if not args.child:
         result = subprocess.run(

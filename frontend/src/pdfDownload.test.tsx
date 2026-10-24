@@ -30,6 +30,19 @@ it("requests only the fixed CSRF-protected PDF operation and preserves exact byt
   }]);
 });
 
+it.each([null, "a".repeat(64)])("binds an independently saved C revision %s without another model request", async hash => {
+  const bound = { ...headers, "X-GML-News-SHA256": hash ?? "none" };
+  const fetcher = vi.fn().mockResolvedValueOnce(new Response(bytes, { headers: bound }))
+    .mockResolvedValueOnce(new Response(bytes, { headers }))
+    .mockResolvedValueOnce(new Response(bytes, { headers: { ...bound, "X-GML-News-SHA256": "b".repeat(64) } }));
+  vi.stubGlobal("fetch", fetcher);
+  expect((await transport().pdf(id, permit(), undefined, undefined, undefined, hash)).ok).toBe(true);
+  expect(fetcher.mock.calls[0][1].headers["X-GML-News-SHA256"]).toBe(hash ?? "none");
+  expect((await transport().pdf(id, permit(), undefined, undefined, undefined, hash)).ok).toBe(false);
+  expect((await transport().pdf(id, permit(), undefined, undefined, undefined, hash)).ok).toBe(false);
+  expect(fetcher.mock.calls.map(([path]) => path)).toEqual(Array(3).fill('/api/v1/reports/' + id + '/pdf'));
+});
+
 it.each(Object.keys(headers))("rejects a PDF with invalid %s", async (name) => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: { ...headers, [name]: "invalid" } })));
   expect(await transport().pdf(id, permit())).toMatchObject({ ok: false });
@@ -52,6 +65,9 @@ async function mountPdf(next: () => Promise<Response>) {
   } };
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     void init;
+    if (String(input) === "/api/v1/reports/" + id + "/news") return Promise.resolve(new Response(
+      JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256, news: null },
+        warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     if (String(input) === "/api/v1/reports/" + id + "/strategy") return Promise.resolve(new Response(
       JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256,
         state: "closed", attempt_id: null, saved_attempt_id: null, execution_available: false,
@@ -69,7 +85,10 @@ async function mountPdf(next: () => Promise<Response>) {
     }
     expect(String(input)).toBe(`/api/v1/reports/${id}/pdf?language=en&revision=` + languageRevision(1));
     return next().then(response => {
-      if (response.status === 200) response.headers.set("X-GML-Strategy-SHA256", "none");
+      if (response.status === 200) {
+        response.headers.set("X-GML-Strategy-SHA256", "none");
+        response.headers.set("X-GML-News-SHA256", "none");
+      }
       return response;
     });
   });

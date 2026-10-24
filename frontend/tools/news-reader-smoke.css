@@ -1,0 +1,3 @@
+.news-fixture-controls { padding: 1rem; overflow-wrap: anywhere; }
+.news-fixture-controls label { display: inline-block; margin: .4rem; }
+.news-fixture-main { max-width: 76rem; margin: auto; padding: 1rem; }

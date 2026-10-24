@@ -137,6 +137,9 @@ it("reopens a saved translation without POST and verifies the canonical original
   const pdf = new TextEncoder().encode("%PDF-1.7 synthetic translated PDF");
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input); reads.push({ path, method: init?.method ?? "GET" });
+    if (path === "/api/v1/reports/" + id + "/news") return json({
+      report_id: id, original_sha256: saved.artifacts.json.sha256, news: null
+    });
     if (path === "/api/v1/reports/" + id + "/strategy") return json({
       report_id: id, original_sha256: saved.artifacts.json.sha256, state: "closed",
       attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null
@@ -154,6 +157,7 @@ it("reopens a saved translation without POST and verifies the canonical original
     expect(path).toBe("/api/v1/reports/" + id + "/pdf?language=zh-CN&revision=00000000-0000-0000-0000-000000000001");
     return new Response(pdf, { headers: {
       "Content-Type": "application/pdf", "Content-Length": String(pdf.length), "X-GML-Strategy-SHA256": "none",
+      "X-GML-News-SHA256": "none",
       "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
       "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store"
     } });

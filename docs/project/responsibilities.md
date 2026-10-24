@@ -14,8 +14,10 @@ The October5 approved [R4/R6 strategic research expansion](evidence-grounded-str
 adds bounded product agents, evidence-backed analysis and calculated Web/PDF
 figures. A's primary record owns local acceptance and failures; the
 [current handoff](../../PROJECT_HANDOFF.md) owns material CI and delivery.
-B–E remain open. This is not a restart of the completed 30 items or cancelled
-research batches. Ordinary account admission, owner export/full closure,
+A/B formal adoption is recorded in the [normal-flow receipt](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18);
+later queue-path gaps remain separate. C/D integration and E acceptance remain
+open. This is not a restart of the completed 30 items or cancelled research batches.
+Ordinary account admission, owner export/full closure,
 current recovery, three-nondeveloper/four-game Gate2 and exact Release duties
 remain independent; eight existing test-account exemptions are preserved.
 

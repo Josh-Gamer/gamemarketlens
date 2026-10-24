@@ -39,7 +39,10 @@ class NewsSources(Sources):
                 app = int(request.url.params["appid"])
                 assert app in {self.itad.app_id, self.itad.app_id + 1}
                 self.news_calls.append((self.mode, app))
-                if self.mode == "timeout" and app == self.itad.app_id + 1:
+                blocked = (self.mode == "timeout" and app == self.itad.app_id + 1) or (
+                    self.mode == "first-timeout" and app == self.itad.app_id
+                )
+                if blocked:
                     try:
                         await asyncio.Event().wait()
                     finally:

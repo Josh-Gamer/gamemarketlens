@@ -28,6 +28,8 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.news import evidence as news_evidence
+from game_market_intel.publication.news import section as news_section
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.publication.reading_notes import label as reading_label
 from game_market_intel.publication.strategy import evidence as strategy_evidence
@@ -940,6 +942,9 @@ class _Layout:
                 self.ensure(TOP - BOTTOM)
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             strategy_section(self, section.key)
+            news_section(self, section.key)
+            if self.p.news is not None and section.key == "recent_developments":
+                continue
             if (
                 self.p.strategy is not None
                 and self.p.strategy.executive_finding_ids
@@ -1134,6 +1139,7 @@ class _Layout:
                 destination="reading-notes-overview",
             )
         strategy_evidence(self)
+        news_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
             self.copy(
@@ -1388,6 +1394,17 @@ class _Layout:
             expected |= {"strategy-" + c.conflict_id for c in self.p.strategy.conflicts}
         if any(block.supporting_detail for s in self.p.sections for block in s.blocks):
             expected.add("critic-details")
+        if self.p.news is not None:
+            expected |= {"news-coverage", "news-original"}
+            expected |= {
+                "news-evidence-" + row.evidence.evidence_id
+                for row in self.p.news.presentation.evidence
+            }
+            expected |= {
+                prefix + row.event.event_id
+                for row in self.p.news.presentation.events
+                for prefix in ("news-event-", "news-review-")
+            }
         if not expected.issubset(self.anchors):
             raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()

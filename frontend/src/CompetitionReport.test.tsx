@@ -35,6 +35,9 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
         session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-10-08T00:00:00Z",
         last_seen_at: "2026-10-08T00:00:00Z", idle_expires_at: "2026-10-08T00:30:00Z",
         absolute_expires_at: "2026-10-08T04:00:00Z" } }));
+    if (path === "/api/v1/reports/" + id + "/news") return Promise.resolve(envelope({
+      report_id: id, original_sha256: detail.artifacts.json.sha256, news: null
+    }));
     if (path === "/api/v1/reports/" + id + "/strategy") return Promise.resolve(envelope(invalid ?
       { ...data, analysis: { ...projection, version: "unknown" } } : data));
     if (path === "/api/v1/reports") return Promise.resolve(envelope(historyPage([detail])));

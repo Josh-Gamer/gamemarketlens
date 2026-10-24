@@ -4,16 +4,20 @@ Status: current capability/evidence interpretation. [Joint acceptance](../projec
 owns the bounded September26,2026 Hollow Knight observation and failures.
 [Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts.
 
-The approved [strategic research A slice](../project/evidence-grounded-strategic-research.md)
-currently reuses explicitly selected owner-bound saved facts for two bounded
-analysis/review roles and deterministic figures. Its local synthetic evidence
-and failures are recorded there; [current handoff](../../PROJECT_HANDOFF.md)
-owns delivery status. New source/model use is not adopted in production.
-Dated comparable price bars are snapshots, not ITAD price history; the positioning
-matrix retains source wording, not measured market fit. Multi-subject acquisition,
-Steam News, Tavily, commercial metrics and on-demand tracking remain later work.
-New-use model/display/export permissions are checked independently; current
-six-source acquisition and live/public limitations below are preserved.
+[Strategic research and multi-subject comparison](../project/evidence-grounded-strategic-research.md)
+reuse owner-bound evidence, bounded analysis/review roles and deterministic
+figures. A/B are adopted within the [formal acceptance scope](../project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18);
+the runtime baseline owns current policy and rights. ITAD history shows observed
+price changes, not continuous availability or time-weighted averages. Positioning
+retains source wording and does not measure market fit or prove commercial rivalry.
+
+The C path supports bounded Steam News collection, saved event review, independent
+Web/PDF reading and source-scoped failure handling. It remains inactive in
+production pending its separate adoption and real acceptance; offline evidence
+does not establish complete C coverage. Tavily/web material, commercial metrics
+and on-demand changes retain their separate integration and acceptance work.
+Model/display/export permissions are checked independently; existing acquisition,
+custody and live/public limitations below remain.
 
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.

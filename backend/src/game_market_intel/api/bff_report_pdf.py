@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import threading
 from contextlib import ExitStack
 from functools import partial
@@ -29,11 +30,13 @@ from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.durable_artwork_pdf import DurablePdfArtwork
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit, from_joint
+from game_market_intel.publication.news import PublicationNews
 from game_market_intel.publication.private_saved_visual import (
     PrivateSavedVisualDelivery,
 )
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.news_presentation import present_news
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
@@ -53,6 +56,7 @@ def _pdf(
     cancelled: threading.Event,
     selection: LanguageSelection | None = None,
     strategy_hash: str | None = None,
+    news_hash: str | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -115,12 +119,65 @@ def _pdf(
             and strategic.original != detail.report_json_bytes
         ):
             raise PdfCancelled()
+        news_service = runtime.strategy.news if runtime.strategy is not None else None
+        news_view = (
+            news_service.read(context.user_id, report_id)
+            if news_service is not None
+            else None
+        )
+        saved_news = news_view.saved if news_view is not None else None
+        current_news_hash = saved_news.sha256 if saved_news is not None else "none"
+        if (
+            news_hash is not None
+            and news_hash != current_news_hash
+            or news_view is not None
+            and news_view.original != detail.report_json_bytes
+        ):
+            raise PdfCancelled()
+
+        def check_news() -> None:
+            if cancelled.is_set():
+                raise PdfCancelled()
+            checked = guard.authorize(metadata, business_activity=False)
+            if (
+                type(checked) is not SessionMutationAuthorizationResult
+                or checked.outcome != "authorized"
+                or type(checked.context) is not SafeAuthenticatedSessionContext
+                or checked.context.user_id != context.user_id
+                or checked.context.session_id != context.session_id
+                or checked.context.credential_digest != context.credential_digest
+                or checked.context.policy_version != context.policy_version
+            ):
+                raise SessionAuthorizationRequired()
+
+        news_projection = (
+            present_news(
+                saved_news,
+                owner_user_id=context.user_id,
+                channel="pdf",
+                now=runtime.pdf_clock(),
+                check=check_news,
+            )
+            if saved_news is not None
+            else None
+        )
         with runtime.pdf.lease(cancelled), ExitStack() as visual_scope:
             publication = from_joint(
                 detail.report_json_bytes,
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
+                news=(
+                    PublicationNews(
+                        report_id=report_id,
+                        original_sha256=hashlib.sha256(
+                            detail.report_json_bytes
+                        ).hexdigest(),
+                        presentation=news_projection,
+                    )
+                    if news_projection is not None
+                    else None
+                ),
                 strategy=(
                     present_strategy(saved_strategy, now=runtime.pdf_clock())
                     if saved_strategy is not None
@@ -209,6 +266,22 @@ def _pdf(
                     current_strategy.saved.artifact.bundle.require_retained(
                         runtime.pdf_clock()
                     )
+            if news_service is not None:
+                latest_news = news_service.read(current.user_id, report_id)
+                if latest_news != news_view:
+                    raise PdfCancelled()
+                if (
+                    latest_news.saved is not None
+                    and present_news(
+                        latest_news.saved,
+                        owner_user_id=current.user_id,
+                        channel="pdf",
+                        now=runtime.pdf_clock(),
+                        check=check_news,
+                    )
+                    != news_projection
+                ):
+                    raise PdfCancelled()
             if translated is not None and selection is not None:
                 assert runtime.translation is not None
                 selected = runtime.translation.read(
@@ -239,6 +312,7 @@ def _pdf(
                 {
                     "Content-Type": "application/pdf",
                     "X-GML-Strategy-SHA256": current_hash,
+                    "X-GML-News-SHA256": current_news_hash,
                     "Content-Length": str(len(data)),
                     "Content-Disposition": pdf_disposition(
                         publication.title,
@@ -273,6 +347,19 @@ async def download_pdf(
     *,
     selection: LanguageSelection | None = None,
 ) -> Response:
+    news_hashes = request.headers.getlist("x-gml-news-sha256")
+    if (
+        len(news_hashes) > 1
+        or news_hashes
+        and (
+            news_hashes[0] != "none"
+            and (
+                len(news_hashes[0]) != 64
+                or any(c not in "0123456789abcdef" for c in news_hashes[0])
+            )
+        )
+    ):
+        raise common.RejectedRequest()
     hashes = request.headers.getlist("x-gml-strategy-sha256")
     if (
         len(hashes) > 1
@@ -297,6 +384,7 @@ async def download_pdf(
                 cancelled,
                 selection,
                 hashes[0] if hashes else None,
+                news_hashes[0] if news_hashes else None,
             ),
         )
     )

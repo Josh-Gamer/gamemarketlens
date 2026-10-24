@@ -2426,6 +2426,21 @@ Independent final readback matches both frozen hashes and five empty C tables.
 pass Ruff/format and13 source/test files pass strict typing. Prior six-root-source,
 sole-substantive-survivor and no-evidence-refusal checks remain applicable.
 
+The later first-source ordering check (`gml-c-first-source-6f84ca2384bc`)
+adds the opposite blocked position to the same protected HTTP/worker verifier.
+The first C transport naturally expires at the unchanged eight-second source
+limit; the next source supplies the one retained, reviewed event. Normal saved
+reads, foreign-owner refusal and replay pass. Independent read-only SQL confirms
+one completed root/success,139700 synthetic nano-USD spent, zero held/active
+execution and purged terminal inputs. No real provider/model calls occurred.
+The external reader's initial import-path failure was corrected without
+regeneration. Initial formatting feedback and an incorrectly scoped optional
+mypy invocation over untyped verifier tools are retained; the latter is not a
+`src tests` gate result. Final two-file lint/format pass; existing required typing
+evidence is reused and complete material CI remains pending. The owned database,
+volume and empty network were removed only after logs/readback were retained.
+Natural product expiry/OS restart are not covered by this source-deadline proof.
+
 Retain native01 strict-fixture preparation failure, native02 missing collection
 grant, native03 deadline propagation, native04 internal-helper denial and native05
 replay comparison failure with their readbacks. Initial typing/format and local
@@ -2544,6 +2559,199 @@ acceptance, natural expiry/OS restart and live acceptance remain open; full suit
 NOT RERUN — material CI-owned at coherent delivery. This is a local feature
 checkpoint, not a main push, actual CI result or production adoption.
 
+### C web reader integration — October24 UTC, acceptance pending
+
+Implementation work in progress after the owned C read checkpoint; no production
+change or real source/model request. The protected reader now independently
+requests saved C with a 30-second response bound and no automatic retry. Root
+content remains visible while that read waits or fails. Manual retry is read-only;
+report/hash binding and hard session invalidation discard stale private results.
+
+New event cards distinguish reported plans, reported occurrences and undetermined
+status. Source calendar precision is preserved separately from article publication
+and excerpt retrieval. Source failures, missing identity, withheld/rejected events
+and incomplete review stay scoped to C. Event/excerpt links restore focus; earlier
+root observations remain expandable rather than competing with later saved events.
+The native simulated worker's strategy-failure output supplies the reader fixture;
+the extra dated preview is a labelled presentation-only extension.
+
+Focused verification: the first five-file run had 56 passes and two new harness
+failures (visibility checked during initial session revalidation, and a timeout).
+The harness now uses the product's session provider/preserved-reading boundary,
+awaits initial authentication and scopes DOM queries. Its next run exposed an
+incorrect test premise that every saved read uses GET: existing saved artwork
+presentation uses an explicitly read-only POST. That mock/assertion was corrected
+without changing product behavior, timeouts or retries. Two affected files then
+passed9 tests; after the original-notes wrapper, news/owned-strategy files pass23.
+Counts overlap. Initial wire/transport/compatibility results remain valid. Typecheck
+and production build pass; the existing large-chunk advisory remains. The initial
+TypeScript closure-narrowing errors were corrected with local narrowed bindings.
+
+Browser fixture renders on loopback with three languages, themes, source-failure,
+C absence and read-error modes. The earlier Windows Computer Use policy stop
+remains recorded in gml-c-web-reader-aca683fa-e781-44dc-8502-666f3b5f829d.
+On October24 UTC a later connected Chrome tab loaded successfully at
+http://127.0.0.1:19811/tools/news-reader-smoke.html. It is retained for user-assisted
+100% then200% confirmation; those initial screenshots had **unconfirmed zoom**.
+The later reader checkpoint below records completed three-language keyboard,
+320/390/640 reflow and user-confirmed100%/200% acceptance.
+The TOC now reports saved event count or saved coverage notes instead of applying
+the old base chapter's absence status to later C evidence.
+
+The v31 PDF implementation independently reads the owned C snapshot, binds its
+exact saved digest and root, projects only export-permitted evidence, and repeats
+authorization/custody/version checks before releasing bytes. The browser binds a
+known C revision; a pending/failed Web C read does not itself disable PDF export.
+A failed independent server read is not silently exported as absent C. Ordinary
+source failures preserve other event evidence; C absence retains the base report.
+Existing six blocked-source, six sole-substantive-survivor and no-evidence proofs
+remain applicable. No extra source/model request or production change occurred.
+
+Three-language PDFs retain precise source dates, compact linked references, scoped
+source outcomes and AI review. Inspection found that old base chapter absence
+wording competed with saved events: those original observations now remain in a
+linked appendix, with explicit historical scope. Original bytes and references
+remain intact. Poppler PNG inspection covers the affected body/evidence/original
+appendix pages7/10/11 in all three languages; fixtures are synthetic, not real
+translation-quality or live supplier acceptance.
+
+Evidence: gml-c-pdf-reader-e561f52f-27bc-4154-95b7-cde94139e029. PDF compatibility
+passes64 tests; after the scoped appendix change, the13 affected C tests pass
+again, reusing51 unchanged cases. Eight C release checks and14 existing B read/
+export checks pass separately. Frontend four-file checks pass61; protected build,
+affected Ruff/format and focused typing pass. Counts overlap older runs. Retained
+failed runs include an invalid language fixture, the new renderer's wrong Wording
+accessor, a whitespace-extraction assertion, an incorrect source-row index in the
+new release test and reused loop-variable typing. Corrections preserve production
+protections; release assertions now execute outside the caught render callback.
+No timeout, retry, worker or product-success rule changed.
+
+Required browser acceptance is now recorded below alongside the bounded restart
+and expiry proofs. Complete suites are NOT RERUN — actual material CI-owned at
+coherent delivery. Natural whole-product expiry and real acceptance remain open.
+Production stays SC42 with C inactive; no migration, activation or closed live
+window was reopened.
+
+### Saved C OS restart and natural lease recovery — October24 UTC
+
+Evidence `gml-c-restart-ff1dccb8cff7` extends the existing isolated Linux
+queue harness, using its unchanged one-CPU/two-GiB app, private network and real
+SC43 PostgreSQL. Provider transports remain fictional. The first C source reaches
+the existing eight-second deadline; the other supplies one reviewed event.
+After genuine C publication, the app is killed before strategic dispatch. Its
+original worker lease naturally expires before a fresh app starts; no database
+clock, lease, phase deadline, timeout or retry rule is modified.
+
+Protected reads before continuation and after completion retain the same original
+and C hashes. The new worker performs only the remaining strategy and language
+calls. Across all app processes there are two C source attempts and seven unique
+expected model boundaries; no source/root/C call is repeated. Task replay,
+foreign-owner refusal, fixed execution clocks and terminal input clearing pass.
+Fresh independent read-only SQL confirms one complete success,139700 synthetic
+nano-USD spent, zero held risk and active execution. The final checkpoint retains
+all completed phases. This closes saved-C OS-kill/natural-worker-lease recovery
+only; product/model deadline expiry and uncertain in-flight C recovery remain open.
+
+The original driver exits1 at its final expected-model-list assertion because it
+omitted the planned translation. The frozen plan, typed settled language receipt
+and existing normal-phase code establish that this seventh call is required.
+The list is corrected; a separate read-only checker applies the corrected exact
+list to retained process logs and cross-checks the same stored report, C artifact,
+clocks, task events and accounting. It passes without regeneration or changed
+product rules. Keep the original failed log and both readbacks; do not relabel the
+original invocation green. Initial new-file formatting feedback is also retained.
+Final three-verifier Ruff/format checks pass. No production/runtime change,
+dependency installation, real collection/model call, main push or CI ran.
+
+Owned containers, volume and both empty networks were removed after readback;
+all diagnostic evidence remains. The broader C browser, deadline/uncertainty,
+commercial-adapter and real-adoption gates remain open. Earlier dated statements
+that all OS restart coverage was absent are superseded only for this saved-C case.
+
+### In-flight C loss and natural model expiry — October24 UTC
+
+Evidence `gml-c-uncertain-0d3762eee576` reuses the same isolated SC43/Linux
+harness and its one-CPU/two-GiB app. The first C source reaches its existing
+eight-second deadline; the second still reaches the C draft. The app is killed
+inside that fictional provider call before any response is retained. Normal
+restart releases the expired worker lease and keeps the request recovering until
+the unchanged model permit expires. No clock, timeout, retry, permission, fee
+rule or product implementation was changed to obtain the outcome.
+
+The driver and fresh independent read-only SQL both pass. Exact request
+`bb9610da-8d94-4f46-956d-374f51f5762f` retains root
+`report-1d07f2751052` with unchanged artifacts. Protected root reads work during
+recovery and after closure; absent C reads are explicit, other owners receive404.
+The final task is partial with an unconfirmed C dispatch, one paid product attempt
+and zero complete successes. Known synthetic spending remains39700 nano-USD;
+242788000 nano-USD of unknown draft liability remains isolated,236644000 of
+undispatched review reservation is released, and active execution becomes zero.
+Remaining uncalled phases are cancelled, terminal inputs cleared, replay does
+not dispatch or change accounting. These are fictional test amounts, not new
+production consumption.
+
+Across app processes there are exactly two C source boundaries, the two original
+model boundaries and one C-draft boundary. No C review, strategy or translation
+call is invented. Product/model clocks are unchanged. The model deadline is
+19:26:50.165182UTC and terminal closure19:26:51.248047UTC; the fixed product
+deadline remains20:18:18.583379UTC. This proves natural model-permit expiry and
+uncertain C closure, not whole-product deadline expiry or late supplier-response
+reconciliation. It extends only the corresponding missing scope of the previous
+saved-C restart checkpoint.
+
+All three verifier files pass Ruff and formatting. The retained run's281.716s
+field includes recovery waiting, final reads, replay and app shutdown; it is not
+a pure provider/deadline duration. The verifier field is renamed
+`recovery_observation_seconds` to state that scope, with static checks repeated;
+the passing workload is not rerun for this metadata-only naming change. Original
+logs/results and execution-code hashes remain. Five owned containers, the local
+volume and both empty networks were removed only after independent readback.
+No live provider/model, production migration/configuration, dependency install,
+main push or CI was performed.
+
+### C reader100% and reflow checkpoint — October24 UTC
+
+On the user-confirmed100% Chrome tab460320521 at
+`http://127.0.0.1:19811/tools/news-reader-smoke.html`, the agent checked English,
+Simplified and Traditional Chinese, light/dark cards, a preserved event after
+one source times out, the expanded precise timeout reason, and keyboard entry
+to source evidence and return to the recent-events section. Planned month-only
+dates remain distinct from occurrence, publication and retrieval times.
+
+All-source absence, read failure and historical-without-C states remain distinct
+in all three languages; independent pricing/report content remains present.
+Nine320/390/640 CSS-pixel/language combinations have no horizontal overflow;
+representative narrow event cards, evidence controls and long source links were
+visually checked. Temporary viewport overrides were reset. Console warnings and
+errors are empty. Evidence is in `gml-c-web-reader-aca683fa-e781-44dc-8502-666f3b5f829d`
+as `oct24-browser100.json` and correctly named JPEG screenshots; these are not
+native PNG or real200% proof. One exact-label locator miss was corrected against
+the observed control label, without changing the app.
+
+After the user's same-tab Chrome200% confirmation, English, Simplified and
+Traditional event cards, source-timeout coverage, month precision and independent
+read failure were visually checked. Keyboard evidence entry/return and coverage
+disclosure passed. Desktop viewport overrides stayed reset; innerWidth768,
+client/scrollWidth760 and devicePixelRatio2.5 support the confirmed zoom, with no
+horizontal overflow or console warning/error. The new `oct24-browser200.json`
+and six correctly named JPEG captures remain beside the100% evidence. This is
+pre-delivery local acceptance, not production or full C acceptance.
+
+The additional `test_news_product_expiry.py` passes9 cases: saved reviewed,
+no-evidence and identity-absence outcomes across planned/claimed/dispatched next
+stages. Exact product-deadline expiry retains root/C custody, releases only
+undispatched reservations, preserves unknown dispatched risk and counts no
+complete success; replay is idempotent. Closed-journal reopening uses sealed
+saved bytes without a provider or new execution. These are typed domain and
+owned-reader tests with UoW doubles, not SQL fencing or natural whole-worker
+product expiry. Evidence `gml-c-expiry-boundary-ebf6a873-3b45-4365-b872-ccd28ea37c43`
+retains the9-case pytest/JUnit pass and strict three-file typing pass. Initial
+format feedback, an incorrect distribution-name preflight and two mypy import
+root failures remain recorded; corrected exact worktree/source-root checks pass
+without installs, relaxed assertions or ignored imports. Complete material CI,
+natural whole-worker product expiry, full C scope including commercial adapters,
+and production/live adoption remain open.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints
@@ -2553,7 +2761,7 @@ above retain their original dates and do not undo later A/B acceptance.
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
 | B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
-| C — events, web material and commercial adapters | Preparatory components delivered with the recorded offline checks. Durable admission, current-policy composition, product publication/readers and real acceptance remain open; see the integration recheck above. |
+| C — events, web material and commercial adapters | Bounded Steam News durable execution, publication and Web/PDF readers have recorded offline evidence. Full web/commercial integration, natural whole-product expiry and production/live acceptance remain open; see the checkpoints above. |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 

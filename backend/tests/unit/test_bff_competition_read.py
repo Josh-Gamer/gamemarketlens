@@ -142,6 +142,7 @@ def runtime(saved: ModelOwner) -> Mock:
         lambda _: unit(saved), clock=lambda: saved.clock
     )
     result.strategy.service.available_plan = Mock(return_value=None)
+    result.strategy.news = None
     result.pdf_clock.return_value = saved.clock
     return result
 
@@ -274,7 +275,7 @@ def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
     assert len(captured) == 1
     publication = captured[0]
     assert isinstance(publication, Publication)
-    assert publication.template_version == "gamemarketlens-joint-a4-v30"
+    assert publication.template_version == "gamemarketlens-joint-a4-v31"
     assert isinstance(publication.strategy, CompetitionPresentation)
     assert publication.strategy == present_strategy(analysis, now=saved.clock)
     assert publication.strategy.history_figures

@@ -1,0 +1,182 @@
+{
+  "version": "news-reader-v1",
+  "saved_sha256": "4b641b4f845f15a15533bf2c5d5cf620769e9462f43b051c726e4d723a82822d",
+  "completed_at": "2026-10-24T17:47:22.189031Z",
+  "state": "reviewed",
+  "collection": [
+    {
+      "subject_id": "subject-0",
+      "steam_app_id": 123456,
+      "publication_window_start": "2026-09-24T17:47:14.596089Z",
+      "publication_window_end": "2026-10-24T17:47:14.596089Z",
+      "requested_items": 2,
+      "state": "received",
+      "reason": null,
+      "permitted_excerpt_count": 1,
+      "visible_excerpt_count": 1
+    },
+    {
+      "subject_id": "igdb-1951",
+      "steam_app_id": 123457,
+      "publication_window_start": "2026-09-24T17:47:14.596089Z",
+      "publication_window_end": "2026-10-24T17:47:14.596089Z",
+      "requested_items": 2,
+      "state": "received",
+      "reason": null,
+      "permitted_excerpt_count": 1,
+      "visible_excerpt_count": 1
+    }
+  ],
+  "identity_gaps": [],
+  "events": [
+    {
+      "event": {
+        "event_id": "event-0",
+        "subject_id": "igdb-1951",
+        "title": {
+          "en": "Retained update.",
+          "zh_cn": "已保存动态。",
+          "zh_tw": "已保存動態。"
+        },
+        "summary": {
+          "en": "Retained update.",
+          "zh_cn": "已保存动态。",
+          "zh_tw": "已保存動態。"
+        },
+        "state": "undetermined",
+        "quotes": [
+          {
+            "record_sha256": "682c1809ad1d04132f47e9ff84bbbc9a9d5d6c9cf455cab26ec3ed26ec6d2bf2",
+            "text": "A fictional update adds a practice area."
+          }
+        ],
+        "occurred": null,
+        "planned": null,
+        "updated": null,
+        "relation": "none",
+        "related_event_id": null,
+        "semantic_review_required": true
+      },
+      "evidence_ids": [
+        "e-news-682c1809ad1d04132f47e9ff"
+      ],
+      "review_status": "limited",
+      "review_reason": {
+        "en": "Retained update.",
+        "zh_cn": "已保存动态。",
+        "zh_tw": "已保存動態。"
+      },
+      "interpretation": "source_reported_event",
+      "independent_fact_confirmation": false
+    },
+    {
+      "event": {
+        "event_id": "event-1",
+        "subject_id": "subject-0",
+        "title": {
+          "en": "Retained update.",
+          "zh_cn": "已保存动态。",
+          "zh_tw": "已保存動態。"
+        },
+        "summary": {
+          "en": "Retained update.",
+          "zh_cn": "已保存动态。",
+          "zh_tw": "已保存動態。"
+        },
+        "state": "undetermined",
+        "quotes": [
+          {
+            "record_sha256": "9ca3d69fd135194da0e55d2d820a22a43ffcb01bda3a7da384b94f9a7d6530da",
+            "text": "A fictional update adds a practice area."
+          }
+        ],
+        "occurred": null,
+        "planned": null,
+        "updated": null,
+        "relation": "none",
+        "related_event_id": null,
+        "semantic_review_required": true
+      },
+      "evidence_ids": [
+        "e-news-9ca3d69fd135194da0e55d2d"
+      ],
+      "review_status": "limited",
+      "review_reason": {
+        "en": "Retained update.",
+        "zh_cn": "已保存动态。",
+        "zh_tw": "已保存動態。"
+      },
+      "interpretation": "source_reported_event",
+      "independent_fact_confirmation": false
+    }
+  ],
+  "evidence": [
+    {
+      "evidence": {
+        "evidence_id": "e-news-682c1809ad1d04132f47e9ff",
+        "subject_id": "igdb-1951",
+        "source_id": "s-news-123457",
+        "source_url": "https://example.test/news/123457",
+        "attribution": "Synthetic",
+        "original_fact_id": "news-123457",
+        "locator": "/item/excerpt",
+        "section": "recent_developments",
+        "statement": "A fictional update adds a practice area.",
+        "observed_at": "2026-10-24T17:47:15.267666Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-24T17:47:15.267666Z",
+        "original_sha256": "682c1809ad1d04132f47e9ff84bbbc9a9d5d6c9cf455cab26ec3ed26ec6d2bf2",
+        "content_sha256": "15fcca92551e088fdcd280ed645e59b5bcdbc826d9f9813e0ce0456dc700b325",
+        "nature": "testimony",
+        "reading_extent": "bounded_excerpt",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      "publication_id": "news-ffee24468ef94a5cd5e015fb",
+      "source_title": "Fictional retained update",
+      "source_author": "",
+      "feed_name": "synthetic-news-feed",
+      "reported_url_kind": "external",
+      "publisher_verified": false,
+      "published_at": "2026-10-24T17:47:14Z",
+      "locally_truncated": false,
+      "capture_extent": "bounded_projection_only"
+    },
+    {
+      "evidence": {
+        "evidence_id": "e-news-9ca3d69fd135194da0e55d2d",
+        "subject_id": "subject-0",
+        "source_id": "s-news-123456",
+        "source_url": "https://example.test/news/123456",
+        "attribution": "Synthetic",
+        "original_fact_id": "news-123456",
+        "locator": "/item/excerpt",
+        "section": "recent_developments",
+        "statement": "A fictional update adds a practice area.",
+        "observed_at": "2026-10-24T17:47:14.957326Z",
+        "time_basis": "retrieved_snapshot",
+        "retrieved_at": "2026-10-24T17:47:14.957326Z",
+        "original_sha256": "9ca3d69fd135194da0e55d2d820a22a43ffcb01bda3a7da384b94f9a7d6530da",
+        "content_sha256": "15fcca92551e088fdcd280ed645e59b5bcdbc826d9f9813e0ce0456dc700b325",
+        "nature": "testimony",
+        "reading_extent": "bounded_excerpt",
+        "model_allowed": true,
+        "web_allowed": true,
+        "pdf_allowed": true
+      },
+      "publication_id": "news-271615c1370dd15799d2274d",
+      "source_title": "Fictional retained update",
+      "source_author": "",
+      "feed_name": "synthetic-news-feed",
+      "reported_url_kind": "external",
+      "publisher_verified": false,
+      "published_at": "2026-10-24T17:47:14Z",
+      "locally_truncated": false,
+      "capture_extent": "bounded_projection_only"
+    }
+  ],
+  "review_coverage": "complete_for_retained_input",
+  "excluded_events": 0,
+  "withheld_events": 0
+}

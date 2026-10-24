@@ -1,0 +1,14 @@
+.reader { min-width: 0; margin-block: 1rem; }
+.originals { margin-block: 1rem; }
+.reader:focus-visible, .reader :is(li, article):focus-visible { outline: 2px solid var(--gml-focus); outline-offset: 3px; }
+.events { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.reader article + article { margin-block-start: 1rem; }
+.reader blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 2px solid var(--gml-line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dates { display: grid; gap: .6rem; margin-block: .75rem; }
+.dates > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr); gap: .5rem; }
+.dates dt { color: var(--gml-muted); }
+.dates dd { margin: 0; overflow-wrap: anywhere; }
+.references { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin-block: .75rem; }
+.references button { border: 1px solid var(--gml-line); border-radius: var(--gml-radius); background: var(--gml-paper-raised); color: var(--gml-ink); padding: .2rem .4rem; cursor: pointer; }
+.references button:focus-visible { outline: 2px solid var(--gml-focus); outline-offset: 2px; }
+@media (max-width: 640px) { .dates > div { grid-template-columns: minmax(0, 1fr); gap: .2rem; } }

@@ -99,6 +99,7 @@ const specs = {
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  reportNews: ["GET", "/api/v1/reports/", REPORT, 0, false],
   artworkStatus: ["GET", "/api/v1/reports/", 1024, 0, false],
   prepareArtwork: ["POST", "/api/v1/reports/", 1024, 1024, false],
   executeStrategy: ["POST", "/api/v1/reports/", REPORT, SMALL, false],
@@ -146,9 +147,10 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     return base + id + action;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
-    "reportStrategy", "executeStrategy", "artworkStatus", "prepareArtwork"].includes(operation)) {
+    "reportStrategy", "reportNews", "executeStrategy", "artworkStatus", "prepareArtwork"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
     const suffix = operation === "artworkStatus" || operation === "prepareArtwork" ? "/artwork"
+      : operation === "reportNews" ? "/news"
       : operation === "createIntent" ? "/regeneration-intents"
       : operation === "reportStrategy" || operation === "executeStrategy" ? "/strategy"
       : operation === "reportTranslation" || operation === "translateReport" ? "/translation" : "";
@@ -317,7 +319,7 @@ export class BffTransport {
       // Ordinary reads retain their existing independent response limits.
       const deadline = productId !== undefined ? 1_830_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
-        operation === "reportStrategy" ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
+        operation === "reportStrategy" || operation === "reportNews" ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
@@ -426,18 +428,20 @@ export class BffTransport {
 
   async pdf(
     id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportLanguageSelection,
-    strategyHash?: string | null
+    strategyHash?: string | null, newsHash?: string | null
   ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     if (strategyHash !== undefined && strategyHash !== null && !/^[0-9a-f]{64}$/.test(strategyHash)) throw new Error("Invalid strategic revision.");
+    if (newsHash !== undefined && newsHash !== null && !/^[0-9a-f]{64}$/.test(newsHash)) throw new Error("Invalid saved news revision.");
     const query = languageQuery(selection);
     try {
       return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,
-          ...(strategyHash !== undefined ? { "X-GML-Strategy-SHA256": strategyHash ?? "none" } : {}) }
+          ...(strategyHash !== undefined ? { "X-GML-Strategy-SHA256": strategyHash ?? "none" } : {}),
+          ...(newsHash !== undefined ? { "X-GML-News-SHA256": newsHash ?? "none" } : {}) }
       }, permit, REPORT, 60_000, (response, bytes): BffReply<{ bytes: Uint8Array; filename: string | null }> => {
         if (response.status >= 400) {
           if (bytes.byteLength > SMALL || !/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid PDF error.");
@@ -448,6 +452,7 @@ export class BffTransport {
         }
         const disposition = response.headers.get("Content-Disposition");
         if (strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
+            newsHash !== undefined && response.headers.get("X-GML-News-SHA256") !== (newsHash ?? "none") ||
             response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
             !validPdfDisposition(disposition, id) ||

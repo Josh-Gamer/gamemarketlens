@@ -14,6 +14,7 @@ from game_market_intel.publication.copy import chapter_title, publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
+from game_market_intel.publication.news import PublicationNews
 from game_market_intel.publication.notes import reader_notes
 from game_market_intel.publication.reader import (
     critic_exact,
@@ -58,7 +59,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v30"] = "gamemarketlens-joint-a4-v30"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v31"] = "gamemarketlens-joint-a4-v31"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -134,10 +135,12 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v28",
         "gamemarketlens-joint-a4-v29",
         "gamemarketlens-joint-a4-v30",
+        "gamemarketlens-joint-a4-v31",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None
+    news: PublicationNews | None = None
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
@@ -174,6 +177,11 @@ class Publication(Closed):
                 or self.strategy.synthetic != self.synthetic
             ):
                 raise ValueError("Strategic publication original mismatch.")
+        if self.news is not None and (
+            self.news.report_id != self.report_id
+            or self.news.original_sha256 != self.canonical_sha256
+        ):
+            raise ValueError("News publication original mismatch.")
         strings: list[str] = []
 
         def collect(value: object) -> None:
@@ -498,6 +506,7 @@ def from_joint(
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None,
+    news: PublicationNews | None = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
@@ -780,6 +789,7 @@ def from_joint(
         if value.critic_evidence is not None
         else (),
         strategy=strategy,
+        news=news,
         claims=tuple(
             PublicationClaim(
                 key=claim.claim_id,

@@ -230,17 +230,31 @@ def prepare_server_fixture(
     capacity_accounts=None,
     model_capacity=False,
     model_slots=2,
+    news_product=False,
 ):
     from tools.verification.issuer_cutover_pg import NEW
 
+    source_type = Sources
+    if news_product:
+        from tools.verification.c_product_pipeline_fixture import (
+            NewsSources,
+            activate_news,
+        )
+
+        assert capacity_accounts is None and not model_capacity and model_slots == 2
+        source_type = NewsSources
     values = []
-    _, headers, *_ = prepare_queue(
-        resources,
-        output,
-        values_sink=values,
-        capacity_accounts=capacity_accounts,
-        model_capacity=model_capacity,
-    )
+    with patch("tools.verification.product_queue_pipeline.Sources", source_type):
+        _, headers, *_ = prepare_queue(
+            resources,
+            output,
+            values_sink=values,
+            capacity_accounts=capacity_accounts,
+            model_capacity=model_capacity,
+            news_product=news_product,
+        )
+    if news_product:
+        activate_news(resources)
     if capacity_accounts is not None:
         from tools.verification.product_queue_load_fixture import add_accounts
 
@@ -673,7 +687,9 @@ def main():
     assert args.capacity_accounts is None or args.server_fixture
     assert not args.model_capacity or args.server_fixture
     assert args.model_slots == 2 or args.model_capacity
-    assert not args.news_product or not args.server_fixture
+    assert not args.news_product or (
+        args.capacity_accounts is None and not args.model_capacity
+    )
     if not args.child:
         result = subprocess.run(
             [
@@ -717,6 +733,7 @@ def main():
                 capacity_accounts=args.capacity_accounts,
                 model_capacity=args.model_capacity,
                 model_slots=args.model_slots,
+                news_product=args.news_product,
             )
         else:
             verify(resources, args.output, news_product=args.news_product)

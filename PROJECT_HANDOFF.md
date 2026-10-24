@@ -109,7 +109,9 @@ rollback/commit, row conservation and all consumer admissions; installation does
 not activate C. The existing A/B worker compatibility evidence remains valid.
 [C's whole-worker checkpoint](docs/project/evidence-grounded-strategic-research.md#c-source-blockage-and-whole-worker-checkpoint--october24-utc)
 now proves ordinary source blockage/all-news failure isolation and preserved
-partial roots with exact fees, replay and owner isolation. It fixes an outer
+partial roots with exact fees, replay and owner isolation. The added first-source
+timeout case also completes through the next source; independent fee/save readback
+passes, with no production or live-provider change. It fixes an outer
 source deadline escaping the phase and two restricted-interface wiring gaps.
 The topic retains135 source/scheduler and46 cost passes, independent SQL readback,
 corrected verifier failures and earlier evidence.
@@ -122,8 +124,24 @@ now preserves source failure details, exact dates and permitted event/evidence
 chains. The [owned C read checkpoint](docs/project/evidence-grounded-strategic-research.md#independent-owned-c-read-checkpoint--october24-utc)
 adds protected report-level lookup independent of strategic success. Four actual
 HTTP/worker/isolated-SQL simulations and independent accounting readback pass;
-the reader digest defect and corrected evidence are retained. Web/PDF wiring,
-natural expiry/OS restart and real acceptance remain open. Work stays on
+the reader digest defect and corrected evidence are retained. The
+[C web reader work](docs/project/evidence-grounded-strategic-research.md#c-web-reader-integration--october24-utc-acceptance-pending)
+adds independent reads, scoped source/error notes, precise dates and evidence
+focus return. TOC labels now distinguish saved C. The v31 PDF preserves independent
+C through export permissions, exact digest binding and final readback; old base
+notes move to a linked appendix. Focused PDF64, C release8 and frontend61 checks
+pass with scoped follow-up and retained failures; counts overlap. Three-language
+PDF pages were visually inspected. The [reader100% checkpoint](docs/project/evidence-grounded-strategic-research.md#c-reader100-and-reflow-checkpoint--october24-utc)
+now passes three-language state distinctions, keyboard evidence return, nine
+320/390/640 reflow combinations and user-confirmed same-tab real200% inspection.
+[Saved-C restart recovery](docs/project/evidence-grounded-strategic-research.md#saved-c-os-restart-and-natural-lease-recovery--october24-utc)
+retains its corrected verifier and original failure. The added [in-flight C proof](docs/project/evidence-grounded-strategic-research.md#in-flight-c-loss-and-natural-model-expiry--october24-utc)
+passes actual process loss, natural model expiry and independent accounting:
+saved root retained, no duplicate dispatch or complete success, unknown fees kept,
+unused reservation and execution released. Nine additional typed product-expiry
+and closed-journal reader cases pass; natural whole-worker product expiry,
+commercial-adapter coverage and real acceptance remain open. Production stays
+SC42/C inactive. Work stays on
 `codex/c-phase-coverage`; these checkpoints are not material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.

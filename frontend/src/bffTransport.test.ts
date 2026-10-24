@@ -50,10 +50,10 @@ describe("protected transport bounds and browser request semantics", () => {
     expect(await transport.request("session", guard, permit())).toEqual({ ok: false,
       failure: { code: "invalid_response", status: null, outcomeUncertain: false, diagnostic: expect.objectContaining({ reason: "invalid_response", operation: "session" }) } });
   });
-  it.each(["session", "reportStrategy"] as const)("bounds a %s read that ignores AbortSignal, with no retry", async operation => {
+  it.each(["session", "reportStrategy", "reportNews"] as const)("bounds a %s read that ignores AbortSignal, with no retry", async operation => {
     vi.useFakeTimers();
     const fetcher = vi.fn(() => new Promise<Response>(() => undefined)); vi.stubGlobal("fetch", fetcher);
-    const result = transport.request(operation, guard, permit(), operation === "reportStrategy" ? { id: "report-0123456789ab" } : {});
+    const result = transport.request(operation, guard, permit(), operation !== "session" ? { id: "report-0123456789ab" } : {});
     await vi.advanceTimersByTimeAsync(30_000);
     expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout", outcomeUncertain: false,
       diagnostic: { reason: "timeout", phase: "waiting_headers", operation, deadlineMs: 30_000 } } });

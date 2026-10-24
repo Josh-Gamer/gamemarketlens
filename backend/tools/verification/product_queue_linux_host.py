@@ -29,6 +29,8 @@ FAULTS = (
     "lease_contention",
     "claim",
     "saved_original",
+    "saved_news",
+    "news_dispatched",
     "saved_strategy",
     "saved_language",
     "saved_collection",
@@ -54,6 +56,8 @@ def docker(*args: str) -> str:
 class Controller:
     def __init__(self, container: str, directory: Path, cases: str = "base") -> None:
         assert cases in (
+            "news_saved",
+            "news_uncertain",
             "source_overlap",
             "model_4",
             "model_4_locks",
@@ -166,7 +170,12 @@ class Controller:
         assert self.app is None and fault in FAULTS
         self.serial += 1
         self.app = "gmi-queue-app-" + self.suffix + "-" + str(self.serial)
-        self.launch(self.app, "tools.verification.product_queue_server", fault=fault)
+        module = (
+            "tools.verification.c_product_linux"
+            if self.cases in ("news_saved", "news_uncertain")
+            else "tools.verification.product_queue_server"
+        )
+        self.launch(self.app, module, fault=fault)
         return {"started": True}
 
     def stop(self, *, kill: bool = False) -> dict[str, Any]:
@@ -251,6 +260,10 @@ class Controller:
             module = "tools.verification.product_queue_sustained"
         if self.cases == "lease_contention":
             module = "tools.verification.product_queue_lease"
+        if self.cases == "news_saved":
+            module = "tools.verification.c_product_linux"
+        if self.cases == "news_uncertain":
+            module = "tools.verification.c_product_uncertain"
         self.launch(self.driver, module, driver=True)
         deadline = time.monotonic() + (
             1200
@@ -407,6 +420,8 @@ def main() -> None:
     parser.add_argument(
         "--cases",
         choices=(
+            "news_saved",
+            "news_uncertain",
             "source_overlap",
             "model_4",
             "model_4_locks",

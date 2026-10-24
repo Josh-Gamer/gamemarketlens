@@ -1,0 +1,505 @@
+"""Read-only C publication, with precise dates and linked retained excerpts."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Self
+
+from pydantic import model_validator
+
+from game_market_intel.publication.dates import reader_timestamp
+from game_market_intel.research_reports.news_events import NewsEventTime
+from game_market_intel.research_reports.news_presentation import NewsPresentation
+from game_market_intel.research_reports.strategy_contract import Hash, Key, Wording
+from game_market_intel.sources.itad_projection import Closed
+
+if TYPE_CHECKING:
+    from game_market_intel.publication.renderer import _Layout
+
+
+class PublicationNews(Closed):
+    report_id: Key
+    original_sha256: Hash
+    presentation: NewsPresentation
+
+    @model_validator(mode="after")
+    def exportable_chain(self) -> Self:
+        value = self.presentation
+        evidence = {row.evidence.evidence_id: row.evidence for row in value.evidence}
+        events = {row.event.event_id: row.event for row in value.events}
+        if len(evidence) != len(value.evidence) or len(events) != len(value.events):
+            raise ValueError("News publication identities must be unique.")
+        if any(not item.pdf_allowed for item in evidence.values()):
+            raise ValueError("News evidence is not permitted in PDF.")
+        for row in value.events:
+            event = row.event
+            if not set(row.evidence_ids) <= evidence.keys():
+                raise ValueError("News publication evidence is incomplete.")
+            retained = tuple(evidence[key] for key in row.evidence_ids)
+            if any(item.subject_id != event.subject_id for item in retained):
+                raise ValueError("News publication evidence subject differs.")
+            if any(
+                not any(
+                    q.record_sha256 == item.original_sha256 and q.text in item.statement
+                    for item in retained
+                )
+                for q in event.quotes
+            ):
+                raise ValueError("News publication quote is unavailable.")
+            visited = {event.event_id}
+            related = event.related_event_id
+            while related is not None:
+                if related in visited or related not in events:
+                    raise ValueError("News publication relation is incomplete.")
+                previous = events[related]
+                if previous.subject_id != event.subject_id:
+                    raise ValueError("News publication relation subject differs.")
+                visited.add(related)
+                related = previous.related_event_id
+        return self
+
+
+def _text(layout: _Layout, en: str, cn: str, tw: str) -> str:
+    language = layout.p.report_language
+    return cn if language == "zh-CN" else tw if language == "zh-TW" else en
+
+
+def _words(layout: _Layout, value: Wording) -> str:
+    return value.read(layout.p.report_language or "en")
+
+
+def _subject(layout: _Layout, subject_id: str) -> str:
+    if layout.p.strategy:
+        for subject in layout.p.strategy.scope.subjects:
+            if subject.subject_id == subject_id:
+                return subject.title
+    assert layout.p.news is not None
+    for source in layout.p.news.presentation.collection:
+        if source.subject_id == subject_id:
+            return f"Steam app {source.steam_app_id}"
+    return _text(layout, "Saved subject", "已保存主体", "已儲存主體")
+
+
+def date_label(value: NewsEventTime) -> str:
+    calendar = value.calendar
+    if calendar is None:
+        return value.expression
+    text = f"{calendar.year:04d}"
+    if calendar.month is not None:
+        text += f"-{calendar.month:02d}"
+    if calendar.day is not None:
+        text += f"-{calendar.day:02d}"
+    if value.expression.strip() == text:
+        return text
+    return text + " (" + value.expression + ")"
+
+
+def section(layout: _Layout, section_id: str) -> None:
+    if layout.p.news is None or section_id != "recent_developments":
+        return
+    value = layout.p.news.presentation
+    layout.paragraph(
+        _text(
+            layout,
+            "Events reported in retained source excerpts",
+            "保留来源摘录所述的事件",
+            "保留來源摘錄所述的事件",
+        ),
+        size=12,
+        keep_after=45,
+    )
+    layout.paragraph(
+        _text(
+            layout,
+            "Plans are not completed events. Dates keep source precision; "
+            "publication and retrieval times do not establish event dates. "
+            "The excerpts do not independently verify events or publisher identity.",
+            "计划不等于已经发生。日期保留来源精度；文章发布时间与采集时间不代表事件日期。"
+            "摘录不能独立证实事件或发布者身份。",
+            "計畫不等於已經發生。日期保留來源精度；文章發布時間與擷取時間不代表事件日期。"
+            "摘錄不能獨立證實事件或發布者身分。",
+        ),
+        size=9,
+        color="#536A79",
+    )
+    if any(row.state != "received" for row in value.collection) or value.identity_gaps:
+        layout.paragraph(
+            _text(
+                layout,
+                "Coverage is limited: some sources were unavailable or lacked "
+                "verified identity. Available evidence is retained.",
+                "覆盖有限：部分来源不可用或缺少已确认身份。可用证据仍予以保留。",
+                "涵蓋有限：部分來源不可用或缺少已確認身分。可用證據仍予以保留。",
+            ),
+            size=10,
+        )
+    if not value.events:
+        layout.paragraph(
+            _text(
+                layout,
+                "No publishable event is available in this saved material. "
+                "This does not establish that no event occurred.",
+                "这批已保存资料中没有可展示的事件，不代表没有事件发生。",
+                "這批已儲存資料中沒有可展示的事件，不代表沒有事件發生。",
+            )
+        )
+    numbers = {row.evidence.evidence_id: i for i, row in enumerate(value.evidence, 1)}
+    events = {row.event.event_id: row.event for row in value.events}
+    for row in value.events:
+        event = row.event
+        layout.ensure(120)
+        status = {
+            "reported_plan": _text(
+                layout, "Reported plan", "来源所述计划", "來源所述計畫"
+            ),
+            "reported_occurrence": _text(
+                layout, "Reported occurrence", "来源称已发生", "來源稱已發生"
+            ),
+            "undetermined": _text(
+                layout, "Status undetermined", "状态未确定", "狀態未確定"
+            ),
+        }[event.state]
+        layout.paragraph(
+            _subject(layout, event.subject_id) + " / " + status,
+            size=9,
+            color=layout.accent,
+            keep_after=40,
+            destinations=("news-event-" + event.event_id,),
+        )
+        layout.paragraph(
+            _words(layout, event.title), size=12, display=True, keep_after=32
+        )
+        layout.paragraph(_words(layout, event.summary))
+        for when, label in (
+            (event.occurred, _text(layout, "Occurrence", "发生日期", "發生日期")),
+            (event.planned, _text(layout, "Planned", "计划日期", "計畫日期")),
+            (event.updated, _text(layout, "Updated", "更新日期", "更新日期")),
+        ):
+            if when is not None:
+                suffix = (
+                    ""
+                    if when.calendar
+                    else _text(
+                        layout,
+                        " (exact date not established)",
+                        "（未确定准确日期）",
+                        "（未確定準確日期）",
+                    )
+                )
+                layout.paragraph(label + ": " + date_label(when) + suffix, size=10)
+        if not any((event.occurred, event.planned, event.updated)):
+            layout.paragraph(
+                _text(
+                    layout,
+                    "The source does not establish an event date.",
+                    "来源未确定事件日期。",
+                    "來源未確定事件日期。",
+                ),
+                size=9,
+                color="#536A79",
+            )
+        if event.related_event_id:
+            related = events[event.related_event_id]
+            label = (
+                _text(
+                    layout,
+                    "Another report of: ",
+                    "同一事件的另一报道：",
+                    "同一事件的另一報導：",
+                )
+                if event.relation == "duplicate_report"
+                else _text(layout, "Revision of: ", "修订此前事件：", "修訂先前事件：")
+            )
+            layout.paragraph(
+                label
+                + _words(layout, related.title)
+                + _text(
+                    layout,
+                    " (not independent corroboration)",
+                    "（不算独立佐证）",
+                    "（不算獨立佐證）",
+                ),
+                size=10,
+                destination="news-event-" + related.event_id,
+            )
+        if row.review_status == "limited":
+            layout.paragraph(
+                _text(layout, "Evidence limitations: ", "证据限制：", "證據限制：")
+                + _words(layout, row.review_reason),
+                size=10,
+                color="#536A79",
+            )
+        # Compact, inline references point to full source/quote context.
+        from game_market_intel.publication.renderer import WIDTH, M
+
+        x = M
+        for key in row.evidence_ids:
+            if x + 34 > M + WIDTH:
+                layout.y -= 20
+                x = M
+            layout.ensure(20)
+            layout.line(
+                f"[N{numbers[key]}]",
+                x,
+                layout.y - 9,
+                9,
+                layout.accent,
+                destination="news-evidence-" + key,
+            )
+            x += 34
+        layout.y -= 24
+        layout.paragraph(
+            _text(
+                layout,
+                "AI review and quoted wording (appendix)",
+                "AI 审查与引用原文（附录）",
+                "AI 審查與引用原文（附錄）",
+            ),
+            size=9,
+            color=layout.accent,
+            destination="news-review-" + event.event_id,
+        )
+    layout.paragraph(
+        _text(
+            layout,
+            "Source coverage and reading limits (appendix)",
+            "来源覆盖与阅读限制（附录）",
+            "來源涵蓋與閱讀限制（附錄）",
+        ),
+        size=10,
+        color=layout.accent,
+        destination="news-coverage",
+        after=18,
+    )
+    layout.paragraph(
+        _text(
+            layout,
+            "Earlier base-report observations and limitations (appendix)",
+            "原报告的观察与限制（附录）",
+            "原報告的觀察與限制（附錄）",
+        ),
+        size=9,
+        color=layout.accent,
+        destination="news-original",
+    )
+
+
+def evidence(layout: _Layout) -> None:
+    if layout.p.news is None:
+        return
+    value = layout.p.news.presentation
+    layout.heading(
+        _text(
+            layout,
+            "Recent-event sources and reading limits",
+            "近期事件来源与阅读限制",
+            "近期事件來源與閱讀限制",
+        ),
+        key="news-coverage",
+    )
+    layout.paragraph(
+        _text(layout, "Saved: ", "保存时间：", "儲存時間：")
+        + reader_timestamp(value.completed_at),
+        size=9,
+    )
+    for row in value.collection:
+        state = (
+            _text(layout, "Retained", "已保留", "已保留")
+            if row.state == "received"
+            else _text(layout, "Unavailable", "不可用", "不可用")
+            if row.state == "failed"
+            else _text(layout, "Not started", "未开始", "未開始")
+        )
+        layout.paragraph(
+            _subject(layout, row.subject_id) + " / " + state, size=11, keep_after=30
+        )
+        layout.paragraph(
+            _text(layout, "Publication window: ", "文章发布窗口：", "文章發布期間：")
+            + reader_timestamp(row.publication_window_start)
+            + " - "
+            + reader_timestamp(row.publication_window_end),
+            size=9,
+        )
+        layout.paragraph(
+            _text(
+                layout,
+                "Excerpt request limit / visible excerpts: ",
+                "摘录请求上限／本导出可见摘录：",
+                "摘錄請求上限／本匯出可見摘錄：",
+            )
+            + f"{row.requested_items} / {row.visible_excerpt_count}",
+            size=9,
+        )
+        if row.reason:
+            explanation = (
+                _text(
+                    layout,
+                    "Source waiting time expired.",
+                    "来源等待超时。",
+                    "來源等待逾時。",
+                )
+                if row.reason in ("news_timeout", "source_wait_expired")
+                else _text(
+                    layout,
+                    "Source collection did not start.",
+                    "该来源采集未开始。",
+                    "該來源採集未開始。",
+                )
+                if row.state == "not_started"
+                else _text(
+                    layout,
+                    "Source collection was unavailable.",
+                    "该来源未能完成采集。",
+                    "該來源未能完成採集。",
+                )
+            )
+            layout.paragraph(
+                explanation + " (" + row.reason + ")",
+                size=9,
+                color="#536A79",
+            )
+    if value.identity_gaps:
+        layout.paragraph(
+            _text(
+                layout,
+                "Subjects without verified news identity: ",
+                "缺少已确认新闻身份的主体：",
+                "缺少已確認新聞身分的主體：",
+            )
+            + str(len(value.identity_gaps)),
+            size=10,
+        )
+    layout.paragraph(
+        _text(
+            layout,
+            "Excluded events / events withheld from this export: ",
+            "未收录事件／本导出不可展示的事件：",
+            "未收錄事件／本匯出不可展示的事件：",
+        )
+        + f"{value.excluded_events} / {value.withheld_events}",
+        size=9,
+    )
+    if value.review_coverage == "incomplete":
+        layout.paragraph(
+            _text(
+                layout,
+                "AI review did not cover all retained input.",
+                "AI 审查未覆盖全部保留输入。",
+                "AI 審查未涵蓋全部保留輸入。",
+            ),
+            size=10,
+        )
+    for index, entry in enumerate(value.evidence, 1):
+        item = entry.evidence
+        layout.ensure(120)
+        layout.paragraph(
+            f"[N{index}] " + entry.source_title,
+            size=12,
+            keep_after=40,
+            destinations=("news-evidence-" + item.evidence_id,),
+        )
+        layout.paragraph(
+            item.attribution
+            + " / "
+            + entry.feed_name
+            + (" / " + entry.source_author if entry.source_author else ""),
+            size=9,
+        )
+        layout.paragraph(
+            _text(
+                layout,
+                "Published / retrieved: ",
+                "发布／采集时间：",
+                "發布／擷取時間：",
+            )
+            + reader_timestamp(entry.published_at)
+            + " / "
+            + reader_timestamp(item.retrieved_at),
+            size=9,
+        )
+        layout.paragraph(item.statement)
+        layout.paragraph(
+            _text(
+                layout,
+                "Retained excerpt only; not a full-page capture.",
+                "仅保留摘录，并非完整页面存档。",
+                "僅保留摘錄，並非完整頁面存檔。",
+            )
+            + (
+                _text(
+                    layout, " Locally shortened.", " 已在本地截短。", " 已在本機截短。"
+                )
+                if entry.locally_truncated
+                else ""
+            ),
+            size=9,
+            color="#536A79",
+        )
+        layout.paragraph(
+            item.source_url, size=9, color=layout.accent, url=item.source_url
+        )
+        layout.paragraph(
+            _text(layout, "Return to recent events", "返回近期事件", "返回近期事件"),
+            size=9,
+            color=layout.accent,
+            destination="recent_developments",
+            after=18,
+        )
+    for review in value.events:
+        layout.ensure(100)
+        layout.paragraph(
+            _text(layout, "AI review: ", "AI 审查：", "AI 審查：")
+            + _words(layout, review.event.title),
+            size=11,
+            keep_after=32,
+            destinations=("news-review-" + review.event.event_id,),
+        )
+        layout.paragraph(_words(layout, review.review_reason), size=10, color="#536A79")
+        for quote in review.event.quotes:
+            layout.paragraph(quote.text, size=10)
+        layout.paragraph(
+            _text(layout, "Return to event", "返回事件", "返回事件"),
+            size=9,
+            color=layout.accent,
+            destination="news-event-" + review.event.event_id,
+        )
+    original = next(s for s in layout.p.sections if s.key == "recent_developments")
+    layout.ensure(100)
+    layout.heading(
+        _text(
+            layout, "Earlier base-report observations", "原报告的观察", "原報告的觀察"
+        ),
+        key="news-original",
+    )
+    layout.paragraph(
+        _text(
+            layout,
+            "These notes describe the base report before the saved event review; "
+            "they do not replace the event evidence above.",
+            "以下说明属于事件审查之前的原报告，不代替上方已保存的事件证据。",
+            "以下說明屬於事件審查之前的原報告，不代替上方已儲存的事件證據。",
+        ),
+        size=10,
+        color="#536A79",
+    )
+    for block in original.blocks:
+        layout.block(block, section=original.key)
+    if original.reader_notes:
+        layout.anchor("note-reading-" + original.key)
+        for note in original.reader_notes:
+            layout.paragraph(note, size=10, color="#536A79")
+        if original.limitation:
+            layout.paragraph(
+                layout.copy("Original saved note: see Sources & evidence."),
+                size=9,
+                color=layout.accent,
+                destination="note-original-" + original.key,
+            )
+    elif original.limitation:
+        layout.paragraph(original.limitation, size=10, color="#536A79")
+    layout.paragraph(
+        _text(layout, "Return to recent events", "返回近期事件", "返回近期事件"),
+        size=9,
+        color=layout.accent,
+        destination="recent_developments",
+        after=18,
+    )

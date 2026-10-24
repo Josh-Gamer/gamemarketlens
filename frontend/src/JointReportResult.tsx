@@ -28,6 +28,8 @@ import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { SavedStrategyReadError, SavedStrategyAvailability, useStrategy } from "./StrategyResearch";
 import { StrategySection, StrategyEvidence, strategyText } from "./StrategyReader";
+import { useSavedNews } from "./useSavedNews";
+import { NewsSection, NewsEvidenceSection, NewsOriginalNotes } from "./NewsReader";
 
 type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -76,6 +78,14 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     (saved?.summary.report_id === originalValue.report.report_id ||
       capture?.kind === "protected" && capture.value.status === "saved" && capture.value.report_id === originalValue.report.report_id);
   const strategy = useStrategy(originalValue.report.report_id, strategyEnabled);
+  const news = useSavedNews(originalValue.report.report_id, strategyEnabled, saved?.artifacts.json.sha256);
+  const [newsEvidenceId, setNewsEvidenceId] = useState<string | null>(null);
+  useEffect(() => {
+    if (tab === "evidence" && newsEvidenceId && news.data?.news) {
+      const target = document.getElementById(idPrefix + "-news-evidence-" + newsEvidenceId);
+      target?.focus(); target?.scrollIntoView({ block: "start" }); setNewsEvidenceId(null);
+    }
+  }, [tab, newsEvidenceId, news.data, idPrefix]);
   const strategyLanguage = value.reader_language ?? value.presentation?.language ?? value.descriptor.report_language ?? "en";
   const [strategyEvidenceId, setStrategyEvidenceId] = useState<string | null>(null);
   const [strategyReturnSection, setStrategyReturnSection] = useState<string | null>(null);
@@ -126,7 +136,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at,
         value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined,
-        kind === "pdf" && strategy.data ? strategy.data.analysis?.analysis_sha256 ?? null : undefined);
+        kind === "pdf" && strategy.data ? strategy.data.analysis?.analysis_sha256 ?? null : undefined,
+        kind === "pdf" && news.data ? news.data.news?.saved_sha256 ?? null : undefined);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
@@ -194,7 +205,10 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           <ol>{r.sections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
-            }}>{sectionTitle(s.title)}</a> <span>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></span>
+            }}>{sectionTitle(s.title)}</a> <span>{s.section_id === "recent_developments" && news.data?.news ?
+              (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Saved events: ", "已保存事件：", "已儲存事件：") + news.data.news.events.length :
+                strategyText(strategyLanguage, "Saved coverage notes", "已保存覆盖说明", "已儲存涵蓋說明")) :
+              <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
         </UiElement>
         <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
@@ -204,6 +218,10 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
             prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics} showReadingNotes={false}
             onNavigate={section => jump(idPrefix + "-" + section)}
             onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
+          {s.section_id === "recent_developments" && <NewsSection state={news} language={strategyLanguage}
+            prefix={idPrefix} subjects={Object.fromEntries(strategy.data?.analysis?.scope.subjects.map(row => [row.subject_id, row.title]) ?? [])}
+            onInspect={id => { setTab("evidence"); setNewsEvidenceId(id); }} />}
+          <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && !!news.data?.news} language={strategyLanguage}>
           <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
@@ -225,9 +243,12 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
                 {claim.fact_ids.map((fid) => <p key={fid}>{jointFactText(facts.get(fid)!)} <FactCitations facts={[facts.get(fid)!]} onInspect={setFactId} /></p>)}
               </article>; })}
           </details>}
+          </NewsOriginalNotes>
         </section>)}</div>
       </div>}
       {tab === "evidence" && <>
+        {news.data?.news && <NewsEvidenceSection value={news.data.news} language={strategyLanguage} prefix={idPrefix}
+          onReturn={() => { setTab("report"); setStrategyReturnSection("recent_developments"); }} />}
         {strategy.data?.analysis && <StrategyEvidence value={strategy.data.analysis} language={strategyLanguage} prefix={idPrefix}
           onNavigate={section => { setTab("report"); setStrategyReturnSection(section); }} />}
         <details className="gml-report-originals">
