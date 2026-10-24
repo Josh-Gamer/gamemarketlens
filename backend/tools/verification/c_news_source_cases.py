@@ -49,6 +49,9 @@ def verify(c, p, captured, checkpoint):
     registered = args | dict(
         binding=canonical(binding), sources=[canonical(s) for s in binding.plan.sources]
     )
+    from tools.verification.c_news_source_uow_cases import verify as application_cases
+
+    application_results = application_cases(c, p, binding)
     with c.begin_nested() as seeded:
         # The growing composition proof runs without a background worker. Use
         # its existing renewal interface so the later source-lease expiry test
@@ -273,6 +276,7 @@ def verify(c, p, captured, checkpoint):
     assert c.scalar(ROWS, args) == 0
     assert c.execute(ACCOUNTING, p).one() == accounting
     return [
+        *application_results,
         *expiry_results,
         *projection_results,
         *absence_results,

@@ -1587,6 +1587,34 @@ operator/admin C integration, real providers and production remain unverified.
 Existing source-stall/single-survivor checks are reused; no UI/PDF, main push or
 actual CI occurred.
 
+October24 UTC: inactive C collection now composes its exact registration,
+shared source turns, atomic return/included-charge settlement, per-source
+projection/omission and known/failure closure through application-owned UoWs.
+HTTP owns no application transaction. Known ordinary source failures continue to
+independent sources; a single substantive survivor remains available. Empty
+inventories do not dispatch models or change success counts. Unknown responses,
+commit acknowledgements, permission loss and execution fences remain separate
+safety stops, retaining previously saved evidence and the original report.
+
+Evidence: gml-c-source-owner-065cbc771b4e/focused03 passes 158 focused cases,
+including 27 new adapter cases. Repeated cancellation drains closure once; response
+settlement after revocation grants no new work. Native run01 passes 488 groups,
+including 15 actual source-queue/UoW cases across five existing paths. Independent
+saved projections, source outcomes, unchanged root/attempt/fee records and released
+source turns pass. These use the existing temporary catalog/function-owner fixture
+and mock HTTP; they are not whole-worker/runtime-role or live-provider acceptance.
+Four-file strict typing and six-file Ruff/format pass. The first focused run failed
+because the reused fixture started an event loop inside another loop; preparation
+now precedes the scenario. Initial typing/style feedback is retained and corrected.
+
+Independent SC42 readback confirms absent candidate state, seven restored kind
+constraints, disabled recovery and zero fixture fees/risk; the parent verifies
+all functions and ten constraints restored. Owned container and empty labelled
+network were removed; logs and cached image remain. Prior source-stall and
+single-survivor joint-report evidence is reused. No production, main push, actual
+CI or UI/PDF work occurred. This source adapter is still inactive pending complete
+worker composition and the frozen successor gate.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,

@@ -58,8 +58,14 @@ from game_market_intel.storage.postgresql.model_execution import (
 from game_market_intel.storage.postgresql.model_queue import (
     PostgresqlModelQueueRepository,
 )
+from game_market_intel.storage.postgresql.news_collection import (
+    PostgresqlNewsCollectionRepository,
+)
 from game_market_intel.storage.postgresql.news_cost_execution import (
     PostgresqlNewsModelCostRepository,
+)
+from game_market_intel.storage.postgresql.news_projection import (
+    PostgresqlNewsProjectionRepository,
 )
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
@@ -442,6 +448,22 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlResearchCostRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def news_collection(self) -> PostgresqlNewsCollectionRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlNewsCollectionRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def news_projections(self) -> PostgresqlNewsProjectionRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlNewsProjectionRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

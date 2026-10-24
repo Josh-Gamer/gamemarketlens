@@ -173,9 +173,13 @@ readback/cleanup. The exact candidate catalog remains a verifier-only fixture;
 runtime-role admission and whole-worker acceptance remain open. C late-cost
 recovery now passes 113 focused tests and 473 native groups, including 50 checks
 for both stages, fenced closure and once-only settlement without extra success.
-Independent SC42 readback and scoped cleanup pass. Runtime worker, remaining
-expiry/recovery/admin integration, reviewed publication, completion, custody and
-successor migration remain open. No C live use passed.
+Independent SC42 readback and scoped cleanup pass. C source ownership now composes
+registration, shared turns, per-source saving and safe closure; 158 focused cases
+and 488 native groups pass, including 15 real queue/UoW paths with mock HTTP.
+Known source failures retain independent evidence; ambiguous responses/commits
+preserve safety stops. Independent rollback/readback and cleanup pass. Runtime
+worker, remaining expiry/recovery/admin integration, reviewed publication,
+completion, custody and successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
