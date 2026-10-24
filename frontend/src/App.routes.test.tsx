@@ -41,6 +41,15 @@ function setup(owned = true) {
     if (path === `/api/v1/reports/${id}`) return Promise.resolve(owned ? json(saved) : new Response(
       JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
+    if (path === `/api/v1/reports/${id}/news`) {
+      expect(owned).toBe(true); expect(init?.body).toBeUndefined();
+      return Promise.resolve(json({ report_id: id, original_sha256: saved.artifacts.json.sha256, news: null }));
+    }
+    if (path === `/api/v1/reports/${id}/artwork`) {
+      expect(owned).toBe(true); expect(init?.body).toBeUndefined();
+      return Promise.resolve(json({ enabled: false,
+        web: { state: "unavailable", can_prepare: false }, pdf: { state: "unavailable", can_prepare: false } }));
+    }
     if (path === `/api/v1/reports/${id}/presentation?read=saved` ||
         path === `/api/v1/reports/${id}/presentation?read=saved&view=thumbnail`) return Promise.resolve(
       new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "image_not_saved" }] }),
@@ -69,6 +78,7 @@ it("preserves the initial saved-report URL through StrictMode admission and read
       if (path === `/api/v1/reports/${id}/presentation?read=saved`) return method !== "POST";
       return method !== "GET" || !["/api/v1/reports", `/api/v1/reports/${id}`,
         `/api/v1/reports/${id}/strategy`, `/api/v1/reports/${id}/translation?language=en`,
+        `/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/artwork`,
         "/api/v1/session", "/api/v1/administration/access", "/api/v1/research-products"].includes(path);
     })).toEqual([]);
   expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products")).toHaveLength(1);
@@ -89,6 +99,8 @@ it("shows an unavailable report only after the owner-scoped detail endpoint deni
   expect(await screen.findByRole("heading", { name: "This report is not available in your library." })).toBeVisible();
   expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) =>
+    [`/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/artwork`].includes(String(path)))).toHaveLength(0);
 });
 it("clears the report address and private content at a later hard boundary", async () => {
   const { account, fetcher, admit } = setup(); await admit();

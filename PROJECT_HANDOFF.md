@@ -142,11 +142,11 @@ unused reservation and execution released. Nine additional typed product-expiry
 and closed-journal reader cases pass; natural whole-worker product expiry,
 commercial-adapter coverage and real acceptance remain open. Production stays
 SC42/C inactive. The [bounded CI correction](docs/project/evidence-grounded-strategic-research.md#c-material-ci-correction--october24-utc)
-retains both actual failures: CI876's fixture import conflict and CI878's15 stale
-route/timeout/session expectations. The latter correction passes412 affected
-tests, focused typing and Ruff locally while preserving permission/unknown-cost
-stops. Complete corrected actual CI and automatic deployment remain pending;
-neither C adoption nor full acceptance is claimed.
+retains the actual CI876/878 failures and fixes. CI880 passes full backend/typing/
+CLI, then finds one stale frontend route inventory. Its read-only mock/allowlist
+correction and denied-owner check pass9 affected tests plus frontend typing.
+Corrected complete actual CI, skipped build/extension steps and automatic
+deployment remain pending; neither C adoption nor full acceptance is claimed.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

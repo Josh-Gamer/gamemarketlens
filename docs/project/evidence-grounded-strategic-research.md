@@ -2787,8 +2787,16 @@ omitted the source root and produced import-untyped diagnostics; that command
 failure is retained beside the corrected source-root result. Full local suites
 are NOT RERUN - CI-owned. Unchanged browser/PDF evidence remains applicable.
 Original CI878 logs, local output and JUnit remain in the same diagnostic folder.
-Complete corrected CI and automatic deployment remain required; no production C
-activation, migration or provider/model calls occurred.
+CI880 at06249ab7 then passed full Linux/win32 typing,16855 backend tests
+(2 existing skips), canonical CLI and frontend typing. Full frontend found one
+stale StrictMode route-inventory expectation (1788 passed): the owned news and
+artwork status GETs were absent from its mock/allowlist. The correction supplies
+their exact read-only responses and asserts no child read after an ownership
+denial;9 affected route/reader tests and frontend typing pass. Runtime bytes,
+timeouts and assertions of forbidden mutation remain unchanged. Original failure
+and corrected logs are retained. Build/extension steps skipped by CI880 remain
+unverified; corrected complete CI and automatic deployment are still required.
+No production C activation, migration or provider/model calls occurred.
 
 ## Work packages and remaining gates
 
