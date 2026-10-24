@@ -15,6 +15,7 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.authentication.research_session_policy import V3
+from game_market_intel.product_job_phase import ProductJobPhaseInventory
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
@@ -195,13 +196,16 @@ def test_successor_chain_rejects_cross_version_substitution(case: str) -> None:
 
 
 @pytest.mark.parametrize("ongoing", [False, True])
-def test_successor_keeps_full_session_and_external_permission_coverage(
+def test_successor_uses_phase_session_and_full_external_permission_coverage(
     ongoing: bool,
 ) -> None:
     selected = news_policy(ongoing=ongoing, version="uniform-research-policy-v7")
     value = compile(selected, session_seconds=3602)
+    first = ProductJobPhaseInventory.automatic(value).phases[0]
+    assert first.phase == "research" and first.seconds < value.deadline_seconds
+    assert compile(selected, session_seconds=first.seconds) == value
     with pytest.raises(SessionAuthorizationRequired):
-        compile(selected, session_seconds=3601)
+        compile(selected, session_seconds=first.seconds - 1)
     original = JointReportExport.model_validate_json(originals(NOW)[0])
     proof = BusinessSessionAuthorization(
         UUID(int=1),
@@ -211,7 +215,7 @@ def test_successor_keeps_full_session_and_external_permission_coverage(
         V3,
         NOW + timedelta(seconds=3600),
     )
-    with pytest.raises(SessionAuthorizationRequired):
+    assert (
         compile_research_plan(
             selected,
             context(),
@@ -221,6 +225,8 @@ def test_successor_keeps_full_session_and_external_permission_coverage(
             authorization=proof,
             now=NOW,
         )
+        == value
+    )
     before = value.model_dump_json()
     value.require_bound(context(), selected, NOW + timedelta(seconds=3601))
     with pytest.raises(ValueError):

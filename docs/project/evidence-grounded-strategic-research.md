@@ -2768,8 +2768,27 @@ timeout, runner setting or CI rule changes. Full Linux mypy now passes1544 files
 the two affected test files pass29 cases and Ruff/format checks. The intermediate
 two-error typing result and original CI/diagnostic failures remain in
 `gml-c-ci876-diagnosis`, beside the successful logs and JUnit. Complete corrected
-CI, including the frontend steps skipped after CI876's failure, remains required.
-No production C activation or migration occurred.
+CI, including the frontend steps skipped after CI876's failure, remained required.
+
+CI878 atf08208fa passed complete Linux/win32 typing but found15 pytest failures
+(16838 passed,2 skipped):11 stale route counts after the owned read-only news
+endpoint, two tests treating included-source transport timeout as unknown cost,
+and two requiring the new phase-aware plan to fit its whole duration inside the
+initial session. CLI/frontend/extension steps were skipped, not passed.
+The bounded correction asserts the new GET route explicitly, distinguishes
+confirmed no-incremental-charge timeout from a lost accounting commit, and
+checks the exact first-phase session boundary while retaining full external
+permission and old-plan byte checks. Permission failure and unknown accounting
+still stop; confirmed ordinary timeout retains independent evidence and reaches
+the existing model/save path. No production rule or timeout is relaxed.
+All412 tests in the11 affected files pass (58.530s); focused source-plus-test
+typing passes864 files and Ruff/format passes. The initial tests-only mypy command
+omitted the source root and produced import-untyped diagnostics; that command
+failure is retained beside the corrected source-root result. Full local suites
+are NOT RERUN - CI-owned. Unchanged browser/PDF evidence remains applicable.
+Original CI878 logs, local output and JUnit remain in the same diagnostic folder.
+Complete corrected CI and automatic deployment remain required; no production C
+activation, migration or provider/model calls occurred.
 
 ## Work packages and remaining gates
 

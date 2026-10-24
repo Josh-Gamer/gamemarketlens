@@ -139,19 +139,52 @@ def test_success_is_not_failed_or_published_by_collection() -> None:
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("status", [0, 401, 403])
-def test_provider_failure_closes_once_and_preserves_unknown_history(
-    status: int,
+@pytest.mark.parametrize("status", [401, 403])
+def test_provider_permission_failure_closes_once(status: int) -> None:
+    async def run() -> None:
+        db, scheduler = database(), SourceScheduler()
+        with pytest.raises(ItadSourceError):
+            await collect(db, scheduler, status=status)
+        assert_closed_once(db, scheduler)
+        assert db.current.state == "failed"
+        history = db.current.collection_receipts[-1]
+        assert history.state == "settled"
+        assert history.spent_usd_nano == 0
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("receipt_lost", [False, True])
+def test_included_history_timeout_requires_confirmed_accounting(
+    receipt_lost: bool,
 ) -> None:
     async def run() -> None:
         db, scheduler = database(), SourceScheduler()
-        with pytest.raises(ResearchCostUncertain if status == 0 else ItadSourceError):
-            await collect(db, scheduler, status=status)
-        assert_closed_once(db, scheduler)
-        assert db.current.state == ("uncertain" if status == 0 else "failed")
+
+        def lose_timeout_receipt() -> None:
+            if receipt_lost and db.actions[-1][0] == "source_timeout":
+                raise RuntimeError("Synthetic timeout receipt commit failure.")
+
+        db.before_commit = lose_timeout_receipt
+        if receipt_lost:
+            with pytest.raises(ResearchCostUncertain):
+                await collect(db, scheduler, status=0)
+            assert_closed_once(db, scheduler)
+            assert db.current.state == "uncertain"
+        else:
+            result = await collect(db, scheduler, status=0)
+            assert result.evidence and result.histories == ()
+            assert db.current.state == "collecting"
+            assert db.current.closed_at is None
+            assert "fail" not in [action[0] for action in db.actions]
         history = db.current.collection_receipts[-1]
-        assert history.state == ("dispatched" if status == 0 else "settled")
-        assert history.spent_usd_nano == (None if status == 0 else 0)
+        assert history.state == ("dispatched" if receipt_lost else "transport_timeout")
+        assert history.spent_usd_nano == (None if receipt_lost else 0)
+        assert history.observation is None
+        assert [action[0] for action in db.actions].count("source_timeout") == 1
+        assert scheduler.state.active == scheduler.state.waiting == 0
+        assert not db.open
+        db.strategy.command.assert_not_called()
 
     asyncio.run(run())
 

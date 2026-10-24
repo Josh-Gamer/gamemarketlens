@@ -141,11 +141,12 @@ saved root retained, no duplicate dispatch or complete success, unknown fees kep
 unused reservation and execution released. Nine additional typed product-expiry
 and closed-journal reader cases pass; natural whole-worker product expiry,
 commercial-adapter coverage and real acceptance remain open. Production stays
-SC42/C inactive. The coherent batch33d0e49c is pushed; actual CI876 stopped on a
-fixture's duplicate import paths before backend/frontend tests. The [bounded CI
-correction](docs/project/evidence-grounded-strategic-research.md#c-material-ci-correction--october24-utc)
-passes full Linux typing and29 affected tests locally. Corrected actual CI and
-automatic deployment remain pending; neither C adoption nor full acceptance is claimed.
+SC42/C inactive. The [bounded CI correction](docs/project/evidence-grounded-strategic-research.md#c-material-ci-correction--october24-utc)
+retains both actual failures: CI876's fixture import conflict and CI878's15 stale
+route/timeout/session expectations. The latter correction passes412 affected
+tests, focused typing and Ruff locally while preserving permission/unknown-cost
+stops. Complete corrected actual CI and automatic deployment remain pending;
+neither C adoption nor full acceptance is claimed.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

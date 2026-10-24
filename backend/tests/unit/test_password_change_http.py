@@ -280,8 +280,9 @@ def test_candidate_adds_receiver_and_owner_notices_and_disabled_has_none() -> No
             for method in methods
         }
 
-    assert len(inventory(enabled)) == 46
-    assert len(inventory(baseline)) == 43
+    assert len(inventory(enabled)) == 47
+    assert len(inventory(baseline)) == 44
+    assert ("GET", "/api/v1/reports/{report_id}/news") in inventory(baseline)
     assert ("GET", "/api/v1/reports/{report_id}/artwork") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/artwork") in inventory(baseline)
     assert {

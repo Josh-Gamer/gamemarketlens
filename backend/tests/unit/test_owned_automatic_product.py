@@ -453,16 +453,40 @@ def test_repeated_cancellation_drains_binding_and_preserves_unknown_outcome(
     asyncio.run(run())
 
 
-def test_unknown_source_keeps_its_receipt_and_never_starts_models() -> None:
+@pytest.mark.parametrize("receipt_lost", [False, True])
+def test_source_timeout_continues_only_with_confirmed_accounting(
+    receipt_lost: bool,
+) -> None:
     async def run() -> None:
         db = AutomaticProductOwner()
         db.unknown_history = True
-        with pytest.raises(ResearchCostUncertain):
-            await db.run()
-        assert db.bound and db.current.receipt.state == "uncertain"
-        assert db.current.receipt.collection_receipts[-1].state == "dispatched"
-        assert db.current.receipt.collection_receipts[-1].spent_usd_nano is None
-        assert not db.client_threads and not db.model_db.transport.requests
+
+        def lose_timeout_receipt() -> None:
+            if receipt_lost and db.action_names()[-1] == "source_timeout":
+                db.fail_commit = "before"
+
+        db.before_commit = lose_timeout_receipt
+        if receipt_lost:
+            with pytest.raises(ResearchCostUncertain):
+                await db.run()
+            assert db.current.receipt.state == "uncertain"
+            assert not db.client_threads and not db.model_db.transport.requests
+        else:
+            result = await db.run()
+            assert result.model_receipt.state == "completed"
+            assert result.collection_receipt == db.current.receipt
+            assert db.current.receipt.state == "collected"
+            assert db.model_db.saved_bytes == result.saved.model_dump_json().encode()
+            assert len(db.model_db.transport.requests) == 2
+            assert db.model_db.daily_products.settle_bound.call_count == 2
+        row = db.current.receipt.collection_receipts[-1]
+        assert row.state == ("dispatched" if receipt_lost else "transport_timeout")
+        assert row.spent_usd_nano == (None if receipt_lost else 0)
+        assert row.observation is None
+        assert db.bound and db.history_calls == 1
+        assert db.profiles.called == [100, 101, 102, 103]
+        assert db.action_names().count("source_timeout") == 1
+        assert not db.open and not db.model_db.open
         db.daily_products.finish.assert_not_called()
 
     asyncio.run(run())
