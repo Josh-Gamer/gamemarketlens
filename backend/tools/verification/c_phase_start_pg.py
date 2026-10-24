@@ -2,6 +2,7 @@
 
 from sqlalchemy import text
 
+from game_market_intel.storage.postgresql import news_absence_publication as absence
 from game_market_intel.storage.postgresql import (
     news_binding_authority as news_authority,
 )
@@ -14,6 +15,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_source_schedule as news_source
 from game_market_intel.storage.postgresql import (
     product_job_collection_handoff as collection_handoff,
+)
+from game_market_intel.storage.postgresql import (
+    product_job_news_handoff as news_handoff,
 )
 from game_market_intel.storage.postgresql import (
     product_job_phase_collection as collection,
@@ -46,6 +50,11 @@ NEWS_HELPERS = (
     (news_values.IDENTITY_SIGNATURE, news_values.IDENTITY),
     (news_derive.SIGNATURE, news_derive.DERIVE),
     (news_authority.SIGNATURE, news_authority.REQUIRE),
+    (absence.KNOWN_SIGNATURE, absence.KNOWN),
+    (news_handoff.REFERENCE_SIGNATURE, news_handoff.REFERENCE),
+    (news_handoff.SIGNATURE, news_handoff.HANDOFF),
+    (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
+    (absence.READ_SIGNATURE, absence.READ),
 )
 
 TRANSFORMS = {
@@ -59,8 +68,9 @@ TRANSFORMS = {
         "bytea,jsonb,jsonb,bytea,bytea,bytea[])"
     ): collection.candidates,
     "validate_product_job_checkpoint(gmi.product_jobs,bytea)": (
-        collection_handoff.validation
+        lambda prior: news_handoff.validation(collection_handoff.validation(prior))
     ),
+    "daily_product_attempt_immutable()": absence.immutable,
     "bind_automatic_research_plan(uuid,bytea)": lambda prior: coverage.bind(
         rules.bind(prior)
     ),
@@ -70,10 +80,12 @@ TRANSFORMS = {
     "start_product_job(uuid,uuid,uuid,bigint,timestamp with time zone,bytea)": (
         phase_start.start
     ),
-    "product_job_transition_guard()": lambda previous: phase_resume.transition(
-        handoff.transition(phase_start.transition(previous))
+    "product_job_transition_guard()": lambda previous: news_handoff.transition(
+        phase_resume.transition(handoff.transition(phase_start.transition(previous)))
     ),
-    "product_job_resumable(gmi.product_jobs)": phase_resume.eligible,
+    "product_job_resumable(gmi.product_jobs)": lambda prior: news_handoff.resumable(
+        phase_resume.eligible(prior)
+    ),
     "product_job_authorization_state(gmi.product_jobs,boolean)": coverage.authorization,
     "reauthorize_product_job(uuid,uuid)": coverage.reauthorization,
     "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
@@ -135,13 +147,15 @@ def verify(engine, proof, root_fixture, renewal_proof):
         try:
             install_foundation(c)
             previous = function_inventory(c)
-            definitions = [
-                transform(previous[key][0]) for key, transform in TRANSFORMS.items()
-            ]
+            definitions = {
+                key: transform(previous[key][0])
+                for key, transform in TRANSFORMS.items()
+            }
             c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
             c.execute(text(rules.DDL))
             c.execute(text(collection.DDL))
             c.execute(text(news_source.DDL))
+            c.execute(text(absence.DDL))
             assert "news-[0-5]" in c.scalar(SOURCE_CONSTRAINT)
             assert "strategic-competition-plan-v7" in c.scalar(COLLECTION_CONSTRAINT)
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
@@ -162,7 +176,10 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, definition in NEWS_HELPERS:
                 c.execute(text(definition))
                 c.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{signature} FROM PUBLIC")
-            for definition in definitions:
+            for signature, definition in definitions.items():
+                owner = previous[signature][1]
+                assert owner in {"gmi_schema_owner", "gmi_auth_function_owner"}
+                c.exec_driver_sql(f"SET LOCAL ROLE {owner}")
                 c.execute(text(definition))
             c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
             c.exec_driver_sql(
@@ -199,7 +216,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "24 replacements preserve ACLs; sixteen candidate helpers ungranted"
+                "25 replacements preserve ACLs; twenty-one candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases
@@ -229,7 +246,8 @@ def verify(engine, proof, root_fixture, renewal_proof):
         fixture_scope="isolated role switches; synthetic root storage, not generation",
         not_verified=[
             "natural expiry and later-stage recovery",
-            "canonical C publication and completed news/model phases",
+            "reviewed C publication and completed news/model phases",
+            "no-identity and empty-feed SQL publication cases",
             "original-only worker and later model continuation remain unintegrated",
             "live C source/model results, worker composition and successor migration",
         ],

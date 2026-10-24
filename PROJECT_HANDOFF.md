@@ -140,8 +140,12 @@ Final outcome validation consumes this retained representation; one failed sourc
 does not erase other evidence or certify absence. Known-journal capture and final
 validation pass 76 affected tests and 207 native groups with exact SC42 rollback.
 No unpermitted prose is stored; prior failures and source-stall evidence remain.
-Atomic outcome publication, news/model completion, worker continuation,
-deletion/custody cleanup and the successor migration remain open.
+Known-absence publication now atomically saves its proof, releases only untouched
+C holds and continues to strategy; a substantive retained news item forbids that
+skip. Authentication pause/new-worker resume, late rollback, independent saved
+read and unchanged success/actual/shared-fee accounting pass: 110 focused tests
+and 237 native groups. Reviewed-news publication, model completion, whole-worker
+continuation, deletion/custody cleanup and the successor migration remain open.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact

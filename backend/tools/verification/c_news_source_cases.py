@@ -202,6 +202,9 @@ def verify(c, p, captured, checkpoint):
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             assert c.execute(ACCOUNTING, p).one() == accounting
+            from tools.verification.c_news_absence_cases import verify as absence_cases
+
+            absence_results = absence_cases(c, p, captured, binding, result)
             completed.rollback()
         c.execute(text("SELECT set_config('app.source_turn_id','',true)"))
         with c.begin_nested() as stale:
@@ -250,6 +253,7 @@ def verify(c, p, captured, checkpoint):
     return [
         *expiry_results,
         *projection_results,
+        *absence_results,
         "registered C uses the original phase and fixed 98-second source deadline",
         "shared queue uses eight-second Steam service; too-short wait creates no turn",
         "wrong owner/family/worker/fence/provider/step rejected without queue mutation",

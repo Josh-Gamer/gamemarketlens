@@ -1367,10 +1367,34 @@ Seven source/test hashes were independently read back; database logs remain,
 and only this batch's database and empty labelled network were removed.
 No runtime route, production change, actual CI/main push or live provider ran.
 The earlier six stalled-source and six single-survivor joint-flow proofs remain
-applicable. Whole-worker completion and canonical C publication are still open.
+applicable. At that checkpoint, whole-worker completion and atomic C publication
+were still open.
 
-Remaining integration includes news-phase completion, original-only worker
-progression, later model continuation and final publication. Only the new version may
+October24 UTC follow-up: known-absence publication now seals the saved C outcome,
+releases only the two untouched C model reservations and hands the existing task
+to strategy in one transaction. The original report, product attempts/successes,
+actual fees and shared risk remain unchanged. A retained substantive news item
+rejects this absence path. Fixed clocks, current policy and worker fences remain;
+a shortened authentication-coverage fixture pauses and resumes with a new worker
+without repeating publication or acquiring more time.
+
+The gml-c-absence-ddc7a524a478 evidence records 110 focused tests and 237 native
+groups, including exact replay, typed independent saved read, ordinary runtime
+journal updates without new private-table privileges, revoked-policy saved read,
+and late-event failure rolling back outcome/accounting/checkpoint together.
+The native positive absence case uses a settled simulated 503; natural no-identity
+and empty-feed publication are not newly proven here. The function-owner mismatch,
+excluded optional JSON field and fenced-worker test-reader failures remain in
+runs 01/02/04; corrected run05 passes. No protection or timeout was weakened.
+Six-file Ruff/format and two-file strict typing pass. Only assertion formatting
+and the unverified-scope wording changed after the final native run. No real
+provider or production operation ran; candidate helpers remain ungranted.
+Final logs and eight-file hash readback are retained; only this batch's database
+and verified empty labelled network were removed.
+
+Remaining integration includes reviewed-news publication, news/model completion,
+original-only worker progression, later model continuation, deletion/custody
+cleanup and the complete successor migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

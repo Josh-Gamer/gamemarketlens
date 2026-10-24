@@ -181,6 +181,18 @@ def verify(c, p, binding, command, action):
             assert repo.capture_known(known) == (expected,)
             session.commit()  # Release this read-only savepoint, not the outer test.
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+        denied(
+            c,
+            text("SELECT gmi.publish_news_absence(:owner,:run,:revision,:payload)"),
+            published
+            | dict(
+                revision=result["revision"],
+                payload=json.dumps(
+                    {"completed_at": known.closed_at.isoformat().replace("+00:00", "Z")}
+                ).encode(),
+            ),
+            "zero-evidence custody",
+        )
         assert (
             c.scalar(
                 text(
