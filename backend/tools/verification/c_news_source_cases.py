@@ -147,7 +147,9 @@ def verify(c, p, captured, checkpoint):
             verify as projection_cases,
         )
 
-        projection_results = projection_cases(c, p, binding, command, action)
+        projection_results = projection_cases(
+            c, p, binding, command, action, captured, checkpoint
+        )
         for status in (400, 401, 403):
             with c.begin_nested() as permission_failure:
                 c.exec_driver_sql("SET LOCAL ROLE gmi_authenticated_runtime")

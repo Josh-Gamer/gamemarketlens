@@ -8,7 +8,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
+from game_market_intel.research_reports.news_model_input import prepare_news_model_input
 from game_market_intel.research_reports.news_projection_custody import (
     RetainedNewsProjection,
 )
@@ -53,9 +55,21 @@ def sample(source, now, *, empty=False):
     return project_steam_news(body, source.request, now)
 
 
-def verify(c, p, binding, command, action):
+def verify(c, p, binding, command, action, captured, checkpoint):
     source = binding.plan.sources[0]
     now = c.scalar(text("SELECT clock_timestamp()"))
+    quote = ProductJobQuote.model_validate_json(
+        bytes(
+            c.scalar(
+                text(
+                    "SELECT quote_content FROM gmi.product_jobs "
+                    "WHERE owner_user_id=:owner AND request_id=:request"
+                ),
+                p,
+            )
+        )
+    )
+    assert quote.sha256 == checkpoint.quote_sha256
     snapshot = sample(source, now)
     expected = RetainedNewsProjection.capture(source, snapshot, now=now)
     parity = dict(
@@ -178,9 +192,30 @@ def verify(c, p, binding, command, action):
         known = NewsCollectionRun.model_validate_json(json.dumps(result))
         with Session(bind=c, join_transaction_mode="create_savepoint") as session:
             repo = PostgresqlNewsProjectionRepository(session, p["owner"], lambda: None)
-            assert repo.capture_known(known) == (expected,)
+            retained = repo.capture_known(known)
+            assert retained == (expected,)
             session.commit()  # Release this read-only savepoint, not the outer test.
+        prepared = prepare_news_model_input(
+            captured,
+            binding.plan.context,
+            captured.execution.policy,
+            quote,
+            checkpoint,
+            known,
+            retained,
+            now=c.scalar(text("SELECT clock_timestamp()")),
+        )
+        assert prepared.absence is None and len(prepared.records) == 1
+        stamp = c.scalar(text("SELECT clock_timestamp()"))
+        prepared.require_model_wait(stamp)
+        model = prepared.model_binding(uuid4(), now=stamp)
+        assert model.context == binding.plan.context
+        assert model.execution_sha256 == binding.plan.sha256
+        assert model.deadline_at < binding.plan.deadline_at
+        assert prepared.records[0].item.excerpt == "Allowed excerpt"
+        assert "WITHHELD" not in prepared.records[0].model_dump_json()
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+        assert c.execute(ACCOUNTING, p).one() == accounting
         denied(
             c,
             text("SELECT gmi.publish_news_absence(:owner,:run,:revision,:payload)"),
@@ -233,6 +268,7 @@ def verify(c, p, binding, command, action):
         "known collection remains readable; projection publication creates one event",
         "late failure rolls back projection/journal; stopped policy retains reads",
         "complete known-journal adapter capture before/after stopped policy",
+        "saved C input retains exact permitted records without dispatch or fee changes",
     ]
 
 

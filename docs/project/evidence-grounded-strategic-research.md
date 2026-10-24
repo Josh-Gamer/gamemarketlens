@@ -1392,6 +1392,24 @@ provider or production operation ran; candidate helpers remain ungranted.
 Final logs and eight-file hash readback are retained; only this batch's database
 and verified empty labelled network were removed.
 
+October24 UTC: model input preparation now reconstructs every permitted news item
+from the owned known journal and retained projections, paired with the original
+quote and fixed checkpoint. Ordinary failure or pre-dispatch queue omission of
+one source preserves the other's substantive evidence. Missing/altered saved
+bytes cannot become absence; purpose flags and external custody deadlines are
+not promoted. Queue preparation and later binding calculation leave the phase
+clock, attempts, success counts and fees unchanged; neither grants dispatch.
+
+Evidence: gml-c-model-input-ab8d3c81411c records 115 focused tests and 242 native
+groups, including five restricted stored-input paths, exact SC42 rollback and
+independent candidate-table absence readback. Four-file Ruff/format and two-file
+strict typing pass. Its summary/logs retain the invalid timeout fixture, duplicate
+test-isolation wrapper, focused type-search paths, missing Docker host binding,
+recomputed-quote fixture and initial wrong version-table read; corrected checks
+pass without weakening protections. Only the owned database and empty network
+were removed. Earlier stalled-source and single-survivor joint-flow proofs remain
+applicable. This is input preparation, not completed C model admission/publication.
+
 Remaining integration includes reviewed-news publication, news/model completion,
 original-only worker progression, later model continuation, deletion/custody
 cleanup and the complete successor migration. Only the new version may

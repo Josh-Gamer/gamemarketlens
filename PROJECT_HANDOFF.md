@@ -144,8 +144,11 @@ Known-absence publication now atomically saves its proof, releases only untouche
 C holds and continues to strategy; a substantive retained news item forbids that
 skip. Authentication pause/new-worker resume, late rollback, independent saved
 read and unchanged success/actual/shared-fee accounting pass: 110 focused tests
-and 237 native groups. Reviewed-news publication, model completion, whole-worker
-continuation, deletion/custody cleanup and the successor migration remain open.
+and 237 native groups. Saved C model input preparation now preserves every
+permitted item and safe source omission against the original quote/checkpoint;
+115 focused tests and 242 native groups pass, with no dispatch or fee change.
+Reviewed-news publication, model admission/completion, whole-worker continuation,
+deletion/custody cleanup and the successor migration remain open.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
