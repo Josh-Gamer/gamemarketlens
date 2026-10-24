@@ -162,6 +162,9 @@ def verify(c, p, prepared):
         from tools.verification.c_news_model_lifecycle_cases import verify as lifecycle
 
         recovery_checks.extend(lifecycle(c, args, prepared))
+        from tools.verification.c_news_cost_uow_cases import verify as verify_uow
+
+        recovery_checks.extend(verify_uow(c, args))
         # Revocation/stale execution stops new work, but unused fees can close.
         with c.begin_nested() as revoked:
             c.execute(text("UPDATE gmi.uniform_research_control SET enabled=false"))

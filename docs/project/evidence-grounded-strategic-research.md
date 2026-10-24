@@ -1524,8 +1524,22 @@ stall and six single-survivor joint proofs are reused. No provider/production,
 main push, actual CI or new browser/PDF acceptance occurred. Logs, hashes and
 corrections are retained; the owned database and empty network were removed.
 
-Remaining integration includes real-UoW C reservation/registration/daily-claim
-composition, later unknown-cost reconciliation/recovery owners and catalog admission,
+October24 UTC follow-up: gml-c-uow-cbf119f38850 passes 383 native groups,
+including real application UoW dispatch/registration/daily-claim/settlement in five
+paths. Faults after actual fee, receipt and daily-event writes roll back all
+earlier changes; confirmed dispatch alone gives the local call permit. Root
+evidence, one product attempt and no premature success remain intact. This uses
+a verifier-only exact candidate-inventory admission callback and function-owner
+role; it is not runtime-role/successor catalog or whole-worker acceptance.
+Two-file Ruff/format pass. Application/test bytes are unchanged, so the prior
+228 focused/source-isolation checks are reused. Independent readback and owned
+database/network cleanup pass. Its first readback named a nonexistent outcome
+table; that incomplete record is retained, and the corrected readback explicitly
+checks saved_news_outcomes with the other four tables before stopping PostgreSQL.
+No source/model call, production change, main push, CI or UI/PDF rerun occurred.
+
+Remaining integration includes C reservation/runtime factory composition,
+later unknown-cost reconciliation/recovery owners and frozen catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may
