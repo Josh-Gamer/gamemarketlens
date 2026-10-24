@@ -116,8 +116,11 @@ corrected verifier failures and earlier evidence.
 [C reader compatibility](docs/project/evidence-grounded-strategic-research.md#c-composition-reader-compatibility-checkpoint--october24-utc)
 now preserves B discovery/price conflicts and masks nonpermitted profile fields;
 source loss or C absence leaves independent saved content readable. Six added
-reader cases pass with prior related checks. Natural expiry/OS restart, complete
-C event presentation and real acceptance remain open. Work stays on
+reader cases pass with prior related checks. The
+[independent C presentation](docs/project/evidence-grounded-strategic-research.md#independent-saved-c-presentation-checkpoint--october24-utc)
+now preserves source failure details, exact dates and permitted event/evidence
+chains; 74 related cases and focused typing pass. Report-level C lookup, Web/PDF
+wiring, natural expiry/OS restart and real acceptance remain open. Work stays on
 `codex/c-phase-coverage`; these checkpoints are not material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.

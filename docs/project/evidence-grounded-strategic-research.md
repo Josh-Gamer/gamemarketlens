@@ -2464,6 +2464,35 @@ acceptance remain open. Full local suites are NOT RERUN — material CI-owned at
 coherent delivery. No schema change, new source/model call, production action,
 main push or material CI ran for this checkpoint.
 
+### Independent saved C presentation checkpoint — October24 UTC
+
+The shared `news-reader-v1` projection reads a separately validated saved C
+outcome, without requiring a strategic artifact. It keeps each collection
+failure or nondispatch reason alongside surviving events and distinguishes
+verified identity absence from unavailable substantive news. Event occurrence,
+plans and updates retain their exact source phrase/calendar precision; source
+publication and retrieval dates remain separate. Relative dates stay unresolved.
+Revision/duplicate relations preserve their support chain and do not assert
+independent corroboration. Rejected or channel-hidden chains stay out of the
+reader, while permitted source excerpts remain available for inspection.
+
+Evidence `gml-c-news-reader-1792862290476` records12 initial passes and74 related
+passes including15 new cases, plus format/lint and strict typing across8
+source/test/import-owner files. Checks cover one-source survival, transport and
+queue expiry, Web/PDF permissions, absence, date precision, rejected predecessors,
+saved execution expiry, external custody and early/late access revocation.
+Tests seal/revalidate synthetic saved outcomes; no provider is contacted and no
+success count or fee is changed. Initial formatting and two test-only typing
+errors are retained with corrected passes.
+
+This is a projection component, not complete Web/PDF or HTTP acceptance.
+Ordinary saved-reader lookup must still retrieve C independently when later
+strategy fails; the existing exact-run storage interface does not yet provide
+that report-level lookup. Reader wiring, timeline/Evidence UI, PDF, natural
+expiry/OS restart and live acceptance remain open. No schema, production, live
+call, main push or material CI changed; complete suites remain CI-owned at
+coherent delivery.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints
