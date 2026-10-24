@@ -186,8 +186,13 @@ reads back accounting atomically. Lost acknowledgements preserve readable result
 without redispatch. 109 affected tests and all three partitioned native paths
 pass; independent SC42 rollback/readback and scoped cleanup pass. Single-source
 evidence and analysis exclusions preserve the original without counting full
-success. Runtime worker composition, remaining expiry/recovery/admin owners,
-custody and successor migration remain open.
+success. Owned C phase composition now joins source collection, shared model
+waiting, two metered roles, closure and atomic publication. Eighteen native cases
+across no-B/B contexts and 227 focused tests preserve source isolation, exact
+known/unknown fees, cancellation and no extra success. Independent SC42 readback
+and scoped cleanup pass. The topic preserves corrected fixture failures.
+Runtime worker routing, remaining expiry/recovery/admin owners, custody and
+successor migration remain open.
 No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection

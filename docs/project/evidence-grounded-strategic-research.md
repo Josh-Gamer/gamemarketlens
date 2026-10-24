@@ -1686,6 +1686,37 @@ an exact-edit readback count collision were corrected and independently checked.
 No whole-worker/runtime-role, UI/PDF, main/CI, production or provider acceptance
 is established by this local application boundary.
 
+October24 UTC: `OwnedNewsPhase` now composes authenticated fixed-phase input,
+per-source durable collection, shared model waiting, two metered roles, closure
+and atomic saved publication. Parsing stays on the worker outside SQL. No model
+permit is held during source collection; known absence skips only unused C roles.
+Ordinary source failure preserves the saved original/B material. One substantive
+retained item supports both roles. Unknown source/model accounting, cancellation
+and invalid model output retain distinct failures and never become fake absence
+or full success. Typed admission/result failures survive the provider adapter.
+
+Evidence: gml-c-owned-792bddd5d300/run12-p1 and run13-p0 pass 267/135 native
+groups, including eighteen owned-phase cases in three existing contexts. Reviewed,
+no-news, ambiguous source, rejected model result, ambiguous model and in-flight
+cancellation cover same-request binding, exact saved handoff, actual/unknown fee
+conservation and no extra success. The 227 affected tests include the retained
+joint-flow source-stall/single-survivor suite. Three-file strict typing and
+five-file Ruff/format pass. Independent final readback confirms exact SC42,
+absent candidate tables/helpers and zero fixture fees/risk; owned container and
+empty network cleanup passed. Prior four-profile component evidence is reused;
+no new four-profile whole-phase or complete worker acceptance is claimed.
+
+Retained failures: runs01/02 lacked the SDK-required synthetic cache-write usage
+field; run03 incorrectly expected unchanged daily money after legitimate model
+settlement. Corrected readback parses mandatory stored usage and independently
+rebuilds it from all owned attempts, while checking attempt/success counts
+separately. Runs06/08/10/11 exposed heartbeat rollback/parent-fixture boundaries.
+The final fixture retains real renewals between cases and rolls back the entire
+group; parent-state equality and expiry assertions remain. No product deadline,
+retry or safety rule was loosened. Intermediate passes remain scoped to their
+bytes. C runtime routing/recovery, final schema admission, UI/PDF, main/CI and
+live-provider/production adoption remain open.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
 original-only worker progression,

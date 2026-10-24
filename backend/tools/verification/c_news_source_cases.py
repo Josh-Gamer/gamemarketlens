@@ -29,6 +29,15 @@ def encoded(value):
 
 
 def verify(c, p, captured, checkpoint):
+    # One rollback boundary includes legitimate worker heartbeats. Individual
+    # source/model cases must not undo them while later cases are still running.
+    with c.begin_nested() as group:
+        result = _verify(c, p, captured, checkpoint)
+        group.rollback()
+    return result
+
+
+def _verify(c, p, captured, checkpoint):
     accounting = c.execute(ACCOUNTING, p).one()
     now = c.scalar(text("SELECT clock_timestamp()"))
     binding = captured.prepare(
@@ -52,6 +61,9 @@ def verify(c, p, captured, checkpoint):
     from tools.verification.c_news_source_uow_cases import verify as application_cases
 
     application_results = application_cases(c, p, binding)
+    from tools.verification.c_owned_news_phase_cases import verify as owned_phase_cases
+
+    application_results.extend(owned_phase_cases(c, p, captured, binding))
     with c.begin_nested() as seeded:
         # The growing composition proof runs without a background worker. Use
         # its existing renewal interface so the later source-lease expiry test

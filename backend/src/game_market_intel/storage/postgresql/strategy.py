@@ -188,6 +188,15 @@ class PostgresqlStrategyRepository:
         require_transaction_authorization(self._session, self._owner)
         return automatic_news_input.read_document(self._session, execution)
 
+    def capture_automatic_news_phase(
+        self, execution: AutomaticResearchPlan
+    ) -> tuple[dict[str, object], bytes, bytes, datetime]:
+        if execution.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        return automatic_news_input.read_phase_document(self._session, execution)
+
     def append_automatic_phase(
         self,
         execution: AutomaticResearchPlan,

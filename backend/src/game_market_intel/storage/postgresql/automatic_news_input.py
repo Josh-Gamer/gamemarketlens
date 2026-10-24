@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -36,3 +38,31 @@ def read_document(
     ):
         raise ResearchCostUnavailable()
     return value
+
+
+def read_phase_document(
+    session: Session, execution: AutomaticResearchPlan
+) -> tuple[dict[str, object], bytes, bytes, datetime]:
+    """Capture current policy/checkpoint with the owned source input.
+
+    Existing restricted reads recheck account/session/worker custody; no direct
+    table access or new grant is introduced. Caller parses after closing SQL.
+    """
+    document = read_document(session, execution)
+    params = {"owner": execution.owner_user_id, "attempt": execution.attempt_id}
+    policy = session.scalar(
+        text("SELECT gmi.read_uniform_research_policy(:owner)"), params
+    )
+    checkpoint = session.scalar(
+        text("SELECT gmi.read_product_job_checkpoint(:owner,:attempt)"), params
+    )
+    captured_at = session.scalar(text("SELECT clock_timestamp()"))
+    if (
+        type(policy) is not bytes
+        or not 1 <= len(policy) <= 65536
+        or not isinstance(checkpoint, (bytes, memoryview))
+        or not 1 <= len(checkpoint) <= 131072
+        or not isinstance(captured_at, datetime)
+    ):
+        raise ResearchCostUnavailable()
+    return document, policy, bytes(checkpoint), captured_at
