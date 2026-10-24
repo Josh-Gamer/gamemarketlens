@@ -1410,9 +1410,29 @@ pass without weakening protections. Only the owned database and empty network
 were removed. Earlier stalled-source and single-survivor joint-flow proofs remain
 applicable. This is input preparation, not completed C model admission/publication.
 
-Remaining integration includes reviewed-news publication, news/model completion,
-original-only worker progression, later model continuation, deletion/custody
-cleanup and the complete successor migration. Only the new version may
+October24 UTC: inactive C queue admission now recaptures exact permitted records
+inside the current lease/policy boundary and binds a distinct `news` operation to
+the same product attempt. Queue entry requires630 seconds of remaining phase;
+claim requires300, with no reset of the original clock. One substantive source
+qualifies; known all-source failure creates no model ticket. Existing shared queue,
+limits and risk checks remain. Closed C tickets no longer fall through to the
+strategy fee lookup; actual C fee/dispatch/recovery integration is still pending.
+
+The gml-c-model-queue-72c422addf82 evidence records 99 focused source/input/scheduling
+tests and 277 native groups (run05), five original-only/B admission paths, exact
+byte parity, owner/fence/policy/custody rejection, duplicate protection, cancellation
+and injected expired-ticket recovery without fee/count changes. Six-file
+Ruff/format and two-file strict typing pass. Runs01–03 preserve incomplete synthetic
+queue setup, wrong setup ordering and the test's wrong binding-field access;
+run04 passed before the final C fencing distinction. Independent readback restored
+SC42, all five changed constraints and absent candidate tables/helpers. No live
+provider or production operation ran. Only the owned database/empty network were
+removed; logs, summaries and cached image remain. Full CI is deferred to the
+coherent C batch; this checkpoint is neither dispatch nor runtime activation.
+
+Remaining integration includes C fee reservation/dispatch, reviewed-news publication,
+news/model completion, original-only worker progression, later model continuation,
+deletion/custody cleanup and the complete successor migration. Only the new version may
 use its persisted strategy-phase deadline; the old model deadline is anchored to
 B collection creation and would otherwise be consumed by C. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these

@@ -215,6 +215,11 @@ def verify(c, p, binding, command, action, captured, checkpoint):
         assert prepared.records[0].item.excerpt == "Allowed excerpt"
         assert "WITHHELD" not in prepared.records[0].model_dump_json()
         c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+        from tools.verification.c_news_model_queue_cases import (
+            verify as model_queue_cases,
+        )
+
+        queue_results = model_queue_cases(c, p, prepared)
         assert c.execute(ACCOUNTING, p).one() == accounting
         denied(
             c,
@@ -262,6 +267,7 @@ def verify(c, p, binding, command, action, captured, checkpoint):
             stopped.rollback()
         scope.rollback()
     return [
+        *queue_results,
         "projection SQL/Python parity; all ordinals retained without unpermitted prose",
         "settled publication, exact replay and owned read preserve accounting",
         "foreign owner, stale lease/fence, revoked policy and changed replay rejected",

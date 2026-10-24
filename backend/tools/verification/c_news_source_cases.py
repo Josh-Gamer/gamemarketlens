@@ -205,8 +205,10 @@ def verify(c, p, captured, checkpoint):
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             assert c.execute(ACCOUNTING, p).one() == accounting
             from tools.verification.c_news_absence_cases import verify as absence_cases
+            from tools.verification.c_news_model_queue_cases import verify_absent
 
-            absence_results = absence_cases(c, p, captured, binding, result)
+            absence_results = verify_absent(c, p, binding)
+            absence_results += absence_cases(c, p, captured, binding, result)
             completed.rollback()
         c.execute(text("SELECT set_config('app.source_turn_id','',true)"))
         with c.begin_nested() as stale:

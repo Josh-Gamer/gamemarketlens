@@ -9,6 +9,8 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_binding_derivation as news_derive
 from game_market_intel.storage.postgresql import news_binding_values as news_values
 from game_market_intel.storage.postgresql import news_execution_rules as rules
+from game_market_intel.storage.postgresql import news_model_queue as news_queue
+from game_market_intel.storage.postgresql import news_model_records as news_records
 from game_market_intel.storage.postgresql import (
     news_projection_values as projection_values,
 )
@@ -55,6 +57,8 @@ NEWS_HELPERS = (
     (news_handoff.SIGNATURE, news_handoff.HANDOFF),
     (absence.PUBLISH_SIGNATURE, absence.PUBLISH),
     (absence.READ_SIGNATURE, absence.READ),
+    (news_records.SIGNATURE, news_records.REQUIRE),
+    (news_queue.SIGNATURE, news_queue.BIND),
 )
 
 TRANSFORMS = {
@@ -89,8 +93,14 @@ TRANSFORMS = {
     "product_job_authorization_state(gmi.product_jobs,boolean)": coverage.authorization,
     "reauthorize_product_job(uuid,uuid)": coverage.reauthorization,
     "resume_product_job(uuid,uuid,uuid,bigint)": phase_resume.resume,
-    "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": model_phase.bind,
-    "require_product_job_operation(uuid,text,uuid,boolean)": model_phase.operation,
+    "daily_product_operation(uuid,uuid,text,text,uuid,boolean)": (
+        lambda prior: news_queue.bind(model_phase.bind(prior))
+    ),
+    "require_product_job_operation(uuid,text,uuid,boolean)": (
+        lambda prior: news_queue.operation(model_phase.operation(prior))
+    ),
+    "model_queue_command(uuid,text,uuid,text)": news_queue.queue,
+    "daily_product_operations_fenced(uuid,uuid)": news_queue.fenced,
     "require_product_job_source(uuid,uuid,text)": lambda prior: news_source.source(
         source_phase.source(prior)
     ),
@@ -139,6 +149,16 @@ def verify(engine, proof, root_fixture, renewal_proof):
         assert "<= 5" in constraint
         collection_constraint = c.scalar(COLLECTION_CONSTRAINT)
         source_constraint = c.scalar(SOURCE_CONSTRAINT)
+        queue_constraints = c.execute(
+            text(
+                "SELECT conname,pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
+                "ORDER BY conname"
+            ),
+            dict(names=list(news_queue.CONSTRAINTS)),
+        ).all()
+        assert len(queue_constraints) == 2
+        assert all("news" not in row[1] for row in queue_constraints)
         assert "news-" not in source_constraint
         assert "strategic-competition-plan-v6" in collection_constraint
         assert "strategic-competition-plan-v7" not in collection_constraint
@@ -156,6 +176,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.execute(text(collection.DDL))
             c.execute(text(news_source.DDL))
             c.execute(text(absence.DDL))
+            c.execute(text(news_queue.DDL))
             assert "news-[0-5]" in c.scalar(SOURCE_CONSTRAINT)
             assert "strategic-competition-plan-v7" in c.scalar(COLLECTION_CONSTRAINT)
             c.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
@@ -216,12 +237,15 @@ def verify(engine, proof, root_fixture, renewal_proof):
             for signature, _ in NEWS_HELPERS:
                 assert "gmi_authenticated_runtime" not in current[signature][2]
             passed.append(
-                "25 replacements preserve ACLs; twenty-one candidate helpers ungranted"
+                "27 replacements preserve ACLs; 23 candidate helpers ungranted"
             )
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases
 
             passed.extend(binding_cases(c))
+            from tools.verification.c_news_model_queue_cases import prepare_controls
+
+            prepare_controls(c)
             for profiles in (0, 1, 4):
                 cases = c_phase_start_cases.verify(
                     c,
@@ -238,7 +262,18 @@ def verify(engine, proof, root_fixture, renewal_proof):
         assert function_inventory(c) == original and c.scalar(CONSTRAINT) == constraint
         assert c.scalar(COLLECTION_CONSTRAINT) == collection_constraint
         assert c.scalar(SOURCE_CONSTRAINT) == source_constraint
-        passed.append("exact SC42 functions and three constraints restored by rollback")
+        assert (
+            c.execute(
+                text(
+                    "SELECT conname,pg_get_constraintdef(oid) FROM pg_constraint "
+                    "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
+                    "ORDER BY conname"
+                ),
+                dict(names=list(news_queue.CONSTRAINTS)),
+            ).all()
+            == queue_constraints
+        )
+        passed.append("exact SC42 functions and five constraints restored by rollback")
     return dict(
         passed=passed,
         production_adoption=False,
