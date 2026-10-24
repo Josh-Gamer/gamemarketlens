@@ -2437,6 +2437,33 @@ No new browser/PDF, main push, material CI, production or live provider action
 ran. OS restart/natural expiry, C product readers and real acceptance remain open;
 this checkpoint does not claim complete C delivery or adoption.
 
+### C composition reader compatibility checkpoint — October24 UTC
+
+The shared Web/PDF projection previously treated a C-wrapped B bundle as neither
+competitive input nor a permission-filtered scope. It omitted retained candidate
+assessments and same-time price disagreements, and exposed the unfiltered title
+of a profile whose display/export permission was false. The projection now uses
+the underlying B bundle for discovery/conflicts and the composed reader scope
+for current channel permissions. C cutoff, independent source evidence, history
+geometry, saved bytes and complete-success rules are unchanged.
+
+Evidence `gml-c-reader-1792861167101` retains three pre-fix regression failures
+and the corrected 33-test pass. Six new reader cases cover source-loss survival,
+B discovery/history/conflict evidence, separate display/export denials,
+nonexportable history, and no substantive C news or usable C identity. The two
+absence cases pass after correcting a test-only comparison between two distinct
+Pydantic scope classes to exact serialized fields; independent root evidence
+remains readable after the execution window, with no additional provider calls.
+The original failure and all subsequent results remain. Initial formatter/lint
+feedback and focused-mypy missing-helper/path failures were corrected; final
+format/lint and strict typing across 8 affected/import-owner files pass.
+
+This is shared projection verification, not browser/PDF visual acceptance or
+complete C event presentation. Natural expiry/OS restart, event readers and real
+acceptance remain open. Full local suites are NOT RERUN — material CI-owned at
+coherent delivery. No schema change, new source/model call, production action,
+main push or material CI ran for this checkpoint.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

@@ -112,9 +112,13 @@ now proves ordinary source blockage/all-news failure isolation and preserved
 partial roots with exact fees, replay and owner isolation. It fixes an outer
 source deadline escaping the phase and two restricted-interface wiring gaps.
 The topic retains135 source/scheduler and46 cost passes, independent SQL readback,
-corrected verifier failures and earlier evidence. Natural expiry/OS restart,
-C product readers and real acceptance remain open. Work stays on
-`codex/c-phase-coverage`; this checkpoint is not material CI or production adoption.
+corrected verifier failures and earlier evidence.
+[C reader compatibility](docs/project/evidence-grounded-strategic-research.md#c-composition-reader-compatibility-checkpoint--october24-utc)
+now preserves B discovery/price conflicts and masks nonpermitted profile fields;
+source loss or C absence leaves independent saved content readable. Six added
+reader cases pass with prior related checks. Natural expiry/OS restart, complete
+C event presentation and real acceptance remain open. Work stays on
+`codex/c-phase-coverage`; these checkpoints are not material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

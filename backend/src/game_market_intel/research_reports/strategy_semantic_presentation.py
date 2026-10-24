@@ -29,6 +29,7 @@ from game_market_intel.research_reports.strategy_contract import (
 )
 from game_market_intel.research_reports.strategy_figures import StrategyFigure
 from game_market_intel.research_reports.strategy_history_figures import HistoryFigure
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_presentation import (
     DiscoveryPresentation,
     present_discovery,
@@ -187,9 +188,12 @@ def present_semantic(
         for row in figure.rows
         for key in row.evidence_ids
     }
+    # C adds independently retained evidence; it does not replace B discovery,
+    # disagreements or the channel-specific permissions of its underlying scope.
+    base = bundle.base if isinstance(bundle, NewsStrategyBundle) else bundle
     conflicts = (
-        price_disagreements(bundle, "reader")
-        if isinstance(bundle, CompetitionBundle)
+        price_disagreements(base, "reader")
+        if isinstance(base, CompetitionBundle)
         else ()
     )
     cited.update(figure.evidence_id for figure in saved.history_figures)
@@ -212,7 +216,7 @@ def present_semantic(
         scope=CompetitionScope.model_validate(
             (
                 bundle.scope_for("reader")
-                if isinstance(bundle, CompetitionBundle)
+                if isinstance(bundle, (CompetitionBundle, NewsStrategyBundle))
                 else bundle.scope
             ).model_dump()
         ),
@@ -223,7 +227,7 @@ def present_semantic(
         figures=saved.figures,
         history_figures=saved.history_figures,
         discovery=(
-            present_discovery(bundle) if isinstance(bundle, CompetitionBundle) else None
+            present_discovery(base) if isinstance(base, CompetitionBundle) else None
         ),
         conflicts=conflicts,
         evidence=tuple(row for key, row in permitted.items() if key in cited),
