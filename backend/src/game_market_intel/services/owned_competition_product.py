@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
     bind_target_collection,
@@ -522,6 +523,7 @@ class OwnedCompetitionProduct:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        quote: ProductJobQuote | None = None,
     ) -> CompletedCompetition | CompletedOriginal:
         """Recheck the same authority, then let models reread exact saved evidence.
 
@@ -563,6 +565,7 @@ class OwnedCompetitionProduct:
                 prior=prior,
                 cancelled=cancelled,
                 on_response=on_response,
+                quote=quote,
             )
         return await self._models.execute(
             prepared.report_id,
@@ -575,6 +578,7 @@ class OwnedCompetitionProduct:
             on_response=on_response,
             execution=execution,
             target=target,
+            quote=quote,
         )
 
     async def execute(
@@ -587,6 +591,7 @@ class OwnedCompetitionProduct:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        quote: ProductJobQuote | None = None,
     ) -> CompletedCompetition | CompletedOriginal:
         """Preserve the existing A/B entry while exposing its saved boundary."""
         prepared = await self.prepare(product, report_id, request, cancelled=cancelled)
@@ -596,4 +601,5 @@ class OwnedCompetitionProduct:
             prior=prior,
             cancelled=cancelled,
             on_response=on_response,
+            quote=quote,
         )

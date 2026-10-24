@@ -15,6 +15,7 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     completion_scope,
 )
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
 )
@@ -43,6 +44,9 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.strategy_figures import SavedStrategy
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
+from game_market_intel.services.automatic_strategy_phase import (
+    read_strategy_phase_deadline,
+)
 from game_market_intel.services.owned_strategy import StrategyUnitOfWork
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
@@ -163,6 +167,7 @@ class OwnedAutomaticOriginal:
         cancelled: Callable[[], bool],
         prior: UUID | None,
         on_response: Callable[[ProviderResponseMetadata], None] | None,
+        quote: ProductJobQuote | None,
     ) -> CompletedOriginal:
         execution = AutomaticResearchPlan.model_validate_json(
             execution.model_dump_json()
@@ -197,6 +202,11 @@ class OwnedAutomaticOriginal:
             self._clock()
             + timedelta(seconds=330 + execution.model_plan.deadline_seconds + 30),
         )
+        phased = execution.version == "automatic-research-plan-v5"
+        if phased:
+            total_end = read_strategy_phase_deadline(
+                self._factory, operation, execution, quote, cancelled=cancelled
+            )
         deadline = time.monotonic() + (total_end - self._clock()).total_seconds()
         retention_end = total_end
 
@@ -244,6 +254,12 @@ class OwnedAutomaticOriginal:
                 operation.owner, "strategy", operation.operation_id, cancelled=stopped
             )
             try:
+                if phased:
+                    current_end = read_strategy_phase_deadline(
+                        self._factory, operation, execution, quote, cancelled=stopped
+                    )
+                    if current_end != total_end:
+                        raise ResearchCostUnavailable()
                 current = self._read(operation, execution, target, base, check)
                 if current != prepared:
                     raise ResearchCostUnavailable()
@@ -292,6 +308,7 @@ class OwnedAutomaticOriginal:
         cancelled: Callable[[], bool] = lambda: False,
         prior: UUID | None = None,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        quote: ProductJobQuote | None = None,
     ) -> CompletedOriginal:
         return await model_worker(
             self._executor,
@@ -304,6 +321,7 @@ class OwnedAutomaticOriginal:
                 stopped,
                 prior,
                 on_response,
+                quote,
             ),
             client=client,
             client_factory=client_factory,

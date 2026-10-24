@@ -186,12 +186,15 @@ reads back accounting atomically. Lost acknowledgements preserve readable result
 without redispatch. 109 affected tests and all three partitioned native paths
 pass; independent SC42 rollback/readback and scoped cleanup pass. Single-source
 evidence and analysis exclusions preserve the original without counting full
-success. Owned C phase composition now joins source collection, shared model
-waiting, two metered roles, closure and atomic publication. Eighteen native cases
-across no-B/B contexts and 227 focused tests preserve source isolation, exact
-known/unknown fees, cancellation and no extra success. Independent SC42 readback
-and scoped cleanup pass. The topic preserves corrected fixture failures.
-Runtime worker routing, remaining expiry/recovery/admin owners, custody and
+success. Owned C phase composition joins collection, shared model waiting,
+two metered roles and atomic publication; its eighteen native cases and 227
+focused checks remain applicable. Post-C analysis now uses its own fixed phase
+clock and the original admitted quote, preserving account/request/fee binding.
+The 104 affected tests and no-B/B native checks pass, including exact expiry,
+unchanged accounting and quote replacement refusal. Source-stall/single-survivor
+evidence is reused. Independent SC42 rollback and scoped cleanup pass; the topic
+retains fixture failures and the corrected quote defect. Runtime worker routing,
+news evidence in later analysis, expiry/recovery/admin owners, custody and the
 successor migration remain open.
 No C live use passed.
 Continue these owners on the current

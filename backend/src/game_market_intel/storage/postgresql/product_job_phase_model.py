@@ -76,3 +76,23 @@ def operation(previous: str) -> str:
     -- Existing bound completion/fee recovery keeps its independent authority.
     RETURN gmi.require_product_job_execution(p_owner,linked.attempt_id,false);""",
     )
+
+
+def competition(previous: str) -> str:
+    """New C plans use the entered strategy clock, never B's collection start."""
+    value = replace_once(
+        previous,
+        "    stamp:=clock_timestamp();",
+        """    IF parent.state#>>'{execution_budget,version}'='automatic-product-v4' THEN
+        PERFORM gmi.require_product_job_model_phase(p_owner,parent.attempt_id,'strategy');
+    END IF;
+    stamp:=clock_timestamp();""",
+    )
+    return replace_once(
+        value,
+        "    IF stamp>=(CASE WHEN parent.state#>>'{execution_budget,version}' IN ('automatic-product-v1','automatic-product-v3')",
+        """    IF stamp>=(CASE WHEN parent.state#>>'{execution_budget,version}'='automatic-product-v4'
+            THEN (SELECT gmi.product_job_session_coverage_until(j,false)
+                FROM gmi.product_jobs j WHERE j.owner_user_id=p_owner AND j.request_id=parent.attempt_id)
+            WHEN parent.state#>>'{execution_budget,version}' IN ('automatic-product-v1','automatic-product-v3')""",
+    )

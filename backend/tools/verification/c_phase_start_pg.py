@@ -93,6 +93,9 @@ TRANSFORMS = {
         original_phase.registration
     ),
     "automatic_original_allowed(uuid,text,uuid,jsonb)": original_phase.authority,
+    "competition_model_guard(uuid,text,uuid,text,text,jsonb,jsonb,bytea)": (
+        model_phase.competition
+    ),
     "read_competition_collection(uuid,text,uuid)": collection.saved_read,
     (
         "append_automatic_candidates(uuid,uuid,text,"
@@ -331,7 +334,7 @@ def verify(engine, proof, root_fixture, renewal_proof, *, profile_counts=(0, 1, 
                 )
             ).one() == (True, True)
             passed.append(
-                "41 replacements preserve ACLs; "
+                "42 replacements preserve ACLs; "
                 f"{len(NEWS_HELPERS)} news helpers plus nine phase helpers ungranted"
             )
             passed.append(

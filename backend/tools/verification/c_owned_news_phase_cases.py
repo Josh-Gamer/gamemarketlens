@@ -237,6 +237,11 @@ def verify(c, p, captured, binding):
                     assert (saved.model_completion is not None) == (
                         outcome == "reviewed"
                     )
+                    from tools.verification.c_strategy_clock_cases import (
+                        verify as strategy_clock_cases,
+                    )
+
+                    strategy_clock_cases(c, p, captured, phase, factory, quote)
                 else:
                     assert failed is not None and saved is None, outcome
                     if outcome in {"source_unknown", "model_unknown"}:
@@ -327,6 +332,11 @@ def verify(c, p, captured, binding):
             case.rollback()
         assert c.execute(ACCOUNTING, p).one() == before
         assert c.execute(COST, p).one() == cost_before
+        if outcome in {"reviewed", "empty"}:
+            passed.append(
+                f"C to strategy {outcome}: fixed database clock, no renewal or "
+                "accounting change; collected path checks exact SQL expiry"
+            )
         passed.append(
             f"C owned phase {outcome}: source/queue/models/publication with exact "
             "root, attempt, known/unknown fees and no retained execution leases"

@@ -1717,13 +1717,31 @@ retry or safety rule was loosened. Intermediate passes remain scoped to their
 bytes. C runtime routing/recovery, final schema admission, UI/PDF, main/CI and
 live-provider/production adoption remain open.
 
+October24 UTC: the inactive post-C model owners now read the entered strategy
+clock before queueing and again before reserving fees, with 270 seconds for the
+two model roles and 30 seconds for closure still required. They use the original
+accepted quote, even when admission preceded worker planning. A read cannot
+renew the phase, and C source waiting cannot consume the subsequent strategy
+allowance. The candidate competition guard uses that same fixed phase boundary;
+historical A/B timing and account/request/fee bindings remain unchanged.
+
+Evidence: gml-c-strategy-clock-07d6642de8d8/focused02 passes 104 affected tests;
+run03-p0 and run04-p1 pass 137/271 native groups, including six new clock checks
+across no-B and B reviewed/absence contexts. These counts overlap prior coverage.
+Exact SQL expiry, unchanged accounting and typed admitted-quote readback pass.
+Seven-file strict typing and ten-file Ruff/format pass. The existing six blocked
+source, six single-survivor and no-substantive-evidence checks remain applicable;
+no new provider calls were made. Run01's missing execution-recorder fixture and
+run02's incorrectly reconstructed quote failure remain recorded. The corrected
+path carries the actual accepted quote; a regression rejects its replacement.
+Independent final readback confirms SC42 rollback and zero fixture risk/fees;
+owned container/empty-network cleanup passed, preserving logs and cached image.
+No whole-worker, runtime-role, UI/PDF, main/CI or production acceptance is claimed.
+
 Remaining integration includes runtime worker construction/continuation,
 remaining expiry/recovery/admin owners and frozen catalog admission,
-original-only worker progression,
-later model continuation, deletion/custody cleanup and the complete successor
-migration. Only the new version may
-use its persisted strategy-phase deadline; the old model deadline is anchored to
-B collection creation and would otherwise be consumed by C. The no-collection
+original-only worker progression, news evidence in later analysis,
+deletion/custody cleanup and the complete successor migration. The no-collection
 branch must still perform C identity/absence handling. SC43 must freeze these
 owners with the catalog/ACL changes; its complete migration inventory remains
 unfrozen. No C runtime activation, main push, actual CI, production operation or

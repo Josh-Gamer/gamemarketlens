@@ -21,6 +21,7 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     completion_scope,
 )
+from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_collection_plan import (
     AutomaticCollectionBinding,
 )
@@ -56,6 +57,9 @@ from game_market_intel.research_reports.strategy_inputs import build_bundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
+)
+from game_market_intel.services.automatic_strategy_phase import (
+    read_strategy_phase_deadline,
 )
 from game_market_intel.services.owned_automatic_original import (
     CompletedOriginal,
@@ -101,6 +105,7 @@ class OwnedCompetitionModels:
         prior: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        quote: ProductJobQuote | None = None,
     ) -> CompletedOriginal:
         return await self._original.execute(
             operation,
@@ -111,6 +116,7 @@ class OwnedCompetitionModels:
             prior=prior,
             cancelled=cancelled,
             on_response=on_response,
+            quote=quote,
         )
 
     def _read(
@@ -241,6 +247,7 @@ class OwnedCompetitionModels:
         prior: UUID | None,
         execution: AutomaticResearchPlan | None,
         target: AutomaticCollectionBinding | None,
+        quote: ProductJobQuote | None,
     ) -> CompletedCompetition:
         # Reparse nested frozen models: model_copy is not validation.
         receipt = parse_collection_run(collected.receipt.model_dump_json())
@@ -301,7 +308,14 @@ class OwnedCompetitionModels:
         ):
             raise ResearchCostUnavailable()
         total_end = receipt.created_at + timedelta(seconds=plan.deadline_seconds)
-        if execution is not None:
+        phased = (
+            execution is not None and execution.version == "automatic-research-plan-v5"
+        )
+        if phased and execution is not None:
+            total_end = read_strategy_phase_deadline(
+                self._factory, operation, execution, quote, cancelled=cancelled
+            )
+        elif execution is not None:
             total_end = min(
                 execution.deadline_at,
                 receipt.created_at
@@ -345,6 +359,12 @@ class OwnedCompetitionModels:
                 operation.owner, "strategy", receipt.run_id, cancelled=stopped
             )
             try:
+                if phased and execution is not None:
+                    current_end = read_strategy_phase_deadline(
+                        self._factory, operation, execution, quote, cancelled=stopped
+                    )
+                    if current_end != total_end:
+                        raise ResearchCostUnavailable()
                 bundle = self._read(
                     operation,
                     request,
@@ -401,6 +421,7 @@ class OwnedCompetitionModels:
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
         execution: AutomaticResearchPlan | None = None,
         target: AutomaticCollectionBinding | None = None,
+        quote: ProductJobQuote | None = None,
     ) -> CompletedCompetition:
         return await model_worker(
             self._executor,
@@ -415,6 +436,7 @@ class OwnedCompetitionModels:
                 prior,
                 execution,
                 target,
+                quote,
             ),
             client=client,
             client_factory=client_factory,

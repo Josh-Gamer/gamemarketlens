@@ -178,6 +178,30 @@ class PostgresqlStrategyRepository:
         require_transaction_authorization(self._session, self._owner)
         return automatic_candidates.read_phase(self._session, execution, target, run_id)
 
+    def capture_strategy_phase_clock(
+        self, execution: AutomaticResearchPlan
+    ) -> tuple[bytes, datetime]:
+        if (
+            execution.owner_user_id != self._owner
+            or execution.version != "automatic-research-plan-v5"
+        ):
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        raw = risk_command(
+            self._session,
+            text("SELECT gmi.read_product_job_checkpoint(:owner,:attempt)"),
+            {"owner": self._owner, "attempt": execution.attempt_id},
+        )
+        now = self._session.scalar(text("SELECT clock_timestamp()"))
+        if (
+            not isinstance(raw, (bytes, memoryview))
+            or not 1 <= len(raw) <= 131072
+            or not isinstance(now, datetime)
+        ):
+            raise ResearchCostUnavailable()
+        return bytes(raw), now
+
     def capture_automatic_news_input(
         self, execution: AutomaticResearchPlan
     ) -> dict[str, object]:
