@@ -100,7 +100,8 @@ def verify(c):
         name, arguments = signature[:-1].split("(")
         types = arguments.split(",")
         assert all(
-            item in {"uuid", "integer", "text", "bytea", "bigint"} for item in types
+            item in {"uuid", "integer", "text", "bytea", "bigint", "boolean"}
+            for item in types
         )
         statement = text(
             "SELECT gmi."
@@ -119,10 +120,10 @@ def verify(c):
                 raise AssertionError("Unbound runtime entry was accepted: " + name)
     assert function_inventory(c) == after
     return [
-        "thirteen C runtime functions only; ten become definers with unchanged bodies",
+        "fourteen C runtime functions only; ten become definers with unchanged bodies",
         "last-interface ACL drift stops before grants; all other functions unchanged",
         "five C tables remain inaccessible to runtime/operator; other roles ungranted",
-        "thirteen runtime SQL entries reject absent account/session/job custody",
+        "fourteen runtime SQL entries reject absent account/session/job custody",
     ]
 
 

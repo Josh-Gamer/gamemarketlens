@@ -175,6 +175,15 @@ def verify(resources, output):
         with runtime.authenticated_engine.connect() as c:
             assert admit_product_job_catalog(c) == CONTRACT
             assert admit_product_execution_catalog(c) == CONTRACT
+            assert (
+                c.scalar(
+                    text(
+                        "SELECT has_function_privilege(current_user,"
+                        "'gmi.model_execution_item(uuid,text,uuid)','EXECUTE')"
+                    )
+                )
+                is False
+            )
             for table in TABLES:
                 assert (
                     c.scalar(

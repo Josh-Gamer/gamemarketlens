@@ -104,16 +104,17 @@ remains saved without a complete-success count. The existing inactive SQL handof
 and exact SC42 rollback evidence remain separate from these routing tests.
 
 Application construction shares the source gate, model queue, phase clock and
-recovery notification with C. Alembic r6np0074 and exact SC43 admission now cover
-application, password, operator and administration consumers. Actual restricted
-migration/rollback/commit and row conservation pass; runtime C tables remain
-private. The existing A/B worker also passes on SC43: generation, translation,
-strategy, regeneration and Steam supplementation retain replay/isolation,
-single-attempt accounting and released risk. C is not activated by installation.
-The topic owns231 focused tests, prior165/197 native records, independent readback
-and retained failures. Native whole-C execution, natural expiry/restart, product
-readers and live acceptance remain open. This local feature checkpoint is not
-material CI or production adoption.
+recovery notification with C. Candidate r6np0074/SC43 passes restricted migration,
+rollback/commit, row conservation and all consumer admissions; installation does
+not activate C. The existing A/B worker compatibility evidence remains valid.
+[C's whole-worker checkpoint](docs/project/evidence-grounded-strategic-research.md#c-source-blockage-and-whole-worker-checkpoint--october24-utc)
+now proves ordinary source blockage/all-news failure isolation and preserved
+partial roots with exact fees, replay and owner isolation. It fixes an outer
+source deadline escaping the phase and two restricted-interface wiring gaps.
+The topic retains135 source/scheduler and46 cost passes, independent SQL readback,
+corrected verifier failures and earlier evidence. Natural expiry/OS restart,
+C product readers and real acceptance remain open. Work stays on
+`codex/c-phase-coverage`; this checkpoint is not material CI or production adoption.
 Continue these owners without repeating adopted A/B, capacity, artwork or
 historical-fee work.
 

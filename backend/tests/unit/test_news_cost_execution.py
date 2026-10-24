@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 from unittest.mock import MagicMock, Mock, call
 from uuid import UUID
 
@@ -15,11 +15,15 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.research_reports.cost_policy import (
+    CostStage,
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.model_execution import ModelRequestBinding
-from game_market_intel.research_reports.news_provider import NewsCostClient
+from game_market_intel.research_reports.news_provider import (
+    NewsCostClient,
+    NewsModelBinding,
+)
 from game_market_intel.research_reports.product_execution import product_execution_scope
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.storage.postgresql.model_execution_admission import (
@@ -33,17 +37,14 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 
 if TYPE_CHECKING:
     from test_daily_product_execution import transaction
-    from test_news_provider import NOW, Ledger, Transport, binding, record, run
+    from test_news_evidence import NOW
+    from test_news_provider import Ledger, Transport, binding, run
+    from test_news_relations import record
 else:
     from tests.unit.test_daily_product_execution import transaction
-    from tests.unit.test_news_provider import (
-        NOW,
-        Ledger,
-        Transport,
-        binding,
-        record,
-        run,
-    )
+    from tests.unit.test_news_evidence import NOW
+    from tests.unit.test_news_provider import Ledger, Transport, binding, run
+    from tests.unit.test_news_relations import record
 
 
 def setup() -> tuple[Any, ...]:
@@ -79,7 +80,7 @@ def setup() -> tuple[Any, ...]:
     "fault", ["none", "lock", "fee", "record", "journal", "commit"]
 )
 def test_atomic_dispatch_gives_no_permit_before_known_commit(
-    stage: str, fault: str
+    stage: CostStage, fault: str
 ) -> None:
     frozen, unit, factory, recorder, operation, execution, changed = setup()
     request = ModelRequestBinding(
@@ -265,17 +266,27 @@ def test_repository_refuses_missing_or_nonboolean_binding(value: object) -> None
         with pytest.raises(ResearchCostUnavailable):
             repo.require_binding(frozen)
     assert session.scalar.call_args.args[1]["digest"] == frozen.sha256
+    statement = str(session.scalar.call_args.args[0])
+    assert "news_model_cost_command" in statement and "'check',NULL,NULL" in statement
+    assert "model_execution_item" not in statement
     session.commit.assert_not_called()
 
 
 @pytest.mark.parametrize("action", ["dispatch", "settle", "close"])
 @pytest.mark.parametrize("value", [True, False, None, 0, 1])
-def test_idempotent_reply_is_not_a_dispatch_permit(action: Any, value: object) -> None:
+def test_idempotent_reply_is_not_a_dispatch_permit(
+    action: Literal["dispatch", "settle", "close"], value: object
+) -> None:
     frozen = binding((record(),))
     session = MagicMock(spec=Session)
     session.scalar.return_value = value
     repo = PostgresqlNewsModelCostRepository(session, frozen.owner_user_id, Mock())
-    args = (
+    args: tuple[
+        NewsModelBinding,
+        Literal["dispatch", "settle", "close"],
+        CostStage | None,
+        int | None,
+    ] = (
         frozen,
         action,
         None if action == "close" else "extraction",

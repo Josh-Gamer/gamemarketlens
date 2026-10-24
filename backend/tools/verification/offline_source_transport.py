@@ -23,6 +23,7 @@ def source_transports(fixtures: SourceFixture) -> Iterator[None]:
             "api.isthereanydeal.com": "itad",
             "opencritic-api.p.rapidapi.com": "opencritic",
             "www.wikidata.org": "wikidata",
+            "api.steampowered.com": "steam_news",
             "store.steampowered.com": (
                 "steam_reviews"
                 if request.url.path.startswith("/appreviews/")

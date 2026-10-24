@@ -433,14 +433,20 @@ def test_wall_clock_rollback_cannot_extend_frozen_collection_deadline() -> None:
 
 
 @pytest.mark.parametrize("blocked_index", [0, 1])
+@pytest.mark.parametrize("timeout_owner", ["transport", "scheduler"])
 def test_blocked_body_times_out_without_losing_other_news_subjects(
     blocked_index: int,
+    timeout_owner: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Shorten only the synthetic transport deadline, not scheduler/phase limits.
-    monkeypatch.setattr(
-        "game_market_intel.sources.steam_news_source.NEWS_SECONDS", 0.05
+    # Exercise each competing deadline independently. Native whole-worker proof
+    # retains both real eight-second limits and PostgreSQL scheduling.
+    module = (
+        "sources.steam_news_source"
+        if timeout_owner == "transport"
+        else "services.news_source_turns"
     )
+    monkeypatch.setattr(f"game_market_intel.{module}.NEWS_SECONDS", 0.05)
 
     async def scenario() -> None:
         probe = Probe()
@@ -474,13 +480,18 @@ def test_blocked_body_times_out_without_losing_other_news_subjects(
 
 
 @pytest.mark.parametrize("blocked_index", [0, 1])
+@pytest.mark.parametrize("timeout_owner", ["transport", "scheduler"])
 def test_block_before_headers_preserves_no_response_and_other_source(
     blocked_index: int,
+    timeout_owner: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "game_market_intel.sources.steam_news_source.NEWS_SECONDS", 0.05
+    module = (
+        "sources.steam_news_source"
+        if timeout_owner == "transport"
+        else "services.news_source_turns"
     )
+    monkeypatch.setattr(f"game_market_intel.{module}.NEWS_SECONDS", 0.05)
 
     async def scenario() -> None:
         probe = Probe()

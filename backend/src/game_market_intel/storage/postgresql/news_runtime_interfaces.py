@@ -20,6 +20,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import product_job_news_handoff as news
 from game_market_intel.storage.postgresql import product_job_phase_handoff as research
 from game_market_intel.storage.postgresql import product_job_phase_resume as resume
+from game_market_intel.storage.postgresql import product_job_phase_source as source
 from game_market_intel.storage.postgresql import (
     product_job_strategy_handoff as strategy,
 )
@@ -27,9 +28,11 @@ from game_market_intel.storage.postgresql import (
     product_job_translation_handoff as translation,
 )
 
-# Each is called directly by an owned repository. Internal binding/reference,
-# queue, recovery and validation helpers receive no runtime EXECUTE.
+# Each is called directly by an owned repository. Internal reference, queue,
+# recovery and validation helpers receive no runtime EXECUTE. Collection binding
+# is an owned repository call; it retains the phase/session/lease identity gates.
 INTERFACES = (
+    source.BIND_SIGNATURE,
     resume.SIGNATURE,
     research.SIGNATURE,
     collection.SIGNATURE,
@@ -45,7 +48,12 @@ INTERFACES = (
     reviewed.SIGNATURE,
 )
 _EXISTING_DEFINERS = frozenset(
-    (absence.PUBLISH_SIGNATURE, absence.READ_SIGNATURE, reviewed.SIGNATURE)
+    (
+        source.BIND_SIGNATURE,
+        absence.PUBLISH_SIGNATURE,
+        absence.READ_SIGNATURE,
+        reviewed.SIGNATURE,
+    )
 )
 _METADATA = text(
     "SELECT pg_get_userbyid(p.proowner),p.prosecdef,p.proconfig,"
@@ -57,7 +65,7 @@ _METADATA = text(
 
 def install(connection: Connection) -> None:
     """Caller has installed reviewed candidate bodies in an admitted transaction."""
-    if len(INTERFACES) != 13 or len(set(INTERFACES)) != len(INTERFACES):
+    if len(INTERFACES) != 14 or len(set(INTERFACES)) != len(INTERFACES):
         raise ValueError("News runtime interface inventory differs.")
     connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     # Validate the entire finite set before the first privilege mutation.

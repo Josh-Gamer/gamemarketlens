@@ -15,7 +15,7 @@ from types import TracebackType
 from uuid import UUID
 
 from game_market_intel.services.source_budgets import SOURCE_WAIT_SECONDS
-from game_market_intel.source_scheduling import PURPOSES
+from game_market_intel.source_scheduling import PURPOSES, SourceTurnExpired
 from game_market_intel.source_scheduling import SourceProvider as SourceProvider
 from game_market_intel.source_scheduling import SourcePurpose as SourcePurpose
 from game_market_intel.source_scheduling import SourceWaitReason as SourceWaitReason
@@ -262,13 +262,18 @@ class _SourceTurn(AbstractAsyncContextManager[None]):
         if asyncio.current_task() is not turn.task:
             raise RuntimeError("Only the owning task can close a source turn.")
         try:
-            await timer.__aexit__(exc_type, exc, traceback)
+            try:
+                await timer.__aexit__(exc_type, exc, traceback)
+            except TimeoutError:
+                if timer.expired():
+                    raise SourceTurnExpired() from None
+                raise
             if (
                 exc_type is None
                 and self.scheduler._event_loop().time() >= self.deadline
             ):
                 # Cleanup finishing late cannot turn an expired call into success.
-                raise TimeoutError
+                raise SourceTurnExpired()
         finally:
             self.scheduler._inside.reset(token)
             self.scheduler._remove(turn)

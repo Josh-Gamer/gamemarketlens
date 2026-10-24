@@ -2379,8 +2379,63 @@ cleanup retain logs; no unrelated Docker resources were changed. Prior165/197
 native records and composition/source-failure tests remain separate evidence.
 Full local suites are NOT RERUN — material CI-owned at coherent delivery. No new
 UI/PDF, main push, material CI, production or live provider operation ran.
-C's native whole-worker/expiry/restart, product readers and real acceptance remain
-open. Public/runtime guides stay unchanged because no adoption occurred.
+The whole-C worker gap above is narrowed by the following October24 UTC
+checkpoint; expiry/restart, C readers and real acceptance remain open.
+
+### C source-blockage and whole-worker checkpoint — October24 UTC
+
+Evidence `gml-c-whole-d57b6dca7866` uses real protected HTTP, independently
+authenticated runtime SQL and the durable worker, with only provider transports
+simulated. The submitting client closes before execution. The real eight-second
+source limit is unchanged. A scheduler deadline started before the transport
+deadline and previously escaped as whole-phase interruption. Schedulers now
+identify only their own expiry; C converts it to a bounded source failure only
+after transport unwinds and dispatch/response accounting is acknowledged.
+Unacknowledged accounting, unrelated timeout, cancellation, identity/session,
+permission and execution failures retain their independent hard stops.
+
+The same end-to-end probe exposed two runtime-interface defects. The existing
+guarded collection-binding entry is now the fourteenth finite runtime grant.
+The internal execution-row helper stays inaccessible; the existing C cost command
+instead exposes a boolean `check` under the same account, phase, session, lease,
+input and fee guards, without dispatch or journal mutation. Candidate SC43's
+full/compact fingerprints were recaptured from actual isolated PostgreSQL, then
+independently admitted. Its unpublished predecessor hashes are superseded only
+for this candidate; production remains unchanged.
+
+| Scenario | Actual result |
+| --- | --- |
+| One C news source blocked until the actual deadline | Other substantive event retained; C review, later strategy and saved report complete; failure receipt retained. |
+| Both C news sources return503 | No-evidence C outcome saved; both C model calls skipped; other available report evidence still completes. This is not the all-report-evidence-absent case. |
+| Invalid C model draft | Existing root stays readable; no successful C artifact/review; partial task is not a complete success; actual dispatched cost retained. |
+
+Native05 completed the first two cases and verified the third's result/fees, but
+failed a verifier-only replay comparison: POST returns the public job while GET
+adds the saved attempt's `reading_outcome`. Native06 reran only the affected third
+case, comparing the public fields exactly and independently rereading the full
+GET result; replay changes no count or fee. Fresh read-only SQL confirms all four
+attempts saved one root each, closed with zero held risk/active execution and
+purged terminal inputs. Native05 has two complete successes and one partial;
+Native06 has one partial. Synthetic spent totals are299100 and59700 nano-USD.
+
+The latest catalog also passes actual restricted migration rollback/commit,
+prior-data conservation and all consumer admissions. Fourteen unbound runtime
+calls refuse; five C tables and the internal execution helper remain inaccessible.
+Independent final readback matches both frozen hashes and five empty C tables.
+135 timeout/source/scheduler tests and46 cost tests pass;16 changed Python files
+pass Ruff/format and13 source/test files pass strict typing. Prior six-root-source,
+sole-substantive-survivor and no-evidence-refusal checks remain applicable.
+
+Retain native01 strict-fixture preparation failure, native02 missing collection
+grant, native03 deadline propagation, native04 internal-helper denial and native05
+replay comparison failure with their readbacks. Initial typing/format and local
+readback launch/query-shape errors are retained; corrected checks passed without
+changing limits, assertions about product safety, counters or fees. Only labelled
+test containers/volumes and their empty network were removed after readback;
+diagnostic logs and results remain. Full local suites are NOT RERUN — CI-owned.
+No new browser/PDF, main push, material CI, production or live provider action
+ran. OS restart/natural expiry, C product readers and real acceptance remain open;
+this checkpoint does not claim complete C delivery or adoption.
 
 ## Work packages and remaining gates
 

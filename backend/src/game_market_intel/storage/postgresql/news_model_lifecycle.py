@@ -18,9 +18,9 @@ DECLARE item gmi.news_model_operations%ROWTYPE; control gmi.research_cost_contro
     refund bigint:=0; uncertain boolean:=false; release_count integer:=0;
 BEGIN
     IF p_owner IS NULL OR p_operation IS NULL OR p_binding_sha256 IS NULL
-       OR p_action IS NULL OR p_action NOT IN('dispatch','settle','close')
-       OR (p_action='close' AND p_stage IS NOT NULL)
-       OR (p_action<>'close' AND (p_stage IS NULL OR p_stage NOT IN('extraction','synthesis')))
+       OR p_action IS NULL OR p_action NOT IN('check','dispatch','settle','close')
+       OR (p_action IN('check','close') AND p_stage IS NOT NULL)
+       OR (p_action IN('dispatch','settle') AND (p_stage IS NULL OR p_stage NOT IN('extraction','synthesis')))
        OR (p_action='settle' AND (p_amount IS NULL OR p_amount<0))
        OR (p_action<>'settle' AND p_amount IS NOT NULL)
        OR gmi.lock_daily_product_execution(p_owner) IS DISTINCT FROM true
@@ -38,7 +38,7 @@ BEGIN
     THEN RAISE EXCEPTION 'News model fee binding differs.'; END IF;
     IF p_action='close' AND item.closed THEN RETURN false; END IF;
     IF item.closed OR item.slot_released THEN RAISE EXCEPTION 'News model fees are closed.'; END IF;
-    IF p_action='dispatch' THEN
+    IF p_action IN('check','dispatch') THEN
         PERFORM gmi.require_product_job_operation(p_owner,'news',p_operation,true);
         IF NOT control.enabled OR NOT account.eligible OR item.deadline_at<=clock_timestamp()
            OR (item.policy-ARRAY['version','extraction_output','synthesis_output','request_bytes'])
@@ -47,6 +47,9 @@ BEGIN
         records:=gmi.read_running_news_model_input(p_owner,item.attempt_id);
         IF item.binding->>'records_sha256' IS DISTINCT FROM encode(sha256(records),'hex')
         THEN RAISE EXCEPTION 'News model input changed.'; END IF;
+        -- A read check returns no internal session/credential fields and does
+        -- not reserve, dispatch, settle, close or mutate the stage journal.
+        IF p_action='check' THEN RETURN true; END IF;
         SELECT s INTO charge FROM gmi.daily_product_attempts a,
             LATERAL jsonb_array_elements(a.state->'stages') s
             WHERE a.owner_user_id=p_owner AND a.attempt_id=item.attempt_id

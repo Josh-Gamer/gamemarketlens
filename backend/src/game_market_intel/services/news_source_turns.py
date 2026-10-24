@@ -21,7 +21,11 @@ from game_market_intel.research_reports.news_plan import (
 )
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.services.source_budgets import SOURCE_WAIT_SECONDS
-from game_market_intel.source_scheduling import SourceWaitRejected, SourceWork
+from game_market_intel.source_scheduling import (
+    SourceTurnExpired,
+    SourceWaitRejected,
+    SourceWork,
+)
 from game_market_intel.sources.steam_news import SteamNewsRequest, SteamNewsSnapshot
 from game_market_intel.sources.steam_news_source import (
     NEWS_SECONDS,
@@ -147,6 +151,9 @@ class NewsSourceTurns:
             raise
         self._remaining.remove(index)
         self._acquiring = True
+        dispatch_acknowledged = False
+        response_started = False
+        response_acknowledged = False
 
         def check(request: SteamNewsRequest) -> None:
             if request != source.request:
@@ -156,25 +163,40 @@ class NewsSourceTurns:
             self._accounting.require_dispatch(self._plan, self._operation, source)
 
         async def dispatched(request: SteamNewsRequest) -> None:
+            nonlocal dispatch_acknowledged
             check(request)
             await self._accounting.dispatched(self._plan, self._operation, source)
+            dispatch_acknowledged = True
 
         async def observed(value: CollectionObservation) -> None:
+            nonlocal response_started, response_acknowledged
             # Recording an already returned response is not a new dispatch;
             # cancellation/expiry must not erase its accounting observation.
+            response_started = True
             await self._accounting.observed(self._plan, self._operation, source, value)
+            response_acknowledged = True
 
         try:
-            async with self._gate.provider(work):
-                result = await SteamNewsSource(
-                    source.request,
-                    check=check,
-                    before_dispatch=dispatched,
-                    on_response=observed,
-                    synthetic=self._plan.cost.synthetic,
-                    transport=self._transport,
-                    utc_clock=self._clock,
-                ).acquire()
+            try:
+                async with self._gate.provider(work):
+                    result = await SteamNewsSource(
+                        source.request,
+                        check=check,
+                        before_dispatch=dispatched,
+                        on_response=observed,
+                        synthetic=self._plan.cost.synthetic,
+                        transport=self._transport,
+                        utc_clock=self._clock,
+                    ).acquire()
+            except SourceTurnExpired as failure:
+                # The scheduler clock starts before transport setup and can win
+                # their deadline race. Classify only its own expiry after unwind,
+                # never a caller cancellation or an accounting callback timeout.
+                if dispatch_acknowledged and not response_started:
+                    raise SteamNewsTransportError("news_timeout") from failure
+                if response_acknowledged:
+                    raise SteamNewsSourceError("news_timeout") from failure
+                raise
             await self._accounting.require_known()
             self._check()
             return result

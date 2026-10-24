@@ -70,21 +70,16 @@ class PostgresqlNewsModelCostRepository:
         self._assert_active()
         if binding.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
-        # Only a boolean leaves SQL. The shared helper retains the original
-        # session binding; fresh worker/phase authority is checked by the caller.
+        # The existing restricted entry checks identity, live phase, fees and
+        # retained input, returning only a boolean. Internal execution rows and
+        # their session/credential fields remain inaccessible to this role.
         valid = self._session.scalar(
             text(
-                "SELECT item->>'binding_sha256'=:digest "
-                "AND item->>'closed'='false' AND item->>'slot_released'='false' "
-                "AND item#>>'{binding,records_sha256}'="
-                "encode(sha256(gmi.read_running_news_model_input("
-                ":owner,:attempt)),'hex') "
-                "FROM (SELECT gmi.model_execution_item("
-                ":owner,'news',:operation) AS item) s"
+                "SELECT gmi.news_model_cost_command("
+                ":owner,:operation,:digest,'check',NULL,NULL)"
             ),
             dict(
                 owner=self._owner,
-                attempt=binding.attempt_id,
                 operation=binding.operation_id,
                 digest=binding.sha256,
             ),

@@ -19,8 +19,8 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 CONTRACT = "gml-security-v43-news-product"
 REVISION = "r6np0074"
 # Isolated PostgreSQL 18.6 capture; each bound includes one overflow sentinel.
-NEWS_SHA256 = "2a4c8d61d90227b0a3ae4063d9e50b729906679a1cbdb7dbe66277a8be16056e"
-NEWS_COMPACT_SHA256 = "f51be6f035c74637d7a5a5e801a3ce940b2a68775754e55765ba2425e69c9084"
+NEWS_SHA256 = "ffd04ed9a35c179d9392532b074331664bfaa9e490e88c4e5bbac007479364a1"
+NEWS_COMPACT_SHA256 = "6771b92b7010ea28306f4f2e4fa2aa0f0fd89c6ba1592fb3269fdd118236a89d"
 LIMITS = CatalogLimits(121, 992, 1946, 243, 266, 311)
 RELATION_LIMIT = 363
 FUNCTION_LIMIT = 310

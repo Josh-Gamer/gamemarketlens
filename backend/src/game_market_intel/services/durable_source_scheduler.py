@@ -29,6 +29,7 @@ from game_market_intel.services.source_scheduler import (
 )
 from game_market_intel.source_scheduling import SOURCE_TURN as _CURRENT
 from game_market_intel.source_scheduling import SourceDispatch as _Dispatch
+from game_market_intel.source_scheduling import SourceTurnExpired
 from game_market_intel.source_scheduling import SourceTurnResult as SourceTurnResult
 from game_market_intel.source_scheduling import TurnAction as TurnAction
 from game_market_intel.source_scheduling import (
@@ -211,10 +212,15 @@ class _DurableTurn(AbstractAsyncContextManager[None]):
             raise RuntimeError("Only the owning task can close a source turn.")
         succeeded = False
         try:
-            await timer.__aexit__(exc_type, exc, traceback)
+            try:
+                await timer.__aexit__(exc_type, exc, traceback)
+            except TimeoutError:
+                if timer.expired():
+                    raise SourceTurnExpired() from None
+                raise
             if exc_type is None:
                 if self.scheduler._event_loop().time() >= dispatch.deadline:
-                    raise TimeoutError
+                    raise SourceTurnExpired()
                 succeeded = True
         finally:
             dispatch.active = False

@@ -31,6 +31,10 @@ MAX_SERVICE_SECONDS = 44.0
 type TurnAction = Literal["enter", "claim", "finish", "cancel"]
 
 
+class SourceTurnExpired(TimeoutError):
+    """This scheduler's active turn expired; not proof of dispatch or fee state."""
+
+
 class SourceWaitRejected(Exception):
     """A local pre-dispatch rejection, never proof about an earlier remote call."""
 
