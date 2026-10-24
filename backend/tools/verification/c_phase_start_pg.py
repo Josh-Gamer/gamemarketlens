@@ -19,6 +19,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import news_model_execution as news_execution
 from game_market_intel.storage.postgresql import news_model_lifecycle as news_lifecycle
 from game_market_intel.storage.postgresql import news_model_queue as news_queue
+from game_market_intel.storage.postgresql import (
+    news_model_reconciliation as news_reconcile,
+)
 from game_market_intel.storage.postgresql import news_model_records as news_records
 from game_market_intel.storage.postgresql import news_plan_time as news_time
 from game_market_intel.storage.postgresql import (
@@ -125,6 +128,13 @@ TRANSFORMS = {
     "guard_model_risk_reservation()": news_recovery.risk,
     "guard_model_queue()": news_recovery.queue,
     "reap_model_queue()": lambda prior: news_execution.reap(news_recovery.reap(prior)),
+    "inspect_model_cost_recovery(text,uuid)": news_reconcile.inspect,
+    "reconcile_model_cost(text,uuid,text,text,jsonb)": news_reconcile.reconcile,
+    "reconcile_bound_model_cost(text,uuid,text,text,jsonb)": news_reconcile.reconcile,
+    "claim_model_recovery(uuid)": news_reconcile.pending,
+    "next_model_recovery()": news_reconcile.pending,
+    "synchronize_closed_daily_product(uuid,uuid)": news_reconcile.close,
+    "reap_daily_products(uuid)": news_reconcile.expiry,
     "model_execution_item(uuid,text,uuid)": news_execution.item,
     "record_model_execution(uuid,text,uuid,text,jsonb,jsonb)": news_execution.record,
     "release_model_execution(uuid,text,uuid)": news_execution.release,
@@ -150,6 +160,9 @@ TRANSFORMS = {
         collection.command
     ),
 }
+RECOVERY_CONSTRAINTS = (
+    news_queue.CONSTRAINTS + news_execution.CONSTRAINTS + news_reconcile.CONSTRAINTS
+)
 CONSTRAINT = text(
     "SELECT pg_get_constraintdef(k.oid) FROM pg_constraint k "
     "JOIN pg_class t ON t.oid=k.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
@@ -185,9 +198,9 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
                 "ORDER BY conname"
             ),
-            dict(names=list(news_queue.CONSTRAINTS + news_execution.CONSTRAINTS)),
+            dict(names=list(RECOVERY_CONSTRAINTS)),
         ).all()
-        assert len(queue_constraints) == 5
+        assert len(queue_constraints) == 7
         assert all("news" not in row[1] for row in queue_constraints)
         assert "news-" not in source_constraint
         assert "strategic-competition-plan-v6" in collection_constraint
@@ -209,6 +222,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
             c.execute(text(news_queue.DDL))
             c.execute(text(news_cost.DDL))
             c.execute(text(news_execution.DDL))
+            c.execute(text(news_reconcile.DDL))
             # Match existing migration ownership: temporary trigger-installer
             # grants only, removed before any restricted application checks.
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
@@ -302,7 +316,7 @@ def verify(engine, proof, root_fixture, renewal_proof):
                 )
             ).one() == (True, True)
             passed.append(
-                "34 replacements preserve ACLs; 30 candidate helpers ungranted"
+                "41 replacements preserve ACLs; 30 candidate helpers ungranted"
             )
             passed.append(
                 "C fees retain forced RLS and no runtime/operator table grant"
@@ -337,11 +351,11 @@ def verify(engine, proof, root_fixture, renewal_proof):
                     "WHERE connamespace='gmi'::regnamespace AND conname=ANY(:names) "
                     "ORDER BY conname"
                 ),
-                dict(names=list(news_queue.CONSTRAINTS + news_execution.CONSTRAINTS)),
+                dict(names=list(RECOVERY_CONSTRAINTS)),
             ).all()
             == queue_constraints
         )
-        passed.append("exact SC42 functions and eight constraints restored by rollback")
+        passed.append("exact SC42 functions and ten constraints restored by rollback")
     return dict(
         passed=passed,
         production_adoption=False,

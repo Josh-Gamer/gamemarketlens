@@ -20,16 +20,19 @@ from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
     current_cost_policy,
 )
-from game_market_intel.research_reports.model_execution import ModelRequestBinding
+from game_market_intel.research_reports.model_execution import (
+    ExecutionKind,
+    ModelRequestBinding,
+)
 
 NOW = datetime(2026, 10, 7, 20, tzinfo=UTC)
 
 
-def lease() -> RecoveryLease:
+def lease(kind: ExecutionKind = "research") -> RecoveryLease:
     policy = current_cost_policy(synthetic=True)
     return RecoveryLease(
         lease_id=UUID(int=91),
-        kind="research",
+        kind=kind,
         binding=ModelRequestBinding(
             operation_id=UUID(int=92),
             stage="extraction",
@@ -81,10 +84,11 @@ class Lookup:
 
 
 @pytest.mark.parametrize("status", ["completed", "failed", "cancelled", "incomplete"])
-def test_terminal_usage_is_bound_and_minimal(status: str) -> None:
+@pytest.mark.parametrize("kind", ["research", "news"])
+def test_terminal_usage_is_bound_and_minimal(status: str, kind: ExecutionKind) -> None:
     raw = response()
     raw["status"] = status
-    selected = lease()
+    selected = lease(kind)
     lookup = Lookup(raw)
     result = check_response(selected, lookup, clock=lambda: NOW)
     assert result.result == "terminal_usage"
@@ -103,7 +107,10 @@ def test_terminal_usage_is_bound_and_minimal(status: str) -> None:
 @pytest.mark.parametrize(
     "fault", ["id", "model", "operation", "stage", "hash", "extra"]
 )
-def test_cross_task_response_never_becomes_usage(fault: str) -> None:
+@pytest.mark.parametrize("kind", ["research", "news"])
+def test_cross_task_response_never_becomes_usage(
+    fault: str, kind: ExecutionKind
+) -> None:
     raw = response()
     if fault in {"id", "model"}:
         raw[fault] = "wrong"
@@ -116,7 +123,7 @@ def test_cross_task_response_never_becomes_usage(fault: str) -> None:
             "hash": "gml_request_sha256",
         }[fault]
         raw["metadata"][field] = "wrong"
-    result = check_response(lease(), Lookup(raw), clock=lambda: NOW)
+    result = check_response(lease(kind), Lookup(raw), clock=lambda: NOW)
     assert result == RecoveryCheck(result="binding_mismatch")
 
 
@@ -124,10 +131,13 @@ def test_cross_task_response_never_becomes_usage(fault: str) -> None:
     "usage",
     [None, {}, {"input_tokens": True}, {"total_tokens": 0}],
 )
-def test_terminal_without_valid_usage_is_not_zero(usage: object) -> None:
+@pytest.mark.parametrize("kind", ["research", "news"])
+def test_terminal_without_valid_usage_is_not_zero(
+    usage: object, kind: ExecutionKind
+) -> None:
     raw = response()
     raw["usage"] = usage
-    result = check_response(lease(), Lookup(raw), clock=lambda: NOW)
+    result = check_response(lease(kind), Lookup(raw), clock=lambda: NOW)
     assert result.result == "terminal_usage_missing"
     assert result.evidence is None and result.observation is not None
     assert result.observation.terminal
@@ -150,11 +160,12 @@ def test_pending_even_with_usage_is_not_settled(status: str) -> None:
         (RuntimeError("PRIVATE"), "transport_unavailable"),
     ],
 )
+@pytest.mark.parametrize("kind", ["research", "news"])
 def test_failures_make_one_lookup_and_retain_unknown(
-    error: Exception, expected: str
+    error: Exception, expected: str, kind: ExecutionKind
 ) -> None:
     lookup = Lookup(error)
-    result = check_response(lease(), lookup, clock=lambda: NOW)
+    result = check_response(lease(kind), lookup, clock=lambda: NOW)
     assert result.result == expected and result.evidence is None
     assert len(lookup.calls) == 1 and "PRIVATE" not in result.model_dump_json()
 

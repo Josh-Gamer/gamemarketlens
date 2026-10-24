@@ -160,6 +160,9 @@ def verify(c, p, prepared):
     assert c.execute(ROW, p).one() == row
     assert c.execute(COST, p).one() == owner
 
+    from tools.verification.c_news_model_recovery_cases import verify as recover
+
+    recovery_checks = []
     with c.begin_nested() as unknown:
         assert c.scalar(COMMAND, first) is True
         denied(
@@ -208,6 +211,7 @@ def verify(c, p, prepared):
                 )
                 == row[1]
             )
+            recovery_checks.extend(recover(c, first))
             isolated.rollback()
         with c.begin_nested() as terminal:
             observe(c, first)
@@ -274,6 +278,7 @@ def verify(c, p, prepared):
                         owner[1] - row[1],
                         owner[2] - 1,
                     )
+                    recovery_checks.extend(recover(c, second))
                     review_unknown.rollback()
             result = c.scalar(COMPLETE, args)
             assert result["result"] is None
@@ -344,7 +349,7 @@ def verify(c, p, prepared):
     assert c.execute(TICKET, p).one() == ticket
     assert c.execute(COST, p).one() == owner
     assert c.execute(ACCOUNTING, p).one() == initial
-    return [
+    return recovery_checks + [
         "C repository reads exact binding and executes both fees without raw rows",
         "C dispatch preserves saved custody/fixed cutoff and rejects stale authority",
         "C native fees/daily settlement preserve one attempt and no success",

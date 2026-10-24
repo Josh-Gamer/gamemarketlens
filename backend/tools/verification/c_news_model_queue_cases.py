@@ -38,6 +38,15 @@ def prepare_controls(c):
         text("SELECT gmi.configure_model_risk(:digest,true,2,3,1000000)"),
         dict(digest=digest),
     )
+    # Isolated recovery-control fixture only. The migration session is not an
+    # operator login, so it cannot prove the separate configure interface.
+    c.exec_driver_sql("RESET ROLE")
+    assert (
+        c.execute(
+            text("UPDATE gmi.model_recovery_control SET enabled=true WHERE singleton=1")
+        ).rowcount
+        == 1
+    )
     c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
 
 

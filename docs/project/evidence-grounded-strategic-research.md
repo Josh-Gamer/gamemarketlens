@@ -1560,8 +1560,35 @@ and failures are retained; the owned database container and empty labelled netwo
 were removed. Earlier source-stall/single-survivor proofs remain valid. No source
 or model call, main push, actual CI or production/UI acceptance occurred.
 
+October24 UTC: inactive C now joins the existing bounded late-cost recovery
+enumeration, inspection and settlement owners. Two recovery-kind constraints and
+seven exact function successors retain original account/request/fee bindings,
+attempt limits, clocks, risk isolation, immutable receipts and historical holds.
+The same product closes through its real UoW; late bound usage changes only
+original costs, never publication or complete-success counts.
+
+Evidence: gml-c-reconcile-e54fa3e552af/run03 passes 473 native groups, including
+50 C recovery groups across both stages and five paths. Missing response IDs
+keep their holds and finite lookup deadline; wrong bindings/amounts and expired
+leases cannot settle, and exact replay settles once. 113 focused tests, two-file
+strict typing and six-file Ruff/format pass. Independent SC42 readback confirms
+absent C state, seven restored kind constraints, recovery disabled and zero
+fixture fees/risk; the parent verifies all functions and ten constraints restored.
+The owned database/container and empty network were removed; logs/image remain.
+
+Retained failures: preparation01 stopped before connecting because an internal
+Docker network did not publish loopback; the owned test network was recreated.
+Run01 caught a missing SQL CASE parenthesis. Run02 correctly refused configuration
+by a migration session, so recovery control is now an explicit rolled-back
+fixture, not operator-interface acceptance. Run03 retains unchanged application,
+source, worker and outer timeouts. The expiry-kind successor compiles but natural
+product expiry and remaining phase recovery are not claimed. Runtime catalog,
+operator/admin C integration, real providers and production remain unverified.
+Existing source-stall/single-survivor checks are reused; no UI/PDF, main push or
+actual CI occurred.
+
 Remaining integration includes runtime worker construction/continuation,
-later unknown-cost reconciliation/recovery owners and frozen catalog admission,
+remaining expiry/recovery/admin owners and frozen catalog admission,
 reviewed-news publication, news/model completion, original-only worker progression,
 later model continuation, deletion/custody cleanup and the complete successor
 migration. Only the new version may

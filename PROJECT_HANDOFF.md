@@ -170,9 +170,12 @@ database-clock fees and two-stage application dispatch. Waiting holds no C fees
 or application transaction; unknown commits grant no call. 139 focused tests
 and 423 native groups pass, including five native UoW paths and independent SC42
 readback/cleanup. The exact candidate catalog remains a verifier-only fixture;
-runtime-role admission and whole-worker acceptance remain open. Runtime worker
-construction, later cost reconciliation, reviewed publication, completion,
-deletion/custody cleanup and the successor migration remain open. No C live use passed.
+runtime-role admission and whole-worker acceptance remain open. C late-cost
+recovery now passes 113 focused tests and 473 native groups, including 50 checks
+for both stages, fenced closure and once-only settlement without extra success.
+Independent SC42 readback and scoped cleanup pass. Runtime worker, remaining
+expiry/recovery/admin integration, reviewed publication, completion, custody and
+successor migration remain open. No C live use passed.
 Continue these owners on the current
 feature branch as one coherent batch; no C runtime activation or real collection
 is established. The topic owns exact
