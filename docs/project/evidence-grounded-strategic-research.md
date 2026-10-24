@@ -1933,6 +1933,26 @@ native registration/handoff and source-stall/single-survivor proofs are reused.
 No new native database, UI/PDF, actual CI, main push, live call or production
 adoption is established; complete suites remain NOT RERUN - CI-owned.
 
+October24 UTC: native resume checks reproduced an original-only C defect:
+the saved preparation existed, but the resume receipt looked only for a B
+collection and lost its operation ID. The inactive successor transform now
+reads the already saved C input under the existing authorization/fence and
+requires its operation to match the original strategy binding. It creates no
+new operation, source call, deadline or accounting entry.
+
+Evidence: gml-c-worker-resume-9f5bdc9b755c/case-readback.json records successful
+native profiles without B (143 checks) and with one B subject (131 selected
+checks); these are overlapping scenario records, not distinct test totals.
+Reviewed news and known absence resume through the restricted SQL, typed
+receipt and application binding; root, checkpoint, attempt and fees remain
+unchanged. The complete repository gateway correctly rejected the unfinished
+SC43 catalog, so this is component proof, not whole-worker admission. Retained
+failures include that catalog refusal, the pre-fix missing ID, a fixture's
+nested old-worker context and formatting failures. Four-file Ruff/format and
+the changed runtime file's typing pass. Exact SC42 functions and ten constraints
+were independently restored before scoped database/network cleanup; logs remain.
+No live calls, UI/PDF rerun, actual CI, main push or production change occurred.
+
 The next integration boundary remains the whole-worker C route and the
 strategy/translation handoffs. SC43 must freeze these owners with catalog/ACL,
 expiry/recovery/admin and custody changes; its complete migration inventory

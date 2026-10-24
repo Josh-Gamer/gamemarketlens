@@ -222,8 +222,11 @@ phase adapter, preserving saved gaps, pauses, exact clocks and unknown commits.
 double checks do not replace native application-role proof or whole-worker routing.
 Original-only preparation and post-C reopening now preserve eligible root
 evidence, verified news absence and the original operation without recollection.
-117 distinct focused cases, four-file Ruff/format and seven-file typing pass;
-the topic retains fixture failures and the synthetic-storage boundary.
+117 distinct focused cases, four-file Ruff/format and seven-file typing pass.
+Native C resume now preserves the original operation even without B collection;
+reviewed/absent C and one-subject B paths retain exact fees, clocks and custody.
+The topic records the reproduced missing-ID defect, passing component checks,
+SC42 rollback/cleanup and the still-closed successor catalog gateway.
 Whole-worker routing, later handoffs, expiry/recovery/admin owners, custody
 and the successor migration remain open. No C live use passed.
 Continue these owners on the current

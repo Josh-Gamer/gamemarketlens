@@ -145,12 +145,46 @@ def transition(previous: str) -> str:
 
 
 def resume(previous: str) -> str:
-    return replace_once(
+    value = replace_once(
         previous,
+        "DECLARE job gmi.product_jobs%ROWTYPE; a jsonb;",
+        "DECLARE job gmi.product_jobs%ROWTYPE; a jsonb; source_run uuid; saved_input jsonb;",
+    )
+    value = replace_once(
+        value,
         "    SELECT state INTO a FROM gmi.daily_product_attempts",
         """    IF job.execution_checkpoint_content IS NOT NULL THEN
         PERFORM gmi.enter_product_job_next_phase(p_owner,p_request);
         SELECT * INTO job FROM gmi.product_jobs WHERE owner_user_id=p_owner AND request_id=p_request;
     END IF;
     SELECT state INTO a FROM gmi.daily_product_attempts""",
+    )
+    value = replace_once(
+        value,
+        "    RETURN jsonb_build_object('started',true,'replayed',true,",
+        """    IF EXISTS(SELECT 1 FROM jsonb_array_elements(a->'stages') s
+        WHERE s->>'stage'='strategic_synthesis' AND s->>'state'='planned') THEN
+        IF a#>>'{execution_budget,version}'='automatic-product-v4'
+           AND EXISTS(SELECT 1 FROM gmi.daily_product_operations
+                WHERE owner_user_id=p_owner AND attempt_id=p_request AND kind='strategy') THEN
+            -- The original-only C path has no collection run. Reopen its
+            -- existing preparation identity from independently saved custody,
+            -- after the same resumability/phase/session checks above.
+            saved_input:=gmi.read_automatic_news_input(
+                p_owner,p_request,a#>>'{execution_budget,plan_sha256}');
+            source_run:=(saved_input->>'run_id')::uuid;
+            IF source_run IS NULL OR NOT EXISTS(SELECT 1 FROM gmi.daily_product_operations
+                WHERE owner_user_id=p_owner AND attempt_id=p_request AND kind='strategy'
+                    AND operation_id=source_run)
+            THEN RAISE EXCEPTION 'Saved product preparation identity differs.'; END IF;
+        ELSE
+            source_run:=gmi.product_job_collection_checkpoint(job);
+        END IF;
+    END IF;
+    RETURN jsonb_build_object('started',true,'replayed',true,""",
+    )
+    return replace_once(
+        value,
+        "            THEN gmi.product_job_collection_checkpoint(job) END);",
+        "            THEN source_run END);",
     )

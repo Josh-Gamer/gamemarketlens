@@ -191,7 +191,7 @@ def verify(c, p, captured):
         assert c.scalar(ROW, p) == prior_job
         assert c.scalar(COUNT, args) == 0
         late.rollback()
-    verify_pause(c, p, args, before, prior_job, publish=CALL)
+    resume_checks = verify_pause(c, p, args, before, prior_job, publish=CALL)
     with c.begin_nested() as incomplete:
         partial_artifact = artifact_for(captured, incomplete=True)
         partial = SavedNewsOutcome.model_validate(
@@ -276,4 +276,4 @@ def verify(c, p, captured):
         "reviewed C reauthentication resumes sealed history without redispatch",
         "incomplete C review is saved without complete-success or fee changes",
         "reviewed C exact replay, owner read and sealed completion integrity pass",
-    ]
+    ] + resume_checks

@@ -100,8 +100,7 @@ def verify(c, p, captured, binding, journal):
         assert c.scalar(ROW, p) == prior_job
         assert c.scalar(COUNT, args) == 0
         late.rollback()
-    if captured.execution.budget.profiles == 0:
-        verify_pause(c, p, args, before, prior_job)
+    resume_checks = verify_pause(c, p, args, before, prior_job)
     from tools.verification.c_news_publication_uow_cases import verify as publish_uow
 
     application_checks = publish_uow(c, p, captured, run, reviewed=False)
@@ -186,15 +185,19 @@ def verify(c, p, captured, binding, journal):
             is False
         )
         stopped.rollback()
-    return [
-        "known empty C seals typed outcome and advances strategy in one transaction",
-        "unused C holds released; root, counts and global fees unchanged",
-        "foreign/stale/revoked authority and forged proof rejected",
-        "C absence rejects the exact plan cutoff without saving or releasing fees",
-        "final event failure rolls back artifact, fees, attempt and checkpoint",
-        "exact replay, independent typed saved read and stopped-policy read pass",
-        "sealed C absence remains resumable with untouched strategy tail",
-    ] + application_checks
+    return (
+        [
+            "known empty C seals typed outcome and advances strategy atomically",
+            "unused C holds released; root, counts and global fees unchanged",
+            "foreign/stale/revoked authority and forged proof rejected",
+            "C absence rejects the exact plan cutoff without saving or releasing fees",
+            "final event failure rolls back artifact, fees, attempt and checkpoint",
+            "exact replay, independent typed saved read and stopped-policy read pass",
+            "sealed C absence remains resumable with untouched strategy tail",
+        ]
+        + application_checks
+        + resume_checks
+    )
 
 
 def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):
@@ -240,6 +243,11 @@ def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):
         resume = text("SELECT gmi.resume_product_job(:owner,:request,:worker,:fence)")
         denied(c, resume, p, "checkpoint is unavailable")
         assert c.scalar(resume, current)["started"] is True
+        from tools.verification.c_worker_resume_cases import (
+            verify as application_resume,
+        )
+
+        resume_check = application_resume(c, claimed)
         restored = ProductJobCheckpoint.model_validate_json(bytes(c.scalar(READ, p)))
         assert restored.completed == checkpoint.completed
         assert restored.current.phase == "strategy"
@@ -249,3 +257,4 @@ def verify_pause(c, p, args, accounting, prior_job, *, publish=CALL):
         paused_scope.rollback()
     assert c.execute(ACCOUNTING, p).one() == accounting
     assert c.scalar(ROW, p) == prior_job
+    return [checkpoint.completed[-1].reference.kind + ": " + resume_check]
