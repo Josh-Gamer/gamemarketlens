@@ -2006,13 +2006,33 @@ container/volume and verified empty network were removed; logs/readbacks remain.
 Earlier import-cycle, cancellation-fixture and typing failures remain recorded;
 corrections retain strict assertions and real cancellation/unknown-write coverage.
 
-This does not yet close every source path. B's price-history no-response fixture
-still stops its collection as uncertain, while IGDB token/cleanup uncertainty
-has a separate security meaning. Review those exact cases before asserting whole
-product isolation; do not blanket-release unknowns. Whole-worker C routing,
-strategy/translation handoffs and SC43 catalog/ACL, expiry/recovery/admin/custody
-remain open. No production, provider, UI/PDF or material CI acceptance is claimed
-for these feature-branch changes.
+B's review also found an ordinary returned-response gap: an interrupted or
+oversized history body could lose its observed headers, while a fully accounted
+timeout or malformed history still stopped all collection. The transport now
+records real headers and bounded retained bytes exactly once in its completion
+path. A known invalid/timeout history is omitted with its limitation; independent
+profiles and the immutable base continue to source publication. Cancellation,
+permission, session and unknown accounting still stop. No data or HTTP response
+is fabricated, request limits/retries are unchanged, and no schema changed here.
+
+October24 evidence `gml-b-history-782cb862c9f4` contains 205 passing XML cases and
+a later 14-case focused run (206 distinct cases), including actual blocked-body
+deadline, cancellation, failed acknowledgement and owned publication. Five-file
+Ruff/format and typing passed. The first parent's tool-session exit was not
+retained; its complete XML and absent process were independently checked. The
+later focused run has an observed exit0. Original wrong-distribution preflight
+and new-test formatting failures remain; no dependency repair occurred. New
+native SQL, whole-worker, UI/PDF, material CI and production were not run.
+
+Pre-header history failure now has a typed transport classification, but still
+retains its dispatched/unknown receipt until a successor provides the exact
+included-price transition. This remaining gap is not passed. Preserve old
+receipt bytes and adopted SQL; a compatible successor must audit the missing
+response without refund/replay, independently validate source/request/price and
+acknowledged write, and deny use as evidence. IGDB token/cleanup uncertainty has
+a separate security meaning and cannot be blanket-released. Whole-worker C
+routing, strategy/translation handoffs and SC43 catalog/ACL,
+expiry/recovery/admin/custody remain open.
 
 ## Work packages and remaining gates
 

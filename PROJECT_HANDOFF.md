@@ -105,14 +105,17 @@ C now records a bounded no-response transport failure against its exact included
 price and preserves later sources; no response or retry is invented. The source
 round has 278 distinct focused passes, 14-file Ruff/format, 15-file typing and
 native no-B/B conservation, publication/continuation and SC42 rollback evidence.
-Owned test resources are cleaned; logs remain. Next review B's price-history
-no-response stop separately from genuine IGDB token/cleanup uncertainty. The whole
-C worker route, strategy/translation handoffs, expiry/recovery/admin owners,
-custody and the SC43 migration/catalog remain unfinished. The full successor
-catalog gate remains closed. No current
-C material CI, production activation, real source/model acceptance or complete
-product-flow acceptance is established. Continue those owners without repeating
-adopted A/B, capacity or artwork work.
+Owned test resources are cleaned; logs remain. B now preserves received history
+headers on body failure and continues independent evidence after an accounted
+timeout/invalid body. Focused tests cover blocked-body deadlines, publication,
+cancellation and failed accounting; the topic records counts and runner limits.
+Next: its pre-header transport classification still needs an audited included-price
+receipt transition in the compatible successor; do not fabricate a response or
+release genuine IGDB token/cleanup uncertainty. C worker routing,
+strategy/translation handoffs, expiry/recovery/admin/custody and SC43 catalog
+remain unfinished. No current C material CI, production activation, real
+source/model or complete product-flow acceptance is established. Continue these
+owners without repeating adopted A/B, capacity or artwork work.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior

@@ -113,11 +113,22 @@ class CollectionOwner(Publications):
         )
         return self.pending
 
-    async def execute(self, *, unknown_source: bool = False) -> CollectedCompetition:
+    async def execute(
+        self,
+        *,
+        unknown_source: bool = False,
+        history_stream: httpx.AsyncByteStream | None = None,
+    ) -> CollectedCompetition:
         def history(_: httpx.Request) -> httpx.Response:
             assert not self.open
             if unknown_source:
                 raise httpx.ReadTimeout("Synthetic missing response.")
+            if history_stream is not None:
+                return httpx.Response(
+                    200,
+                    stream=history_stream,
+                    headers={"content-type": "application/json"},
+                )
             return httpx.Response(200, json=[])
 
         source = CompetitiveHistorySource(

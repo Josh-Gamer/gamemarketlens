@@ -262,9 +262,18 @@ def test_known_history_unavailability_preserves_other_evidence(status: int) -> N
 
 
 @pytest.mark.parametrize("content", [b"not-json", b'{"error": "invalid history"}'])
-def test_invalid_success_body_remains_a_hard_stop(content: bytes) -> None:
-    with pytest.raises(ItadSourceError, match="itad_response_invalid"):
-        collect(content=content)
+def test_invalid_history_preserves_independent_evidence(content: bytes) -> None:
+    result, run, profiles, calls = collect(content=content)
+    assert result.histories == ()
+    assert result.base == setup()[0] and result.evidence
+    assert len(result.profiles) == 2 and profiles.called == [100, 101, 102]
+    assert len(calls) == 1 and not run.closed
+    assert any("itad_response_invalid" in row for row in result.limitations)
+    receipt = run.rows["history-0"]
+    assert receipt.state == "settled" and receipt.spent_usd_nano == 0
+    assert receipt.observation is not None
+    assert receipt.observation.status_code == 200
+    assert receipt.observation.body_complete is True
 
 
 @pytest.mark.parametrize("status", [401, 403])

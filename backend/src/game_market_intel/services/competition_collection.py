@@ -266,6 +266,8 @@ async def _collect_competition(
                 "itad_unavailable",
                 "itad_request_rejected",
                 "itad_upstream",
+                "itad_timeout",
+                "itad_response_invalid",
             }:
                 raise
             limitations.append(

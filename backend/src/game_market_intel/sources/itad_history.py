@@ -6,7 +6,9 @@ import asyncio
 import hashlib
 import time
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import httpx
 from pydantic import SecretStr
@@ -60,6 +62,19 @@ def project_history(
     )
 
 
+class ItadHistoryTransportError(ItadSourceError):
+    """No response was received after acknowledged dispatch; never a receipt."""
+
+    def __init__(self, category: Literal["itad_timeout", "itad_upstream"]) -> None:
+        super().__init__(category)
+
+
+@dataclass
+class _Progress:
+    dispatch_acknowledged: bool = False
+    response_started: bool = False
+
+
 class ItadHistorySource:
     """The caller's dispatch hook must claim the run's exact reserved request.
 
@@ -97,21 +112,37 @@ class ItadHistorySource:
         if use.synthetic and not isinstance(self._transport, httpx.MockTransport):
             raise ValueError("Synthetic history requires an explicit mock transport.")
         deadline = self._clock() + HISTORY_SECONDS
+        progress = _Progress()
+        budget = asyncio.timeout(HISTORY_SECONDS)
         try:
-            async with asyncio.timeout(HISTORY_SECONDS):
+            async with budget:
                 await self._before_dispatch(request)
+                progress.dispatch_acknowledged = True
                 use.authorize(request, self._utc_clock())
-                return await self._receive(request, use, deadline)
+                return await self._receive(request, use, deadline, progress)
         except TimeoutError:
+            # A callback's timeout is an accounting/authority failure, not a
+            # provider timeout. The caller must preserve that unknown outcome.
+            if not budget.expired():
+                raise
+            if progress.dispatch_acknowledged and not progress.response_started:
+                raise ItadHistoryTransportError("itad_timeout") from None
             raise ItadSourceError("itad_timeout") from None
 
     async def _receive(
-        self, request: HistoryRequest, use: HistoryUse, deadline: float
+        self,
+        request: HistoryRequest,
+        use: HistoryUse,
+        deadline: float,
+        progress: _Progress,
     ) -> HistorySnapshot:
+        status: int | None = None
+        received = 0
+        complete = False
         try:
             remaining = deadline - self._clock()
             if remaining <= 0:
-                raise ItadSourceError("itad_timeout")
+                raise ItadHistoryTransportError("itad_timeout")
             since = request.since
             if since.microsecond:
                 since = since.replace(microsecond=0) + timedelta(seconds=1)
@@ -137,8 +168,7 @@ class ItadHistorySource:
                     timeout=remaining,
                 ) as response:
                     status = response.status_code
-                    if status != 200 and self._on_response is not None:
-                        await self._on_response(status, 0, False)
+                    progress.response_started = True
                     if status in (401, 403):
                         raise ItadSourceError("itad_permission")
                     if status == 429:
@@ -161,16 +191,14 @@ class ItadHistorySource:
                         .lower()
                         != "identity"
                     ):
-                        if status == 200 and self._on_response is not None:
-                            await self._on_response(status, 0, False)
                         raise invalid()
                     body = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=8192):
                         if len(body) + len(chunk) > HISTORY_BYTES:
                             raise invalid()
                         body.extend(chunk)
-                    if self._on_response is not None:
-                        await self._on_response(status, len(body), True)
+                        received = len(body)
+                    complete = True
                     result = project_history(
                         bytes(body), request, use, self._utc_clock()
                     )
@@ -180,8 +208,18 @@ class ItadHistorySource:
         except ItadSourceError:
             raise
         except (TimeoutError, httpx.TimeoutException):
+            if status is None:
+                raise ItadHistoryTransportError("itad_timeout") from None
             raise ItadSourceError("itad_timeout") from None
         except httpx.HTTPError:
+            if status is None:
+                raise ItadHistoryTransportError("itad_upstream") from None
             raise ItadSourceError("itad_upstream") from None
         except (ValueError, TypeError, KeyError, OverflowError):
             raise ItadSourceError("itad_response_invalid") from None
+        finally:
+            # Preserve actual headers and bounded retained bytes even when the
+            # body fails. Never invent a response for a pre-header failure.
+            # Callback failures escape this classifier as accounting failures.
+            if status is not None and self._on_response is not None:
+                await self._on_response(status, received, complete)
