@@ -183,7 +183,10 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
         point.rollback()
     assert c.scalar(ROW, p) == before
     assert c.execute(ACCOUNTING, p).one() == accounting
-    content = bytes(c.scalar(CALL, p))
+    from tools.verification.c_runtime_interface_cases import runtime
+
+    with runtime(c):
+        content = bytes(c.scalar(CALL, p))
     after = c.scalar(ROW, p)
     checkpoint = ProductJobCheckpoint.model_validate_json(content)
     prior = ProductJobCheckpoint.model_validate_json(
@@ -245,7 +248,7 @@ def verify(c, p, command, attempt, root_fixture, renewal_proof):
         *collection_results,
         *original_results,
         *resume_results,
-        "saved root enters the next phase on the original deadline",
+        "runtime hands saved root to the next phase on its fixed deadline",
         "late handoff failure rolls back publication/checkpoint/event writes",
         "replay preserves exact receipt; stale worker/fence cannot hand off",
         "daily attempt/success/actual/held and shared fee records unchanged",

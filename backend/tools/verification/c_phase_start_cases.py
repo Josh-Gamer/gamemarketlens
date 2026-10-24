@@ -238,6 +238,9 @@ def verify(
     )
     assert checkpoint.current.phase == "research" and not checkpoint.completed
     assert checkpoint.current.started_at == began
+    from tools.verification.c_runtime_interface_cases import checkpoint as runtime_read
+
+    runtime_result = runtime_read(c, p, content)
     assert checkpoint.current.deadline_at == began + timedelta(seconds=630)
     assert c.scalar(c_phase_coverage_cases.BOUND, p) == checkpoint.current.deadline_at
     after = unchanged(c, p)
@@ -307,6 +310,7 @@ def verify(
     saved.rollback()
     return [
         coverage_result,
+        runtime_result,
         *model_results,
         *handoff_results,
         f"C acceptance/claim/start binds {len(attempt.stages)} stages and checkpoint",

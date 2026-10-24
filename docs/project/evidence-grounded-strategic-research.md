@@ -2286,6 +2286,33 @@ No database/container, UI/PDF, live source/model, production or main/CI operatio
 ran. Public/source/runtime guides remain unchanged because support and adoption
 did not change.
 
+October24 UTC runtime-interface checkpoint: a separate candidate installer gives
+EXECUTE on13 application-facing C entries only to the existing authenticated
+runtime role. Ten invoker functions become definers owned by the existing no-login
+owner; their guarded bodies and fixed search paths remain unchanged. Preflight
+checks all13 metadata/ACL entries before any grant. Five C tables and internal
+helpers receive no runtime/operator access. No current catalog enables C.
+
+Evidence `gml-c-runtime-interfaces-da35ab9feeda`:91 focused tests and five-file
+Ruff/format plus one-file strict typing pass. Native no-B/original-language and
+B/paid-translation runs pass165/197 overlapping scenario records. All13 actual
+restricted-role calls refuse missing custody; own-checkpoint read succeeds,
+cross-owner read fails, and runtime root handoff preserves the fixed deadline.
+The surrounding native suite retains source/model/absence/recovery, exact
+accounting, partial-result and rollback checks. Role switches inside an isolated
+transaction are not a separately authenticated whole-worker run.
+
+Two initial native failures came from the verifier retaining an empty line when
+normalizing PostgreSQL's added SECURITY DEFINER line. The exact line correction
+preserves comparison of every other definition byte; both failures remain.
+Preparation locator/format/lint and connector-argument errors are also retained.
+Independent fresh read-only SQL confirms exact SC42 catalog rollback before the
+owned container, volume and empty network were removed. Prior314 composition
+passes, including source blockage and sole-survivor/no-evidence cases, are reused.
+No UI/PDF, material CI/main push, production or live provider action ran.
+Successor installation/admission, full worker/restart and real C acceptance remain
+open; this checkpoint does not change supported/adopted public/runtime limits.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints

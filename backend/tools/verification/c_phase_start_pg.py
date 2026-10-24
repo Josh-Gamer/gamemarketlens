@@ -401,6 +401,11 @@ def verify(
             passed.append(
                 "C fees retain forced RLS and no runtime/operator table grant"
             )
+            from tools.verification.c_runtime_interface_cases import (
+                verify as runtime_interfaces,
+            )
+
+            passed.extend(runtime_interfaces(c))
             c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
             from tools.verification.c_news_binding_cases import verify as binding_cases
 
