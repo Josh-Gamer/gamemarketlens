@@ -165,6 +165,19 @@ web/commercial/artwork additions. Starter's14-request probe
 is retained, not repeated; adopted A/B/capacity/artwork/fee evidence remains valid.
 Do not expand the inventory into an exhaustive prerequisite.
 
+The [October26 hosted capacity checkpoint](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
+now covers two complete results and one valid partial, exact fees/counts/cleanup,
+three fresh PDF files, research/PDF overlap, saved reopen/artwork and cross-owner
+refusal. The bounded cohort is closed; unchanged production controls have an
+independent readback. Actual three-way provider-call overlap remains unverified.
+A minimal background provider trace now preserves clean worker context and binds
+existing content-free timing to the exact product request/worker/fence; focused
+offline checks pass. Complete CI, automatic deployment and live trace observation
+remain pending. No new paid sample, settings or schema change is authorized by
+this diagnostic repair. Generic exclusion detail and denied-page announcement
+wording remain bounded follow-ups. The C/Gamalytic draft stays in its original
+worktree; no draft code is included in this capacity repair.
+
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
 attempts and caps; do not replay an expired/disabled policy or repeat SC35/B grants.

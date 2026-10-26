@@ -19,6 +19,7 @@ from uuid import uuid4
 from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from game_market_intel.api.product_job_diagnostics import current_product_job_trace
 from game_market_intel.identity.discovery_observation import (
     reset_discovery_observer,
     set_discovery_observer,
@@ -93,8 +94,13 @@ def request_reference() -> dict[str, str]:
 
 
 def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
-    """Associate provider lookup IDs with this HTTP request, including failures."""
-    trace = _current.get()
+    """Correlate an observed provider window with its job or HTTP request.
+
+    The existing provider timer starts at create invocation, after admission.
+    It includes polling and execution-receipt work, but excludes later result
+    parsing and fee settlement. It is not GPU time or a model-permit interval.
+    """
+    trace = current_product_job_trace() or _current.get()
     if trace is not None:
         trace.emit(
             "openai_response",

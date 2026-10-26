@@ -4,7 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current schema and controls — October23,10:03–10:07UTC observation:**
+**Current controls — October26,17:20:49UTC independent readback:** unchanged
+SC42/r6da0073, queue revision8 accepting/claiming,20 nonterminal/6 progressing,
+model/fee permissions3,USD2 shared risk and continuing all_admitted revision12.
+Product/model/source active counts and cost holds are zero. Preflight also read
+both application queue flags, worker startup and explicit PDF16 on Live63a1b898
+(runtime-identical to CI883/pushed main1c941331). This was a verification cohort,
+not a new adoption. The [hosted receipt](queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
+owns two complete results, one valid partial, three fresh PDF files, research/PDF
+overlap and the remaining actual-model-call timing limitation.
+
+**Historical schema adoption — October23,10:03–10:07UTC observation:**
 SC42/r6da0073/gml-security-v42-durable-artwork passed exact catalog/ACL and
 conserved-data readback. Original admission and queue controls were restored at
 revision8; CI874-tested1cdba323 resumed Live with worker startup and
@@ -26,12 +36,12 @@ adopted concurrency increase. Active/nonterminal counts and effective held risk
 are zero. The first USD0.265572 hold is closed; its actual cost remains unknown.
 The [historical closure receipt](automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22)
 owns exact disposition/recovery evidence and the passed protected management-page readback.
-The
-[capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint)
-owns two saved partial real results, exact fee/count cleanup, existing-report
-three-language PDF files and the remaining complete-result/new-file/hosted-overlap
-and throughput gaps. Controls are adopted; full hosted acceptance is NOT complete.
-Earlier activation failure and restoration remain historical evidence there.
+The historical
+[October21 capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint)
+retains two partial results, fee/count cleanup and its then-open acceptance gaps.
+The October26 hosted receipt above supersedes only the completed-result,
+new-file and research/PDF-overlap gaps; actual model-call overlap and sustained
+capacity remain unproven. Earlier activation failure/restoration remains evidence.
 
 **A/B functional adoption snapshot — October18 UTC:** SC38/r6sv0069 /
 gml-security-v38-semantic-validation was adopted. Continuing revision12 /

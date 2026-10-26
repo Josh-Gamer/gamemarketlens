@@ -1,11 +1,139 @@
 # Research queue and capacity
 
-Current proposal and bounded observations appear first. The dated SC21 record
-below remains historical evidence, not current production capacity acceptance.
+## Current checkpoint — October26 hosted cohort
+
+**Implementation evidence; bounded production observation.** The approved
+A/B/designated-long-term cohort ran on Live63a1b898, with CI883 and the unchanged
+runtime tree of pushed main1c941331. No deployment, migration, setting, account
+grant or C/Gamalytic activation occurred. Fresh SC42 catalog, controls and fee
+readbacks are recorded below; the [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+owns adopted settings. Earlier failed/closed windows remain historical evidence.
+
+### Approved scope and observed results
+
+The user separately approved A and the exact designated long-term account in
+addition to B. The three-hour window began16:44:58UTC; no sample was repeated.
+Total bounds were15 gpt-6-luna/default creates, USD3.609564 maximum risk,
+153 content/57 artwork requests,12 saved reads and four PDF exports. Each product
+kept five stages and the USD1.203188 quote,922000 input tokens per call and output
+caps4096/6144/16384/8192/32768. These are protection ceilings, not actual spending.
+No model retry, source allowance increase or temporary account exemption ran.
+
+| Account | Saved report | Terminal result | Server acceptance to close | Actual model cost |
+| --- | --- | --- | --- | --- |
+| A administrator | report-ec467eec48d3 | Partial; four valid analyses retained, two excluded |186.275s|USD0.017026685|
+| Ordinary B | report-a9b5ce308a51 | Complete |159.642s|USD0.016357250|
+| Designated long-term | report-5157c821eaf6 | Complete |197.443s|USD0.017671935|
+
+The requests were accepted16:47:00–16:47:01UTC and closed by16:50:18UTC.
+All15 model stages settled; total actualUSD0.051055870. Independent typed attempt,
+saved original/strategy/translation hash and owner/operation checks passed.
+Each account consumed one product attempt; complete-success credits are0/1/1.
+A's exact saved v3 strategy identifies f3/f6 as `finding_content_invalid` in
+synthesis; review excludes none and retains four. The record does not preserve a
+more specific validation exception or the omitted sections. The reader accurately
+says the report is saved and two analyses were not included, but its explanation
+currently falls back to no per-unit detail. Do not infer timeout, duplicate
+billing or an evidence-role conflict from that generic category.
+
+All three normal saved reopen paths show ready Web/PDF artwork. B cannot read A's
+report, and administrator A cannot read B's report: both normal routes return
+`report_not_found` without report content. A denied page still has a generic
+bottom announcement saying the report opened; that wording is a retained UI
+follow-up, not an isolation failure. Initial background-tab task notices lagged
+terminal database state; later normal navigation/query shows the saved outcome.
+Browser interruption prevents a reliable client-observed completion latency claim.
+
+### PDF and overlap evidence
+
+Three fresh files were verified in the Windows Downloads Known Folder: existing
+A English48 pages/372 valid internal targets, new B Simplified51/477 and existing
+A Traditional49/404. All retain embedded artwork; inspected cover, summary,
+positioning, chart, competitor and appendix pages show readable layout. The new
+B strategic-evidence heading stays with its content. This is targeted visual
+review plus whole-file link checks, not a new exhaustive page-layout suite.
+New B file SHA256 is
+c715a1f05d83db53c3ad2c8f01244a9a751ecef101a6d31eadd4181812ba1fbf.
+Existing A has no saved Simplified variant; no translation was created solely
+for export. New B supplies that language, so only three of four permitted exports
+were needed. The first inspection's stdout hit Windows GBK encoding after writing
+its receipt; ASCII-safe output and independent file readback corrected that
+inspection failure, without changing the PDF.
+
+Render server logs prove English PDF request c001500c-b0fa-4b20-bbf8-d0fb392cc4fd
+ran16:47:16.315–16:47:21.331UTC during all three active products and returned200
+in5.016s. New B and Traditional returned200 in4.343s/4.019s. These are full HTTP
+export durations, not isolated renderer timings. Filesystem/CUA clocks differ
+from server UTC, so they establish new bytes, not cross-system overlap timing.
+Post-cohort normal report reads returned200; no separate concurrent-read latency
+or public-load percentile is claimed.
+
+### Remaining boundary and safe checkpoint
+
+The complete durable result, new-report PDF and research/PDF overlap gaps now
+have hosted evidence. The three-account cohort also completed, including correct
+partial accounting, but **actual three-way model-call overlap remains unverified**.
+The16:48:31 readback proves three active execution permissions andUSD1.438296 held
+risk. Fifteen settled calls and those permissions do not prove simultaneous
+supplier execution. Background job tasks deliberately use a clean Context;
+`diagnostic_provider_response` currently emits only with an HTTP trace, so that
+path lacks provider start/duration logs. OpenAI's inspected normal detail UI
+shows only minute-level creation time, not an interval sufficient for this proof.
+Do not inherit HTTP/session context to add telemetry, derive call intervals from
+DB registration/update timestamps, or create more paid reports merely for a peak.
+A bounded job-owned timing trace or equivalent supplier evidence is the remaining
+measurement requirement; no P95, sustained throughput or public-scale capacity
+is established by these three samples.
+
+Final independent readback at17:20:49UTC confirms unchanged queue revision8,
+product6/model-permit3,USD2 risk and continuing all_admitted revision12; zero
+nonterminal products, model/source turns, active cost slots or held risk. Historical
+unknown actual costs remain preserved under their prior closures. No recovery
+mutation is needed. The finite cohort is closed after its read/export checks;
+full hosted capacity acceptance is not relabelled complete. No new CI was run
+for this observation; existing material checks remain valid.
+
+Task-local receipts are together under
+gml-capacity-access-20261026-3f5c890e: cohort preflight/ongoing/terminal/final,
+three exact artifact readbacks, A exclusion metadata, cross-owner refusals,
+server PDF records and PDF hashes/link checks. Earlier reconciliation remains in
+gml-capacity-reconcile-20261026-7849a810/reconciliation.json (SHA256
+687504eb6462fc3954d0a9c815626b02e63612f0bc5d3885e61d1af0059c6652);
+it verified retained October21 partial receipts and old files, not this live run.
+
+### Background provider trace repair — October26
+
+The hosted run found an observation gap, not proof of fewer supplier calls.
+A dedicated job trace now carries only product-request UUID, worker UUID and
+fence, alongside the existing bounded provider/cost references. It is installed
+inside the validated job scope; task creation keeps its empty Context. HTTP
+request/session context is neither inherited nor reconstructed. No queue,
+permission, source, fee, deadline, schema or provider request behavior changes.
+
+The existing provider timer begins just before create, after admission, and
+includes polling and execution-receipt work up to each observation. Later parsing
+and settlement are outside that timer. The job timer covers a different interval.
+Neither timer proves GPU time or a permission's full holding interval; unknown
+remote completion and missing logs remain unknown. Receipts can support future
+approved observations without making another paid sample an implicit requirement.
+
+Focused offline checks cover three overlapping synthetic creates with separate
+job/fee references, actual worker-to-thread propagation from a clean context,
+HTTP compatibility, invalid results, timeout/unknown holds, cancellation, expired
+claims and a failing log sink. No provider retries or fee rules changed. Initial
+lint found six long lines; the first worker fixture also attempted an unbound
+synthetic cost operation inside a product scope and was correctly refused. The
+fixture now checks worker propagation separately from the cost-owner tests;
+protection was not relaxed. Corrected Ruff/format and four-file focused typing
+pass. Both affected regression groups now pass; complete suites remain CI-owned.
+UI/layout bytes are unchanged and their valid acceptance is reused. Material CI,
+automatic deployment and a live job trace are not yet verified for this repair.
+Restore by reverting this observation-only change and allowing ordinary checked
+deployment; no data/configuration rollback, task replay or risk release is needed.
 
 ## Product queue proposal — October18
 
-**SC39 installed; hosted capacity acceptance failed and controls were restored.**
+**The first SC39 hosted window failed and restored controls; later adoption superseded that recovery.**
 Original design baseline 52510cab;
 [runtime baseline](runtime-baseline.md#hosting-and-cost) owns the adopted compute
 plan. The user's later October 18 instruction requests measurements and bounded
@@ -37,8 +165,10 @@ by the material CI; no local full-suite pass is claimed.
 | PDF | Recommend explicit production `GMI_BFF_PDF_RENDER_SECONDS=16`; compatibility default remains 12s. Retain one render, AS 192 MiB, CPU 15s and whole-engine 24s | The matched native pair includes three 12s failures and three 16s completions, including a 12.694s normal CN render. This supports the render-only change, not hosted acceptance. The rollout checklist below requires approval, independent readback and normal/overlap exports. |
 | Schema | SC38→SC39 is sufficient for this candidate; SC40 only adds optional range support for 4 | Both successors are implemented for compatibility; shipping code does not apply either migration or enable the queue. Exact function/ACL scope is maintained in the adoption boundary below. |
 
-Current production retains SC39 with queue acceptance/claiming disabled and the
-original model2/PDF12 controls restored after failed hosted acceptance below.
+At the first failed October21 window's close, SC39 remained installed with queue
+acceptance/claiming disabled and model2/PDF12 restored. The later successful
+activation and SC42 receipt supersede that recovery state; see the current
+checkpoint above.
 The queue UI's three-language100%/200%, keyboard and narrow-screen checks remain
 complete only within their synthetic fixture scope.
 Material 532c9e7a was pushed through the feature/fast-forward path. CI855 stopped

@@ -21,6 +21,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from game_market_intel.api.bff_http_common import await_owned, await_worker
+from game_market_intel.api.product_job_diagnostics import product_job_diagnostics
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
@@ -268,8 +269,13 @@ class BffProductJobWorker:
         start: ProductStart | None = None
         paused = False
         try:
-            with product_job_execution_scope(
-                claim.lease, claim.authorization, now=self._clock()
+            with (
+                product_job_execution_scope(
+                    claim.lease, claim.authorization, now=self._clock()
+                ),
+                product_job_diagnostics(
+                    claim.lease.request_id, claim.lease.worker_id, claim.lease.fence
+                ),
             ):
                 execution = asyncio.current_task()
                 assert execution is not None
