@@ -142,9 +142,9 @@ deployment; no data/configuration rollback, task replay or risk release is neede
 
 ### Precise response timing and next hosted scope — October27
 
-The post-SC44 management acceptance is closed below. Before extending C, finish
-the remaining adopted A/B timing and task-state proof. The October26 paid cohort
-is closed; this is a new **proposed** scope, not authority to dispatch it.
+The post-SC44 management acceptance is closed below. The separately approved
+October27 cohort has now reached the bounded safe checkpoint recorded here.
+The October26 window remains closed; neither window authorizes another sample.
 
 An observation-only correction preserves the old timer and adds UTC create/GET
 start/end, per-transport and cumulative milliseconds, and the last returned
@@ -172,7 +172,7 @@ backend/dual-platform/CLI checks belong to the new actual material CI. Existing
 layout, task-state offline and SC44 database evidence is reused; no schema,
 configuration, dependency or presentation change is proposed by this patch.
 
-**Minimum next paid cohort, pending explicit approval:** A administrator,
+**Separately approved October27 cohort, now closed:** A administrator,
 ordinary B and the existing designated long-term owner each submit one Celeste
 Simplified Chinese research through normal selection, after all three normal
 sessions and fresh policy/storage/fee preflight are ready. Use adopted SC44/A/B,
@@ -207,8 +207,67 @@ and zero duplicate dispatch. Stop new test actions on unsafe/unknown state,
 query existing IDs and let accepted work reach safe terminal/recovery; retain
 results and unknown costs. No migration/configuration rollback is needed.
 Reverting this telemetry patch uses normal compatible checked deployment only.
-After this bounded gate, resume the preserved C draft and its unaccepted SC45
-catalog proof; neither depends on activating the other.
+Resume the preserved C draft and its unaccepted SC45 catalog proof after the
+bounded observation below; no additional concurrency search or paid peak-chasing
+is scheduled.
+
+#### October27 hosted outcome and remaining limits
+
+Material f1e13ddb passed actual CI892/run40523821797: 16924 backend tests with 2
+existing skips, strict Linux/win32 typing on 1553 files, both offline CLI paths and
+the required gate. Unaffected frontend/extension checks were correctly excluded.
+Automatic dep-dbgbo6gae00c7381hutg is Live. Native remote main agrees; this run made
+no deployment, schema, control or account changes. Fresh project limits showed
+gpt-6-luna at 2M TPM/5000 RPM; competing usage and remote compute capacity remain
+unknown. A and the designated long-term owner have independently verified
+explicit exemptions; B retains ordinary daily protection.
+
+| Account | Report | Accepted-to-terminal, server clock | Actual USD | Retained/rejected analyses |
+| --- | --- | --- | --- | --- |
+| A | report-87f733c5b948 |221.297s|0.018020875|3/3|
+| B | report-df524638384e |221.926s|0.017825060|4/2|
+| Designated long-term | report-be2c424a661a |262.423s|0.020057685|5/5|
+
+All three saved partial results; 15 calls settled, totaling USD 0.055903620. Each
+account records one attempt and zero full successes. Independent typed counters,
+saved original/strategy/translation hashes and exact operation bindings pass.
+The saved nested artifact has no synthesis exclusions: every omitted unit is
+explicitly review_rejected. Neither timeout nor numeric-validation failure is
+established. Saved metadata lacks the rejected review's explanatory text; the
+reader truthfully reports counts and that limitation. Do not treat these as full
+content acceptance or infer the rejection's substantive correctness.
+
+Thirty distinct create/terminal log records cover 15 responses. Outstanding
+client response windows peak at 3; the observed create/final-GET transport intervals
+peak at 2. Intermediate GETs are not logged individually and no in_progress
+observation is retained. Three simultaneous remote computations remain unproved;
+completed counts and these upper windows do not close that gap. Browser/server
+clock differences prevent a combined click-to-readable latency claim.
+
+A refresh found the same accepted task. A 38-second B-only read interruption
+produced ERR_INTERNET_DISCONNECTED and an accurate unknown-state message; one
+status retry resumed the same task without generating another report. Library
+recovery, seven bounded detail reads, all three saved Simplified versions and
+Web/PDF artwork pass; A/B cross-owner routes both refuse content. Long-term
+artwork's initial status read failed; a read-only recheck confirmed both saved.
+All observed document visibility states were visible. Render CDP focus control
+was unavailable during a paused response; native Alt+Tab is NOT VERIFIED.
+Prior trilingual PDF/file evidence is reused; no extra PDF export or standalone
+translation ran beyond the three approved requested-language stages.
+
+Final independent 15:36:28 UTC readback shows zero active jobs/model/source turns,
+cost slots or held risk, with SC44, queue revision 10, product concurrency 6,
+model permits 3, shared risk USD 2 and continuing all_admitted revision 12
+unchanged. Readiness returned 204/no-store.
+The paid cohort is closed; no recovery mutation or retry is needed.
+
+Receipts remain in gml-provider-timing-20261027 and the matching read-only
+gml-management-adoption-20261027-6a2e2a65 results. Cohort summary SHA256:
+f52a3a36f7a5eb7c093ae11ebda21837a0e1eacefe67ab5450173772da70052f.
+Preserve the failed entitlement read and the first notes query, which mistook
+SavedSemanticResearch for its nested artifact. The corrected exact artifact paths
+and 14 offline checks preceded successful metadata readback; no product or fee
+rules changed. This bounded safe checkpoint is not full public-load acceptance.
 
 ### Reader follow-ups and remaining management boundary — October27 UTC
 

@@ -212,11 +212,16 @@ not an instruction to finish every file. Do not resume exhaustive review.
    confirmed commit, bounded restoration and live UI receipt remain at the
    capacity owner. Original admission/queue controls are restored; C stays
    inactive and all broker production-write actions are closed.
-   Prioritize the bounded adopted-A/B model-overlap and hosted task-state gate,
-   using the [prepared scope](docs/project/queue-fairness-capacity.md#precise-response-timing-and-next-hosted-scope--october27).
-   The observation-only timing fix has focused checks; complete material CI,
-   deployment and the new exact paid cohort approval remain required. No old
-   closed paid window is reopened. Preserve valid partial results and unknown fees.
+   The [October27 hosted follow-up](docs/project/queue-fairness-capacity.md#october27-hosted-outcome-and-remaining-limits)
+   is at its bounded safe checkpoint on CI892/Live f1e13ddb. Three approved
+   Celeste requests saved readable partial reports; 15 stages settled, exact fees
+   and zero full-success credits read back, images/reopen and A/B isolation pass.
+   A refresh and B's client-read interruption recovered the same task. Final
+   controls are unchanged with no active work or held risk. Three outstanding
+   model response windows overlap, but simultaneous remote compute and native
+   Alt+Tab remain unverified. Rejected analyses retain review_rejected metadata;
+   detailed reviewer reasons are not saved. Do not invent them, label the cohort
+   fully complete, or add paid samples to chase a peak. This window is closed.
    C/Gamalytic is paused safely on codex/c-phase-coverage after main reconciliation:
    169 unaffected files retain exact bytes, unpublished commercial successor is
    SC45/r6gc0076 after adopted SC44, and its fresh catalog proof is not accepted.
