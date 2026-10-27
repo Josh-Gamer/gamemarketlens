@@ -210,27 +210,18 @@ not an instruction to finish every file. Do not resume exhaustive review.
    cause is now verified; preserve its valid results, partial accounting and
    existing evidence-role guard. Preserve the deployed provider trace and its
    unverified live-overlap limit; do not repeat the closed paid cohort or widen
-   tuning. Management-expiry code was delivered as2fac65a7. CI887 failed one stale
-   SC43-only capability assertion;16918 backend cases passed/two existing skips,
-   but CLI/frontend/extension remain unrun. Its exact SC43/SC44 correction passes
-   24 focused cases; complete corrected CI remains required. Combined restricted
-   SC42-to44 rollback/commit, exact
-   privilege/row conservation and native expiry/permission cases now pass;
-   the frozen50-new/59-replaced-function adoption plan keeps C inactive.
-   Chrome100% three-language/keyboard/reflow acceptance passed. A discovered
-   manual-check expiry-focus defect is fixed with10 tests and natural-browser
-   expiry passing. The adjacent allowance-form focus loss and expired-preview
-   editing are fixed with15 tests, typing and natural Chrome expiry interactions.
-   User-confirmed same-tab200% three-language layout, retained-preview and keyboard
-   checks now pass. Reuse100% saved/unknown/focus evidence; retain original failures
-   and the unrelated admission-fixture limitation at the capacity owner.
-   The prepared window passes21 offline guards and amended readback queries under
-   restricted PostgreSQL roles; it remains unfrozen/unregistered with credentials.
-   Deliver the focused correction and complete actual full CI/deployment, then
-   freeze the executor and finish production adoption/normal management readback.
-   SC44 follows immutable inactive SC43 without activating C. Reconcile the untouched
-   commercial SC44 draft to SC45
-   when resuming C, not as a production prerequisite. No production change yet.
+   tuning. Management expiry now passes complete CI889 on2fe72c40, native
+   SC42-to44 conservation/permission proof and real100%/200% reader acceptance.
+   SC44 committed; the outer migration wait timed out, but independent readback
+   proved the exact catalog and conserved data without replay. Compatible service
+   and original admission/queue controls were safely restored and independently
+   read back. The failure, nine bounded recovery guards and remaining scope are
+   at the capacity owner. Production is healthy, C inactive and all broker write
+   actions closed. A's normal management login, five-minute expiry and reread are
+   still pending; do not label the complete user path passed. The ordinary Chrome
+   login has A's authorized email entered but no saved password autofill.
+   Finish that gate, then reconcile the untouched commercial SC44 draft to SC45
+   when resuming C; never rerun the already committed migration.
    Resume the preserved C/Gamalytic draft on codex/c-phase-coverage afterward,
    incorporating accepted main without overwriting its unrelated work.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)

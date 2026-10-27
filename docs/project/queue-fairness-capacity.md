@@ -303,19 +303,24 @@ unknown successor, and passes24 focused runtime/capability cases plus Ruff/forma
 and focused mypy. The first test-only mypy command omitted the source lookup path
 and reported71 import/type errors; the corrected command explicitly resolves this
 worktree's src and passes without configuration/dependency changes.
-No product guard or migration changed. Because the test-only corrective push
-selects backend CI, the existing full workflow_dispatch must also pass on the
-corrected main before adoption; no workflow change or old-run substitution.
-Deployment and production readback remain pending; production has not changed.
-No source/model/provider call or production write occurred. A handoff-only line
+No product guard or migration changed in that correction. Corrected2fe72c40
+passes full CI889/run40454633395: backend16919/two existing skips, frontend1818
+in145 files, extension162 in15 files, complete typing/CLI/builds and final gate.
+The duplicate backend-only push run888 was cancelled in favor of this full run,
+not counted as a pass. No workflow was modified. Render did not auto-trigger;
+one Deploy latest commit reached Live dep-dbg3hc2jnfac73f5l13g after exact main
+readback. The specific-commit dialog was cancelled before submission because it
+would disable auto-deploy; checksPass remained enabled. Production outcome follows.
+No source/model/provider call ran. A handoff-only line
 wrap encountered Windows errno22 before writing; byte comparison against the
 retained successful edit and native HEAD confirmed no change. One bounded
 identical retry passed with immediate readback; the OS cause remains unknown.
 
 #### Frozen SC42-toSC44 management adoption boundary
 
-Production is SC42/r6da0073; inactive SC43/r6np0074 is already immutable on main.
-The ordered migration to r6af0075 includes both successors in one transaction.
+The pre-adoption baseline was SC42/r6da0073; inactive SC43/r6np0074 was already
+immutable on main. The ordered migration to r6af0075 includes both successors
+in one transaction; its actual October27 outcome is recorded below.
 The independently exercised combined delta is50 new function signatures and59
 replaced existing bodies; SC44 alone replaces six. Existing function ownership,
 ACLs and security settings are unchanged. SC43 adds five private, forced-RLS
@@ -372,8 +377,8 @@ then restore captured controls. On failed admission/readback, keep new acceptanc
 claiming closed and preserve stored outcomes and unknown fees. No downgrade,
 table deletion, C activation or unrelated configuration change is authorized.
 
-The prepared executor in gml-management-adoption-20261027-6a2e2a65 remains
-unfrozen and unregistered with credentials. Its21 offline guard cases pass:
+The executor in gml-management-adoption-20261027-6a2e2a65 was initially
+unfrozen/unregistered, then bound to CI889/Live2fe72c40. Its21 offline guard cases pass:
 expired/stopped windows refuse new work, failed successor readback cannot reopen
 admission, and original parameters/fees/images survive idempotent recovery.
 The amended readback SQL also passes under restricted migration capabilities on
@@ -388,9 +393,37 @@ The first query rehearsal stopped before bootstrap because its internal Docker
 network exposed no loopback binding; the empty database and original failure
 were retained in the record. The corrected task network published only127.0.0.1.
 Both ended containers and their empty owned networks were removed after logging.
-The previous credential broker belongs to the C worktree and is not reused as
-this executor's interpreter. Exact CI/Live freeze and task access remain pending;
-no production or provider call occurred.
+The previous C-worktree broker was not reused as this executor's interpreter;
+the task-local receiver passed cross-process fake-input checks before user input.
+
+#### SC44 adoption and bounded recovery — October27 UTC
+
+The standing migration/recovery authority covered the frozen delta above.
+The30-minute window began05:43:52UTC, with no active work. Restricted controls
+closed admission/claiming at queue revision9; Render was suspended before upgrade.
+The broker reached its300s outer limit and returned an unknown outcome. That
+failure and stop record remain preserved; the migration was never replayed.
+A new-connection read independently proved committed SC44/r6af0075, both exact
+catalog fingerprints, unchanged old rows/reports/images/fees and all eight
+security-table hashes. New checkpoint fields are null and all five C tables empty.
+The precise internal point consuming the outer wait remains unknown; no SQL
+timeout or data loss is inferred from the broker timeout.
+
+Compatible2fe72c40 resumed Live as dep-dbg3qst9fdbs73cmm44g; actual worker startup
+and readiness204 passed while research stayed closed. A separate bounded
+restoration kept the original failure intact, required that independent commit
+proof and passed nine offline guards. It restored only the captured controls,
+with no migration replay or larger limits. Independent06:03:06UTC readback proves
+queue revision10 accepting/claiming, original cost admission, all conserved
+usage/fee/report/image hashes and zero active/held counts. Restoration finished
+within the original window; all broker production-write actions were then removed.
+Recovery receipt management-committed-recovery.json SHA256:
+9fb6b555e46511114edf432f1c04b54b2dfd0477ec4e4fac1a6cd77d41049e68.
+Readiness204/no-store passed again after restoration. C remains inactive.
+The [runtime baseline](runtime-baseline.md) owns adopted values.
+Normal A management-page reading, natural five-minute expiry and reread remain
+pending login; database adoption is not the complete user-path acceptance.
+No source/model/image call, fee adjustment or quota change ran.
 
 The saved metadata alone could not distinguish A's f3/f6 content errors; that
 initial uncertainty is retained. October27 read-only provider inspection then
