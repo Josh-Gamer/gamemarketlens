@@ -125,15 +125,82 @@ lint found six long lines; the first worker fixture also attempted an unbound
 synthetic cost operation inside a product scope and was correctly refused. The
 fixture now checks worker propagation separately from the cost-owner tests;
 protection was not relaxed. Corrected Ruff/format and four-file focused typing
-pass. Both affected regression groups now pass; complete suites remain CI-owned.
-UI/layout bytes are unchanged and their valid acceptance is reused. Material CI,
-automatic deployment and a live job trace are not yet verified for this repair.
+pass. Both affected regression groups now pass. Material6fd94c8e passed actual
+CI885/run40372020538:16903 backend tests,2 existing skips, Linux/win32 typing on
+1547 files, both offline CLI paths and the required-step gate. Unchanged frontend
+and extension steps were correctly excluded by the existing scope classifier;
+their valid acceptance is reused. Automatic Render dep-dbfpc1cs728c73bah000 reached
+Live18:05:58UTC with joint/worker startup. Independent readiness returned204 with
+no-store (server Date18:08:08UTC), and the normal Chrome homepage completed its
+signed-in check. Native HEAD/FETCH_HEAD/origin/main/main/direct remote and GitHub
+agree at6fd94c8e. No configuration, database or paid call changed. A live job trace
+and actual three-way provider-call overlap remain unverified; the closed cohort
+is not repeated. This factual closeout is retained for the next coherent docs
+batch rather than triggering another material CI/deploy solely for its receipt.
 Restore by reverting this observation-only change and allowing ordinary checked
 deployment; no data/configuration rollback, task replay or risk release is needed.
 
+### Reader follow-ups and remaining management boundary — October27 UTC
+
+The next coherent batch removes the route shell's unconditional report-open
+announcement. Loading, owner denial and transport failure remain owned by the
+actual detail reader. It also reads existing task status immediately after the
+same store resumes following foreground session verification. Initial discovery,
+read serialization, bounded polling and owner/session binding remain unchanged;
+no dispatch, mutation, fee or complete-success rule changes.
+
+The five affected frontend suites pass101 tests; TypeScript passes. Earlier
+route-test failures occurred during first transformation of two real lazy modules,
+then before capacity discovery finished. Preloading those modules in test setup
+removes compilation from the existing3-second route-read budget. React.lazy,
+Suspense, StrictMode and protected HTTP assertions still run; production loading,
+timeouts and assertions were not relaxed. Temporary diagnostics were removed.
+
+The user confirmed100% and then200% in the same Chrome tab460321187. Agent checks
+covered English/Simplified/Traditional denial, completion and unavailable-status
+messages, keyboard/focus, and separate320/390/640 CSS-pixel reflow, with no horizontal
+overflow. Resume queried the same task after session confirmation; retries were
+reads. Visibility transitions used scoped CDP focus emulation, not OS Alt+Tab.
+Default focus emulation was restored, viewport overrides cleared and user zoom
+retained. Console error/warning reads were empty. No production/source/model call
+occurred; PDF bytes were unaffected.
+
+Task-local receipts: gml-capacity-followups-20261026-53b7b0.
+browser-checks.json SHA256:
+6dc0a288ccb377cd2d54104935c861f98c2b6d99a7062ab4f42ebd809dd99897.
+The illustrative completion-200.jpg has its actual JPEG signature and SHA256:
+0f31358affa2e9899215ec9bbacda82abbe9e80d6ba19155d84f09bb73088142.
+Native PNG capture exceeded3s and one10s tool wait; no PNG pass is claimed.
+A browser-wide viewport override did not affect the target and was not counted;
+scoped metrics were then independently read back. Earlier fixture-port/transport/
+session-stamp failures remain fixture failures. Native window automation stopped
+when URL policy could not be established; user confirmation supplied real zoom.
+One documentation replacement failed its old-zero assertion before writing;
+readback confirmed unchanged bytes before the corrected literal replacement.
+
+Management freshness remains a proven presentation defect: read_administration_access
+reports observation assurance, while administration_guard requires authentication
+within5 minutes for sensitive actions. The UI currently treats the former as fresh.
+Server refusal remains intact. The bounded correction needs authoritative
+observed_at/sensitive-expiry data, fail-closed compatibility and expiry/recheck UI;
+session creation, page opening and longer observation expiry cannot substitute.
+Do not probe a mutation or grant direct table access. Prepare an additive,
+signature/ACL-preserving successor and exact catalog/rollback/readback checks.
+Main's inactive SC43 and the preserved commercial SC44 draft need one explicit
+lineage before freezing the migration number. Do not overwrite historical
+migrations or C drafts. No such migration is implemented/adopted in this UI batch.
+
+A's exact saved v3 metadata records f3/f6 finding_content_invalid, four retained
+findings and no review exclusions. It has neither the finer error nor omitted
+unit contents. Input hashes and original partial accounting remain unchanged;
+role conflict, timeout or proxy failure cannot be inferred from this reason.
+Historical causation remains unknown unless the exact original response can be
+inspected. Hosted three-way provider-call observation also remains open. Neither
+paid regeneration nor closed-window replay is part of this batch.
+
 ## Product queue proposal — October18
 
-**The first SC39 hosted window failed and restored controls; later adoption superseded that recovery.**
+**The initial SC39 hosted window failed and restored controls; later adoption superseded that recovery.**
 Original design baseline 52510cab;
 [runtime baseline](runtime-baseline.md#hosting-and-cost) owns the adopted compute
 plan. The user's later October 18 instruction requests measurements and bounded

@@ -172,11 +172,17 @@ refusal. The bounded cohort is closed; unchanged production controls have an
 independent readback. Actual three-way provider-call overlap remains unverified.
 A minimal background provider trace now preserves clean worker context and binds
 existing content-free timing to the exact product request/worker/fence; focused
-offline checks pass. Complete CI, automatic deployment and live trace observation
-remain pending. No new paid sample, settings or schema change is authorized by
-this diagnostic repair. Generic exclusion detail and denied-page announcement
-wording remain bounded follow-ups. The C/Gamalytic draft stays in its original
-worktree; no draft code is included in this capacity repair.
+offline checks pass. Material6fd94c8e passed complete applicable CI885 and automatic
+Render Live deployment, with independent readiness204/no-store and normal Chrome
+homepage access. Live trace observation remains unverified. No new paid sample,
+settings or schema change is authorized by this diagnostic repair. The
+[reader follow-ups](docs/project/queue-fairness-capacity.md#reader-follow-ups-and-remaining-management-boundary--october27-utc)
+now remove premature report-open announcements and immediately read existing
+jobs after foreground session verification. Focused101 tests, typecheck and
+three-language user-confirmed100%/200% plus deterministic reflow passed. Delivery
+is pending on codex/capacity-acceptance-followups. Management sensitive-expiry
+projection and A's generic exclusion detail remain open; exact reasons must not
+be invented. The C/Gamalytic draft stays in its original worktree.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
@@ -196,14 +202,17 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Finish the approved durable queue and isolated Linux capacity batch on
-   codex/durable-product-queue. Preserve separate C drafts. The
-   [capacity record](docs/project/queue-fairness-capacity.md#implementation-boundary-and-separate-production-approval)
-   owns detailed test results, failures, receipts and proposed adoption scope;
-   do not repeat its execution history here. A/B's completed paid acceptance is
-   retained. No hosted stress is authorized. The bounded capacity acceptance
-   ends18:39:54UTC October21; no additional call is scheduled. SC39 and adopted
-   controls are recorded above, with hosted gaps explicitly retained.
+1. Deliver the accepted denied-reader/foreground-recovery batch, then finish
+   the bounded management sensitive-expiry correction and exact A-exclusion
+   investigation before further C expansion. Preserve the deployed provider trace
+   and its unverified live-overlap limit; do not repeat the closed paid cohort or
+   widen tuning. Reconcile successor lineage before any management migration.
+   Resume the preserved C/Gamalytic draft on codex/c-phase-coverage afterward,
+   incorporating accepted main without overwriting its unrelated work.
+   The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
+   owns current results, failed/unknown evidence and the closed live scope.
+   The following October21 implementation history remains valid only within its
+   original limits; its old open-gap wording is superseded by the October26 receipt.
 
    SC39/SC40 migration, restricted permissions, burst/overload, expiry, cancellation,
    restart/checkpoint recovery, owner isolation and complete/partial/failed accounting

@@ -3,6 +3,10 @@ import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
+// Transform both real lazy modules during setup, outside the route-read budget.
+// React.lazy, Suspense, StrictMode and all protected requests remain exercised.
+import "./lazy/RecentReportsEntry";
+import "./lazy/CapacityEntry";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
@@ -15,7 +19,7 @@ const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: []
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach(account => account.dispose())); accounts.length = 0;
   window.history.replaceState(null, "", "/"); });
-function setup(owned = true) {
+function setup(owned = true, read?: () => Promise<Response>) {
   window.history.replaceState(null, "", `/reports/${id}`);
   const now = Date.now();
   const current = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), session: {
@@ -38,7 +42,7 @@ function setup(owned = true) {
       { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === "/api/v1/reports") return Promise.resolve(json({
       reports: owned ? [saved.summary] : [], active_count: owned ? 1 : 0, next_cursor: null, retention }));
-    if (path === `/api/v1/reports/${id}`) return Promise.resolve(owned ? json(saved) : new Response(
+    if (path === `/api/v1/reports/${id}`) return read ? read() : Promise.resolve(owned ? json(saved) : new Response(
       JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === `/api/v1/reports/${id}/news`) {
@@ -67,10 +71,8 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   expect(window.location.pathname).toBe(`/reports/${id}`);
   expect(fetcher.mock.calls.map(([path]) => path)).toEqual(["/api/v1/session"]);
   await admit();
-  // Wait for the lazy reader's concrete completion instead of repeatedly walking
-  // the full role tree while its module and protected original are loading.
-  await screen.findByText("Clockwork Orchard opened from read-only history.", {}, { timeout: 3000 });
-  expect(screen.getByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
+  // Prove successful reading from the rendered report, independently of announcements.
+  expect(await screen.findByLabelText("Joint report contents", { selector: "nav" }, { timeout: 3000 })).toBeVisible();
   expect(window.location.pathname).toBe(`/reports/${id}`);
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
   expect(fetcher.mock.calls.map(([path, init]) => [String(path), init?.method ?? "GET"])
@@ -94,8 +96,27 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   await waitFor(() => expect(window.location.pathname).toBe(`/reports/${id}`));
   expect(await screen.findByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
 });
-it("shows an unavailable report only after the owner-scoped detail endpoint denies it", async () => {
+it.each(["success", "unavailable"] as const)("does not announce an opened report before its %s read resolves", async outcome => {
+  let finish!: (value: Response) => void;
+  const pending = new Promise<Response>(resolve => { finish = resolve; });
+  const read = vi.fn(() => pending);
+  const { admit } = setup(true, read);
+  await admit();
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+  expect(screen.getByText("Opening saved report…")).toBeVisible();
+  expect(screen.queryByText("Saved report opened.")).not.toBeInTheDocument();
+  expect(screen.queryByText("Clockwork Orchard opened from read-only history.")).not.toBeInTheDocument();
+  await act(async () => finish(outcome === "success" ? json(saved) : new Response(
+    JSON.stringify({ data: null, warnings: [], errors: [{ code: "service_unavailable" }] }),
+    { status: 503, headers: { "Content-Type": "application/json" } })));
+  await waitFor(() => expect(screen.queryByText("Opening saved report…")).not.toBeInTheDocument());
+  expect(screen.queryByText("Saved report opened.")).not.toBeInTheDocument();
+  if (outcome === "success") expect(screen.getByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
+  else expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
+});
+it("keeps an owner-denied report unavailable without a success announcement", async () => {
   const { fetcher, admit } = setup(false); await admit();
+  expect(screen.queryByText("Saved report opened.")).not.toBeInTheDocument();
   expect(await screen.findByRole("heading", { name: "This report is not available in your library." })).toBeVisible();
   expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);

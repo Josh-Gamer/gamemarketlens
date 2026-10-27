@@ -17,7 +17,8 @@ export interface ProductDiscovery {
 export function startProductPolling(
   store: Pick<ReturnType<typeof createProductRequests>, "snapshot" | "poll">,
   visible: () => boolean = () => document.visibilityState === "visible",
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  readOnStart = false
 ): () => void {
   let stopped = false, unchanged = 0;
   const signature = () => JSON.stringify(store.snapshot().map(row => {
@@ -42,7 +43,8 @@ export function startProductPolling(
     }
     if (!stopped) schedule();
   };
-  schedule();
+  if (readOnStart) void tick();
+  else schedule();
   return () => { stopped = true; clearTimeout(timer); };
 }
 

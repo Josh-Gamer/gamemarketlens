@@ -119,7 +119,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   const currentAnnouncement = destination === "research"
     ? navigationAnnouncement.startsWith("Research") ? navigationAnnouncement : "Research a game is open."
     : destination === "recent-reports"
-      ? location.pathname === "/library" ? "Report library opened." : "Saved report opened."
+      ? location.pathname === "/library" ? "Report library opened." : ""
       : "";
   const [destinationFocusRequest, setDestinationFocusRequest] =
     useState<NavigationFocusRequest | null>(null);

@@ -62,6 +62,31 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
 }
 const completedCopy = "Request completed. Saved results are available.";
 
+it.each(["en", "zh-CN", "zh-TW"] as const)("reads the existing task immediately after foreground authentication in %s", async language => {
+  let finished = false, visible = true;
+  vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visible ? "visible" : "hidden");
+  const read = vi.fn(async () => product(finished ? "completed" : "running"));
+  const { account, fetcher } = setup(read, language);
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products")).toHaveLength(1));
+  let confirm!: (value: Response) => void;
+  const pendingSession = new Promise<Response>(resolve => { confirm = resolve; });
+  fetcher.mockImplementationOnce(() => pendingSession);
+  visible = false;
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  finished = true;
+  visible = true;
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(account.snapshot().status).toBe("checking");
+  expect(read).toHaveBeenCalledTimes(1);
+  await act(async () => { confirm(response(active)); });
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+  const label = language === "en" ? completedCopy : language === "zh-CN"
+    ? "请求已完成，可以打开已保存的结果。" : "請求已完成，可以開啟已儲存的結果。";
+  expect(screen.getByText(label)).toBeVisible();
+  expect(sessionStorage.getItem(PRODUCT_JOURNAL_KEY)).toBeNull();
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
 
 it.each([
   ["en", "Request accepted. Waiting for its turn; processing has not started.", "Recent requests"],

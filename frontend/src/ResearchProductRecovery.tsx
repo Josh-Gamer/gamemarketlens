@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
@@ -59,10 +59,15 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
   const rows = useSyncExternalStore(store.subscribe, store.snapshot), ready = workflow.current();
   const discovery = useSyncExternalStore(store.subscribe, store.discoverySnapshot);
   const { language } = useInterfaceLanguage();
+  const observedStore = useRef<typeof store | null>(null);
   useEffect(() => {
     if (workflow.kind !== "protected" || !active || !ready) return;
+    const resumed = observedStore.current === store;
+    observedStore.current = store;
     void store.ensure();
-    return startProductPolling(store);
+    // A same-session foreground check must not add another polling interval.
+    // The store still enforces ownership, serialized reads and the read limit.
+    return startProductPolling(store, undefined, undefined, resumed);
   }, [active, ready, store, workflow.kind]);
   const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
   if (workflow.kind !== "protected" || !visible.length && !discovery.available && discovery.phase !== "unavailable") return null;
