@@ -196,7 +196,12 @@ def test_disabled_c_acquires_nothing(
 def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
     from game_market_intel.api.bff_application_capabilities import _CAPABILITIES
 
+    admitted = {
+        "gml-security-v43-news-product",
+        "gml-security-v44-administration-freshness",
+    }
+    assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():
-        assert ("news_product" in caps) == (profile == "gml-security-v43-news-product")
+        assert ("news_product" in caps) == (profile in admitted)
     with pytest.raises(RuntimeError, match="capability profile"):
         application_capabilities("gml-security-v44-news-product")

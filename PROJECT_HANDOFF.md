@@ -210,8 +210,11 @@ not an instruction to finish every file. Do not resume exhaustive review.
    cause is now verified; preserve its valid results, partial accounting and
    existing evidence-role guard. Preserve the deployed provider trace and its
    unverified live-overlap limit; do not repeat the closed paid cohort or widen
-   tuning. The local management-expiry draft has focused domain/UI checks but
-   remains uncommitted. Combined restricted SC42-to44 rollback/commit, exact
+   tuning. Management-expiry code was delivered as2fac65a7. CI887 failed one stale
+   SC43-only capability assertion;16918 backend cases passed/two existing skips,
+   but CLI/frontend/extension remain unrun. Its exact SC43/SC44 correction passes
+   24 focused cases; complete corrected CI remains required. Combined restricted
+   SC42-to44 rollback/commit, exact
    privilege/row conservation and native expiry/permission cases now pass;
    the frozen50-new/59-replaced-function adoption plan keeps C inactive.
    Chrome100% three-language/keyboard/reflow acceptance passed. A discovered
@@ -223,8 +226,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
    and the unrelated admission-fixture limitation at the capacity owner.
    The prepared window passes21 offline guards and amended readback queries under
    restricted PostgreSQL roles; it remains unfrozen/unregistered with credentials.
-   Complete coherent Git/actual CI/deployment, then freeze
-   the executor and complete production adoption/normal management readback.
+   Deliver the focused correction and complete actual full CI/deployment, then
+   freeze the executor and finish production adoption/normal management readback.
    SC44 follows immutable inactive SC43 without activating C. Reconcile the untouched
    commercial SC44 draft to SC45
    when resuming C, not as a production prerequisite. No production change yet.

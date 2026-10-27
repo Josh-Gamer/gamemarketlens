@@ -294,8 +294,19 @@ and keyboard navigation remain readable without horizontal overflow. Natural30s
 expiry at200% retained the prepared preview and its request reference; read-only
 refresh remained available. Console warnings/errors were empty. Existing100%
 saved/uncertain outcome and removed-form focus evidence is reused, not claimed as
-a repeated200% matrix. Coherent Git/actual CI, deployment and production readback
-remain pending.
+a repeated200% matrix. The batch was delivered as2fac65a7. Actual CI887
+(run40452278705) failed only the news-capability predecessor assertion: it expected
+SC43 alone and omitted explicitly admitted SC44. Backend16918 passed/two existing
+skips; CLI/frontend/extension did not run and are not accepted. The corrected
+test explicitly permits only SC43/SC44, still rejects every predecessor and an
+unknown successor, and passes24 focused runtime/capability cases plus Ruff/format
+and focused mypy. The first test-only mypy command omitted the source lookup path
+and reported71 import/type errors; the corrected command explicitly resolves this
+worktree's src and passes without configuration/dependency changes.
+No product guard or migration changed. Because the test-only corrective push
+selects backend CI, the existing full workflow_dispatch must also pass on the
+corrected main before adoption; no workflow change or old-run substitution.
+Deployment and production readback remain pending; production has not changed.
 No source/model/provider call or production write occurred. A handoff-only line
 wrap encountered Windows errno22 before writing; byte comparison against the
 retained successful edit and native HEAD confirmed no change. One bounded
