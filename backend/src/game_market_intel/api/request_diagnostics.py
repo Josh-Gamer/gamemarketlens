@@ -98,7 +98,9 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
 
     The existing provider timer starts at create invocation, after admission.
     It includes polling and execution-receipt work, but excludes later result
-    parsing and fee settlement. It is not GPU time or a model-permit interval.
+    parsing and fee settlement. The separate transport fields exclude receipt
+    writes; response_received marks JSON return before those writes. Neither
+    timer proves GPU execution, remote termination, or a model-permit interval.
     """
     trace = current_product_job_trace() or _current.get()
     if trace is not None:
@@ -116,6 +118,13 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
             request_sha256=metadata.request_sha256,
             started_at=metadata.started_at,
             provider_elapsed_ms=metadata.elapsed_ms,
+            provider_invoked_at=metadata.invoked_at,
+            provider_transport_started_at=metadata.transport_started_at,
+            provider_transport_finished_at=metadata.transport_finished_at,
+            provider_transport_elapsed_ms=metadata.transport_elapsed_ms,
+            provider_transport_total_ms=metadata.transport_total_ms,
+            provider_response_received_at=metadata.response_received_at,
+            provider_response_received_elapsed_ms=metadata.response_received_elapsed_ms,
             provider_http_status=metadata.http_status,
             transport_outcome=metadata.transport_outcome,
             provider_remote_status=metadata.remote_status,

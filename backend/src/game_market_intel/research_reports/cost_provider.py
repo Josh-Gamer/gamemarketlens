@@ -33,6 +33,7 @@ from game_market_intel.research_reports.model_execution import (
     bound_observation,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.provider_timing import ProviderTiming
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     OpenAIParsedResponse,
@@ -95,6 +96,13 @@ class ProviderResponseMetadata:
     transport_outcome: Literal[
         "response", "timeout", "http_error", "unknown", "wait_expired"
     ] = "response"
+    invoked_at: str | None = None
+    transport_started_at: str | None = None
+    transport_finished_at: str | None = None
+    transport_elapsed_ms: int | None = None
+    transport_total_ms: int | None = None
+    response_received_at: str | None = None
+    response_received_elapsed_ms: int | None = None
 
 
 def _provider_id(value: object, prefix: str) -> str | None:
@@ -314,6 +322,7 @@ class CostBoundOpenAIClient:
         polls = 0
         error_code: str | None = None
         error_type: str | None = None
+        timing = ProviderTiming()
 
         def observe(
             raw: object,
@@ -381,6 +390,13 @@ class CostBoundOpenAIClient:
                 poll_count=polls,
                 provider_error_code=error_code,
                 provider_error_type=error_type,
+                invoked_at=timing.invoked_at,
+                transport_started_at=timing.transport_started_at,
+                transport_finished_at=timing.transport_finished_at,
+                transport_elapsed_ms=timing.transport_elapsed_ms,
+                transport_total_ms=timing.transport_total_ms,
+                response_received_at=timing.response_received_at,
+                response_received_elapsed_ms=timing.response_received_elapsed_ms,
             )
             try:
                 self._on_response(metadata)
@@ -390,26 +406,31 @@ class CostBoundOpenAIClient:
         raw: object = None
         try:
             try:
-                if isinstance(self._client, SyncAPIClient):
-                    # Read original JSON, before SDK coercion of usage counters.
-                    wire = cast(
-                        OpenAI, self._client
-                    ).responses.with_raw_response.create(
-                        **request,
-                        timeout=min(30.0, max(0.1, self._deadline - time.monotonic())),
-                        extra_headers={"X-Client-Request-Id": client_request_id},
-                    )
-                    provider_request_id = wire.http_response.headers.get("x-request-id")
-                    raw = wire.http_response.json()
-                else:
-                    response = cast(_CreateResponses, self._client.responses).create(
-                        **request
-                    )
-                    raw = (
-                        response.model_dump(mode="python")
-                        if isinstance(response, BaseModel)
-                        else response
-                    )
+                with timing.transport():
+                    if isinstance(self._client, SyncAPIClient):
+                        # Read original JSON, before SDK coercion of usage counters.
+                        wire = cast(
+                            OpenAI, self._client
+                        ).responses.with_raw_response.create(
+                            **request,
+                            timeout=min(
+                                30.0, max(0.1, self._deadline - time.monotonic())
+                            ),
+                            extra_headers={"X-Client-Request-Id": client_request_id},
+                        )
+                        provider_request_id = wire.http_response.headers.get(
+                            "x-request-id"
+                        )
+                        raw = wire.http_response.json()
+                    else:
+                        response = cast(
+                            _CreateResponses, self._client.responses
+                        ).create(**request)
+                        raw = (
+                            response.model_dump(mode="python")
+                            if isinstance(response, BaseModel)
+                            else response
+                        )
             finally:
                 if execution is not None:
                     try:
@@ -449,29 +470,35 @@ class CostBoundOpenAIClient:
                     raise ModelResponseWaitExpired()
                 polls += 1
                 transport_operation = "retrieve"
-                if isinstance(self._client, SyncAPIClient):
-                    wire = cast(
-                        OpenAI, self._client
-                    ).responses.with_raw_response.retrieve(
-                        response_id,
-                        timeout=min(30.0, remaining),
-                        extra_headers={
-                            "X-Client-Request-Id": f"{client_request_id}.get.{polls}"
-                        },
-                    )
-                    next_raw = wire.http_response.json()
-                else:
-                    result = cast(_CreateResponses, self._client.responses).retrieve(
-                        response_id
-                    )
-                    next_raw = (
-                        result.model_dump(mode="python")
-                        if isinstance(result, BaseModel)
-                        else result
-                    )
-                if not isinstance(next_raw, dict) or next_raw.get("id") != response_id:
-                    raise ResearchCostUncertain()
-                raw = next_raw
+                with timing.transport():
+                    if isinstance(self._client, SyncAPIClient):
+                        wire = cast(
+                            OpenAI, self._client
+                        ).responses.with_raw_response.retrieve(
+                            response_id,
+                            timeout=min(30.0, remaining),
+                            extra_headers={
+                                "X-Client-Request-Id": (
+                                    f"{client_request_id}.get.{polls}"
+                                )
+                            },
+                        )
+                        next_raw = wire.http_response.json()
+                    else:
+                        result = cast(
+                            _CreateResponses, self._client.responses
+                        ).retrieve(response_id)
+                        next_raw = (
+                            result.model_dump(mode="python")
+                            if isinstance(result, BaseModel)
+                            else result
+                        )
+                    if (
+                        not isinstance(next_raw, dict)
+                        or next_raw.get("id") != response_id
+                    ):
+                        raise ResearchCostUncertain()
+                    raw = next_raw
         except ModelResponseWaitExpired:
             observe(raw, "wait_expired")
             raise

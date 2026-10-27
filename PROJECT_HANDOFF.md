@@ -212,12 +212,16 @@ not an instruction to finish every file. Do not resume exhaustive review.
    confirmed commit, bounded restoration and live UI receipt remain at the
    capacity owner. Original admission/queue controls are restored; C stays
    inactive and all broker production-write actions are closed.
-   Resume the preserved C/Gamalytic draft on codex/c-phase-coverage. Reconcile its
-   unpublished commercial SC44 draft to SC45 and incorporate accepted main without
-   overwriting unrelated work; never rerun the adopted SC44 migration. Preserve
-   A's exact exclusion diagnosis, valid results, partial accounting, evidence-role
-   guard and the deployed provider trace's unverified live-overlap limit. Do not
-   repeat the closed paid cohort or widen tuning.
+   Prioritize the bounded adopted-A/B model-overlap and hosted task-state gate,
+   using the [prepared scope](docs/project/queue-fairness-capacity.md#precise-response-timing-and-next-hosted-scope--october27).
+   The observation-only timing fix has focused checks; complete material CI,
+   deployment and the new exact paid cohort approval remain required. No old
+   closed paid window is reopened. Preserve valid partial results and unknown fees.
+   C/Gamalytic is paused safely on codex/c-phase-coverage after main reconciliation:
+   169 unaffected files retain exact bytes, unpublished commercial successor is
+   SC45/r6gc0076 after adopted SC44, and its fresh catalog proof is not accepted.
+   Stash04788468 retains the pre-reconciliation draft; do not overwrite it.
+   Resume C after this bounded gate; no new tuning or SC44 replay is required.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
    owns current results, failed/unknown evidence and the closed live scope.
    The following October21 implementation history remains valid only within its

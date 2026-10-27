@@ -39,6 +39,24 @@ PRIVATE = "PRIVATE_REPLY_SOURCE_COOKIE"
 REFERENCE = "11111111-1111-4111-8111-111111111111"
 
 
+def assert_direct_transport_timing(row: ProviderResponseMetadata) -> None:
+    """Locally generated boundaries, independent of untrusted response fields."""
+    assert row.invoked_at is not None
+    assert row.transport_started_at == row.invoked_at
+    assert row.transport_finished_at is not None
+    assert row.response_received_at == row.transport_finished_at
+    assert datetime.fromisoformat(row.invoked_at).tzinfo == UTC
+    assert datetime.fromisoformat(row.transport_finished_at).tzinfo == UTC
+    assert datetime.fromisoformat(row.transport_finished_at) >= datetime.fromisoformat(
+        row.invoked_at
+    )
+    assert row.transport_elapsed_ms is not None
+    assert row.transport_total_ms == row.transport_elapsed_ms
+    assert row.response_received_elapsed_ms == row.transport_elapsed_ms
+    assert row.elapsed_ms is not None
+    assert 0 <= row.transport_elapsed_ms <= row.elapsed_ms
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -128,6 +146,7 @@ def test_untrusted_metadata_never_stringified(
     assert rows[0].started_at is not None and rows[0].elapsed_ms is not None
     assert datetime.fromisoformat(rows[0].started_at).tzinfo == UTC
     assert rows[0].elapsed_ms >= 0
+    assert_direct_transport_timing(rows[0])
     assert rows[0] == replace(
         ProviderResponseMetadata("extraction", None, None, True, expected),
         remote_status="completed" if remote_status == "completed" else None,
@@ -141,6 +160,13 @@ def test_untrusted_metadata_never_stringified(
         policy_version=operation.policy.version,
         started_at=rows[0].started_at,
         elapsed_ms=rows[0].elapsed_ms,
+        invoked_at=rows[0].invoked_at,
+        transport_started_at=rows[0].transport_started_at,
+        transport_finished_at=rows[0].transport_finished_at,
+        transport_elapsed_ms=rows[0].transport_elapsed_ms,
+        transport_total_ms=rows[0].transport_total_ms,
+        response_received_at=rows[0].response_received_at,
+        response_received_elapsed_ms=rows[0].response_received_elapsed_ms,
     )
     assert len(model.requests) == 1 and model.costs.spent == 0
     assert (
@@ -192,6 +218,7 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
     )
     assert invoke_luna(bounded) is not None
     assert len(rows) == 1
+    assert_direct_transport_timing(rows[0])
     assert rows[0] == replace(
         ProviderResponseMetadata(
             "extraction", "resp_synthetic", "req_synthetic", True, True
@@ -204,6 +231,13 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
         policy_version=operation.policy.version,
         started_at=rows[0].started_at,
         elapsed_ms=rows[0].elapsed_ms,
+        invoked_at=rows[0].invoked_at,
+        transport_started_at=rows[0].transport_started_at,
+        transport_finished_at=rows[0].transport_finished_at,
+        transport_elapsed_ms=rows[0].transport_elapsed_ms,
+        transport_total_ms=rows[0].transport_total_ms,
+        response_received_at=rows[0].response_received_at,
+        response_received_elapsed_ms=rows[0].response_received_elapsed_ms,
     )
     assert model.costs.spent == 19_850 and len(model.requests) == 1
 

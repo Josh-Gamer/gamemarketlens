@@ -84,6 +84,17 @@ def test_three_concurrent_calls_keep_separate_job_and_fee_bindings(
             assert row["event"] == "openai_response"
             assert row["response_id"] == "resp_synthetic"
             assert row["provider_elapsed_ms"] >= 0
+            assert row["provider_invoked_at"] == row["provider_transport_started_at"]
+            assert (
+                row["provider_response_received_at"]
+                == row["provider_transport_finished_at"]
+            )
+            assert (
+                row["provider_transport_elapsed_ms"]
+                == row["provider_transport_total_ms"]
+                == row["provider_response_received_elapsed_ms"]
+            )
+            assert 0 <= row["provider_transport_total_ms"] <= row["provider_elapsed_ms"]
             assert row["job_elapsed_ms"] >= row["provider_elapsed_ms"]
             assert (
                 not {"request_id", "owner", "session", "input", "cookie"} & row.keys()

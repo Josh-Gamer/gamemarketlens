@@ -140,6 +140,76 @@ batch rather than triggering another material CI/deploy solely for its receipt.
 Restore by reverting this observation-only change and allowing ordinary checked
 deployment; no data/configuration rollback, task replay or risk release is needed.
 
+### Precise response timing and next hosted scope — October27
+
+The post-SC44 management acceptance is closed below. Before extending C, finish
+the remaining adopted A/B timing and task-state proof. The October26 paid cohort
+is closed; this is a new **proposed** scope, not authority to dispatch it.
+
+An observation-only correction preserves the old timer and adds UTC create/GET
+start/end, per-transport and cumulative milliseconds, and the last returned
+response time before execution-receipt writes. Transport time includes JSON
+decoding but excludes subsequent receipt transactions. The received-response
+interval still includes polling and earlier local work; it is an upper observed
+request window, not supplier GPU time. A failed/foreign GET retains the previous
+nonterminal receipt rather than fabricating a terminal response. Account/request/
+worker/fence/cost bindings, admission, retry/timeout and settlement stay unchanged.
+The [official background guide](https://developers.openai.com/api/docs/guides/background#polling-background-responses)
+distinguishes queued/in_progress from terminal observations; overlapping client
+windows alone do not establish simultaneous remote computation.
+
+Focused regression group:74 cases passed; the final added log-field assertions
+also passed the affected10 cases. Synthetic clocks separate3s create/5s GET
+from7s invocation-receipt/11s observation writes, including both transport
+failures and a foreign response. Privacy, one-create, unknown hold and separate
+job bindings remain asserted. Six-file Ruff/format and focused strict typing
+pass. Initial four missing-field regressions,16 old whole-metadata expectation
+failures and formatting findings were corrected without relaxing product rules.
+Two focused typing commands omitted integration helper roots; supplying both
+existing test roots in that child process resolved import discovery. A wrong
+root-level interpreter path never launched Python or wrote files. Complete
+backend/dual-platform/CLI checks belong to the new actual material CI. Existing
+layout, task-state offline and SC44 database evidence is reused; no schema,
+configuration, dependency or presentation change is proposed by this patch.
+
+**Minimum next paid cohort, pending explicit approval:** A administrator,
+ordinary B and the existing designated long-term owner each submit one Celeste
+Simplified Chinese research through normal selection, after all three normal
+sessions and fresh policy/storage/fee preflight are ready. Use adopted SC44/A/B,
+product6/model permissions3, sharedUSD2, source/PDF/account controls unchanged.
+One window, at most3h; no creation retry, extra sample, C/Gamalytic or phase switch.
+Per product: original extraction4096, original synthesis6144, strategy16384,
+review8192 and requested-language32768 output tokens, each input<=922000,
+gpt-6-luna/default with the existing reasoning and retention policy. The frozen
+A/B reservations areUSD0.233572/0.235108/0.242788/0.236644/0.255076:
+five creates/USD1.203188 each; total15 creates/USD3.609564 maximum risk,
+153 content and57 image requests, zero incremental source charge only if existing
+supplier grants still match. Each create has at most135 retrieval GETs under
+the existing240s response deadline (2025 GETs total theoretical cap); no GET
+failure triggers another create. These ceilings are not expected consumption.
+Supplier project RPM/TPM not freshly read remain unknown; inspect available
+limits/pricing before dispatch and stop on mismatch, not raise settings.
+
+Reuse the same three tasks for foreground/background, one normal refresh and
+Library recovery, saved result/owner isolation and at most12 report reads.
+A bounded client-read-only connection interruption may happen only after a task
+ID is durably accepted; never interrupt submission, supplier work or fees to
+manufacture recovery. No extra paid translation/PDF is needed for unchanged
+layout. If native app switching or a client-only interruption cannot be safely
+observed, preserve that gap rather than claim a simulation as hosted proof.
+Correlate actual POST/GET/state timestamps, distinct response IDs and request/
+stage hashes with fee and task records. Report permission occupancy, transport
+overlap, outstanding requests and remote-status evidence separately; do not
+claim GPU overlap or three-way execution from terminal counts or upper windows.
+Missed overlap gets no extra paid retry. Independently read attempts, verified
+complete/partial/failed outcomes, saved hashes, actual/unknown/held fees, leases
+and zero duplicate dispatch. Stop new test actions on unsafe/unknown state,
+query existing IDs and let accepted work reach safe terminal/recovery; retain
+results and unknown costs. No migration/configuration rollback is needed.
+Reverting this telemetry patch uses normal compatible checked deployment only.
+After this bounded gate, resume the preserved C draft and its unaccepted SC45
+catalog proof; neither depends on activating the other.
+
 ### Reader follow-ups and remaining management boundary — October27 UTC
 
 The next coherent batch removes the route shell's unconditional report-open
