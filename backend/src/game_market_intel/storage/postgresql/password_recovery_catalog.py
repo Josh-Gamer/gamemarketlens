@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v43-news-product":
+    if revision == "gml-security-v44-administration-freshness":
+        from game_market_intel.storage.postgresql import (
+            administration_freshness_catalog,
+        )
+
+        return administration_freshness_catalog.freshness_snapshot(connection)
+    elif revision == "gml-security-v43-news-product":
         from game_market_intel.storage.postgresql.news_product_catalog import (
             news_snapshot,
         )
@@ -449,7 +455,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v43-news-product":
+    if revision == "gml-security-v44-administration-freshness":
+        from game_market_intel.storage.postgresql import (
+            administration_freshness_catalog,
+        )
+
+        administration_freshness_catalog.admit_freshness_catalog(connection)
+        return
+    elif revision == "gml-security-v43-news-product":
         from game_market_intel.storage.postgresql.news_product_catalog import (
             admit_news_catalog,
         )

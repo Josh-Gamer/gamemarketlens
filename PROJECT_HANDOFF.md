@@ -179,10 +179,13 @@ settings or schema change is authorized by this diagnostic repair. The
 [reader follow-ups](docs/project/queue-fairness-capacity.md#reader-follow-ups-and-remaining-management-boundary--october27-utc)
 now remove premature report-open announcements and immediately read existing
 jobs after foreground session verification. Focused101 tests, typecheck and
-three-language user-confirmed100%/200% plus deterministic reflow passed. Delivery
-is pending on codex/capacity-acceptance-followups. Management sensitive-expiry
-projection and A's generic exclusion detail remain open; exact reasons must not
-be invented. The C/Gamalytic draft stays in its original worktree.
+three-language user-confirmed100%/200% plus deterministic reflow passed. Material
+a1e44688 passed complete CI886, automatic Render Live and independent readiness204;
+Chrome loaded its matching bundle. Protected live task-transition verification
+was not repeated without an active cohort. Exact provider metadata and unit hashes
+now prove A's f3/f6 conflict in evidence roles, with f1/f2/f4/f5 independently
+reviewed and retained. Management sensitive-expiry projection and actual hosted
+three-way supplier overlap remain open. The C/Gamalytic draft stays in its worktree.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
@@ -202,11 +205,29 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. Deliver the accepted denied-reader/foreground-recovery batch, then finish
-   the bounded management sensitive-expiry correction and exact A-exclusion
-   investigation before further C expansion. Preserve the deployed provider trace
-   and its unverified live-overlap limit; do not repeat the closed paid cohort or
-   widen tuning. Reconcile successor lineage before any management migration.
+1. The reader/recovery batch is delivered; finish the bounded management
+   sensitive-expiry correction before further C expansion. A's exact exclusion
+   cause is now verified; preserve its valid results, partial accounting and
+   existing evidence-role guard. Preserve the deployed provider trace and its
+   unverified live-overlap limit; do not repeat the closed paid cohort or widen
+   tuning. The local management-expiry draft has focused domain/UI checks but
+   remains uncommitted. Combined restricted SC42-to44 rollback/commit, exact
+   privilege/row conservation and native expiry/permission cases now pass;
+   the frozen50-new/59-replaced-function adoption plan keeps C inactive.
+   Chrome100% three-language/keyboard/reflow acceptance passed. A discovered
+   manual-check expiry-focus defect is fixed with10 tests and natural-browser
+   expiry passing. The adjacent allowance-form focus loss and expired-preview
+   editing are fixed with15 tests, typing and natural Chrome expiry interactions.
+   User-confirmed same-tab200% three-language layout, retained-preview and keyboard
+   checks now pass. Reuse100% saved/unknown/focus evidence; retain original failures
+   and the unrelated admission-fixture limitation at the capacity owner.
+   The prepared window passes21 offline guards and amended readback queries under
+   restricted PostgreSQL roles; it remains unfrozen/unregistered with credentials.
+   Complete coherent Git/actual CI/deployment, then freeze
+   the executor and complete production adoption/normal management readback.
+   SC44 follows immutable inactive SC43 without activating C. Reconcile the untouched
+   commercial SC44 draft to SC45
+   when resuming C, not as a production prerequisite. No production change yet.
    Resume the preserved C/Gamalytic draft on codex/c-phase-coverage afterward,
    incorporating accepted main without overwriting its unrelated work.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)

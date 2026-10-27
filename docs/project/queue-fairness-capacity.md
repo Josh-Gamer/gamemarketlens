@@ -178,25 +178,238 @@ when URL policy could not be established; user confirmation supplied real zoom.
 One documentation replacement failed its old-zero assertion before writing;
 readback confirmed unchanged bytes before the corrected literal replacement.
 
-Management freshness remains a proven presentation defect: read_administration_access
-reports observation assurance, while administration_guard requires authentication
-within5 minutes for sensitive actions. The UI currently treats the former as fresh.
-Server refusal remains intact. The bounded correction needs authoritative
-observed_at/sensitive-expiry data, fail-closed compatibility and expiry/recheck UI;
-session creation, page opening and longer observation expiry cannot substitute.
-Do not probe a mutation or grant direct table access. Prepare an additive,
-signature/ACL-preserving successor and exact catalog/rollback/readback checks.
-Main's inactive SC43 and the preserved commercial SC44 draft need one explicit
-lineage before freezing the migration number. Do not overwrite historical
-migrations or C drafts. No such migration is implemented/adopted in this UI batch.
+Management freshness remains a proven presentation defect on the deployed version:
+read_administration_access reports observation assurance, while administration_guard
+requires authentication within5 minutes for sensitive actions. The local successor
+draft now separates these meanings. It projects database observed_at and the minimum
+of authenticated_at+5 minutes, assurance expiry and current session deadlines.
+Expired/missing sensitive timing never grants client-side action availability.
+The existing identity/grant/session/fee guards and observation assurance remain.
 
-A's exact saved v3 metadata records f3/f6 finding_content_invalid, four retained
-findings and no review exclusions. It has neither the finer error nor omitted
-unit contents. Input hashes and original partial accounting remain unchanged;
-role conflict, timeout or proxy failure cannot be inferred from this reason.
-Historical causation remains unknown unless the exact original response can be
-inspected. Hosted three-way provider-call observation also remains open. Neither
-paid regeneration nor closed-window replay is part of this batch.
+The UI draft deducts the full access-read latency, uses elapsed monotonic and wall
+time without treating client clock offset as authority, and never extends a deadline
+after a backwards clock change. It updates on expiry/visibility and rechecks before
+dispatch. Expiry preserves submitted/saved/uncertain outcomes and read-only status
+checks; it does not retry a mutation, renew assurance or invent a check reference.
+Old access payloads remain readable but fail closed for sensitive actions.
+
+Local domain/adapter regressions55 and protected HTTP regressions18 passed.
+Seven focused frontend suites initially passed70; the expanded two-suite expiry/
+outcome regression passed19. After ensuring an early browser timer is rearmed
+without renewing the deadline, all seven affected suites passed74 together.
+TypeScript, three-file focused mypy and six changed Python-file Ruff/format checks
+passed. The first interpreter probe used the wrong distribution name; the corrected
+metadata/source/site preflight passed without environment repair. Several literal
+insertion postconditions rejected before writing; exact readback confirmed unchanged
+bytes. Initial three line-length/format findings were corrected literally.
+
+Lineage decision for the next coherent batch: main's delivered, inactive r6np0074/SC43
+remains immutable; the management successor is r6af0075/SC44. The separate unshipped
+commercial r6gc0075/SC44 draft is preserved untouched and must be reconciled to SC45
+after incorporating this accepted main. It must not be adopted as a prerequisite
+for this repair. The SC44 draft changes six existing functions (access projection,
+four exact-version helpers and the marker), with no table/data change, new function
+signature or persistent permission. Production is still SC42: any eventual SC42
+toSC44 adoption must separately account for the previously frozen inactive SC43
+delta, not describe the combined migration as only six replacements or enable C.
+
+SC44 consumer version wiring and isolated PostgreSQL18.6 admission now pass.
+The restricted migration login installs/rolls back exactly six function bodies;
+owners, ACLs, security settings and every existing row are unchanged. Committed
+Alembic adoption, three BFF logins, operator, management, password receiver/checker
+and product/model queue catalogs pass. Full/compact fingerprints are frozen in
+administration_freshness_catalog.py; no unknown-profile fallback was added.
+The actual synthetic V3 sign-in/challenge binds assurance to its exact session.
+299/300/301-second checks retain observation but refuse sensitive operations with
+42501 after expiry. Readback equals the minimum stored deadline; repeated reads
+do not renew it. Earlier assurance expiry, ordinary/old/revoked-session and removed
+grant cases pass. Sessions cannot be shortened through fixture UPDATE; that
+protection is retained, not claimed as an earlier-session expiry simulation.
+Reports, fees, allowances and audit rows are conserved across rolled-back cases.
+
+Native receipt: task-local gml-administration-freshness-4742f42b5cd6/native/result.json,
+SHA256 d0cf638b48fcbccbfd74486a3bf648c4288b76a0a0d933b4cdc2cd28312858fe.
+The calibration and failed attempts remain alongside that evidence: internal
+Docker networking initially exposed no loopback binding before any SQL; the first
+native expiry fixture supplied invalid allowance values, then attempted a forbidden
+session shortening. Neither is a product failure or a passed test. Valid values
+and the existing session restriction are now independently checked. All five
+ended task containers/empty networks were ownership-checked and removed after
+logs/catalogs/receipts were retained; no global Docker setting changed.
+
+Additional focused regressions81 passed (66 initially; 15 Alembic cases first
+failed from repository-root cwd, then passed from backend with the same interpreter).
+Eight-file mypy and focused Ruff/format checks pass after literal formatting and
+explicit-export repairs. The HTTP projection now retains the old three-key wire
+shape when the predecessor database supplies no observed_at; SC44 reads publish
+the five-key shape, including an explicit null sensitive deadline after expiry.
+This preserves code-first compatibility with old databases without fabricating
+freshness. Protected HTTP/domain checks33 pass; focused three-file typing passes.
+The earlier unobserved typing process is not claimed passed. A two-file typing
+scope missed the integration fixture, and the first correction guessed a missing
+unit path; resolving the actual integration path fixed that command-scope error.
+One verifier import/format correction also passed its focused checks.
+
+The offline management fixture now supplies server-timing metadata and a current
+synthetic UTC allowance day. Its0/30/120/300s controls change simulated server
+authentication age; expiry runs on the ordinary browser clock. Legacy payload and
+reread controls do not grant or renew sensitive access. TypeScript passes.
+The script's old19785 port was OS-excluded; no OS setting was changed. A checked
+loopback20787 server hosts the current fixture. Native Windows automation stopped
+because it could not confidently determine the browser URL; that is not a zoom
+pass. Chrome integration resumed in a later turn with user-confirmed100%.
+User-confirmed100% Chrome acceptance passed English/Simplified/Traditional,
+light/dark, keyboard and all nine320/390/640 reflow combinations. Natural30s
+expiry retained prepared allowance previews, saved adjustments and uncertain
+write outcomes, while refusing new writes and preserving read-only refresh.
+Rereading access did not renew sensitive authority; a legacy payload retained
+observation while withholding sensitive controls. No console warning/error was
+observed. An unrelated account-admission fixture read fails closed and is not
+claimed as acceptance of that panel.
+
+The first manual-check expiry inspection found that removing a focused control
+lost keyboard focus to the document. A local fix transfers focus to the expiry
+notice only when the removed form owned focus; it does not steal focus elsewhere.
+Ten focused manual-recovery cases and TypeScript pass, including submit/select/
+outside-focus cases, no dispatched check and no invented request reference.
+Chrome natural expiry on the amended bytes independently confirmed notice focus
+and zero check dispatch. The adjacent unsubmitted allowance form had the same
+focus loss: two new regression cases failed with focus on body, while outside
+focus passed. The equivalent local correction now passes all15 allowance tests
+and TypeScript. Final review also found that an expired preview still offered
+Edit proposal, discarding the preview into an unavailable form. Its focused
+regression failed before the fix; editing now disables alongside confirmation,
+retains the preview and dispatches nothing. All15 allowance tests and TypeScript
+pass on the amended bytes. Same-tab Chrome natural30s expiry now independently
+confirms the allowance form moves focus to its expiry notice; a prepared preview
+retains its heading focus, contents and request reference with both confirmation
+and Edit proposal disabled. The visible synthetic request log records one preview
+and no change dispatch; console warnings/errors are empty. A transient browser
+input observation timed out but readback confirmed its control had applied; one
+later input missed the30s fixture window before any preview/change. Neither was
+counted as a pass; a fresh bounded synthetic window supplied the final proof.
+User-confirmed same-tab200% acceptance now passes English/Simplified/Traditional
+in light/dark views: expiry notices, retained previews, disabled mutation controls
+and keyboard navigation remain readable without horizontal overflow. Natural30s
+expiry at200% retained the prepared preview and its request reference; read-only
+refresh remained available. Console warnings/errors were empty. Existing100%
+saved/uncertain outcome and removed-form focus evidence is reused, not claimed as
+a repeated200% matrix. Coherent Git/actual CI, deployment and production readback
+remain pending.
+No source/model/provider call or production write occurred. A handoff-only line
+wrap encountered Windows errno22 before writing; byte comparison against the
+retained successful edit and native HEAD confirmed no change. One bounded
+identical retry passed with immediate readback; the OS cause remains unknown.
+
+#### Frozen SC42-toSC44 management adoption boundary
+
+Production is SC42/r6da0073; inactive SC43/r6np0074 is already immutable on main.
+The ordered migration to r6af0075 includes both successors in one transaction.
+The independently exercised combined delta is50 new function signatures and59
+replaced existing bodies; SC44 alone replaces six. Existing function ownership,
+ACLs and security settings are unchanged. SC43 adds five private, forced-RLS
+tables, two nullable product_jobs checkpoint columns and their bounded integrity
+check, eleven existing constraint replacements and two guarded model triggers.
+Its50 functions expose21 EXECUTE interfaces to the existing authenticated runtime;
+29 remain internal. The existing no-login function owner receives only the
+specified SELECT/INSERT and limited UPDATE permissions on the new tables. No new
+login role or runtime direct-table grant is involved. Exact definitions/ACLs are
+owned by news_product_foundation.py, news_product_install.py and the frozen catalogs;
+the unshipped commercial draft and C activation are excluded.
+
+Combined rehearsal a4da52c34728 passed on isolated PostgreSQL18.6 using the actual
+restricted migration login: both installs atomically roll back to exact SC42,
+and committed Alembic44 admits all required consumers. Every existing field is
+conserved; only the two explicitly added null fields differ and all five new
+tables remain empty. The same expiry/session/grant/fee conservation cases pass.
+Receipt gml-management-combined-a4da52c34728/native/result.json SHA256:
+552ccc7c5721ee117b4a14602169268e553350456c958598f33f0e78c2150994.
+Logs and catalog evidence are retained; this ended task's container and empty
+owned network were removed. This is migration correctness, not capacity evidence.
+
+The standing user approval for subsequent production migrations covers this
+bounded adoption after all delivery gates. The window is at most30 minutes:
+read-only exact SC42/catalog/role/version/control preflight; stop new acceptance/
+claiming through existing restricted controls, drain to the migration's existing
+quiescence gates, then stop the application before the atomic upgrade. Keep the
+existing3s lock/10s SQL limits; any failure stops without an automatic retry.
+Do not clear unknown costs or cancel retained work merely to satisfy quiescence.
+Independent fresh connections must verify the SC44 marker, Alembic revision,
+full/compact fingerprints, exact privilege delta and preservation of old rows,
+reports, images, fees, sessions, grants and controls before service restoration.
+
+Code first requires full applicable CI, checksPass deployment and readiness.
+While new code reads SC42, management information remains readable and sensitive
+controls fail closed until the migration supplies timing. After SC44, cached old
+frontends need a normal reload to consume the new closed wire shape. Neither
+transition changes authentication or the five-minute server guard.
+
+Restore original admission/queue controls only after all consumer admissions and
+health checks pass. Keep product6/model3/PDF16,20 pending tasks,30-minute waiting,
+USD2 shared risk, account quotas, continuing A/B policy and source limits unchanged.
+Use A's normal management page for one fresh sign-in, read-only access/allowance/
+incident checks, natural five-minute expiry and reread; reuse SQL/offline mutation
+refusal evidence. No production allowance adjustment, fee lookup/settlement,
+research, translation, image collection or paid provider call is in this window.
+Browser login/TLS problems remain separate; missing user login is a pending gate.
+
+Before commit, roll back and restore the captured original controls/service.
+After commit, retain SC44 and its compatible new code; the current pre-SC44 binary
+is not a valid database rollback target. Resume the compatible service with
+research admission/claiming still closed, verify consumer admissions/readiness,
+then restore captured controls. On failed admission/readback, keep new acceptance/
+claiming closed and preserve stored outcomes and unknown fees. No downgrade,
+table deletion, C activation or unrelated configuration change is authorized.
+
+The prepared executor in gml-management-adoption-20261027-6a2e2a65 remains
+unfrozen and unregistered with credentials. Its21 offline guard cases pass:
+expired/stopped windows refuse new work, failed successor readback cannot reopen
+admission, and original parameters/fees/images survive idempotent recovery.
+The amended readback SQL also passes under restricted migration capabilities on
+isolated PostgreSQL18.6: exact42/44 catalogs, eight security tables, existing
+product bindings and complete artwork outcomes/cache hashes are conserved; both
+new fields are null and all five C tables are empty. Security conservation uses
+the suspended pre-migration snapshot, not earlier normal sign-in activity.
+Receipt sql-proof-v2/result.json SHA256:
+6c4dec3efbeec60cd90a2fbe26b19e0bcab7c3d22f2dd983d0032516534b697d.
+This is changed-query/guard evidence, not a full production-window execution.
+The first query rehearsal stopped before bootstrap because its internal Docker
+network exposed no loopback binding; the empty database and original failure
+were retained in the record. The corrected task network published only127.0.0.1.
+Both ended containers and their empty owned networks were removed after logging.
+The previous credential broker belongs to the C worktree and is not reused as
+this executor's interpreter. Exact CI/Live freeze and task access remain pending;
+no production or provider call occurred.
+
+The saved metadata alone could not distinguish A's f3/f6 content errors; that
+initial uncertainty is retained. October27 read-only provider inspection then
+matched operation ed9a8861-e6d9-4782-9441-9b1dcd754ddc and both excluded-unit hashes
+exactly. Both findings assign e-0-fact-7e54c97975ee to supports and counterevidence.
+There are no duplicate IDs within either array, no duplicate subjects and no
+missing recommendation fields. This is a conflicting evidence role, not numeric
+word-order failure. The existing distinct-reference guard correctly excludes the
+two units; no reason supports weakening it or altering the saved report/counts.
+
+The same operation's independent review contains only f1/f2/f4/f5, all limited,
+matching the four retained findings and zero review exclusions. The existing
+semantic-generation overlap regression covers this local isolation. No fresh
+model/source call, report mutation or cost change was made. Minimal metadata-only
+receipt a-exclusion-readback.json in the same task directory has SHA256:
+221b5bf034c18287cec7047789b3584bd312dca4d0d7e4ee477e572937e9c58b.
+Original response contents were inspected in memory and not retained. This closes
+the cause gap, not the future model-quality limitation or unobserved historical UI.
+
+Material a1e44688 passed complete actual CI886/run40428743546: backend16903 with2
+existing skips, frontend1796, extension162, typing/CLI/builds and required-step
+gate. Automatic Render dep-dbfvidnf3r2c73b21p8g became Live at01:08:36UTC;
+fresh service-page readback confirms a1e44688 after clearing its stale page view.
+Joint startup and the existing worker are present. Independent readiness returned
+204/no-store at01:09:25UTC; normal Chrome homepage loaded the matching new bundle
+with no console warning/error. Existing login was expired, so this is not a new
+hosted protected-report or active-task transition proof. The changed reader/recovery
+behavior has the offline browser/HTTP evidence above. No schema, production parameter or
+account grant changed. Hosted three-way provider-call observation remains open;
+no paid regeneration or closed-window replay is part of this batch.
 
 ## Product queue proposal — October18
 

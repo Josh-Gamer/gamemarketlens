@@ -23,7 +23,13 @@ function Controls() {
     () => fixture.calls.join(",") + fixture.denied + fixture.readFailure + fixture.fresh + fixture.manual + fixture.loseNextWrite);
   return <details className="administration-fixture" aria-label="Offline fixture controls">
     <summary>Offline fixture controls</summary>
-    <p>Synthetic metadata; actual App. No database, provider, model, Auth0 or TLS acceptance.</p>
+    <p>Synthetic metadata; actual App. No database, provider, model, Auth0 or TLS acceptance. Sensitive-window controls simulate server authentication age; expiry uses the normal browser clock.</p>
+    {[0, 30, 120, 300].map(seconds => <button key={seconds} onClick={() => {
+      fixture.legacyAccess = false; fixture.sensitiveUntil = Date.now() + seconds * 1000;
+      notify(); void account.check();
+    }}>Sensitive window: {seconds}s</button>)}
+    <button onClick={() => { fixture.legacyAccess = true; notify(); void account.check(); }}>Legacy access without timing</button>
+    <button onClick={() => { void account.check(); }}>Reread access without renewal</button>
     <button onClick={() => { fixture.readFailure = !fixture.readFailure; notify(); }}>Read failure: {String(fixture.readFailure)}</button>
     <button onClick={() => { fixture.denied = !fixture.denied; notify(); void account.check(); }}>Management refusal: {String(fixture.denied)}</button>
     <button onClick={() => { fixture.fresh = !fixture.fresh; notify(); void account.check(); }}>Fresh sign-in: {String(fixture.fresh)}</button>

@@ -10,7 +10,10 @@ from fastapi import APIRouter, Request
 from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
-from game_market_intel.administration_access import AdministrationRecord
+from game_market_intel.administration_access import (
+    AdministrationAccessState,
+    AdministrationRecord,
+)
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_administration_identity import (
     AdministrationRequestDenied,
@@ -65,9 +68,18 @@ def _response(
     headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site"
     if clear_session:
         headers["Set-Cookie"] = common.clear_cookie(common.SESSION_COOKIE_NAME)
+    # Before SC44, preserve the predecessor wire shape for already loaded clients.
+    # An observed expiry remains explicit null; it must not become legacy timing.
+    omitted = (
+        {"observed_at", "sensitive_expires_at"}
+        if isinstance(data, AdministrationAccessState) and data.observed_at is None
+        else set()
+    )
     body = json.dumps(
         {
-            "data": None if data is None else data.model_dump(mode="json"),
+            "data": (
+                None if data is None else data.model_dump(mode="json", exclude=omitted)
+            ),
             "warnings": [],
             "errors": [] if error is None else [{"code": error}],
         },

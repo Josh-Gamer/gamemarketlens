@@ -41,6 +41,26 @@ class AdministrationAccessState(AdministrationRecord):
     capabilities: tuple[AdministrationCapability, ...]
     reauthenticated: bool
     notifications_enabled: bool = False
+    observed_at: datetime | None = None
+    sensitive_expires_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def check_sensitive_deadline(self) -> Self:
+        if self.observed_at is not None:
+            require_utc(self.observed_at)
+        if self.sensitive_expires_at is not None:
+            require_utc(self.sensitive_expires_at)
+            if (
+                not self.reauthenticated
+                or self.observed_at is None
+                or not (
+                    self.observed_at
+                    < self.sensitive_expires_at
+                    <= self.observed_at + FRESH_REAUTHENTICATION
+                )
+            ):
+                raise ValueError("Administrator sensitive deadline is invalid.")
+        return self
 
     @model_validator(mode="after")
     def check_capabilities(self) -> Self:

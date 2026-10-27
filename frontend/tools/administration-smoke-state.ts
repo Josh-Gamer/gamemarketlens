@@ -13,14 +13,19 @@ import { ADMIN_NOW, ADMIN_OWNER, adminSession, adminIncident, adminAttention, ad
 export const fixture = {
   calls: [] as string[], listeners: new Set<() => void>(), readFailure: false, denied: false,
   fresh: true, manual: false, read: false, noticeRead: false, loseNextWrite: false, signedIn: true,
+  sensitiveUntil: Date.now() + 300_000, legacyAccess: false,
   allowances: new Map<string, typeof adminAllowance>(),
   receipts: new Map<string, ReturnType<typeof adminAllowanceReceipt>>(),
   manualRequest: null as ManualRequest | null
 };
 export const notify = () => fixture.listeners.forEach(listener => listener());
 function allowanceFor(owner: string) {
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+  const starts_at = day + "T00:00:00Z";
+  const resets_at = new Date(Date.parse(starts_at) + 86_400_000).toISOString();
   return fixture.allowances.get(owner) ?? { ...structuredClone(adminAllowance), target_user_id: owner,
-    usage: { ...structuredClone(adminAllowance.usage), owner_user_id: owner } };
+    day, observed_at: new Date(now).toISOString(), usage: { ...structuredClone(adminAllowance.usage),
+      owner_user_id: owner, window: { day, starts_at, resets_at } } };
 }
 const failure = (code: string, status: number | null, uncertain = false) =>
   ({ ok: false, failure: { code, status, outcomeUncertain: uncertain } } as const);
@@ -36,6 +41,8 @@ export class AdministrationFixtureTransport extends BffTransport {
     }
     if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices", "administrationNotifications", "administrationNotificationStatus"].includes(operation))
       return failure("service_unavailable", 503);
+    if (["administrationAllowancePreview", "administrationAllowanceChange", "administrationRecoveryCheck"].includes(operation) &&
+      (fixture.legacyAccess || Date.now() >= fixture.sensitiveUntil)) return failure("access_denied", 403);
     let data: unknown = notificationFixture.enabled ? notificationData(operation, options.body) : undefined;
     if (data !== undefined && operation === "administrationNotificationApply" && fixture.loseNextWrite) {
       fixture.loseNextWrite = false; return failure("network_unavailable", null, true);
@@ -46,7 +53,15 @@ export class AdministrationFixtureTransport extends BffTransport {
         : { authenticated: false, session: null, csrf_token: null }; break;
       case "capabilities": data = { public_sign_up_enabled: false }; break;
       case "sessions": data = { sessions: [{ ...adminSession.session, is_current: true, browser_family: "chrome", operating_system_family: "windows" }] }; break;
-      case "administrationAccess": data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"], reauthenticated: fixture.fresh, notifications_enabled: notificationFixture.enabled }; break;
+      case "administrationAccess": {
+        const now = Date.now();
+        data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"],
+          reauthenticated: fixture.fresh, notifications_enabled: notificationFixture.enabled,
+          ...(!fixture.legacyAccess ? { observed_at: new Date(now).toISOString(),
+            sensitive_expires_at: fixture.fresh && fixture.sensitiveUntil > now
+              ? new Date(fixture.sensitiveUntil).toISOString() : null } : {}) };
+        break;
+      }
       case "administrationSummary": data = { observed_at: ADMIN_NOW, has_unread: !fixture.read }; break;
       case "administrationIncidents": data = { observed_at: ADMIN_NOW, items: [{ ...adminIncident, acknowledged_revision: fixture.read ? 1 : 0 }], next_cursor: null }; break;
       case "administrationOperation": data = adminOperation; break;

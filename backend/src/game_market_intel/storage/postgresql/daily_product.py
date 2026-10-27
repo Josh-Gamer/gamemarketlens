@@ -329,6 +329,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v41-historical-risk",
                     "gml-security-v42-durable-artwork",
                     "gml-security-v43-news-product",
+                    "gml-security-v44-administration-freshness",
                 }
             ):
                 raise PersistenceValidationError()
@@ -443,6 +444,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v41-historical-risk",
             "gml-security-v42-durable-artwork",
             "gml-security-v43-news-product",
+            "gml-security-v44-administration-freshness",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -603,6 +605,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v41-historical-risk",
                         "gml-security-v42-durable-artwork",
                         "gml-security-v43-news-product",
+                        "gml-security-v44-administration-freshness",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -787,6 +790,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v41-historical-risk",
                     "gml-security-v42-durable-artwork",
                     "gml-security-v43-news-product",
+                    "gml-security-v44-administration-freshness",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(

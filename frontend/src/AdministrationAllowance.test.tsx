@@ -21,7 +21,9 @@ async function setup(options: { fresh?: boolean; exempt?: boolean;
   const fetcher = vi.fn(async (path: string, init: RequestInit) => {
     const overridden = options.override?.(path, init); if (overridden) return overridden;
     if (path === "/api/v1/session") return adminJson(adminSession);
-    if (path.endsWith("/access")) return adminJson({ capabilities: ["adjust_allowance", "observe"], reauthenticated: options.fresh ?? true });
+    if (path.endsWith("/access")) return adminJson({ capabilities: ["adjust_allowance", "observe"], reauthenticated: options.fresh ?? true,
+      notifications_enabled: false, observed_at: ADMIN_NOW,
+      sensitive_expires_at: options.fresh === false ? null : "2026-10-11T01:04:00Z" });
     if (path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
     if (path.endsWith("/allowance/read")) return adminJson({ ...adminAllowance, exempt: options.exempt ?? false });
     if (path.endsWith("/allowance/preview")) return adminJson(adminAllowanceReceipt(JSON.parse(init.body as string)));
@@ -48,6 +50,18 @@ it("moves keyboard focus to the preview and returns it to the draft when editing
   expect(screen.getByLabelText("Complete reports")).toHaveFocus();
   expect(screen.getByLabelText("Complete reports")).toHaveValue("6");
 });
+it.each(["input", "preview", "outside"] as const)("keeps draft expiry focus local from %s", async target => {
+  const { fetcher } = await setup();
+  const control = target === "input" ? screen.getByLabelText("Complete reports") :
+    screen.getByRole("button", { name: target === "preview" ? "Preview adjustment" : "Refresh allowance" });
+  control.focus();
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  const notice = screen.getByText("Confirm your sign-in to preview and submit an allowance adjustment.");
+  expect(target === "outside" ? control : notice).toHaveFocus();
+  expect(fetcher.mock.calls.some(([path]) => /preview|change/.test(path))).toBe(false);
+});
+
 it("keeps observed-only and exempt allowances free of sensitive actions", async () => {
   const { fetcher } = await setup({ fresh: false });
   expect(screen.getByText("Confirm your sign-in to preview and submit an allowance adjustment.")).toBeInTheDocument();
@@ -98,6 +112,38 @@ it("preserves an uncertain submission and only resubmits the same bytes after an
   expect(changes).toHaveLength(2); expect(changes[0][1].body).toBe(changes[1][1].body);
   expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/preview"))).toHaveLength(1);
 });
+it.each(["saved", "unknown"] as const)("keeps an existing %s submission visible when sensitive confirmation expires", async outcome => {
+  const { fetcher } = await setup({ override: (path, init) => path.endsWith("/change")
+    ? outcome === "saved" ? adminJson(adminAllowanceReceipt(JSON.parse(init.body as string))) : Promise.reject(new TypeError("offline"))
+    : undefined });
+  fireEvent.click(await preview());
+  const notice = outcome === "saved"
+    ? "Adjustment saved with its audit record and account notification. Usage and reservations are unchanged."
+    : "The adjustment may have been saved. The current allowance below is a separate read, not a receipt for this submission.";
+  await screen.findByText(notice);
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(screen.getByText(notice)).toBeInTheDocument();
+  expect(screen.getByText("Confirm your sign-in to preview and submit an allowance adjustment.")).toBeInTheDocument();
+  if (outcome === "unknown") expect(screen.getByRole("button", { name: "Resubmit the same adjustment" })).toBeDisabled();
+  expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/change"))).toHaveLength(1);
+});
+it("refuses an expired confirmation click even before the browser expiry timer runs", async () => {
+  const { fetcher } = await setup();
+  const confirm = await preview();
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  fireEvent.click(confirm);
+  expect(fetcher.mock.calls.some(([path]) => path.endsWith("/change"))).toBe(false);
+  expect(confirm).toBeDisabled();
+  const edit = screen.getByRole("button", { name: "Edit proposal" });
+  expect(edit).toBeDisabled();
+  fireEvent.click(edit);
+  expect(screen.getByRole("heading", { name: "Before adjustment" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Complete reports")).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/preview"))).toHaveLength(1);
+  expect(screen.getByText("Confirm your sign-in to preview and submit an allowance adjustment.")).toBeInTheDocument();
+});
+
 it("refuses a changed or foreign preview and does not enable confirmation", async () => {
   const { fetcher } = await setup({ override: (path, init) => path.endsWith("/preview") ? adminJson({
     ...adminAllowanceReceipt(JSON.parse(init.body as string)), target_user_id: "00000000-0000-0000-0000-000000000099"

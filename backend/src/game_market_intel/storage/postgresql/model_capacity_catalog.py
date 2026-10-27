@@ -19,6 +19,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v41-historical-risk",
         "gml-security-v42-durable-artwork",
         "gml-security-v43-news-product",
+        "gml-security-v44-administration-freshness",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -37,7 +38,13 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v43-news-product":
+    if profile == "gml-security-v44-administration-freshness":
+        from game_market_intel.storage.postgresql import (
+            administration_freshness_catalog,
+        )
+
+        administration_freshness_catalog.admit_freshness_catalog(connection)
+    elif profile == "gml-security-v43-news-product":
         from game_market_intel.storage.postgresql.news_product_catalog import (
             admit_news_catalog,
         )

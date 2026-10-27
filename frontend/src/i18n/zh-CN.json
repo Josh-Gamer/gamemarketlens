@@ -1813,6 +1813,7 @@
   "Completed": "已完成",
   "Confirm daily allowance adjustment": "确认调整当日额度",
   "Confirm sign-in for management": "重新确认管理登录",
+  "You can still view management information. Confirm your sign-in again before adjusting an allowance or checking a saved model response; this permission lasts five minutes from authentication.": "你仍可查看管理信息。调整额度或核查已保存的模型响应前，请重新确认登录；敏感操作权限从认证时起有效五分钟。",
   "Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees.": "请先确认登录，再查看管理信息。此确认不会调整额度或结算费用。",
   "Confirm your sign-in before requesting a manual cost check.": "申请人工费用核实前，请重新确认登录。",
   "Confirm your sign-in to preview and submit an allowance adjustment.": "请重新确认登录，以预览并提交额度调整。",

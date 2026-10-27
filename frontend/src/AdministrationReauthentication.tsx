@@ -8,7 +8,9 @@ import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import styles from "./AdministrationPage.module.css";
 
 const guard = envelopeGuard(isAuthorizationData, ADMINISTRATION_ERRORS);
-export function AdministrationReauthentication({ account, denied }: { account: AccountSession; denied: () => void }) {
+export function AdministrationReauthentication({ account, denied, sensitive = false }: {
+  account: AccountSession; denied: () => void; sensitive?: boolean;
+}) {
   const language = useWebsiteLanguage();
   const action = useAdministrationAction<AuthorizationData>(account, denied);
   const [failed, setFailed] = useState(false);
@@ -20,7 +22,9 @@ export function AdministrationReauthentication({ account, denied }: { account: A
     else setFailed(true);
   }
   return <div className={styles.notice}>
-    <p><UiText text="Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees." /></p>
+    <p><UiText text={sensitive
+      ? "You can still view management information. Confirm your sign-in again before adjusting an allowance or checking a saved model response; this permission lasts five minutes from authentication."
+      : "Confirm your sign-in to view management information. This confirmation does not adjust allowances or settle fees."} /></p>
     <Button type="button" disabled={action.busy} onClick={() => void confirm()}>
       <UiText text={action.busy ? "Opening secure sign-in…" : "Confirm sign-in for management"} />
     </Button>

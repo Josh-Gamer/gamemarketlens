@@ -32,7 +32,9 @@ async function setup(options: { fresh?: boolean; enabled?: boolean; denied?: boo
   const fetcher = vi.fn(async (path: string, init: RequestInit) => {
     const overridden = options.override?.(path, init); if (overridden) return overridden;
     if (path === "/api/v1/session") return adminJson(adminSession);
-    if (path.endsWith("/access")) return adminJson({ capabilities: ["manual_recovery", "observe"], reauthenticated: options.fresh ?? true });
+    if (path.endsWith("/access")) return adminJson({ capabilities: ["manual_recovery", "observe"], reauthenticated: options.fresh ?? true,
+      notifications_enabled: false, observed_at: ADMIN_NOW,
+      sensitive_expires_at: options.fresh === false ? null : "2026-10-11T01:04:00Z" });
     if (path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
     if (path.endsWith("/recovery-preview")) return adminJson({ ...preview, enabled: options.enabled ?? true });
     throw new Error("Unexpected synthetic manual request: " + path);
@@ -67,6 +69,9 @@ it("binds one explicit check to the current stage and reads a lost response with
   expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/recovery-check"))).toHaveLength(1);
   expect(fetcher.mock.calls.find(([path]) => path.endsWith("/recovery-check"))![1].headers).toMatchObject({ "X-GMI-CSRF": adminSession.csrf_token });
   expect(screen.queryByRole("button", { name: "Refresh status" })).not.toBeInTheDocument();
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(screen.getByText("The check may have started. Read its status; no check will be repeated automatically.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Read check status" }));
   const status = await screen.findByRole("region", { name: "Saved manual-check status" });
   await within(status).findByText("The provider could not be reached. Cost uncertainty remains.");
@@ -76,6 +81,29 @@ it("binds one explicit check to the current stage and reads a lost response with
   expect(reads).toHaveLength(2); expect(reads[0][1].body).toBe(JSON.stringify({ request_id: packet.request_id }));
   expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/recovery-check"))).toHaveLength(1);
 });
+it("does not invent a manual-check request when a suspended tab submits after expiry", async () => {
+  const { fetcher } = await setup();
+  const button = screen.getByRole("button", { name: "Request one saved-response check" });
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  fireEvent.click(button);
+  expect(fetcher.mock.calls.some(([path]) => path.endsWith("/recovery-check"))).toBe(false);
+  expect(screen.queryByText("Manual-check reference")).not.toBeInTheDocument();
+  expect(screen.getByText("Confirm your sign-in before requesting a manual cost check.")).toBeInTheDocument();
+});
+
+it.each(["submit", "reason", "outside"] as const)("keeps expiry focus local from %s", async target => {
+  const { fetcher } = await setup();
+  const control = target === "reason" ? screen.getByRole("combobox", { name: "Manual-check reason" }) :
+    screen.getByRole("button", { name: target === "submit" ? "Request one saved-response check" : "Choose a stage" });
+  control.focus();
+  vi.mocked(Date.now).mockReturnValue(Date.parse("2026-10-11T01:04:00Z"));
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  const notice = screen.getByText("Confirm your sign-in before requesting a manual cost check.");
+  expect(target === "outside" ? control : notice).toHaveFocus();
+  expect(fetcher.mock.calls.some(([path]) => path.endsWith("/recovery-check"))).toBe(false);
+  expect(screen.queryByText("Manual-check reference")).not.toBeInTheDocument();
+});
+
 it("discards a pending check result after account invalidation", async () => {
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });

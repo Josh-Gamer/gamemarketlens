@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v43-news-product":
+    if profile == "gml-security-v44-administration-freshness":
+        from game_market_intel.storage.postgresql import (
+            administration_freshness_catalog,
+        )
+
+        administration_freshness_catalog.admit_freshness_catalog(connection)
+    elif profile == "gml-security-v43-news-product":
         from game_market_intel.storage.postgresql.news_product_catalog import (
             admit_news_catalog,
         )

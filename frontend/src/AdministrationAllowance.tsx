@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AccountSession } from "./accountSession";
 import { useAdministrationEntry } from "./AdministrationContext";
 import { useAdministrationRead } from "./useAdministrationRead";
@@ -21,13 +21,14 @@ export function AdministrationAllowance({ account, denied, ownerId, autoRead = f
   onSelectionLockChange?: (locked: boolean) => void;
 }) {
   const [opened, setOpened] = useState(autoRead);
-  const entry = useAdministrationEntry()?.entry;
+  const administration = useAdministrationEntry();
+  const entry = administration?.entry;
   if (entry?.status !== "ready" || !entry.access.capabilities.includes("adjust_allowance")) return null;
   return <section className={styles.detailSection}>
     <h4><UiText text="Daily allowance adjustment" /></h4>
     <p><UiText text="Adjust this account's current UTC-day totals. Usage, reservations, pending fees and platform protections remain in place." /></p>
     {!opened ? <Button type="button" onClick={() => setOpened(true)}><UiText text="Read current allowance" /></Button>
-      : <AllowanceRead account={account} denied={denied} ownerId={ownerId} fresh={entry.access.reauthenticated} onSelectionLockChange={onSelectionLockChange} />}
+      : <AllowanceRead account={account} denied={denied} ownerId={ownerId} fresh={administration?.sensitiveFresh === true} onSelectionLockChange={onSelectionLockChange} />}
   </section>;
 }
 function AllowanceRead({ account, denied, ownerId, fresh, onSelectionLockChange }: {
@@ -56,6 +57,16 @@ function AllowanceEditor({ account, denied, state, fresh, refresh, onSelectionLo
   const [readback, setReadback] = useState(0);
   const previewHeading = useRef<HTMLHeadingElement>(null), reportsInput = useRef<HTMLInputElement>(null);
   const hadProposal = useRef(false);
+  const expiryNotice = useRef<HTMLParagraphElement>(null);
+  const focusedDraftControl = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (fresh) return;
+    const target = focusedDraftControl.current;
+    focusedDraftControl.current = null;
+    if (target && !target.isConnected && document.activeElement === document.body) {
+      expiryNotice.current?.focus({ preventScroll: true });
+    }
+  }, [fresh]);
   useEffect(() => {
     if (proposal) previewHeading.current?.focus();
     else if (hadProposal.current) reportsInput.current?.focus();
@@ -104,9 +115,12 @@ function AllowanceEditor({ account, denied, state, fresh, refresh, onSelectionLo
       ["Policy version", state.policy.version], ["Observed at", <Time value={state.observed_at} />]
     ]} />
     <h5 ref={previewHeading} tabIndex={-1}><UiText text={proposal ? "Before adjustment" : "Current allowance"} /></h5><AllowanceNumbers value={state.current} />
-    {state.exempt ? <p><UiText text="This long-term account has no personal daily allowance to adjust." /></p> : !fresh ?
-      <p><UiText text="Confirm your sign-in to preview and submit an allowance adjustment." /></p> : !proposal ?
-        <form className={styles.form} onSubmit={event => { event.preventDefault(); void preview(); }}>
+    {!fresh && proposal && <p role="status"><UiText text="Confirm your sign-in to preview and submit an allowance adjustment." /></p>}
+    {state.exempt ? <p><UiText text="This long-term account has no personal daily allowance to adjust." /></p> : !fresh && !proposal ?
+      <p ref={expiryNotice} tabIndex={-1}><UiText text="Confirm your sign-in to preview and submit an allowance adjustment." /></p> : !proposal ?
+        <form className={styles.form} onFocusCapture={event => { focusedDraftControl.current = event.target; }}
+          onBlurCapture={() => { focusedDraftControl.current = null; }}
+          onSubmit={event => { event.preventDefault(); void preview(); }}>
           <fieldset disabled={action.busy}><legend><UiText text="Proposed daily totals" /></legend>
             <label htmlFor={id + "-reports"}><UiText text="Complete reports" /></label>
             <input ref={reportsInput} id={id + "-reports"} inputMode="numeric" maxLength={7} value={reports} onChange={event => setReports(event.target.value)} />
@@ -130,14 +144,14 @@ function AllowanceEditor({ account, denied, state, fresh, refresh, onSelectionLo
             ["Adjustment reference", <code>{proposal.preview.request_id}</code>]
           ]} />
           {result === "draft" && <div className={styles.actions}>
-            <Button type="button" disabled={action.busy} onClick={() => void commit()}><UiText text="Confirm daily allowance adjustment" /></Button>
-            <Button type="button" disabled={action.busy} onClick={() => { setProposal(null); setMessage(""); }}><UiText text="Edit proposal" /></Button>
+            <Button type="button" disabled={action.busy || !fresh} onClick={() => void commit()}><UiText text="Confirm daily allowance adjustment" /></Button>
+            <Button type="button" disabled={action.busy || !fresh} onClick={() => { setProposal(null); setMessage(""); }}><UiText text="Edit proposal" /></Button>
           </div>}
           {result === "saved" && <p role="status"><UiText text="Adjustment saved with its audit record and account notification. Usage and reservations are unchanged." /></p>}
           {result === "uncertain" && <div role="alert">
             <p><UiText text="The adjustment may have been saved. The current allowance below is a separate read, not a receipt for this submission." /></p>
             <p><UiText text="Resubmitting uses the same request reference and exact adjustment; it cannot apply the same adjustment twice." /></p>
-            <Button type="button" disabled={action.busy} onClick={() => void commit()}><UiText text="Resubmit the same adjustment" /></Button>
+            <Button type="button" disabled={action.busy || !fresh} onClick={() => void commit()}><UiText text="Resubmit the same adjustment" /></Button>
           </div>}
         </>}
     {action.busy && <p role="status"><UiText text="Waiting for the management response…" /></p>}

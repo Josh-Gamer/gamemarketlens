@@ -21,7 +21,8 @@ async function setup(override?: (path: string, init: RequestInit) => Response | 
   const fetcher = vi.fn(async (path: string, init: RequestInit) => {
     const overridden = override?.(path, init); if (overridden) return overridden;
     if (path === "/api/v1/session") return adminJson(adminSession);
-    if (path.endsWith("/access")) return adminJson({ capabilities: ["adjust_allowance", "observe"], reauthenticated: true });
+    if (path.endsWith("/access")) return adminJson({ capabilities: ["adjust_allowance", "observe"], reauthenticated: true,
+      notifications_enabled: false, observed_at: ADMIN_NOW, sensitive_expires_at: "2026-10-11T01:04:00Z" });
     if (path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
     const body = JSON.parse(init.body as string);
     if (path.endsWith("/accounts")) return adminJson(accountPage(body));

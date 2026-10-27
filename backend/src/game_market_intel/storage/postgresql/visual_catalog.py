@@ -76,6 +76,7 @@ def admit_visual_catalog(
     if marker is not None and marker.strip() in {
         "SELECT 'gml-security-v42-durable-artwork'::text",
         "SELECT 'gml-security-v43-news-product'::text",
+        "SELECT 'gml-security-v44-administration-freshness'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),

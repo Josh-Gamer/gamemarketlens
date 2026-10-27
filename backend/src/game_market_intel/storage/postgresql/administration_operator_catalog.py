@@ -5,6 +5,7 @@ from types import ModuleType
 from game_market_intel.storage.postgresql import (
     account_restoration_catalog,
     administration_catalog,
+    administration_freshness_catalog,
     administration_notification_catalog,
     automatic_research_catalog,
     competition_catalog,
@@ -48,6 +49,7 @@ def admit_operator_administration_catalog(
     historical_risk: bool = False,
     durable_artwork: bool = False,
     news_product: bool = False,
+    administration_freshness: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -70,12 +72,16 @@ def admit_operator_administration_catalog(
                 historical_risk,
                 durable_artwork,
                 news_product,
+                administration_freshness,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if news_product:
+    if administration_freshness:
+        catalog = administration_freshness_catalog
+        expected = administration_freshness_catalog.FRESHNESS_SHA256
+    elif news_product:
         catalog = news_product_catalog
         expected = news_product_catalog.NEWS_SHA256
     elif durable_artwork:

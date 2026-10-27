@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AccountSession } from "./accountSession";
 import type { OperationState } from "./administrationOperationWire";
 import { useAdministrationEntry } from "./AdministrationContext";
@@ -16,7 +16,8 @@ import styles from "./AdministrationPage.module.css";
 export function AdministrationManualRecovery({ account, denied, operation }: {
   account: AccountSession; denied: () => void; operation: OperationState;
 }) {
-  const entry = useAdministrationEntry()?.entry;
+  const administration = useAdministrationEntry();
+  const entry = administration?.entry;
   const [target, setTarget] = useState<ManualTarget | null>(null);
   const guard = useMemo(() => target ? manualPreviewEnvelope(target, operation.owner_user_id) : null, [target, operation.owner_user_id]);
   if (entry?.status !== "ready" || !entry.access.capabilities.includes("manual_recovery")) return null;
@@ -34,7 +35,7 @@ export function AdministrationManualRecovery({ account, denied, operation }: {
     {target && guard && <AdministrationReadPanel key={target.operation_id + target.stage} account={account} denied={denied}
       operation="administrationRecoveryPreview" guard={guard} body={target} title="Manual-check eligibility" refreshable={false}>
       {preview => <ManualCheck key={preview.snapshot_sha256} account={account} denied={denied} preview={preview}
-        fresh={entry.access.reauthenticated} chooseStage={() => setTarget(null)} />}
+        fresh={administration?.sensitiveFresh === true} chooseStage={() => setTarget(null)} />}
     </AdministrationReadPanel>}
   </section>;
 }
@@ -42,6 +43,7 @@ function ManualCheck({ account, denied, preview, fresh, chooseStage }: {
   account: AccountSession; denied: () => void; preview: ManualPreview; fresh: boolean; chooseStage: () => void;
 }) {
   const id = useId();
+  const administration = useAdministrationEntry();
   const submitted = useRef(false);
   const action = useAdministrationAction<ManualStatus>(account, denied);
   const [reason, setReason] = useState<ManualReason>("support_review");
@@ -50,8 +52,19 @@ function ManualCheck({ account, denied, preview, fresh, chooseStage }: {
   const [statusRead, setStatusRead] = useState(false);
   const statusGuard = useMemo(() => request ? manualStatusEnvelope(request, preview) : null, [request, preview]);
   const refusal = manualRefusal(preview);
+  const expiryNotice = useRef<HTMLParagraphElement>(null);
+  const focusedControl = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (fresh) return;
+    const target = focusedControl.current;
+    focusedControl.current = null;
+    if (target && !target.isConnected && document.activeElement === document.body) {
+      expiryNotice.current?.focus({ preventScroll: true });
+    }
+  }, [fresh]);
   async function check() {
     if (!fresh || refusal || submitted.current || action.busy) return;
+    if (!administration?.canUseSensitiveAccess()) { administration?.refreshSensitiveAccess(); return; }
     submitted.current = true;
     const packet: ManualRequest = { request_id: crypto.randomUUID(), target: preview.target,
       snapshot_sha256: preview.snapshot_sha256, reason };
@@ -69,8 +82,10 @@ function ManualCheck({ account, denied, preview, fresh, chooseStage }: {
     ]} />
     <p><UiText text="At most four manual checks per stage, at least one hour apart. The server verifies current authority and eligibility again when you submit." /></p>
     {refusal ? <p role="status"><UiText text={refusal} /></p> : !fresh ?
-      <p><UiText text="Confirm your sign-in before requesting a manual cost check." /></p> : !request &&
-        <form className={styles.form} onSubmit={event => { event.preventDefault(); void check(); }}>
+      <p ref={expiryNotice} tabIndex={-1}><UiText text="Confirm your sign-in before requesting a manual cost check." /></p> : !request &&
+        <form className={styles.form} onFocusCapture={event => { focusedControl.current = event.target; }}
+          onBlurCapture={() => { focusedControl.current = null; }}
+          onSubmit={event => { event.preventDefault(); void check(); }}>
           <label htmlFor={id}><UiText text="Manual-check reason" /></label>
           <select id={id} value={reason} disabled={action.busy} onChange={event => { if (manualReason(event.target.value)) setReason(event.target.value); }}>
             <option value="support_review"><UiText text="Support review" /></option>

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 from urllib.parse import parse_qsl, urlsplit
@@ -15,6 +16,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from game_market_intel.administration_access import AdministrationAccessState
 from game_market_intel.administration_recovery_execution import (
     ManualRecoveryLookupFactory,
 )
@@ -75,6 +77,46 @@ def enabled(
     monkeypatch.setattr(auth, "build_bff_authentication_runtime", build)
     memory = auth.AuthMemory()
     return memory, auth.ProtocolTransport(key, memory), factory
+
+
+@pytest.mark.parametrize("timing", ["legacy", "active", "expired"])
+def test_access_wire_keeps_predecessor_and_explicit_expiry_distinct(
+    monkeypatch: pytest.MonkeyPatch, key: rsa.RSAPrivateKey, timing: str
+) -> None:
+    async def run() -> None:
+        memory, provider, _ = enabled(monkeypatch, key)
+        now = datetime(2026, 10, 27, tzinfo=UTC)
+        access = AdministrationAccessState(
+            capabilities=("observe",),
+            reauthenticated=True,
+            observed_at=None if timing == "legacy" else now,
+            sensitive_expires_at=(
+                now + timedelta(seconds=61) if timing == "active" else None
+            ),
+        )
+        read_access = Mock(return_value=access)
+        monkeypatch.setattr(BffAdministrationIdentity, "read_access", read_access)
+        async with auth.client_for(memory, provider) as client:
+            assert (await auth.login(client, provider)).status_code == 303
+            before = len(provider.calls)
+            response = await client.get(ACCESS_PATH, headers=auth.SAME_ORIGIN)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+            assert "set-cookie" not in response.headers
+            value = response.json()["data"]
+            expected = {"capabilities", "reauthenticated", "notifications_enabled"}
+            if timing != "legacy":
+                expected |= {"observed_at", "sensitive_expires_at"}
+                assert value["observed_at"] == "2026-10-27T00:00:00Z"
+                assert value["sensitive_expires_at"] == (
+                    "2026-10-27T00:01:01Z" if timing == "active" else None
+                )
+            assert set(value) == expected
+            assert value["reauthenticated"] is True
+            read_access.assert_called_once()
+            assert len(provider.calls) == before
+
+    asyncio.run(run())
 
 
 def test_disabled_entry_is_absent_and_never_queries_provider(

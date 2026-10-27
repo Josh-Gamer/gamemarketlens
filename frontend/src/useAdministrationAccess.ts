@@ -3,6 +3,7 @@ import type { AccountSession } from "./accountSession";
 import { instant } from "./bffWire";
 import type { BffFailure } from "./bffTransport";
 import { administrationRequest } from "./administrationRequests";
+import { administrationClock, administrationDeadline, administrationRemaining, type AdministrationDeadline } from "./administrationFreshness";
 import {
   administrationAccessEnvelope, administrationSummaryEnvelope,
   type AdministrationAccess, type AdministrationAttentionSummary
@@ -12,7 +13,8 @@ export type AdministrationEntry =
   | { status: "checking" | "hidden" | "denied" | "disabled" }
   | { status: "unavailable"; failure: BffFailure }
   | { status: "ready"; access: AdministrationAccess; unread: boolean | null; summaryFailure: BffFailure | null };
-type Observation = { epoch: number; observation: number; entry: AdministrationEntry; summaryObservedAt?: string };
+type Observation = { epoch: number; observation: number; entry: AdministrationEntry; summaryObservedAt?: string;
+  sensitiveDeadline?: AdministrationDeadline | null };
 
 /** Passive, bounded entry read. No storage, polling, renewal, acknowledgement or recovery. */
 export function useAdministrationAccess(account: AccountSession, active = true) {
@@ -52,8 +54,10 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
     const current = () => !abort.signal.aborted && account.snapshot().epoch === epoch &&
       account.snapshot().observation === observation && account.snapshot().status === "authenticated" &&
       !account.snapshot().busy;
+    const started = administrationClock();
     const publish = (entry: AdministrationEntry) => {
-      if (current()) setObserved({ epoch, observation, entry });
+      if (current()) setObserved({ epoch, observation, entry, sensitiveDeadline:
+        entry.status === "ready" ? administrationDeadline(entry.access, started) : null });
     };
     let denied = false;
     const forbidden = () => { denied = true; if (current()) deny(); };
@@ -110,7 +114,29 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
       if (currentSummary.current === abort) currentSummary.current = null;
     };
   }, [account, access, deny, session.epoch, session.observation, summaryRevision]);
-  return { entry, retry, deny, refreshSummary, acceptSummary };
+  const deadline = entry.status === "ready" ? observed?.sensitiveDeadline ?? null : null;
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!deadline) return;
+    let timer: number | undefined;
+    const update = () => {
+      window.clearTimeout(timer);
+      tick(value => value + 1);
+      const remaining = administrationRemaining(deadline);
+      if (remaining > 0) timer = window.setTimeout(update, Math.ceil(remaining));
+    };
+    timer = window.setTimeout(update, Math.ceil(administrationRemaining(deadline)));
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", update); };
+  }, [deadline]);
+  const canUseSensitiveAccess = () => {
+    const now = account.snapshot();
+    return !pending.current && entry.status === "ready" && entry.access.reauthenticated &&
+      now.status === "authenticated" && !now.busy && now.epoch === observed?.epoch &&
+      now.observation === observed.observation && administrationRemaining(deadline) > 0;
+  };
+  return { entry, retry, deny, refreshSummary, acceptSummary,
+    sensitiveFresh: canUseSensitiveAccess(), canUseSensitiveAccess, refreshSensitiveAccess: () => tick(value => value + 1) };
 }
 
 function mergeSummary(previous: Observation | null, epoch: number, observation: number,

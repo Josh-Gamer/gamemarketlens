@@ -37,6 +37,8 @@ function AdministrationContent({ account }: { account: AccountSession }) {
                 ? <AdministrationReauthentication key={"reauth:" + session.epoch + ":" + session.observation}
                   account={account} denied={administration!.deny} />
                 : <>
+                  {!administration!.sensitiveFresh && entry.access.capabilities.some(value => value !== "observe") &&
+                    <AdministrationReauthentication account={account} denied={administration!.deny} sensitive />}
                   <AdministrationAccounts key={"accounts:" + session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
                   <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny}
                     notifications={entry.access.notifications_enabled === true} />
