@@ -205,25 +205,19 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. The reader/recovery batch is delivered; finish the bounded management
-   sensitive-expiry correction before further C expansion. A's exact exclusion
-   cause is now verified; preserve its valid results, partial accounting and
-   existing evidence-role guard. Preserve the deployed provider trace and its
-   unverified live-overlap limit; do not repeat the closed paid cohort or widen
-   tuning. Management expiry now passes complete CI889 on2fe72c40, native
-   SC42-to44 conservation/permission proof and real100%/200% reader acceptance.
-   SC44 committed; the outer migration wait timed out, but independent readback
-   proved the exact catalog and conserved data without replay. Compatible service
-   and original admission/queue controls were safely restored and independently
-   read back. The failure, nine bounded recovery guards and remaining scope are
-   at the capacity owner. Production is healthy, C inactive and all broker write
-   actions closed. A's normal management login, five-minute expiry and reread are
-   still pending; do not label the complete user path passed. The ordinary Chrome
-   login has A's authorized email entered but no saved password autofill.
-   Finish that gate, then reconcile the untouched commercial SC44 draft to SC45
-   when resuming C; never rerun the already committed migration.
-   Resume the preserved C/Gamalytic draft on codex/c-phase-coverage afterward,
-   incorporating accepted main without overwriting its unrelated work.
+1. The reader/recovery and management-expiry batch is at its safe checkpoint.
+   Complete CI889 on2fe72c40, native SC42-to44 conservation/permission proof,
+   real100%/200% reader acceptance and A's normal management expiry/read-only
+   refresh/reload now pass. The outer migration wait failure, independent
+   confirmed commit, bounded restoration and live UI receipt remain at the
+   capacity owner. Original admission/queue controls are restored; C stays
+   inactive and all broker production-write actions are closed.
+   Resume the preserved C/Gamalytic draft on codex/c-phase-coverage. Reconcile its
+   unpublished commercial SC44 draft to SC45 and incorporate accepted main without
+   overwriting unrelated work; never rerun the adopted SC44 migration. Preserve
+   A's exact exclusion diagnosis, valid results, partial accounting, evidence-role
+   guard and the deployed provider trace's unverified live-overlap limit. Do not
+   repeat the closed paid cohort or widen tuning.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
    owns current results, failed/unknown evidence and the closed live scope.
    The following October21 implementation history remains valid only within its
@@ -286,8 +280,8 @@ not an instruction to finish every file. Do not resume exhaustive review.
    [Historical risk closure](docs/project/automatic-model-recovery.md#sc41-production-adoption-and-historical-closure--october22)
    is complete: the first USD0.265572 hold is released with actual cost still
    unknown and audit preserved; the second is settled from verified usage.
-   Sensitive-action freshness UI remains a known defect; the five-minute server
-   guard is retained. The [durable image repair](docs/project/recovered-report-artwork.md#bounded-durable-artwork-repair-proposal)
+   Sensitive-action freshness is repaired and its normal five-minute expiry/
+   read-only flow is verified at the checkpoint above; the server guard is retained. The [durable image repair](docs/project/recovered-report-artwork.md#bounded-durable-artwork-repair-proposal)
    is approved for implementation, SC42 migration and bounded first preparation
    for the two A reports. Worker preparation, stored outcomes and explicit unused
    allowance recovery are implemented; focused regressions, trilingual native

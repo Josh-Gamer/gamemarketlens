@@ -13,7 +13,9 @@ fees and security records are conserved. Compatible CI889-tested2fe72c40 resumed
 Live with worker startup and readiness204/no-store. C remains inactive. The
 [SC44 receipt](queue-fairness-capacity.md#sc44-adoption-and-bounded-recovery--october27-utc)
 preserves the outer-wait failure, confirmed commit and separate safe restoration.
-Normal A management-page expiry/reread acceptance is still pending login.
+Normal A management expiry/focus and read-only refresh/reload passed separately
+at13:55-13:59UTC; no sensitive action or paid call was submitted. This UI evidence
+does not refresh the earlier database-control observation or model-overlap limits.
 
 **Historical hosted-cohort controls — October26,17:20:49UTC independent readback:** unchanged
 SC42/r6da0073, queue revision8 accepting/claiming,20 nonterminal/6 progressing,

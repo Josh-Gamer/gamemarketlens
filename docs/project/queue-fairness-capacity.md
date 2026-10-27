@@ -421,9 +421,21 @@ Recovery receipt management-committed-recovery.json SHA256:
 9fb6b555e46511114edf432f1c04b54b2dfd0477ec4e4fac1a6cd77d41049e68.
 Readiness204/no-store passed again after restoration. C remains inactive.
 The [runtime baseline](runtime-baseline.md) owns adopted values.
-Normal A management-page reading, natural five-minute expiry and reread remain
-pending login; database adoption is not the complete user-path acceptance.
-No source/model/image call, fee adjustment or quota change ran.
+Normal A management-page acceptance passed October27 after user sign-in.
+The13:55:59UTC access response gave sensitive_expires_at13:57:20UTC. Natural
+expiry removed the B allowance form/preview and moved its focused input to the
+reauthentication notice while preserving read values. Allowance13:58:29 and
+incident13:58:41 refreshes returned200 without restoring write controls. A full
+reload independently returned200 at13:59:15UTC with sensitive_expires_at=null;
+the legacy reauthenticated flag remained true but correctly granted no sensitive
+action. B's5/8/USD10 limits and A's explicit long-term exemption were readable.
+No mutation was submitted; reuse the existing SQL refusal and three-language
+100%/200% offline proofs without claiming a live mutation check. The task-local
+management-browser-acceptance.json receipt has SHA256:
+beeff14b0dd584d99f40419964028daa7edbe198d366fbbb66d23316e36d5399.
+The management adoption is at its safe delivery checkpoint; the separate
+actual-model-overlap limitation remains unchanged. No source/model/image call,
+fee adjustment, quota change or notification-read mutation ran.
 
 The saved metadata alone could not distinguish A's f3/f6 content errors; that
 initial uncertainty is retained. October27 read-only provider inspection then
