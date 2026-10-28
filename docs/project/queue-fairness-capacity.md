@@ -424,7 +424,21 @@ a2c825e45dedc85451c987991a6ff0b514020828e2ad58a406ea2569b5a43f8f and
 00ff5b603de45a7124008190ff0ad4137ef1718db9e033f2eb4e274f6cc080d8.
 PNG signature/IHDR/chunks/CRC and digests are retained with the native captures.
 
-The next gates are complete material CI, delivery and production migration.
+Material62a30952 was delivered by native fast-forward/push and independently
+confirmed by native remote and GitHub reads. CI894/run40710306222 failed:
+backend16987 passed/two skipped, with13 failures; complete typing and Ruff passed,
+but downstream CLI/frontend/extension checks did not run. Ten historical graph
+tests still expected the old head/count, one capability test omitted SC45, and
+two task tests expected one receipt read instead of partial-status plus failed
+status/library reads. The bounded test correction keeps historical hashes/lineage,
+owner checks and no-dispatch assertions; all84 cases in the affected12 files,
+focused typing and Ruff pass. Runtime/migration bytes and prior native/UI/PDF
+evidence are unchanged. Required complete corrected CI and adoption remain open.
+
+The first ordinary push failed with TLS unexpected EOF. The allowlisted review
+found no configured proxy environment/Git values; one command-only loopback proxy
+recovery succeeded. No persistent proxy, Git, Windows or DNS setting changed.
+The initial failure remains evidence; post-push native/connector refs agreed.
 C's unpublished SC45/r6gc0076 draft must be renumbered after this successor;
 it was not edited or enabled. No consent fabrication, age-check bypass,
 production write or paid retry ran. Complete local suites are NOT RERUN —

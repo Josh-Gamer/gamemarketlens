@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 from uuid import UUID
 
 import httpx
@@ -144,8 +144,13 @@ def test_owned_tasks_keep_true_state_private_bounds_and_passive_reads(
                     secure(listing)
                 jobs.cancel.assert_not_called()
                 jobs.reauthorize.assert_not_called()
-                # Only a terminal saved result reads its same-owner execution receipt.
-                requests.read.assert_called_once_with(owner, REQUEST)
+                # Partial status and failed status/library lookup read only the
+                # same owner's execution receipt; no read dispatches new work.
+                assert requests.read.call_args_list == [
+                    call(owner, REQUEST),
+                    call(owner, REQUEST),
+                    call(owner, REQUEST),
+                ]
                 jobs.accept_report.assert_not_called()
                 jobs.start_report.assert_not_called()
                 headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}

@@ -216,8 +216,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
    remain in the topic. Focused backend/catalog/replay and frontend91 tests,
    typing/static checks pass. Trilingual reader/task/management, user-confirmed
    100%/200%,320/390/640 reflow, keyboard/evidence return and guarded PDF/link/
-   affected-page review now pass. Complete material CI, Git delivery and SC45
-   production adoption remain next; no paid retry ran. C/Gamalytic drafts stay
+   affected-page review now pass. Material62a30952 is pushed; CI894 failed on
+   stale head/capability/read-count test expectations. The bounded correction
+   passes84 focused cases and typing/Ruff; no runtime byte changed. Complete
+   corrected CI and SC45 adoption remain next; no paid retry ran. C/Gamalytic drafts stay
    separate and their unpublished SC45/r6gc0076 must be renumbered after this
    successor. Ended databases are stopped and owned empty networks retired;
    receipts remain. A, ordinary B and the exact long-term identity have now been
