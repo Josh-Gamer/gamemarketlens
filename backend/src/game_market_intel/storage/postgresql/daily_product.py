@@ -38,6 +38,7 @@ from game_market_intel.daily_product_usage import (
     VerifiedOriginalLanguage,
     VerifiedProductResult,
 )
+from game_market_intel.product_evidence_refusal import ProductEvidenceRefusal
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.product_job_execution import current_product_job_execution
 from game_market_intel.product_jobs import ProductJobPhase
@@ -60,6 +61,7 @@ from game_market_intel.research_reports.cost_policy import (
 from game_market_intel.research_reports.execution_wait_budget import (
     require_product_execution_budget,
 )
+from game_market_intel.research_reports.joint_contract import SourceOutcome
 from game_market_intel.research_reports.model_abandonment import ModelRequestAbandonment
 from game_market_intel.research_reports.model_execution import (
     ExecutionKind,
@@ -154,6 +156,7 @@ type JournalAction = Literal[
     "abandon",
     "publish",
     "native_language",
+    "evidence_refusal",
 ]
 
 
@@ -330,6 +333,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v42-durable-artwork",
                     "gml-security-v43-news-product",
                     "gml-security-v44-administration-freshness",
+                    "gml-security-v45-product-outcomes",
                 }
             ):
                 raise PersistenceValidationError()
@@ -445,6 +449,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v42-durable-artwork",
             "gml-security-v43-news-product",
             "gml-security-v44-administration-freshness",
+            "gml-security-v45-product-outcomes",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -606,6 +611,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v42-durable-artwork",
                         "gml-security-v43-news-product",
                         "gml-security-v44-administration-freshness",
+                        "gml-security-v45-product-outcomes",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -791,6 +797,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v42-durable-artwork",
                     "gml-security-v43-news-product",
                     "gml-security-v44-administration-freshness",
+                    "gml-security-v45-product-outcomes",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -901,6 +908,29 @@ class PostgresqlDailyProductRepository:
     ) -> ProductAttempt:
         return self._change(
             attempt_id, "settle", lambda a, now: a.settle(stage, units, now)
+        )
+
+    def record_evidence_refusal(
+        self,
+        context: ProductExecutionContext,
+        run_id: UUID,
+        outcomes: tuple[SourceOutcome, ...],
+    ) -> ProductAttempt | None:
+        from game_market_intel.storage.postgresql import (
+            product_evidence_refusal_schema as refusal_schema,
+        )
+
+        # Old databases keep their existing failure projection until adoption.
+        # Do not write a new receipt before its exact guard/catalog is admitted.
+        self._assert_active()
+        if admit_product_transaction(self._session) != refusal_schema.CONTRACT:
+            return None
+        return self._product_change(
+            context,
+            "evidence_refusal",
+            lambda value, now: value.record_evidence_refusal(
+                ProductEvidenceRefusal.from_outcomes(run_id, now, outcomes), now
+            ),
         )
 
     def fail_after_fencing(self, attempt_id: UUID) -> ProductAttempt:

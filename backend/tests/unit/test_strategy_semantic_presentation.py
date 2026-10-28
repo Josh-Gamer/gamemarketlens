@@ -31,7 +31,8 @@ def test_reader_keeps_independent_units_and_accurate_partial_status(
 ) -> None:
     value = saved(bad_synthesis=bad_synthesis, bad_review=bad_review)
     reader = present_semantic(value, now=NOW)
-    assert reader.version == "strategy-reader-v3"
+    assert reader.version == "strategy-reader-v4"
+    assert sum(row.kind == "finding" for row in reader.exclusions) == 2 - remaining
     assert len(reader.findings) == remaining
     assert reader.partial is (remaining != 2)
     assert reader.excluded_findings == 2 - remaining
@@ -113,4 +114,19 @@ def test_frontend_fixture_matches_validated_saved_projection() -> None:
             "no_findings": {"competition": True, "bad_review": True},
         }.items()
     }
-    assert json.loads(fixture.read_text(encoding="utf-8")) == expected
+    legacy = json.loads(fixture.read_text(encoding="utf-8"))
+    exclusions = json.loads(
+        fixture.with_name("semantic-reader-exclusions.json").read_text(encoding="utf-8")
+    )
+    assert exclusions == {
+        name: current["exclusions"] for name, current in expected.items()
+    }
+    for name, current in expected.items():
+        assert current["version"] == "strategy-reader-v4"
+        omissions = current.pop("exclusions")
+        finding_omissions = sum(row["kind"] == "finding" for row in omissions)
+        assert finding_omissions == current["excluded_findings"]
+        # The archived v3 fixture keeps exercising old-client compatibility.
+        # All prior evidence, accepted wording, hashes and counts remain exact.
+        current["version"] = "strategy-reader-v3"
+        assert legacy[name] == current

@@ -19,7 +19,8 @@ const factNames: Record<string, string> = {
   state: "Verification state", attempts: "Verification attempts", next_at: "Next verification time",
   deadline: "Verification deadline", provisioned_units: "Unverified risk retained",
   settled_at: "Settled at", attempt: "Verification attempt", issued_at: "Issued at",
-  outcome: "Verification outcome", released_units: "Reservation released"
+  outcome: "Verification outcome", released_units: "Reservation released",
+  reading_outcome: "Saved report outcome"
 };
 const values: Record<string, string> = {
   reserve: "Reserve", claim: "Claim", dispatch: "Dispatch", settle: "Settle", fence: "Fence",
@@ -29,7 +30,10 @@ const values: Record<string, string> = {
   terminal_usage: "Terminal usage verified", terminal_usage_missing: "Terminal usage unavailable",
   pending: "Remote task pending", binding_mismatch: "Response binding differs", not_found: "Response not found",
   transport_unavailable: "Connection unavailable", invalid_response: "Response invalid",
-  local_deadline: "Verification deadline reached", unverified: "Not verified"
+  local_deadline: "Verification deadline reached", unverified: "Not verified",
+  outputs_received: "Model outputs received; complete success not established",
+  interrupted: "Processing interrupted; saved report retained",
+  unknown: "Execution outcome unconfirmed; saved report retained"
 };
 function TimelineFacts({ event }: { event: IncidentEvent }) {
   return <Facts rows={Object.entries(event.facts).map(([key, value]) => [

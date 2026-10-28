@@ -23,6 +23,7 @@ from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
 )
+from game_market_intel.research_reports.joint_contract import SourceOutcome
 from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.report_language import ReportLanguage
@@ -113,6 +114,24 @@ class OwnedProductRequestService:
             attempt = uow.daily_products.read(attempt_id)
             uow.rollback()
         return attempt
+
+    def record_evidence_refusal(
+        self,
+        context: ProductExecutionContext,
+        run_id: UUID,
+        outcomes: tuple[SourceOutcome, ...],
+    ) -> None:
+        """Save explicit source refusal before the paid context fences its work."""
+        with self._factory(context.owner_user_id) as uow:
+            if uow.owner_user_id != context.owner_user_id:
+                raise PersistenceValidationError()
+            recorded = uow.daily_products.record_evidence_refusal(
+                context, run_id, outcomes
+            )
+            if recorded is None:
+                uow.rollback()
+            else:
+                uow.commit()
 
     def close_unfinished(self, context: ProductExecutionContext) -> ProductAttempt:
         """Close only after request-owned workers exit; SQL verifies every fence.

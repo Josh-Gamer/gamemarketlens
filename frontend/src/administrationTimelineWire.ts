@@ -8,15 +8,24 @@ const stage: Guard<string> = (value): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 64 && !/[\u0000-\u001f\u007f]/.test(value);
 const base = { revision: bounded(1, Number.MAX_SAFE_INTEGER), occurred_at: utc, recorded_at: utc };
 const operation = { operation_kind: oneOf("research", "translation", "strategy"), operation_id: nonzeroId };
+const productFields = {
+  product_kind: oneOf("report", "translation", "strategy"),
+  action: oneOf("reserve", "claim", "dispatch", "settle", "fence", "complete", "reconcile",
+    "abandon", "expire", "late", "publish", "native_language"),
+  closed: bool, complete_saved: bool, original_saved: bool, held_units: count, actual_units: count,
+  unknown_stages: count, dispatched_stages: count
+};
+const legacyProductFacts = objectOf(productFields);
+const productOutcomeFacts = checked(objectOf({
+  ...productFields, reading_outcome: oneOf("outputs_received", "interrupted", "unknown")
+}), value => value.closed && value.original_saved && !value.complete_saved &&
+  (value.reading_outcome === "unknown" || value.unknown_stages === 0) &&
+  (value.reading_outcome !== "outputs_received" || value.held_units === 0));
+const productFacts: Guard<Decoded<typeof legacyProductFacts> | Decoded<typeof productOutcomeFacts>> =
+  (value): value is Decoded<typeof legacyProductFacts> | Decoded<typeof productOutcomeFacts> =>
+    legacyProductFacts(value) || productOutcomeFacts(value);
 const productEvent = objectOf({
-  ...base, event: oneOf("product_stopped", "product_updated"),
-  facts: objectOf({
-    product_kind: oneOf("report", "translation", "strategy"),
-    action: oneOf("reserve", "claim", "dispatch", "settle", "fence", "complete", "reconcile",
-      "abandon", "expire", "late", "publish", "native_language"),
-    closed: bool, complete_saved: bool, original_saved: bool, held_units: count, actual_units: count,
-    unknown_stages: count, dispatched_stages: count
-  })
+  ...base, event: oneOf("product_stopped", "product_updated"), facts: productFacts
 });
 const isolationEvent = objectOf({
   ...base, event: oneOf("execution_isolated", "remote_status_known"),

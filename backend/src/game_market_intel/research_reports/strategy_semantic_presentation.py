@@ -34,6 +34,10 @@ from game_market_intel.research_reports.strategy_presentation import (
     DiscoveryPresentation,
     present_discovery,
 )
+from game_market_intel.research_reports.strategy_reader_exclusions import (
+    ReaderExclusion,
+    reader_exclusions,
+)
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
@@ -85,7 +89,7 @@ class ReviewedSemanticFinding(Closed):
 
 
 class SemanticPresentation(Closed):
-    version: Literal["strategy-reader-v3"] = "strategy-reader-v3"
+    version: Literal["strategy-reader-v4"] = "strategy-reader-v4"
     analysis_id: Key
     analysis_sha256: Hash
     generated_at: datetime
@@ -100,6 +104,7 @@ class SemanticPresentation(Closed):
     evidence: tuple[StrategyEvidence, ...] = Field(max_length=192)
     excluded_findings: int = Field(ge=0, le=16)
     partial: bool
+    exclusions: tuple[ReaderExclusion, ...] = Field(max_length=20)
     role_input_hashes: tuple[Hash, Hash]
     role_output_hashes: tuple[Hash, Hash]
 
@@ -233,6 +238,7 @@ def present_semantic(
         evidence=tuple(row for key, row in permitted.items() if key in cited),
         excluded_findings=excluded,
         partial=artifact.partial or bool(excluded),
+        exclusions=reader_exclusions(artifact, frozenset(accepted)),
         role_input_hashes=(
             artifact.roles[0].input_sha256,
             artifact.roles[1].input_sha256,

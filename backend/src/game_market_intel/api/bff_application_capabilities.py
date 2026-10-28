@@ -94,6 +94,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v42-durable-artwork", ("durable_artwork",)),
     ("gml-security-v43-news-product", ("news_product",)),
     ("gml-security-v44-administration-freshness", ()),
+    ("gml-security-v45-product-outcomes", ()),
 )
 
 

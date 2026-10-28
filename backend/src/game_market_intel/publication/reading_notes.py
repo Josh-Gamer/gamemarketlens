@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from game_market_intel.publication.analysis_exclusion_notes import exclusion_notes
 from game_market_intel.publication.copy import chapter_title
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import (
@@ -25,11 +26,9 @@ def analysis_notes(
     value: StrategyPresentation | CompetitionPresentation | SemanticPresentation | None,
     language: ReportLanguage | None,
 ) -> tuple[tuple[str, str], ...]:
-    if value is None or not (
-        value.excluded_findings
-        or isinstance(value, SemanticPresentation)
-        and value.partial
-    ):
+    if isinstance(value, SemanticPresentation):
+        return exclusion_notes(value.exclusions, language)
+    if value is None or not value.excluded_findings:
         return ()
     n = value.excluded_findings
     summary = (

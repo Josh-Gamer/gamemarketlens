@@ -70,6 +70,7 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchService,
     GameIdentityMatchServiceResult,
 )
+from game_market_intel.product_job_execution import current_product_job_execution
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
     ControlledResearchExecution,
@@ -457,7 +458,7 @@ class BffDirectResearchRuntime:
                 or self._settings.research_report_openai_model is None
             ):
                 raise ResearchCostUnavailable()
-            return await self._joint.prepare(
+            prepared = await self._joint.prepare(
                 self._cost_operation,
                 self._client,
                 self._settings.research_report_openai_model,
@@ -465,6 +466,21 @@ class BffDirectResearchRuntime:
                 steam_access_decision=steam_access_decision,
                 report_language=report_language,
             )
+            if isinstance(prepared, JointInsufficientData):
+                job = current_product_job_execution(self._cost_operation.owner)
+                if job is not None:
+                    products = self.history.products
+                    if products is None:
+                        raise ResearchCostUnavailable()
+                    await await_worker(
+                        partial(
+                            products.requests.record_evidence_refusal,
+                            job.product,
+                            self._cost_operation.operation_id,
+                            prepared.outcomes,
+                        )
+                    )
+            return prepared
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)

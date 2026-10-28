@@ -948,6 +948,24 @@ class JointGameEvidenceService:
         results = [completed[stream] for stream in STREAMS]
         outcomes = tuple(result[0] for result in results)
         acquired = tuple(result[1] for result in results if result[1] is not None)
+        if not any(item.has_substantive_evidence for item in acquired):
+            # Metadata can enrich a report with real evidence, but tags alone
+            # must not turn an unavailable Store page into a paid report.
+            outcomes = tuple(
+                SourceOutcome.model_validate(
+                    {
+                        **outcome.model_dump(),
+                        "disposition": "missing",
+                        "coverage": None,
+                        "reason": "identity_only",
+                        "retained_count": 0,
+                    }
+                )
+                if outcome.disposition == "acquired"
+                else outcome
+                for outcome in outcomes
+            )
+            acquired = ()
         if self._auxiliary_conflicts:
             for outcome in outcomes:
                 if outcome.requested and outcome.disposition != "acquired":

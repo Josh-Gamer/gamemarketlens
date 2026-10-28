@@ -90,6 +90,33 @@ class JointCollected:
     wikidata: WikidataGameProfileProjectionV1 | None = None
     steam_purchase: SteamPurchaseEvidence | None = None
 
+    @property
+    def has_substantive_evidence(self) -> bool:
+        """Keep useful tags, but never use identity/taxonomy alone to dispatch."""
+        for fact in self.facts:
+            if fact.kind != "metadata":
+                return True
+            pointer = fact.locator.removeprefix("/edition_base/").split("#")[-1]
+            if pointer in {
+                "/first_release_date",
+                "/release_dates",
+                "/publication_dates",
+                "/developers",
+                "/publishers",
+            }:
+                return True
+            if (
+                pointer == "/statement_contexts"
+                and self.wikidata is not None
+                and (
+                    self.wikidata.publication_dates
+                    or self.wikidata.developers
+                    or self.wikidata.publishers
+                )
+            ):
+                return True
+        return False
+
 
 def steam_supplement_attribution(scope: JointScope) -> str:
     attribution = "Steam Store — user-supplied public product page"

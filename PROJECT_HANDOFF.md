@@ -205,8 +205,25 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
-1. The reader/recovery and management-expiry batch is at its safe checkpoint.
-   Complete CI889 on2fe72c40, native SC42-to44 conservation/permission proof,
+1. The [October28 report-outcome/Steam repair](docs/project/queue-fairness-capacity.md#october28-saved-result-and-steam-follow-up--implementation-checkpoint)
+   is the current priority on codex/report-outcome-handoff in ab-formal-adoption;
+   based on b605315a. SC44 management and optional-Steam native proofs remain
+   valid. The unadopted SC45/r6po0076 successor now passes exact catalog admission,
+   restricted normal migration, row conservation and durable no-evidence refusal
+   through HTTP/worker/status/library/idempotent replay. Independent readback and
+   native immutable/insert/restart guards pass with no report, paid dispatch,
+   full-success credit or held fee. Corrected SQL/replay and fixture/path failures
+   remain in the topic. Focused backend/catalog/replay and frontend91 tests,
+   typing/static checks pass. Trilingual reader/task/management, user-confirmed
+   100%/200%,320/390/640 reflow, keyboard/evidence return and guarded PDF/link/
+   affected-page review now pass. Complete material CI, Git delivery and SC45
+   production adoption remain next; no paid retry ran. C/Gamalytic drafts stay
+   separate and their unpublished SC45/r6gc0076 must be renumbered after this
+   successor. Ended databases are stopped and owned empty networks retired;
+   receipts remain. A, ordinary B and the exact long-term identity have now been
+   browser-confirmed. These dated logins do not reopen the closed paid cohort.
+   Earlier reader/recovery and management-expiry acceptance remains valid:
+   complete CI889 on2fe72c40, native SC42-to44 conservation/permission proof,
    real100%/200% reader acceptance and A's normal management expiry/read-only
    refresh/reload now pass. The outer migration wait failure, independent
    confirmed commit, bounded restoration and live UI receipt remain at the

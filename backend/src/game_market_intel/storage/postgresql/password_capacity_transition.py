@@ -72,6 +72,7 @@ def expand_password_revalidation(
         "gml-security-v42-durable-artwork",
         "gml-security-v43-news-product",
         "gml-security-v44-administration-freshness",
+        "gml-security-v45-product-outcomes",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

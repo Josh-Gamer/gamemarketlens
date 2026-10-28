@@ -27,6 +27,7 @@ from game_market_intel.product_job_commands import (
     ReportJobCommand,
     StoredProductCommand,
 )
+from game_market_intel.product_jobs import ProductJobAccepted, ProductJobRejected
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_contract import digest
 from game_market_intel.research_reports.joint_selection import (
@@ -60,6 +61,23 @@ async def accept_report_job(
     if products is None or products.jobs is None or trial is None:
         raise ResearchCostUnavailable()
     jobs = products.jobs
+    requests = products.requests
+
+    async def response(
+        accepted: ProductJobAccepted | ProductJobRejected,
+    ) -> Response:
+        # A replay must explain the same saved outcome as status/library lookup.
+        # This owner-bound read neither reacquires work nor changes accounting.
+        attempt = (
+            await await_worker(
+                partial(requests.read, initial.user_id, accepted.job.request_id)
+            )
+            if isinstance(accepted, ProductJobAccepted)
+            and accepted.job.state in {"failed", "partial"}
+            else None
+        )
+        return job_admission_response(accepted, attempt)
+
     if request is None or request.steam_supplement is None:
 
         def prepare(
@@ -79,7 +97,7 @@ async def accept_report_job(
             )
 
         try:
-            result = job_admission_response(
+            result = await response(
                 await products.admit(
                     partial(jobs.accept_report_request, product, prepare)
                 )
@@ -97,7 +115,7 @@ async def accept_report_job(
         if replay is not None:
             if replay.job.kind != "report":
                 raise PersistenceConflictError()
-            result = job_admission_response(replay)
+            result = await response(replay)
         else:
             identity = await await_worker(
                 partial(trial.validated_identity, initial.user_id, selection)
@@ -129,7 +147,7 @@ async def accept_report_job(
                 ),
                 steam_projection=projection,
             )
-            result = job_admission_response(
+            result = await response(
                 await products.admit(partial(jobs.accept_report, product, stored))
             )
     except PersistenceConflictError:

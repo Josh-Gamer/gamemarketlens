@@ -153,9 +153,9 @@ class BffJointResearch:
             client,
             model,
             supplement=supplement,
-            require_steam_access_choice=(
-                private_access and steam_access_decision is None and supplement is None
-            ),
+            # The normal product request can finish from independent evidence.
+            # Optional supplements never become a prerequisite for a saved report.
+            require_steam_access_choice=False,
         )
         if isinstance(value, JointSteamAccessRequired):
             return value

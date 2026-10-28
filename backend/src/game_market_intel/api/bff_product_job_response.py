@@ -8,12 +8,16 @@ from starlette.responses import Response
 
 from game_market_intel.api.bff_http_common import SECURITY_HEADERS
 from game_market_intel.api.bff_product_status import job_status_response
+from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.product_jobs import ProductJobAccepted, ProductJobRejected
 
 
-def job_admission_response(value: ProductJobAccepted | ProductJobRejected) -> Response:
+def job_admission_response(
+    value: ProductJobAccepted | ProductJobRejected,
+    attempt: ProductAttempt | None = None,
+) -> Response:
     if isinstance(value, ProductJobAccepted):
-        response = job_status_response(value.job)
+        response = job_status_response(value.job, attempt)
         response.headers["Location"] = "/api/v1/research-products/" + str(
             value.job.request_id
         )

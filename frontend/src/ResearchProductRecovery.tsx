@@ -8,6 +8,8 @@ import { startProductPolling, type ProductRecovery } from "./researchProductRequ
 import { PRODUCT_REQUEST_MESSAGES, productPending } from "./researchProductStatus";
 import type { ProductJobPhase, ProductJobState } from "./researchProductJobs";
 import styles from "./ResearchProductRecovery.module.css";
+import { ProductEvidenceRefusalNotes } from "./ProductEvidenceRefusalNotes";
+import { EVIDENCE_REFUSAL_MESSAGE } from "./productEvidenceRefusal";
 import { useReportWorkflow } from "./reportWorkflow";
 
 export function recoveryMessage(row: ProductRecovery): string {
@@ -29,6 +31,7 @@ export function recoveryMessage(row: ProductRecovery): string {
     return PRODUCT_REQUEST_MESSAGES.research_product_partial;
   }
   if (row.status?.operation === "research_job_status") {
+    if (row.status.evidence_refusal) return EVIDENCE_REFUSAL_MESSAGE;
     if (productPending(row.status) && row.status.cancellation_requested_at)
       return "Cancellation requested. Waiting for server confirmation; saved work and charges are retained.";
     if (row.status.state === "processing" && row.status.execution_started_at === null)
@@ -92,7 +95,7 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
         const unconfirmed = discovery.phase === "unavailable" || row?.phase === "unavailable";
         return <li key={job.request_id}>
           <strong><UiText text={KIND_LABELS[job.kind]} /> · {unconfirmed &&
-            <><UiText text="Last confirmed status:" /> </>}<UiText text={STATE_LABELS[job.state]} /></strong>
+            <><UiText text="Last confirmed status:" /> </>}<UiText text={job.evidence_refusal ? "No usable evidence" : STATE_LABELS[job.state]} /></strong>
           <time dateTime={job.accepted_at}>{libraryTimeLabel(job.accepted_at, language, true)}</time>
           <Button type="button" disabled={!ready} onClick={() => {
             store.inspect(job.request_id);
@@ -111,6 +114,8 @@ export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
   const workflow = useReportWorkflow(), store = workflow.products, ready = workflow.current();
   return <ActivityStatus id={noticeId} busy={row.phase === "reading" || row.phase === "acting"} tabIndex={-1}>
     <p><UiText text={recoveryMessage(row)} /></p>
+    {row.phase === "finished" && row.status?.operation === "research_job_status" && row.status.evidence_refusal &&
+      <ProductEvidenceRefusalNotes value={row.status.evidence_refusal} />}
     {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.status.phase &&
       row.status.state === "processing" && <p><UiText text={PHASE_MESSAGES[row.status.phase]} /></p>}
     {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.reads >= 60 &&

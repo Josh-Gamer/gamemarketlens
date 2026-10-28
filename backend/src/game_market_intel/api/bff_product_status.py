@@ -20,6 +20,7 @@ from game_market_intel.authentication.current_session import (
 from game_market_intel.authentication.mutation_guard import http_origin_matches
 from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.product_jobs import PublicProductJob
+from game_market_intel.product_reading_outcome import saved_reading_outcome
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
 PRODUCT_STATUS_PATH = "/api/v1/research-products/{request_id}"
@@ -43,21 +44,51 @@ def reading_outcome(
     if (
         job.state != "partial"
         or attempt is None
-        or attempt.closed_at is None
         or attempt.attempt_id != job.request_id
         or attempt.original is None
         or attempt.original.report_id != job.report_id
-        or any(
-            row.state in {"uncertain", "unconfirmed"}
-            or row.reconciled_at is not None
-            or row.late_invocation_observed_at is not None
-            for row in attempt.stages
-        )
     ):
         return None
-    if all(row.state in {"settled", "native_language"} for row in attempt.stages):
-        return "outputs_received"
-    return "interrupted"
+    return saved_reading_outcome(attempt)
+
+
+def evidence_refusal(
+    job: PublicProductJob, attempt: ProductAttempt | None
+) -> dict[str, object] | None:
+    """Use an explicit bound receipt, never infer refusal from a failed job."""
+    if (
+        job.state != "failed"
+        or job.kind != "report"
+        or job.report_id is not None
+        or job.cancellation_requested_at is not None
+        or job.closed_at is None
+        or job.execution_deadline is None
+        or job.closed_at >= job.execution_deadline
+        or attempt is None
+        or attempt.kind != job.kind
+        or attempt.attempt_id != job.request_id
+        or attempt.created_at != job.execution_started_at
+        or attempt.closed_at is None
+        or attempt.closed_at > job.closed_at
+        or attempt.original is not None
+        or attempt.result is not None
+        or attempt.evidence_refusal is None
+        or attempt.dispatched
+        or attempt.held_units
+        or attempt.spent_units
+    ):
+        return None
+    return attempt.evidence_refusal.public()
+
+
+def public_job(
+    job: PublicProductJob, attempt: ProductAttempt | None = None
+) -> dict[str, object]:
+    value = job.model_dump(mode="json")
+    refusal = evidence_refusal(job, attempt)
+    if refusal is not None:
+        value["evidence_refusal"] = refusal
+    return value
 
 
 def job_status_response(
@@ -67,7 +98,7 @@ def job_status_response(
     return _job_response(
         {
             "operation": "research_job_status",
-            **job.model_dump(mode="json"),
+            **public_job(job, attempt),
             "status_url": "/api/v1/research-products/" + str(job.request_id),
             **({"reading_outcome": outcome} if outcome is not None else {}),
         },
@@ -176,7 +207,15 @@ def read_status(
                 "operation": "research_job_list",
                 "available": jobs is not None,
                 "jobs": (
-                    [job.model_dump(mode="json") for job in jobs.list(before.user_id)]
+                    [
+                        public_job(
+                            job,
+                            products.requests.read(before.user_id, job.request_id)
+                            if job.state == "failed"
+                            else None,
+                        )
+                        for job in jobs.list(before.user_id)
+                    ]
                     if jobs is not None
                     else []
                 ),
@@ -187,7 +226,7 @@ def read_status(
         if job is not None:
             attempt = (
                 products.requests.read(before.user_id, value.request_id)
-                if job.state == "partial"
+                if job.state in {"partial", "failed"}
                 else None
             )
             response = job_status_response(job, attempt)

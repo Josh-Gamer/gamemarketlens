@@ -48,10 +48,15 @@ export interface CompetitionPresentation extends Omit<StrategyPresentationV1, "v
   version: "strategy-reader-v2"; scope: CompetitionScope;
   history_figures: HistoryFigure[]; discovery: Discovery | null; conflicts: PriceDisagreement[];
 }
-export interface SemanticPresentation extends Omit<CompetitionPresentation, "version" | "findings"> {
+export interface SemanticPresentationV3 extends Omit<CompetitionPresentation, "version" | "findings"> {
   version: "strategy-reader-v3"; partial: boolean;
   findings: (ReviewedFinding & { numeric_context: NumericContext[] })[];
 }
+export interface SemanticPresentationV4 extends Omit<SemanticPresentationV3, "version"> {
+  version: "strategy-reader-v4";
+  exclusions: import("./strategyExclusions").ReaderExclusion[];
+}
+export type SemanticPresentation = SemanticPresentationV3 | SemanticPresentationV4;
 export type CompetitiveReader = CompetitionPresentation | SemanticPresentation;
 const role = (v: unknown) => one(v, ["direct_competitor", "experience_reference", "commercial_reference"]);
 const igdbId = (v: unknown) => integer(v, 1, 2147483647);

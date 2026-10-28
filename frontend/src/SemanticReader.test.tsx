@@ -29,7 +29,7 @@ it("keeps compact prose with complete localized numeric context only in the new 
 });
 
 it.each([
-  ["unknown version", (v: any) => { v.version = "strategy-reader-v4"; }],
+  ["unknown version", (v: any) => { v.version = "strategy-reader-v5"; }],
   ["missing completion state", (v: any) => { delete v.partial; }],
   ["false completion", (v: any) => { v.partial = false; }],
   ["missing numeric context", (v: any) => { delete v.findings[0].numeric_context; }],

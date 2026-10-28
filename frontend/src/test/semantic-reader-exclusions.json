@@ -1,0 +1,19 @@
+{
+  "complete": [],
+  "partial": [
+    {
+      "kind": "finding",
+      "unit_id": "finding-0",
+      "section": "pricing_and_promotions",
+      "reason": "review_rejected"
+    }
+  ],
+  "no_findings": [
+    {
+      "kind": "finding",
+      "unit_id": "finding-0",
+      "section": "pricing_and_promotions",
+      "reason": "review_rejected"
+    }
+  ]
+}

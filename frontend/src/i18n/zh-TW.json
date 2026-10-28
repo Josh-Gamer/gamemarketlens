@@ -1953,6 +1953,10 @@
   "Operation reference": "操作編號",
   "Original language used": "使用原文語言",
   "Original report saved": "原報告已儲存",
+  "Saved report outcome": "已儲存報告的執行結果",
+  "Model outputs received; complete success not established": "模型輸出已收到；未計為完整成功",
+  "Processing interrupted; saved report retained": "處理已中斷；已儲存報告保留",
+  "Execution outcome unconfirmed; saved report retained": "執行結果尚無法確認；已儲存報告保留",
   "Original reservation": "原始預留",
   "Historical risk closed": "歷史風險已結案",
   "Disposition reference": "處置編號",
@@ -2192,5 +2196,8 @@
   "Report research": "報告研究",
   "Report translation": "報告翻譯",
   "This artwork allowance is unavailable for preparation. Check its saved status.": "此圖片額度目前不能用於準備圖片，請查詢其儲存狀態。",
-  "The saved report changed. Reopen it before preparing artwork.": "已儲存的報告發生變化，請重新開啟後再準備圖片。"
+  "The saved report changed. Reopen it before preparing artwork.": "已儲存的報告發生變化，請重新開啟後再準備圖片。",
+  "No usable evidence": "沒有可用的實質證據",
+  "No report was created because the available sources did not provide usable evidence. This request has ended; no automatic retry is scheduled.": "本次未產生報告：可用來源沒有提供足以支撐報告的實質證據。請求已結束，系統不會自動重試。",
+  "Game identity alone is not enough to support a report. The source outcomes below were saved with this request.": "僅確認遊戲身分不足以支撐報告。以下來源結果已隨本次請求儲存。"
 }

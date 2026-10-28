@@ -14,6 +14,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from game_market_intel.product_evidence_refusal import ProductEvidenceRefusal
 from game_market_intel.product_policy import (
     GENERATION_COUNT,
     PRODUCT_USAGE,
@@ -357,6 +358,9 @@ class ProductAttempt(StrictRecord):
         default=None, exclude_if=lambda value: value is None
     )
     original: SavedProductOriginal | None = None
+    evidence_refusal: ProductEvidenceRefusal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     result: VerifiedProductResult | None = None
 
     @model_validator(mode="after")
@@ -562,7 +566,36 @@ class ProductAttempt(StrictRecord):
                 )
             ):
                 raise ValueError("Successful result lacks complete bound stages.")
+        refusal = self.evidence_refusal
+        if refusal is not None and (
+            self.kind != "report"
+            or self.original is not None
+            or self.result is not None
+            or refusal.observed_at < self.created_at
+            or (self.closed_at is not None and refusal.observed_at > self.closed_at)
+        ):
+            raise ValueError("Evidence refusal differs from this unsaved product.")
         return self
+
+    def record_evidence_refusal(
+        self, refusal: ProductEvidenceRefusal, now: datetime
+    ) -> Self:
+        self.require_live(now)
+        if self.evidence_refusal == refusal:
+            return self
+        if (
+            self.evidence_refusal is not None
+            or self.closed_at is not None
+            or refusal.observed_at > now
+            or any(
+                stage.state not in {"planned", "claimed"}
+                or stage.dispatched_at is not None
+                or stage.late_invocation_observed_at is not None
+                for stage in self.stages
+            )
+        ):
+            raise ValueError("Evidence refusal requires untouched model work.")
+        return self._changed(evidence_refusal=refusal)
 
     @property
     def expires_at(self) -> datetime:
@@ -675,6 +708,8 @@ class ProductAttempt(StrictRecord):
 
     def dispatch(self, stage: ProductStage, now: datetime) -> Self:
         self.require_live(now)
+        if self.evidence_refusal is not None:
+            raise ValueError("Evidence refusal cannot authorize model dispatch.")
         index = self._index(stage)
         item = self.stages[index]
         if item.state == "dispatched" and self.closed_at is None:
@@ -688,6 +723,8 @@ class ProductAttempt(StrictRecord):
     def claim_bound(self, execution: ProductExecutionBinding, now: datetime) -> Self:
         """One-time registration before transport; not a paid attempt receipt."""
         self.require_live(now)
+        if self.evidence_refusal is not None:
+            raise ValueError("Evidence refusal cannot authorize a model claim.")
         index = self._index(execution.stage)
         item = self.stages[index]
         if self.closed_at is not None or item.state != "planned":

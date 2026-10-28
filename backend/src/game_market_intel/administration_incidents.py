@@ -170,6 +170,22 @@ class ProductFacts(AdministrationRecord):
     dispatched_stages: int = Field(ge=0)
 
 
+class ProductOutcomeFacts(ProductFacts):
+    """Successor-only reading metadata; old immutable journal facts stay valid."""
+
+    reading_outcome: Literal["outputs_received", "interrupted", "unknown"]
+
+    @model_validator(mode="after")
+    def check_reading_outcome(self) -> Self:
+        if not self.closed or not self.original_saved or self.complete_saved:
+            raise ValueError("Reading outcome requires a closed saved partial result.")
+        if self.reading_outcome != "unknown" and self.unknown_stages:
+            raise ValueError("Unknown stages cannot assert a known reading outcome.")
+        if self.reading_outcome == "outputs_received" and self.held_units:
+            raise ValueError("Received outputs cannot assert outstanding reservations.")
+        return self
+
+
 class IsolationFacts(OperationFacts):
     held_at_isolation: Units
     isolated_at: datetime
@@ -224,7 +240,7 @@ class EventBase(AdministrationRecord):
 
 class ProductEvent(EventBase):
     event: Literal["product_stopped", "product_updated"]
-    facts: ProductFacts
+    facts: ProductOutcomeFacts | ProductFacts
 
 
 class IsolationEvent(EventBase):

@@ -269,6 +269,193 @@ SavedSemanticResearch for its nested artifact. The corrected exact artifact path
 and 14 offline checks preceded successful metadata readback; no product or fee
 rules changed. This bounded safe checkpoint is not full public-load acceptance.
 
+### October28 saved-result and Steam follow-up — implementation checkpoint
+
+This urgent batch precedes more C/capacity work. Native main/HEAD at this
+checkpoint is b605315a; the repair remains on codex/report-outcome-handoff.
+No new live source/model call or production change ran. The October27 paid
+cohort remains closed. Previously attributed October28 production evidence is
+not relabelled as a new independent database readback.
+
+The saved-result repair separates received outputs with content exclusions from
+interrupted execution and unknown outcomes. New bounded exclusion metadata has
+reader/Web/PDF presentation; old reports retain an explicit lack-of-detail
+fallback. Internal partial status, full-success rules and monetary records stay
+unchanged. Focused domain/wire/reader checks and the affected synthetic
+browser/PDF reading acceptance pass; complete material CI/delivery and production
+adoption remain pending.
+
+The management candidate replaces three existing function bodies and appends
+verified corrections to historical product incidents. It keeps original journal
+events, notices and personal read markers; independent fee/risk events continue
+to require attention. Only closed saved products with received, settled outputs
+qualify. Reconciled money does not prove received output.
+
+Native PostgreSQL component proof now passes restricted replacement, identical
+owners/ACL/settings, transaction rollback, independent row conservation,
+historical correction once, no repeated relighting, false-failure-burst removal,
+and retained interruption/unknown/missing-cost attention. The final independent
+readback has five received-output projections, zero temporary policies, zero
+full-success credits and the unknown stage still present. Receipt
+gml-outcome-history-69a3d45cd3fb/proof/result.json has SHA256
+9fefa1d55d57cf317f2cf7f101fa1d1a8f92fb02fa02b7d3fb3a809de76a2bfb.
+This is a component rehearsal on SC44, not successor migration/admission proof:
+the unchanged SC44 gate correctly rejects the unfrozen candidate definitions.
+
+Two failed preparations remain preserved: internal Docker networking exposed no
+loopback port before SQL (7e624697df18); the first full fixture lacked the current
+session/owner binding and the unchanged admission guard rejected its insert
+(84177e0f140c). The corrected fixture binds its synthetic authenticated session;
+no guard or timeout was relaxed. Databases are stopped, owned empty networks
+retired, logs/data retained. No new service/dependency or Docker-global change.
+
+The Steam defect was a required age-gate choice that the durable operation could
+not publish. Normal private generation now permits a limited report without
+optional supplementation when independent protections and substantive evidence
+suffice. Identity/taxonomy alone cannot dispatch the report models; useful tags
+remain alongside substantive evidence. Explicit low-level choice compatibility,
+identity/session stops and source/fee fences remain. The corrected focused group
+passes59 tests; earlier fixture failures (local writer, exception type and a
+tag-only model-rejection sample) are preserved as test-premise corrections.
+
+The new joint_optional_store_pg verifier passes the normal SC44 queue path:
+one accepted request, the submitting HTTP client closed before execution,
+one age-gated Steam request, five simulated settled/native stages, saved source
+gap, protected JSON/reader reopen, foreign-owner404 and terminal replay without
+dispatch. Independent readback before database shutdown confirms completed
+state, validated full-success receipt, matching original/artifact hash, purged
+execution inputs, released worker, zero held risk/active execution and99700
+synthetic fee units. Its receipt gml-optional-store-474e2e421b5e/
+independent-final.json has SHA256
+beaebe42978be8b5b0d58f685a7acd925e3cf8a328a845cf987080f97fb7d7c0.
+This is native HTTP/database evidence, not browser/PDF or live-provider acceptance.
+
+The earlier155f4653803a run saved successfully but its verifier used strict
+model_validate on stored JSON strings. Correct model_validate_json readback
+passes; original HTTP-reopen/replay checks were not reached, so that run remains
+failed. The fresh474e2e421b5e run covers those missing checks. Its first independent
+connection command used the wrong fixture role and executed no SQL; corrected
+fixture metadata enabled the readback above. Both databases are stopped and
+their owned empty networks removed; failed logs, data and receipts remain.
+
+The durable no-substantive-evidence gap now has an unadopted implementation:
+JointInsufficientData records a bounded refusal receipt before the caller fences
+the product. It binds the existing account/request/root run, database timestamp
+and six ordered source reason codes. Status and library discovery project only
+a matching closed, uncalled, uncharged failure; generic old failures, cancellation,
+expiry, saved results and unknown fees do not acquire that explanation. Late
+transport evidence still records the actual invocation and its risk. The English,
+Simplified and Traditional notices explain that no report was created, show the
+saved source gaps on request and promise no automatic retry.
+
+The five-file backend group passes84 tests; the additional worker-boundary group
+passes5. The latter verifies current account/request context across the worker
+thread, recording before return, failure propagation and unchanged nonqueue
+behavior. The frontend refusal/status/recovery group passes91 tests and typecheck
+passes. Focused strict typing and Ruff checks pass. Preserve the initial three
+frontend selector failures (the reason shared a row with its source), corrected
+missing recovery-fixture field, wrong test import, and isolated mypy source-path
+preparation failure; none required a production-rule or timeout change.
+
+The unadopted successor is now frozen as SC45/r6po0076. It adds a journal action
+and one authenticated-runtime validation helper, extends the existing immutable
+trigger, and includes the management corrections above. No new table, column,
+login role or runtime direct-table grant. Existing function owners and ACLs are
+preserved; temporary CREATE grants are revoked. An already claimed invocation
+can still be observed and settled. Exact full/compact catalog SHA256 values are
+5ba30662856892dd33c3346a625e28d16726c1bdee0522a1f207a4a588a7d475 and
+711e4114ff2f02e215491eac1d4a411b9d34622d6d6a3d9ca5181273aac42042.
+The corrected component rehearsal397a486cbd1b passes restricted replacement,
+rollback and row conservation; old SC44 catalog hashes remain rejected.
+
+Fresh normal HTTP/PostgreSQL proof2b768b1ecb2e passes the restricted Alembic
+SC44-to45 path and exact admission without altering pre-existing rows. After
+reliable identity and durable acceptance, all three dispatched synthetic source
+transports fail; the receipt also records the three unavailable/not-admitted
+streams without pretending six calls occurred. Closing the original HTTP client
+does not lose the refusal: task query, library discovery and terminal idempotent
+submission return the same saved reason, with foreign-owner isolation. The replay
+response was corrected to read the owner-bound attempt; it performs no new work.
+
+Independent final readback validates the actual stored ProductAttempt, rather
+than expecting its computed properties in JSON: zero dispatched attempts,
+full-success credits, spent or held units; no saved/original report; exactly one
+refusal event; purged execution inputs and released worker. Receipt
+gml-product-outcome-2b768b1ecb2e/independent-final.json has SHA256
+e971816ba0afa9a8f63a1c2f576e8cd94756c2ded18f3c976b2537935c0cdfe3.
+Four separate native probes reject receipt erasure, mutation, execution restart
+and forged INSERT. Attempt/job hashes and event counts stay identical; helper
+ACL and removed temporary grants pass. This proves the normal durable refusal
+and these guards, not a new browser, production or adversarial lease-loss test.
+
+Preserved failures: unsupported fixture owner seeds stopped before DB bootstrap;
+151dd3475ad0 then exposed missing parentheses in JSON subtraction (SQLSTATE22P02),
+fixed before recapturing the catalog. The fe18215622c3 run passed refusal/save/
+accounting checks but failed because terminal replay omitted its explanation;
+the corrected fresh run covers that gap. A focused mypy command omitted two
+integration-fixture modules; including those unchanged modules passes. A separate
+readback used the nonexistent postgres role and ran no SQL, then used the
+documented task administrator. No timeout or product guard was weakened.
+All ended databases are stopped, owned empty networks retired, evidence retained.
+
+Focused catalog/admission104 and replay/accounting118 test groups pass (overlap;
+not a summed case count), as do the affected strict typing/static checks.
+The same Chrome20803/outcome-review tab passed trilingual saved-report, task and
+management-state checks, explanation/keyboard/focus and evidence return, light/dark
+presentation and320/390/640 reflow. The user set and visibly confirmed100% and
+200%; the agent checked in-page behavior under each state, not browser-chrome
+automation. Temporary viewport/media overrides were reset before200%. No final
+console errors or unexpected requests occurred. Initial fixture-only failures
+(missing root theme context, unsupported unknown enum and internal-ID headings)
+were corrected without product changes; their earlier console/screenshot evidence
+is not acceptance of the final fixture. B's existing Chrome account page was
+successfully attached and confirmed; the earlier attachment failure remains
+historical, not a current sign-out conclusion.
+
+Network-guarded product PDF rendering produced English21 pages/134 internal
+links and both Chinese variants22 pages/148 links each, with valid targets.
+Reading-note pages and adjacent pages2/3/4/11/12/13/14 were visually inspected:
+the exclusion explanation and strategic-evidence heading stay with content,
+with readable spacing and centered page numbers. This synthetic fixture verifies
+presentation and saved exclusion metadata, not fresh live model quality.
+Evidence stays together in gml-outcome-reading-7fb2f2d1921c40e98258779991fc0d44;
+browser100/200 receipt SHA256 values are
+a2c825e45dedc85451c987991a6ff0b514020828e2ad58a406ea2569b5a43f8f and
+00ff5b603de45a7124008190ff0ad4137ef1718db9e033f2eb4e274f6cc080d8.
+PNG signature/IHDR/chunks/CRC and digests are retained with the native captures.
+
+The next gates are complete material CI, delivery and production migration.
+C's unpublished SC45/r6gc0076 draft must be renumbered after this successor;
+it was not edited or enabled. No consent fabrication, age-check bypass,
+production write or paid retry ran. Complete local suites are NOT RERUN —
+CI-owned; focused/native/browser evidence above is reused.
+
+**Prepared production adoption, not yet executed:** use the standing migration
+authorization only after this material commit passes required CI and compatible
+code is Live. One bounded30-minute window first reads exact SC44/catalog,
+migration/operator roles, policies/grants, queue/admission settings, active jobs,
+source/model permits, costs and retained-record hashes. Keep the current product6,
+model3, USD2 shared risk, PDF16s, account grants and A/B strategy unchanged.
+Close new admission/claiming using existing controls, wait for admitted work to
+safely finish, then briefly stop the service. Do not force expiry or clear risks.
+Within one transaction apply r6af0075-to-r6po0076 with existing3s lock/10s statement
+limits: one new restricted runtime helper, nine existing function replacements,
+one trigger/event-constraint extension and verified append-only incident corrections.
+Four temporary read policies, temporary schema CREATE and the temporary append
+grant must all be removed before commit. No new role, direct runtime table grant,
+provider call, report regeneration or fee reconciliation is included.
+
+A separate connection must confirm SC45 and both catalog digests, exact owners/
+ACLs, no temporary grants/policies, conserved report/session/product/cost records,
+unchanged success counters and historical unknown costs, plus corrected incidents
+with original journal/read markers retained. Restore the captured service/control
+settings and verify readiness and normal owned saved-report/task/management reads.
+A failure before commit rolls back to SC44; an uncertain commit is read back before
+any action. After commit keep compatible SC45 code/data, close admission/claims if
+needed and preserve reports, receipts and fees; do not run a destructive downgrade.
+Any newly discovered difference outside this frozen plan stops adoption. Fresh
+paid research is outside this window and requires its own accurate sample scope.
+
 ### Reader follow-ups and remaining management boundary — October27 UTC
 
 The next coherent batch removes the route shell's unconditional report-open

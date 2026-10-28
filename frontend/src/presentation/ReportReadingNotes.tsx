@@ -3,12 +3,15 @@ import type { JointReportExport } from "../jointReport";
 import { missingReaderTranslations, type ReportLanguage } from "../reportLanguage";
 import type { StrategyPresentation } from "../strategyWire";
 import { formatUi } from "../i18n/InterfaceLanguage";
+import { exclusionReadingNotes } from "./analysisExclusionNotes";
 
 type Note = { summary: string; explanation: string; sections: string[] };
 const text = (language: ReportLanguage, en: string, cn: string, tw: string) =>
   language === "en" ? en : language === "zh-CN" ? cn : tw;
 export function analysisReadingNotes(value: StrategyPresentation | null | undefined, language: ReportLanguage): Note[] {
+  if (value?.version === "strategy-reader-v4") return exclusionReadingNotes(value.exclusions, language);
   if (!value || !value.excluded_findings && !(value.version === "strategy-reader-v3" && value.partial)) return [];
+  // Historical projections do not expose per-unit metadata.
   const n = value.excluded_findings;
   return [{ summary: n ? text(language,
     `${n} analysis ${n === 1 ? "finding was" : "findings were"} not included.`,

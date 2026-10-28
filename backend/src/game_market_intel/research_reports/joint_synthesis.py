@@ -249,7 +249,7 @@ def synthesize_joint(
 ) -> JointReportExport:
     """Callers test substantive evidence before reserving any model dispatch."""
     all_facts = tuple(fact for source in collected for fact in source.facts)
-    if not all_facts:
+    if not any(source.has_substantive_evidence for source in collected):
         raise JointStop("internal_contract")
     eligible = tuple(fact for fact in all_facts if fact.model_eligible)
     critic_source = next((s for s in collected if s.critic is not None), None)

@@ -96,6 +96,7 @@ def admit_administration_principal(
         "gml-security-v42-durable-artwork",
         "gml-security-v43-news-product",
         "gml-security-v44-administration-freshness",
+        "gml-security-v45-product-outcomes",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -116,6 +117,7 @@ def admit_administration_principal(
         "gml-security-v42-durable-artwork",
         "gml-security-v43-news-product",
         "gml-security-v44-administration-freshness",
+        "gml-security-v45-product-outcomes",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

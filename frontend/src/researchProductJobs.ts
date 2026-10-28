@@ -1,6 +1,7 @@
 /** Strict owner-only task projections. No field here authorizes execution. */
 import { envelopeGuard, HISTORY_ERRORS, instant, keys, reportId, utc, uuid,
   type BffEnvelope, type Guard } from "./bffWire";
+import { evidenceRefusalGuard, type ProductEvidenceRefusal } from "./productEvidenceRefusal";
 
 export type ProductJobState = "queued" | "processing" | "awaiting_auth" | "recovering" |
   "completed" | "partial" | "failed" | "cancelled" | "expired";
@@ -19,6 +20,7 @@ export interface PublicProductJob {
   closed_at: string | null;
   cancellation_requested_at: string | null;
   report_id: string | null;
+  evidence_refusal?: ProductEvidenceRefusal;
 }
 export interface ResearchJobStatus extends PublicProductJob {
   operation: "research_job_status";
@@ -49,14 +51,21 @@ function coherentJob(value: Record<string, unknown>): boolean {
       terminalJobState(value.state as string) !== (closed !== null) ||
       (closed !== null && (closed < (started ?? accepted) || cancelled !== null && cancelled > closed)) ||
       (cancelled !== null && cancelled < accepted) || (value.phase !== null && started === null)) return false;
+  if (Object.hasOwn(value, "evidence_refusal") &&
+      (!evidenceRefusalGuard(value.evidence_refusal) || value.state !== "failed" || value.kind !== "report" ||
+        value.report_id !== null || cancelled !== null || started === null || deadline === null ||
+        closed === null || closed >= deadline)) return false;
   return !["completed", "partial"].includes(value.state as string) || (value.report_id !== null && started !== null);
 }
+function jobKeys(value: unknown, extra: string[] = []): value is Record<string, unknown> {
+  return keys(value, [...FIELDS, ...extra]) || keys(value, [...FIELDS, ...extra, "evidence_refusal"]);
+}
 export const publicJobGuard: Guard<PublicProductJob> = (value): value is PublicProductJob =>
-  keys(value, FIELDS) && coherentJob(value);
+  jobKeys(value) && coherentJob(value);
 export function jobStatusGuard(expected: string): Guard<ResearchJobStatus> {
   return (value): value is ResearchJobStatus => requestId(expected) &&
-    (keys(value, [...FIELDS, "operation", "status_url"]) ||
-      keys(value, [...FIELDS, "operation", "status_url", "reading_outcome"])) && coherentJob(value) &&
+    (jobKeys(value, ["operation", "status_url"]) ||
+      jobKeys(value, ["operation", "status_url", "reading_outcome"])) && coherentJob(value) &&
     (value.reading_outcome === undefined || value.state === "partial" &&
       ["outputs_received", "interrupted"].includes(value.reading_outcome as string)) &&
     value.operation === "research_job_status" && value.request_id === expected &&

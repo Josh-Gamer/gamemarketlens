@@ -68,9 +68,13 @@ require you to inspect and confirm the matching record. Confirmation alone
 does not generate a report or buy anything. A conflicting verified identity
 cannot be overridden. A price observation is not a checkout guarantee.
 
-If Steam blocks automatic page reading, follow the displayed choices: provide
-the permitted page through the extension, continue with available sources, or
-cancel. See [Steam page supplement](#optional-steam-page-supplement).
+If Steam blocks automatic page reading, normal research continues with other
+available substantive evidence and records the missing coverage. You can provide
+a permitted page before generation through the optional
+[Steam page supplement](#optional-steam-page-supplement). Do not bypass an age
+check. If no source supplies usable substantive evidence, the request ends with
+a saved source explanation and no generated report; checking its status does
+not retry collection.
 
 ## Read reports and evidence
 
