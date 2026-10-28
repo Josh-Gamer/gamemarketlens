@@ -4,7 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current controls — October27,06:03:06UTC independent readback:** SC44/r6af0075
+**Current controls — October28,16:44:18UTC independent readback:** SC45/r6po0076
+is adopted with exact catalog/ACL and retained-data conservation. Queue revision12
+restores original accepting/claiming; product6/model3, USD2 shared risk, PDF16s,
+all_admitted revision12 and account/source/session limits remain unchanged.
+All active/held counts are zero. Ten append-only historical outcome corrections
+preserve old journal events, notices and read markers; full-success counters and
+actual/unknown fees are unchanged. CI896-tested d7774729 resumed Live with both
+queue flags, worker startup and readiness204/no-store. C remains inactive.
+The [SC45 receipt](queue-fairness-capacity.md#october28-saved-result-and-steam-follow-up--implementation-checkpoint)
+owns the exact checks, manual deployment, recovery and normal-page evidence.
+
+**Historical controls — October27,06:03:06UTC independent readback:** SC44/r6af0075
 is adopted; queue revision10 restores original accepting/claiming,20 nonterminal/
 6 progressing, model/fee permissions3 andUSD2 shared risk. Continuing A/B
 all_admitted revision12, daily/source/session limits and explicit PDF16 remain.

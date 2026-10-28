@@ -206,24 +206,22 @@ not an instruction to finish every file. Do not resume exhaustive review.
 ## Current state and next steps
 
 1. The [October28 report-outcome/Steam repair](docs/project/queue-fairness-capacity.md#october28-saved-result-and-steam-follow-up--implementation-checkpoint)
-   is the current priority on codex/report-outcome-handoff in ab-formal-adoption;
-   based on b605315a. SC44 management and optional-Steam native proofs remain
-   valid. The unadopted SC45/r6po0076 successor now passes exact catalog admission,
-   restricted normal migration, row conservation and durable no-evidence refusal
-   through HTTP/worker/status/library/idempotent replay. Independent readback and
-   native immutable/insert/restart guards pass with no report, paid dispatch,
-   full-success credit or held fee. Corrected SQL/replay and fixture/path failures
-   remain in the topic. Focused backend/catalog/replay and frontend91 tests,
-   typing/static checks pass. Trilingual reader/task/management, user-confirmed
-   100%/200%,320/390/640 reflow, keyboard/evidence return and guarded PDF/link/
-   affected-page review now pass. Material62a30952 is pushed; CI894 failed on
-   stale head/capability/read-count test expectations. The bounded correction
-   passes84 focused cases and typing/Ruff; no runtime byte changed. Complete
-   corrected CI and SC45 adoption remain next; no paid retry ran. C/Gamalytic drafts stay
-   separate and their unpublished SC45/r6gc0076 must be renumbered after this
-   successor. Ended databases are stopped and owned empty networks retired;
-   receipts remain. A, ordinary B and the exact long-term identity have now been
-   browser-confirmed. These dated logins do not reopen the closed paid cohort.
+   has reached its safe checkpoint on codex/report-outcome-handoff in
+   ab-formal-adoption. Full CI896 passed d7774729; CI894's stale test failures
+   and cancelled duplicate CI895 remain recorded. A compatible manual deployment,
+   SC45/r6po0076 atomic migration, exact catalog/ACL/conservation readback and
+   original service/admission restoration passed. Ten append-only outcome
+   corrections preserve old events/read markers, fees and full-success counts.
+   A's normal library/task, October27 Celeste, exact October21 report and protected
+   management readback pass; saved results are not labelled whole-report failures.
+   Detailed new exclusion metadata and durable no-evidence refusal retain native
+   offline/UI/PDF proof, not fresh paid-provider acceptance. No paid retry ran.
+   Broker production writes are closed; product6/model3/USD2/PDF16 and continuing
+   A/B admission are restored, with zero active/held work at independent readback.
+   Resume protected C/Gamalytic drafts without new capacity tuning or repeating
+   this migration. Their unpublished SC45/r6gc0076 must be renumbered/reconciled
+   after adopted SC45; preserve stash04788468 and unrelated draft bytes.
+   The capacity owner retains migration/recovery receipts and historical unknowns.
    Earlier reader/recovery and management-expiry acceptance remains valid:
    complete CI889 on2fe72c40, native SC42-to44 conservation/permission proof,
    real100%/200% reader acceptance and A's normal management expiry/read-only
@@ -241,11 +239,11 @@ not an instruction to finish every file. Do not resume exhaustive review.
    Alt+Tab remain unverified. Rejected analyses retain review_rejected metadata;
    detailed reviewer reasons are not saved. Do not invent them, label the cohort
    fully complete, or add paid samples to chase a peak. This window is closed.
-   C/Gamalytic is paused safely on codex/c-phase-coverage after main reconciliation:
-   169 unaffected files retain exact bytes, unpublished commercial successor is
-   SC45/r6gc0076 after adopted SC44, and its fresh catalog proof is not accepted.
+   C/Gamalytic remains safely preserved on codex/c-phase-coverage. Its earlier
+   reconciliation retained169 unaffected files exactly and based the unpublished
+   SC45/r6gc0076 draft on SC44; that predecessor is now superseded by the adopted
+   SC45 above. Reconcile and renumber before accepting fresh catalog proof.
    Stash04788468 retains the pre-reconciliation draft; do not overwrite it.
-   Resume C after this bounded gate; no new tuning or SC44 replay is required.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
    owns current results, failed/unknown evidence and the closed live scope.
    The following October21 implementation history remains valid only within its

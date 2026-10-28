@@ -271,11 +271,14 @@ rules changed. This bounded safe checkpoint is not full public-load acceptance.
 
 ### October28 saved-result and Steam follow-up — implementation checkpoint
 
-This urgent batch precedes more C/capacity work. Native main/HEAD at this
-checkpoint is b605315a; the repair remains on codex/report-outcome-handoff.
-No new live source/model call or production change ran. The October27 paid
-cohort remains closed. Previously attributed October28 production evidence is
-not relabelled as a new independent database readback.
+SC45/r6po0076 is now adopted after full CI896 on d7774729, compatible deployment,
+atomic migration and independent restoration readback. Existing saved-report
+and task explanations are verified through A's normal browser path; the final
+protected management-page check is recorded below. The October27 paid cohort
+remains closed; this adoption made no new source/model call or report.
+C/Gamalytic stays separate and inactive. The earlier implementation/rehearsal
+paragraphs below preserve their original pre-adoption limits; the final receipt
+owns current production evidence.
 
 The saved-result repair separates received outputs with content exclusions from
 interrupted execution and unknown outcomes. New bounded exclusion metadata has
@@ -433,42 +436,70 @@ two task tests expected one receipt read instead of partial-status plus failed
 status/library reads. The bounded test correction keeps historical hashes/lineage,
 owner checks and no-dispatch assertions; all84 cases in the affected12 files,
 focused typing and Ruff pass. Runtime/migration bytes and prior native/UI/PDF
-evidence are unchanged. Required complete corrected CI and adoption remain open.
+evidence are unchanged. Corrected d7774729 passed full CI896/run40720024788:
+17000 backend tests/two skips, complete Linux/win32 typing and Ruff, both guarded
+CLI paths, frontend148 files/1871 tests, extension15 files/162 tests and builds.
+The run took19m9s. Duplicate backend-only CI895 was cancelled, not passed; CI894
+remains failed. Complete local suites were NOT RERUN — CI-owned.
 
-The first ordinary push failed with TLS unexpected EOF. The allowlisted review
-found no configured proxy environment/Git values; one command-only loopback proxy
-recovery succeeded. No persistent proxy, Git, Windows or DNS setting changed.
-The initial failure remains evidence; post-push native/connector refs agreed.
-C's unpublished SC45/r6gc0076 draft must be renumbered after this successor;
-it was not edited or enabled. No consent fabrication, age-check bypass,
-production write or paid retry ran. Complete local suites are NOT RERUN —
-CI-owned; focused/native/browser evidence above is reused.
+The first ordinary push failed with TLS unexpected EOF. The allowlisted
+command-only loopback proxy recovery succeeded without persistent settings.
+Native remote and connector refs confirmed d7774729. Auto-deploy had not started
+after CI, so one approved latest-commit deployment was used: dep-dbh233d9fdbs73db95tg.
+It reached Live with checksPass retained. This is manual deployment evidence,
+not a claim that the automatic trigger ran. C's unpublished SC45/r6gc0076 remains
+untouched/inactive and must be renumbered after this adopted successor.
 
-**Prepared production adoption, not yet executed:** use the standing migration
-authorization only after this material commit passes required CI and compatible
-code is Live. One bounded30-minute window first reads exact SC44/catalog,
-migration/operator roles, policies/grants, queue/admission settings, active jobs,
-source/model permits, costs and retained-record hashes. Keep the current product6,
-model3, USD2 shared risk, PDF16s, account grants and A/B strategy unchanged.
-Close new admission/claiming using existing controls, wait for admitted work to
-safely finish, then briefly stop the service. Do not force expiry or clear risks.
-Within one transaction apply r6af0075-to-r6po0076 with existing3s lock/10s statement
-limits: one new restricted runtime helper, nine existing function replacements,
-one trigger/event-constraint extension and verified append-only incident corrections.
-Four temporary read policies, temporary schema CREATE and the temporary append
-grant must all be removed before commit. No new role, direct runtime table grant,
-provider call, report regeneration or fee reconciliation is included.
+**SC45 adoption — October28 UTC:** the bounded window started16:29:37, with
+deadline16:59:37. Exact SC44/roles/catalog and zero active/held work passed
+preflight. Existing controls closed new research/claims at queue revision11;
+the service was suspended before the transaction. The frozen migration replaced
+nine function bodies, added one restricted runtime helper and extended the
+journal constraint/trigger. Four temporary read policies, schema CREATE and
+append grant were removed before commit; no new login role or direct runtime
+table permission. Lock3s and statement10s limits were unchanged.
 
-A separate connection must confirm SC45 and both catalog digests, exact owners/
-ACLs, no temporary grants/policies, conserved report/session/product/cost records,
-unchanged success counters and historical unknown costs, plus corrected incidents
-with original journal/read markers retained. Restore the captured service/control
-settings and verify readiness and normal owned saved-report/task/management reads.
-A failure before commit rolls back to SC44; an uncertain commit is read back before
-any action. After commit keep compatible SC45 code/data, close admission/claims if
-needed and preserve reports, receipts and fees; do not run a destructive downgrade.
-Any newly discovered difference outside this frozen plan stops adoption. Fresh
-paid research is outside this window and requires its own accurate sample scope.
+Independent post-commit readback at16:38:29 confirmed both successor digests and
+exact security/ACLs. All121 report records,91 artifacts,99 image records,
+product/source/fee ledgers and security records were conserved. Model-validated
+daily usage stayed18 rows,10 full successes,34 paid attempts,380493185 spent units
+and zero held units; these are historical aggregates, not this window's usage.
+Exactly10 eligible incidents received append-only outcome corrections; original
+events/notices and both read-marker sets are unchanged. Actual/unknown fees were
+not reconciled or cleared. Inactive C tables/checkpoints stayed empty/null.
+
+Compatible d7774729 resumed as dep-dbh2amks728c73ama23g, Live at16:41:37;
+worker startup and readiness204/no-store passed. Restore readback at16:44:18
+confirmed original admission and queue revision12, with product6/model3/USD2,
+PDF16/PDF1/AS192MiB/CPU15s/total24s and all_admitted revision12 unchanged.
+All active and held counts are zero. Broker write actions are now closed.
+Committed recovery retains compatible SC45, closes new admission/claims if needed
+and preserves results/fees; no destructive downgrade or automatic paid retry.
+
+Executor21 offline guards and exact restricted SQL rehearsal passed before this
+window. The first SQL preparation failed before connection because the internal
+Docker network did not publish loopback; a task-only no-masquerade bridge enabled
+the verified port. Initial failure, corrected proof, logs and all receipts remain
+in gml-outcome-adoption-20261028-52c0d456; ended container and both owned empty
+networks were removed. Migration/restore receipt SHA256 values:
+880f2bb14300298c8a190b2b09df0b6ad33aad78c016236b2d79cf6a28ce3ec5 and
+4bd7673745d47922e62d188a806d8ef0851fb8d02fdea68e2c90793982949d0c.
+
+Normal A library/task/reopen reads pass on the resumed version. The October27
+Celeste task reports saved/readable; its note identifies three excluded analyses
+and the stored lack of reviewer detail. The exact October21 report-bcf64c31f284
+reopens with one excluded analysis, honest missing-section/rule fallback, and
+saved Web/PDF image status. Neither is shown as a whole-report failure; this
+does not reconstruct its historical page state. A's normal protected management
+readback at17:03:17UTC also passes: the October27 incident retains its original
+stopped event and adds an output-received/not-full-success correction; all five
+stages remain settled, fees unchanged and holds zero. Interrupted incidents still
+show separately as stopped/new faults. No read markers or fee actions changed.
+No new source/model/image acquisition, report generation or translation ran.
+New detailed review metadata and durable no-evidence refusal have native offline
+proof, not a fresh live-provider sample. The Render build's npm summary reported
+two moderate/one high finding; exact advisory/reachability analysis remains for
+the Goal's dependency review, not an unverified clean-security claim.
 
 ### Reader follow-ups and remaining management boundary — October27 UTC
 
