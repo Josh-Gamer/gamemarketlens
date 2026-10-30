@@ -9,6 +9,7 @@ from string import Formatter
 
 import pytest
 from pypdf import PdfReader
+from test_publication_brief_appendix import body_text
 from test_publication_evidence_translation import localized
 
 from game_market_intel.publication.assets import AssetBundle
@@ -109,9 +110,11 @@ def test_guidance_preserves_scope_counts_time_and_exact_appendix(
             assert "note-original-" + section.key in layout.anchors
     pdf = PdfReader(io.BytesIO(data))
     text = "".join("".join(p.extract_text().split()) for p in pdf.pages)
+    # Running headers/footers interrupt extraction when an intact note spans pages.
+    body = "".join("".join(body_text(page).split()) for page in pdf.pages)
     for original_section in saved.report.sections:
         if original_section.limitation:
-            assert "".join(original_section.limitation.split()) in text
+            assert "".join(original_section.limitation.split()) in body
     assert ("Returntochapter" if language == "en" else "返回章") in text
     image_label = {"en": "Nogameimages", "zh-CN": "无游戏图片", "zh-TW": "無遊戲圖片"}
     assert image_label[language] in text

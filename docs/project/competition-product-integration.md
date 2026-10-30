@@ -3019,9 +3019,19 @@ new fetching or work. Console warnings/errors were zero.
 
 The external reader-repair-20261030 package retains149 receipt/XML/PDF/PNG files;
 manifest SHA256 a759415f079a43361018a0f34c244563d49384c506e6ca99d010d35556c09149.
-Git delivery, actual complete CI, deployment and hosted saved-report/PDF readback
-are the next gates at this checkpoint; no production change or live call is
-claimed here. C's separate draft and official-web boundary evidence are preserved.
+Material fe72e746 was delivered, but complete CI898 failed five cases after
+17,019 passed (two skipped); frontend/CLI/build gates were not reached. The two
+native-identity tests still expected raw fact IDs in the new concise PDF. Their
+replacement checks every readable fact/source reference, source and protected
+Evidence links, unchanged original exports, owner isolation and the full standalone
+fallback. Three guidance checks included running page frames inside cross-page
+originals; body-only extraction confirms each complete saved limitation unchanged.
+The five failures were reproduced before correction; all37 affected-file cases,
+Ruff/format and focused typing now pass. A formatting failure and an initial
+mypy import-root failure are retained as corrected local setup/assertion evidence.
+Corrected complete CI, deployment and hosted saved-report/PDF readback remain
+required. Production is still on d7774729; no live calls or production controls
+changed. C's separate draft and official-web boundary evidence are preserved.
 
 #### Planning-component evidence
 

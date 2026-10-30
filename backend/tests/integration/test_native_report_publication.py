@@ -79,6 +79,12 @@ def test_native_pdf_and_web_visual_have_no_implicit_igdb_identity(
     try:
         data = engine.render(publication, threading.Event(), owner_user_id=UUID(int=1))
         assert data.startswith(b"%PDF-")
+        standalone = "".join(
+            "".join(page.extract_text().split())
+            for page in PdfReader(io.BytesIO(data)).pages
+        )
+        for fact in result.report.structured_facts:
+            assert fact.fact_id in standalone and fact.source_id in standalone
     finally:
         engine.close()
 
@@ -111,8 +117,27 @@ def test_native_pdf_and_web_visual_have_no_implicit_igdb_identity(
             text = "".join("".join(page.extract_text().split()) for page in pdf.pages)
             for section in result.report.sections:
                 assert "".join(section.title.split()) in text
-            for fact in result.report.structured_facts:
-                assert fact.fact_id in text and fact.source_id in text
+            # Hosted concise PDFs use readable citations; exact identifiers remain
+            # in the protected saved Evidence view and unchanged original exports.
+            for index, fact in enumerate(publication.facts, 1):
+                source_row = next(
+                    s for s in publication.sources if s.key == fact.source
+                )
+                heading = (
+                    f"[F{index:02d}] {source_row.attribution} · {fact.qualifications}"
+                )
+                assert "".join(heading.split()) in text
+                assert "".join(fact.text.split()) in text
+            links = {
+                annotation["/A"]["/URI"]
+                for page in pdf.pages
+                for reference in page.get("/Annots", [])
+                if "/A" in (annotation := reference.get_object())
+                and "/URI" in annotation["/A"]
+            }
+            assert all(source_row.url in links for source_row in publication.sources)
+            origin = memory.report_runtime.config.expected_origin
+            assert f"{origin}/reports/{original.report.report_id}#evidence" in links
             image = await client.post(path + "/presentation", headers=headers, json={})
             assert image.status_code == 404
             assert image.headers["cache-control"] == "no-store"

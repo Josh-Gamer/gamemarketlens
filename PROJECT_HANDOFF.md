@@ -208,8 +208,10 @@ not an instruction to finish every file. Do not resume exhaustive review.
 The independent [saved-reader repair](docs/project/competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30)
 is the immediate delivery batch on codex/saved-reader-repair in ab-formal-adoption,
 based on ea8efb49. SC45-compatible appendix/gap grouping, original preservation,
-100%/200%/keyboard/reflow and PDF review pass locally; actual CI, deployment and
-normal saved-report export readback remain next. No C schema, live call, fee or
+100%/200%/keyboard/reflow and PDF review pass locally. Material fe72e746 reached
+main, but CI898 failed five stale PDF assertions; the original failures and
+37-case focused correction are retained at the evidence owner. Corrected complete
+CI, deployment and normal saved-report export readback remain next. No C schema, live call, fee or
 production control changed. C's protected draft on codex/c-phase-coverage has
 completed its separate official-web offline checkpoint; continue it after this
 reader batch's safe delivery, without repeating its valid evidence.
