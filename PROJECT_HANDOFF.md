@@ -206,15 +206,16 @@ not an instruction to finish every file. Do not resume exhaustive review.
 ## Current state and next steps
 
 The independent [saved-reader repair](docs/project/competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30)
-is the immediate delivery batch on codex/saved-reader-repair in ab-formal-adoption,
-based on ea8efb49. SC45-compatible appendix/gap grouping, original preservation,
-100%/200%/keyboard/reflow and PDF review pass locally. Material fe72e746 reached
-main, but CI898 failed five stale PDF assertions; the original failures and
-37-case focused correction are retained at the evidence owner. Corrected complete
-CI, deployment and normal saved-report export readback remain next. No C schema, live call, fee or
-production control changed. C's protected draft on codex/c-phase-coverage has
-completed its separate official-web offline checkpoint; continue it after this
-reader batch's safe delivery, without repeating its valid evidence.
+has reached its safe checkpoint: b19c1367 passed complete CI900 and is Live on
+the original Render service after one bounded manual deployment. A's saved
+Expedition33 reading/Evidence and actual51-page v32 PDF pass scoped readback;
+original report/image bytes and citations remain intact. CI898's failures and
+corrected diagnostics remain at the evidence owner. No C schema, paid work or
+production controls changed. Resume C's protected codex/c-phase-coverage draft
+in c-product-integration, reconcile this reader delivery without overwriting
+its later publication work, and reuse its completed official-web offline
+checkpoint. Continue final automatic-plan/source/model/fee and adoption gaps;
+do not reopen capacity tuning or repeat valid reader acceptance.
 
 1. The [October28 report-outcome/Steam repair](docs/project/queue-fairness-capacity.md#october28-saved-result-and-steam-follow-up--implementation-checkpoint)
    has reached its safe checkpoint on codex/report-outcome-handoff in

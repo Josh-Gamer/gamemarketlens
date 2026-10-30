@@ -3029,9 +3029,30 @@ originals; body-only extraction confirms each complete saved limitation unchange
 The five failures were reproduced before correction; all37 affected-file cases,
 Ruff/format and focused typing now pass. A formatting failure and an initial
 mypy import-root failure are retained as corrected local setup/assertion evidence.
-Corrected complete CI, deployment and hosted saved-report/PDF readback remain
-required. Production is still on d7774729; no live calls or production controls
-changed. C's separate draft and official-web boundary evidence are preserved.
+Corrected b19c1367 passed complete [CI900](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/41034308316):
+17,024 backend cases (two skipped),1,884 frontend and162 extension cases, both
+1,574-file typing targets, CLI/build/load and all required steps. CI899 was
+cancelled before tests to avoid duplicating this full run, not accepted.
+No automatic deploy appeared; one bounded manual deployment on the original
+service reached Live as dep-dbi6knoae00c73bcgv0g, with checksPass preserved.
+Readiness returned204/no-store at2026-10-30T10:00:20Z.
+
+A's existing October21 Expedition33 simplified report reopened normally with
+saved images; its exact language/revision Evidence link and canonical JSON view
+work. One actual downloaded v32 PDF has51 pages versus58 before; SHA256
+b6e3560e30d81a2c60dcf61a67f907d21955b2013e39cd171ff87293be204d61.
+The canonical report fingerprint, three image byte hashes, all48 fact and all
+claim references,33 original source URLs and545 internal destinations pass
+independent readback. Forty-six fact originals remain complete in PDF; two
+explicitly labelled excerpts match their complete Web originals. All51 pages
+received a pagination review, with full-size appendix/heading/excerpt checks.
+Diagnostic console encoding, cross-reference matching and a mistaken comparison
+of structured reader summaries with raw text were corrected and retained; no
+product rule changed. An optional live screenshot timed out; actual UI reads
+and downloaded-file proof remain valid. The external package retains these
+receipts and the reviewed PDF/contact sheets. This reader slice is safely
+delivered; no research, translation, source acquisition, migration or production
+control changed. C's protected draft and official-web evidence remain next.
 
 #### Planning-component evidence
 

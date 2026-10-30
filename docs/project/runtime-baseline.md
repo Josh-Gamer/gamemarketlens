@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**Reader code — October30,10:00UTC observation:** complete-CI900 b19c1367 is Live
+on the original service after one bounded manual deployment; checksPass remains.
+Readiness204/no-store and A's saved-report/Evidence/new51-page PDF readback pass.
+This updates reader presentation only, with no migration or control change;
+the October28 control readback below is not refreshed by this observation.
+The [reader receipt](competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30)
+owns exact deployment, preservation, visual evidence and diagnostic limitations.
+
 **Current controls — October28,16:44:18UTC independent readback:** SC45/r6po0076
 is adopted with exact catalog/ACL and retained-data conservation. Queue revision12
 restores original accepting/claiming; product6/model3, USD2 shared risk, PDF16s,
