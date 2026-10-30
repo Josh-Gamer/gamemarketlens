@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from game_market_intel.publication.appendix import excerpt
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.research_reports.strategy_figures import (
@@ -588,9 +589,17 @@ def evidence(layout: _Layout) -> None:
             size=11,
             display=True,
         )
-        layout.paragraph("Evidence ID: " + row.evidence_id, size=8)
+        if not layout.p.saved_evidence_url:
+            layout.paragraph("Evidence ID: " + row.evidence_id, size=8)
         layout.paragraph(row.attribution + " / " + row.nature, size=9)
-        layout.paragraph(row.source_url, size=8, url=row.source_url)
+        layout.paragraph(
+            _text(layout, "Original source", "查看原来源", "查看原來源")
+            if layout.p.saved_evidence_url
+            else row.source_url,
+            size=9,
+            url=row.source_url,
+            color=layout.accent,
+        )
         layout.paragraph(
             _text(layout, "Observed: ", "观察于：", "觀察於：")
             + reader_timestamp(row.observed_at)
@@ -605,10 +614,24 @@ def evidence(layout: _Layout) -> None:
             + row.reading_extent,
             size=8,
         )
-        layout.paragraph(row.statement, size=9)
-        layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
-        layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)
-        layout.paragraph("Content SHA-256: " + row.content_sha256, size=7)
+        excerpt(
+            layout,
+            row.statement,
+            size=9,
+            preserve=any(
+                row.evidence_id in item.finding.counterevidence
+                for item in value.findings
+            )
+            or any(
+                fact.key == row.original_fact_id
+                and (fact.translation_claims or fact.translation_reading)
+                for fact in layout.p.facts
+            ),
+        )
+        if not layout.p.saved_evidence_url:
+            layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
+            layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)
+            layout.paragraph("Content SHA-256: " + row.content_sha256, size=7)
         if isinstance(value, (CompetitionPresentation, SemanticPresentation)):
             from game_market_intel.publication.competition import evidence_returns
 

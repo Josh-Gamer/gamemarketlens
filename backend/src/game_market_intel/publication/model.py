@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from game_market_intel.public_links import public_link as public_link
+from game_market_intel.publication.appendix import validate_saved_evidence_url
 from game_market_intel.publication.copy import chapter_title, publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
@@ -59,7 +60,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v31"] = "gamemarketlens-joint-a4-v31"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v32"] = "gamemarketlens-joint-a4-v32"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -136,6 +137,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v29",
         "gamemarketlens-joint-a4-v30",
         "gamemarketlens-joint-a4-v31",
+        "gamemarketlens-joint-a4-v32",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -144,6 +146,7 @@ class Publication(Closed):
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
+    saved_evidence_url: str | None = None
     igdb_id: int | None
     canonical_sha256: str
     report_language: ReportLanguage | None = None
@@ -166,6 +169,8 @@ class Publication(Closed):
     @model_validator(mode="after")
     def complete_bounded_publication(self) -> Publication:
         expected_template = TEMPLATE_VERSION
+        if self.saved_evidence_url is not None:
+            validate_saved_evidence_url(self.saved_evidence_url, self.report_id)
         if self.template_version != expected_template:
             raise ValueError("Strategic publication template mismatch.")
         if self.strategy is not None:
@@ -507,6 +512,7 @@ def from_joint(
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None,
     news: PublicationNews | None = None,
+    saved_evidence_url: str | None = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
@@ -807,6 +813,7 @@ def from_joint(
         ),
         title=r.research_object.title,
         report_id=r.report_id,
+        saved_evidence_url=saved_evidence_url,
         igdb_id=bound_visual_game_id(value),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
         report_language=language,

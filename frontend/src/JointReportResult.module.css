@@ -23,4 +23,8 @@
 .result :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .result summary { cursor: pointer; padding-block: .5rem; }
 .observations { composes: card from "./ReportCard.module.css"; margin-block: 1.25rem; }
+.coverageTopics { list-style: none; margin: 1rem 0 0; padding: 0; }
+.coverageTopics section { display: flex; align-items: baseline; gap: .8rem; padding-block: .55rem; scroll-margin-top: 1rem; }
+.coverageTopics h4 { margin: 0; }
+.coverageTopics span { flex: none; white-space: nowrap; font-size: .8rem; color: var(--gml-muted); font-variant-numeric: tabular-nums; }
 .observations > summary { font-weight: 500; }

@@ -51,6 +51,7 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
 ) -> None:
     case = fixture(source_failure=True, ongoing=False)
     owner = Mock(spec=BffReportHistoryRuntime)
+    owner.config.expected_origin = "https://reports.example.test"
     current = context(case)
     guard = owner.authentication.session.mutation_guard
     guard.authorize.return_value = SessionMutationAuthorizationResult(
@@ -68,6 +69,7 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
     )
     owner.translation.read.return_value = SimpleNamespace(
         original=case.canonical,
+        saved=None,
         report=SimpleNamespace(presentation=presentation(case.canonical, "en")),
     )
     owner.saved_visual = None

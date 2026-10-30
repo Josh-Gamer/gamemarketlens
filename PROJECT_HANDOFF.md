@@ -205,6 +205,15 @@ not an instruction to finish every file. Do not resume exhaustive review.
 
 ## Current state and next steps
 
+The independent [saved-reader repair](docs/project/competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30)
+is the immediate delivery batch on codex/saved-reader-repair in ab-formal-adoption,
+based on ea8efb49. SC45-compatible appendix/gap grouping, original preservation,
+100%/200%/keyboard/reflow and PDF review pass locally; actual CI, deployment and
+normal saved-report export readback remain next. No C schema, live call, fee or
+production control changed. C's protected draft on codex/c-phase-coverage has
+completed its separate official-web offline checkpoint; continue it after this
+reader batch's safe delivery, without repeating its valid evidence.
+
 1. The [October28 report-outcome/Steam repair](docs/project/queue-fairness-capacity.md#october28-saved-result-and-steam-follow-up--implementation-checkpoint)
    has reached its safe checkpoint on codex/report-outcome-handoff in
    ab-formal-adoption. Full CI896 passed d7774729; CI894's stale test failures

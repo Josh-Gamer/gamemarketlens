@@ -261,6 +261,10 @@ def test_language_history_pdf_and_failure_retention(
             assert pdf.status_code == 200 and len(rendered) == 1
             assert rendered[0].report_language == selected.binding.language
             assert rendered[0].canonical_sha256 == selected.binding.canonical_sha256
+            assert rendered[0].saved_evidence_url == (
+                f"https://app.example.test/reports/{detail.report.report_id}"
+                f"?language=zh-TW&revision={first}#evidence"
+            )
             assert (
                 "%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87"
                 in pdf.headers["content-disposition"]

@@ -25,7 +25,7 @@
 .gml-report-body { min-width: 0; max-width: 78ch; }
 .gml-report-body > section:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .gml-report-section-heading { display: flex; gap: 1rem; align-items: baseline; }
-.gml-report-section-heading > span { font: 500 .8rem/1 var(--gml-font); font-variant-numeric: tabular-nums; color: var(--gml-cyan-deep); }
+.gml-report-section-heading > span { flex: none; white-space: nowrap; font: 500 .8rem/1 var(--gml-font); font-variant-numeric: tabular-nums; color: var(--gml-cyan-deep); }
 .gml-report-section-heading h3 { margin-top: 0; }
 .gml-report-status { color: var(--gml-muted); font-size: .78rem; }
 .gml-report-limitation { padding: 1rem 1.2rem; border-left: 3px solid #d0ad77; background: #f5efe3; font-size: .9rem; }

@@ -20,8 +20,9 @@ from analysis, and see where the available evidence is incomplete.
 - Read fourteen-section reports with sources, coverage and limitations.
 - Save research and reopen it from your Library without repeating model work.
 - Read English, Simplified Chinese and Traditional Chinese versions of the same
-  research, and download a complete PDF. Adding or retrying a language version
-  is a separate explicit model operation; switching saved versions is not.
+  research, and download a PDF with a concise appendix and links to protected
+  saved Evidence. Adding or retrying a language version is a separate explicit
+  model operation; switching saved versions is not.
 - Use the optional browser extension to submit a permitted same-game Steam page.
 - With separately granted administrator access, inspect incidents and fees,
   manage account allowances, and acknowledge notifications without changing

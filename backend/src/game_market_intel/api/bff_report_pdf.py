@@ -26,6 +26,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.publication.appendix import saved_evidence_url
 from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.durable_artwork_pdf import DurablePdfArtwork
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
@@ -167,6 +168,16 @@ def _pdf(
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
+                saved_evidence_url=saved_evidence_url(
+                    runtime.config.expected_origin,
+                    report_id,
+                    selection.language
+                    if selection
+                    else projected.json_export.descriptor.report_language,
+                    translated.saved.attempt_id
+                    if translated is not None and translated.saved is not None
+                    else None,
+                ),
                 news=(
                     PublicationNews(
                         report_id=report_id,

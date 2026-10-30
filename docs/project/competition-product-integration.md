@@ -2993,6 +2993,36 @@ No DNS, certificate, session or security setting changed. A recurrence needs a
 bounded timestamped browser network/TLS observation correlated with Auth0 events;
 repeated login attempts and bypassing certificate checks are not a remedy.
 
+#### Saved-reader appendix and repeated gaps — October30
+
+This independent SC45-compatible repair uses the existing A/B path; it does not
+include C's unpublished schema, collection or budgets. PDF v32 condenses identical
+saved notes and eligible long opening excerpts, with source links and an owner-
+protected Evidence link bound to the selected saved language/revision. Without a
+valid hosted link, the full appendix remains. Full translated originals,
+counterevidence, qualifications, citation/return destinations and immutable
+canonical bytes are preserved. The claim-index heading reserves its introduction
+and first claim together. Web and PDF combine only adjacent empty leaf topics
+with identical saved reasons; existing findings, different reasons and unknown
+analysis stay separate. Every chapter number and contents destination remains.
+
+Local feedback:154 distinct backend cases pass across the scoped runs,13 frontend
+cases pass, as do frontend typing, changed-file Ruff/format and15-file focused
+mypy. Original assertion/fixture/template failures and their corrected reruns are
+retained. Complete local suites/build are NOT RERUN — actual material CI-owned.
+Three-language dense synthetic PDFs shrink from30/31/31 to26 pages; this is not a
+production-size prediction. All78 concise pages were visually reviewed, then the
+claim-index repair's affected pages were reviewed again. Actual100%/200%, keyboard
+navigation, three-language320/390/640 reflow and light/dark reading passed. The
+same-page repeated Evidence-link defect found during review is corrected without
+new fetching or work. Console warnings/errors were zero.
+
+The external reader-repair-20261030 package retains149 receipt/XML/PDF/PNG files;
+manifest SHA256 a759415f079a43361018a0f34c244563d49384c506e6ca99d010d35556c09149.
+Git delivery, actual complete CI, deployment and hosted saved-report/PDF readback
+are the next gates at this checkpoint; no production change or live call is
+claimed here. C's separate draft and official-web boundary evidence are preserved.
+
 #### Planning-component evidence
 
 The focused automatic-planning and existing binding/admission/collection/budget/

@@ -80,7 +80,9 @@ not retry collection.
 
 Read the report alongside its coverage and limitations. Use the contents to move
 between chapters and citation controls to inspect **Evidence**, source records
-and original text. **Evidence available** means supporting material exists, not
+and original text. Adjacent empty topics with the same saved reason share one
+explanation; each topic keeps its contents link. Different reasons and retained
+findings remain separate. **Evidence available** means supporting material exists, not
 that every conclusion has been independently verified.
 
 Expand **Evidence limits and checks** when you need sample counts, missing
@@ -180,8 +182,15 @@ exists, it is included with that report's version.
 PDF exports the selected saved language and revision. For an older original
 without a recorded language or saved translation, **Download original PDF**
 preserves its original content and source languages. Translated passages retain
-access to exact originals in the PDF appendix. Changing interface language alone
-does not translate the download.
+access to exact originals in the PDF appendix. Hosted PDFs shorten eligible long
+entries to labelled opening excerpts and link to the same saved report's
+**Evidence** view, including its language and saved translation revision.
+Counterevidence, translated originals and qualifications remain available in the
+PDF. Source links identify the original publisher; their current page may differ
+from the retained snapshot. Saved Evidence requires normal owner sign-in and is
+unavailable after the report is deleted. Canonical exports retain exact fields.
+An offline export without a valid saved-report link keeps the full appendix.
+Changing interface language alone does not translate the download.
 
 Export does not rerun research, refresh facts, call a model or use another report
 slot. On the durable-artwork runtime, the report task prepares permitted Web/PDF

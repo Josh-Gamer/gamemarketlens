@@ -16,9 +16,11 @@ from reportlab.pdfbase import pdfmetrics  # type: ignore[import-untyped]
 from reportlab.pdfbase.ttfonts import TTFont  # type: ignore[import-untyped]
 from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 
+from game_market_intel.publication import appendix_facts, coverage_groups
 from game_market_intel.publication.assets import AssetBundle, SafeImage
 from game_market_intel.publication.copy import publication_text
 from game_market_intel.publication.dates import reader_timestamp
+from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.model import (
     MAX_PAGES,
@@ -935,7 +937,13 @@ class _Layout:
                 destination="reading-notes",
                 after=16,
             )
+        gaps = coverage_groups.groups(self.p)
         for i, section in enumerate(self.p.sections, 1):
+            coverage_group = gaps.get(section.key)
+            if coverage_group is not None:
+                if section is coverage_group[0]:
+                    coverage_groups.draw(self, coverage_group, i)
+                continue
             if self.p.strategy is not None and any(
                 figure.section == section.key for figure in self.p.strategy.figures
             ):
@@ -1138,6 +1146,7 @@ class _Layout:
                 color=self.accent,
                 destination="reading-notes-overview",
             )
+        appendix_facts.introduction(self)
         strategy_evidence(self)
         news_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
@@ -1160,7 +1169,8 @@ class _Layout:
                 display=True,
                 after=4,
             )
-            self.paragraph(source.key, size=8.5, color="#536A79", after=4)
+            if not self.p.saved_evidence_url:
+                self.paragraph(source.key, size=8.5, color="#536A79", after=4)
             self.paragraph(
                 source.scope + self.copy("; retrieved ") + source.retrieved_at,
                 size=9,
@@ -1175,44 +1185,44 @@ class _Layout:
         )
         for block in self.p.outcomes:
             self.block(block)
-        for section in self.p.sections:
-            if section.reader_notes and section.limitation:
-                self.ensure(80)
-                self.anchor("note-original-" + section.key)
-                self.paragraph(
-                    self.copy("Original saved note / ") + section.title,
-                    size=11,
-                    display=True,
-                    keep_after=45,
-                )
-                self.paragraph(section.limitation, size=10, color="#536A79", after=7)
-                self.paragraph(
-                    self.copy("Return to chapter note"),
-                    size=9,
-                    color=self.accent,
-                    destination="note-reading-" + section.key,
-                    after=14,
-                )
-        self.paragraph(
-            self.copy("Claim index / original ownership"),
-            size=14,
-            display=True,
-            keep_after=70,
-        )
-        self.paragraph(
-            self.copy(
+        appendix_facts.original_notes(self)
+        claim_intro = (
+            reading_label(
+                self.p.report_language,
+                "Use these references to trace each observation to its chapter "
+                "and sources. Complete originals and exact technical fields "
+                "remain in saved Evidence.",
+                "通过下列引用核对各项观察所属章节和来源。"
+                "完整原文及确切技术字段保留在已保存的 Evidence。",
+                "透過下列引用核對各項觀察所屬章節和來源。"
+                "完整原文及確切技術欄位保留在已儲存的 Evidence。",
+            )
+            if self.p.saved_evidence_url
+            else self.copy(
                 "Each saved claim retains its ID, classification, chapter and exact "
                 "fact/source mapping. Structured observations use reader projections; "
                 "their exact fields follow below. Original claim strings remain in "
                 "the canonical JSON and Evidence view."
-            ),
-            size=10,
+            )
         )
+        first_claim = 100 if self.p.claims else 0
+        self.paragraph(
+            self.copy("Claim index / original ownership"),
+            size=14,
+            display=True,
+            keep_after=len(_lines(claim_intro, WIDTH, 10)) * 14.6 + 11 + first_claim,
+        )
+        self.paragraph(claim_intro, size=10, keep_after=first_claim)
         for claim in self.p.claims:
             self.ensure(100)
             self.anchor(claim.key)
             self.paragraph(
-                f"[{self.citations[claim.key]}] {claim.key} / {claim.classification}",
+                f"[{self.citations[claim.key]}] "
+                + (
+                    evidence_text(self.p.report_language, claim.classification)
+                    if self.p.saved_evidence_url
+                    else f"{claim.key} / {claim.classification}"
+                ),
                 size=9,
                 color=self.accent,
                 after=4,
@@ -1239,6 +1249,9 @@ class _Layout:
                 )
                 self.paragraph(claim.original_text, size=10, keep_after=25)
                 self.translation_return(claim.key)
+            if self.p.saved_evidence_url:
+                appendix_facts.references(self, (*claim.facts, *claim.sources))
+                continue
             for key in (*claim.facts, *claim.sources):
                 self.paragraph(
                     f"[{self.citations[key]}] {key}",
@@ -1248,6 +1261,9 @@ class _Layout:
                     after=3,
                 )
         for fact in self.p.facts:
+            if self.p.saved_evidence_url:
+                appendix_facts.fact_entry(self, fact)
+                continue
             claim_mapping = ", ".join(
                 f"[{self.citations[key]}] {key}" for key in fact.claims
             ) or self.copy("Evidence only; not selected as a claim")
@@ -1294,7 +1310,8 @@ class _Layout:
                 self.translation_return(key)
             if fact.translation_reading:
                 self.translation_return(fact.key)
-        self.new_page()
+        if not self.p.saved_evidence_url:
+            self.new_page()
         self.heading(self.copy("Publication & provenance"), key="publication")
         for label, value in (
             ("Original research", reader_timestamp(self.p.generated_at)),

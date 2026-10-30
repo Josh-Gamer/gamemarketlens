@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
+import { ReportEvidenceRoute } from "./ReportEvidenceRoute";
+import { CoverageGroup, coverageGroups } from "./presentation/JointCoverageGroups";
 import { ReadingNotes, analysisReadingNotes, translationReadingNotes } from "./presentation/ReportReadingNotes";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { ReportTime } from "./presentation/ReportTime";
@@ -70,6 +72,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode;
     pdfSelection?: ReportLanguageSelection; pdfReady?: boolean; originalPdf?: boolean }) {
   const t = useUiCopy();
+  const routed = useInRouterContext();
   const [tab, setTab] = useState("report");
   const [factId, setFactId] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -114,9 +117,15 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     return () => { cancel(); unregister(); };
   }, [value, enabled, workflow]);
   const r = value.report, facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
+  const gapGroups = coverageGroups(value, r.sections, strategy.data?.analysis,
+    !strategyEnabled || !!strategy.data && !strategy.busy && !strategy.unconfirmed &&
+      !["reserved", "running", "uncertain"].includes(strategy.data.state));
   const jump = (id: string) => {
     const target = document.getElementById(id);
-    target?.focus(); target?.scrollIntoView({ block: "start" });
+    target?.focus({ preventScroll: true });
+    (target?.closest("[data-coverage-group]") ?? target)?.scrollIntoView({
+      block: "start", behavior: "instant",
+    });
   };
   async function original(kind: "json" | "markdown" | "pdf") {
     if (!enabled || pendingRead.current || download.busy || !workflow.current() ||
@@ -163,6 +172,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         area="export" recoveryFocusId={idPrefix + "-pdf"} />
     </ReportHeader>
     {before}
+    {routed && <ReportEvidenceRoute reportId={r.report_id} enabled={strategyEnabled}
+      view={tab} select={setTab} tabId={idPrefix + "-tab-evidence"} />}
     {translationNotice}
     {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
       <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
@@ -211,7 +222,11 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
         </UiElement>
-        <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
+        <div className="gml-report-body">{r.sections.map((s, index) => {
+          const group = gapGroups.get(s.section_id);
+          if (group) return group[0] === s ? <CoverageGroup key={s.section_id} sections={group}
+            start={index} prefix={idPrefix} language={strategyLanguage} title={sectionTitle} /> : null;
+          return <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
           {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
@@ -244,7 +259,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               </article>; })}
           </details>}
           </NewsOriginalNotes>
-        </section>)}</div>
+        </section>; })}</div>
       </div>}
       {tab === "evidence" && <>
         {news.data?.news && <NewsEvidenceSection value={news.data.news} language={strategyLanguage} prefix={idPrefix}
