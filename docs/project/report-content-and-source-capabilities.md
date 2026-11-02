@@ -1461,8 +1461,10 @@ remain recorded. This covers browser/AX/keyboard, not a native screen-reader app
 The466-file/
 60488158-byte web-admin-entry-20261102 receipt independently rehashes to manifest
 4c1dc20f68858a17a559af087e9e6215aa59ec8049a5a70f25c8bbfb57973a68.
-Supplier USD receipt ownership/late lookup and normal Git/CI/adoption remain
-open: the whole fee gap is NOT closed. Browser follow-up evidence is retained in
+At this offline checkpoint, supplier USD receipt ownership/late lookup and
+Git/CI/adoption remained open. Later delivery/schema receipts below supersede
+that delivery status; the whole live fee gap is still NOT closed. Browser follow-up
+evidence is retained in
 the adjacent nine-file/381975-byte web-admin-reading-20261102 receipt, including
 its exact fixture; manifest SHA256
 e01d5c417c43070886033bfcbf7162e223c12b4c514186a578d3fdc6dc1c37d2.
@@ -1929,24 +1931,61 @@ downstream CLI/UI steps did not run. Explicit SC48 capability sets and the79-ste
 linear chain are corrected without changing historical hashes or runtime gates.
 All70 affected cases and three-file format/lint pass; source-backed typing passes
 1,062 files. The initial test-only typing invocation lacked its source roots and
-remains a diagnostic failure. Corrected actual CI and deployment remain required.
+remains a diagnostic failure. Correction69a98816 passes actual CI908
+(run41506809190): both1,940-file typing targets,20,421 backend tests/4 skips,
+format/lint, CLI and the required gate. Unchanged frontend/extension evidence is
+reused from complete CI906; CI908 correctly skips those scopes. The exact corrected
+SHA then deploys automatically on the original Render service. See the linked
+runtime baseline and window receipt for subsequent migration/recovery outcomes.
 
-The production preflight independently confirms the existing SC45 catalog and
-queue; the [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
-owns those dated values. Original preflight failures preserve the mistaken
-backend-TLS check, unavailable driver attribute, omitted-default parameter check
-and missing migration-role selection. Nine synthetic checks and corrected
-read-only migration/operator verification pass; no grant, write or outage occurred.
-The exact proposed SC45-to-SC48 chain adds13 private tables and96 functions:
-25 existing-runtime interfaces,9 operator interfaces and62 internal functions.
-It replaces79 distinct existing bodies, adds two assessed ledger columns and
-column SELECT only to the existing NOLOGIN operator-function owner; no login role
-or runtime direct-table grant is added. Per-step inventory and all signatures are
-retained in final-c-plan-audit-20261102/sc45-to-sc48-scope.json. Production window
-rehearsal, independent successor readback and recovery remain prerequisites.
-No production allocation value or budget increase is selected. Receipts remain
-in final-c-plan-audit-20261102/continuing-allowance, ci907-regression-alignment and
-private-neon-access-20261103. C activation and real-report acceptance remain open.
+The exact SC45-to-SC48 chain is now adopted:13 private tables and96 functions
+(25 existing-runtime interfaces,9 operator interfaces,62 internal),79 replaced
+existing bodies, two assessed ledger columns and column SELECT only to the
+existing NOLOGIN operator-function owner. No login role or runtime direct-table
+grant is added. Inventory/signatures remain in
+final-c-plan-audit-20261102/sc45-to-sc48-scope.json; the
+[runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+owns current schema, deployment and original-control restoration values.
+
+The original preflight failures preserve the mistaken backend-TLS check,
+unavailable driver attribute, omitted-default parameter check, missing migration-
+role selection and incorrect rejection of a legitimately nullable global limit.
+Corrected restricted-role/TLS/read-only checks and18 paired cost-shape checks
+pass without changing that limit. An initial isolated chain had an unconfigured
+fixture; configured and nullable-limit successors each pass six atomic rollback,
+commit/readback, all-synthetic-row conservation, restore and stale-CAS cases.
+All task containers are stopped. No custom network or dependency was added.
+
+The first30-minute window closed admission at database19:35:24UTC. Its executor
+hit the360s outer cap during atomic_upgrade; independent SC45 catalog,91-table
+digests and zero activity confirmed rollback. Same-code service and original
+admission restored at queue revision14. The first failed receipt is retained,
+not overwritten or relabelled a database lock timeout. Its exact active SQL is
+unknown. A separate isolated profile counted1,046 serialized upgrade queries;
+20 later read-only SELECT1 samples measured median0.313s andP950.629s. This
+identified an inadequate overall time allowance, not the past statement's cause.
+
+The separately frozen successor window keeps30 minutes, SQL10s/lock3s and all
+scope/safety controls, with a900s executor and at least1,200s window time before
+migration. Thirty-two guard/redaction/SQLSTATE checks and an instrumented native
+rollback replay pass. The real successor completes in481.059s; upgrade alone is
+351.523s across the same1,046 queries. All1,381 pre/upgrade/post queries have zero
+SQL errors and maximum observed statement round-trip0.984s. Fresh target catalog/
+ACL, unchanged permitted old-row digests and inactive new controls pass after
+commit. Service startup/readiness and independent original-control restoration
+pass, ending at queue revision16. Existing rows, limits and historical fees are
+preserved within the explicitly checked scope;29 restricted account/report tables
+are not covered by the production digest proof. Normal saved reopen remains
+pending the expired account login. New supplier state and C are inactive; there
+were no model/source calls or monetary/supplier allocation increases.
+
+The two windows, timing traces, scripts and independent receipts are retained in
+final-c-plan-audit-20261102/sc45-sc48-window and sc45-sc48-timed-window. Local and
+server/database clocks are preserved separately. Existing live limits and the
+original full offline conservation evidence remain valid; this compatible
+migration does not close C configuration, real token/quality, owned Tavily
+reconciliation or normal-account acceptance. No production allocation value,
+USD14 daily policy or new paid C sample is approved by this adoption.
 
 ### Bounded Tavily provider probe — November2
 

@@ -4,25 +4,35 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Compatible C code — November2,18:33UTC observation:** complete-CI9060499cfed
-is Live on the original service through automatic deployment
-`dep-dbkdc2qjnfac7382b05g`; independent readiness returns204 at18:34:26UTC.
-This code rollout changes no database or policy and does not activate C.
-The [C receipt](report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
-owns successor delivery and its remaining gates. The October30 saved-report,
-Evidence and51-page PDF acceptance remains valid within its original
+**Current compatible code and SC48 adoption — November2 UTC:** CI908-tested
+`69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as
+`dep-dbke65hsrm7s73ep92qg`. After SC45-to-SC48 migration and independent catalog/
+ACL readback, the same code resumed Live as `dep-dbkessnb9u1s73bsiu6g`.
+Readiness is204/no-store at20:12:44 localUTC; server logs confirm durable
+submission and worker startup. The database is r6wa0079 /
+gml-security-v48-continuing-web. The
+[C receipt](report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
+owns exact scope, first failed window, corrected timing and final recovery.
+
+**Original controls restored — November2,20:13:42 localUTC independent readback:**
+queue revision16 is accepting/claiming,20 maximum nonterminal,6 progressing,
+20 accepted/minute,3 accepted/owner/minute,1800s waiting,30s lease and10-item recovery.
+Cost policy/hash, original nullable global limit and spent706299780 nanoUSD are
+unchanged; held/active are zero and max_active remains3. Fresh preflight separately
+confirmed model3/USD2 shared risk, daily5/8/USD10 and unchanged A/B all_admitted
+revision12. The migration conserves fingerprints for91 permitted predecessor
+tables;29 restricted account/report tables are outside this production digest
+proof. Isolated all-row conservation retains its own scope. New supplier state
+is inactive, C remains off, and no source/model call or budget increase ran.
+Saved-report reopen after recovery awaits normal login: the prior session expired
+and its password was not autofilled. Prior October30 saved-report, Evidence and
+51-page PDF acceptance remains valid within its original
 [reader scope](competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30).
+Local and database/server clocks differ by about one minute; the receipts preserve
+separate timestamps. Database adoption does not complete C activation or live
+quality/accounting acceptance.
 
-**Limited read-only preflight — November2,18:58:19UTC database observation:**
-SC45/r6po0076 matches its exact compact catalog. Existing migration/operator
-identities and read-only guards pass. Queue revision12 is accepting/claiming,
-20 maximum nonterminal,6 progressing,20 accepted/minute,3 accepted/owner/minute,
-1800s maximum waiting,30s lease and10-item recovery batch. No production write
-or role/grant change occurred. This limited read does not refresh account/model/
-fee/PDF values or the older zero-occupancy observation below; all receipts and
-original preflight failures remain with the linked C adoption evidence.
-
-**Current controls — October28,16:44:18UTC independent readback:** SC45/r6po0076
+**Historical controls — October28,16:44:18UTC independent readback:** SC45/r6po0076
 is adopted with exact catalog/ACL and retained-data conservation. Queue revision12
 restores original accepting/claiming; product6/model3, USD2 shared risk, PDF16s,
 all_admitted revision12 and account/source/session limits remain unchanged.

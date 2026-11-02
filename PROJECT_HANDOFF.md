@@ -532,12 +532,18 @@ inactive. The
 now has restricted SC48 migration/rollback, exact consumer/ACL/data readback,
 rolling-credit/unknown-fee checks and a saved full-worker result. Corrected
 read-only verification of that same batch passes; original verifier failures
-remain. SC48 material fba27138 is pushed; CI907 exposes three stale successor
-expectations after20,418 backend passes. Their correction passes70 targeted cases
-and source-backed typing; corrected actual CI/deployment remain. Limited
-production preflight passes with no writes; the runtime baseline owns its values.
-Finish the exact migration/recovery window, continuing allocation and minimal
-approved C live acceptance; do not repeat valid old checks or raise budgets.
+remain. Correction69a98816 passes actual CI908 and automatic deployment; SC48
+is now adopted with exact catalog/ACL and91-table permitted-row readback. The first
+360s outer-timeout window rolled back and fully restored; measured serial-query
+latency justified one separately frozen900s successor, which passed without SQL
+errors or relaxed SQL/lock limits. Service/worker/readiness and original admission
+restore pass; the runtime baseline owns current revision16 controls. Saved-report
+reopen awaits normal login. The existing private receiver retains both connections
+in memory; do not close it or recollect merely for a code revision. Finish C's
+continuing supplier allocation, minimal explicitly approved paid sample and
+normal-account/quality/fee acceptance; no C activation, USD14 budget or new paid
+sample was authorized by the migration. Reuse valid evidence; do not repeat the
+migration, foundations or capacity tuning.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery
@@ -580,8 +586,9 @@ are now reconciled into this protected C draft, preserving v33/audience/play.
 The [local reconciliation receipt](docs/project/report-content-and-source-capabilities.md#october30-main-reader-reconciliation-into-c)
 owns the scoped tests, visual review and preserved failures. The approved main
 reconciliation and C material delivery above supersede its old ea8efb49 draft
-base. Whole-C CI, continuing allowance and adoption remain open. No production
-control, schema or paid call changed in the reconciliation. Preserve unrelated
+base. Current complete-CI and schema adoption are recorded above; continuing
+allocation and formal C acceptance remain open. No production control, schema or
+paid call changed in the reconciliation. Preserve unrelated
 drafts and the retained one-time stash; do not repeat the authorized archive.
 The current fixture is rebuilt; old lost evidence remains explicitly historical.
 Do not repeat valid checks or expand capacity tuning.
