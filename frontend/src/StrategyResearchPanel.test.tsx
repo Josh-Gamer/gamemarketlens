@@ -6,6 +6,31 @@ import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import type { StrategyData } from "./strategyWire";
 import receipt from "./test/strategy-http.json";
 const workflow = { current: () => true, onInvalidation: () => () => undefined };
+
+it.each([false, true])("waits for the PDF target and preserves an intervening reading focus: %s", async moveFocus => {
+  let finish!: () => void;
+  function Host() {
+    const [unconfirmed, setUnconfirmed] = useState(true);
+    const [ready, setReady] = useState(false);
+    finish = () => setReady(true);
+    return <><button id="delayed-pdf" disabled={!ready}>PDF</button><button>Continue reading</button>
+      <SavedStrategyReadError language="en" enabled area="export" recoveryFocusId="delayed-pdf" recoveryReady={ready}
+        state={{ data: initial(), busy: false, unconfirmed, requestId: undefined, failureCode: "network_unavailable",
+          refresh: async () => { setUnconfirmed(false); } }} />
+    </>;
+  }
+  render(<Host />);
+  const retry = screen.getByRole("button", { name: "Retry" });
+  retry.focus(); fireEvent.click(retry);
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  const pdf = screen.getByRole("button", { name: "PDF" });
+  expect(pdf).toBeDisabled();
+  const reading = screen.getByRole("button", { name: "Continue reading" });
+  if (moveFocus) reading.focus();
+  act(() => finish());
+  expect(pdf).toBeEnabled();
+  expect(moveFocus ? reading : pdf).toHaveFocus();
+});
 vi.mock("./reportWorkflow", () => ({ useReportWorkflow: () => workflow }));
 
 function initial(): StrategyData {

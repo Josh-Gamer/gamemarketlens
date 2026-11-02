@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
@@ -35,9 +35,10 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
         session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-10-08T00:00:00Z",
         last_seen_at: "2026-10-08T00:00:00Z", idle_expires_at: "2026-10-08T00:30:00Z",
         absolute_expires_at: "2026-10-08T04:00:00Z" } }));
+    if (path === "/api/v1/reports/" + id + "/commercial") return Promise.resolve(envelope({
+      report_id: id, original_sha256: detail.artifacts.json.sha256, commercial: null }));
     if (path === "/api/v1/reports/" + id + "/news") return Promise.resolve(envelope({
-      report_id: id, original_sha256: detail.artifacts.json.sha256, news: null
-    }));
+      report_id: id, original_sha256: detail.artifacts.json.sha256, news: null }));
     if (path === "/api/v1/reports/" + id + "/strategy") return Promise.resolve(envelope(invalid ?
       { ...data, analysis: { ...projection, version: "unknown" } } : data));
     if (path === "/api/v1/reports") return Promise.resolve(envelope(historyPage([detail])));
@@ -56,10 +57,12 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
     </AccountSessionBoundary></InterfaceLanguageProvider>;
     const rendered = render(view("first"));
     const inspect = { en: "Inspect candidate decisions and source basis", "zh-CN": "查看候选去留与来源依据", "zh-TW": "查看候選去留與來源依據" }[language];
-    fireEvent.click(await screen.findByRole("button", { name: inspect }));
+    const comparison = within(rendered.container.querySelector("#b-competitor_comparison") as HTMLElement);
+    fireEvent.click(await comparison.findByRole("button", { name: inspect }));
     await waitFor(() => expect(document.activeElement?.id).toBe("b-strategy-competition-discovery"));
     const back = { en: "Return to comparison scope", "zh-CN": "返回比较范围", "zh-TW": "返回比較範圍" }[language];
-    fireEvent.click(screen.getAllByRole("button", { name: back })[0]);
+    const evidence = within(rendered.container.querySelector("#b-strategy-competition-discovery") as HTMLElement);
+    fireEvent.click(evidence.getAllByRole("button", { name: back })[0]);
     await waitFor(() => expect(document.activeElement?.id).toBe("b-competitor_comparison"));
     const pdf = rendered.container.querySelector<HTMLButtonElement>("#b-pdf")!;
     expect(pdf).toBeEnabled();
@@ -67,7 +70,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
     invalid = true;
     rendered.rerender(view("unknown"));
     const notice = { en: "PDF is unavailable until this read succeeds", "zh-CN": "读取成功后可下载 PDF", "zh-TW": "讀取成功後可下載 PDF" }[language];
-    await screen.findByText(new RegExp(notice));
+    await within(rendered.container.querySelector("header")!).findByText(new RegExp(notice));
     expect(rendered.container.querySelector("#b-pdf")).toBeDisabled();
     expect(fetcher.mock.calls.every(([input]) => !String(input).includes("/execute"))).toBe(true);
     rendered.unmount();

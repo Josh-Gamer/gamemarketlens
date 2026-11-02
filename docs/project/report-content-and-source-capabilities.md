@@ -1827,6 +1827,38 @@ blocked by the tool review limit and is NOT claimed. Corrected actual CI is stil
 required. The earlier C frontend/extension gates never ran; a backend-only
 follow-up does not close those gates, which require the final complete C run.
 
+CI904 was cancelled early in favor of complete workflow-dispatch CI905 at
+361491a1. CI905 passes both full typing targets,20,399 backend tests/4 skips and
+CLI, but fails24 frontend cases/2,019 pass. The failures were stale commercial
+read/PDF-selection fixtures and ambiguous global fee-label assertions. Build
+and extension steps did not run. Corrected affected tests also exposed a real
+focus race: analysis recovery consumed its focus return while PDF still awaited
+other saved reads. Recovery now waits for the unchanged PDF availability guard
+and preserves a user-selected reading focus. The paired deterministic regression
+fails before the fix and passes afterward; permissions and export guards stay.
+
+Local eight-file run passes85/86, with one remaining5-second commercial-reader
+query timeout. Scoping that case to its TOC/header resolves all8 owning-file
+cases in3.99 seconds. Earlier3/2/2-failure local runs and the original focus
+failure remain preserved. Cost review scoped repeated report queries and added
+explicit saved-read fixtures. Only the measured5.234-second StrictMode route
+roundtrip receives a local5-to10-second budget; one PDF artwork wait increases
+from1 to3 seconds after scoped-query/fixture repair still exceeded1 second.
+No runner concurrency, retry, assertion or production timeout was relaxed.
+Final frontend typecheck passes. The complete corrected suite/build remains
+CI-owned, not claimed from these focused results.
+
+Chrome offline acceptance confirms en/zh-CN/zh-TW saved-read messages, keyboard
+retry, delayed PDF focus and preservation of focus moved to the summary. Actual
+CSS320/390/640 widths have no horizontal overflow or clipped affected controls;
+no console warnings/errors were captured. Real200% was not independently
+verified in this interaction-only slice and is not claimed; prior unchanged
+layout/PDF evidence is reused. The original English640 capture had already
+recovered; the separately retained fresh-page capture proves the waiting state.
+Temporary viewport overrides were reset. Receipt: final-c-plan-audit-20261102/
+ci905-frontend, including failed runs, focused correction and browser-focus.
+No database, supplier or model operation was made by this correction.
+
 The [token-counting contract](https://developers.openai.com/api/docs/guides/token-counting)
 includes request/schema overhead and nonvisible output. No local tokenizer is
 installed; no installation, token-count API or model call was made. The prior
@@ -1854,6 +1886,22 @@ existing account/global monetary caps remain independently enforced. Exact
 configuration, paired expiry/revocation/unknown-cost checks and native catalog
 readback are required before this gap is marked closed. No production setting,
 provider call, new budget or supplier subscription was changed by this read.
+
+The November3 implementation draft adds an explicit PAYGO-v2 rolling24-hour
+application allocation with no policy end date. Finite-v1 bytes and dates remain
+unchanged; new quotes still bind the exact policy and original execution deadline.
+Known terminal credit use ages from the later completion/verification; unfinished
+calls and unknown credits remain occupied across revisions. Monetary unknowns and
+historical over-quote blocks do not age out with this supplier-credit window.
+All82 related offline cases and source-plus-two-test typing (1,058 files) pass.
+Initial test formatting, a nonexistent test selection, a helper-name import clash
+and two adapter typing errors are retained with their corrections. SQL admission,
+append-only operator transitions, compatible successor catalog/consumer checks
+and native migration/rollback/conservation proof remain REQUIRED, not passed.
+The intended SQL change reuses the existing allowance table and two private
+functions; a newly authorized continuing revision must not silently convert an
+old finite grant. No production allocation value or budget increase is selected.
+Evidence remains in final-c-plan-audit-20261102/continuing-allowance.
 
 ### Bounded Tavily provider probe — November2
 

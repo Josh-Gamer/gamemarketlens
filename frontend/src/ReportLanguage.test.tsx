@@ -137,9 +137,12 @@ it("reopens a saved translation without POST and verifies the canonical original
   const pdf = new TextEncoder().encode("%PDF-1.7 synthetic translated PDF");
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input); reads.push({ path, method: init?.method ?? "GET" });
+    if (path === "/api/v1/reports/" + id + "/commercial") {
+      expect(init?.method).toBe("GET"); expect(init?.body).toBeUndefined();
+      return json({ report_id: id, original_sha256: saved.artifacts.json.sha256, commercial: null });
+    }
     if (path === "/api/v1/reports/" + id + "/news") return json({
-      report_id: id, original_sha256: saved.artifacts.json.sha256, news: null
-    });
+      report_id: id, original_sha256: saved.artifacts.json.sha256, news: null });
     if (path === "/api/v1/reports/" + id + "/strategy") return json({
       report_id: id, original_sha256: saved.artifacts.json.sha256, state: "closed",
       attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null
@@ -157,7 +160,7 @@ it("reopens a saved translation without POST and verifies the canonical original
     expect(path).toBe("/api/v1/reports/" + id + "/pdf?language=zh-CN&revision=00000000-0000-0000-0000-000000000001");
     return new Response(pdf, { headers: {
       "Content-Type": "application/pdf", "Content-Length": String(pdf.length), "X-GML-Strategy-SHA256": "none",
-      "X-GML-News-SHA256": "none",
+      "X-GML-News-SHA256": "none", "X-GML-Commercial-Selection": "none",
       "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
       "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store"
     } });
@@ -175,7 +178,9 @@ it("reopens a saved translation without POST and verifies the canonical original
   </AccountSessionBoundary>;
   const view = render(content(true));
   await screen.findByText(/已保存的 AI 译文保留原文和引用/);
-  fireEvent.click(screen.getByRole("button", { name: "下载 PDF" }));
+  const downloadButton = screen.getByRole("button", { name: "下载 PDF" });
+  await waitFor(() => expect(downloadButton).toBeEnabled());
+  fireEvent.click(downloadButton);
   await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
   const anchor = click.mock.instances[0];
   expect(anchor).toBeInstanceOf(HTMLAnchorElement);

@@ -7,6 +7,7 @@ import { BffTransport } from "./bffTransport";
 import { JointReportResult } from "./JointReportResult";
 import { jointDetail, jointFixture } from "./test/jointFixture";
 import { completedLanguage, languageRevision } from "./test/reportLanguageVersionsFixture";
+import { historyPage, testRetention } from "./test/pagedHistoryFixture";
 
 const value = jointFixture(), saved = jointDetail(value), id = saved.summary.report_id;
 const bytes = new TextEncoder().encode("%PDF-1.7 synthetic boundary fixture");
@@ -63,8 +64,16 @@ async function mountPdf(next: () => Promise<Response>) {
     last_seen_at: new Date(now).toISOString(), idle_expires_at: new Date(now + 299000).toISOString(),
     absolute_expires_at: new Date(now + 299000).toISOString()
   } };
+  const json = (data: unknown) => Promise.resolve(new Response(JSON.stringify({ data, warnings: [], errors: [] }),
+    { headers: { "Content-Type": "application/json" } }));
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-    void init;
+    if (String(input) === "/api/v1/reports") return json(historyPage([saved]));
+    if (String(input) === "/api/v1/reports?view=capacity") return json({ active_count: 1, retention: testRetention });
+    if (String(input) === "/api/v1/reports/" + id + "/artwork") {
+      expect(init?.method).toBe("GET"); expect(init?.body).toBeUndefined();
+      return json({ enabled: false, web: { state: "unavailable", can_prepare: false },
+        pdf: { state: "unavailable", can_prepare: false } });
+    }
     if (String(input) === "/api/v1/reports/" + id + "/commercial") return Promise.resolve(new Response(
       JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256, commercial: null },
         warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
@@ -98,12 +107,13 @@ async function mountPdf(next: () => Promise<Response>) {
   });
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
-  render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
-  const artworkStatus = await screen.findByText("No saved artwork is available. The report remains readable.");
-  expect(artworkStatus).toHaveAttribute("role", "status");
-  const header = artworkStatus.closest("header");
+  const view = render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
+  const header = view.container.querySelector("header");
   expect(header).not.toBeNull();
   const controls = within(header!);
+  const artworkStatus = await controls.findByText("No saved artwork is available. The report remains readable.",
+    {}, { timeout: 3000 });
+  expect(artworkStatus).toHaveAttribute("role", "status");
   expect(controls.queryByRole("button", { name: "Check artwork availability" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))
     .map(([path]) => String(path))).toEqual([`/api/v1/reports/${id}/presentation?read=saved`]);

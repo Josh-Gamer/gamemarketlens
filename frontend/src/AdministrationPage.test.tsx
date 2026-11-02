@@ -45,9 +45,12 @@ function setup(override?: (path: string, init: RequestInit) => Response | Promis
   </MemoryRouter>);
   return { account, fetcher };
 }
+function executionFees() {
+  return within(screen.getByRole("region", { name: "Execution and fees" }));
+}
 async function expand() {
   fireEvent.click(await screen.findByRole("button", { name: "View incident details" }));
-  await screen.findByText("Unknown — not zero");
+  await executionFees().findByText("Unknown — not zero");
 }
 describe("protected management incident views", () => {
   it.each([["observe"], ["adjust_allowance", "manual_recovery", "observe"]])(
@@ -73,8 +76,13 @@ describe("protected management incident views", () => {
       "/api/v1/administration/incidents/summary"
     ].sort());
     fireEvent.click(expandButton);
-    await screen.findByText("Unknown — not zero");
+    await executionFees().findByText("Unknown — not zero");
     expect(await screen.findByText("No daily usage record is stored. This is not a zero-usage receipt.")).toBeInTheDocument();
+    const admission = screen.getByRole("region", { name: "Account admission" });
+    for (const label of ["Account conservative budget consumption", "Platform conservative budget consumption"]) {
+      const term = within(admission).getByText(label, { selector: "dt" });
+      expect(term.nextElementSibling).toHaveTextContent("Unknown — not zero");
+    }
     expect(await screen.findByRole("button", { name: "Mark observed updates as read" })).toBeEnabled();
     expect(screen.getByText("Cost uncertainty has persisted for at least 24 hours.")).toBeInTheDocument();
     expect(fetcher.mock.calls).toHaveLength(8);
@@ -93,7 +101,7 @@ describe("protected management incident views", () => {
     await expand();
     const panel = screen.getByRole("region", { name: "Account admission" });
     expect(await within(panel).findByText("Management information could not be read. No change was submitted.")).toBeInTheDocument();
-    expect(screen.getByText("Unknown — not zero")).toBeInTheDocument();
+    expect(executionFees().getByText("Unknown — not zero")).toBeInTheDocument();
     failed = false;
     fireEvent.click(within(panel).getByRole("button", { name: "Retry read" }));
     await within(panel).findByText("No daily usage record is stored. This is not a zero-usage receipt.");
@@ -134,7 +142,7 @@ describe("protected management incident views", () => {
     await screen.findByText("Read status saved. Fees and account admission are unchanged.");
     expect(await screen.findByText("Read")).toBeInTheDocument();
     expect(screen.queryByText("New journal updates")).not.toBeInTheDocument();
-    expect(screen.getByText("Unknown — not zero")).toBeInTheDocument();
+    expect(executionFees().getByText("Unknown — not zero")).toBeInTheDocument();
     expect(fetcher.mock.calls.some(([path]) => path.includes("recovery-check"))).toBe(false);
     await waitFor(() => expect(screen.getByRole("button", { name: "Signed in" })).not.toHaveAccessibleDescription("Unread management updates"));
     for (const suffix of ["/state", "/admission", "/timeline"])

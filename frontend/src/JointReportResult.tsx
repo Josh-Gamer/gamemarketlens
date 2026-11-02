@@ -196,19 +196,20 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     criticProjection?.critics_recommend_percent].filter((metric): metric is string => typeof metric === "string");
   const readingNotes = [...analysisReadingNotes(strategy.unconfirmed ? null : strategy.data?.analysis, strategyLanguage),
     ...translationReadingNotes(value, strategyLanguage)];
+  const pdfDisabled = !enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
+    strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
+      !commercial.data || commercial.busy || commercial.unconfirmed);
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled} sectionCount={readerSections.length}
       reportId={artworkReportId} onSavedArtworkRead={onSavedArtworkRead}>
-      <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
-        strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
-          !commercial.data || commercial.busy || commercial.unconfirmed)}
+      <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={pdfDisabled}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={originalPdf ? "Download original PDF" : " Download PDF"} /></Button></div>
       <p className="gml-report-download-note gml-report-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
       {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
       <SavedStrategyReadError state={strategy} language={strategyLanguage} enabled={strategyEnabled}
-        area="export" recoveryFocusId={idPrefix + "-pdf"} />
+        area="export" recoveryFocusId={idPrefix + "-pdf"} recoveryReady={!pdfDisabled} />
       {strategyEnabled && (commercial.busy || commercial.unconfirmed) && <p className="gml-report-note">
         {strategyText(strategyLanguage, "PDF export is waiting for the saved commercial material to be confirmed. The report remains readable; check the scale and play investment section below.",
           "PDF 导出需先确认已保存的商业资料。报告仍可阅读，请查看下方规模与游玩投入章节。",

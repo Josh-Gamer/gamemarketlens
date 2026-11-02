@@ -518,10 +518,19 @@ stash retained.626 affected Python files pass format/lint, and14 affected tests
 pass after the merge. The capability owner retains the verifier/order failure
 and corrected readback. Material c5d0cd27 and typing correction5170522e are pushed.
 CI903 passes full typing but fails24 backend cases; its scope/fixture correction
-passes533 cases and1,077-file source-plus-affected-test typing locally. Original
-failures remain at the capability owner. Corrected actual CI/deployment and the
-unrun C frontend/extension gates remain. C stays inactive; normal real acceptance
-and a versioned continuing Tavily allowance are required before formal adoption.
+passes533 cases and1,077-file source-plus-affected-test typing locally. Correction
+361491a1 is pushed. The narrow automatic CI904 was cancelled during early backend
+execution in favor of one existing workflow-dispatch CI905 on the same SHA,
+covering backend/CLI/frontend/extension without changing the workflow. CI905
+passes both typing targets,20,399 backend cases/4 skips and CLI, but fails24
+frontend cases; build and extension gates did not run. The corrected saved-read
+fixtures, scoped assertions and delayed PDF focus recovery now pass affected
+local tests and three-language keyboard/reflow checks. The capability owner
+retains original failures and exact local waiting budgets. Corrected complete
+CI and deployment remain required; C stays inactive. The
+[continuing Tavily allowance draft](docs/project/report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
+has local domain/accounting proof; SQL migration and formal adoption remain.
+Continue this bounded gap and actual CI; preserve all earlier failures and proofs.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery

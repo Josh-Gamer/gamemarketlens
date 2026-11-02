@@ -45,9 +45,14 @@ function setup(owned = true, read?: () => Promise<Response>) {
     if (path === `/api/v1/reports/${id}`) return read ? read() : Promise.resolve(owned ? json(saved) : new Response(
       JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
+    if (path === `/api/v1/reports/${id}/commercial`) {
+      expect(owned).toBe(true); expect(init?.body).toBeUndefined();
+      return Promise.resolve(json({ report_id: id, original_sha256: saved.artifacts.json.sha256, commercial: null }));
+    }
     if (path === `/api/v1/reports/${id}/news`) {
       expect(owned).toBe(true); expect(init?.body).toBeUndefined();
-      return Promise.resolve(json({ report_id: id, original_sha256: saved.artifacts.json.sha256, news: null }));
+      return Promise.resolve(json({ report_id: id, original_sha256: saved.artifacts.json.sha256, news: null
+      }));
     }
     if (path === `/api/v1/reports/${id}/artwork`) {
       expect(owned).toBe(true); expect(init?.body).toBeUndefined();
@@ -80,7 +85,7 @@ it("preserves the initial saved-report URL through StrictMode admission and read
       if (path === `/api/v1/reports/${id}/presentation?read=saved`) return method !== "POST";
       return method !== "GET" || !["/api/v1/reports", `/api/v1/reports/${id}`,
         `/api/v1/reports/${id}/strategy`, `/api/v1/reports/${id}/translation?language=en`,
-        `/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/artwork`,
+        `/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/commercial`, `/api/v1/reports/${id}/artwork`,
         "/api/v1/session", "/api/v1/administration/access", "/api/v1/research-products"].includes(path);
     })).toEqual([]);
   expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/research-products")).toHaveLength(1);
@@ -95,7 +100,7 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   await act(async () => { window.history.back(); });
   await waitFor(() => expect(window.location.pathname).toBe(`/reports/${id}`));
   expect(await screen.findByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
-});
+}, 10_000);
 it.each(["success", "unavailable"] as const)("does not announce an opened report before its %s read resolves", async outcome => {
   let finish!: (value: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
@@ -121,7 +126,8 @@ it("keeps an owner-denied report unavailable without a success announcement", as
   expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
   expect(fetcher.mock.calls.filter(([path]) =>
-    [`/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/artwork`].includes(String(path)))).toHaveLength(0);
+    [`/api/v1/reports/${id}/news`, `/api/v1/reports/${id}/commercial`,
+      `/api/v1/reports/${id}/artwork`].includes(String(path)))).toHaveLength(0);
 });
 it("clears the report address and private content at a later hard boundary", async () => {
   const { account, fetcher, admit } = setup(); await admit();

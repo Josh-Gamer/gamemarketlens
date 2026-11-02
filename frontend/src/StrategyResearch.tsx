@@ -42,21 +42,24 @@ export function useStrategy(reportId: string, enabled: boolean) {
   return { data: enabled && workflow.inFlight() && data?.report_id === reportId ? data : null,
     busy, unconfirmed: enabled && unconfirmed, requestId: enabled ? failure.requestId : undefined, failureCode: enabled ? failure.code : undefined, refresh };
 }
-export function SavedStrategyReadError({ state, language, enabled, area, recoveryFocusId }: {
+export function SavedStrategyReadError({ state, language, enabled, area, recoveryFocusId, recoveryReady = true }: {
   state: ReturnType<typeof useStrategy>; language: ReportLanguage; enabled: boolean;
-  area: "export" | "report" | "evidence"; recoveryFocusId: string;
+  area: "export" | "report" | "evidence"; recoveryFocusId: string; recoveryReady?: boolean;
 }) {
   const workflow = useReportWorkflow(), { data, busy, unconfirmed, requestId, failureCode, refresh } = state;
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const status = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false);
   useEffect(() => {
     if (busy || !focusAfterRead.current) return;
+    if (!enabled) { focusAfterRead.current = false; return; }
+    // Other saved reads may still disable PDF after analysis recovery.
+    if (!unconfirmed && !recoveryReady) return;
     focusAfterRead.current = false;
     const active = document.activeElement;
-    if (enabled && (active === document.body || status.current?.contains(active))) {
+    if (active === document.body || status.current?.contains(active)) {
       (unconfirmed ? status.current : document.getElementById(recoveryFocusId))?.focus();
     }
-  }, [busy, data, unconfirmed, enabled, recoveryFocusId]);
+  }, [busy, data, unconfirmed, enabled, recoveryFocusId, recoveryReady]);
   if (!enabled || !unconfirmed) return null;
   return <div ref={status} tabIndex={-1} role={area === "export" ? "status" : undefined}
     aria-live={area === "export" ? "polite" : undefined} className="gml-report-read-error">

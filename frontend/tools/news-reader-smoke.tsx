@@ -27,6 +27,9 @@ import { savedSyntheticImage } from "./saved-image-fixture";
 import type { SavedImageView } from "../src/savedImageState";
 
 let mode = "saved";
+const focusRecoveryMode = new URLSearchParams(window.location.search).has("focus");
+let strategyReadCount = 0;
+let completeCommercialRead: (() => void) | undefined;
 const artworkMode = new URLSearchParams(window.location.search).has("artwork");
 let artworkRecovered = false;
 const webMode = new URLSearchParams(window.location.search).has("web");
@@ -45,6 +48,10 @@ class FixtureTransport extends BffTransport {
         last_seen_at: new Date(now).toISOString(), idle_expires_at: new Date(now + 3600000).toISOString(),
         absolute_expires_at: new Date(now + 14400000).toISOString() } };
     else if (operation === "reportCommercial") {
+      if (focusRecoveryMode) {
+        await new Promise<void>(resolve => { completeCommercialRead = resolve; });
+        requireCurrent(permit, options.signal);
+      }
       if (commercialMode && mode === "read_failure") return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
       const input = playMode ? playReaderFixture() : audienceMode ? audienceReaderFixture() :
         mode.startsWith("countries") ? countryFixture : commercialFixture;
@@ -103,8 +110,16 @@ class FixtureTransport extends BffTransport {
       }
       data = { report_id: id, original_sha256: detail.artifacts.json.sha256, news: commercialMode || mode === "historical" ? null : news };
       }
-    } else if (operation === "reportStrategy") data = { report_id: id, original_sha256: detail.artifacts.json.sha256,
-      state: "failed", attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null };
+    } else if (operation === "reportStrategy") {
+      if (focusRecoveryMode && ++strategyReadCount === 1)
+        return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
+      if (focusRecoveryMode) {
+        const finish = completeCommercialRead;
+        window.setTimeout(() => finish?.(), 1500);
+      }
+      data = { report_id: id, original_sha256: detail.artifacts.json.sha256,
+        state: "failed", attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null };
+    }
     else if (operation === "reportCapacity") data = { active_count: 1,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
     else if (artworkMode && (operation === "artworkStatus" || operation === "prepareArtwork")) {
@@ -181,7 +196,10 @@ function Fixture() {
       <option value="historical">Historical without C</option>
       <option value="coverage_gaps">Adjacent topics with the same saved gap</option>
     </select></label>{" "}
-    <button onClick={() => setRevision(n => n + 1)}>Reopen saved report</button>{" "}
+    <button onClick={() => {
+      if (focusRecoveryMode) { strategyReadCount = 0; completeCommercialRead = undefined; }
+      setRevision(n => n + 1);
+    }}>Reopen saved report</button>{" "}
     <a href={playMode ? "#news-core_experience_and_differentiation" : audienceMode ? "#news-audience_context" : commercialMode ? "#news-commercial_context" : "#news-recent_developments"}>
       {playMode ? "Go to play modes and player limits" : audienceMode ? "Go to audience and languages" : commercialMode ? "Go to scale and play investment" : "Go to recent events"}</a>
   </aside><main className="news-fixture-main"><AccountSessionProvider account={account}>

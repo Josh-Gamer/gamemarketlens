@@ -72,8 +72,10 @@ it("keeps the base readable during commercial wait, then navigates exact evidenc
   await act(async () => { finish(json(view.data)); await pending; });
   const section = within(view.container.querySelector("#joint-commercial_context") as HTMLElement);
   const links = await section.findAllByRole("button", { name: /Read commercial source/ });
-  expect(screen.getByRole("heading", { name: "Contents · 15 sections" })).toBeVisible();
-  expect(screen.getByText("15 sections")).toBeVisible();
+  const toc = within(view.container.querySelector(".gml-report-toc") as HTMLElement);
+  const header = within(view.container.querySelector(".gml-report-header") as HTMLElement);
+  expect(toc.getByRole("heading", { name: "Contents · 15 sections" })).toBeVisible();
+  expect(header.getByText("15 sections")).toBeVisible();
   expect(section.getByText(/not completion time/)).toBeVisible();
   expect(section.getAllByText(/18.93/).length).toBeGreaterThan(0);
   fireEvent.click(links[3]);
@@ -99,7 +101,8 @@ it("keeps an uncertain commercial read local and retries only the saved read wit
 });
 it("keeps old reports at their original chapter count and excludes late data after account invalidation", async () => {
   const old = await mount(undefined, true);
-  await screen.findByRole("heading", { name: "Contents · 14 sections" });
+  const contents = within(old.container.querySelector(".gml-report-toc") as HTMLElement);
+  await contents.findByRole("heading", { name: "Contents · 14 sections" });
   expect(old.container.querySelector("#joint-commercial_context")).toBeNull();
   old.unmount();
   let finish!: (response: Response) => void;
