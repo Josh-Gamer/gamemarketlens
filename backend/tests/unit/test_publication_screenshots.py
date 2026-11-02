@@ -9,7 +9,9 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+import httpx
 import pytest
+from PIL import Image
 from pypdf import PdfReader
 
 from game_market_intel.publication.assets import AssetBundle, select_candidates
@@ -57,10 +59,28 @@ def test_selection_skips_duplicates_and_supports_screenshot_only_games() -> None
 
 
 @pytest.mark.parametrize("with_images", [False, True])
-def test_pdf_renders_every_admitted_screenshot_or_no_images(with_images: bool) -> None:
+def test_pdf_renders_every_admitted_screenshot_or_no_images(
+    with_images: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
     publication, empty = prepared("bilingual-no-image")
     assert publication.igdb_id is not None
     scenario = VisualScenario(game_id=publication.igdb_id, screenshot_count=5)
+    original_wire = scenario.wire
+
+    def distinct_artwork(request: httpx.Request) -> httpx.Response:
+        response = original_wire(request)
+        if (
+            request.url.host == "images.igdb.com"
+            and "original-synthetic" in request.url.path
+        ):
+            # The shared fixture repeats screenshot 1 as its hero. This case
+            # needs three distinct assets; duplicate suppression is tested separately.
+            output = io.BytesIO()
+            Image.new("RGB", (1600, 900), "#336677").save(output, format="PNG")
+            return httpx.Response(200, content=output.getvalue())
+        return response
+
+    monkeypatch.setattr(scenario, "wire", distinct_artwork)
     assets = (
         scenario.provider(publication.canonical_sha256, UUID(int=1)).prepare(
             publication.igdb_id,
@@ -71,6 +91,8 @@ def test_pdf_renders_every_admitted_screenshot_or_no_images(with_images: bool) -
         if with_images
         else empty
     )
+    if with_images:
+        assert len({image.data for image in assets.images}) == 3
     reader = PdfReader(io.BytesIO(render_pdf(publication, assets)))
     text = "\n".join(page.extract_text() for page in reader.pages)
     assert len(reader.pages) > 10

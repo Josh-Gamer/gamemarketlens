@@ -49,5 +49,7 @@ def test_frozen_successor_accepts_installed_postgres_format_only_once(
 def test_unsent_recovery_has_no_new_runtime_or_operator_entry() -> None:
     assert dict(inventory.FUNCTIONS)[unsent.SIGNATURE] == unsent.REAP
     assert unsent.SIGNATURE not in inventory.RUNTIME_SIGNATURES
-    assert len(inventory.RUNTIME_SIGNATURES) == 8
-    assert len(inventory.TABLES) == 6
+    assert unsent.SIGNATURE not in inventory.OPERATOR_SIGNATURES
+    assert len(inventory.RUNTIME_SIGNATURES) == 10
+    assert len(inventory.OPERATOR_SIGNATURES) == 8
+    assert len(inventory.TABLES) == 7

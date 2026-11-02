@@ -1811,12 +1811,49 @@ weakening assertions. All267 affected cases,11-file format/lint and the complete
 new test import are retained. Corrected material CI/deployment and normal C
 production acceptance remain required; production has not been changed.
 
+Actual CI903 at5170522e passes both complete typing targets but finishes backend
+with24 failed/20,375 passed/4 skipped; later gates did not run. The failures are
+stale protected-GET counts, the exact SC47 chain/capability/ACL inventories, two
+new prompt hashes and a synthetic hero duplicating screenshot1. The correction
+retains historical migration hashes, exact operation sets and all safety checks;
+three distinct synthetic assets restore the two-screenshot case alongside the
+existing duplicate-removal tests. All533 affected cases,21-file format/lint and
+source-plus-affected-test typing (1,077 files) pass locally. The first format
+correction and a scoped-mypy invocation missing local source context are retained.
+Product/migration/prompt bytes and permissions are unchanged by this correction.
+CI903 job125394248616 remains the complete hosted log; its24-failure summary and
+step outcomes are saved in the existing receipt. Full-log local archival was
+blocked by the tool review limit and is NOT claimed. Corrected actual CI is still
+required. The earlier C frontend/extension gates never ran; a backend-only
+follow-up does not close those gates, which require the final complete C run.
+
 The [token-counting contract](https://developers.openai.com/api/docs/guides/token-counting)
 includes request/schema overhead and nonvisible output. No local tokenizer is
 installed; no installation, token-count API or model call was made. The prior
 512-token fake response still proves bytes/workflow only. Real token/quality,
 owned Tavily Logs/actual-dollar reconciliation and C adoption remain open.
 Receipt: c-reader-reliability-20261029/final-c-plan-audit-20261102.
+
+### Continuing supplier allowance — adoption gap, November2
+
+The normal Billing page still shows PAYGO enabled at USD0.008/credit, with no
+supplier spending limit and no upcoming renewal. Plan credits reset monthly,
+but the page does not establish an exact supplier-period end for this account.
+The current official-web allowance-v1 nevertheless requires a finite end and
+refuses later dispatch in both Python and SQL. This can bound a temporary
+acceptance allocation; it is not an acceptable continuing production policy.
+Do not invent a distant end date, silently roll a historical finite grant or
+interpret monthly free credits as zero attributable monetary cost.
+
+Before formal C activation, add an explicitly versioned continuing PAYGO path
+that preserves account/request/quote binding, append-only allocation audit,
+current revocation, source limits and monetary reservations. Existing finite
+allowances must retain their original dates and hashes. Unresolved credit or
+dollar use remains visible and protected; any genuine external quota and the
+existing account/global monetary caps remain independently enforced. Exact
+configuration, paired expiry/revocation/unknown-cost checks and native catalog
+readback are required before this gap is marked closed. No production setting,
+provider call, new budget or supplier subscription was changed by this read.
 
 ### Bounded Tavily provider probe — November2
 

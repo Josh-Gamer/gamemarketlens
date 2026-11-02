@@ -864,7 +864,8 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
         for path, methods in extended.openapi()["paths"].items()
         for method in methods
     }
-    assert len(original_paths) == 24 and len(extended_paths) == 38
+    assert len(original_paths) == 25 and len(extended_paths) == 39
+    assert ("GET", "/api/v1/reports/{report_id}/commercial") in original_paths
     assert ("GET", "/api/v1/reports/{report_id}/news") in original_paths
     assert ("GET", "/api/v1/reports/{report_id}/artwork") in original_paths
     assert ("POST", "/api/v1/reports/{report_id}/artwork") in original_paths

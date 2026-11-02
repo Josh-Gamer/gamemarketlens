@@ -516,10 +516,12 @@ The approved C reconciliation now follows main905fba91; all prior draft paths
 and main reader fixes are independently conserved, with the original index and
 stash retained.626 affected Python files pass format/lint, and14 affected tests
 pass after the merge. The capability owner retains the verifier/order failure
-and corrected readback. Material c5d0cd27 is pushed; CI902 stopped on duplicate
-test-module typing. Its scoped correction,267 cases and complete Linux typing
-now pass locally; corrected actual CI/deployment remain. C stays inactive and
-real content/adoption acceptance is still required.
+and corrected readback. Material c5d0cd27 and typing correction5170522e are pushed.
+CI903 passes full typing but fails24 backend cases; its scope/fixture correction
+passes533 cases and1,077-file source-plus-affected-test typing locally. Original
+failures remain at the capability owner. Corrected actual CI/deployment and the
+unrun C frontend/extension gates remain. C stays inactive; normal real acceptance
+and a versioned continuing Tavily allowance are required before formal adoption.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery
@@ -549,8 +551,9 @@ All300 pages of maximum-text en/zh-CN/zh-TW PDFs received overview review plus
 six detail inspections; these are boundary evidence, not real quality or token
 proof. The capability owner retains original failures, final SC47 hashes and
 the news-input-boundary-20261102 receipt. All task databases are stopped.
-C stays inactive; no production/live call, dependency change or Git/CI delivery.
-Continue real token/quality, owned Tavily reconciliation and coherent C delivery/
+C stays inactive; the boundary probes made no production/live call or dependency
+change. Current Git/CI status is recorded above. Continue real token/quality,
+owned Tavily reconciliation and coherent C delivery/
 adoption. Native switching, D, quality, security and architecture remain required.
 
 The October30 independent saved-reader delivery is safely complete; its actual
@@ -559,12 +562,11 @@ docs/project/competition-product-integration.md#saved-reader-appendix-and-repeat
 Its final Evidence navigation, grouped-topic scrolling and claim-index pagination
 are now reconciled into this protected C draft, preserving v33/audience/play.
 The [local reconciliation receipt](docs/project/report-content-and-source-capabilities.md#october30-main-reader-reconciliation-into-c)
-owns the scoped tests, visual review and preserved failures. This draft still
-starts at ea8efb49; whole-C Git/CI and adoption remain open. No production control,
-schema or paid call changed in this reconciliation. Resume the official-web
-durable account/request/lease, permission and fee binding, then final C content,
-automatic plan, costs, rights and normal-user adoption. Preserve unrelated drafts;
-do not auto-stash, wholesale-copy mixed renderer files or rewrite this baseline.
+owns the scoped tests, visual review and preserved failures. The approved main
+reconciliation and C material delivery above supersede its old ea8efb49 draft
+base. Whole-C CI, continuing allowance and adoption remain open. No production
+control, schema or paid call changed in the reconciliation. Preserve unrelated
+drafts and the retained one-time stash; do not repeat the authorized archive.
 The current fixture is rebuilt; old lost evidence remains explicitly historical.
 Do not repeat valid checks or expand capacity tuning.
 

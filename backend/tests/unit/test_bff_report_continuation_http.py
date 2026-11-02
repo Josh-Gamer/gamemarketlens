@@ -126,9 +126,9 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
             config(), runtime_factory=forbidden, continuation_runtime_factory=forbidden
         )
     for research, continuation, count in (
-        (False, False, 24),
-        (True, False, 38),
-        (True, True, 44),
+        (False, False, 25),
+        (True, False, 39),
+        (True, True, 45),
     ):
         app = create_report_bff_app(
             config(),
