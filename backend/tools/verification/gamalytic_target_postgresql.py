@@ -157,7 +157,10 @@ def derived(proof: Proof, case: Inputs, at: datetime, label: str) -> None:
 
 
 def parity(proof: Proof) -> None:
-    from tests.unit.test_gamalytic_catalog_identity import BAD_CHAINS, catalog_scope
+    if TYPE_CHECKING:
+        from test_gamalytic_catalog_identity import BAD_CHAINS, catalog_scope
+    else:
+        from tests.unit.test_gamalytic_catalog_identity import BAD_CHAINS, catalog_scope
 
     for kind in ("unknown", "base_game", "remake", "remaster", "port"):
         derived(

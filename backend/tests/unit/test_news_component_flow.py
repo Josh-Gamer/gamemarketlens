@@ -154,9 +154,11 @@ def test_sources_roles_saved_artifact_and_channel_projection_share_exact_scope(
     result = run(client, records)
     reopened = NewsEventArtifact.model_validate_json(result.model_dump_json())
     assert reopened == result
-    assert {row.request.subject_id for row in result.records} == (
-        {"subject-1"} if missing_target else {"target", "subject-1"}
-    )
+    subjects = set()
+    for row in result.records:
+        assert isinstance(row, RetainedNewsExcerpt)
+        subjects.add(row.request.subject_id)
+    assert subjects == ({"subject-1"} if missing_target else {"target", "subject-1"})
     assert client.binding.execution_sha256 == probe.plan.sha256
     assert client.binding.context == probe.plan.context
     assert len(probe.requests) == len(probe.observations) == 2

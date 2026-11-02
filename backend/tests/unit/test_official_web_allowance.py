@@ -19,9 +19,11 @@ from game_market_intel.research_reports.official_web_allowance import (
 )
 
 if TYPE_CHECKING:
-    from test_official_web_accounting import NOW, reserved
+    from test_official_web_accounting import reserved
+    from test_official_web_projection import NOW
 else:
-    from tests.unit.test_official_web_accounting import NOW, reserved
+    from tests.unit.test_official_web_accounting import reserved
+    from tests.unit.test_official_web_projection import NOW
 
 
 def policy(**changes: object) -> WebAllowancePolicy:

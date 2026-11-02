@@ -104,7 +104,23 @@ def test_allowance_cannot_remove_assessed_consumption() -> None:
             "values": {**CHANGE.values.model_dump(), "risk_units": 1_307_999_999},
         }
     )
-    args = dict(
+    with pytest.raises(ValueError, match="consumed or reserved"):
+        preview_allowance(
+            change,
+            account=ACCOUNT,
+            policy=PUBLIC_DAILY_LIMITS,
+            usage=usage,
+            current=CURRENT,
+            revision=0,
+            now=ALLOWANCE_NOW,
+        )
+    accepted = change.model_copy(
+        update={
+            "values": change.values.model_copy(update={"risk_units": 1_308_000_000})
+        }
+    )
+    result = preview_allowance(
+        accepted,
         account=ACCOUNT,
         policy=PUBLIC_DAILY_LIMITS,
         usage=usage,
@@ -112,14 +128,6 @@ def test_allowance_cannot_remove_assessed_consumption() -> None:
         revision=0,
         now=ALLOWANCE_NOW,
     )
-    with pytest.raises(ValueError, match="consumed or reserved"):
-        preview_allowance(change, **args)
-    accepted = change.model_copy(
-        update={
-            "values": change.values.model_copy(update={"risk_units": 1_308_000_000})
-        }
-    )
-    result = preview_allowance(accepted, **args)
     assert result.committed.risk_units == 1_308_000_000
     assert result.remaining.risk_units == 0
     assert result.committed.paid_attempts == 5

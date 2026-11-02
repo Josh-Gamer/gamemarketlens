@@ -516,8 +516,10 @@ The approved C reconciliation now follows main905fba91; all prior draft paths
 and main reader fixes are independently conserved, with the original index and
 stash retained.626 affected Python files pass format/lint, and14 affected tests
 pass after the merge. The capability owner retains the verifier/order failure
-and corrected readback. Continue coherent material delivery and actual CI;
-C remains inactive and real content/adoption acceptance remains required.
+and corrected readback. Material c5d0cd27 is pushed; CI902 stopped on duplicate
+test-module typing. Its scoped correction,267 cases and complete Linux typing
+now pass locally; corrected actual CI/deployment remain. C stays inactive and
+real content/adoption acceptance is still required.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery

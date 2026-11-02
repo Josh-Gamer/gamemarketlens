@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from game_market_intel.product_job_checkpoint import ProductPhaseReference
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
@@ -40,8 +41,10 @@ def test_publication_receipt_requires_exact_history_and_acknowledgement(
         after = after.model_copy(update=dict(current=None))
     saved = MagicMock()
     saved.outcome.kind = "no_evidence" if absence else "reviewed"
-    saved.original.report_id = after.completed[-1].reference.report_id
-    saved.sha256 = after.completed[-1].reference.content_sha256
+    reference = after.completed[-1].reference
+    assert isinstance(reference, ProductPhaseReference)
+    saved.original.report_id = reference.report_id
+    saved.sha256 = reference.content_sha256
     before = MagicMock()
     before.execution = execution
     actual = MagicMock()

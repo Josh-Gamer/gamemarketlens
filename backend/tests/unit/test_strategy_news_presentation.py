@@ -17,6 +17,7 @@ from game_market_intel.research_reports.competition_bundle import (
 )
 from game_market_intel.research_reports.competition_conflicts import price_disagreements
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.saved_news import SavedNewsOutcome
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_presentation import (
@@ -60,6 +61,7 @@ def source_with_history(*, export: bool = True) -> NewsStrategyBundle:
     assert isinstance(base, CompetitionBundle)
     quote = next(row for row in base.metrics if row.shop == "itad-shop-61")
     assert quote.value is not None
+    assert isinstance(source.news, SavedNewsOutcome)
     plan = source.news.binding.plan
     assert plan is not None
     target = next(row for row in plan.sources if row.request.subject_id == "subject-0")
@@ -176,6 +178,7 @@ def test_c_absence_does_not_hide_the_independent_saved_report(
     kind: Literal["empty", "identity"],
 ) -> None:
     source = compose(fixture(kind, source_failure=kind == "empty"))
+    assert isinstance(source.news, SavedNewsOutcome)
     assert source.news.outcome.kind == "no_evidence"
     saved, responses = generate(source)
     reader = present_strategy(saved, now=source.news.completed_at + timedelta(days=1))

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 import pytest
 from pydantic import ValidationError
 
+from game_market_intel.research_reports.event_evidence import RetainedEventExcerpt
 from game_market_intel.research_reports.news_events import build_event_input
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import (
@@ -33,7 +34,7 @@ else:
 
 
 def review_for(
-    records: tuple[RetainedNewsExcerpt, ...], draft: NewsEventDraft
+    records: tuple[RetainedEventExcerpt, ...], draft: NewsEventDraft
 ) -> NewsEventReview:
     indexed = {row.event_id: row for row in draft.events}
     return NewsEventReview(
@@ -58,15 +59,18 @@ def review_for(
 
 
 def artifact(
-    records: tuple[RetainedNewsExcerpt, ...] | None = None,
+    records: tuple[RetainedEventExcerpt, ...] | None = None,
     draft: NewsEventDraft | None = None,
     review: NewsEventReview | None = None,
     **changes: object,
 ) -> NewsEventArtifact:
     sources = records if records is not None else (record(export=True),)
-    draft = draft or NewsEventDraft(
-        events=(event(sources[0]),), limitations=words("Synthetic draft limitations.")
-    )
+    if draft is None:
+        assert isinstance(sources[0], RetainedNewsExcerpt)
+        draft = NewsEventDraft(
+            events=(event(sources[0]),),
+            limitations=words("Synthetic draft limitations."),
+        )
     review = review or review_for(sources, draft)
     visible = build_event_input(
         sources,

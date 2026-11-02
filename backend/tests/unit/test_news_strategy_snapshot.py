@@ -33,6 +33,7 @@ from game_market_intel.research_reports.strategy_semantic_artifact import (
 )
 from game_market_intel.services.owned_strategy import OwnedStrategyService
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.news_snapshot import StoredNewsSnapshot
 from game_market_intel.storage.news_strategy_snapshot import StoredNewsStrategySnapshot
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
@@ -272,6 +273,7 @@ def test_b_and_surviving_news_keep_both_independent_journals() -> None:
 def test_changed_custody_or_accounting_cannot_release_saved_c(fault: str) -> None:
     case, snapshot, receipt, _ = saved_case()
     news = snapshot.news
+    assert isinstance(news, StoredNewsSnapshot)
     canonical = case.canonical
     if fault == "payload":
         news = replace(news, payload=news.payload + b" ")

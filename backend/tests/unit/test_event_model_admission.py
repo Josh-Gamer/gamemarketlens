@@ -49,7 +49,12 @@ def setup() -> tuple[Probe, PreparedEventInput, Any, Any, Any]:
     )
     unit, queue = transaction(), Mock()
     opened: list[bool] = []
-    unit.__enter__.side_effect = lambda: (opened.append(True), unit)[1]
+
+    def enter() -> Any:
+        opened.append(True)
+        return unit
+
+    unit.__enter__.side_effect = enter
     unit.__exit__.side_effect = lambda *_: (opened.pop(), False)[1]
     unit.news_model_cost.reserve.side_effect = lambda p, op: p.model_binding(
         op, now=probe.now()

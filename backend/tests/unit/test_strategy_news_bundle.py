@@ -14,6 +14,7 @@ from game_market_intel.research_reports.competition_bundle import (
     CompetitionBundle,
     automatic_candidate_decision,
 )
+from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.saved_news import ReviewedSavedNews
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_inputs import build_bundle
@@ -114,6 +115,7 @@ def test_reviewed_news_preserves_base_and_forwards_only_source_facts(
     )
     assert all(not row["independent_fact_confirmation"] for row in news["events"])
     for source in value.records:
+        assert isinstance(source, RetainedNewsExcerpt)
         assert any(
             row["statement"] == source.item.excerpt for row in payload["evidence"]
         )
@@ -129,6 +131,7 @@ def test_reviewed_news_preserves_base_and_forwards_only_source_facts(
             "reason": "news_upstream",
         }
         assert len(value.records) == 1
+        assert isinstance(value.records[0], RetainedNewsExcerpt)
         assert value.records[0].request.subject_id != "subject-0"
         assert (
             news["events"][0]["event"]["subject_id"]

@@ -133,7 +133,9 @@ def test_channel_permission_hides_content_without_rewriting_source_outcome(
     assert len(visible.events) == len(visible.evidence) == 1
     assert isinstance(case.value.outcome, ReviewedSavedNews)
     raw = hidden.model_dump_json()
-    assert case.value.outcome.artifact.records[0].item.excerpt not in raw
+    retained = case.value.outcome.artifact.records[0]
+    assert isinstance(retained, RetainedNewsExcerpt)
+    assert retained.item.excerpt not in raw
     assert case.value.outcome.artifact.draft.events[0].title.en not in raw
 
 

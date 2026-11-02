@@ -1800,6 +1800,17 @@ labels retain their stated100%/reflow proof; real200% is recommended, not a new
 mandatory gate under the current layout-impact rule. Receipt:
 `delivery-reconciliation-20261102` under the existing evidence package.
 
+Material c5d0cd27 is now pushed. Actual CI902 passes format/lint but stops at a
+test module loaded under two names; downstream suites are NOT RUN. The corrected
+static import follows the existing test-module convention. A complete Linux
+diagnostic then exposes30 errors in ten tests whose old Steam-only types no longer
+match mixed-source unions, plus explicit-argument/callback typing issues. Exact
+fixture assertions and types are repaired without changing product rules or
+weakening assertions. All267 affected cases,11-file format/lint and the complete
+1,935-file Linux typing diagnostic pass. Original CI, formatting and a mistaken
+new test import are retained. Corrected material CI/deployment and normal C
+production acceptance remain required; production has not been changed.
+
 The [token-counting contract](https://developers.openai.com/api/docs/guides/token-counting)
 includes request/schema overhead and nonvisible output. No local tokenizer is
 installed; no installation, token-count API or model call was made. The prior
