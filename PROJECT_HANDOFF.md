@@ -524,13 +524,16 @@ execution in favor of one existing workflow-dispatch CI905 on the same SHA,
 covering backend/CLI/frontend/extension without changing the workflow. CI905
 passes both typing targets,20,399 backend cases/4 skips and CLI, but fails24
 frontend cases; build and extension gates did not run. The corrected saved-read
-fixtures, scoped assertions and delayed PDF focus recovery now pass affected
-local tests and three-language keyboard/reflow checks. The capability owner
-retains original failures and exact local waiting budgets. Corrected complete
-CI and deployment remain required; C stays inactive. The
-[continuing Tavily allowance draft](docs/project/report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
-has local domain/accounting proof; SQL migration and formal adoption remain.
-Continue this bounded gap and actual CI; preserve all earlier failures and proofs.
+fixtures, scoped assertions and delayed PDF focus recovery are pushed at0499cfed.
+Complete CI906 passes backend/CLI, frontend, extension and both typing targets;
+Render independently shows automatic deployment Live at the exact SHA. C stays
+inactive. The
+[continuing Tavily allowance](docs/project/report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
+now has restricted SC48 migration/rollback, exact consumer/ACL/data readback,
+rolling-credit/unknown-fee checks and a saved full-worker result. Corrected
+read-only verification of that same batch passes; original verifier failures
+remain. Final SC48 Git/CI, deployment, exact production configuration and live
+acceptance remain. Continue adoption preparation; do not repeat valid old checks.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery

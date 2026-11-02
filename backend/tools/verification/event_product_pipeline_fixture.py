@@ -13,7 +13,10 @@ from sqlalchemy.orm import Session
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
-from game_market_intel.research_reports.official_web_allowance import WebAllowancePolicy
+from game_market_intel.research_reports.official_web_allowance import (
+    ContinuingWebAllowancePolicy,
+    WebAllowancePolicy,
+)
 from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
@@ -126,7 +129,12 @@ class EventSources(CommercialSources):
 
 
 def activate_events(
-    resources, *, assessed_budget=False, expanded_input=False, full_scope=False
+    resources,
+    *,
+    assessed_budget=False,
+    expanded_input=False,
+    full_scope=False,
+    continuing_web=False,
 ):
     assert not full_scope or (expanded_input and assessed_budget)
     prior = activate_commercial(resources)
@@ -142,6 +150,17 @@ def activate_events(
         allocated_credits=Decimal(8),
         request_limit=8,
     )
+    if continuing_web:
+        allowance = ContinuingWebAllowancePolicy(
+            revision=1,
+            enabled=True,
+            account_sha256=allowance.account_sha256,
+            authority_sha256=allowance.authority_sha256,
+            starts_at=now,
+            verified_at=now,
+            allocated_credits=allowance.allocated_credits,
+            request_limit=allowance.request_limit,
+        )
     data = prior.model_dump(mode="json")
     quote = WebSupplierQuote(
         account_sha256=allowance.account_sha256,

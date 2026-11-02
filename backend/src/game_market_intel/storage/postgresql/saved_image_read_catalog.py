@@ -120,6 +120,7 @@ def install(connection: Connection) -> None:
         "gml-security-v45-product-outcomes",
         "gml-security-v46-commercial-product",
         "gml-security-v47-official-events",
+        "gml-security-v48-continuing-web",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

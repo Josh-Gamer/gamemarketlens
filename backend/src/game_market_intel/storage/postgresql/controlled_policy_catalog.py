@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v47-official-events":
+    if profile == "gml-security-v48-continuing-web":
+        from game_market_intel.storage.postgresql import (
+            continuing_web_allowance_catalog,
+        )
+
+        continuing_web_allowance_catalog.admit_continuing_web_catalog(connection)
+    elif profile == "gml-security-v47-official-events":
         from game_market_intel.storage.postgresql.event_product_catalog import (
             admit_event_catalog,
         )

@@ -100,6 +100,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v45-product-outcomes", ()),
     ("gml-security-v46-commercial-product", ("commercial_product",)),
     ("gml-security-v47-official-events", ("official_web_product",)),
+    ("gml-security-v48-continuing-web", ()),
 )
 
 

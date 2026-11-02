@@ -88,12 +88,14 @@ def prepare_queue(
     commercial_product=False,
     official_web=False,
     verified_web_receipts=False,
+    continuing_web=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
     assert type(official_web) is bool and (not official_web or commercial_product)
     assert type(verified_web_receipts) is bool
     assert not verified_web_receipts or official_web
+    assert type(continuing_web) is bool and (not continuing_web or official_web)
     assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
@@ -140,8 +142,15 @@ def prepare_queue(
             if official_web:
                 from game_market_intel.storage.postgresql import event_product_catalog
 
+            if continuing_web:
+                from game_market_intel.storage.postgresql import (
+                    continuing_web_allowance_catalog as continuing,
+                )
+
             revision = (
-                event_product_catalog.REVISION
+                continuing.REVISION
+                if continuing_web
+                else event_product_catalog.REVISION
                 if official_web
                 else commercial.REVISION
                 if commercial_product
@@ -152,7 +161,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if official_web:
+            if continuing_web:
+                continuing.admit_continuing_web_catalog(connection)
+            elif official_web:
                 event_product_catalog.admit_event_catalog(connection)
             elif commercial_product:
                 commercial.admit_commercial_catalog(connection)

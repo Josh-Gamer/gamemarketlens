@@ -336,6 +336,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v45-product-outcomes",
                     "gml-security-v46-commercial-product",
                     "gml-security-v47-official-events",
+                    "gml-security-v48-continuing-web",
                 }
             ):
                 raise PersistenceValidationError()
@@ -454,6 +455,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v45-product-outcomes",
             "gml-security-v46-commercial-product",
             "gml-security-v47-official-events",
+            "gml-security-v48-continuing-web",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -618,6 +620,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v45-product-outcomes",
                         "gml-security-v46-commercial-product",
                         "gml-security-v47-official-events",
+                        "gml-security-v48-continuing-web",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -807,6 +810,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v45-product-outcomes",
                     "gml-security-v46-commercial-product",
                     "gml-security-v47-official-events",
+                    "gml-security-v48-continuing-web",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -936,6 +940,7 @@ class PostgresqlDailyProductRepository:
             refusal_schema.CONTRACT,
             "gml-security-v46-commercial-product",
             "gml-security-v47-official-events",
+            "gml-security-v48-continuing-web",
         }:
             return None
         return self._product_change(

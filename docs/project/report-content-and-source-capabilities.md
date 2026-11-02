@@ -1858,6 +1858,12 @@ recovered; the separately retained fresh-page capture proves the waiting state.
 Temporary viewport overrides were reset. Receipt: final-c-plan-audit-20261102/
 ci905-frontend, including failed runs, focused correction and browser-focus.
 No database, supplier or model operation was made by this correction.
+Complete CI906 on0499cfed now passes both1,935-file typing targets,20,399 backend
+cases/4 skips, CLI,2,045 frontend cases/161 files, protected build/loader and162
+extension cases/15 files/build. The required-step gate passes. Render independently
+shows automatic deploy dep-dbkdc2qjnfac7382b05g Live at the exact0499cfed SHA,
+with the original service ID and1c-2g compute. No manual deployment was triggered.
+This code rollout does not establish C configuration or database adoption.
 
 The [token-counting contract](https://developers.openai.com/api/docs/guides/token-counting)
 includes request/schema overhead and nonvisible output. No local tokenizer is
@@ -1893,15 +1899,33 @@ unchanged; new quotes still bind the exact policy and original execution deadlin
 Known terminal credit use ages from the later completion/verification; unfinished
 calls and unknown credits remain occupied across revisions. Monetary unknowns and
 historical over-quote blocks do not age out with this supplier-credit window.
-All82 related offline cases and source-plus-two-test typing (1,058 files) pass.
-Initial test formatting, a nonexistent test selection, a helper-name import clash
-and two adapter typing errors are retained with their corrections. SQL admission,
-append-only operator transitions, compatible successor catalog/consumer checks
-and native migration/rollback/conservation proof remain REQUIRED, not passed.
-The intended SQL change reuses the existing allowance table and two private
-functions; a newly authorized continuing revision must not silently convert an
-old finite grant. No production allocation value or budget increase is selected.
-Evidence remains in final-c-plan-audit-20261102/continuing-allowance.
+SC48/r6wa0079 now replaces seven bodies: two allowance helpers, four existing
+password compatibility guards and the security version. It adds no table, role,
+ACL or configured allocation. Restricted migration/rollback, frozen full/compact
+readback, all consumer logins, operator CAS/audit/revocation and unchanged rows,
+ACLs, guards and inventory pass. Historical SC47 hashes remain unchanged.
+The native rolling-usage proof passes terminal-known aging, unfinished/unknown
+retention, late verification, persistent historical overage, a one-winner final-
+credit race, idempotent replay and pre-dispatch revocation. USD unknown holds
+remain400 synthetic units; none is falsely settled.
+
+The complete four-subject SC48/PAYGO-v2 worker saves and reopens one report with
+one attempt/full success, seven simulated model calls, the unchanged final plan
+and no held fee or execution slot. Its final independent query used an incorrect
+version-table name; the first recovery also misapplied an empty-cluster guard.
+Both failures remain. Corrected read-only verification on the same retained batch
+passes exact schema/policy/plan binding, report/attempt/accounting cross-check and
+row conservation, without another generation. No browser/PDF, real source/model
+quality or production acceptance is inferred from that synthetic worker.
+
+The149 selected migration/domain/consumer tests pass; after two test corrections,
+the9 affected cases pass again. Forty-file format/lint and1,940-file typing pass,
+with affected verifier formatting/lint checked separately. Earlier formatting,
+selection/import/type errors, SQL CASE syntax, migration read-role and strict-JSON
+fixture failures are retained with corrected results. Task databases are stopped.
+Final material CI, deployment and production readback remain required for SC48.
+No production allocation value or budget increase is selected. Receipts remain
+in final-c-plan-audit-20261102/continuing-allowance.
 
 ### Bounded Tavily provider probe — November2
 

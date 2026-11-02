@@ -26,7 +26,7 @@ from tools.verification.offline_isolation import (
 from tools.verification.r6_browser_database import database
 
 
-def readback(resources, output):
+def readback(resources, output, *, continuing_web=False):
     admin, _runtime, *_rest, owners = resources
     result = json.loads((output / "normal-result.json").read_text("utf-8"))
     identity = result["task"]["request_id"]
@@ -54,6 +54,39 @@ def readback(resources, output):
     assert plan.policy.language_profile == "igdb-language-profile-request-v2"
     assert plan.model_calls == 7 and plan.reserved_usd_nano == 1_698_620_000
     assert plan.deadline_seconds == 4412
+    if continuing_web:
+        from game_market_intel.research_reports.official_web_allowance import (
+            ContinuingWebAllowancePolicy,
+            parse_allowance,
+        )
+        from game_market_intel.storage.postgresql import (
+            continuing_web_allowance_catalog as continuing,
+        )
+
+        with admin.connect() as connection:
+            connection.exec_driver_sql("SET TRANSACTION READ ONLY")
+            continuing.admit_continuing_web_catalog(connection)
+            assert (
+                connection.scalar(
+                    text("SELECT version_num FROM public.gmi_alembic_version")
+                )
+                == continuing.REVISION
+            )
+            allowance_content, allowance_digest = connection.execute(
+                text(
+                    "SELECT content,policy_sha256 "
+                    "FROM gmi.official_web_allowance_policies"
+                )
+            ).one()
+        allowance = parse_allowance(bytes(allowance_content))
+        assert isinstance(allowance, ContinuingWebAllowancePolicy)
+        assert allowance.sha256 == allowance_digest
+        assert (
+            plan.policy.official_web.search_quote.allowance_sha256 == allowance_digest
+        )
+        assert (
+            plan.policy.official_web.extract_quote.allowance_sha256 == allowance_digest
+        )
     fixture = FourSubjectSources.last
     assert fixture is not None
     assert sorted(fixture.profile_requests) == list(SUBJECT_IDS)
@@ -98,6 +131,7 @@ def readback(resources, output):
         "full-plan-readback.json",
         dict(
             passed=True,
+            continuing_web=continuing_web,
             request_id=identity,
             policy=plan.policy.model_dump(mode="json"),
             plan_sha256=digest,
@@ -123,6 +157,7 @@ def readback(resources, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--container", required=True)
+    parser.add_argument("--continuing-web", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     backend = Path(__file__).resolve().parents[2]
@@ -153,9 +188,10 @@ def main():
             assessed_web_budget=True,
             status_reader=status.read,
             expected_subjects=4,
+            continuing_web=args.continuing_web,
         )
         status.verify()
-        readback(resources, args.output)
+        readback(resources, args.output, continuing_web=args.continuing_web)
 
 
 if __name__ == "__main__":

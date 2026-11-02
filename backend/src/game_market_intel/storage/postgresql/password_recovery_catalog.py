@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v47-official-events":
+    if revision in {
+        "gml-security-v47-official-events",
+        "gml-security-v48-continuing-web",
+    }:
         from game_market_intel.storage.postgresql.event_product_catalog import (
             event_snapshot,
         )
@@ -471,7 +474,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v47-official-events":
+    if revision == "gml-security-v48-continuing-web":
+        from game_market_intel.storage.postgresql import (
+            continuing_web_allowance_catalog,
+        )
+
+        continuing_web_allowance_catalog.admit_continuing_web_catalog(connection)
+        return
+    elif revision == "gml-security-v47-official-events":
         from game_market_intel.storage.postgresql.event_product_catalog import (
             admit_event_catalog,
         )

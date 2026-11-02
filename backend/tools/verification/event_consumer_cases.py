@@ -46,7 +46,17 @@ from game_market_intel.storage.postgresql.visual_catalog import admit_visual_cat
 from tools.verification.native_identity_pg import snapshot_data
 
 
-def verify(resources: tuple[Any, ...]) -> list[str]:
+def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]:
+    from game_market_intel.storage.postgresql.continuing_web_allowance_catalog import (
+        CONTRACT as CONTINUING,
+    )
+    from game_market_intel.storage.postgresql.continuing_web_allowance_catalog import (
+        admit_continuing_web_catalog,
+    )
+
+    assert contract in {CONTRACT, CONTINUING}
+    continuing = contract == CONTINUING
+    admit_catalog = admit_continuing_web_catalog if continuing else admit_event_catalog
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)
     before = rows(admin)
@@ -56,10 +66,10 @@ def verify(resources: tuple[Any, ...]) -> list[str]:
         ("pre_auth", runtime.pre_auth_engine),
     )
     for category, engine in logins:
-        assert admit_application_database(engine, category) == CONTRACT
+        assert admit_application_database(engine, category) == contract
     admit_password_receiver(receiver)
     assert admit_revalidation_principal(checker) is True
-    passed = ["three BFF principals plus password receiver/checker admit exact SC47"]
+    passed = [f"three BFF principals plus password receiver/checker admit {contract}"]
 
     raw = runtime.operator_engine.raw_connection()
     try:
@@ -68,11 +78,16 @@ def verify(resources: tuple[Any, ...]) -> list[str]:
         connection.row_factory = dict_row
         try:
             connection.execute("SET TRANSACTION READ ONLY")
-            admit_operator_administration_catalog(connection, official_events=True)
-            _password_catalog(connection, CONTRACT)
+            admit_operator_administration_catalog(
+                connection, official_events=not continuing, continuing_web=continuing
+            )
+            _password_catalog(connection, contract)
             try:
                 admit_operator_administration_catalog(
-                    connection, official_events=True, commercial_product=True
+                    connection,
+                    official_events=not continuing,
+                    continuing_web=continuing,
+                    commercial_product=True,
                 )
             except ValueError as error:
                 assert "ambiguous" in str(error)
@@ -99,14 +114,14 @@ def verify(resources: tuple[Any, ...]) -> list[str]:
         url.set(username=login, password=password)
     )
     try:
-        assert admit_administration_database(administration) == CONTRACT
+        assert admit_administration_database(administration) == contract
     finally:
         administration.dispose()
-    passed.append("operator and narrow management logins admit SC47")
+    passed.append(f"operator and narrow management logins admit {contract}")
 
     with runtime.authenticated_engine.connect() as connection:
-        assert admit_product_job_catalog(connection) == CONTRACT
-        assert admit_product_execution_catalog(connection) == CONTRACT
+        assert admit_product_job_catalog(connection) == contract
+        assert admit_product_execution_catalog(connection) == contract
         admit_visual_catalog(connection, durable=True)
         for signature, _definition in FUNCTIONS:
             allowed = connection.scalar(
@@ -142,10 +157,10 @@ def verify(resources: tuple[Any, ...]) -> list[str]:
             else:
                 raise AssertionError("Unbound event entry admitted: " + signature)
     with admin.connect() as connection:
-        admit_event_catalog(connection)
+        admit_catalog(connection)
     assert rows(admin) == before
     passed.append(
-        f"{len(FUNCTIONS)} new function ACLs, {len(TABLES)} private tables, "
+        f"{len(FUNCTIONS)} event function ACLs, {len(TABLES)} private tables, "
         f"{len(RUNTIME_SIGNATURES)} unbound wrapper refusals; "
         "job/fee/artwork admission and unchanged business rows"
     )

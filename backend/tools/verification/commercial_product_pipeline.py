@@ -63,6 +63,7 @@ def verify(
     web_fault=None,
     status_reader=None,
     expected_subjects=2,
+    continuing_web=False,
 ):
     assert expected_subjects in (2, 4)
     assert expected_subjects == 2 or (cases == ["normal"] and assessed_web_budget)
@@ -105,11 +106,16 @@ def verify(
                 commercial_product=True,
                 official_web=official_web,
                 verified_web_receipts=verified_web_receipts,
+                continuing_web=continuing_web,
                 wikidata_fixture=wiki,
             )
         )
     if official_web:
-        activate_events(resources, assessed_budget=assessed_web_budget)
+        activate_events(
+            resources,
+            assessed_budget=assessed_web_budget,
+            continuing_web=continuing_web,
+        )
     else:
         activate_commercial(resources, countries=countries)
     fixtures.country_data = countries
