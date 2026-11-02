@@ -43,11 +43,17 @@ from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedApplicationSessionRepository,
     PostgresqlAuthenticatedExternalIdentityRepository,
 )
+from game_market_intel.storage.postgresql.commercial_report import (
+    PostgresqlCommercialReportRepository,
+)
 from game_market_intel.storage.postgresql.daily_product import (
     PostgresqlDailyProductRepository,
 )
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
+)
+from game_market_intel.storage.postgresql.gamalytic_collection import (
+    PostgresqlGamalyticCollectionRepository,
 )
 from game_market_intel.storage.postgresql.joint_sources import (
     PostgresqlJointSourceRepository,
@@ -69,6 +75,22 @@ from game_market_intel.storage.postgresql.news_outcome import (
 )
 from game_market_intel.storage.postgresql.news_projection import (
     PostgresqlNewsProjectionRepository,
+)
+from game_market_intel.storage.postgresql.official_web_admission import (
+    PostgresqlOfficialWebRegistrationRepository,
+)
+from game_market_intel.storage.postgresql.official_web_budget_repository import (
+    PostgresqlOfficialWebBudgetRepository,
+)
+from game_market_intel.storage.postgresql.official_web_completion import (
+    PostgresqlOfficialWebCompletionRepository,
+    PostgresqlOfficialWebMoneyRepository,
+)
+from game_market_intel.storage.postgresql.official_web_credits import (
+    PostgresqlOfficialWebCreditRepository,
+)
+from game_market_intel.storage.postgresql.official_web_owned import (
+    PostgresqlOfficialWebCollectionRepository,
 )
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
@@ -455,6 +477,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def gamalytic_collection(self) -> PostgresqlGamalyticCollectionRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlGamalyticCollectionRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
     def news_collection(self) -> PostgresqlNewsCollectionRepository:
         self._assert_repository_active()
         assert self._session is not None
@@ -483,6 +513,67 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlNewsOutcomeRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def commercial_reports(self) -> PostgresqlCommercialReportRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlCommercialReportRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_money(self) -> PostgresqlOfficialWebMoneyRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebMoneyRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_products(self) -> PostgresqlOfficialWebCompletionRepository:
+        """Money completion only; this facade cannot start or dispatch sources."""
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebCompletionRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_credits(self) -> PostgresqlOfficialWebCreditRepository:
+        """Credit completion only; USD and execution remain separately guarded."""
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebCreditRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_budget(self) -> PostgresqlOfficialWebBudgetRepository:
+        """Matched-usage completion only; retains the original execution proof."""
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebBudgetRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_registration(self) -> PostgresqlOfficialWebRegistrationRepository:
+        """Fresh registration only; outer commit precedes collection authority."""
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebRegistrationRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_collection(self) -> PostgresqlOfficialWebCollectionRepository:
+        """Registered transitions only; distinct from money-only completion."""
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebCollectionRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

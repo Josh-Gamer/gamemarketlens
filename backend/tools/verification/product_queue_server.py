@@ -60,6 +60,7 @@ from tools.verification.product_queue_capacity_observation import (
     failure_chain,
 )
 from tools.verification.product_queue_password_transport import password_transport
+from tools.verification.product_queue_startup import StartupReadiness
 from tools.verification.product_queue_transaction_probe import (
     observe_model_transactions,
     product_transaction_flow,
@@ -409,8 +410,10 @@ def serve(path, fault):
             app = create_protected_app(
                 values, factories=factories, controlled_account_activation=True
             )
+            ready_app = StartupReadiness(app)
             wrapped = RenderFreeIngress(
-                app,
+                ready_app,
+                ready=lambda: ready_app.ready,
                 host=ORIGIN.removeprefix("https://"),
                 research_mode="joint_trial",
                 research_families=("joint_game_evidence",),

@@ -438,7 +438,7 @@ def test_original_binding_and_candidate_boundary_remain_distinct(
 
 
 def test_repository_captures_news_once_without_parsing_or_writing() -> None:
-    case, snapshot, receipt, _ = saved_case()
+    _, snapshot, receipt, _ = saved_case()
     session = MagicMock()
     repository = PostgresqlStrategyRepository(
         session, receipt.owner_user_id, lambda: None
@@ -448,28 +448,24 @@ def test_repository_captures_news_once_without_parsing_or_writing() -> None:
             repository, "read_snapshot", return_value=(snapshot.artifact, receipt)
         ),
         patch(
-            "game_market_intel.storage.postgresql.strategy.PostgresqlNewsOutcomeRepository"
-        ) as news,
+            "game_market_intel.storage.postgresql.strategy.capture_news_sources",
+            return_value=snapshot,
+        ) as sources,
         patch.object(
             StoredNewsStrategySnapshot, "validate", side_effect=AssertionError
         ),
-        patch.object(
-            repository,
-            "read_automatic_plan_bytes",
-            return_value=snapshot.execution_payload,
-        ) as plan,
     ):
-        news.return_value.read.return_value = snapshot.news
         assert repository.read_product_snapshot(receipt.report_id) == (
             snapshot,
             receipt,
         )
-        lookup = snapshot.artifact.news
-        assert lookup is not None
-        news.return_value.read.assert_called_once_with(
-            case.value.context, receipt.report_id, lookup.run_id
+        sources.assert_called_once_with(
+            session,
+            receipt.owner_user_id,
+            repository._assert_active,
+            receipt.report_id,
+            snapshot.artifact,
         )
-        plan.assert_called_once_with(case.value.context)
     session.commit.assert_not_called()
     session.execute.assert_not_called()
 

@@ -15,26 +15,41 @@ from game_market_intel.storage.persistence_errors import PersistenceValidationEr
 from game_market_intel.storage.postgresql import daily_product as module
 
 if TYPE_CHECKING:
+    from test_automatic_official_web_planning import product
+    from test_automatic_official_web_search import case as web_case
+    from test_commercial_product_phases import checkpoint as commercial_checkpoint
     from test_daily_product_usage import attempt as legacy_attempt
     from test_execution_wait_budget import proof as legacy_proof
     from test_phase_execution_budget import authorization
     from test_product_job_checkpoint import frozen, receipt
 else:
+    from tests.unit.test_automatic_official_web_planning import product
+    from tests.unit.test_automatic_official_web_search import case as web_case
+    from tests.unit.test_commercial_product_phases import (
+        checkpoint as commercial_checkpoint,
+    )
     from tests.unit.test_daily_product_usage import attempt as legacy_attempt
     from tests.unit.test_execution_wait_budget import proof as legacy_proof
     from tests.unit.test_phase_execution_budget import authorization
     from tests.unit.test_product_job_checkpoint import frozen, receipt
 
 
+@pytest.mark.parametrize("web", [False, True])
 @pytest.mark.parametrize(
     "mode", ["bytes", "memoryview", "missing", "malformed", "wrong_owner"]
 )
 def test_phase_receipt_is_read_in_same_transaction_after_operation_gate(
     monkeypatch: pytest.MonkeyPatch,
     mode: str,
+    web: bool,
 ) -> None:
     plan, quote, value = frozen()
     checkpoint = receipt(plan, quote)
+    if web:
+        captured, quote, _, _ = web_case()
+        plan = captured.execution
+        value = product(plan)
+        checkpoint = commercial_checkpoint(plan, prefix=1)
     content = checkpoint.model_dump_json().encode()
     raw: object = content
     if mode == "memoryview":
@@ -62,7 +77,9 @@ def test_phase_receipt_is_read_in_same_transaction_after_operation_gate(
     monkeypatch.setattr(
         module, "current_authorization", lambda: authorization(checkpoint)
     )
-    monkeypatch.setattr(repo, "_now", lambda: plan.created_at)
+    assert checkpoint.current is not None
+    now = checkpoint.current.started_at
+    monkeypatch.setattr(repo, "_now", lambda: now)
     context = ProductExecutionContext(
         value.owner_user_id, value.attempt_id, value.request_sha256
     )

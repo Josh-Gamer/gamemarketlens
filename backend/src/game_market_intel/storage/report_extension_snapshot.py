@@ -21,8 +21,17 @@ from game_market_intel.research_reports.report_translation_record import (
     MAX_TRANSLATION_ARTIFACT_BYTES,
     SavedReportTranslation,
 )
-from game_market_intel.research_reports.saved_news import SavedNewsOutcome
-from game_market_intel.research_reports.strategy_figures import SavedStrategy
+from game_market_intel.research_reports.saved_event_view import SavedEventResult
+from game_market_intel.research_reports.strategy_capacity import (
+    C_SAVED_BYTES,
+    saved_byte_limit,
+)
+from game_market_intel.research_reports.strategy_commercial_sources import (
+    CommercialStrategySources,
+)
+from game_market_intel.research_reports.strategy_figures import (
+    SavedStrategy,
+)
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
@@ -104,6 +113,14 @@ class StoredNewsLookup:
     @classmethod
     def capture(cls, value: dict[str, Any]) -> StoredNewsLookup:
         news = value["news"]
+        if value.get("schema_version") == "strategy_evidence_v8":
+            if (
+                not isinstance(news, dict)
+                or news.get("schema_version") != "saved-news-outcome-v2"
+                or news.get("kind") not in {"reviewed", "no_evidence"}
+            ):
+                raise ResearchCostUnavailable()
+            news = news["collection"]
         execution = news["binding"]["execution_sha256"]
         if (
             any(
@@ -134,10 +151,13 @@ class StoredStrategyPayload:
     reports: tuple[str, ...]
     competition: bool = False
     news: StoredNewsLookup | None = None
+    commercial: bool = False
 
     @classmethod
     def capture(cls, payload: bytes) -> StoredStrategyPayload:
-        value = _document(payload, 1_048_576)
+        value = _document(payload, C_SAVED_BYTES)
+        if len(payload) > saved_byte_limit(value.get("schema_version")):
+            raise ResearchCostUnavailable()
         try:
             artifact = value["artifact"]
             analysis = artifact["analysis_id"]
@@ -146,8 +166,23 @@ class StoredStrategyPayload:
             if type(bundle) is not dict:
                 raise ResearchCostUnavailable()
             news = None
-            if version == "saved_strategic_research_v4":
-                if bundle.get("schema_version") != "strategy_evidence_v4":
+            commercial = version in {
+                "saved_strategic_research_v5",
+                "saved_strategic_research_v6",
+            }
+            if version in {
+                "saved_strategic_research_v4",
+                "saved_strategic_research_v5",
+                "saved_strategic_research_v6",
+            }:
+                expected = (
+                    "strategy_evidence_v8"
+                    if version == "saved_strategic_research_v6"
+                    else "strategy_evidence_v5"
+                    if commercial
+                    else "strategy_evidence_v4"
+                )
+                if bundle.get("schema_version") != expected:
                     raise ResearchCostUnavailable()
                 news = StoredNewsLookup.capture(bundle)
                 bundle = bundle["base"]
@@ -155,11 +190,18 @@ class StoredStrategyPayload:
                     raise ResearchCostUnavailable()
             competition = version == "saved_strategic_research_v2" or (
                 version
-                in {"saved_strategic_research_v3", "saved_strategic_research_v4"}
+                in {
+                    "saved_strategic_research_v3",
+                    "saved_strategic_research_v4",
+                    "saved_strategic_research_v5",
+                    "saved_strategic_research_v6",
+                }
                 and bundle.get("schema_version")
                 in {
                     "strategy_evidence_v2",
                     "strategy_evidence_v3",
+                    "strategy_evidence_v6",
+                    "strategy_evidence_v7",
                 }
             )
             if competition:
@@ -168,6 +210,8 @@ class StoredStrategyPayload:
                 "saved_strategic_research_v1",
                 "saved_strategic_research_v3",
                 "saved_strategic_research_v4",
+                "saved_strategic_research_v5",
+                "saved_strategic_research_v6",
             }:
                 raise ResearchCostUnavailable()
             subjects = bundle["scope"]["subjects"]
@@ -192,7 +236,32 @@ class StoredStrategyPayload:
             reports,
             competition=competition,
             news=news,
+            commercial=commercial,
         )
+
+    def require_sources(
+        self,
+        bundle: object,
+        news: SavedEventResult | None,
+        commercial: CommercialStrategySources | None,
+    ) -> None:
+        """Embedded bytes alone never release C or commercial evidence."""
+        if StoredStrategyPayload.capture(self.payload) != self:
+            raise ResearchCostUnavailable()
+        if isinstance(bundle, NewsStrategyBundle):
+            if (
+                news is None
+                or bundle.news != news
+                or self.news is None
+                or bundle.commercial != commercial
+                or self.commercial != (commercial is not None)
+            ):
+                raise ResearchCostUnavailable()
+        elif (
+            any(value is not None for value in (news, self.news, commercial))
+            or self.commercial
+        ):
+            raise ResearchCostUnavailable()
 
     @overload
     def validate(
@@ -200,7 +269,8 @@ class StoredStrategyPayload:
         report_id: str,
         receipt: StrategyReceipt,
         *,
-        news: SavedNewsOutcome | None = None,
+        news: SavedEventResult | None = None,
+        commercial: CommercialStrategySources | None = None,
     ) -> SavedStrategy | SavedSemanticResearch: ...
 
     @overload
@@ -209,7 +279,8 @@ class StoredStrategyPayload:
         report_id: str,
         receipt: CompetitionReceipt,
         *,
-        news: SavedNewsOutcome | None = None,
+        news: SavedEventResult | None = None,
+        commercial: CommercialStrategySources | None = None,
     ) -> SavedCompetition | SavedSemanticResearch: ...
 
     def validate(
@@ -217,25 +288,24 @@ class StoredStrategyPayload:
         report_id: str,
         receipt: ResearchReceipt,
         *,
-        news: SavedNewsOutcome | None = None,
+        news: SavedEventResult | None = None,
+        commercial: CommercialStrategySources | None = None,
     ) -> SavedResearch:
-        # C may only be released by the independently captured news reader.
         saved = parse_saved(self.payload)
         bundle = saved.artifact.bundle
+        self.require_sources(bundle, news, commercial)
         if isinstance(bundle, NewsStrategyBundle):
-            if news is None or bundle.news != news or self.news is None:
-                raise ResearchCostUnavailable()
             bundle = bundle.base
-        elif news is not None or self.news is not None:
-            raise ResearchCostUnavailable()
         competitive = isinstance(bundle, CompetitionBundle)
         if self.competition != competitive or competitive != isinstance(
             receipt, CompetitionReceipt
         ):
             raise ResearchCostUnavailable()
-        validate_saved_protocol(saved, model_plan(receipt.plan))
+        execution_plan = model_plan(receipt.plan)
+        validate_saved_protocol(saved, execution_plan)
         if (
-            receipt.state != "completed"
+            len(self.payload) > execution_plan.saved_artifact_bytes
+            or receipt.state != "completed"
             or receipt.run_id != self.selected
             or receipt.report_id != report_id
             or receipt.artifact_sha256 != hashlib.sha256(self.payload).hexdigest()

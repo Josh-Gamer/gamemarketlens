@@ -133,7 +133,7 @@ class NewsWire(ProductWire):
                         "quotes": [
                             {
                                 "record_sha256": row["original_sha256"],
-                                "text": row["statement"],
+                                "text": row["statement"][:1200],
                             }
                         ],
                         "occurred": None,

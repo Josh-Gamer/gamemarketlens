@@ -29,8 +29,11 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceValidationError,
 )
 from game_market_intel.storage.postgresql.product_phase_commands import execution_phase
+from game_market_intel.storage.postgresql.product_phase_snapshot import (
+    ProductPhaseSnapshot,
+)
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # Keep fixture imports compatible with the native test loader.
     from test_product_job_checkpoint import frozen, receipt, root_saved
     from test_product_job_start import prepared
 else:
@@ -119,6 +122,15 @@ def case(
         return state[0].model_dump_json().encode()
 
     work.product_jobs.execution_phase.side_effect = command
+
+    def capture(context: ProductExecutionContext) -> ProductPhaseSnapshot:
+        return ProductPhaseSnapshot(
+            work.strategy.read_automatic_plan_bytes.return_value,
+            work.daily_products.read.return_value,
+            work.product_jobs.execution_phase(context, "read"),
+        )
+
+    work.product_jobs.capture_phase.side_effect = capture
     service = OwnedProductPhase(lambda _owner: work, clock=lambda: plan.created_at)
     return service, claim, work, state, commands, after
 
@@ -150,6 +162,7 @@ def test_each_sealed_phase_advances_without_sources_models_or_new_attempt(
     assert work.commit.call_count == 1
     assert set(work.method_calls[i][0] for i in range(len(work.method_calls))) <= {
         "product_jobs.execution_phase",
+        "product_jobs.capture_phase",
         "strategy.read_automatic_plan_bytes",
         "daily_products.read",
         "daily_products.lock_execution",
@@ -325,6 +338,8 @@ def test_wrong_claim_cannot_read_or_advance(changed: str) -> None:
     [
         "read",
         "enter",
+        "commercial_target",
+        "commercial_comparisons",
         "research",
         "competition_collection",
         "news",

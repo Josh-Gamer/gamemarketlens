@@ -13,7 +13,10 @@ from game_market_intel.research_reports.competition_collection_run import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.research_reports.saved_news import SavedNewsOutcome
+from game_market_intel.research_reports.saved_event_view import SavedEventResult
+from game_market_intel.research_reports.strategy_commercial_sources import (
+    CommercialStrategySources,
+)
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
@@ -50,7 +53,8 @@ class StoredCompetitionSnapshot:
         model: StrategyReceipt,
         *,
         now: datetime | None = None,
-        news: SavedNewsOutcome | None = None,
+        news: SavedEventResult | None = None,
+        commercial: CommercialStrategySources | None = None,
     ) -> SavedCompetition | SavedSemanticResearch:
         current = now if now is not None else datetime.now(UTC)
         source = self.collection
@@ -59,6 +63,7 @@ class StoredCompetitionSnapshot:
             not payload.competition
             or type(self.collection_payload) is not bytes
             or not 0 < len(self.collection_payload) <= 1_048_576
+            or len(payload.payload) > model.plan.saved_artifact_bytes
             or source.state != "collected"
             or model.state != "completed"
             or source.run_id != model.run_id
@@ -80,12 +85,9 @@ class StoredCompetitionSnapshot:
             raise ResearchCostUnavailable()
         validate_saved_protocol(saved, model.plan)
         saved_bundle = saved.artifact.bundle
+        payload.require_sources(saved_bundle, news, commercial)
         if isinstance(saved_bundle, NewsStrategyBundle):
-            if news is None or saved_bundle.news != news or payload.news is None:
-                raise ResearchCostUnavailable()
             saved_bundle = saved_bundle.base
-        elif news is not None or payload.news is not None:
-            raise ResearchCostUnavailable()
         if (
             saved_bundle != bundle
             or bundle.sha256 != source.bundle_sha256

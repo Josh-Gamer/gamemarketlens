@@ -1,0 +1,181 @@
+{
+  "commercial": {
+    "version": "commercial-report-reader-v1",
+    "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+    "phases": [
+      {
+        "phase": "commercial_target",
+        "state": "saved",
+        "material": {
+          "version": "gamalytic-material-v1",
+          "saved_sha256": "3c6575560d2b2cbc10e6716327b2fcb9b9d153700edd93d703faf90491a46759",
+          "phase": "commercial_target",
+          "completed_at": "2026-10-05T18:00:05Z",
+          "discovery_unavailable": false,
+          "subjects": [
+            {
+              "subject_id": "subject-0",
+              "state": "available",
+              "reason": null,
+              "source": {
+                "source_id": "s-gamalytic-123456",
+                "steam_app_id": 123456,
+                "name": "Synthetic commercial title",
+                "snapshot_sha256": "d98268757519502b2710c69efa0e699dcaacb5a6fd4de839d0107177d2160a51",
+                "response_sha256": "661ff1d1c2679bfcc5ee4024f18e4c4703ebc388ce53f6f1bd35d0d9d5f2ec45",
+                "retrieved_at": "2026-10-05T18:00:03Z",
+                "provider_as_of": "not_supplied",
+                "platform": "Steam",
+                "geographic_coverage": "not_supplied",
+                "capture_extent": "bounded_projection_only"
+              },
+              "description": {
+                "evidence_id": "e-gamalytic-f9e8d99f04c7f2feb4953289",
+                "source_id": "s-gamalytic-123456",
+                "text": "A precision platformer with a mountain-climbing story.",
+                "locator": "/description",
+                "section": "product_positioning",
+                "extent": "short_description",
+                "nature": "supplier_description"
+              },
+              "metrics": [
+                {
+                  "evidence_id": "e-gamalytic-62de1c44cc8c073170823162",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "copiesSold",
+                    "value": "12",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "copies",
+                  "locator": "/copiesSold",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-3996ddcd8ee601595302746e",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "players",
+                    "value": "15",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "players",
+                  "locator": "/players",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-cc37af3edd8003cdb0761a3b",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "owners",
+                    "value": "0",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "owners",
+                  "locator": "/owners",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-59b21b3ee81f7831c0dcc686",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "avgPlaytime",
+                    "value": "1.25",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "hours",
+                  "locator": "/avgPlaytime",
+                  "section": "playing_investment"
+                }
+              ],
+              "countries": {
+                "evidence_id": "e-gamalytic-29143ac5d2fa921abbf955d6",
+                "source_id": "s-gamalytic-123456",
+                "outcome": {
+                  "version": "gamalytic-countries-v1",
+                  "field": "countryData",
+                  "unit": "percent",
+                  "basis": "supplier_estimate",
+                  "population": "supplier_player_estimate",
+                  "sample_denominator": "not_supplied",
+                  "measurement_period": "not_supplied",
+                  "code_standard": "supplier_declared_iso3166_alpha2",
+                  "list_extent": "bounded_supplier_list",
+                  "state": "available",
+                  "rows": [
+                    {
+                      "source_index": 0,
+                      "source_code": "us",
+                      "percentage": "20.125"
+                    },
+                    {
+                      "source_index": 1,
+                      "source_code": "CN",
+                      "percentage": "0"
+                    },
+                    {
+                      "source_index": 2,
+                      "source_code": "JP",
+                      "percentage": "9"
+                    },
+                    {
+                      "source_index": 3,
+                      "source_code": "GB",
+                      "percentage": "8"
+                    },
+                    {
+                      "source_index": 4,
+                      "source_code": "DE",
+                      "percentage": "7"
+                    },
+                    {
+                      "source_index": 5,
+                      "source_code": "FR",
+                      "percentage": "6"
+                    },
+                    {
+                      "source_index": 6,
+                      "source_code": "CA",
+                      "percentage": "5"
+                    },
+                    {
+                      "source_index": 7,
+                      "source_code": "AU",
+                      "percentage": "4"
+                    },
+                    {
+                      "source_index": 8,
+                      "source_code": "BR",
+                      "percentage": "3"
+                    },
+                    {
+                      "source_index": 9,
+                      "source_code": "KR",
+                      "percentage": "2"
+                    }
+                  ],
+                  "omissions": [],
+                  "reason": null,
+                  "returned_count": 10
+                },
+                "locator": "/countryData"
+              },
+              "field_gaps": [
+                {
+                  "field": "revenue",
+                  "reason": "currency_unverified"
+                },
+                {
+                  "field": "totalRevenue",
+                  "reason": "currency_unverified"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "report_id": "report-19cdc094695a",
+  "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d"
+}

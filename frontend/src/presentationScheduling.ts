@@ -1,6 +1,7 @@
 import type { AccountSession } from "./accountSession";
+import type { SavedImageView } from "./savedImageState";
 
-type Waiter = { key: string; view: "hero" | "thumbnail"; start: () => void; cancel: () => void };
+type Waiter = { key: string; view: SavedImageView; start: () => void; cancel: () => void };
 type Queue = { active: string | null; closed: boolean; waiting: Waiter[] };
 const queues = new WeakMap<AccountSession, Queue>();
 const MAX_WAITING = 16;
@@ -25,7 +26,7 @@ function ownedQueue(account: AccountSession): Queue {
 
 /** Tab-local backpressure only: no credentials, cached bytes, retries or server authority. */
 export function acquirePresentationTurn(
-  account: AccountSession, signal: AbortSignal, view: "hero" | "thumbnail", reportId: string
+  account: AccountSession, signal: AbortSignal, view: SavedImageView, reportId: string
 ): Promise<() => void> {
   if (signal.aborted) return Promise.reject(new Error("Artwork request cancelled."));
   const queue = ownedQueue(account), key = view + ":" + reportId;
@@ -60,7 +61,7 @@ export function acquirePresentationTurn(
     };
     signal.addEventListener("abort", cancel, { once: true });
     // Current report artwork precedes unsent Library decoration.
-    const nextThumbnail = view === "hero" ? queue.waiting.findIndex(value => value.view === "thumbnail") : -1;
+    const nextThumbnail = view !== "thumbnail" ? queue.waiting.findIndex(value => value.view === "thumbnail") : -1;
     if (nextThumbnail < 0) queue.waiting.push(item);
     else queue.waiting.splice(nextThumbnail, 0, item);
     advance(queue);

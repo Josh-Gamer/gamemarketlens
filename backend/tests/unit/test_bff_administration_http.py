@@ -53,10 +53,13 @@ def enabled(
     *,
     recovery_lookup: ManualRecoveryLookupFactory | None = None,
     notifications: bool = False,
+    web_accounting: bool = False,
 ) -> tuple[auth.AuthMemory, auth.ProtocolTransport, Mock]:
     original_config = auth.config
     original_build = build_bff_authentication_runtime
-    store, factory, _ = fixture(notifications=notifications)
+    store, factory, _ = fixture(
+        notifications=notifications, web_accounting=web_accounting
+    )
 
     def config() -> BffAuthenticationHttpConfig:
         return replace(

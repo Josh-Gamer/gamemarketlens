@@ -1,0 +1,197 @@
+{
+  "report_id": "report-19cdc094695a",
+  "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+  "commercial": {
+    "version": "commercial-report-reader-v1",
+    "original_sha256": "e206a7a2be25c5f8539a39c689bbff5df151435efaec5e6371d46c483adc8a2d",
+    "phases": [
+      {
+        "phase": "commercial_target",
+        "state": "not_saved",
+        "material": null
+      },
+      {
+        "phase": "commercial_comparisons",
+        "state": "not_saved",
+        "material": null
+      }
+    ],
+    "audience": {
+      "state": "saved",
+      "material": {
+        "version": "audience-language-reader-v1",
+        "bundle_sha256": "ac1952cf74e4b77ed52c19fedebe97bbeb59ee6c4313c68c9df02f9bc9bc0f15",
+        "subjects": [
+          {
+            "subject_id": "subject-0",
+            "state": "available",
+            "source": {
+              "igdb_id": 100,
+              "title": "Original invented profile 100",
+              "url": "https://www.igdb.com/games/original-competitive-fixture-100",
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "content_sha256": "483067a62e4bdf84a96aa2d7d750309c3329cfb52d2c0788d1ec19723832f78b"
+            },
+            "coverage": {
+              "version": "igdb-language-supports-v1",
+              "igdb_id": 100,
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "scope": "exact_igdb_game_record",
+              "platform_scope": "not_supplied",
+              "completeness": "bounded_supplier_list",
+              "absence": "unknown_not_unsupported",
+              "state": "available",
+              "rows": [
+                {
+                  "source_index": 0,
+                  "id": 1,
+                  "game": 100,
+                  "language": {
+                    "id": 10,
+                    "name": "Language 0",
+                    "native_name": "Native 0",
+                    "locale": "en-US"
+                  },
+                  "language_support_type": {
+                    "id": 9,
+                    "name": "Interface"
+                  },
+                  "updated_at": "2026-02-01T00:00:00Z"
+                }
+              ],
+              "omissions": [],
+              "reason": null,
+              "returned_count": 1
+            }
+          },
+          {
+            "subject_id": "igdb-101",
+            "state": "available",
+            "source": {
+              "igdb_id": 101,
+              "title": "Original synthetic reference 900001",
+              "url": "https://www.igdb.com/games/original-fixture-900001",
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "content_sha256": "87b6e7fb41d0110a7b9fbed916c5a432d821018d2cc88bdd6ecd0c313a5d61c2"
+            },
+            "coverage": {
+              "version": "igdb-language-supports-v1",
+              "igdb_id": 101,
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "scope": "exact_igdb_game_record",
+              "platform_scope": "not_supplied",
+              "completeness": "bounded_supplier_list",
+              "absence": "unknown_not_unsupported",
+              "state": "available",
+              "rows": [
+                {
+                  "source_index": 0,
+                  "id": 1,
+                  "game": 101,
+                  "language": {
+                    "id": 10,
+                    "name": "Language 0",
+                    "native_name": "Native 0",
+                    "locale": "en-US"
+                  },
+                  "language_support_type": {
+                    "id": 9,
+                    "name": "Interface"
+                  },
+                  "updated_at": "2026-02-01T00:00:00Z"
+                }
+              ],
+              "omissions": [],
+              "reason": null,
+              "returned_count": 1
+            }
+          },
+          {
+            "subject_id": "igdb-102",
+            "state": "available",
+            "source": {
+              "igdb_id": 102,
+              "title": "Original synthetic reference 900001",
+              "url": "https://www.igdb.com/games/original-fixture-900001",
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "content_sha256": "ec4d022e927c45475b00fe8c793f506a5804ba642e28a2fd0e1c19350bbd1bf4"
+            },
+            "coverage": {
+              "version": "igdb-language-supports-v1",
+              "igdb_id": 102,
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "scope": "exact_igdb_game_record",
+              "platform_scope": "not_supplied",
+              "completeness": "bounded_supplier_list",
+              "absence": "unknown_not_unsupported",
+              "state": "available",
+              "rows": [
+                {
+                  "source_index": 0,
+                  "id": 1,
+                  "game": 102,
+                  "language": {
+                    "id": 10,
+                    "name": "Language 0",
+                    "native_name": "Native 0",
+                    "locale": "en-US"
+                  },
+                  "language_support_type": {
+                    "id": 9,
+                    "name": "Interface"
+                  },
+                  "updated_at": "2026-02-01T00:00:00Z"
+                }
+              ],
+              "omissions": [],
+              "reason": null,
+              "returned_count": 1
+            }
+          },
+          {
+            "subject_id": "igdb-103",
+            "state": "available",
+            "source": {
+              "igdb_id": 103,
+              "title": "Original synthetic reference 900001",
+              "url": "https://www.igdb.com/games/original-fixture-900001",
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "content_sha256": "7a26d3ab2c09967150d1ba49faedcd23e034e8cb7a8543caf8e697c1cc5d8d3d"
+            },
+            "coverage": {
+              "version": "igdb-language-supports-v1",
+              "igdb_id": 103,
+              "retrieved_at": "2026-10-05T18:00:00Z",
+              "scope": "exact_igdb_game_record",
+              "platform_scope": "not_supplied",
+              "completeness": "bounded_supplier_list",
+              "absence": "unknown_not_unsupported",
+              "state": "available",
+              "rows": [
+                {
+                  "source_index": 0,
+                  "id": 1,
+                  "game": 103,
+                  "language": {
+                    "id": 10,
+                    "name": "Language 0",
+                    "native_name": "Native 0",
+                    "locale": "en-US"
+                  },
+                  "language_support_type": {
+                    "id": 9,
+                    "name": "Interface"
+                  },
+                  "updated_at": "2026-02-01T00:00:00Z"
+                }
+              ],
+              "omissions": [],
+              "reason": null,
+              "returned_count": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

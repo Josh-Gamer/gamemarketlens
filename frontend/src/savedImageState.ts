@@ -1,3 +1,5 @@
+export type SavedImageView = "hero" | "thumbnail" | "positioning" | "experience";
+
 /** Finite image-only recovery copy. A generic 404 never proves missing artwork. */
 export function savedImageFailure(code: string): { message: string; retry: boolean } {
   switch (code) {

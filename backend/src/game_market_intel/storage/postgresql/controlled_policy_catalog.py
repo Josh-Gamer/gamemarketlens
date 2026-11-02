@@ -75,7 +75,19 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v45-product-outcomes":
+    if profile == "gml-security-v47-official-events":
+        from game_market_intel.storage.postgresql.event_product_catalog import (
+            admit_event_catalog,
+        )
+
+        admit_event_catalog(connection)
+    elif profile == "gml-security-v46-commercial-product":
+        from game_market_intel.storage.postgresql.commercial_product_catalog import (
+            admit_commercial_catalog,
+        )
+
+        admit_commercial_catalog(connection)
+    elif profile == "gml-security-v45-product-outcomes":
         from game_market_intel.storage.postgresql import product_outcome_catalog
 
         product_outcome_catalog.admit_product_outcome_catalog(connection)

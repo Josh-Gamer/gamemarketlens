@@ -334,6 +334,8 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v43-news-product",
                     "gml-security-v44-administration-freshness",
                     "gml-security-v45-product-outcomes",
+                    "gml-security-v46-commercial-product",
+                    "gml-security-v47-official-events",
                 }
             ):
                 raise PersistenceValidationError()
@@ -450,6 +452,8 @@ class PostgresqlDailyProductRepository:
             "gml-security-v43-news-product",
             "gml-security-v44-administration-freshness",
             "gml-security-v45-product-outcomes",
+            "gml-security-v46-commercial-product",
+            "gml-security-v47-official-events",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -612,6 +616,8 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v43-news-product",
                         "gml-security-v44-administration-freshness",
                         "gml-security-v45-product-outcomes",
+                        "gml-security-v46-commercial-product",
+                        "gml-security-v47-official-events",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -659,10 +665,11 @@ class PostgresqlDailyProductRepository:
                     raise PersistenceConflictError()
                 checkpoint = None
                 budget = retained[0].execution_budget
-                if (
-                    isinstance(budget, AutomaticProductBudget)
-                    and budget.version == "automatic-product-v4"
-                ):
+                if isinstance(budget, AutomaticProductBudget) and budget.version in {
+                    "automatic-product-v4",
+                    "automatic-product-v5",
+                    "automatic-product-v6",
+                }:
                     # The preceding SQL operation gate proves the current lease.
                     # This restricted read validates exact plan/quote/custody in
                     # the same transaction; no caller-supplied receipt is used.
@@ -798,6 +805,8 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v43-news-product",
                     "gml-security-v44-administration-freshness",
                     "gml-security-v45-product-outcomes",
+                    "gml-security-v46-commercial-product",
+                    "gml-security-v47-official-events",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -923,7 +932,11 @@ class PostgresqlDailyProductRepository:
         # Old databases keep their existing failure projection until adoption.
         # Do not write a new receipt before its exact guard/catalog is admitted.
         self._assert_active()
-        if admit_product_transaction(self._session) != refusal_schema.CONTRACT:
+        if admit_product_transaction(self._session) not in {
+            refusal_schema.CONTRACT,
+            "gml-security-v46-commercial-product",
+            "gml-security-v47-official-events",
+        }:
             return None
         return self._product_change(
             context,

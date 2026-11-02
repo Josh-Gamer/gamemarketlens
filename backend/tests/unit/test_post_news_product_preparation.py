@@ -46,13 +46,16 @@ else:
 
 
 @pytest.mark.parametrize("original_only", [False, True])
+@pytest.mark.parametrize("commercial", [False, True])
 @pytest.mark.parametrize(
     "fault", ["none", "absence", "quote", "operation", "paused", "expired", "bundle"]
 )
 def test_post_news_reopening_preserves_sources_and_rechecks_phase(
-    original_only: bool, fault: str, monkeypatch: pytest.MonkeyPatch
+    original_only: bool, commercial: bool, fault: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    captured, attempt, checkpoint, quote = strategy_ready(original_only)
+    captured, attempt, checkpoint, quote = strategy_ready(
+        original_only, commercial=commercial
+    )
     plan = captured.execution
     assert checkpoint.current is not None and attempt.original is not None
     now = checkpoint.current.started_at

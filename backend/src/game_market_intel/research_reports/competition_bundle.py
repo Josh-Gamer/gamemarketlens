@@ -9,9 +9,24 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
-from game_market_intel.research_reports.competition_conflicts import price_disagreements
+from game_market_intel.research_reports.competition_conflicts import (
+    price_disagreements,
+)
+from game_market_intel.research_reports.competition_language import (
+    CompetitionLanguageProfile,
+)
 from game_market_intel.research_reports.joint_contract import (
     utc,
+)
+from game_market_intel.research_reports.language_semantics import (
+    LANGUAGE_LIMITATIONS,
+    LanguageSemanticMaterial,
+    language_semantics,
+)
+from game_market_intel.research_reports.play_semantics import (
+    PLAY_LIMITATIONS,
+    PlaySemanticMaterial,
+    play_semantics,
 )
 from game_market_intel.research_reports.strategy_contract import (
     Hash,
@@ -125,9 +140,12 @@ class SubjectHistory(Closed):
 
 
 class CompetitionBundle(Closed):
-    schema_version: Literal["strategy_evidence_v2", "strategy_evidence_v3"] = (
-        "strategy_evidence_v2"
-    )
+    schema_version: Literal[
+        "strategy_evidence_v2",
+        "strategy_evidence_v3",
+        "strategy_evidence_v6",
+        "strategy_evidence_v7",
+    ] = "strategy_evidence_v2"
     # Already owner-read and independently granted via build_bundle().
     base: StrategyBundle
     collected_at: datetime
@@ -140,6 +158,12 @@ class CompetitionBundle(Closed):
     # Only C-aware collection carries these exact profile-bound identities.
     # Omission preserves historical v2 bytes rather than adding an empty field.
     news_identities: tuple[RetainedNewsIdentity, ...] | None = Field(
+        default=None, max_length=6, exclude_if=lambda value: value is None
+    )
+
+    # V6 stores language coverage; V4/V5 belong to combined C evidence. Join
+    # by hash to the existing identity rather than retaining a third profile copy.
+    language_profiles: tuple[CompetitionLanguageProfile, ...] | None = Field(
         default=None, max_length=6, exclude_if=lambda value: value is None
     )
 
@@ -170,9 +194,10 @@ class CompetitionBundle(Closed):
                 or not set(profile_ids) <= candidates
             ):
                 raise ValueError("Each selected candidate needs its exact-ID profile.")
-        if (self.schema_version == "strategy_evidence_v3") != (
-            self.news_identities is not None
-        ):
+        if (
+            self.schema_version
+            in {"strategy_evidence_v3", "strategy_evidence_v6", "strategy_evidence_v7"}
+        ) != (self.news_identities is not None):
             raise ValueError("News identity custody requires its exact bundle version.")
         if self.news_identities is not None:
             identities = {row.content.igdb_id: row for row in self.news_identities}
@@ -190,7 +215,25 @@ class CompetitionBundle(Closed):
                 raise ValueError(
                     "News identities must match every retained exact profile."
                 )
-        scope = self.scope  # also checks total subjects and duplicate identities
+        if (
+            self.schema_version in {"strategy_evidence_v6", "strategy_evidence_v7"}
+        ) != (self.language_profiles is not None):
+            raise ValueError("Language custody requires its exact bundle version.")
+        if self.language_profiles is not None:
+            identities = {
+                row.content.igdb_id: row for row in (self.news_identities or ())
+            }
+            numbers = [row.request.igdb_id for row in self.language_profiles]
+            if len(set(numbers)) != len(numbers) or set(numbers) != set(identities):
+                raise ValueError("Language coverage must match every saved identity.")
+            for language in self.language_profiles:
+                if language.request.includes_play_structure != (
+                    self.schema_version == "strategy_evidence_v7"
+                ):
+                    raise ValueError("Profile query differs from its bundle version.")
+                language.bind(identities[language.request.igdb_id])
+        # This also checks total subjects and duplicate identities.
+        scope = self.scope
         subjects = {row.subject_id: row for row in scope.subjects}
         for profile in self.all_profiles:
             profile.require_retained(scope.as_of)
@@ -299,6 +342,39 @@ class CompetitionBundle(Closed):
             "no comparator report or model rerun.",
             "Price change logs do not prove continuous availability "
             "or an average price.",
+            *(LANGUAGE_LIMITATIONS if self.language_profiles is not None else ()),
+            *(
+                PLAY_LIMITATIONS
+                if self.schema_version == "strategy_evidence_v7"
+                else ()
+            ),
+        )
+
+    def language_materials(self) -> tuple[LanguageSemanticMaterial, ...]:
+        identities = {row.sha256: row for row in (self.news_identities or ())}
+        subjects = {row.identity: row.subject_id for row in self.scope.subjects}
+        return tuple(
+            language_semantics(
+                source.bind(identities[source.identity_sha256]),
+                subjects[f"IGDB:{source.request.igdb_id}"],
+                now=self.collected_at,
+            )
+            for source in (self.language_profiles or ())
+            if f"IGDB:{source.request.igdb_id}" in subjects
+        )
+
+    def play_materials(self) -> tuple[PlaySemanticMaterial, ...]:
+        identities = {row.sha256: row for row in (self.news_identities or ())}
+        subjects = {row.identity: row.subject_id for row in self.scope.subjects}
+        return tuple(
+            play_semantics(
+                source.bind(identities[source.identity_sha256]),
+                subjects[f"IGDB:{source.request.igdb_id}"],
+                now=self.collected_at,
+            )
+            for source in (self.language_profiles or ())
+            if source.multiplayer is not None
+            and f"IGDB:{source.request.igdb_id}" in subjects
         )
 
     @property
@@ -310,6 +386,12 @@ class CompetitionBundle(Closed):
             if subject_id is not None:
                 rows.extend(profile_evidence(source, subject_id))
         rows.extend(history_evidence(row) for row in self.histories)
+        rows.extend(
+            item for material in self.language_materials() for item in material.evidence
+        )
+        rows.extend(
+            item for material in self.play_materials() for item in material.evidence
+        )
         return tuple(rows)
 
     def require_retained(self, now: datetime) -> None:
@@ -353,7 +435,7 @@ class CompetitionBundle(Closed):
     def model_input(self) -> dict[str, object]:
         eligible = tuple(row for row in self.evidence if row.model_allowed)
         allowed = {row.evidence_id for row in eligible}
-        return {
+        visible: dict[str, object] = {
             "scope": self.scope_for("model").model_dump(mode="json"),
             "evidence": [row.model_dump(mode="json") for row in eligible],
             "metrics": [
@@ -367,6 +449,15 @@ class CompetitionBundle(Closed):
             ],
             "limitations": tuple(self.limitations),
         }
+        if self.language_profiles is not None:
+            visible["language_coverage"] = [
+                item.status("model") for item in self.language_materials()
+            ]
+        if self.schema_version == "strategy_evidence_v7":
+            visible["play_coverage"] = [
+                item.status("model") for item in self.play_materials()
+            ]
+        return visible
 
     @property
     def sha256(self) -> str:

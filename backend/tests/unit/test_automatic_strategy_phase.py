@@ -11,28 +11,133 @@ import pytest
 
 from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.product_job_checkpoint import (
+    CommercialTargetPhaseReference,
     CompletedProductPhase,
     ProductJobCheckpoint,
     ProductPhaseClock,
     ProductPhaseReference,
 )
+from game_market_intel.product_job_phase import ProductJobPhaseInventory
 from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.services.automatic_strategy_phase import strategy_phase_deadline
 
 if TYPE_CHECKING:
-    from test_automatic_research_planning import context
+    from test_automatic_gamalytic_comparisons import case as commercial_case
+    from test_automatic_news_binding import saved
+    from test_automatic_research_planning import context, target
+    from test_commercial_product_phases import planned
     from test_news_phase_preparation import prepared
 else:
-    from tests.unit.test_automatic_research_planning import context
+    from tests.unit.test_automatic_gamalytic_comparisons import case as commercial_case
+    from tests.unit.test_automatic_news_binding import saved
+    from tests.unit.test_automatic_research_planning import context, target
+    from tests.unit.test_commercial_product_phases import planned
     from tests.unit.test_news_phase_preparation import prepared
+
+
+def commercial_prepared(
+    original_only: bool,
+) -> tuple[AutomaticNewsInput, ProductJobQuote, ProductJobCheckpoint]:
+    """Typed synthetic custody, reusing real B derivation without collection."""
+    if original_only:
+        captured, _, _ = prepared(original_only=True)
+        execution = planned(0, without_collection=True)
+        captured = replace(
+            captured,
+            execution=execution,
+            attempt=saved(execution, captured.original_bytes),
+            target=target(execution, captured.original_bytes),
+        )
+    else:
+        captured = commercial_case().source
+    execution = captured.execution
+    quote = ProductJobQuote.automatic(execution)
+    inventory = ProductJobPhaseInventory.automatic(execution)
+    root = captured.attempt.original
+    assert root is not None
+    rows: list[CompletedProductPhase] = []
+    start = execution.created_at
+    for item in inventory.phases:
+        if item.phase == "news":
+            break
+        reference: ProductPhaseReference | CommercialTargetPhaseReference
+        if item.phase == "research":
+            end = root.bound_at
+            reference = ProductPhaseReference(
+                kind="original",
+                report_id=root.report_id,
+                content_sha256=root.content_sha256,
+            )
+        elif item.phase == "competition_collection":
+            collection = captured.collection
+            assert collection is not None and collection.closed_at is not None
+            assert collection.bundle_sha256 is not None
+            end = collection.closed_at
+            reference = ProductPhaseReference(
+                kind="collection",
+                report_id=root.report_id,
+                content_sha256=collection.bundle_sha256,
+                operation_id=captured.run_id,
+            )
+        elif item.phase == "commercial_comparisons":
+            end = start
+            reference = ProductPhaseReference(
+                kind="commercial_comparisons",
+                report_id=root.report_id,
+                content_sha256="d" * 64,
+                operation_id=UUID(int=801),
+            )
+        else:
+            assert item.phase == "commercial_target"
+            end = start
+            reference = CommercialTargetPhaseReference(
+                kind="commercial_target",
+                content_sha256="c" * 64,
+                operation_id=UUID(int=800),
+            )
+        rows.append(
+            CompletedProductPhase(
+                phase=item.phase,
+                started_at=start,
+                deadline_at=start + timedelta(seconds=item.seconds),
+                completed_at=end,
+                reference=reference,
+            )
+        )
+        start = end
+    before = ProductJobCheckpoint(
+        version="product-job-checkpoint-v2",
+        owner_user_id=execution.owner_user_id,
+        request_id=execution.attempt_id,
+        request_sha256=execution.request_sha256,
+        quote_sha256=quote.sha256,
+        plan_sha256=execution.sha256,
+        execution_started_at=execution.created_at,
+        execution_deadline=execution.deadline_at,
+        inventory=inventory,
+        completed=tuple(rows),
+        current=ProductPhaseClock(
+            phase="news",
+            started_at=start,
+            deadline_at=start + timedelta(seconds=inventory.phases[len(rows)].seconds),
+        ),
+    )
+    before.require_bound(context(), quote, execution, captured.attempt)
+    return captured, quote, before
 
 
 def strategy_ready(
     original_only: bool = False,
+    *,
+    commercial: bool = False,
 ) -> tuple[AutomaticNewsInput, ProductAttempt, ProductJobCheckpoint, ProductJobQuote]:
-    captured, quoted, before = prepared(original_only=original_only)
+    captured, quoted, before = (
+        commercial_prepared(original_only)
+        if commercial
+        else prepared(original_only=original_only)
+    )
     # Admission can precede worker planning; only the admitted quote is bound.
     quote = ProductJobQuote.model_validate(
         {**quoted.model_dump(), "quoted_at": quoted.quoted_at - timedelta(seconds=20)}

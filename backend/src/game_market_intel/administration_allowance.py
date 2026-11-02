@@ -164,7 +164,7 @@ def preview_allowance(
     committed = AllowanceValues(
         successful_reports=usage.successful_reports + usage.reserved_reports,
         paid_attempts=usage.paid_attempts + usage.reserved_attempts,
-        risk_units=usage.spent_units + usage.held_units,
+        risk_units=usage.spent_units + usage.held_units + usage.assessed_units,
     )
     if (
         change.values.successful_reports < committed.successful_reports

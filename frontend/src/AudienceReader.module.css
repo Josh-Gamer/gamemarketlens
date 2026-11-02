@@ -1,0 +1,16 @@
+.reader { display: grid; gap: 1rem; min-width: 0; }
+.reader p { max-width: 75ch; overflow-wrap: anywhere; }
+.reader summary { cursor: pointer; font-weight: 600; }
+.languages { min-width: 0; margin-block: 1rem; }
+.languages table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+.languages caption { text-align: start; font-weight: 600; padding-block: .5rem; }
+.languages th, .languages td { text-align: start; vertical-align: top; border-bottom: 1px solid var(--gml-line); padding: .6rem .4rem; overflow-wrap: anywhere; }
+.languages th:first-child { width: 40%; }
+.languageDetail { display: block; margin-block-start: .3rem; font-weight: 400; color: var(--gml-muted); }
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.relations { padding-inline-start: 1.25rem; }
+.relations li { margin-block: 1rem; overflow-wrap: anywhere; }
+.relations dl { margin-block: .5rem; }
+.relations dd { margin-inline-start: 1rem; }
+.fingerprint { overflow-wrap: anywhere; }
+@media (max-width: 390px) { .languages th, .languages td { padding-inline: .25rem; } }

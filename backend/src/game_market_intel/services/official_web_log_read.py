@@ -1,0 +1,160 @@
+"""Bounded authenticated log lookup, separate from paid content collection.
+
+The integration owner must provide the original verified account credential,
+its logs entitlement and current accounting-read authority. This adapter neither
+grants them nor changes a journal. No public upload, search, retry or plan change.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+
+import httpx
+from pydantic import SecretStr
+
+from game_market_intel.research_reports.official_web_accounting import (
+    OfficialWebCollectionRecord,
+)
+from game_market_intel.research_reports.official_web_reconciliation import (
+    WEB_LOG_BYTES,
+    WebCreditVerification,
+    WebLogUnavailable,
+    official_web_log_parameters,
+    verify_official_web_credit_log,
+)
+
+WEB_LOG_SECONDS = 10.0
+
+
+class OfficialWebLogRead:
+    """One read per explicitly admitted reconciliation; no automatic polling.
+
+    The deadline belongs to this accounting lookup, not the expired source call.
+    Cancellation, missing/late logs or uncertainty cannot release source risk.
+    A separate recovery owner may admit a later lookup with its own authority.
+    """
+
+    def __init__(
+        self,
+        journal: OfficialWebCollectionRecord,
+        *,
+        authenticated_account_sha256: str,
+        api_key: Callable[[], SecretStr],
+        check: Callable[[], None],
+        deadline: float,
+        transport: httpx.AsyncBaseTransport | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        self._journal = OfficialWebCollectionRecord.model_validate_json(
+            journal.model_dump_json()
+        )
+        self._parameters = official_web_log_parameters(self._journal)
+        quote = self._journal.binding.supplier_quote
+        if (
+            quote.account_sha256 != authenticated_account_sha256
+            or not math.isfinite(deadline)
+            or (quote.synthetic and not isinstance(transport, httpx.MockTransport))
+        ):
+            raise WebLogUnavailable()
+        self._account = authenticated_account_sha256
+        self._key = api_key
+        self._check = check
+        self._deadline, self._clock, self._utc = deadline, clock, utc_clock
+        self._transport = transport
+        self._attempted = False
+
+    def _current(self) -> float:
+        # A caller's authority error must not become an ordinary log omission.
+        try:
+            self._check()
+        except httpx.HTTPError:
+            raise RuntimeError(
+                "Web accounting-read authority is unavailable."
+            ) from None
+        remaining = self._deadline - self._clock()
+        if remaining <= 0:
+            raise WebLogUnavailable()
+        return min(WEB_LOG_SECONDS, remaining)
+
+    async def read(self) -> WebCreditVerification:
+        if self._attempted:
+            raise WebLogUnavailable()
+        self._attempted = True
+        self._deadline = min(self._deadline, self._clock() + WEB_LOG_SECONDS)
+        seconds = self._current()
+        key = self._key().get_secret_value()
+        if not 1 <= len(key) <= 4096 or any(not 33 <= ord(c) <= 126 for c in key):
+            raise WebLogUnavailable()
+        transport = self._transport
+        if transport is None:
+            transport = httpx.AsyncHTTPTransport(retries=0, trust_env=False)
+        budget = asyncio.timeout(seconds)
+        try:
+            async with budget:
+                async with httpx.AsyncClient(
+                    transport=transport, trust_env=False, follow_redirects=False
+                ) as client:
+                    self._current()
+                    async with client.stream(
+                        "POST",
+                        "https://api.tavily.com/logs",
+                        json=self._parameters,
+                        headers={
+                            "Authorization": "Bearer " + key,
+                            "Accept": "application/json",
+                            "Accept-Encoding": "identity",
+                        },
+                        timeout=seconds,
+                    ) as response:
+                        self._current()
+                        length = response.headers.get("content-length")
+                        if (
+                            response.status_code != 200
+                            or response.headers.get("content-type", "")
+                            .split(";")[0]
+                            .strip()
+                            .lower()
+                            != "application/json"
+                            or response.headers.get("content-encoding", "identity")
+                            .strip()
+                            .lower()
+                            != "identity"
+                            or (
+                                length is not None
+                                and (
+                                    not length.isascii()
+                                    or not length.isdecimal()
+                                    or len(length) > 10
+                                    or int(length) > WEB_LOG_BYTES
+                                )
+                            )
+                        ):
+                            raise WebLogUnavailable()
+                        body = bytearray()
+                        async for chunk in response.aiter_bytes(chunk_size=8192):
+                            self._current()
+                            if len(body) + len(chunk) > WEB_LOG_BYTES:
+                                raise WebLogUnavailable()
+                            body.extend(chunk)
+                        if length is not None and int(length) != len(body):
+                            raise WebLogUnavailable()
+                        self._current()
+                        result = verify_official_web_credit_log(
+                            self._journal,
+                            bytes(body),
+                            authenticated_account_sha256=self._account,
+                            retrieved_at=self._utc(),
+                        )
+                        self._current()
+                        return result
+        except TimeoutError:
+            if not budget.expired():
+                raise
+            raise WebLogUnavailable() from None
+        except httpx.HTTPError:
+            raise WebLogUnavailable() from None

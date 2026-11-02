@@ -77,8 +77,7 @@ def collection_payload(
     bundle = CompetitionBundle.model_validate_json(bundle.model_dump_json())
     receipt = parse_collection_run(receipt.model_dump_json())
     if (
-        (bundle.schema_version == "strategy_evidence_v3")
-        != receipt.plan.supports_news_identity
+        bundle.schema_version != receipt.plan.collection_schema_version
         or bundle.base != expected_base
         or bundle.base.scope.subjects[0].original_report_id != receipt.report_id
         or bundle.synthetic != receipt.plan.model_plan.cost.synthetic
@@ -118,6 +117,11 @@ def collection_payload(
             raise ValueError("Collected profile differs from the admitted source.")
         for stage in ("token", "validate", "games", "revoke"):
             require_response(f"igdb-{number}-{stage}")
+    for language in bundle.language_profiles or ():
+        if language.use != receipt.plan.language_use(language.use.profile_use):
+            raise ValueError(
+                "Language query or purpose differs from the admitted source."
+            )
     for row in bundle.histories:
         source = row.snapshot
         index = next(

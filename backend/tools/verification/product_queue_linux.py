@@ -7,6 +7,7 @@ bounded lifecycle actions from the host; it has no Docker socket or outside rout
 from __future__ import annotations
 
 import argparse
+import asyncio
 import http.client
 import json
 import re
@@ -34,6 +35,7 @@ from tools.verification.product_job_schema_cases import rejected
 from tools.verification.product_job_terminal_cases import write_fixture
 from tools.verification.product_queue_events import event_records
 from tools.verification.product_queue_readback import record as record_readback
+from tools.verification.product_queue_startup import wait_ready
 from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, SEARCH
 
@@ -84,7 +86,8 @@ class Fixture:
         self.results = []
         self.checkpoint_guards = []
 
-    def command(self, action, value):
+    def command(self, action, value, *, wait_seconds=50):
+        assert 0 < wait_seconds <= 50
         self.sequence += 1
         name = "control-request-" + str(self.sequence) + ".json"
         destination = self.directory / name
@@ -95,7 +98,7 @@ class Fixture:
         )
         temporary.replace(destination)
         response = self.directory / ("control-response-" + str(self.sequence) + ".json")
-        deadline = time.monotonic() + 50
+        deadline = time.monotonic() + wait_seconds
         while time.monotonic() < deadline:
             if response.exists():
                 raw = response.read_bytes()
@@ -105,27 +108,36 @@ class Fixture:
         raise AssertionError("Bounded host control response was not received.")
 
     def start(self, fault="none", *, startup_wait=30):
-        assert not self.active
-        assert self.command("start", fault)["started"]
-        self.active = True
+        assert not self.active and 0 < startup_wait <= 60
         started = time.monotonic()
-        deadline = started + startup_wait
-        probes = []
-        while time.monotonic() < deadline:
+        assert self.command("start", fault, wait_seconds=min(startup_wait, 50))[
+            "started"
+        ]
+        self.active = True
+
+        def state(seconds):
+            return self.command("startup_state", None, wait_seconds=seconds)
+
+        async def probe(path, seconds):
+            headers = dict(self.headers[1], Host=ORIGIN.removeprefix("https://"))
             try:
-                status = self.request("GET", "/api/v1/session", owner=1).status_code
-                probes.append(dict(status=status, elapsed=time.monotonic() - started))
-                if status == 200:
-                    print(json.dumps(dict(startup_probes=probes)), flush=True)
-                    return
-            except httpx.TransportError as error:
-                probes.append(
-                    dict(error=type(error).__name__, elapsed=time.monotonic() - started)
-                )
-            time.sleep(0.5)
-        raise AssertionError(
-            "Protected Linux HTTP startup was not established: " + json.dumps(probes)
+                async with asyncio.timeout(seconds):
+                    async with httpx.AsyncClient(
+                        base_url=self.base,
+                        trust_env=False,
+                        timeout=seconds,
+                    ) as client:
+                        return (await client.get(path, headers=headers)).status_code
+            except (TimeoutError, httpx.TransportError):
+                return None
+
+        probes = wait_ready(
+            started=started,
+            timeout=startup_wait,
+            state=state,
+            request=lambda path, seconds: asyncio.run(probe(path, seconds)),
         )
+        print(json.dumps(dict(startup_probes=probes)), flush=True)
 
     def stop(self, *, kill=False):
         if self.active:

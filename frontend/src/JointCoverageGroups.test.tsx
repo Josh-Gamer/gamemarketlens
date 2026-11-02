@@ -35,6 +35,9 @@ it("shares one saved reason while preserving every topic, TOC focus and original
     expect(target).toHaveFocus();
     expect(target).toHaveAccessibleDescription(expect.stringContaining(note));
     expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.contexts.at(-1)).toBe(group);
+    expect(vi.mocked(HTMLElement.prototype.scrollIntoView)).toHaveBeenLastCalledWith({
+      block: "start", behavior: "instant",
+    });
   }
   fireEvent.click(screen.getByRole("tab", { name: "Evidence" }));
   fireEvent.click(screen.getByText("Saved limitations and next checks", { selector: "summary" }));

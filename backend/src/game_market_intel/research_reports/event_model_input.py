@@ -1,0 +1,267 @@
+"""Reconstruct mixed C input from the original checkpoint and saved journals.
+
+No source call, fee posting, queue admission or publication occurs here. The SQL
+admission owner must independently recapture these exact records and accounting.
+In particular, an empty Steam inventory cannot prove absence of webpage evidence.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID, uuid5
+
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.product_job_execution import ProductJobExecution
+from game_market_intel.product_job_quotes import ProductJobQuote
+from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
+from game_market_intel.research_reports.automatic_news_phase import prepare_news_phase
+from game_market_intel.research_reports.automatic_official_web_search import (
+    WEB_SEARCH_WINDOW_SECONDS,
+    prepare_official_web_search,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.event_evidence import RetainedEventExcerpt
+from game_market_intel.research_reports.event_model_scope import EventModelScope
+from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
+from game_market_intel.research_reports.news_model_input import known_news_records
+from game_market_intel.research_reports.news_projection_custody import (
+    RetainedNewsProjection,
+)
+from game_market_intel.research_reports.news_provider import (
+    NewsModelBinding,
+    bind_event_models,
+)
+from game_market_intel.research_reports.official_web_accounting import (
+    OfficialWebCollectionRecord,
+)
+from game_market_intel.research_reports.official_web_binding import (
+    OfficialWebCollectionBinding,
+    WebPagePermission,
+)
+from game_market_intel.research_reports.official_web_evidence import (
+    retained_official_web_excerpts,
+)
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.strategy_contract import fingerprint
+from game_market_intel.research_reports.uniform_research_policy import (
+    UniformResearchPolicy,
+)
+from game_market_intel.sources.official_web_projection import (
+    WebExtractSnapshot,
+    WebSearchSnapshot,
+)
+
+
+def _content_seal(journal: OfficialWebCollectionRecord) -> str:
+    # Settlement may append money/credit evidence without changing source bytes.
+    # Successful extraction uses the same seal as its retained page records.
+    return fingerprint(
+        [journal.binding.sha256, journal.snapshot.model_dump(mode="json")]
+        if journal.snapshot is not None
+        else [
+            journal.binding.sha256,
+            journal.state,
+            journal.completed_at.isoformat() if journal.completed_at else None,
+            journal.failure,
+            journal.release_reason,
+        ]
+    )
+
+
+def _records(
+    journal: NewsCollectionRun,
+    projections: tuple[RetainedNewsProjection, ...],
+    web: tuple[OfficialWebCollectionRecord, ...],
+    now: datetime,
+) -> tuple[RetainedEventExcerpt, ...]:
+    records: list[RetainedEventExcerpt] = list(
+        known_news_records(journal, projections, now=now)
+    )
+    for source in web:
+        if isinstance(source.snapshot, WebExtractSnapshot):
+            records.extend(
+                row
+                for row in retained_official_web_excerpts(source, now=now)
+                if row.use.model_text
+            )
+    return tuple(sorted(records, key=lambda row: row.sha256))
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PreparedEventInput:
+    """Derived source custody; current durable authority is still mandatory."""
+
+    journal: NewsCollectionRun
+    projections: tuple[RetainedNewsProjection, ...]
+    web: tuple[OfficialWebCollectionRecord, ...]
+    records: tuple[RetainedEventExcerpt, ...]
+    scope: EventModelScope
+    cost: ResearchCostPolicy
+    authorization_reference: str
+    prepared_at: datetime
+
+    def _current(self, now: datetime, *, require_records: bool = True) -> None:
+        utc(now)
+        if (
+            now < self.prepared_at
+            or (require_records and not self.records)
+            or self.scope.news_binding_sha256 != self.journal.binding_sha256
+            or self.scope.news_collection_sha256
+            != fingerprint(self.journal.model_dump(mode="json"))
+            or self.scope.web_collection_sha256
+            != tuple(sorted(_content_seal(row) for row in self.web))
+            or _records(self.journal, self.projections, self.web, now) != self.records
+            or any(
+                row.state == "finished"
+                and (
+                    (row.money is None and row.budget_assessment is None)
+                    or row.failure in {"web_permission", "web_request_rejected"}
+                )
+                for row in self.web
+            )
+        ):
+            raise ValueError("Event input is absent, changed or requires fee recovery.")
+
+    def require_model_wait(self, now: datetime) -> None:
+        self._current(now)
+        self.scope.require_model_wait(now)
+
+    def model_binding(self, operation_id: UUID, *, now: datetime) -> NewsModelBinding:
+        self._current(now)
+        return bind_event_models(
+            self.scope,
+            self.records,
+            operation_id=operation_id,
+            authorization_reference=self.authorization_reference,
+            cost=self.cost,
+            now=now,
+        )
+
+
+def prepare_event_model_input(
+    captured: AutomaticNewsInput,
+    context: ProductExecutionContext,
+    current_policy: UniformResearchPolicy,
+    quote: ProductJobQuote,
+    checkpoint: ProductJobCheckpoint,
+    worker: ProductJobExecution,
+    journal: NewsCollectionRun,
+    projections: tuple[RetainedNewsProjection, ...],
+    search: OfficialWebCollectionRecord | None,
+    extraction: OfficialWebCollectionRecord | None,
+    *,
+    now: datetime,
+) -> PreparedEventInput:
+    """Compare source outputs to the original pre-collection captured input.
+
+    Re-derivation at the stored start is historical comparison, not permission
+    to rerun either source. Model waiting uses the original complete C deadline.
+    A new lease/reauthentication still needs the durable recovery owner.
+    """
+    utc(now)
+    phase = checkpoint.current
+    if phase is None or not phase.started_at <= now < phase.deadline_at:
+        raise ValueError("Mixed event preparation requires the original active phase.")
+    expected = prepare_news_phase(
+        captured, context, current_policy, quote, checkpoint, now=phase.started_at
+    )
+    journal = NewsCollectionRun.model_validate_json(journal.model_dump_json())
+    if (
+        journal.binding != expected
+        or journal.execution_sha256 != captured.execution.sha256
+        or (journal.owner_user_id, journal.attempt_id, journal.request_sha256)
+        != (context.owner_user_id, context.attempt_id, context.request_sha256)
+    ):
+        raise ValueError("Mixed input differs from its owned Steam collection.")
+    projections = tuple(
+        RetainedNewsProjection.model_validate_json(row.model_dump_json())
+        for row in projections
+    )
+    discovered = prepare_official_web_search(
+        captured,
+        context,
+        current_policy,
+        quote,
+        checkpoint,
+        worker,
+        now=phase.started_at,
+    )
+    search = (
+        OfficialWebCollectionRecord.model_validate_json(search.model_dump_json())
+        if search is not None
+        else None
+    )
+    extraction = (
+        OfficialWebCollectionRecord.model_validate_json(extraction.model_dump_json())
+        if extraction is not None
+        else None
+    )
+    web = tuple(row for row in (search, extraction) if row is not None)
+    if any(
+        row.state not in {"finished", "released"} or row.updated_at > now for row in web
+    ):
+        raise ValueError("Mixed input contains unfinished or future web work.")
+    if (search.binding if search else None) != discovered.binding:
+        raise ValueError("Mixed input lacks the exact original web search.")
+    snapshot = search.snapshot if search else None
+    policy = captured.execution.policy.official_web
+    assert policy is not None
+    expected_extract = None
+    if (
+        isinstance(snapshot, WebSearchSnapshot)
+        and snapshot.candidates
+        and policy.page_permission is not None
+    ):
+        assert search is not None
+        request = snapshot.extraction(
+            tuple(row.ordinal for row in snapshot.candidates[:3])
+        )
+        deadline = phase.started_at + timedelta(seconds=2 * WEB_SEARCH_WINDOW_SECONDS)
+        permission = policy.page_permission.for_execution(deadline)
+        expected_extract = OfficialWebCollectionBinding.model_validate(
+            {
+                **search.binding.model_dump(),
+                "operation_id": uuid5(
+                    context.attempt_id,
+                    "official-web:extract:" + captured.execution.sha256,
+                ),
+                "request": request,
+                "supplier_quote": policy.extract_quote,
+                "provider_permission": policy.provider_permission.for_execution(
+                    deadline
+                ),
+                "page_permissions": tuple(
+                    WebPagePermission(url=row.url, permission=permission)
+                    for row in request.pages
+                ),
+                "deadline_at": deadline,
+            }
+        )
+    if (extraction.binding if extraction else None) != expected_extract:
+        raise ValueError("Mixed input lacks its exact selected extraction.")
+    scope = EventModelScope(
+        owner_user_id=context.owner_user_id,
+        attempt_id=context.attempt_id,
+        request_sha256=context.request_sha256,
+        parent_execution_sha256=captured.execution.sha256,
+        checkpoint_sha256=fingerprint(checkpoint.model_dump(mode="json")),
+        news_binding_sha256=journal.binding_sha256,
+        news_collection_sha256=fingerprint(journal.model_dump(mode="json")),
+        web_collection_sha256=tuple(sorted(_content_seal(row) for row in web)),
+        phase_started_at=phase.started_at,
+        phase_deadline_at=phase.deadline_at,
+    )
+    news_policy = captured.execution.policy.news
+    assert news_policy is not None
+    return PreparedEventInput(
+        journal,
+        projections,
+        web,
+        _records(journal, projections, web, now),
+        scope,
+        news_policy.cost,
+        current_policy.authorization_reference,
+        now,
+    )

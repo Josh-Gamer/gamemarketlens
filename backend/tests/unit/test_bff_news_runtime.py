@@ -37,10 +37,15 @@ else:
 
 
 @pytest.mark.parametrize("capable", [False, True])
+@pytest.mark.parametrize("commercial_capable", [False, True])
 @pytest.mark.parametrize("enabled", [False, True])
 @pytest.mark.parametrize("queued", [False, True])
 def test_history_and_worker_share_c_owners_only_after_capability(
-    capable: bool, enabled: bool, queued: bool, monkeypatch: pytest.MonkeyPatch
+    capable: bool,
+    commercial_capable: bool,
+    enabled: bool,
+    queued: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     probe = ResourceProbe(monkeypatch)
     config = replace(configuration(enabled), product_queue_enabled=queued)
@@ -59,6 +64,8 @@ def test_history_and_worker_share_c_owners_only_after_capability(
     }
     if capable:
         capabilities.add("news_product")
+    if commercial_capable:
+        capabilities.add("commercial_product")
     monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
     read_key = Mock(side_effect=AssertionError("Startup must not read source keys."))
     monkeypatch.setattr(JointKeySource, "_read", read_key)
@@ -67,8 +74,14 @@ def test_history_and_worker_share_c_owners_only_after_capability(
             lambda _: pytest.fail("Composition must not send source requests.")
         )
     )
+    commercial_transport = Mock(
+        return_value=httpx.MockTransport(
+            lambda _: pytest.fail("Composition must not collect commercial data.")
+        )
+    )
     factories = replace(
         probe.factories(),
+        gamalytic_transport=commercial_transport,
         utc_clock=lambda: NOW,
         joint_synthetic=True,
         joint_transport=lambda _: httpx.MockTransport(
@@ -102,6 +115,13 @@ def test_history_and_worker_share_c_owners_only_after_capability(
                 assert phases._completion is products.completion
                 assert phases._competition is history.strategy.competition
                 assert phases._sources._competition is phases._competition
+                commercial = phases._sources._commercial
+                assert (commercial is not None) == commercial_capable
+                if commercial is not None:
+                    assert commercial._factory is products.requests._factory
+                    assert commercial._gate is owner._source_gate
+                    assert commercial._clock is factories.utc_clock
+                    assert callable(commercial._key)
                 news = phases._sources._news
                 assert news._gate is owner._source_gate and news._gate.scheduled
                 assert news._models._queue is history.strategy.service._queue
@@ -123,6 +143,10 @@ def test_history_and_worker_share_c_owners_only_after_capability(
             read_key.assert_not_called()
             assert "acquire:model" not in probe.events
             assert transport.call_count == int(phases is not None)
+            assert commercial_transport.call_count == int(
+                phases is not None and commercial_capable
+            )
+        assert not owner._commercial_product_schema
         assert not owner._news_product_schema
         assert not owner._product_queue_schema
         assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
@@ -200,6 +224,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v43-news-product",
         "gml-security-v44-administration-freshness",
         "gml-security-v45-product-outcomes",
+        "gml-security-v46-commercial-product",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

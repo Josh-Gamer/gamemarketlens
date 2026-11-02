@@ -95,6 +95,9 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 from game_market_intel.services.joint_steam_supplement import (
     JointSteamSupplementRegistry,
 )
+from game_market_intel.services.official_web_accounting_handoff import (
+    OfficialWebReceiptReader,
+)
 from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
@@ -258,6 +261,9 @@ class BffApplicationFactories:
     joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
     joint_synthetic: bool = False
     news_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
+    gamalytic_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
+    official_web_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
+    official_web_receipts: OfficialWebReceiptReader | None = None
     private_visual_transport: Callable[[], httpx.BaseTransport | None] = lambda: None
     presentation_assets: IgdbPresentationAssets | None = None
     web_presentation: WebPresentation | None = None
@@ -368,7 +374,8 @@ class BffApplicationResources:
         self._automatic_recovery_schema = False
         self._daily_product_schema = False
         self._product_queue_schema = self._durable_artwork_schema = False
-        self._news_product_schema = False
+        self._news_product_schema = self._commercial_product_schema = False
+        self._official_web_product_schema = False
         self._source_schedule_schema = False
         self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
@@ -434,6 +441,16 @@ class BffApplicationResources:
                     self._product_queue_schema = "product_queue" in capabilities
                     self._durable_artwork_schema = "durable_artwork" in capabilities
                     self._news_product_schema = "news_product" in capabilities
+                    self._commercial_product_schema = (
+                        "commercial_product" in capabilities
+                    )
+                    self._official_web_product_schema = (
+                        "official_web_product" in capabilities
+                    )
+                    if self._official_web_product_schema and not (
+                        self._news_product_schema and self._commercial_product_schema
+                    ):
+                        raise RuntimeError("Official-web predecessors are unavailable.")
                     if config.product_queue_enabled:
                         if "product_queue" not in capabilities:
                             raise RuntimeError("Product queue migration is required.")
@@ -574,6 +591,7 @@ class BffApplicationResources:
                         create_postgresql_session_factory(administration_engine)
                     ),
                     notifications="notifications" in capabilities,
+                    web_accounting="official_web_product" in capabilities,
                 )
 
                 def manual_response_lookup() -> tuple[
@@ -875,6 +893,15 @@ class BffApplicationResources:
                     news = OwnedNewsService(
                         strategy_uow, clock=self._factories.utc_clock
                     )
+                commercial = None
+                if self._commercial_product_schema:
+                    from game_market_intel.services.owned_commercial import (
+                        OwnedCommercialService,
+                    )
+
+                    commercial = OwnedCommercialService(
+                        strategy_uow, clock=self._factories.utc_clock
+                    )
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
                         strategy_uow,
@@ -885,6 +912,7 @@ class BffApplicationResources:
                     strategy_client,
                     competition,
                     news,
+                    commercial,
                 )
             products = None
             if self._daily_product_schema:
@@ -933,6 +961,8 @@ class BffApplicationResources:
                         strategy.competition if strategy is not None else None,
                         model_queue,
                         self._source_gate,
+                        commercial_enabled=self._commercial_product_schema,
+                        official_web_enabled=self._official_web_product_schema,
                         on_change=recovery_changed,
                     )
                 products = BffProductRuntime(
@@ -1033,7 +1063,8 @@ class BffApplicationResources:
             self._automatic_recovery_schema = False
             self._daily_product_schema = False
             self._product_queue_schema = self._durable_artwork_schema = False
-            self._news_product_schema = False
+            self._news_product_schema = self._commercial_product_schema = False
+            self._official_web_product_schema = False
             self._source_schedule_schema = False
             self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None

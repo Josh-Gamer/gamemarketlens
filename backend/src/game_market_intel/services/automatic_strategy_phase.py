@@ -37,7 +37,12 @@ def strategy_phase_deadline(
     checkpoint.require_bound(context, quote, execution, attempt)
     phase = checkpoint.current
     if (
-        execution.version != "automatic-research-plan-v5"
+        execution.version
+        not in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }
         or attempt.closed_at is not None
         or attempt.result is not None
         or phase is None

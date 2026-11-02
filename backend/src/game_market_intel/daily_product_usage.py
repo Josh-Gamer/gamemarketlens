@@ -14,7 +14,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from game_market_intel.product_evidence_refusal import ProductEvidenceRefusal
+from game_market_intel.daily_product_source import (
+    ProductSourceCharge,
+)
+from game_market_intel.product_evidence_refusal import (
+    ProductEvidenceRefusal,
+)
 from game_market_intel.product_policy import (
     GENERATION_COUNT,
     PRODUCT_USAGE,
@@ -31,7 +36,10 @@ from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
 )
-from game_market_intel.research_reports.model_abandonment import ModelRequestAbandonment
+from game_market_intel.research_reports.event_model_scope import EventModelScope
+from game_market_intel.research_reports.model_abandonment import (
+    ModelRequestAbandonment,
+)
 from game_market_intel.research_reports.model_execution import (
     ExecutionKind,
     ModelRequestBinding,
@@ -184,7 +192,34 @@ class VerifiedNewsAbsence(StrictRecord):
         return self
 
 
+class VerifiedEventAbsence(VerifiedNewsAbsence):
+    """Mixed-source absence; current SQL custody must independently agree."""
+
+    version: Literal["verified-event-absence-v1"] = "verified-event-absence-v1"
+    scope: EventModelScope
+    reason: Literal["no_usable_news_evidence"] = "no_usable_news_evidence"
+
+    @model_validator(mode="after")
+    def complete_mixed_scope(self) -> Self:
+        scope = self.scope
+        if (
+            (self.owner_user_id, self.attempt_id, self.request_sha256)
+            != (scope.owner_user_id, scope.attempt_id, scope.request_sha256)
+            or self.execution_sha256 != scope.parent_execution_sha256
+            or self.news_plan_sha256 != scope.news_binding_sha256
+            or self.collection_sha256 != scope.news_collection_sha256
+            or not self.original.bound_at
+            <= scope.phase_started_at
+            <= self.verified_at
+            < scope.phase_deadline_at
+        ):
+            raise ValueError("Event absence differs from its full source scope.")
+        return self
+
+
 class StageCharge(StrictRecord):
+    """One bound stage; omission never invents a dispatched cost."""
+
     native_language: VerifiedOriginalLanguage | None = None
     cost_policy: ResearchCostPolicy | None = None
     execution: ProductExecutionBinding | None = None
@@ -353,8 +388,11 @@ class ProductAttempt(StrictRecord):
     execution_budget: CompetitionProductBudget | AutomaticProductBudget | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    source_charges: tuple[ProductSourceCharge, ...] = Field(
+        default=(), max_length=2, exclude_if=lambda value: not value
+    )
     closed_at: datetime | None = None
-    news_absence: VerifiedNewsAbsence | None = Field(
+    news_absence: VerifiedEventAbsence | VerifiedNewsAbsence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     original: SavedProductOriginal | None = None
@@ -396,6 +434,8 @@ class ProductAttempt(StrictRecord):
         ) and self.execution_budget.version in {
             "automatic-product-v2",
             "automatic-product-v4",
+            "automatic-product-v5",
+            "automatic-product-v6",
         }
         if has_news_budget:
             if self.kind != "report":
@@ -411,9 +451,52 @@ class ProductAttempt(StrictRecord):
             allowed = (news_names, (*news_names, "language"))
         if (
             names not in allowed
-            or sum(s.reserved_units for s in self.stages) > MAX_MONEY
+            or (
+                sum(s.reserved_units for s in self.stages)
+                + sum(s.reservation.reserved_units for s in self.source_charges)
+            )
+            > MAX_MONEY
         ):
             raise ValueError("Attempt stage inventory is invalid.")
+        expected_sources = (
+            self.execution_budget.source_reservations
+            if isinstance(self.execution_budget, AutomaticProductBudget)
+            else ()
+        )
+        if tuple(s.reservation for s in self.source_charges) != expected_sources:
+            raise ValueError("Source charges differ from the frozen product budget.")
+        operations_seen: set[UUID] = set()
+        for source in self.source_charges:
+            receipt = source.receipt
+            if source.cancelled_at is not None and (
+                self.closed_at is None
+                or not self.created_at <= source.cancelled_at <= self.closed_at
+            ):
+                raise ValueError("Unused source cancellation needs fenced closure.")
+            if self.closed_at is not None and receipt is None:
+                if source.cancelled_at is None:
+                    raise ValueError("Closed product retains unregistered source work.")
+            if receipt is not None:
+                if (
+                    receipt.operation_id in operations_seen
+                    or not self.created_at <= receipt.created_at < self.expires_at
+                    or (
+                        receipt.dispatched_at is not None
+                        and receipt.dispatched_at >= self.expires_at
+                    )
+                    or (
+                        self.closed_at is not None
+                        and (
+                            receipt.created_at > self.closed_at
+                            or (
+                                receipt.dispatched_at is not None
+                                and receipt.dispatched_at > self.closed_at
+                            )
+                        )
+                    )
+                ):
+                    raise ValueError("Source receipt differs from the product window.")
+                operations_seen.add(receipt.operation_id)
         if self.execution_budget is not None and (
             self.kind not in {"report", "strategy"}
             or "strategic_synthesis" not in names
@@ -456,6 +539,8 @@ class ProductAttempt(StrictRecord):
             or not has_news_budget
             or not isinstance(self.execution_budget, AutomaticProductBudget)
             or absence.execution_sha256 != self.execution_budget.plan_sha256
+            or (self.execution_budget.version == "automatic-product-v6")
+            != isinstance(absence, VerifiedEventAbsence)
             or absence.owner_user_id != self.owner_user_id
             or absence.attempt_id != self.attempt_id
             or absence.request_sha256 != self.request_sha256
@@ -560,6 +645,27 @@ class ProductAttempt(StrictRecord):
                 or self.result.report_id != self.original.report_id
                 or self.result.content_sha256 != self.original.content_sha256
                 or self.result.verified_at < self.original.bound_at
+                or not all(source.resolved for source in self.source_charges)
+                or any(
+                    source.receipt is not None
+                    and source.receipt.completed_at is not None
+                    and source.receipt.completed_at > self.result.verified_at
+                    for source in self.source_charges
+                )
+                or any(
+                    source.receipt is not None
+                    and source.receipt.money is not None
+                    and source.receipt.budget_assessment is None
+                    and source.receipt.money.verified_at > self.result.verified_at
+                    for source in self.source_charges
+                )
+                or any(
+                    source.receipt is not None
+                    and source.receipt.budget_assessment is not None
+                    and source.receipt.budget_assessment.assessed_at
+                    > self.result.verified_at
+                    for source in self.source_charges
+                )
                 or not all(
                     s.state in {"settled", "native_language", "no_evidence"}
                     for s in self.stages
@@ -617,7 +723,7 @@ class ProductAttempt(StrictRecord):
             item.dispatched_at is not None
             or item.late_invocation_observed_at is not None
             for item in self.stages
-        )
+        ) or any(source.dispatched for source in self.source_charges)
 
     @property
     def successful_report(self) -> bool:
@@ -633,11 +739,19 @@ class ProductAttempt(StrictRecord):
 
     @property
     def held_units(self) -> int:
-        return sum(item.held_units for item in self.stages)
+        return sum(item.held_units for item in self.stages) + sum(
+            source.held_units for source in self.source_charges
+        )
 
     @property
     def spent_units(self) -> int:
-        return sum(item.spent_units for item in self.stages)
+        return sum(item.spent_units for item in self.stages) + sum(
+            source.spent_units for source in self.source_charges
+        )
+
+    @property
+    def assessed_units(self) -> int:
+        return sum(source.assessed_units for source in self.source_charges)
 
     def _index(self, stage: ProductStage) -> int:
         for index, item in enumerate(self.stages):
@@ -793,7 +907,11 @@ class ProductAttempt(StrictRecord):
             else item
             for i, item in enumerate(self.stages)
         )
-        return self._changed(stages=stages, closed_at=now)
+        return self._changed(
+            stages=stages,
+            closed_at=now,
+            source_charges=tuple(s.cancel_unused(now) for s in self.source_charges),
+        )
 
     def settle_bound(
         self,
@@ -872,7 +990,11 @@ class ProductAttempt(StrictRecord):
             else item
             for item in self.stages
         )
-        return self._changed(stages=stages, closed_at=now)
+        return self._changed(
+            stages=stages,
+            closed_at=now,
+            source_charges=tuple(s.cancel_unused(now) for s in self.source_charges),
+        )
 
     def expire_after_fencing(self, now: datetime) -> Self:
         """A maintenance transaction must first prove all bound workers fenced."""
@@ -900,6 +1022,7 @@ class DailyUsage(StrictRecord):
     reserved_attempts: int = Field(ge=0)
     spent_units: int = Field(ge=0)
     held_units: int = Field(ge=0)
+    assessed_units: int = Field(default=0, ge=0, exclude_if=lambda value: value == 0)
 
     @classmethod
     def from_attempts(
@@ -924,6 +1047,7 @@ class DailyUsage(StrictRecord):
             reserved_attempts=sum(a.reserved_attempt for a in selected),
             spent_units=sum(a.spent_units for a in selected),
             held_units=sum(a.held_units for a in selected),
+            assessed_units=sum(a.assessed_units for a in selected),
         )
 
     def refusal(
@@ -940,11 +1064,20 @@ class DailyUsage(StrictRecord):
             or attempt.policy_version != limits.version
             or attempt.closed_at is not None
             or any(item.state != "planned" for item in attempt.stages)
+            or any(
+                source.receipt is not None or source.cancelled_at is not None
+                for source in attempt.source_charges
+            )
         ):
             raise ValueError("Admission does not match its locked daily snapshot.")
         reports = self.successful_reports + self.reserved_reports
         attempts = self.paid_attempts + self.reserved_attempts
-        risk = self.spent_units + self.held_units + attempt.held_units
+        risk = (
+            self.spent_units
+            + self.assessed_units
+            + self.held_units
+            + attempt.held_units
+        )
         if attempt.kind == "report" and not account.allows(
             GENERATION_COUNT, reports < limits.successful_reports
         ):

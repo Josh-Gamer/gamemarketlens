@@ -39,7 +39,14 @@ from game_market_intel.sources.igdb_competitive_profile import (
     CompetitiveIgdbProfile,
     IgdbCompetitiveProfileAdapter,
 )
-from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
+from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileSourceService,
+)
+from game_market_intel.sources.igdb_language_profile import (
+    IgdbLanguageProfileAdapter,
+    LanguageIgdbProfile,
+    RetainedLanguageProfile,
+)
 from game_market_intel.sources.igdb_news_identity import (
     IgdbNewsIdentityAdapter,
     NewsIgdbProfile,
@@ -227,7 +234,7 @@ async def _acquire_profile(
     transport: httpx.AsyncBaseTransport | None = None,
     utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     clock: Callable[[], float] = time.monotonic,
-) -> RetainedCompetitiveProfile | RetainedNewsIdentity:
+) -> RetainedCompetitiveProfile | RetainedNewsIdentity | RetainedLanguageProfile:
     """Reuse the guarded token lifecycle for the exact versioned query."""
     check()
     plan.require_current(plan.model_plan.owner_user_id, utc_clock())
@@ -249,7 +256,9 @@ async def _acquire_profile(
     service = IgdbGameProfileSourceService(
         wrapped,
         resolved_credentials,
-        adapter=IgdbNewsIdentityAdapter()
+        adapter=IgdbLanguageProfileAdapter(plan.language_profile_version)
+        if plan.supports_language_profile
+        else IgdbNewsIdentityAdapter()
         if plan.supports_news_identity
         else IgdbCompetitiveProfileAdapter(),
         deadline_clock=clock,
@@ -263,7 +272,11 @@ async def _acquire_profile(
     wrapped.require_settled()
     check()
     use.authorize(use.igdb_id, utc_clock())
-    if plan.supports_news_identity:
+    if plan.supports_language_profile:
+        if not isinstance(result, LanguageIgdbProfile):
+            raise ResearchCostUnavailable()
+        return RetainedLanguageProfile.retain(result, plan.language_use(use))
+    elif plan.supports_news_identity:
         if not isinstance(result, NewsIgdbProfile):
             raise ResearchCostUnavailable()
         return RetainedNewsIdentity.retain(result, use)

@@ -38,9 +38,14 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
   }, [state.busy, state.unconfirmed, state.data]);
   const value = state.data?.news;
   if (!state.busy && !state.unconfirmed && !value) return null;
-  const failed = value?.collection.filter(c => c.state !== "received").length ?? 0;
+  const web = value?.version === "news-reader-v2" ? value.web_collection : [];
+  const failed = (value?.collection.filter(c => c.state !== "received").length ?? 0) +
+    web.filter(c => c.failure !== null || c.state === "released" || c.pages.some(p => p.state !== "extracted")).length;
   const numbers = new Map(value?.evidence.map((e, i) => [e.evidence.evidence_id, i + 1]));
-  const subject = (id: string) => subjects[id] ?? "Steam app " + value?.collection.find(c => c.subject_id === id)?.steam_app_id;
+  const subject = (id: string) => {
+    const app = value?.collection.find(c => c.subject_id === id)?.steam_app_id;
+    return subjects[id] ?? (app ? "Steam app " + app : t("Saved subject", "已保存主体", "已儲存主體"));
+  };
   return <div ref={focus} tabIndex={-1} className={styles.reader}>
     <div role="status" aria-live="polite">
       {state.busy && <p>{t("Reading saved events… Other report sections remain available.",
@@ -113,6 +118,19 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
               "该来源采集未开始。", "該來源採集未開始。") : t("Source collection was unavailable.",
               "该来源未能完成采集。", "該來源未能完成採集。")}</p>
         </li>)}</ul>
+        {web.length > 0 && <ul>{web.map(c => <li key={c.kind}>
+          <strong>{c.kind === "search" ? t("Web discovery", "网页发现", "網頁發現") :
+            t("Web extraction", "网页提取", "網頁擷取")}</strong>
+          <p>{c.state === "released" ? t("This request was not dispatched.", "该请求未派发。", "該請求未派發。") :
+            c.failure !== null ? t("Collection did not finish; other usable sources remain.",
+              "采集未完成，其他可用来源仍予以保留。", "採集未完成，其他可用來源仍予以保留。") :
+              c.kind === "search" ? t("Discovery candidates (not evidence): ", "发现的候选页面（不算证据）：",
+                "發現的候選頁面（不算證據）：") + c.candidate_count :
+                t("Readable excerpts / requested pages: ", "可阅读摘录／请求页面：", "可閱讀摘錄／請求頁面：") +
+                c.pages.filter(p => p.evidence_id !== null).length + " / " + c.pages.length}</p>
+          {c.pages.some(p => p.state !== "extracted") && <p>{t("Pages without usable text: ",
+            "没有可用正文的页面：", "沒有可用正文的頁面：")}{c.pages.filter(p => p.state !== "extracted").length}</p>}
+        </li>)}</ul>}
         {value.identity_gaps.length > 0 && <p>{t("Subjects without a verified news identity: ",
           "缺少已确认新闻身份的主体数：", "缺少已確認新聞身分的主體數：")}{value.identity_gaps.length}</p>}
         {value.review_coverage === "incomplete" && <p>{t("AI review did not cover all retained input.",
@@ -140,9 +158,12 @@ export function NewsEvidenceSection({ value, language, prefix, onReturn }: {
       <h4>{"[N" + (i + 1) + "] " + r.source_title}</h4>
       <p>{r.evidence.attribution}{r.source_author && " · " + r.source_author}</p>
       <dl className={styles.dates}><div><dt>{t("Article published", "文章发布时间", "文章發布時間")}</dt>
-        <dd><ReportTime value={r.published_at} /></dd></div>
+        <dd>{r.published_at === null ? t("Unknown", "未知", "未知") : <ReportTime value={r.published_at} />}</dd></div>
         <div><dt>{t("Excerpt retrieved", "摘录采集时间", "摘錄擷取時間")}</dt>
           <dd><ReportTime value={r.evidence.retrieved_at} /></dd></div></dl>
+      {r.capture_extent === "provider_extracted_excerpt" && <p className="gml-report-note">{t(
+        "The heading comes from search discovery; authorship and publication time have not been verified.",
+        "标题来自搜索发现资料；作者与发布时间未经核实。", "標題來自搜尋發現資料；作者與發布時間未經核實。")}</p>}
       <blockquote>{r.evidence.statement}</blockquote>
       {r.locally_truncated && <p className="gml-report-note">{t("The retained excerpt was shortened locally.",
         "保存的摘录已在本地截短。", "儲存的摘錄已在本地截短。")}</p>}

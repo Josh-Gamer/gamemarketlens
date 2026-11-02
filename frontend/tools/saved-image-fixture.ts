@@ -1,10 +1,10 @@
 // Original synthetic JPEG, created locally for UI acceptance; never supplier data.
-export function savedSyntheticImage(thumbnail: boolean): Uint8Array {
+export function savedSyntheticImage(thumbnail: boolean, variant: 1 | 2 = 1): Uint8Array {
   const canvas = document.createElement("canvas");
   canvas.width = thumbnail ? 264 : 1200; canvas.height = thumbnail ? 352 : 675;
   const context = canvas.getContext("2d")!;
-  context.fillStyle = "#102a3a"; context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#0d777e";
+  context.fillStyle = variant === 1 ? "#102a3a" : "#382644"; context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = variant === 1 ? "#0d777e" : "#745c7e";
   context.beginPath(); context.moveTo(0, canvas.height);
   context.lineTo(canvas.width * 0.35, canvas.height * 0.25);
   context.lineTo(canvas.width, canvas.height); context.fill();

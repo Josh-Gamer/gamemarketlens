@@ -13,7 +13,9 @@ from time import monotonic
 from typing import Literal, get_args
 from uuid import UUID
 
-type SourceProvider = Literal["igdb", "wikidata", "steam", "opencritic", "itad"]
+type SourceProvider = Literal[
+    "igdb", "wikidata", "steam", "opencritic", "itad", "gamalytic", "tavily"
+]
 type SourcePurpose = Literal["search", "prepare", "report"]
 type SourceWaitReason = Literal[
     "source_queue_full",

@@ -59,6 +59,18 @@ from game_market_intel.administration_recovery_execution import (
     ManualRecoveryStatus,
     execute_manual_review,
 )
+from game_market_intel.administration_web_accounting import (
+    WebAccountingPage,
+    WebAccountingQuery,
+)
+from game_market_intel.administration_web_money import (
+    WebMoneyRecoveryReceipt,
+    WebMoneyRecoveryRequest,
+)
+from game_market_intel.administration_web_quote_proposal import (
+    WebQuoteProposal,
+    WebQuoteTarget,
+)
 from game_market_intel.api.bff_session_runtime import BffSessionRuntime
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
@@ -215,6 +227,42 @@ class BffAdministrationIdentity:
     @property
     def notifications_enabled(self) -> bool:
         return self._store.notifications_enabled
+
+    @property
+    def web_accounting_enabled(self) -> bool:
+        return self._store.web_accounting_enabled
+
+    def read_web_accounting(
+        self, metadata: SessionMutationRequestMetadata, query: WebAccountingQuery
+    ) -> WebAccountingPage:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.read_web_accounting(query)
+
+    def recover_web_money(
+        self, metadata: SessionMutationRequestMetadata, query: WebMoneyRecoveryRequest
+    ) -> WebMoneyRecoveryReceipt:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.recover_web_money(query)
+
+    def read_web_money_recovery(
+        self, metadata: SessionMutationRequestMetadata, query: WebMoneyRecoveryRequest
+    ) -> WebMoneyRecoveryReceipt | None:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.read_web_money_recovery(query)
+
+    def web_quote_proposal(
+        self,
+        metadata: SessionMutationRequestMetadata,
+        query: WebQuoteTarget,
+        *,
+        apply: bool = False,
+    ) -> WebQuoteProposal | None:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.web_quote_proposal(query, apply=apply)
 
     def read_notifications(
         self, metadata: SessionMutationRequestMetadata, query: IncidentQuery

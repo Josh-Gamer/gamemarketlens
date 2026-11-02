@@ -65,6 +65,9 @@ async function mountPdf(next: () => Promise<Response>) {
   } };
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     void init;
+    if (String(input) === "/api/v1/reports/" + id + "/commercial") return Promise.resolve(new Response(
+      JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256, commercial: null },
+        warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     if (String(input) === "/api/v1/reports/" + id + "/news") return Promise.resolve(new Response(
       JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256, news: null },
         warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
@@ -88,6 +91,7 @@ async function mountPdf(next: () => Promise<Response>) {
       if (response.status === 200) {
         response.headers.set("X-GML-Strategy-SHA256", "none");
         response.headers.set("X-GML-News-SHA256", "none");
+        response.headers.set("X-GML-Commercial-Selection", "none");
       }
       return response;
     });

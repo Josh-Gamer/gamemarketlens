@@ -1,3 +1,4 @@
 .news-fixture-controls { padding: 1rem; overflow-wrap: anywhere; }
-.news-fixture-controls label { display: inline-block; margin: .4rem; }
+.news-fixture-controls label { display: inline-block; max-width: calc(100% - .8rem); margin: .4rem; }
+.news-fixture-controls select { max-width: 100%; }
 .news-fixture-main { max-width: 76rem; margin: auto; padding: 1rem; }

@@ -15,6 +15,13 @@ from game_market_intel.storage.postgresql.product_job_phase_schema import (
 _COMMANDS = {
     "read": text("SELECT gmi.read_product_job_checkpoint(:owner,:request)"),
     "enter": text("SELECT gmi.enter_product_job_next_phase(:owner,:request)"),
+    "commercial_target": text(
+        "SELECT gmi.handoff_product_job_commercial(:owner,:request,'commercial_target')"
+    ),
+    "commercial_comparisons": text(
+        "SELECT gmi.handoff_product_job_commercial"
+        "(:owner,:request,'commercial_comparisons')"
+    ),
     "research": text("SELECT gmi.handoff_product_job_research(:owner,:request)"),
     "competition_collection": text(
         "SELECT gmi.handoff_product_job_collection(:owner,:request)"

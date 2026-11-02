@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Self
 from pydantic import model_validator
 
 from game_market_intel.publication.dates import reader_timestamp
+from game_market_intel.research_reports.event_presentation import EventPresentation
 from game_market_intel.research_reports.news_events import NewsEventTime
 from game_market_intel.research_reports.news_presentation import NewsPresentation
 from game_market_intel.research_reports.strategy_contract import Hash, Key, Wording
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 class PublicationNews(Closed):
     report_id: Key
     original_sha256: Hash
-    presentation: NewsPresentation
+    presentation: NewsPresentation | EventPresentation
 
     @model_validator(mode="after")
     def exportable_chain(self) -> Self:
@@ -121,7 +122,17 @@ def section(layout: _Layout, section_id: str) -> None:
         size=9,
         color="#536A79",
     )
-    if any(row.state != "received" for row in value.collection) or value.identity_gaps:
+    web_gap = isinstance(value, EventPresentation) and any(
+        row.failure is not None
+        or row.state == "released"
+        or any(page.state != "extracted" for page in row.pages)
+        for row in value.web_collection
+    )
+    if (
+        web_gap
+        or any(row.state != "received" for row in value.collection)
+        or value.identity_gaps
+    ):
         layout.paragraph(
             _text(
                 layout,
@@ -357,6 +368,61 @@ def evidence(layout: _Layout) -> None:
                 size=9,
                 color="#536A79",
             )
+    if isinstance(value, EventPresentation):
+        for source in value.web_collection:
+            layout.paragraph(
+                _text(layout, "Web discovery", "网页发现", "網頁發現")
+                if source.kind == "search"
+                else _text(layout, "Web extraction", "网页提取", "網頁擷取"),
+                size=11,
+                keep_after=30,
+            )
+            if source.state == "released":
+                message = _text(
+                    layout,
+                    "This request was not dispatched.",
+                    "该请求未派发。",
+                    "該請求未派發。",
+                )
+            elif source.failure is not None:
+                message = _text(
+                    layout,
+                    "Collection did not finish; other usable sources remain.",
+                    "采集未完成，其他可用来源仍予以保留。",
+                    "採集未完成，其他可用來源仍予以保留。",
+                )
+            elif source.kind == "search":
+                message = _text(
+                    layout,
+                    "Discovery candidates (not evidence): ",
+                    "发现的候选页面（不算证据）：",
+                    "發現的候選頁面（不算證據）：",
+                ) + str(source.candidate_count)
+            else:
+                visible = sum(page.evidence_id is not None for page in source.pages)
+                message = (
+                    _text(
+                        layout,
+                        "Readable excerpts / requested pages: ",
+                        "可阅读摘录／请求页面：",
+                        "可閱讀摘錄／請求頁面：",
+                    )
+                    + f"{visible} / {len(source.pages)}"
+                )
+            layout.paragraph(message, size=9)
+            missing = sum(page.state != "extracted" for page in source.pages)
+            if missing:
+                layout.paragraph(
+                    _text(
+                        layout,
+                        "Pages without usable text: ",
+                        "没有可用正文的页面：",
+                        "沒有可用正文的頁面：",
+                    )
+                    + str(missing),
+                    size=9,
+                    color="#536A79",
+                )
     if value.identity_gaps:
         layout.paragraph(
             _text(
@@ -388,57 +454,100 @@ def evidence(layout: _Layout) -> None:
             ),
             size=10,
         )
+    from game_market_intel.publication.renderer import WIDTH, _lines
+
     for index, entry in enumerate(value.evidence, 1):
         item = entry.evidence
-        layout.ensure(120)
-        layout.paragraph(
-            f"[N{index}] " + entry.source_title,
-            size=12,
-            keep_after=40,
-            destinations=("news-evidence-" + item.evidence_id,),
-        )
-        layout.paragraph(
-            item.attribution
-            + " / "
-            + entry.feed_name
-            + (" / " + entry.source_author if entry.source_author else ""),
-            size=9,
-        )
-        layout.paragraph(
-            _text(
-                layout,
-                "Published / retrieved: ",
-                "发布／采集时间：",
-                "發布／擷取時間：",
-            )
-            + reader_timestamp(entry.published_at)
-            + " / "
-            + reader_timestamp(item.retrieved_at),
-            size=9,
-        )
-        layout.paragraph(item.statement)
-        layout.paragraph(
-            _text(
-                layout,
-                "Retained excerpt only; not a full-page capture.",
-                "仅保留摘录，并非完整页面存档。",
-                "僅保留摘錄，並非完整頁面存檔。",
-            )
-            + (
-                _text(
-                    layout, " Locally shortened.", " 已在本地截短。", " 已在本機截短。"
+        heading = [
+            (f"[N{index}] " + entry.source_title, 12, "#172D3D"),
+            (
+                item.attribution
+                + " / "
+                + (
+                    entry.feed_name
+                    or _text(layout, "Web excerpt", "网页摘录", "網頁摘錄")
                 )
-                if entry.locally_truncated
-                else ""
+                + (" / " + entry.source_author if entry.source_author else ""),
+                9,
+                "#172D3D",
             ),
-            size=9,
-            color="#536A79",
+            (
+                _text(
+                    layout,
+                    "Published / retrieved: ",
+                    "发布／采集时间：",
+                    "發布／擷取時間：",
+                )
+                + (
+                    reader_timestamp(entry.published_at)
+                    if entry.published_at is not None
+                    else _text(layout, "Unknown", "未知", "未知")
+                )
+                + " / "
+                + reader_timestamp(item.retrieved_at),
+                9,
+                "#172D3D",
+            ),
+        ]
+        if entry.capture_extent == "provider_extracted_excerpt":
+            heading.append(
+                (
+                    _text(
+                        layout,
+                        "The heading comes from search discovery; authorship and "
+                        "publication time have not been verified.",
+                        "标题来自搜索发现资料；作者与发布时间未经核实。",
+                        "標題來自搜尋發現資料；作者與發布時間未經核實。",
+                    ),
+                    9,
+                    "#536A79",
+                )
+            )
+        note = _text(
+            layout,
+            "Retained excerpt only; not a full-page capture.",
+            "仅保留摘录，并非完整页面存档。",
+            "僅保留摘錄，並非完整頁面存檔。",
+        ) + (
+            _text(layout, " Locally shortened.", " 已在本地截短。", " 已在本機截短。")
+            if entry.locally_truncated
+            else ""
         )
+        back = _text(layout, "Return to recent events", "返回近期事件", "返回近期事件")
+        tail = (
+            sum(
+                len(_lines(text, WIDTH, 9)) * 9 * 1.46 + 9
+                for text in (note, item.source_url, back)
+            )
+            + 9
+        )
+        rows = len(_lines(item.statement, WIDTH, 11))
+        opening = min(rows, 2) * 11 * 1.46 + 9 + (tail if rows <= 2 else 0)
+        # Short entries move as a unit. Long excerpts retain all text and can
+        # split, keeping their final lines, source and return link together.
+        layout.ensure(
+            sum(
+                len(_lines(text, WIDTH, size)) * size * 1.46 + 9
+                for text, size, _ in heading
+            )
+            + opening
+        )
+        for position, (text, size, color) in enumerate(heading):
+            layout.paragraph(
+                text,
+                size=size,
+                color=color,
+                destinations=("news-evidence-" + item.evidence_id,)
+                if position == 0
+                else (),
+            )
+        layout.paragraph(item.statement, keep_after=tail)
+        layout.paragraph(note, size=9, color="#536A79")
         layout.paragraph(
             item.source_url, size=9, color=layout.accent, url=item.source_url
         )
         layout.paragraph(
-            _text(layout, "Return to recent events", "返回近期事件", "返回近期事件"),
+            back,
             size=9,
             color=layout.accent,
             destination="recent_developments",

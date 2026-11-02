@@ -14,14 +14,22 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.saved_event_view import SavedEventView
 from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
-from game_market_intel.research_reports.strategy_versions import SavedResearch
+from game_market_intel.research_reports.strategy_versions import (
+    SavedResearch,
+    parse_saved,
+)
+from game_market_intel.storage.commercial_strategy_snapshot import (
+    StoredCommercialStrategySnapshot,
+)
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
+from game_market_intel.storage.event_snapshot import StoredEventSnapshot
 from game_market_intel.storage.news_snapshot import StoredNewsSnapshot
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
@@ -31,9 +39,10 @@ class StoredNewsStrategySnapshot:
     """No execution authority or IO; capture must occur under current ownership."""
 
     artifact: StoredStrategyPayload
-    news: StoredNewsSnapshot
+    news: StoredNewsSnapshot | StoredEventSnapshot
     competition: StoredCompetitionSnapshot | None = None
     execution_payload: bytes | None = None
+    commercial: StoredCommercialStrategySnapshot | None = None
 
     @property
     def reports(self) -> tuple[str, ...]:
@@ -60,53 +69,68 @@ class StoredNewsStrategySnapshot:
             or model.owner_user_id != self.product.owner_user_id
             or self.news.report_id != report_id
             or self.artifact.competition != (self.competition is not None)
+            or self.artifact.commercial != (self.commercial is not None)
         ):
             raise ResearchCostUnavailable()
         news = self.news.validate(canonical, now=current)
-        if lookup.execution_sha256 != news.binding.execution_sha256:
+        binding = SavedEventView(news).binding
+        if lookup.execution_sha256 != binding.execution_sha256:
             raise ResearchCostUnavailable()
+        execution = None
+        if self.competition is None or self.commercial is not None:
+            raw = self.execution_payload
+            if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
+                raise ResearchCostUnavailable()
+            execution = AutomaticResearchPlan.model_validate_json(raw)
+            if (
+                execution.sha256 != binding.execution_sha256
+                or execution.owner_user_id != self.product.owner_user_id
+                or execution.attempt_id != self.product.attempt_id
+                or execution.request_sha256 != self.product.request_sha256
+            ):
+                raise ResearchCostUnavailable()
+        elif self.execution_payload is not None:
+            raise ResearchCostUnavailable()
+        commercial = None
+        if self.commercial is not None:
+            assert execution is not None
+            embedded = parse_saved(self.artifact.payload).artifact.bundle
+            if not isinstance(embedded, NewsStrategyBundle):
+                raise ResearchCostUnavailable()
+            commercial = self.commercial.compose(embedded, execution).commercial
         saved: SavedResearch
         if self.competition is not None:
             if (
-                self.execution_payload is not None
-                or model.binding_sha256 != news.binding.collection_binding_sha256
+                model.binding_sha256 != binding.collection_binding_sha256
                 or self.competition.artifact != self.artifact
                 or self.competition.product != self.product
                 or self.competition.collection.binding_sha256
-                != news.binding.collection_binding_sha256
+                != binding.collection_binding_sha256
                 or fingerprint(
                     [
                         row.model_dump(mode="json")
                         for row in self.competition.collection.collection_receipts
                     ]
                 )
-                != news.binding.candidate_receipts_sha256
+                != binding.candidate_receipts_sha256
             ):
                 raise ResearchCostUnavailable()
-            saved = self.competition.validate(report_id, model, now=current, news=news)
+            saved = self.competition.validate(
+                report_id, model, now=current, news=news, commercial=commercial
+            )
         else:
             # Reconstruct the empty candidate boundary from the independently
             # captured immutable request. Read-time expiry never grants execution
             # and must not invalidate a legitimately retained saved report.
-            raw = self.execution_payload
-            if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
-                raise ResearchCostUnavailable()
-            execution = AutomaticResearchPlan.model_validate_json(raw)
-            if (
-                execution.sha256 != news.binding.execution_sha256
-                or execution.owner_user_id != self.product.owner_user_id
-                or execution.attempt_id != self.product.attempt_id
-                or execution.request_sha256 != self.product.request_sha256
-            ):
-                raise ResearchCostUnavailable()
+            assert execution is not None
             target = bind_target_collection(
                 execution,
                 self.product,
                 execution.policy,
                 report_id=report_id,
-                original_sha256=news.original.content_sha256,
+                original_sha256=binding.original.content_sha256,
                 original_bytes=canonical,
-                now=news.binding.created_at,
+                now=binding.created_at,
             )
             candidate = bind_discovered_candidates(
                 execution,
@@ -114,15 +138,17 @@ class StoredNewsStrategySnapshot:
                 execution.policy,
                 target,
                 None,
-                now=news.binding.created_at,
+                now=binding.created_at,
             )
             if (
                 target.plan is not None
                 or model.binding_sha256 != target.sha256
-                or candidate.sha256 != news.binding.collection_binding_sha256
+                or candidate.sha256 != binding.collection_binding_sha256
             ):
                 raise ResearchCostUnavailable()
-            saved = self.artifact.validate(report_id, model, news=news)
+            saved = self.artifact.validate(
+                report_id, model, news=news, commercial=commercial
+            )
         if (
             not isinstance(saved, SavedSemanticResearch)
             or not isinstance(saved.artifact.bundle, NewsStrategyBundle)

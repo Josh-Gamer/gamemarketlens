@@ -66,7 +66,12 @@ class OwnedProductReportPhases:
         execution, command = product.automatic_plan, claim.stored.command
         if (
             execution is None
-            or execution.version != "automatic-research-plan-v5"
+            or execution.version
+            not in {
+                "automatic-research-plan-v5",
+                "automatic-research-plan-v6",
+                "automatic-research-plan-v7",
+            }
             or not isinstance(command, ReportJobCommand)
             or product.replayed
             or product.context != claim.context
@@ -146,8 +151,10 @@ class OwnedProductReportPhases:
         if progress.attempt != product.attempt:
             raise PersistenceConflictError()
         if progress.checkpoint.next_phase in {
+            "commercial_target",
             "research",
             "competition_collection",
+            "commercial_comparisons",
             "news",
         }:
             ready = await self._sources.execute(

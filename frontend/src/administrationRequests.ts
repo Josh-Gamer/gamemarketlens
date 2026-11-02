@@ -10,16 +10,20 @@ export type AdministrationOperation = Extract<BffOperation,
   "administrationNotifications" | "administrationNotificationState" | "administrationNotificationPrepare" |
   "administrationNotificationStatus" | "administrationNotificationApply" |
   "administrationAccounts" | "administrationAllowanceRead" | "administrationAllowancePreview" | "administrationAllowanceChange" |
-  "administrationRecoveryPreview" | "administrationRecoveryStatus" | "administrationRecoveryCheck">;
+  "administrationRecoveryPreview" | "administrationRecoveryStatus" | "administrationRecoveryCheck" |
+  "administrationWebAccounting" | "administrationWebMoneyRecover" | "administrationWebMoneyStatus" |
+  "administrationWebQuotePrepare" | "administrationWebQuoteApply" | "administrationWebQuoteStatus">;
 export type AdministrationReadOperation = Exclude<AdministrationOperation,
   "administrationAcknowledge" | "administrationReauthenticate" | "administrationAllowanceChange" | "administrationRecoveryCheck" |
-  "administrationNotificationPrepare" | "administrationNotificationApply">;
+  "administrationNotificationPrepare" | "administrationNotificationApply" | "administrationWebMoneyRecover" | "administrationWebQuoteApply">;
 const READ_OPERATIONS = new Set<AdministrationOperation>([
   "administrationAccess", "administrationSummary", "administrationIncidents",
   "administrationNotifications", "administrationNotificationState", "administrationNotificationStatus",
   "administrationTimeline", "administrationOperation", "administrationAdmission", "administrationAttention",
   "administrationAccounts", "administrationAllowanceRead", "administrationAllowancePreview",
-  "administrationRecoveryPreview", "administrationRecoveryStatus"
+  "administrationRecoveryPreview", "administrationRecoveryStatus",
+  "administrationWebAccounting", "administrationWebMoneyStatus",
+  "administrationWebQuotePrepare", "administrationWebQuoteStatus"
 ]);
 
 export function administrationPermit(account: AccountSession, forbidden: () => void): RequestPermit {

@@ -1,0 +1,13 @@
+.reader { min-width: 0; display: grid; gap: 1rem; }
+.reader p { max-width: 75ch; overflow-wrap: anywhere; }
+.subjects { display: grid; gap: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 1rem 0; }
+.metrics div { min-width: 0; }
+.metrics dt { font-size: .9rem; color: var(--gml-muted); line-height: 1.5; }
+.metrics dd { margin: .25rem 0 0; font-size: 1.1rem; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.citation { margin-inline-start: .5rem; }
+.provenance { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .4rem 1rem; margin: 1rem 0; }
+.provenance dd { margin: 0; overflow-wrap: anywhere; }
+.exact { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.reader summary { cursor: pointer; }
+@media (max-width: 640px) { .metrics { grid-template-columns: 1fr; } .provenance { grid-template-columns: 1fr; gap: .25rem; } .provenance dd { margin-block-end: .6rem; } }

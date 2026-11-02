@@ -21,7 +21,10 @@ from game_market_intel.sources.competitive_snapshots import (
     RetainedCompetitiveProfile,
 )
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
-from game_market_intel.sources.igdb_news_identity import RetainedNewsIdentity
+from game_market_intel.sources.igdb_language_profile import RetainedLanguageProfile
+from game_market_intel.sources.igdb_news_identity import (
+    RetainedNewsIdentity,
+)
 
 
 class CompetitiveProfileSource:
@@ -66,10 +69,25 @@ class CompetitiveProfileSource:
         *,
         check: Callable[[], None],
     ) -> RetainedNewsIdentity:
-        if not plan.supports_news_identity:
+        if not plan.supports_news_identity or plan.supports_language_profile:
             raise ResearchCostUnavailable()
         result = await self._acquire(plan, use, accounting, check=check)
         if not isinstance(result, RetainedNewsIdentity):
+            raise ResearchCostUnavailable()
+        return result
+
+    async def acquire_language_profile(
+        self,
+        plan: CompetitionPlan,
+        use: CompetitiveProfileUse,
+        accounting: CollectionAccounting,
+        *,
+        check: Callable[[], None],
+    ) -> RetainedLanguageProfile:
+        if not plan.supports_language_profile:
+            raise ResearchCostUnavailable()
+        result = await self._acquire(plan, use, accounting, check=check)
+        if not isinstance(result, RetainedLanguageProfile):
             raise ResearchCostUnavailable()
         return result
 
@@ -80,7 +98,7 @@ class CompetitiveProfileSource:
         accounting: CollectionAccounting,
         *,
         check: Callable[[], None],
-    ) -> RetainedCompetitiveProfile | RetainedNewsIdentity:
+    ) -> RetainedCompetitiveProfile | RetainedNewsIdentity | RetainedLanguageProfile:
         if not self._guard.acquire(blocking=False):
             raise IgdbGameProfileSourceError(
                 "identity_busy", "A competitive profile request is active.", 409

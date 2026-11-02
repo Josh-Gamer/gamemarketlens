@@ -25,7 +25,6 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     missing_reader_translations,
 )
-from game_market_intel.research_reports.saved_news import ReviewedSavedNews
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_receipt import StrategyReceipt
 from game_market_intel.research_reports.strategy_semantic_artifact import (
@@ -302,10 +301,10 @@ class OwnedProductCompletionService:
                     raise PersistenceConflictError()
                 assert isinstance(saved, SavedSemanticResearch)
                 assert isinstance(saved.artifact.bundle, NewsStrategyBundle)
-                outcome = saved.artifact.bundle.news.outcome
+                news_artifact = saved.artifact.bundle.news_view.artifact
                 if (
-                    isinstance(outcome, ReviewedSavedNews)
-                    and outcome.artifact.review.coverage == "incomplete"
+                    news_artifact is not None
+                    and news_artifact.review.coverage == "incomplete"
                 ):
                     raise PersistenceConflictError()
             if isinstance(saved, SavedSemanticResearch) and saved.artifact.partial:

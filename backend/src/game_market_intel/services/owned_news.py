@@ -9,7 +9,7 @@ from typing import Any, Literal, Protocol
 from uuid import UUID
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.saved_news import SavedNewsOutcome
+from game_market_intel.research_reports.saved_event_view import SavedEventResult
 from game_market_intel.storage.postgresql.news_outcome import (
     PostgresqlNewsOutcomeRepository,
 )
@@ -31,7 +31,7 @@ class NewsReadUnitOfWork(Protocol):
 @dataclass(frozen=True, slots=True, repr=False)
 class NewsView:
     original: bytes
-    saved: SavedNewsOutcome | None
+    saved: SavedEventResult | None
 
 
 class OwnedNewsService:

@@ -11,6 +11,13 @@ from pydantic import Field, model_validator
 
 from game_market_intel.public_links import public_link as public_link
 from game_market_intel.publication.appendix import validate_saved_evidence_url
+from game_market_intel.publication.audience_layout import title as audience_title
+from game_market_intel.publication.commercial import (
+    AUDIENCE_CHAPTER,
+    COMMERCIAL_CHAPTER,
+    PublicationCommercial,
+)
+from game_market_intel.publication.commercial_layout import title as commercial_title
 from game_market_intel.publication.copy import chapter_title, publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
@@ -37,6 +44,7 @@ from game_market_intel.publication.steam_purchase import (
     purchase_selection_text,
     purchase_text,
 )
+from game_market_intel.publication.text_budget import text_characters
 from game_market_intel.publication.translation import validate_translation_navigation
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.edition_subjects import edition_base_note
@@ -60,9 +68,13 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v32"] = "gamemarketlens-joint-a4-v32"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v33"] = "gamemarketlens-joint-a4-v33"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
+# Selected audience tables add bounded shared text; retained multilingual text
+# keeps its existing independent ceiling. Legacy report limits are unchanged.
+MAX_AUDIENCE_PUBLICATION_CHARACTERS = 400_000
+MAX_RETAINED_PUBLICATION_CHARACTERS = 900_000
 MAX_PAGES = 240
 MAX_PDF_BYTES = 16_777_216
 
@@ -138,11 +150,13 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v30",
         "gamemarketlens-joint-a4-v31",
         "gamemarketlens-joint-a4-v32",
+        "gamemarketlens-joint-a4-v33",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None
     news: PublicationNews | None = None
+    commercial: PublicationCommercial | None = None
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
@@ -187,23 +201,30 @@ class Publication(Closed):
             or self.news.original_sha256 != self.canonical_sha256
         ):
             raise ValueError("News publication original mismatch.")
-        strings: list[str] = []
-
-        def collect(value: object) -> None:
-            if isinstance(value, str):
-                strings.append(value)
-            elif isinstance(value, dict):
-                for item in value.values():
-                    collect(item)
-            elif isinstance(value, (tuple, list)):
-                for item in value:
-                    collect(item)
-
-        collect(self.model_dump())
-        if sum(map(len, strings)) > MAX_PUBLICATION_CHARACTERS:
+        if self.commercial is not None and (
+            self.commercial.report_id != self.report_id
+            or self.commercial.presentation.original_sha256 != self.canonical_sha256
+        ):
+            raise ValueError("Commercial publication original mismatch.")
+        # Only one language is rendered; still bound all retained wording.
+        selected_limit = (
+            MAX_AUDIENCE_PUBLICATION_CHARACTERS
+            if self.commercial is not None
+            and self.commercial.presentation.audience is not None
+            else MAX_PUBLICATION_CHARACTERS
+        )
+        if (
+            text_characters(self, self.report_language or "en") > selected_limit
+            or text_characters(self) > MAX_RETAINED_PUBLICATION_CHARACTERS
+        ):
             raise PublicationLimit()
-        if tuple(s.key for s in self.sections) != JOINT_SECTIONS:
-            raise ValueError("Publication must retain the fourteen ordered chapters.")
+        expected_sections: list[str] = list(JOINT_SECTIONS)
+        if self.commercial is not None:
+            expected_sections.insert(2, COMMERCIAL_CHAPTER)
+            if self.commercial.presentation.audience is not None:
+                expected_sections.insert(3, AUDIENCE_CHAPTER)
+        if tuple(s.key for s in self.sections) != tuple(expected_sections):
+            raise ValueError("Publication chapters must match their retained content.")
         sources = {s.key for s in self.sources}
         facts = {f.key: f for f in self.facts}
         claims = {c.key: c for c in self.claims}
@@ -512,6 +533,7 @@ def from_joint(
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None,
     news: PublicationNews | None = None,
+    commercial: PublicationCommercial | None = None,
     saved_evidence_url: str | None = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
@@ -695,6 +717,28 @@ def from_joint(
             )
         )
     assert tuple(s.key for s in sections) == JOINT_SECTIONS
+    if commercial is not None:
+        sections.insert(
+            2,
+            PublicationSection(
+                key=COMMERCIAL_CHAPTER,
+                title=commercial_title(language),
+                status="saved",
+                blocks=(),
+                limitation=None,
+            ),
+        )
+        if commercial.presentation.audience is not None:
+            sections.insert(
+                3,
+                PublicationSection(
+                    key=AUDIENCE_CHAPTER,
+                    title=audience_title(language),
+                    status="saved",
+                    blocks=(),
+                    limitation=None,
+                ),
+            )
     highlights: list[TextBlock] = []
     total = 0
     for key in r.top_finding_claim_ids:
@@ -796,6 +840,7 @@ def from_joint(
         else (),
         strategy=strategy,
         news=news,
+        commercial=commercial,
         claims=tuple(
             PublicationClaim(
                 key=claim.claim_id,

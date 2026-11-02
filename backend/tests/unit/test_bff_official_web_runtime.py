@@ -1,0 +1,213 @@
+"""Official-web composition stays behind exact admission and deferred secrets."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
+
+import httpx
+import pytest
+
+from game_market_intel.api import bff_application_resources as application
+from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
+from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
+from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api.bff_news_runtime import build_news_report_phases
+from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.services.owned_product_completion import (
+    OwnedProductCompletionService,
+)
+from game_market_intel.services.owned_product_job import OwnedProductJobService
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+
+if TYPE_CHECKING:
+    from test_bff_application_resources import ResourceProbe
+    from test_bff_competition_runtime import configuration
+    from test_strategy_core import NOW
+else:
+    from tests.unit.test_bff_application_resources import ResourceProbe
+    from tests.unit.test_bff_competition_runtime import configuration
+    from tests.unit.test_strategy_core import NOW
+
+
+@pytest.mark.parametrize("mode", ["closed", "joint_trial", "joint_selected"])
+def test_web_key_is_deferred_and_not_exposed(mode: str) -> None:
+    name = "GMI_BFF_TAVILY_API_KEY"
+    reads: list[str] = []
+
+    class Inputs(dict[str, str]):
+        def __getitem__(self, key: str) -> str:
+            reads.append(key)
+            return super().__getitem__(key)
+
+    source = Inputs({"GMI_BFF_RESEARCH_MODE": mode, name: "synthetic-initial"})
+    selected = BffInputSnapshot(source, BFF_CONFIGURATION_KEYS)
+    assert name not in reads
+    source[name] = "synthetic-current"
+    keys = JointKeySource(selected)
+    key = keys.official_web()
+    assert key.get_secret_value() == "synthetic-current"
+    assert reads.count(name) == 1
+    assert "synthetic-current" not in repr(key) + repr(keys) + repr(selected)
+
+
+@pytest.mark.parametrize(
+    "invalid", [None, "", "white space", "line\nbreak", "中文", "x" * 4097]
+)
+def test_invalid_or_absent_key_refuses_before_provider_access(
+    invalid: str | None,
+) -> None:
+    values = {} if invalid is None else {"GMI_BFF_TAVILY_API_KEY": invalid}
+    with pytest.raises(JointStop):
+        JointKeySource(values).official_web()
+
+
+@pytest.mark.parametrize("admitted", [False, True])
+@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("queued", [False, True])
+@pytest.mark.parametrize("receipts", [False, True])
+def test_application_shares_custody_and_scheduler_only_after_admission(
+    admitted: bool,
+    enabled: bool,
+    queued: bool,
+    receipts: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = replace(configuration(enabled), product_queue_enabled=queued)
+    capabilities = {
+        "strategy",
+        "trial",
+        "model_execution",
+        "model_queue",
+        "daily_product",
+        "source_schedule",
+        "competition_product",
+        "automatic_research",
+        "product_queue",
+        "news_product",
+        "commercial_product",
+    }
+    if admitted:
+        # Isolated composition probe; native SC47 admission is verified separately.
+        capabilities.add("official_web_product")
+    monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
+    keys = Mock(side_effect=AssertionError("Startup read a source key."))
+    monkeypatch.setattr(JointKeySource, "_read", keys)
+    news_transport = Mock(
+        return_value=httpx.MockTransport(
+            lambda _: pytest.fail("Startup collected news.")
+        )
+    )
+    web_transport = Mock(
+        return_value=httpx.MockTransport(
+            lambda _: pytest.fail("Startup collected pages.")
+        )
+    )
+    factories = replace(
+        probe.factories(),
+        joint_synthetic=True,
+        joint_transport=lambda _: httpx.MockTransport(
+            lambda _: pytest.fail("Startup collected B.")
+        ),
+        news_transport=news_transport,
+        gamalytic_transport=lambda: httpx.MockTransport(
+            lambda _: pytest.fail("Startup collected commercial data.")
+        ),
+        official_web_transport=web_transport,
+        official_web_receipts=Mock() if receipts else None,
+        utc_clock=lambda: NOW,
+    )
+    owner = application.BffApplicationResources(config, factories)
+
+    async def run() -> None:
+        async with owner.history() as history:
+            products = history.products
+            assert products is not None
+            phases = products.report_phases
+            assert (phases is not None) == (enabled and queued)
+            if phases is not None:
+                news = phases._sources._news
+                web = news._web
+                assert (web is not None) == admitted
+                if web is not None:
+                    assert (
+                        id(web._factory)
+                        == id(news._factory)
+                        == id(products.requests._factory)
+                    )
+                    assert web._gate is news._gate is owner._source_gate
+                    assert (web._accounting is not None) == receipts
+                    if web._accounting is not None:
+                        assert id(web._accounting._factory) == id(web._factory)
+                        assert web._accounting._executor is web._executor
+                        assert (
+                            web._accounting._reader is factories.official_web_receipts
+                        )
+                        assert isinstance(factories.official_web_receipts, Mock)
+                        factories.official_web_receipts.read.assert_not_called()
+                    assert web._executor is news._executor
+                    assert web._clock is news._clock is factories.utc_clock
+                    assert config.joint_key_source is not None
+                    assert web._api_key == config.joint_key_source.official_web
+            keys.assert_not_called()
+            assert web_transport.call_count == int(admitted and enabled and queued)
+            assert news_transport.call_count == int(enabled and queued)
+            assert "acquire:model" not in probe.events
+        assert not owner._official_web_product_schema
+        assert not owner._news_product_schema
+        assert not owner._commercial_product_schema
+        assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("missing", ["keys", "transport", "synthetic", "commercial"])
+def test_invalid_web_composition_refuses_before_any_transport_or_key(
+    missing: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = replace(configuration(), product_queue_enabled=True)
+    if missing == "keys":
+        config = replace(config, joint_key_source=None)
+    transport = Mock(side_effect=AssertionError("Invalid composition acquired IO."))
+    keys = Mock(side_effect=AssertionError("Invalid composition read keys."))
+    monkeypatch.setattr(JointKeySource, "_read", keys)
+    uow = Mock(side_effect=AssertionError("Composition opened a transaction."))
+    synthetic = missing != "synthetic"
+    factories = replace(
+        probe.factories(),
+        joint_synthetic=synthetic,
+        news_transport=transport if synthetic else None,
+        gamalytic_transport=transport if synthetic else None,
+        official_web_transport=None if missing == "transport" else transport,
+    )
+    with pytest.raises(RuntimeError, match="Official-web application resources"):
+        build_news_report_phases(
+            config,
+            factories,
+            uow,
+            OwnedProductJobService(uow),
+            OwnedProductCompletionService(uow),
+            Mock(),
+            Mock(),
+            SourceAcquisitionGate(scheduler=Mock()),
+            commercial_enabled=missing != "commercial",
+            official_web_enabled=True,
+            on_change=Mock(),
+        )
+    transport.assert_not_called()
+    keys.assert_not_called()
+    uow.assert_not_called()
+
+
+def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
+    from game_market_intel.api.bff_application_capabilities import _CAPABILITIES
+
+    assert {
+        profile
+        for profile, caps in _CAPABILITIES.items()
+        if "official_web_product" in caps
+    } == {"gml-security-v47-official-events"}

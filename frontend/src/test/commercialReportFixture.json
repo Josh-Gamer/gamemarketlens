@@ -1,0 +1,208 @@
+{
+  "report_id": "report-8399beeb2edd",
+  "original_sha256": "f778a839782e4355ab8ae7aa1633570ff7319faaeb12c0136fd19ccd4698effc",
+  "commercial": {
+    "version": "commercial-report-reader-v1",
+    "original_sha256": "f778a839782e4355ab8ae7aa1633570ff7319faaeb12c0136fd19ccd4698effc",
+    "phases": [
+      {
+        "phase": "commercial_target",
+        "state": "saved",
+        "material": {
+          "version": "gamalytic-material-v1",
+          "saved_sha256": "377b2c0a8f90c9c899e8c99b3553434711c694277e242a2da82ba6ef40431881",
+          "phase": "commercial_target",
+          "completed_at": "2026-10-28T18:51:57.15107Z",
+          "discovery_unavailable": false,
+          "subjects": [
+            {
+              "subject_id": "subject-0",
+              "state": "available",
+              "reason": null,
+              "source": {
+                "source_id": "s-gamalytic-123456",
+                "steam_app_id": 123456,
+                "name": "Clockwork Orchard",
+                "snapshot_sha256": "e928091bbb54d8f21d3ca55630049dcdbd25eeaa386de127e3054eca47c109ad",
+                "response_sha256": "eac30698bab570e0bad2633eac06833915949805f2e8c2ad2db88cbacf1255ef",
+                "retrieved_at": "2026-10-28T18:51:57.119909Z",
+                "provider_as_of": "not_supplied",
+                "platform": "Steam",
+                "geographic_coverage": "not_supplied",
+                "capture_extent": "bounded_projection_only"
+              },
+              "description": {
+                "evidence_id": "e-gamalytic-bff6b3356747c9f513b77162",
+                "source_id": "s-gamalytic-123456",
+                "text": "A fictional short product description.",
+                "locator": "/description",
+                "section": "product_positioning",
+                "extent": "short_description",
+                "nature": "supplier_description"
+              },
+              "metrics": [
+                {
+                  "evidence_id": "e-gamalytic-7d1da8dd430bea3fa466054a",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "copiesSold",
+                    "value": "120",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "copies",
+                  "locator": "/copiesSold",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-31334ae25c08abcd6e46d54e",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "players",
+                    "value": "180",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "players",
+                  "locator": "/players",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-9d6b9818ae3680a20653bcf4",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "owners",
+                    "value": "240",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "owners",
+                  "locator": "/owners",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-6b70047e15187bcaea4a9521",
+                  "source_id": "s-gamalytic-123456",
+                  "estimate": {
+                    "field": "avgPlaytime",
+                    "value": "18.925",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "hours",
+                  "locator": "/avgPlaytime",
+                  "section": "playing_investment"
+                }
+              ],
+              "field_gaps": [
+                {
+                  "field": "revenue",
+                  "reason": "currency_unverified"
+                },
+                {
+                  "field": "totalRevenue",
+                  "reason": "currency_unverified"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "phase": "commercial_comparisons",
+        "state": "saved",
+        "material": {
+          "version": "gamalytic-material-v1",
+          "saved_sha256": "ea285fb06801990a964372396741cbe6e943fcf327a3092950a0b7f974e78f52",
+          "phase": "commercial_comparisons",
+          "completed_at": "2026-10-28T18:52:07.14968Z",
+          "discovery_unavailable": false,
+          "subjects": [
+            {
+              "subject_id": "igdb-1951",
+              "state": "available",
+              "reason": null,
+              "source": {
+                "source_id": "s-gamalytic-123457",
+                "steam_app_id": 123457,
+                "name": "Peer",
+                "snapshot_sha256": "943e6e1904347b5155d7c6a77037db36c2cc9c059d795485fb962ee54be83e4d",
+                "response_sha256": "b81b981991f40fb60d7a4a1f5b101ec7aecc4a05501ebbda7550ab2215bac490",
+                "retrieved_at": "2026-10-28T18:52:07.111942Z",
+                "provider_as_of": "not_supplied",
+                "platform": "Steam",
+                "geographic_coverage": "not_supplied",
+                "capture_extent": "bounded_projection_only"
+              },
+              "description": {
+                "evidence_id": "e-gamalytic-41a6b81ca259c3785c172fca",
+                "source_id": "s-gamalytic-123457",
+                "text": "A fictional short product description.",
+                "locator": "/description",
+                "section": "product_positioning",
+                "extent": "short_description",
+                "nature": "supplier_description"
+              },
+              "metrics": [
+                {
+                  "evidence_id": "e-gamalytic-941950693178ee82cdb43648",
+                  "source_id": "s-gamalytic-123457",
+                  "estimate": {
+                    "field": "copiesSold",
+                    "value": "120",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "copies",
+                  "locator": "/copiesSold",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-736b6aa3332d7ace3f5ef642",
+                  "source_id": "s-gamalytic-123457",
+                  "estimate": {
+                    "field": "players",
+                    "value": "180",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "players",
+                  "locator": "/players",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-86b957e0f47b3c5715bcca86",
+                  "source_id": "s-gamalytic-123457",
+                  "estimate": {
+                    "field": "owners",
+                    "value": "240",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "owners",
+                  "locator": "/owners",
+                  "section": "commercial_performance"
+                },
+                {
+                  "evidence_id": "e-gamalytic-d982fbee9b15f5d2b62ff7b1",
+                  "source_id": "s-gamalytic-123457",
+                  "estimate": {
+                    "field": "avgPlaytime",
+                    "value": "18.925",
+                    "basis": "supplier_estimate"
+                  },
+                  "unit": "hours",
+                  "locator": "/avgPlaytime",
+                  "section": "playing_investment"
+                }
+              ],
+              "field_gaps": [
+                {
+                  "field": "revenue",
+                  "reason": "currency_unverified"
+                },
+                {
+                  "field": "totalRevenue",
+                  "reason": "currency_unverified"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

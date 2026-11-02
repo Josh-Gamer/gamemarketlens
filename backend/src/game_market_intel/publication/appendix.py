@@ -8,11 +8,12 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 from uuid import UUID
 
 from game_market_intel.public_links import public_link
-from game_market_intel.publication.reading_notes import label as words
+from game_market_intel.publication.commercial_layout import words
 from game_market_intel.research_reports.report_language import ReportLanguage
 
 if TYPE_CHECKING:
     from game_market_intel.publication.renderer import _Layout
+    from game_market_intel.sources.igdb_language_support import IgdbLanguageSupports
 
 
 def saved_evidence_url(
@@ -128,3 +129,73 @@ def excerpt(
     layout.paragraph(shown, size=size, after=6, keep_after=keep_after)
     if text != shown:
         evidence_link(layout)
+
+
+def language_summary(layout: _Layout, coverage: IgdbLanguageSupports) -> None:
+    from collections import Counter
+
+    language = layout.p.report_language
+    count = len(coverage.rows)
+    identities = len({row.language.id for row in coverage.rows})
+    layout.paragraph(
+        words(
+            language,
+            f"Saved list: {identities} languages in {count} source relations. "
+            "The chapter shows a source-order overview; "
+            "this appendix does not repeat the list.",
+            f"已保存列表包含 {identities} 种语言、{count} 条来源关系。"
+            "正文按来源顺序展示概览，附录不再重复列表。",
+            f"已儲存清單包含 {identities} 種語言、{count} 條來源關係。"
+            "正文依來源順序展示概覽，附錄不再重複清單。",
+        ),
+        size=10,
+    )
+    layout.paragraph(
+        words(
+            language,
+            "Listings do not establish platform/edition coverage or "
+            "localization demand. Missing categories remain unknown; "
+            "unfamiliar support types are not inferred.",
+            "列表不能证明各平台／版本均适用，也不能证明本地化需求。"
+            "未列出的类别仍属未知，不推断陌生支持类型的含义。",
+            "清單不能證明各平台／版本均適用，也不能證明在地化需求。"
+            "未列出的類別仍屬未知，不推斷陌生支援類型的含義。",
+        ),
+        size=9,
+        color="#536A79",
+    )
+    reasons = {
+        "invalid_row": ("Invalid entries", "无效记录", "無效紀錄"),
+        "foreign_game": ("Different game", "属于其他游戏", "屬於其他遊戲"),
+        "duplicate_id": ("Duplicate relations", "重复关系", "重複關係"),
+        "conflicting_language": (
+            "Conflicting language identity",
+            "语言身份冲突",
+            "語言身分衝突",
+        ),
+        "conflicting_support_type": (
+            "Conflicting support type",
+            "支持类型冲突",
+            "支援類型衝突",
+        ),
+    }
+    for reason, total in Counter(row.reason for row in coverage.omissions).items():
+        layout.paragraph(
+            words(language, "Excluded: ", "未收录：", "未收錄：")
+            + words(language, *reasons[reason])
+            + f" · {total}",
+            size=9,
+        )
+    evidence_link(layout)
+    layout.paragraph(
+        words(
+            language,
+            "Return to audience and languages",
+            "返回受众与语言",
+            "返回受眾與語言",
+        ),
+        size=9,
+        color=layout.accent,
+        destination="audience_context",
+        after=18,
+    )

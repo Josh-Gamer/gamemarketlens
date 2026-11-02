@@ -42,6 +42,7 @@ from game_market_intel.research_reports.news_collection_completion import (
     NewsProjectionOutcome,
     verify_news_absence,
 )
+from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_projection_custody import (
     RetainedNewsProjection,
 )
@@ -61,6 +62,24 @@ class ReviewedSavedNews(Closed):
     kind: Literal["reviewed"] = "reviewed"
     model: NewsModelBinding
     artifact: NewsEventArtifact
+
+    @field_validator("artifact")
+    @classmethod
+    def legacy_collection_only(cls, value: NewsEventArtifact) -> NewsEventArtifact:
+        # v1 custody proves Steam collection only. Mixed artifacts require their
+        # own durable web collection seals, not merely a wider parser.
+        if value.schema_version != "news-event-artifact-v1":
+            raise ValueError("Saved news v1 cannot prove webpage collection custody.")
+        return value
+
+    @property
+    def records(self) -> tuple[RetainedNewsExcerpt, ...]:
+        result: list[RetainedNewsExcerpt] = []
+        for record in self.artifact.records:
+            if not isinstance(record, RetainedNewsExcerpt):
+                raise ValueError("Saved news v1 requires its Steam source inventory.")
+            result.append(record)
+        return tuple(result)
 
 
 class AbsentSavedNews(Closed):
@@ -102,6 +121,46 @@ class NewsModelCompletion(Closed):
         ):
             raise ValueError("News model completion lacks an exact completed pair.")
         return self
+
+
+def validate_news_model_completion(
+    model: NewsModelBinding,
+    artifact: NewsEventArtifact,
+    completed_at: datetime,
+    after: ProductAttempt,
+    completion: NewsModelCompletion | None,
+) -> None:
+    """Check the same exact settled pair for legacy and mixed saved outcomes."""
+    if (
+        completion is None
+        or completion.binding != model
+        or completion.artifact_sha256 != fingerprint(artifact.model_dump(mode="json"))
+        or completion.completed_at != completed_at
+        or after.news_absence is not None
+    ):
+        raise ValueError("Settled news is not proof of a sealed readable artifact.")
+    completion = NewsModelCompletion.model_validate_json(completion.model_dump_json())
+    for charge, observation, spent in zip(
+        after.stages[2:4],
+        completion.observations,
+        completion.spent_usd_nano,
+        strict=True,
+    ):
+        if (
+            charge.state != "settled"
+            or charge.execution is None
+            or charge.execution.kind != "news"
+            or charge.execution.request != observation.binding
+            or charge.cost_policy != model.cost
+            or charge.actual_units != spent
+            or charge.claimed_at is None
+            or charge.settled_at is None
+            or not model.created_at
+            <= charge.claimed_at
+            <= charge.settled_at
+            <= completed_at
+        ):
+            raise ValueError("News role lacks exact bound dispatch and settlement.")
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -297,7 +356,7 @@ class SavedNewsOutcome(Closed):
             if (
                 plan.model_binding(
                     model.operation_id,
-                    saved.outcome.artifact.records,
+                    saved.outcome.records,
                     now=model.created_at,
                 )
                 != model
@@ -318,9 +377,7 @@ class SavedNewsOutcome(Closed):
             )
         remaining = iter(projections)
         records = (
-            self.outcome.artifact.records
-            if isinstance(self.outcome, ReviewedSavedNews)
-            else ()
+            self.outcome.records if isinstance(self.outcome, ReviewedSavedNews) else ()
         )
         eligible: set[tuple[str, str]] = set()
         matched: set[str] = set()
@@ -383,40 +440,9 @@ class SavedNewsOutcome(Closed):
     ) -> None:
         outcome = self.outcome
         assert isinstance(outcome, ReviewedSavedNews)
-        if (
-            completion is None
-            or completion.binding != outcome.model
-            or completion.artifact_sha256
-            != fingerprint(outcome.artifact.model_dump(mode="json"))
-            or completion.completed_at != self.completed_at
-            or after.news_absence is not None
-        ):
-            raise ValueError("Settled news is not proof of a sealed readable artifact.")
-        # Revalidate supplied completion; no terminal/unknown state is promoted.
-        completion = NewsModelCompletion.model_validate_json(
-            completion.model_dump_json()
+        validate_news_model_completion(
+            outcome.model, outcome.artifact, self.completed_at, after, completion
         )
-        for charge, observation, spent in zip(
-            after.stages[2:4],
-            completion.observations,
-            completion.spent_usd_nano,
-            strict=True,
-        ):
-            if (
-                charge.state != "settled"
-                or charge.execution is None
-                or charge.execution.kind != "news"
-                or charge.execution.request != observation.binding
-                or charge.cost_policy != outcome.model.cost
-                or charge.actual_units != spent
-                or charge.claimed_at is None
-                or charge.settled_at is None
-                or not outcome.model.created_at
-                <= charge.claimed_at
-                <= charge.settled_at
-                <= self.completed_at
-            ):
-                raise ValueError("News role lacks exact bound dispatch and settlement.")
 
     def _journal_seal(self, completion: NewsModelCompletion | None) -> NewsJournalSeal:
         return NewsJournalSeal(

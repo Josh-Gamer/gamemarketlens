@@ -33,7 +33,13 @@ def _initial_request(
     execution = product.automatic_plan
     as_of = (
         max(execution.created_at, original.report.generated_at)
-        if execution is not None and execution.version == "automatic-research-plan-v5"
+        if execution is not None
+        and execution.version
+        in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }
         else now
     )
     # Permissions come from the exact current explicit strategy plan. Existing

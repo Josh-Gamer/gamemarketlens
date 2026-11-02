@@ -30,6 +30,7 @@ from game_market_intel.research_reports.news_review import (
     event_support,
     publishable_events,
 )
+from game_market_intel.research_reports.saved_event_view import SavedEventView
 from game_market_intel.research_reports.saved_news import (
     ReviewedSavedNews,
     SavedNewsOutcome,
@@ -114,7 +115,7 @@ def _evidence(
 
 
 def _coverage(
-    saved: SavedNewsOutcome, records: tuple[RetainedNewsExcerpt, ...]
+    saved: SavedNewsOutcome | SavedEventView, records: tuple[RetainedNewsExcerpt, ...]
 ) -> tuple[NewsSourceCoverage, ...]:
     sources = saved.binding.plan.sources if saved.binding.plan else ()
     result = []
@@ -185,7 +186,7 @@ def present_news(
         )
         records = tuple(
             record
-            for record in artifact.records
+            for record in outcome.records
             if (record.use.display if channel == "web" else record.use.export)
         )
         indexed = {event.event_id: event for event in artifact.draft.events}

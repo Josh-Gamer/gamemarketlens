@@ -11,10 +11,15 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from game_market_intel.api.bff_commercial_runtime import build_commercial_phase
 from game_market_intel.api.bff_http_common import BffWorkerExecutor
 from game_market_intel.research_reports.model_queue import ModelQueue
+from game_market_intel.services.official_web_accounting_handoff import (
+    OwnedOfficialWebAccounting,
+)
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
+from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
@@ -46,6 +51,8 @@ def build_news_report_phases(
     queue: ModelQueue | None,
     gate: SourceAcquisitionGate,
     *,
+    commercial_enabled: bool = False,
+    official_web_enabled: bool = False,
     on_change: Callable[[], None],
 ) -> OwnedProductReportPhases | None:
     controlled = config.controlled_research
@@ -64,10 +71,43 @@ def build_news_report_phases(
         or factories.joint_synthetic != (transport is not None)
     ):
         raise RuntimeError("News application resources are unavailable.")
+    keys, web_transport = config.joint_key_source, factories.official_web_transport
+    if official_web_enabled and (
+        not commercial_enabled
+        or keys is None
+        or factories.joint_synthetic != (web_transport is not None)
+    ):
+        raise RuntimeError("Official-web application resources are unavailable.")
     executor = BffWorkerExecutor()
+    commercial = (
+        build_commercial_phase(config, factories, factory, executor, gate)
+        if commercial_enabled
+        else None
+    )
     models = NewsModelAdmission(
         factory, queue, clock=factories.utc_clock, on_change=on_change
     )
+    web = None
+    if official_web_enabled:
+        assert keys is not None
+        web = OwnedOfficialWebPhase(
+            factory,
+            executor,
+            gate,
+            api_key=keys.official_web,
+            transport=web_transport() if web_transport is not None else None,
+            accounting=(
+                OwnedOfficialWebAccounting(
+                    factory,
+                    executor,
+                    factories.official_web_receipts,
+                    clock=factories.utc_clock,
+                )
+                if factories.official_web_receipts is not None
+                else None
+            ),
+            clock=factories.utc_clock,
+        )
     news = OwnedNewsPhase(
         factory,
         executor,
@@ -75,8 +115,11 @@ def build_news_report_phases(
         models,
         transport=transport() if transport is not None else None,
         clock=factories.utc_clock,
+        web=web,
     )
-    sources = OwnedProductSourcePhases(jobs.phases, competition, news, executor)
+    sources = OwnedProductSourcePhases(
+        jobs.phases, competition, news, executor, commercial=commercial
+    )
     return OwnedProductReportPhases(
         jobs.phases, sources, competition, completion, executor
     )

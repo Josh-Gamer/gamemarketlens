@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from game_market_intel.publication.commercial_layout import words
 from game_market_intel.publication.model import Publication, PublicationSection
-from game_market_intel.publication.reading_notes import label as words
 
 if TYPE_CHECKING:
     from game_market_intel.publication.renderer import _Layout

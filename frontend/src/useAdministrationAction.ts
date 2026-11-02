@@ -14,7 +14,8 @@ export function useAdministrationAction<T>(account: AccountSession, denied: () =
   async function run(operation: AdministrationOperation, guard: Guard<BffEnvelope<T>>, body: unknown): Promise<BffReply<T> | null> {
     if (pending.current || account.snapshot().status !== "authenticated" || account.snapshot().busy) return null;
     if ((operation === "administrationAllowancePreview" || operation === "administrationAllowanceChange" ||
-        operation === "administrationRecoveryCheck") && !administration?.canUseSensitiveAccess()) {
+        operation === "administrationRecoveryCheck" || operation === "administrationWebMoneyRecover" ||
+        operation === "administrationWebQuoteApply") && !administration?.canUseSensitiveAccess()) {
       administration?.refreshSensitiveAccess();
       return null;
     }

@@ -38,7 +38,10 @@ REQUEST = UUID(int=12)
 
 
 def fixture(
-    value: Any = None, *, notifications: bool = False
+    value: Any = None,
+    *,
+    notifications: bool = False,
+    web_accounting: bool = False,
 ) -> tuple[PostgresqlAdministration, Mock, MagicMock]:
     session = MagicMock(spec=Session)
     session.__enter__.return_value = session
@@ -47,6 +50,7 @@ def fixture(
     store = PostgresqlAdministration(
         OperatorPostgresqlSessionFactory(cast(sessionmaker[Session], factory)),
         notifications=notifications,
+        web_accounting=web_accounting,
     )
     return store, factory, session
 

@@ -8,11 +8,18 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
+from game_market_intel.research_reports.event_evidence import (
+    MAX_EVENT_RECORDS,
+    RetainedEventExcerpt,
+    event_text_hashes,
+    event_truncated,
+    event_url,
+    require_event_inventory,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.strategy_contract import Hash, Key, fingerprint
 from game_market_intel.sources.itad_projection import Closed
-from game_market_intel.sources.steam_news import NEWS_ITEMS
 
 Channel = Literal["model", "web", "pdf"]
 Basis = Literal["same_app_news_id", "same_exact_url", "same_retained_excerpt"]
@@ -31,8 +38,10 @@ class NewsPublicationGroup(Closed):
         "exact-publication-relations-v1"
     )
     group_id: Key
-    record_sha256: tuple[Hash, ...] = Field(min_length=1, max_length=NEWS_ITEMS)
-    relations: tuple[NewsPublicationRelation, ...] = Field(max_length=190)
+    record_sha256: tuple[Hash, ...] = Field(min_length=1, max_length=MAX_EVENT_RECORDS)
+    relations: tuple[NewsPublicationRelation, ...] = Field(
+        max_length=MAX_EVENT_RECORDS * (MAX_EVENT_RECORDS - 1) // 2
+    )
     first_retrieved_at: datetime
     last_retrieved_at: datetime
     interpretation: Literal["publication_association_only"] = (
@@ -44,7 +53,7 @@ class NewsPublicationGroup(Closed):
     _utc = field_validator("first_retrieved_at", "last_retrieved_at")(utc)
 
 
-def _permitted(record: RetainedNewsExcerpt, channel: Channel) -> bool:
+def _permitted(record: RetainedEventExcerpt, channel: Channel) -> bool:
     if channel == "model":
         return record.use.model_text
     if channel == "web":
@@ -55,37 +64,37 @@ def _permitted(record: RetainedNewsExcerpt, channel: Channel) -> bool:
 
 
 def _relation(
-    left: RetainedNewsExcerpt, right: RetainedNewsExcerpt
+    left: RetainedEventExcerpt, right: RetainedEventExcerpt
 ) -> NewsPublicationRelation | None:
     bases: list[Basis] = []
-    if (left.request.steam_app_id, left.item.gid) == (
-        right.request.steam_app_id,
-        right.item.gid,
+    if (
+        isinstance(left, RetainedNewsExcerpt)
+        and isinstance(right, RetainedNewsExcerpt)
+        and (left.request.steam_app_id, left.item.gid)
+        == (right.request.steam_app_id, right.item.gid)
     ):
         bases.append("same_app_news_id")
-    if left.item.url == right.item.url:
+    if event_url(left) == event_url(right):
         bases.append("same_exact_url")
+    left_hashes, right_hashes = event_text_hashes(left), event_text_hashes(right)
     if (
-        not left.item.locally_truncated
-        and not right.item.locally_truncated
-        and left.item.excerpt_sha256 == right.item.excerpt_sha256
+        not event_truncated(left)
+        and not event_truncated(right)
+        and left_hashes[0] == right_hashes[0]
     ):
-        # Exact API excerpt equality is not proof of a reprint or a full article.
+        # Equal retained text does not prove a reprint or a full article.
         bases.append("same_retained_excerpt")
     if not bases:
         return None
     return NewsPublicationRelation(
         record_sha256=(left.sha256, right.sha256),
         bases=tuple(bases),
-        observed_content_difference=(
-            left.item.excerpt_sha256 != right.item.excerpt_sha256
-            or left.item.received_content_sha256 != right.item.received_content_sha256
-        ),
+        observed_content_difference=left_hashes != right_hashes,
     )
 
 
 def publication_groups(
-    records: tuple[RetainedNewsExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...],
     *,
     owner_user_id: str,
     product_request_id: str,
@@ -106,9 +115,8 @@ def publication_groups(
     utc(now)
     if channel not in ("model", "web", "pdf"):
         raise ValueError("Unsupported news publication channel.")
-    if len(records) > NEWS_ITEMS:
-        raise ValueError("News publication input exceeds its bounded manifest.")
-    permitted: dict[str, RetainedNewsExcerpt] = {}
+    require_event_inventory(records)
+    permitted: dict[str, RetainedEventExcerpt] = {}
     for record in records:
         record.require_retained(owner_user_id, now)
         if (

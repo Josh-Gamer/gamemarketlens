@@ -28,8 +28,11 @@ ApplicationCapability = Literal[
     "automatic_research",
     "product_queue",
     "durable_artwork",
-    # Granted only after exact SC43 admission; predecessors remain closed.
+    # Granted only after the exact named catalog admission.
     "news_product",
+    "commercial_product",
+    # Not granted to any predecessor; the mixed-event catalog must admit it.
+    "official_web_product",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -95,6 +98,8 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v43-news-product", ("news_product",)),
     ("gml-security-v44-administration-freshness", ()),
     ("gml-security-v45-product-outcomes", ()),
+    ("gml-security-v46-commercial-product", ("commercial_product",)),
+    ("gml-security-v47-official-events", ("official_web_product",)),
 )
 
 

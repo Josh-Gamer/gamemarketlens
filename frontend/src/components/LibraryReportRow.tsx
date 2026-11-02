@@ -18,7 +18,7 @@ export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete,
   return <article className="gml-library-row" data-selected={selected || undefined}>
     <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled={visualsActive} version={report.generatedAt} readRevision={imageReadRevision} compact />
     <div className="gml-library-row-copy">
-      <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence · 14 sections"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
+      <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
       <h3>{report.title}</h3>
       <div className="gml-library-row-meta"><time dateTime={report.savedAt} title={report.savedAt}><UiText text={"Saved "} />{libraryTimeLabel(report.savedAt, language)}</time><span><GitBranch size={14} aria-hidden="true" />{report.parentId ? <UiText text={"Child report · Generation {generation}"} values={{ generation: report.generation }} /> : <UiText text={"Original report"} />}</span>{selected && <span><UiText text={"Opened"} /></span>}</div>
       <details><summary><UiText text={"Dates & report lineage"} /></summary><dl>

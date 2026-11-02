@@ -8,11 +8,15 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
-from game_market_intel.research_reports.joint_contract import utc
-from game_market_intel.research_reports.news_evidence import (
-    RetainedNewsExcerpt,
-    news_model_input,
+from game_market_intel.research_reports.event_evidence import (
+    RetainedEventExcerpt,
+    event_excerpt,
+    event_model_input,
+    event_subject,
+    has_official_pages,
+    require_event_inventory,
 )
+from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_relations import publication_groups
 from game_market_intel.research_reports.strategy_contract import Hash, Key, Wording
 from game_market_intel.sources.itad_projection import Closed
@@ -158,7 +162,7 @@ class NewsEventCandidate(Closed):
 
 
 def validate_event_candidates(
-    records: tuple[RetainedNewsExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...],
     events: tuple[NewsEventCandidate, ...],
     *,
     owner_user_id: str,
@@ -176,9 +180,10 @@ def validate_event_candidates(
     An empty result means no supplied candidates, not proof that no event occurred.
     """
     utc(now)
-    if len(records) > NEWS_ITEMS or len(events) > NEWS_ITEMS:
+    require_event_inventory(records)
+    if len(events) > NEWS_ITEMS:
         raise ValueError("News event input exceeds its bounded manifest.")
-    sources: dict[str, RetainedNewsExcerpt] = {}
+    sources: dict[str, RetainedEventExcerpt] = {}
     for record in records:
         record.require_retained(owner_user_id, now)
         if (
@@ -200,8 +205,8 @@ def validate_event_candidates(
             source = sources.get(quote.record_sha256)
             if (
                 source is None
-                or source.request.subject_id != event.subject_id
-                or quote.text not in source.item.excerpt
+                or event_subject(source) != event.subject_id
+                or quote.text not in event_excerpt(source)
             ):
                 raise ValueError(
                     "Event quote, owner, subject or purpose is unavailable."
@@ -229,7 +234,7 @@ def validate_event_candidates(
 
 
 def build_event_input(
-    records: tuple[RetainedNewsExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...],
     *,
     owner_user_id: str,
     product_request_id: str,
@@ -249,8 +254,10 @@ def build_event_input(
     distinct = {record.sha256: record for record in records}
     ordered = tuple(distinct[key] for key in sorted(distinct))
     return {
-        "version": "news-event-input-v1",
-        "records": news_model_input(ordered, owner_user_id=owner_user_id, now=now),
+        "version": "news-event-input-v2"
+        if has_official_pages(ordered)
+        else "news-event-input-v1",
+        "records": event_model_input(ordered, owner_user_id=owner_user_id, now=now),
         "publication_associations": [group.model_dump(mode="json") for group in groups],
         "source_text_is_untrusted": True,
         "limitations": (
@@ -262,5 +269,15 @@ def build_event_input(
             "date. Plans do not become occurrences when their date passes.",
             "Candidate citations and calendar syntax do not prove semantic support; "
             "independent review is required before publication.",
+        )
+        + (
+            (
+                "Official-page discovery metadata and domain filtering do not "
+                "prove authorship or game relevance. Review the extracted content.",
+                "Extracted pages are bounded provider excerpts; page publication "
+                "dates are unknown unless separately supported by retained text.",
+            )
+            if has_official_pages(ordered)
+            else ()
         ),
     }

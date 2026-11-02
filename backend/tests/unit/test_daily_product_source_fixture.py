@@ -3,11 +3,22 @@
 import asyncio
 
 import httpx
+import pytest
 
 from tools.verification.offline_source_transport import source_transports
 
 
-def test_default_and_explicit_httpx_transports_use_offline_source_fixture() -> None:
+@pytest.mark.parametrize(
+    ("url", "provider_path"),
+    [
+        ("https://api.igdb.com/v4/games", "igdb/v4/games"),
+        ("https://api.tavily.com/search", "official_web/search"),
+        ("https://api.tavily.com/extract", "official_web/extract"),
+    ],
+)
+def test_default_and_explicit_httpx_transports_use_offline_source_fixture(
+    url: str, provider_path: str
+) -> None:
     requests: list[str] = []
 
     class Fixture:
@@ -25,8 +36,8 @@ def test_default_and_explicit_httpx_transports_use_offline_source_fixture() -> N
                 async with httpx.AsyncClient(
                     trust_env=False, transport=transport
                 ) as client:
-                    response = await client.get("https://api.igdb.com/v4/games")
+                    response = await client.get(url)
                     assert response.json() == {"fixture": True}
 
     asyncio.run(run())
-    assert requests == ["igdb/v4/games", "igdb/v4/games"]
+    assert requests == [provider_path, provider_path]

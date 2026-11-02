@@ -98,13 +98,16 @@ def bounded_json(
     decimal_parser: Callable[[str], Decimal] = _number,
     maximum_items: int = 128,
     maximum_nodes: int = 4096,
+    maximum_string_characters: int = 4096,
 ) -> Any:
-    # History uses larger finite limits; old consumers retain their exact caps.
+    # Explicit source projections opt in; old consumers retain their exact caps.
     if (
         type(maximum_items) is not int
         or type(maximum_nodes) is not int
+        or type(maximum_string_characters) is not int
         or not 1 <= maximum_items <= 512
         or not 1 <= maximum_nodes <= 32768
+        or not 1 <= maximum_string_characters <= 262144
     ):
         raise invalid()
     # Same pre-decoder lexical-depth pattern as BFF bounded configuration.
@@ -151,7 +154,10 @@ def bounded_json(
                 raise invalid()
             pending.extend(item)
         elif type(item) is str:
-            if len(item) > 4096 or len(item.encode("utf-8")) > 16384:
+            if (
+                len(item) > maximum_string_characters
+                or len(item.encode("utf-8")) > maximum_string_characters * 4
+            ):
                 raise invalid()
     return result
 

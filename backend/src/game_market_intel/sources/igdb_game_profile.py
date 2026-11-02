@@ -220,6 +220,11 @@ class IgdbGameProfileProjectionError(ValueError):
 class IgdbGameProfileSourceAdapter:
     """Build the sole fixed query and project its one allowed game item."""
 
+    @property
+    def maximum_response_bytes(self) -> int:
+        """Preserve the legacy parser bound unless an explicit query opts in."""
+        return UPSTREAM_BODY_BYTES
+
     def build_query(self, igdb_id: int) -> str:
         if type(igdb_id) is not int or igdb_id < 1:
             raise IgdbGameProfileProjectionError
@@ -1003,7 +1008,7 @@ class IgdbGameProfileSourceService:
                 502,
             ) from exc
         _validate_response_bytes(
-            response, min(GAMES_RESPONSE_BYTES, UPSTREAM_BODY_BYTES)
+            response, min(GAMES_RESPONSE_BYTES, self._adapter.maximum_response_bytes)
         )
         if response.status_code != 200:
             _raise_http_failure("games", response.status_code)

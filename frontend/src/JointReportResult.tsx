@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
 import { ReportEvidenceRoute } from "./ReportEvidenceRoute";
-import { CoverageGroup, coverageGroups } from "./presentation/JointCoverageGroups";
 import { ReadingNotes, analysisReadingNotes, translationReadingNotes } from "./presentation/ReportReadingNotes";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { ReportTime } from "./presentation/ReportTime";
@@ -14,6 +13,7 @@ import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport } from "./jointReport";
 import { sectionStatus } from "./presentation/sectionNotes";
 import { SectionNotes } from "./presentation/JointSectionNotes";
+import { CoverageGroup, coverageGroups, type ReaderSection } from "./presentation/JointCoverageGroups";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
 import { JointReaderClaim } from "./presentation/JointReaderClaim";
@@ -21,6 +21,7 @@ import { SteamPurchaseOptions } from "./SteamPurchaseOptions";
 import { pdfDownloadName } from "./presentation/downloadName";
 import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
 import { ReportHeader } from "./components/ReportHeader";
+import { PrivateGameVisual } from "./components/PrivateGameVisual";
 import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
@@ -32,6 +33,13 @@ import { SavedStrategyReadError, SavedStrategyAvailability, useStrategy } from "
 import { StrategySection, StrategyEvidence, strategyText } from "./StrategyReader";
 import { useSavedNews } from "./useSavedNews";
 import { NewsSection, NewsEvidenceSection, NewsOriginalNotes } from "./NewsReader";
+import { useSavedCommercial } from "./useSavedCommercial";
+import { CommercialSection, CommercialEvidenceSection } from "./CommercialReader";
+import { commercialTitle } from "./commercialReaderCopy";
+import { commercialSelection } from "./commercialSelection";
+import { AudienceSection, AudienceEvidenceSection } from "./AudienceReader";
+import { PlaySection, playTitle } from "./PlayReader";
+import { audienceTitle } from "./AudienceLanguageTable";
 
 type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -71,8 +79,13 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   saved, capture, enabled = true, idPrefix = "joint", before }:
   JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode;
     pdfSelection?: ReportLanguageSelection; pdfReady?: boolean; originalPdf?: boolean }) {
-  const t = useUiCopy();
-  const routed = useInRouterContext();
+  const t = useUiCopy(), routed = useInRouterContext();
+  const artworkReportId = saved?.summary.report_id ??
+    (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined);
+  const artworkKey = `${artworkReportId}:${value.report.generated_at}`;
+  const [artworkRead, setArtworkRead] = useState<{ key: string; ready: boolean; revision: number }>();
+  const onSavedArtworkRead = useCallback((ready: boolean, revision: number) =>
+    setArtworkRead({ key: artworkKey, ready, revision }), [artworkKey]);
   const [tab, setTab] = useState("report");
   const [factId, setFactId] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -82,6 +95,23 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       capture?.kind === "protected" && capture.value.status === "saved" && capture.value.report_id === originalValue.report.report_id);
   const strategy = useStrategy(originalValue.report.report_id, strategyEnabled);
   const news = useSavedNews(originalValue.report.report_id, strategyEnabled, saved?.artifacts.json.sha256);
+  const commercial = useSavedCommercial(originalValue.report.report_id, strategyEnabled, saved?.artifacts.json.sha256);
+  const [commercialEvidenceId, setCommercialEvidenceId] = useState<string | null>(null);
+  const [commercialReturn, setCommercialReturn] = useState("commercial_context");
+  const [audienceEvidenceId, setAudienceEvidenceId] = useState<string | null>(null);
+  const [audienceReturn, setAudienceReturn] = useState("audience_context");
+  useEffect(() => {
+    if (tab === "evidence" && audienceEvidenceId && commercial.data?.commercial?.audience) {
+      const target = document.getElementById(idPrefix + "-audience-evidence-" + audienceEvidenceId);
+      target?.focus(); target?.scrollIntoView({ block: "start" }); setAudienceEvidenceId(null);
+    }
+  }, [tab, audienceEvidenceId, commercial.data, idPrefix]);
+  useEffect(() => {
+    if (tab === "evidence" && commercialEvidenceId && commercial.data?.commercial) {
+      const target = document.getElementById(idPrefix + "-commercial-evidence-" + commercialEvidenceId);
+      target?.focus(); target?.scrollIntoView({ block: "start" }); setCommercialEvidenceId(null);
+    }
+  }, [tab, commercialEvidenceId, commercial.data, idPrefix]);
   const [newsEvidenceId, setNewsEvidenceId] = useState<string | null>(null);
   useEffect(() => {
     if (tab === "evidence" && newsEvidenceId && news.data?.news) {
@@ -117,9 +147,15 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     return () => { cancel(); unregister(); };
   }, [value, enabled, workflow]);
   const r = value.report, facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
-  const gapGroups = coverageGroups(value, r.sections, strategy.data?.analysis,
+  const readerSections: ReaderSection[] = [...r.sections];
+  if (commercial.data?.commercial || commercial.busy || commercial.unconfirmed)
+    readerSections.splice(2, 0, { section_id: "commercial_context", title: commercialTitle(strategyLanguage) });
+  if (commercial.data?.commercial?.audience)
+    readerSections.splice(3, 0, { section_id: "audience_context", title: audienceTitle(strategyLanguage) });
+  const gapGroups = coverageGroups(value, readerSections, strategy.data?.analysis,
     !strategyEnabled || !!strategy.data && !strategy.busy && !strategy.unconfirmed &&
       !["reserved", "running", "uncertain"].includes(strategy.data.state));
+  const subjectNames = Object.fromEntries(strategy.data?.analysis?.scope.subjects.map(row => [row.subject_id, row.title]) ?? []);
   const jump = (id: string) => {
     const target = document.getElementById(id);
     target?.focus({ preventScroll: true });
@@ -129,7 +165,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   };
   async function original(kind: "json" | "markdown" | "pdf") {
     if (!enabled || pendingRead.current || download.busy || !workflow.current() ||
-      kind === "pdf" && (!pdfReady || strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed))) return;
+      kind === "pdf" && (!pdfReady || strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
+        !commercial.data || commercial.busy || commercial.unconfirmed))) return;
     const controller = new AbortController();
     pendingRead.current = controller; setReadingOriginal(true); setNote("");
     const current = () => pendingRead.current === controller && !controller.signal.aborted && workflow.inFlight();
@@ -146,7 +183,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined,
         kind === "pdf" && strategy.data ? strategy.data.analysis?.analysis_sha256 ?? null : undefined,
-        kind === "pdf" && news.data ? news.data.news?.saved_sha256 ?? null : undefined);
+        kind === "pdf" && news.data ? news.data.news?.saved_sha256 ?? null : undefined,
+        kind === "pdf" && commercial.data ? commercialSelection(commercial.data.commercial) : undefined);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
@@ -159,10 +197,11 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   const readingNotes = [...analysisReadingNotes(strategy.unconfirmed ? null : strategy.data?.analysis, strategyLanguage),
     ...translationReadingNotes(value, strategyLanguage)];
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
-    <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
-      reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
+    <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled} sectionCount={readerSections.length}
+      reportId={artworkReportId} onSavedArtworkRead={onSavedArtworkRead}>
       <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
-        strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed)}
+        strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
+          !commercial.data || commercial.busy || commercial.unconfirmed)}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={originalPdf ? "Download original PDF" : " Download PDF"} /></Button></div>
       <p className="gml-report-download-note gml-report-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
@@ -170,6 +209,10 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
       <SavedStrategyReadError state={strategy} language={strategyLanguage} enabled={strategyEnabled}
         area="export" recoveryFocusId={idPrefix + "-pdf"} />
+      {strategyEnabled && (commercial.busy || commercial.unconfirmed) && <p className="gml-report-note">
+        {strategyText(strategyLanguage, "PDF export is waiting for the saved commercial material to be confirmed. The report remains readable; check the scale and play investment section below.",
+          "PDF 导出需先确认已保存的商业资料。报告仍可阅读，请查看下方规模与游玩投入章节。",
+          "PDF 匯出需先確認已儲存的商業資料。報告仍可閱讀，請查看下方規模與遊玩投入章節。")}</p>}
     </ReportHeader>
     {before}
     {routed && <ReportEvidenceRoute reportId={r.report_id} enabled={strategyEnabled}
@@ -212,28 +255,39 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         {!strategy.unconfirmed && <SavedStrategyAvailability data={strategy.data} language={strategyLanguage} evidence={tab === "evidence"} />}
       </>}
       {tab === "report" && <div className="gml-report-reading">
-        <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Joint report contents" className="gml-report-toc"><h3><UiText text={"Contents · 14 sections"} /></h3>
-          <ol>{r.sections.map((s) => <li key={s.section_id}>
+        <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Joint report contents" className="gml-report-toc"><h3>{strategyText(strategyLanguage, `Contents · ${readerSections.length} sections`, `目录 · ${readerSections.length} 个章节`, `目錄 · ${readerSections.length} 個章節`)}</h3>
+          <ol>{readerSections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
-            }}>{sectionTitle(s.title)}</a> <span>{s.section_id === "recent_developments" && news.data?.news ?
+            }}>{sectionTitle(s.title)}</a> <span>{s.section_id === "commercial_context" ?
+              strategyText(strategyLanguage, "Supplier estimates and coverage", "供应商估算与覆盖说明", "供應商估算與涵蓋說明") : s.section_id === "audience_context" ?
+              strategyText(strategyLanguage, "Geography and listed support", "地域与已列出的语言支持", "地域與已列出的語言支援") : s.section_id === "recent_developments" && news.data?.news ?
               (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Saved events: ", "已保存事件：", "已儲存事件：") + news.data.news.events.length :
                 strategyText(strategyLanguage, "Saved coverage notes", "已保存覆盖说明", "已儲存涵蓋說明")) :
               <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
         </UiElement>
-        <div className="gml-report-body">{r.sections.map((s, index) => {
+        <div className="gml-report-body">{readerSections.map((s, index) => {
           const group = gapGroups.get(s.section_id);
           if (group) return group[0] === s ? <CoverageGroup key={s.section_id} sections={group}
             start={index} prefix={idPrefix} language={strategyLanguage} title={sectionTitle} /> : null;
           return <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
+          {s.section_id === "commercial_context" ? <CommercialSection state={commercial} language={strategyLanguage}
+            names={subjectNames} onInspect={id => { setCommercialReturn("commercial_context"); setTab("evidence"); setCommercialEvidenceId(id); }} /> :
+            s.section_id === "audience_context" ? commercial.data?.commercial && <AudienceSection
+              value={commercial.data.commercial} language={strategyLanguage} names={subjectNames}
+              onInspect={id => { setAudienceReturn("audience_context"); setTab("evidence"); setAudienceEvidenceId(id); }}
+              onCountry={id => { setCommercialReturn("audience_context"); setTab("evidence"); setCommercialEvidenceId(id); }} /> : <>
           {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
             prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics} showReadingNotes={false}
             onNavigate={section => jump(idPrefix + "-" + section)}
             onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
-          {s.section_id === "recent_developments" && <NewsSection state={news} language={strategyLanguage}
+          {s.section_id === "core_experience_and_differentiation" && commercial.data?.commercial && <PlaySection
+            value={commercial.data.commercial} language={strategyLanguage} names={subjectNames}
+            onInspect={id => { setAudienceReturn("core_experience_and_differentiation"); setTab("evidence"); setAudienceEvidenceId(id); }} />}
+          {s.section_id === "recent_developments" && <NewsSection language={strategyLanguage} state={news}
             prefix={idPrefix} subjects={Object.fromEntries(strategy.data?.analysis?.scope.subjects.map(row => [row.subject_id, row.title]) ?? [])}
             onInspect={id => { setTab("evidence"); setNewsEvidenceId(id); }} />}
           <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && !!news.data?.news} language={strategyLanguage}>
@@ -259,9 +313,28 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               </article>; })}
           </details>}
           </NewsOriginalNotes>
+          {(s.section_id === "product_positioning" || s.section_id === "core_experience_and_differentiation") &&
+            <PrivateGameVisual key={`${artworkKey}:${s.section_id}`} title={r.research_object.title}
+              reportId={artworkReportId} version={r.generated_at}
+              enabled={enabled && artworkRead?.key === artworkKey && artworkRead.ready}
+              readRevision={artworkRead?.key === artworkKey ? artworkRead.revision : 0}
+              section={s.section_id === "product_positioning" ? "positioning" : "experience"} />}
+          </>}
         </section>; })}</div>
       </div>}
       {tab === "evidence" && <>
+        {commercial.data?.commercial && <>
+          <CommercialEvidenceSection value={commercial.data.commercial} language={strategyLanguage}
+            names={subjectNames} prefix={idPrefix}
+            returnLabel={commercialReturn === "audience_context" ? strategyText(strategyLanguage,
+              "Return to audience and languages", "返回受众与语言", "返回受眾與語言") : undefined}
+            onReturn={() => { setTab("report"); setStrategyReturnSection(commercialReturn); }} />
+          <AudienceEvidenceSection value={commercial.data.commercial} language={strategyLanguage}
+            names={subjectNames} prefix={idPrefix}
+            returnLabel={audienceReturn === "core_experience_and_differentiation" ?
+              strategyText(strategyLanguage, "Return to ", "返回", "返回") + playTitle(strategyLanguage) : undefined}
+            onReturn={() => { setTab("report"); setStrategyReturnSection(audienceReturn); }} />
+        </>}
         {news.data?.news && <NewsEvidenceSection value={news.data.news} language={strategyLanguage} prefix={idPrefix}
           onReturn={() => { setTab("report"); setStrategyReturnSection("recent_developments"); }} />}
         {strategy.data?.analysis && <StrategyEvidence value={strategy.data.analysis} language={strategyLanguage} prefix={idPrefix}

@@ -2820,6 +2820,1293 @@ persistent Windows/Git/repository/Clash/DNS/Environment settings are unchanged.
 Failed attempts are excluded, and this grants no provider transport authority.
 Evidence remains together in gml-c-ci876-diagnosis, including the TLS failures.
 
+### October24 commercial projection implementation
+
+Role: in-progress offline component of the staged C batch, after delivered
+Steam Reviews compatibility. Reuse Starter's existing probe and October23
+user-confirmed usage/custody permission; do not repeat collection or activate C.
+
+The first selected interface is one GET /game/{SteamAppID} with explicit fields:
+steamId, name, itemType, description, copiesSold, players, owners, avgPlaytime,
+revenue and totalRevenue. Bind the exact app and game type; cap the response at
+256 KiB, the short description at1024 characters and the six numerical values at
+finite nonnegative decimals. Preserve absent/null/invalid fields separately,
+source labels, exact decimal values, retrieval time and response hash. Raw body,
+extra fields, account data and credentials are not retained. A projection is not
+identity proof, a source permission, a model input grant or a runtime route.
+
+The reader gains estimated Steam scale and played-time context in the planned
+commercial/playing-investment sections, without equating purchases, owners and
+players or confusing played time with completion time. Monetary values remain
+unqualified while currency is unverified: do not infer USD, promote them to
+qualified metric evidence or draw money comparisons. Country shares, overlap
+percentages and historical growth are deferred to their exact units/denominators/
+interval bindings; reconsider them during the same staged C integration, not as
+an excuse to treat current scale as a completed growth chapter. Static artwork
+and official Web material retain separate acquisition/custody work.
+
+The initial projection adds no live calls, fees, grants or runtime configuration.
+Later automatic-plan integration must bind source allowance, shared scheduling,
+session/execution/fees, terminal outcomes and saved reading. Synthetic projection
+checks cover identity/type errors, decimal precision, genuine zero versus missing,
+bad individual fields, response bounds, safe diagnostics and serialized replay.
+Substantive report samples, Web/PDF, age-gate continuation and normal product
+acceptance remain required; this component alone does not complete C expansion.
+
+The initial projection and49 synthetic cases now pass focused pytest, two-file
+strict typing and Ruff. The first feedback found three type-narrowing errors and
+formatting issues; these were corrected. The first pytest run had two setup
+errors with an oversized parameter ID and truncated diagnostic output; its exact
+OS exception was not recovered. Explicit short case IDs remove that test-harness
+problem and the full affected file passes; no timeout/assertion was relaxed.
+Full business CI is deferred to the coherent integration batch, not claimed from
+CI883. No new UI or hosted content acceptance is claimed.
+
+October26 transport boundary: implement one fixed-host GET with the selected
+fields and api-key header used by the retained successful Starter probe. No
+redirect, environment proxy, cookie reuse or automatic retry; identity-encoded
+JSON is bounded at256 KiB. A10-second transport ceiling sits inside the caller's
+fixed monotonic deadline; dispatch/observation acknowledgements and release also
+must fit that caller deadline. Journal errors/cancellation remain unclassified
+execution uncertainty, distinct from an ordinary provider timeout. A received
+response retains only status, received-byte count, completeness and elapsed time.
+No no-response error implies zero supplier quota or fee consumption. This adapter
+has no runtime constructor until its independent supplier scheduler, daily source
+allowance, request-bound journal and automatic plan are integrated. Local feedback
+will use the two Gamalytic unit files, focused typing and Ruff; actual complete
+business CI belongs to the coherent batch. No new live request is needed.
+
+The transport now passes54 synthetic cases plus focused typing/Ruff; the unchanged
+projection retains its49-case pass. Coverage includes one-use/concurrent entry,
+fixed endpoint/fields, credential isolation, redirects, HTTP refusals, invalid/
+oversized/interrupted bodies, response observations, cancellation, six authority
+checkpoints and both provider/execution deadlines. Authority-check dependency
+errors cannot masquerade as supplier failure. Dispatch/observation exceptions and
+unknown commits are not completed source omissions; expiry after observation
+cannot release a result. A rejected stream records actual bytes received, possibly
+one bounded8 KiB chunk over the256 KiB accepted-body cap; do not discard that
+failure receipt by incorrectly requiring rejected-byte counts to fit a valid body.
+
+Retained local feedback: initial format check found two overlong lines; a later
+test callback assignment failed strict typing. Exact formatting edits and a typed
+test subclass corrected them; no assertion, deadline or safety gate was weakened.
+The final54-case file passes in0.88s. No provider/model request, DB migration,
+runtime constructor, source permission or production configuration was added.
+
+October26 request-bound collection now has an internal immutable binding and
+receipt transitions, plus a collector that requires explicit scheduling and
+acknowledged accounting adapters. It preserves the product attempt, request,
+parent execution, policy, identity, purposes and supplier-allowance reference.
+No session digest or credential is serialized. Missing receipt state is rejected,
+not defaulted to an undispatched request. Derived usage counts are not stored JSON
+fields; dispatched/no-response calls retain one unavailable request unit.
+Included-source USD settlement requires the binding's independently confirmed
+price; it never settles a model/product reservation or resolves unknown commits.
+
+The added88 offline cases pass with five-file strict typing and Ruff. They cover
+cross-owner/request refusal, finite session/execution scope, missing state,
+ordinary source gaps, request/permission hard stops, expired publication,
+over-limit received chunks, queue rejection, cancellation, unknown acknowledgements
+and duplicate dispatch. Mock collection retains earlier valid evidence and permits
+later collection after ordinary failure; this is not whole-report/database proof.
+Identity-only and unqualified monetary fields do not supply model evidence.
+The first receipt run passed57 cases; mandatory-state coverage and the collector
+extend that evidence. Initial collector feedback found one literal-union typing
+error and formatting differences; explicit narrowing/exact edits corrected them.
+No retry, timeout, protection or assertion was relaxed.
+
+October26 independent application-allowance primitives now have45 passing value
+tests, three-file strict typing and four-file Ruff/format checks. The networkless
+PostgreSQL18.6 proof passes64 SQL operations, including15 expected rejections.
+Twelve concurrent replays consume one unit; a twelve-account burst admits only
+the two remaining units of its synthetic three-unit cap. Disabling/revising policy
+does not erase usage. Unstarted cancellation releases a unit; repeated dispatch,
+cross-owner/rebound operations and release after dispatch reject. Known finished
+usage ages conservatively from completion; unresolved usage does not silently age
+out. Independent SQL/model readback conserves17 rows and three policy revisions,
+with two occupied units. These are request units, not model cost or success counts.
+Those64 operations cover READ COMMITTED, not every isolation level.
+
+Independent review then identified a real pre-adoption gap: locking an unchanged
+control row does not refresh a REPEATABLE READ snapshot. Two established old
+snapshots reproduced over-admission (synthetic cap3, occupied4). The reservation
+function now explicitly rejects unsupported isolation before reading quota; no
+production isolation setting changed. A35-operation affected follow-up plus two
+old-snapshot transactions passes: both snapshots reject without added rows,
+normal concurrent admission/replay conserves quota, and same-revision dispatch/
+cancel competition permits exactly one transition. All prior defect rows remain.
+Final independent readback conserves32 synthetic rows and six policy revisions;
+no historical unknown request usage was cleared. Unchanged base checks are reused,
+not reported as a second complete matrix run.
+
+Exact function-body readback also caught Windows text-mode stdin converting49
+LFs to CRLF. The verifier now sends UTF-8 bytes. Six bounded follow-up operations
+reinstall only the identical guarded helper, prove its exact body hash/unchanged
+private ACL, reject unsupported isolation and conserve every row. The initial
+byte mismatch remains recorded. No production function or migration changed.
+
+The first proof's RLS catalog query mistakenly included indexes. Direct readback
+proved all three tables had enabled/forced RLS and runtime access was denied.
+The corrected query restricts the relation kind; the original failure and logs
+remain in gml-gamalytic-allowance-26oct-e9c698c7 with the corrected proof and exact
+file hashes. Initial formatting failures and one exact-edit readback false
+positive are retained; no timeout, retry, assertion or permission was relaxed.
+This fixture uses only synthetic parent keys: it is not full product admission,
+a successor migration, supplier scheduling, provider throughput or live acceptance.
+The three internal invoker functions have no runtime/operator grant or installer.
+
+October26 atomic commercial-journal follow-up now couples registration, dispatch,
+response acknowledgement and safe undispatched release with the allowance.
+A denied allowance is an explicit saved source omission, not a queue error.
+An observed response finishes its request-unit accounting before projection:
+later parse/save failure cannot leave a known response indefinitely unknown.
+Projection and its receipt commit together; a lost acknowledgement never authorizes
+another HTTP call. One immutable terminal record includes its bounded snapshot;
+append-only events retain each receipt/quota transition. Request/model fees and
+complete-success accounting remain independent.
+
+The affected receipt/collector plus71 new record cases pass159 tests; four-file
+typing and five-file Ruff/format pass. The isolated SQL proof passes56 operations,
+including write rollback, exact replay, denial, private ACL and dispatch/release
+competition. Eleven follow-up operations prove late response accounting, expired
+publication refusal, exact three-function bytes and eight unchanged prior rows.
+Independent review then reproduced malformed duplicate-metric publication inside
+a rolled-back transaction. The corrected SQL validates closed snapshot shape,
+field coverage, values and units before writing. A34-operation affected follow-up
+rejects16 malformed shapes, preserves nine prior rows and permits exactly one
+response/transport-close transition. Final independent readback validates11 records,
+32 append-only events, seven fixture policy revisions and eight occupied units;
+the fixture policy is closed and runtime privileges remain absent.
+
+The first run stopped because the verifier supplied a numeric SteamID instead of
+the source contract's string. Its returned/finished accounting, failure and logs
+are retained; only synthetic input was corrected. Formatting feedback is retained.
+Evidence is grouped in gml-gamalytic-journal-26oct-2d4914ef; checkpoint SHA256 is
+ff496adba45f7522684d1e16bdfbb91faaa03b10c032641eb0dd22b40431903c.
+The maintained proof gained three malformed-shape checks; affected SQL evidence
+covers them, but the complete matrix was not repeated after that addition.
+This remains internal primitive/readback evidence, not whole-worker cancellation,
+normal report reopening, production admission or provider acceptance. No runtime
+wrapper/factory, installer or grant has been enabled. Both task-owned database
+containers were removed after readback/log capture; no custom network was created.
+
+The [pricing page](https://gamalytic.com/pricing), reread October26, lists
+Starter2500 API requests/day; Professional lists full API access but does not
+explicitly confirm unlimited daily requests. Reset timezone, failure billing,
+actual remaining account allowance, off-application usage and account rate limits
+remain unknown. The user prioritizes report quality and stable multi-user service
+and is willing to upgrade if needed; no upgrade was performed or presumed.
+The current2500 validation ceiling protects the verified Starter entitlement,
+not a measured product-capacity ceiling or permanent product-design requirement.
+Do not remove useful evidence to fit an arbitrary allowance. An upgrade decision
+must compare the final per-request inventory, legitimate snapshot reuse, daily
+demand and peak/wait experience; a nominal daily quota does not establish rate
+or concurrent-call capacity. The suggested2000/day/20% reserve is not adopted.
+
+The current request inventory proves only one fixed detail GET per qualified
+SteamAppID, with selected fields combined and no pagination/retry. For n subjects
+requiring fresh details this component needs at most n calls; n is not frozen.
+Existing IGDB/ITAD profile/history limits do not grant a Gamalytic subject budget.
+Search/identity, country/overlap/history enumeration and static-image metadata/
+downloads still need their selected-interface counts. Reopening, existing language
+and PDF must use permitted saved snapshots with zero new Gamalytic API requests;
+that product integration is not yet accepted. Compare new reports plus D updates,
+interactive/provider-account use, dispatched failures and unresolved usage against
+confirmed available quota and justified headroom. Sustained shortage or frequent
+loss of useful commercial evidence warrants an upgrade proposal, not reduced
+report quality. Quota divided by guessed calls is not measured report throughput.
+
+The application policy uses a rolling24-hour window independently of the unknown
+supplier reset clock, with no arbitrary permission expiry. Configuration changes
+retain old usage; a later verified entitlement needs a compatible reviewed policy.
+The candidate automatic inventory now explicitly binds an independent Gamalytic
+permission, allowance hash and up to one target plus five qualified comparison
+details. Production subject counts and the remaining commercial interfaces are
+not frozen. Policy-v8/plan-v6/budget-v5 and quote-v3/phase-inventory-v2/checkpoint-v2
+form an explicit compatible successor; old JSON and deadlines remain unchanged.
+A target manifest can precede the root report without inventing a report ID;
+comparison manifests bind the actual saved original. These lookup references do
+not themselves prove saved custody or authorize dispatch. The candidate clock is
+150 seconds for target collection and120n+30 for a nonempty comparison phase:
+each call has a90-second source-wait opportunity and30-second service ceiling,
+with30 seconds per phase for registration/publication/closure. These are proposed
+protocol bounds, not latency measurements; model-phase and protected headroom
+budgets are retained. Renewal cannot reset the first-entry clock or use the old
+no-checkpoint path. Internal collection adds no model role or product attempt;
+unchanged synthetic fee fixtures do not prove adequate real token/cost bounds.
+
+Focused planning, accounting, checkpoint/expiry and saved-news reader checks pass
+353 tests, including56 new planning and38 new phase cases. Eleven-file strict
+typing and Ruff/format pass; only formatting/test-name changes followed the tests,
+and collection independently confirms the same353 cases. Evidence and initial
+feedback remain in gml-gamalytic-plan-26oct-8db82213; checkpoint SHA256 is
+8fbc3bba31f8b1f5b4fba397f75139882569fe4da5eee26e43dd6afcaeab2330.
+Initial typing caught the new pre-report reference
+union in the news reader; an explicit report-reference guard preserves its
+existing scope. Missing integration-test import roots were a verifier setup gap,
+not a product error. No assertion, timeout, permission or fee rule was relaxed.
+Full suites are NOT RERUN - CI-owned; this uncommitted batch has no new CI result.
+
+The next offline checkpoint binds the pre-report target to canonical command,
+quote, plan, complete attempt and first-entry checkpoint bytes. Missing attempt
+fields cannot default to an unused state. Independent Steam identity excludes
+base-inherited/edition/package confusion; the selected purchase option does not
+become a game estimate. V8 now retains the existing B-v7 cross-identity query
+rather than silently falling back to the old query. Seventy identity/transition/
+news-planning tests,51 target tests and91 complete-input tests pass.
+
+Commercial comparisons reuse the exact saved B snapshot/custody validation used
+by news, without using news's source grant or subject cap. The original, candidate
+append, completed B clock, journal, bundle and successful profile-bound Steam
+identities are cross-checked. Selection rules are recomputed; missing/ambiguous/
+non-base/duplicate or unqualified references retain explicit omissions. Failed
+discovery preserves the saved original with zero new comparison calls. Fixed
+operation IDs and original phase clocks are previews, not transaction authority;
+the runtime must enforce unique(owner,attempt,phase), re-read all bindings and
+apply each call's wait/service ceiling. The affected comparison/news regressions
+pass147 tests (27 new); ten-file strict typing and Ruff/format pass across two
+focused groups. Four type-safe fixture branches were rerun after the full group.
+Initial fixture datetime/tuple/hash and typing/format failures remain in
+gml-gamalytic-input-26oct-19876f19; checkpoint SHA256 is
+f3bfab270fcd8a5d948887b45137fdc2b2f6098c174bac2ef02d2912e6771b2e.
+The profile hash retains its existing explicit-offset timestamp contract.
+No product protection was weakened to obtain these results.
+
+The shared scheduler now has a separately named Gamalytic detail lane and a
+mandatory per-dispatch scope check, with the same owner fairness and global
+capacity. Each call retains its original deadline, at most90 seconds of waiting
+and30 seconds of service; successful evidence publication releases the supplier
+turn first. This is application integration, not SQL admission or activation.
+
+Actual scheduler timeout injection reproduced two escaping SourceTurnExpired
+cases, before response headers and during the body. The corrected collector
+closes only acknowledged ordinary source failures and retains dispatched quota;
+independent evidence and subsequent sources survive. Expiry during a journal
+acknowledgement remains uncertain and cannot repeat the mutation. Caller
+cancellation, expired authority and HTTP400/401/403 remain hard stops.
+The corrected affected scheduler/collection group passed120 cases, including18
+new cases. After receipt revalidation resolved two strict-typing narrowings,
+the48 directly affected cases passed again; ten-file typing and five-file
+Ruff/format pass. Counts overlap. The waiting fixture initially inherited an
+active parent scope and correctly hit nested-acquisition protection; independent
+task construction fixed the fixture, without relaxing that guard. Original
+failures, two exact-edit verifier false positives and a pre-start OS206 evidence
+write failure are retained in gml-gamalytic-turns-26oct-83f8f5be.
+Checkpoint SHA256:706f43991e49b73652766dc88b0c2f47bc15ac935aa7cb1dacd2cdf0e15b6b0d.
+
+The commercial phase now has immutable owner/attempt/phase custody before source
+reservation, including zero-call omissions. Eight concurrent exact replays retain
+one inventory; changed operation IDs or call content cannot obtain a new allowance
+through its exact-call registration path. Immutable expired records remain
+readable without renewing a collection. Four internal invoker functions and one
+private RLS table have no runtime/operator grant or successor installer yet.
+
+Thirty-five binding cases and the65-operation isolated SQL proof pass. Independent
+readback reconciles8 phase inventories,5 call records,8 audit events and4 occupied
+supplier-request units. A16-operation follow-up checks malformed comparisons,
+exact four-function body hashes and absent runtime access;11 operations then
+exercise the maintained comparison checks and conserve all13 rows. Counts overlap.
+The initial zero-call fixture incorrectly retained Steam identity; only its input
+was corrected. Formatting failures, JSON dictionary type-boundary corrections in
+three proof readers, duplicate-module mypy invocation and an early Docker readiness
+probe are preserved. The original launch/proof handles completed; no replacement
+container or unchanged proof retry was started. Four explicit files plus imported
+proof helpers pass typing; affected Ruff/format checks pass. The full SQL matrix
+was not repeated after adding the independently checked comparison cases.
+Evidence: gml-gamalytic-phase-26oct-4b96e3ad/checkpoint.json,
+SHA256 9e47d71d5f77456f53d4525386ee2d8fbdef3852e1e05bcd267a1d80c2774495.
+The owned networkless container was removed after readback/log capture.
+
+The target input reader now captures one owned command/quote/plan/attempt/checkpoint
+snapshot behind the existing execution/lease guard. Missing custody, cancelled or
+expired work, changed execution/session bindings and revoked policy are rejected;
+a genuine missing Steam identity remains a typed zero-call omission. This is a
+read boundary, not independent SQL target derivation or a dispatch permit.
+
+Twenty-one adapter cases and42 isolated input operations pass. The actual queue
+table/execution/lease functions were used, with explicitly synthetic password and
+daily-fee prerequisites. Independent readback conserves2 jobs,2 plans and2 attempts
+and confirms the exact function body and absent runtime grant. Initial verification
+failures remain: an oversized automatic test ID caused framework setup/teardown
+errors (full exception output was truncated); short IDs preserve the same boundary
+assertion. The first SQL fixture converted tuples to lists and failed strict
+validation after two installation operations, before any product seed. Corrected
+input checks resumed on that empty fixture. Four-file Ruff/format/typing pass.
+Evidence: gml-gamalytic-read-26oct-26ab710c/checkpoint.json,
+SHA256 48da45580c23ddf7c1ebc110fa43384f374c7b71df6e300c2abd25dd66b31238.
+The owned networkless container was removed after log capture; no custom network.
+
+The target now has independent SQL identity/permission/clock derivation and
+owned atomic phase/quota/journal registration, plus a typed application adapter.
+Nine SQL/Python parity paths and four altered-input refusals are included in the
+48-operation isolated proof. Concurrent duplicate registration consumes one unit;
+missing identity consumes none and an exhausted allowance is a saved source gap.
+Changed call/identity/permission/clock, short session, foreign owner and lost fence
+are refused. Independent readback conserves3 jobs/plans/attempts, confirms3 phases,
+2 journal/audit rows,1 reserved and1 denied unit, and no dispatch/result/runtime grant.
+The operation UUID is opaque to SQL and pinned by owner/attempt/phase uniqueness;
+Python additionally enforces UUID5. SQL does not claim to recompute that UUID.
+Seventeen adapter tests preserve missing-vs-omitted input, denied and already
+dispatched/unknown states, exact response custody and no retry after response loss.
+Four-file Ruff/format/typing pass; SQL body hashes remain exact after formatting.
+Password/daily-fee prerequisites remain synthetic; this is not full admission,
+dispatch or migration acceptance. Initial style feedback and the early Docker
+not-ready status are preserved. No dependency repair or unchanged proof retry.
+Evidence: gml-gamalytic-target-26oct-3f338d76/checkpoint.json,
+SHA256 bbd4968863d5d1616dc42f99c281a00dabb70b93dc2167088deb7464daa99fc1.
+The owned networkless container was removed after independent readback/log capture.
+
+Independent comparison derivation now agrees with Python on17 saved scenarios:
+account/call caps, each identity omission, absent profiles/discovery and independent
+history failure/release. The47-operation completed SQL run includes26 refusals and
+conserves17 exact snapshots; it independently reads the function body and absent
+runtime/PUBLIC access. Collection calls are derived from the frozen plan rather
+than assumed to be stored computed properties. Target and comparison identity
+custody, original phase clocks, independent purposes and finite requests remain.
+Twenty-seven existing comparison tests and three-file Ruff/format/typing pass.
+Initial failures remain in the checkpoint: SQL CASE syntax, an invalid reserved
+history fixture, IGDB's established offset-vs-Z content hash, nondeterministic
+simulated elapsed_ms and strict checkpoint JSON parsing. Replay now consumes the
+original saved synthetic observations; no receipt was rewritten to pass.
+Evidence: gml-gamalytic-comparison-26oct-198789ee/checkpoint.json,
+SHA256 9c9bf1c2426e32ea2fbf3b078865073379b72f377d28e442e5683bd98d8efe92.
+The owned networkless database was removed after readback/log capture. This pure
+helper is not an owned capture, quota reservation or current dispatch acceptance.
+
+Owned comparison capture/registration now reuses the current target execution
+guard and the saved B custody reader. Canonical independent derivation precedes
+immutable binding; binding alone reserves no requests. Each requested child call
+is reserved atomically and repeated/unknown acknowledgements retain their state.
+The69-operation isolated proof passes duplicate races, shared quota denial,
+owner/fence/session/fee rejection, changed identity/purposes/B custody and exact
+function/ACL readback. Three jobs/plans/attempts and all saved B rows are conserved;
+journal/quota independently contain one dispatched-unknown, one reserved and two
+denied/released calls. Target-input compatibility passes44 operations;156 affected
+unit cases and four-file Ruff/format/typing pass.
+Evidence: gml-gama-owned-26oct-928102ad/checkpoint.json,
+SHA256 6edf458127a4ac723c7becf06f630f5c3af98e3bbbff0915277786d37b9161ba.
+Retained verifier failures include fixture construction/typing, missing dictionary
+items(), equivalent timestamp spelling and the checksum constraint's actual23514
+instead of P0001. No product check was weakened. Password/fee prerequisites and
+B table projections remain synthetic; the short-session mutation rejects at the
+lease/context boundary, not an independently accepted full factory lifecycle.
+All three owned networkless databases were removed after logs/readback preservation.
+
+Current-call guards now independently rederive the owned target/comparison phase
+at dispatch and publication, enforcing the original deadline and active allowance.
+Dispatch also requires the exact shared-scheduler turn; publication follows its
+release. Late response/failure accounting is
+limited to the original owner/session record; it does not authorize another call,
+publication or quota reset. The66-operation isolated proof rejects changed
+worker/session/fee/policy/phase/B inputs and missing/wrong/expired turns, preserves
+all rejected-state rows, and independently reads four journals, quota, events and
+both private function bodies/ACLs. Password/fee prerequisites, B rows and source
+parent/turn projections remain synthetic; full scheduler admission is not passed.
+Its first verifier failed on an invalid revision999 FK fixture; the corrected
+disabled-policy transaction and fresh-database proof passed without weaker guards.
+
+The typed repository and short-transaction accounting factory now preserve exact
+reservation replay, quota denial and unknown dispatch; no SQL transaction crosses
+mock HTTP. Cancellation drains the existing worker, known receipts survive
+revocation, and a lost commit acknowledgement prevents retry/release. The78 final
+focused cases pass:41 repository,19 existing unit-of-work and18 accounting cases;
+five-file Ruff/format/typing and the separate SQL proof checks pass. Initial test
+failures were incorrect expectations of ordinary continuation after revocation
+and dataclasses.replace on a Pydantic lease; corrected tests retain the hard stop
+and original known-response evidence. Earlier26 adapter cases are overlapping,
+not additional acceptance. Evidence: gml-gama-current-26oct-c263383a/checkpoint.json,
+SHA256 e066299eff4aae801a541c1651b841081b1a19914b119d3747903909a9743855.
+Both task-owned networkless databases were removed after logs and independent
+readback were saved. No custom network was created.
+
+The next isolated checkpoint adds Gamalytic to the existing durable source queue
+without changing two global active turns, one per supplier, twelve waiting turns
+or the per-owner limit. Waiting validates owned immutable phase/call custody,
+current policy/allowance, session and worker lease before queue control; it takes
+no shared model-fee lock. Actual dispatch retains full rederivation/fee checks.
+Its67 operations, including17 expected rejections, pass: target/comparison turns
+serialize while another account's IGDB search runs, no quota/journal mutation from
+waiting, source/fence/session/cancellation/policy rejection, exact dispatch,
+known503 settlement, explicit wait expiry, unused allowance release, original-proof
+late cleanup and unknown-dispatch conservation. Final readback has zero active
+turns, three journals (dispatched/settled/released), matching allowance states,
+eight audit events and unchanged parent inputs. Seven function bodies/owners/
+search paths/ACLs were independently read back; only the pre-existing queue entry
+has the synthetic runtime grant. Password/fee prerequisites and B/discovery rows
+remain synthetic; this is not full migration or supplier-throughput acceptance.
+The first run's checkpoint mutation violated the byte/hash constraint before the
+intended phase guard; its fixture now changes both atomically. The second run's
+synthetic observation omitted elapsed_ms; the complete observation passes. Both
+failed records and initial typing/format corrections remain preserved.
+Evidence: gml-gama-queue-26oct-5c24d5ca/checkpoint.json,
+SHA256 72b47fda500e28c9ba8d4d7e86cae9e89638ee090e33eb8d71477c0a479d479d.
+Final two-file Ruff/format/typing pass. All three exact owned networkless databases
+were removed after logs/readback; no custom network or provider call was created.
+
+Owned phase orchestration now independently registers even a zero-call inventory,
+then reserves and collects one exact subject at a time through the shared queue.
+Terminal projections and explicit omissions are reusable without another send;
+pending dispatched/returned journals stop as uncertain. A failed or quota-denied
+comparison does not discard independent earlier/later projections. The typed
+phase result requires every exact terminal journal, retains zero-call identity/
+discovery reasons and does not count as complete product success.
+Thirty-three new mock-provider cases pass, with the still-applicable18 accounting
+and41 repository cases (92 unique cases; initial/final runs overlap). Revocation,
+cancellation, permission/request rejection and unknown commit remain hard stops.
+Four-file Ruff/format and focused typing pass. Initial and added formatting
+feedback was corrected; no behavioral assertion failed or was weakened.
+Evidence: gml-gama-phase-26oct-a8cd2d03/checkpoint.json,
+SHA256 5c1522279c8a5690da45666ff57d9c312dbe048c6c408c679aa7bef4d6cd8cf1.
+This does not replace the isolated SQL proofs or establish checkpoint publication.
+
+Permission-closed report material now preserves short-description extent, Steam
+scope, distinct sales/players/owners/played-hours, exact source hashes and missing
+supplier-as-of/geography. Unqualified currency stays a field gap, not a monetary
+comparison. Model text/metrics and Web/PDF purposes are separate; execution expiry
+does not expire lawful saved reading, while actual retention/access restrictions
+still apply. Identity-only results do not become substantive evidence.
+Thirty-three focused cases pass, including mock collection -> journal serialization
+-> material readback for normal, single-timeout, one-survivor and all-failed
+inventories, without another dispatch/reservation or journal mutation. Stable
+evidence references survive channel changes and distinguish changed snapshots.
+Three-file Ruff/format/typing pass. The first25-case run had four fixture/assertion
+failures: substring1234 also matched synthetic SteamID123456 (three channels),
+and a zero-call fixture used a list where the persisted model requires a tuple.
+Exact scalar assertions and tuple fixtures pass; product guards are unchanged.
+Evidence: gml-gama-material-26oct-38b1b3e6/checkpoint.json,
+SHA256 e89c14d84caeae815217f67665c69adc844de24bd0a002ac044b26594e88e9fa.
+This is report-material composition, not a rendered reader, saved-report SQL seal,
+whole-report integration, provider-content acceptance or a quota recommendation.
+
+Terminal commercial phases now have an immutable SQL seal on the existing
+candidate phase table. Publication independently rederives current ownership,
+plan and lease authority, rereads every ordered call/allowance outcome and rejects
+omitted, duplicated, reordered or rewritten evidence. Exact concurrent publication
+is idempotent; an unsealed phase is explicit NULL, not a successful empty result.
+The inactive functions have no runtime grant or installer. Stored reading remains
+separate from current execution and display/export authority.
+
+The networkless PostgreSQL18.6 proof retained62 valid operations (19 expected
+rejections) before a verifier fixture incorrectly marked a reportless task
+completed. The corrected historical-read fixture uses a valid failed terminal
+shape inside a rolled-back savepoint. Six resumed checks on the same database
+independently confirmed three seals (target, mixed outcomes and zero calls),
+function bodies/ACLs and unchanged parent, fee, quota and journal records.
+No acquisition was repeated. The original failed proof is retained, not passed.
+The typed repository and owned transaction boundary passed24 added cases plus41
+existing repository cases (65 total), including unknown commit, cancellation
+drain, current authority and no redispatch. An initial expiry fixture moved its
+clock before worker entry; only test timing was corrected. Five-file Ruff,
+format and typing pass. Logs/readback preceded exact container removal; no
+custom network, provider call, production operation or CI run occurred.
+Evidence: gml-gama-seal-26oct-576aa51b/checkpoint.json,
+SHA256 0e0445282732fd17b741adc1984eaa7b09fec57c70822cd3bc1acb4f42d0b4d9.
+The evidence-write command's pre-execution Windows206 was resolved with bounded
+file writes; it did not rerun any database operation.
+
+The inactive inventory successor now derives commercial target/comparison timing
+from the same frozen policy as Python. Forty valid combinations agree, including
+sixteen old C combinations whose SQL results are unchanged. A private reference
+helper binds a sealed commercial result to its owner, request, plan, policy,
+operation and original phase clock; pre-report target results need no fabricated
+report ID. Ordinary failed/unused calls and a zero-call result remain valid phase
+outcomes, not complete product success.
+
+The first34-operation proof retained11 expected rejections but stopped at a
+verifier error: strict Python validation was given JSON UUID strings. JSON-mode
+validation corrected that script without changing product rules. A paired SQL
+check also reproduced an equivalent-UTC formatting rejection; comparison now
+uses the same UTC instant while refusing actual clock changes. Final38-operation
+readback includes17 current guard rejections plus that one pre-fix reproduction,
+three exact references, private function-body/ACL checks and unchanged parent,
+fee and seal rows. Timing checks were reused; only affected reference checks
+resumed on the same database. Upstream seals/B originals are typed synthetic
+fixtures, reusing rather than rerunning the prior publication proof. Three-file
+Ruff/format/typing pass; logs/readback preceded exact container removal.
+Evidence: gml-gama-checkpoint-26oct-c9b4f321/checkpoint.json,
+SHA256 cea85217b2b2f62a5b3f51d7f9924b9225a24e1e404d81957f5a2d84c5529b09.
+
+The inactive v2 checkpoint validator and atomic commercial handoff now retain
+the target result before a report exists, preserving the frozen quote, plan,
+phase clocks and paid-stage journal. The October26 networkless target-handoff
+proof passed56 database operations with19 expected rejections: ordinary source
+failure advances to research; a zero-call result is retained through an
+authentication pause; simultaneous handoffs and response-loss replay return the
+same bytes with exactly one event/revision. Foreign owner, wrong worker/fence/
+session, authentication/fee denial, cancellation, expired lease, missing seal
+and changed checkpoint/reference/clock are refused without mutation. Old v1
+initial checkpoint reading is unchanged and cannot enter the commercial path.
+
+Five independent reads confirmed exact function bodies/private ACLs, final jobs
+and unchanged attempts, plans and seals. Model stages remain planned, no report
+or operation is fabricated, risk reservations/deadlines stay fixed and typed
+stored attempts calculate zero successes. Initial format/type findings were
+corrected before this database proof; three-file Ruff/format/typing pass.
+This fixture uses typed synthetic upstream seals and explicit auth/fee stubs.
+Actual lease, validator, handoff and read functions run; downstream reference
+stubs always reject. Full transition triggers, comparison handoff, reauthorization
+and application worker integration are NOT RUN here. Prior publisher evidence is
+reused, not recreated. Logs/readback preceded exact owned-container removal;
+there was no custom network, provider/model call, runtime grant or production use.
+Evidence: gml-gama-handoff-26oct-cd1e8901/checkpoint.json,
+SHA256 6be51b4d6398694f3203481f0aaca3644cad03706137da32c98e18ca378b4970.
+
+The next inactive progress successor uses the frozen inventory rather than
+fixed phase positions. Its October26 isolated proof passed75 operations with5
+expected rejections and ten exact private function/ACL readbacks, using the
+actual composed transition trigger, initializer, publication checkpoint, root
+handoff and B reference/handoff. Three paths pass: commercial target → research
+→ B → commercial comparisons; an ordinary failed commercial target → research
+→ news without B; and old v1 research → news without B. Replaying the last
+handoff preserves bytes/events; replaying research after B is refused. Invalid
+root artifact lengths and missing B bytes roll back without changing the job.
+
+The initial initializer's SQL CASE syntax error was fixed. A later fixture omitted
+the current receipt validator; after adding that real dependency, independent
+predicate readback exposed an incorrect new B-version assumption. Commercial
+plans preserve B's existing v7 contract, not a nonexistent v8; the successor now
+preserves that exact check. These failed attempts and their valid earlier checks
+remain recorded. The final clean fixture passed. Five further independent reads
+confirmed three owned checkpoints, original JSON/Markdown hashes, settled root
+stages with planned tails, unchanged risk/fixed clocks and zero complete-success
+counts. The first independent script compared sparse stored reference JSON with
+a typed default operation_id=None; typed equality plus exact byte hashes corrected
+the verifier only, and the corrected readback passed. No missing numeric field is
+silently treated as zero.
+
+Three-file Ruff/format/typing pass. Actual functions run over synthetic root/B
+rows and target seals with explicit auth/fee stubs; this is not full publisher,
+admission, schema or worker acceptance. Comparison completion, later handoffs and
+reauthorization remain unverified. All three exact owned containers were removed
+after logs/readback; no custom network, provider/model call, production change or
+new CI ran. Evidence: gml-gama-progress-26oct-565caf75/checkpoint.json,
+SHA256 8b7e99c832b3159017d663dea528e34eb702426a41108f13dab7505c45143244.
+
+The October26 access follow-up closes the new budget's legacy model bypass:
+v5 now enters the same current-phase/lease/session gates as v4; quote v3 pairs
+only with policy v8 while v2/v7 remains compatible. Source-operation and B
+binding checks also include v5. Six inactive helper definitions gain no installer,
+runtime grant, source request, fee authority or deadline extension.
+
+The composed progress proof now supports a bounded observer and passed195
+database operations across seven frontiers:54 expected rejections plus one
+deliberate rollback of a verified synthetic B binding. It proves current
+research/news model admission, rejection of other model phases and commercial
+model dispatch, B source binding without model activity, stale-root source
+rejection, distinct caller-context restoration, quote/policy pairing, short-session
+rejection and worker/fence/credential/permission/fee denials. Product rows, saved
+evidence and stage journals are unchanged by these checks. Eleven separate
+readbacks confirm six exact private helper bodies/ACLs, three original
+JSON/Markdown pairs, bound checkpoints, unchanged risk and zero full successes.
+The two stopped runs lacked fixture-only UPDATE privileges needed by FOR UPDATE
+on users and attempts respectively; corrected synthetic grants do not change
+production permissions. Both failed proofs/logs remain. Ruff/format/typing for
+the three affected files and diff checks pass. All three exact owned containers
+were removed after evidence capture; no custom network was created.
+Evidence: gml-gama-access-26oct-7b875f3d/checkpoint.json,
+SHA256 a95c0c5b0e7eaaf974e75edc252476c9eecce9fd4837030b425b6836594740ed.
+Password/fee admission are controlled stubs; this does not prove the full
+reauthorization/resume lifecycle, comparison completion, later handoffs, complete
+successor migration or product/report activation. No real call, production
+change, Git delivery or new CI was performed for this continuing draft.
+
+The October26 comparison-completion proof passed92 database operations. Actual
+owned B capture and Python derivation select three comparison details without
+repeating the target; a typed synthetic publication retains available/failed/
+available material identically for Web, PDF and model projection. The real SQL
+handoff continues to news, replays identical bytes without another event and
+rejects stale B handoff, wrong seal and future publication. A rolled-back
+short-session case verifies an authentication pause with cleared worker/lease,
+advanced fence and no news clock; it is not a persisted resume-lifecycle proof.
+
+Six independent reads confirm the exact jobs, three root JSON/Markdown pairs,
+typed attempts, saved checkpoints and comparison seal. Risk and fee journals
+remain unchanged, root stages are settled, future model stages stay planned,
+and complete-success counts are zero. The first run's negative test expected
+a function rejection but the table CHECK correctly rejected the corrupt seal
+earlier; only the verifier's expected error was corrected. Its stopped proof
+and logs remain. The B fixture now records actual phase-entry/closure clocks
+before commercial derivation; no production clock or deadline was changed.
+Both exact owned containers were removed after available evidence capture,
+with the passing fixture independently reread before removal. No custom network
+was created. Evidence: gml-gama-next-26oct-e42dadaf/checkpoint.json,
+SHA256 4798095eb6e87ed69c4fc6ac20d4dc4c79f68488c06e121d5ca212a9f221188b.
+
+The inactive Python phase adapter now accepts the exact v3 quote/plan pairing
+and exposes two fixed commercial handoff commands. Its59 focused new/legacy
+cases pass: completion/pause, owner/request/fee/phase mismatch, stale worker/
+session, incompatible old plan and lost commit acknowledgement without replay.
+A committed pause carries the released-worker receipt; no protected reread
+occurs after fencing. Six-file Ruff/format/typing and scoped diff checks pass.
+Initial lint/format findings were corrected before tests. Adapter evidence:
+the same directory's adapter-verification.json,
+SHA256 73e6a085db991be1f07cfca02af84863b2489db88ae4fa4f01bbc9764ad6d540.
+The SQL fixture uses synthetic upstream publications and admission/fee stubs;
+the adapter uses mocked persistence. Neither proves full worker composition,
+re-login/resume, whole successor installation or hosted normal report use.
+No real collection/model call, production change, Git delivery or new CI ran.
+
+The October26 continuation follow-up replaces fixed completed-phase positions
+with named research/B references and excludes commercial stages from paid
+operation counts. New pre-root plans can continue only while all paid stages
+remain untouched. Existing root/fee/policy/current-authority checks remain;
+commercial dispatch/returned uncertainty denies continuation without reissue.
+The private readiness helper binds each journal/quota pair to its entered phase.
+No installer or application grant includes these definitions yet.
+
+The composed isolated proof passes231 database operations, including44 expected
+rejections/verified rollbacks, across11 new/legacy frontiers. It exercises actual
+eligibility and resume commands before the root, after root/B and after comparison
+completion; exact first-entry clocks, worker/fence/session denials, current-policy/
+member/fee rejection and reserved/dispatched/returned/settled/released source
+journals are covered. Nine independent reads confirm five exact private helper
+bodies/ACLs, three JSON/Markdown roots, unchanged risk/attempts and zero complete
+successes. Journal probes roll back; no real source request or model runs.
+Evidence: gml-gama-resume-26oct-5f09cd0c/checkpoint.json,
+SHA256 30cec6334c7fe11140425538ee1f42e5bafa93b2a823cec97c3255d1f4ba4507;
+independent.json SHA256
+7fd4924ebbbdef4f919f8ea6e847056e8c462d841b21e85d0c514546c8a8d2ae.
+
+The first verifier used strict Python validation on decoded JSON instead of
+the model's JSON entry; its seven type errors, failed checkpoint and three
+pre-removal readbacks remain at gml-gama-resume-26oct-b4c3b5d3. Correcting that
+reader changed no product rule. Three-file Ruff/format/typing and scoped diff
+checks pass after initial formatting corrections. Both exact owned containers
+were removed after logs/inspection and independent reads; no custom network
+was created. The fixture uses actual frozen-inventory timing through an explicit
+daily-deadline adapter and synthetic admission/root/B/seal prerequisites:
+full budget installation, persisted reauthentication, new worker takeover and
+later paid stages are NOT established by this proof. Production remains SC42,
+C inactive; no new provider call, Git delivery or actual CI occurred.
+
+The October26 budget/binding checkpoint replaces that fixture deadline with
+actual versioned SQL and frozen-plan state validation. It passes260 operations:
+256 valid budget combinations,72 historical clocks unchanged,456 inventory/
+language combinations,49 malformed budgets,3 wrong kinds and95 mismatched
+owner/request/inventory/fee states. Eleven continuation frontiers preserve
+entered clocks; source phases add no paid stages. Sixteen independent reads
+confirm eight private helper bodies/ACLs, original saved roots, zero complete
+successes, unchanged risk and exact persisted deadlines.
+Evidence: gml-gama-binding-26oct-10fd6d40/checkpoint.json,
+SHA256 2e0ef183cb4ea3f3c4d66a217f5c9e494cb93e3c128e04a71df006f809aea9fe;
+independent.json SHA256
+f464cfc1e880777c9fdbfa29a73e2aef12f7fe341fbebbb637fe23f21e5b3170.
+Its verification.json owns exact source hashes and lint/format/typing results.
+
+Two verifier failures remain: gml-gama-budget-26oct-7788c735 attempted function
+replacement using an owner without schema CREATE; gml-gama-binding-26oct-010df404
+omitted the owner's context and correctly encountered row isolation. Corrections
+use the existing fixture installation principal and scoped reads; product
+permissions and rules were not relaxed. Missing-owner rejection is now explicit.
+The intermediate241-operation budget proof at gml-gama-budget-26oct-5e4ca39f
+remains valid. All four exact containers were removed after logs and independent
+reads; no custom network or real provider/model call occurred. Initial formatting
+and verifier variable-type findings were corrected. This is a saved local draft,
+not Git/CI delivery, full policy admission, successor installation or C activation.
+This earlier safe checkpoint paused C for the remaining hosted capacity work.
+The October26 cohort and its observation-only delivery have since reached their
+safe checkpoint; C now resumes, with actual model-call overlap still unverified.
+
+The October26 application-coordination checkpoint now connects commercial
+target/comparison collection, sealed-result reuse and stage advancement in the
+injected whole-report coordinator. Pre-root recovery reaches the existing SQL
+resume guard instead of being returned as an unexecutable replay; old quotes and
+dispatched root stages remain refused. Account/request/fee identity, clocks and
+acknowledged authentication pauses remain intact. No SQL definition or grant
+changed in this checkpoint. The actual collection service uses mocked HTTP/SQL;
+whole-report routing uses explicit simulated downstream owners.
+
+Focused verification passes139 cases plus one added takeover/acknowledgement-loss
+case; nine-file lint, format and strict typing pass, with the added test file
+rechecked. Initial fixture failures (seal call count, already-settled fault input
+and nonsequential news-stage clocks), style findings and focused-mypy search-path
+failures remain recorded; no product assertion or guard was relaxed.
+Evidence: gml-commercial-routing-26oct-b5n7emis/verification.json,
+SHA256 379a16844440abc5332d835dff1aab6bd8fd0e05993648ad404b415dd58435ec.
+
+The continuation now keeps plan-v6 on the guarded post-C BFF/model path, with
+original strategy cutoff and the entered phase deadline checked before and after
+model waiting. Missing coordinator, quote, checkpoint, authority or remaining
+budget cannot fall back to old A/B execution. The affected group passes360 tests
+in74.53s, including v6 source-absence/timeout, preserved valid/partial mock-model
+results, exact settlement and prior A/B/C paths. Twelve-file typing/Ruff/format
+pass; initial seven lint findings, five formatting files and four fixture typing
+errors were corrected without weaker guards. Earlier focused runs overlap.
+Evidence: the same directory's continuation-verification.json,
+SHA256 c95f555553a5ec88bc0b46fafae09a7680a7b18d1ee2d8c906320a5b3d7f01e9.
+
+The saved commercial semantic mapper now derives source-bound evidence and a v3
+numeric catalog: sales, players, owners and average playtime remain distinct
+estimates in all three languages; unknown-currency revenue stays excluded.
+Request/execution, purpose, custody and current-access checks remain independent.
+Ordinary failure or identity-only material preserves explicit gaps, not invented
+facts. The190-case projection group and128-case shared-protocol group pass;
+three legacy catalog bytes/hashes are unchanged. Scoped three-file static checks
+pass. Initial143-pass/two-failure feedback came from a new long-retention test
+using finite custody; its fixture was corrected and external-expiry checks added.
+Style corrections, import-root failures and nonfatal Ruff cache warnings remain
+in gml-commercial-routing-26oct-b5n7emis/semantic-verification.json,
+SHA256 60b90883dd93a33aada997e20a45405b3a78ac073da9da815dbaf8ffacd2e453.
+Versioned commercial/C composition now reaches simulated two-role generation,
+saved v5 parsing and three-language reader text projection. Sales/playtime retain
+explicit estimate labels; source loss and permission masks preserve independent
+A/B/C evidence. The262-case affected group passes in75.17s, with seven-file
+Ruff/format/strict typing and three byte-identical old numeric catalogs. Initial
+style/import/type findings and three pre-write anchor rejections remain recorded.
+Evidence: bundle-verification.json in the same directory,
+SHA256 0ff1eec12b996dbe6d00a4e2cbb5926f1133e060392effa893916b21fbc4c642.
+A follow-up corrects the assumption that B profiles require commercial comparison
+collection: target-only scope remains valid with B, including failed/denied target
+calls. Its33 tests (overlapping the262) and two-file static checks pass; exact
+planned phase-count enforcement still belongs to the owned custody reader.
+Evidence: bundle-scope-verification.json,
+SHA256 943bb451004156ffa9963a1671bcf24a76b0d709a2db4808f2cfca1d5faf6429.
+
+The owned reader now captures commercial seals and the immutable v6 plan under
+current authorization, then validates their complete graph after transaction close.
+Saved v5 routing alone cannot release embedded commercial evidence. Exact planned
+target/comparison inventory, account/request/execution, policy purposes and phase
+clocks are checked independently; legitimate saved reading survives execution
+expiry. Ordinary source failure/denial preserves independent A/B/C material,
+while missing/foreign/unsealed custody is refused. Existing strategic fee and
+complete-success checks remain. The156-case regression group passes in80.16s;
+35 completion/read follow-ups pass in9.22s (two overlap). Eleven-file Ruff/format/
+strict typing pass. Initial fixture permission/deadline and missing inspect-receipt
+failures, static findings and pre-write anchor rejections are retained.
+
+A new inactive fixed read function passes61 operations in the existing-image,
+networkless PostgreSQL18.6 environment (1 CPU/512 MiB), across target-only and
+comparison success/ordinary failure. Owned capture, foreign/no owner, auth stop,
+deleted original, missing/unsealed phase and changed/missing request fields were
+checked; attempt/fee JSON is unchanged. Catalog body hash, function owner, fixed
+search path and absent PUBLIC/runtime grants were read independently. The query
+uses the actual attempt state JSON request hash, correcting an initial unexecuted
+column assumption. Parent rows, authentication and phase seals are synthetic;
+this does not reprove publication/full predecessor schema or runtime-role adoption.
+The database is stopped with logs retained and no custom network created.
+Evidence: gml-commercial-routing-26oct-b5n7emis/custody-verification.json,
+SHA256 6a6b504e5820ba3803ea476e1c95209537cc19626d3dc9b8e0094a269db80f31.
+
+The commercial publication successor now extends exact SC43 command, original,
+B guard and strategy checkpoint bodies; it requires independently sealed phase
+bytes and keeps settled-fee/current-execution checks. Five anchor/guard cases and
+three-file static checks pass. A bounded follow-up on the same private database
+passes59 operations: target/comparison success and ordinary failure, request/time/
+owner/auth refusal, and actual original-only v5 publication with changed-root and
+wrong-envelope refusal. Accounting is unchanged. Parent rows/auth/seals remain
+synthetic; full command/checkpoint execution is not established by that subset.
+Final verifier SQL hashes match all59 executed operations after format/type fixes;
+original static failures remain. The database is stopped. Evidence in the same
+folder: publication-verification.json, SHA256
+0d91dc028de84e43bee6e888756cfc16d81e86691c8f4adf410a66582799a644.
+
+Commercial policy/request admission now pairs V8 policy, V6 plan, V3 quote and
+V5 source budget through exact SC43 successors. Seven focused cases and four-file
+Ruff/format/strict typing pass. In a separate database inside the retained
+networkless container,88 SQL operations pass:24 policy/derived-plan comparisons,
+22 malformed-policy refusals, old/new quote risk parity, worker/fence/session/
+cancellation/coverage refusal, immutable replay and independent saved-plan reading.
+Both six-paid-stage synthetic requests quote104448 risk units; the commercial
+source inventory adds540 seconds in that fixture (3602 to4142), not a paid stage.
+Four stage-count constraints and nine private function ACL/owner/search-path
+checks also pass. Two bound plans and zero admitted attempts were read back;
+these synthetic parents/auth do not prove full runtime admission or settlement.
+Exact installed SQL hashes and final core AST equivalence preserve the executed
+evidence after verifier formatting/type changes; earlier lint and pre-write
+failures remain recorded. Database stopped. Same evidence folder:
+admission-verification.json, SHA256
+5630b5e0c182a16e83818f23d4fae1d6932cca06dfffdcf18adfa496fbaf8989.
+
+The complete r6gc0075/SC44 installation now passes restricted migration
+rollback/commit, independent full/compact catalog readback and prior-row/ACL
+conservation. Six private forced-RLS tables and30 functions add11 authenticated
+entries and one operator entry; no new role or direct runtime table grant.
+Twenty-eight component functions plus four password-profile helpers and the
+security marker advance compatibly. Six altered schema/ACL cases are refused.
+The later independent consumer run reused the committed database: actual BFF,
+password, operator and narrow web-management logins, task/fee and artwork
+admissions pass without repeating migration or activating a policy.
+
+The full install exposed and corrected a double inventory-definition conversion
+and an unparenthesized PL/pgSQL IF/CASE condition in strategy publication. Original
+failed runs remain alongside the corrected evidence. Docker port/network setup,
+a verifier import error, two typing invocation/import failures and pre-write
+assertions are preserved separately from product failures. Both task databases
+are stopped; owned empty networks are removed, with containers/logs retained.
+
+Application construction now attaches commercial phases only after exact SC44
+admission, sharing the existing scheduler, request/fee owners and clock.
+GMI_BFF_GAMALYTIC_API_KEY is a server-only optional input, deferred through the
+startup snapshot and read only after current collection/scheduling admission.
+Predecessors, closed research and disabled queues do not acquire this phase.
+No model permit is held for commercial collection. Ordinary supplier failures,
+replay and protected refusals retain their existing classifications.
+
+Focused groups pass:48 collection/policy,29 publication/read,188 consumer,
+184 composition/collection,8 follow-up,221 configuration and108 snapshot cases.
+Groups overlap and are not a unique aggregate. Scoped Ruff/format and source/test
+typing pass; the full suites remain CI-owned. Evidence and exact source hashes:
+gml-commercial-migration-2b38e13e5997/checkpoint.json, SHA256
+27c507e7537eb356e0971126f3ee96134ab5152b024a535a7da8902f83f27233.
+The linked initial-failure directory retains the first database and all failures.
+
+The actual SC44 worker follow-up corrected atomic start-budget parity, SQL-owned
+checkpoint serialization/hash reading, seventeen omitted predecessor version
+guards and bind-before-read ordering. Owner/request, lease, session, fee and
+deadline checks remain; binding alone reserves no supplier request. The affected
+118/57/127-case groups pass (not a unique total), with scoped Ruff/format and
+five-source strict typing. Original start/capture/closure/custody failures remain.
+The earlier component fingerprint receipt is historical; the current full and
+compact catalog fingerprints are frozen in commercial_product_catalog.py.
+
+The earlier four-case proof omitted the normal IGDB target: neutral Main Game
+taxonomy and an unqualified Steam cross-ID were insufficient. Its failed two-call
+expectation remains preserved. The bounded correction now reuses the already
+verified IGDB→Steam→ITAD game/AppID chain from normal preparation; it neither
+reclassifies neutral IGDB taxonomy nor sends another identity request. Missing,
+conflicting, inherited or selected-edition evidence cannot use this path.
+Application/SQL parity passes18 cases; exact owner/ACL and rollback checks pass.
+The current full/compact SC44 fingerprints are frozen in commercial_product_catalog.py.
+
+Four fresh actual protected HTTP/SQL worker cases pass: normal target plus
+comparison, comparison timeout, failed commercial/news sources and Steam-native
+target. Independent readback finds four new owned saved reports/four complete
+outcomes,518800 synthetic fee units, zero holds/active execution, seven commercial
+calls and eight sealed phases. Source loss preserves independent A/B material;
+empty news input dispatches no C model. Reopen, private no-store, cross-owner404
+and idempotent replay pass. The first combined182-case run had one invalid new
+fixture; its corrected20 cases pass, as do103 related catalog/source cases and
+53 worker/heartbeat cases. Groups overlap. Six-file Ruff/format and three-source
+typing pass; this is not a clean rerun of the original182-case command or full CI.
+
+A separate reliability observation remains: at23:08:40.446UTC the Steam-native
+case's renew_product_job timed out locking its owner's users row (55P03).
+Independent events, fences, stages, fees and saved reports show no lease-expiry
+recovery, takeover, duplicate dispatch or lost result. The original blocking
+transaction was not logged and remains unknown. One bounded instrumented native
+reproduction passed with four same-fence renewals of0.150–0.416s and no timeout;
+it does not identify or fix the original contention. Existing transient-renewal
+and expiry/drain tests pass. No timeout, retry, binding or protection changed;
+functional success is retained without declaring whole reliability passed.
+
+A512MiB task PostgreSQL process was previously OOM-killed during catalog work;
+retained attempt/fee state was not cleared. Eight single-connection catalog
+reads showed no continued growth. The prior corrected1GiB run peaked808099840
+bytes; this follow-up peaked748216320 with no OOM. Neither is Render/Neon capacity
+proof. All task databases are stopped, labelled empty networks removed, and
+failure/readback logs retained. The predecessor receipt remains
+gml-commercial-worker-0e311667370d/checkpoint.json, SHA256
+5cd99102092fc45bcd76b9dd4dd4f359b0b48a96fe0a5ec9705825e0e911a5ee.
+
+Current evidence: gml-commercial-worker-b2b3aa5578bb/checkpoint.json, SHA256
+02960e4b7458588a130692ae584b4d524a88a239b777f14c0f465c88207ed616,
+with12 source and67 evidence hashes, the preserved failures and the separate
+gml-commercial-worker-2cff552bac8c lock-observation/readback receipt.
+Two actual Linux OS-kill checks now pass on SC44: target commercial data sealed
+before the root report, and comparison data sealed before its checkpoint handoff.
+Each waited the unchanged lease naturally (26.619/27.111s), resumed the original
+request/deadline, retained identical sealed hashes, saved one complete report and
+passed private reopen/cross-owner404/idempotent replay. Each sent two distinct
+synthetic commercial requests and seven model stages once; spent139700 synthetic
+units, held0/active0. The independent stored-JSON success/artifact readback passes.
+The comparison audit records one lease-expiry recovery and two legitimate claims,
+with one terminal completion. No runtime, timeout, retry or protection changed.
+24 phase regressions and three-verifier Ruff/format pass. Startup/network fixture
+failures are retained; neither was a product dispatch. The five database errors
+per setup are expected authority-negative checks before workload; no workload
+lock error or OOM occurred. All owned containers are stopped, empty networks
+retired, and logs/915 source hashes retained in each checkpoint:
+gml-commercial-restart-fc060ffb55c0/checkpoint.json SHA256
+1486fddbb65c01fe2940a486dbdea0c6e21a53a14c3f86360406ce8a825312da;
+gml-commercial-restart-a20e64ec6fc8/checkpoint.json SHA256
+051b149269d5c204e38aca9f51744870ac5291e1441ea51ae07408afaa41ef79.
+This closes these two saved-boundary restart cases, not in-flight unknown-call
+or product/phase-deadline OS-kill acceptance, the earlier uncaptured lock blocker,
+new commercial Web/PDF acceptance or final whole-plan demand. At this safe
+checkpoint, the [five prior capacity follow-ups](queue-fairness-capacity.md#required-follow-up-before-expanding-c)
+take precedence over further C expansion. No new Git/CI, production change or
+live call occurred; C remains inactive.
+These functional checks do not establish Starter capacity or an upgrade need.
+Missing headers cannot imply a supplier quota refund.
+
+### October27 SC45 successor compatibility
+
+The unpublished commercial successor is now r6gc0076/SC45 after adopted
+r6af0075/SC44. The installer verifier previously used SC43 as its predecessor;
+it now admits the exact SC44 catalog. Restricted transactional capture rolls
+back with prior data intact, then a second fresh database proves commit,
+six private RLS tables,30 new/46 replaced functions,11 runtime/one operator
+interfaces, unchanged prior ACLs and no direct runtime table access. Actual
+BFF/password/operator/management consumers pass; six altered catalogs fail closed.
+Frozen full/compact hashes are maintained in commercial_product_catalog.py.
+The61 focused cases, four-file Ruff/format and two-file strict typing pass.
+
+Evidence: gml-commercial-sc45-7deb939d172b/checkpoint.json, SHA256
+e1ab4a30fb7306ee150058565b2bbf91107c9f4ce447f45300b657f088ece4af.
+Initial Docker setup failed before database connection because its internal
+network exposed no host port. Corrected loopback setup retains offline guards;
+both databases are stopped and logs remain. The original setup, lint and literal
+anchor failures remain recorded. This proves installation compatibility only.
+Production remains SC44; no live source/model calls or new material CI occurred.
+
+One new SC45 Linux process-loss case now passes: after the comparison supplier
+dispatch, SIGKILL and natural lease recovery preserve the saved root report,
+target seal, original clocks and the uncertain supplier journal. Two root model
+calls settle39700 synthetic units; one product attempt, zero complete-success
+credits, zero model holds/active execution and one unknown supplier request are
+independently read back. No source/model redispatch occurs; normal reopen,
+cross-owner404, replay and terminal input purge pass. No runtime, timeout or
+retry change was needed. This does not verify pre-root dispatch loss or natural
+commercial phase/product expiry, nor the new readers or final whole-plan demand.
+
+Evidence: gml-commercial-uncertain-a54fd1686e82/checkpoint.json, SHA256
+a4478d93de65532b82a270ea7490f129cd069d6bc948c9e5e298e2c4133230c9.
+The extra SQL readback initially used the wrong Alembic table name; inspection
+confirmed public.gmi_alembic_version, and the corrected read-only query passed
+against the same batch. Failure retained; no new report or database repair.
+Three-verifier Ruff/format and host typing pass. No workload lock error or OOM;
+all containers stopped, owned empty network removed, logs and hashes retained.
+
+Two further SC45 Linux cases prove safety only. Pre-root supplier-dispatch loss
+leaves one unchanged unknown request, no model dispatch/report/product attempt,
+and zero held risk, active execution or complete-success credits. Its independent
+readback passes; the terminal task is failed, not a usable partial report.
+Evidence: gml-commercial-target-loss-61e032474d99/checkpoint.json, SHA256
+3bee31d62270c2719fbd5805b1321653e474343a7e6f62407466c53ac32582b3.
+
+After comparison sealing and process loss, the original150-second phase clock
+naturally expires before recovery. The root report and both seals remain
+readable, two settled model calls retain39700 synthetic units, one attempt and
+zero full-success credits; holds/active execution release. No timestamps are
+edited, permissions extended or calls replayed. Owner isolation and replay pass.
+Evidence: gml-commercial-phase-expiry-d1d7ad682c39/checkpoint.json, SHA256
+9af5c09699bc98ef1e73066943c6d076b9b2834007e0e15a66ba041ec5893e94.
+
+Both databases and app/driver containers are stopped; owned empty networks are
+removed, logs/readback retained. Initial verifier-format and literal-postcheck
+failures remain recorded. No runtime, deadline, retry, production or live-call
+change occurred. Whole-product natural expiry is still untested.
+
+Those process-loss receipts describe the earlier implementation. The corrected
+SC45 draft now permits an explicitly omitted included-price supplier result after
+verified takeover. A v2 seal requires the exact original dispatched/unknown
+journal, consumed allowance, no settlement/outcome/snapshot, a newer current
+claimant and dispatch before its claim. The publisher independently rechecks
+ownership, fence, session, fee and execution authority. It does not retry, refund
+or invent zero cost; returned/ambiguous chargeable results remain hard stops.
+Saved v1 results remain readable. No additional SC45 privilege is introduced.
+
+Current evidence, all offline and retained under the task-local Temp directories:
+
+- 170 focused tests pass (118 recovery/result/presentation,21 catalog,31 start/
+  phase routing), with affected Ruff/format and strict typing. These totals
+  exclude earlier overlapping suites; whole material CI has not run.
+- gml-commercial-omission-sql-7e9d5b94b7a1/result.json proves100 SQL operations
+  and36 expected refusals: old/wrong claimant, authority/fee/lease/cancel failure,
+  changed journal, fabricated settlement and duplicate dispatch all fail closed.
+  SHA256 d0a65cb74d62dd8b78252f12a3de385c2bb560e67505e488767340675c622f1f.
+  Its first batch's assertion expected quota dispatched after a late observation;
+  the actual mapping is finished, still occupying rolling allowance. The fixture
+  expectation was corrected; that failure and product rules remain unchanged.
+- gml-commercial-omission-resume-046dc84da570/result.json passes260 operations,
+  including exact phase/clock/plan and journal conservation. This component uses
+  synthetic transitions; actual process takeover is proven separately below.
+  SHA256 5141eeb755bcb2848bf2ea88726d27679c7099a42792edabe8b25ef5f132ed99.
+- gml-commercial-omission-install-e0d450b996de/proof/result.json repeats full
+  restricted SC44 rollback/SC45 commit, row/ACL conservation, consumer admission
+  and six catalog-tamper refusals on the corrected SQL bodies.
+  SHA256 383357c2575365493ddc1b08b6922cb9e3d8d2b2ee1fd1a5076498b3d12349d3.
+  That omission-only version's full/compact hashes were
+  c068e2e55c60b2bc05f5a9f19b16c3e7812892c70d39cef817b91ec33ad627ee /
+  5e64f31410b67361647f00b9da3392d6fcc5b3633431b4a5884e596ae57a8276.
+
+Actual Linux SIGKILL and natural takeover now pass both pre-root target and
+post-root comparison dispatch-loss cases. Each continues independent news,
+strategy and translation to a readable report: seven simulated model calls
+exactly once,139700 synthetic cost units,one attempt/one full success under the
+unchanged completion rules,zero remaining model holds/execution. Each keeps its
+one unknown supplier journal and consumed allowance; neither repeats either
+supplier request. The comparison case also preserves the original report and
+target seal. Replay, owner isolation, terminal input purge and independent SQL
+readback pass. No workload lock timeout/deadlock/OOM was observed in these cases.
+Their fixture/commercial-uncertain-result.json receipts are:
+
+- gml-commercial-omission-worker-e1a780fea878:
+  64c9902d5b8bfe0d3bde886978b65bb3db794faa8b41f7d81c9a94bb9484b3f1.
+- gml-commercial-omission-comparison-cef0b359f237:
+  fdf1004a75fe241c12b3907967e108d9c4182348c6afc6392eac926c03ab92fc.
+
+A subsequent bounded fix now continues after an already sealed commercial phase
+naturally expires during process loss. Completion uses its independently stored
+publication time; the original phase and product deadlines do not change. The
+next phase begins at recovery, with current lease, session, authority, fee and
+remaining-budget checks. The transition guard independently rejects an altered
+completion time or future next-phase start. Unsealed/invalid results do not gain
+this exception. No historical migration, signature or ACL was changed.
+
+The final SQL bodies pass67 focused tests, affected Ruff/format and strict typing,
+plus263 component SQL operations with49 expected refusals. Component receipt:
+gml-commercial-expiry-resume-023fe242dc58/result.json,
+SHA256 dc4474ff3ad105d0cab905f8cacca7c78c5af27cb312b48f162cf2835ee95c34.
+Fresh restricted rollback/commit, prior-row/ACL conservation, consumer admission
+and catalog-tamper checks also pass:
+gml-commercial-expiry-final-install-c158b91f8b3f/proof/result.json,
+SHA256 7f991b5ae471cca861f5fc7b9b61b654e37db09e9bbad99b86d27bf6b07010ce.
+Current full/compact fingerprints remain owned by commercial_product_catalog.py.
+
+The Linux comparison-seal SIGKILL test waits for the original150-second phase
+to expire, then completes the independent tail. Readback proves the same root
+report, seals and source journals; seven simulated model calls and two supplier
+calls exactly once;139700 synthetic units,one attempt/one full success,zero held
+model risk/execution; exact replay, owner isolation and terminal input purge.
+Completion equals the saved publication; next-phase entry is after natural expiry.
+Receipt: gml-commercial-expiry-worker-24718d0d2a07/fixture/commercial-uncertain-result.json,
+SHA256 674331b5efe3b86d5da9280730029e56f47a082781f0c658cde6cff551298f19;
+independent readback SHA256
+346a925e584ae7ec99b4853956fa9b574755289bb700d17fbce3fc22e32e5810.
+No workload lock/deadlock/OOM was observed. Initial wrong-container-label and
+transform-anchor failures occurred before SQL; the old equal-time transition
+guard correctly rejected the first changed handoff, prompting its narrow fix.
+All failures, exact-edit postcheck and formatting corrections remain retained.
+
+The current bounded draft adds v3 results for registered but unsealed phases
+after natural source expiry. It preserves valid projections and unknown journals,
+distinguishes never-reserved calls, and keeps v1/v2 bytes unchanged. Publication
+rederives the fixed inventory from saved inputs under current owner/session,
+worker/fence, cancellation, fee, source policy and whole-product guards.
+A restricted expiry entry atomically releases only known-unsent reservations and
+seals current journals; two supporting helpers remain private. This adds one
+runtime interface (12 runtime/1 operator), with no direct table grant. No expired
+source call can be dispatched or renewed. Worker entry, resume, checkpoint and
+reader wiring are implemented; the registered-unsealed comparison recovery proof
+below now covers native worker continuation. Other expiry paths remain open.
+
+The result/reader boundary passes114 focused tests; catalog guards pass21 more;
+affected lint, format and strict typing pass. Natural-expiry SQL checks were
+continued on the same database and journals, without reseeding or repeating
+supplier operations:40 continuation operations,20 expected refusals, exact
+publish/replay/readback for released, absent and mixed valid/unknown cases,
+unchanged parent/accounting state and unchanged legacy seal.
+Receipt: gml-expiry-publish-mvr15k99/resumed-result-v3.json,
+SHA256 ce51647b23bddc3d1e58eece5dffc69cf1d02ecd652fbc97098dbce8e1381f47.
+Its original result.json remains failed: the product-expiry fixture changed only
+the deadline and hit check6 before the intended lease guard. Correcting both
+fixture duration and deadline within the rejected transaction reaches that guard.
+Two continuation-script failures are retained: strict Python parsing of JSON
+and an ownerless protected journal read. The corrected read uses persisted
+preview fields via the inventory function, never a nonexistent stored calls
+property, and reads each journal under its actual owner. Only synthetic current
+leases were refreshed; original product/source clocks and records were retained.
+These component fixtures do not prove whole-worker recovery or real fees.
+
+Fresh restricted installation/rollback/commit, prior-row/ACL conservation,
+consumer admission and six altered-catalog refusals pass for these new SQL bodies:
+gml-expiry-install-edf4cf7f6f75/proof/result.json,
+SHA256 57187d3643664f07ff540419537f79b8d050aa3fcbad0fcea1e7e49cd823bcb7.
+That preceding draft observed342 function signatures/341 names, with one overflow
+sentinel. Its installation receipt remains valid only for those prior SQL bodies.
+
+The atomic-finalizer follow-up passes124 focused coordinator/result cases and112
+checkpoint/reader cases;61 catalog/consumer cases also pass. Affected11-file Ruff,
+format and strict typing pass. Two earlier focused-mypy invocations could not
+resolve integration-test fixtures; the corrected command supplies both existing
+unit/integration paths, without changing dependencies or relaxing checks.
+
+The same-database finalizer continuation passes53 SQL operations,31 expected
+refusals: actual known-unsent release, absent/mixed valid/unknown inventory,
+exact immutable replay, current-owner/fence/session/policy/fee guards and legacy
+seal conservation. Original clocks and supplier journals remain; only synthetic
+lease/claim fixtures advance. Receipt:
+gml-expiry-close-mvr2an11/continued-result.json,
+SHA256 57dd1789cabbbf3438695c1ce11c9e03f4bcfa34fdfd34d6c8b32a181117b0c1.
+The original result.json remains failed (SHA256
+4a61a22d81fde016caf5bbf7e7bb85464deeadad67a891c32e5670ba78bdec37):
+SQL committed the first closure, but the verifier parsed PostgreSQL raw bytea as
+bare hex. Explicit hex encoding and readback continued the same records without
+reseeding, redispatch or fee changes. This is component proof, not a full worker.
+
+The final SQL bodies pass fresh restricted rollback/commit, prior-row/ACL
+conservation, all consumer admissions and six altered-catalog refusals:
+gml-expiry-finalizer-install-6777e34aebd6/proof/result.json,
+SHA256 767ae99948acc1142d7738f2ae86212e434ccb4f66a9aacb94d60ab43afec62f.
+Independent SQL counts343 signatures/342 names; catalog bounds retain one overflow
+sentinel. The code-owned full/compact fingerprints match this readback.
+
+The registered-unsealed comparison proof now passes actual Linux SIGKILL,
+natural150-second phase expiry and new-worker continuation. The v3 seal preserves
+the prior valid target and unchanged unknown dispatched journal/quota; no source
+or model is repeated. Saved report, original clocks, seven simulated stages,
+139700 synthetic units,one attempt/one complete success,zero held model risk and
+execution, replay/owner isolation and input purge pass independent readback.
+Receipt: gml-unsealed-expiry-worker-891c7470f3ab/fixture/commercial-uncertain-result.json,
+SHA256 1b6a2586550128ddff49717b16f0e13320658009c7ae88dc5dee7077a822b41d;
+readback SHA256 137dbd277c6db10fdf3b0146cc3ba11c5e4e4fb001d3590be671875ac617a982.
+No workload lock/deadlock/OOM was observed. A supplemental read-only query first
+used a nonexistent security_contract table; the same-database correction uses
+the actual security_contract_version() function and confirms SC45,completed,
+unknown-spent=NULL and the v1/v3 seals. That failed query is retained separately;
+it did not invalidate or replace the successful independent accounting receipt.
+Affected verifier Ruff/format and host-controller typing pass. An optional mypy
+invocation over the untyped verifier failed on imports/duplicate test modules;
+it is not a runtime failure or a passed typing gate. Standard src/tests typing
+remains the delivery gate. No dependency or check was weakened.
+
+Running collection now distinguishes its own source-clock expiry from unrelated
+timeouts, external cancellation, denied authority and unknown journal commits.
+Known unsent waits release; dispatched timeouts remain consumed; received
+headers survive clock expiry and400/401/403 stay hard refusals. The owned phase
+rechecks authority before atomic expiry closure. Latest50 runtime tests and26
+scheduler/coordinator cases pass (overlap); the initial203-pass/two-failure run
+is preserved: an unintended pre-start exception change was restored, with no
+weakened assertion. Scoped Ruff/format and11-file typing plus the changed
+collection/host follow-up pass.
+
+A live Linux worker now passes a known supplier timeout followed by an injected
+local handoff delay across its unchanged150-second comparison-phase deadline.
+Same-database read-only continuation confirms v3 closure, unchanged root/clocks,
+one claim, seven simulated model stages once each,139700 synthetic units,
+one attempt/complete success and zero held risk/execution. Native receipt:
+gml-running-handoff-expiry-7d32086b51aa/fixture/running-expiry-continued-result.json,
+SHA256 60921cf9660e329379d21eb2c56ec4150551f34c5a9bd5e19c202c3b496f2f39;
+fresh SQL SHA256 7122ca25f4edfb77b3b1ecfd2e06229ddf16dde2b9f6d7f03c5038435d2fd8c9.
+Original driver failure remains: strict Python-object decoding rejected JSON
+UUID/date strings; corrected JSON decoding and fresh SQL verified the same
+records without regenerating. Current-batch HTTP replay/owner-read checks after
+that failure were not run; unchanged-path earlier evidence is reused. The first
+6f3856bcfe3a fixture reached a valid unsent queue omission, not the intended phase
+expiry. Its accounting passed, but the scenario did not; its fence assertion
+also mistook normal terminal revocation for takeover. Events prove one claim.
+Both failed verifier outputs and the supplemental SQL quoting failure remain.
+
+All task databases are stopped; empty owned networks were retired and logs/
+readbacks retained. These1CPU/2GiB results are functional, not capacity evidence.
+Unregistered source expiry now has guarded atomic closure and runtime recovery.
+The pure reconstruction keeps original inventory/IDs/clocks; current policy,
+session, worker fence, product deadline and fees are rechecked before an actual-
+time empty v3 seal. No provider claim, dispatch or fee release is invented.
+The92 focused helper/repository/coordinator cases and58 catalog/checkpoint/expiry
+regressions pass; earlier24 pure-helper cases are included, not additional.
+Scoped Ruff/format/typing pass. Native component proof retained57 operations,
+25 expected refusals and exact no-dispatch/accounting readback; four supplemental
+orphan/late-unsealed probes pass on the same records after correcting strict JSON
+decoding. The failed reader and original fixture/static failures remain.
+Component evidence: gml-unstarted-expiry-20261027/result.json SHA256
+f92a396b8e95ffae021aac17ee18902a2c17742d0c6c6c44f3ab36ee8b6e1a57;
+corrected orphan receipt15f5e23afbad892aa0b8a002778fbba596dddbd2c3b6aaba536b795cb3f8a0bf.
+
+Fresh restricted SC44-to45 rollback and commit, data/ACL conservation, actual
+consumer admission and six catalog-tamper refusals pass. Current successor has
+35 new functions,14 runtime interfaces,1 operator interface and46 replacements;
+there are no additional tables versus the existing draft. Full fingerprint is
+2a7842427eaa64caf9dbca0dd67f4a05a8f2bac084db7d7071605b802409a2d0;
+compact fingerprint: eca426bb92fc4c5bd7b357ac8e5169a86f4b6c1efc80830f6d5e697143369708.
+Receipt gml-unstarted-commit-722430485fa1/proof/result.json SHA256
+b53cf6b967e79d5bce3912b4c2d9f3d2934d5fcbc25253b5cc4c3740fcc264ce.
+The first container lacked a published loopback port and stopped before SQL;
+its evidence is retained, not counted as a migration failure or pass.
+
+Actual Linux SIGKILL before comparison registration, natural150-second phase
+expiry and new-worker takeover now pass. One original report remains readable;
+seven simulated model stages run once, only the target supplier is dispatched,
+and the empty comparison seal uses actual registration/publication time. Saved
+read/owner isolation, idempotent replay and unchanged original clocks pass.
+Independent SQL confirms two claims, one terminal completion, one attempt/complete
+success,139700 synthetic units and zero held risk. Request
+f3b66dda-3326-47b7-a859-0e3039fe51ec; evidence directory
+gml-unstarted-worker-f0794a2c4f11. Result SHA256
+bfb8cc7bb45b1d57504fc54a91673ac322263c55fc57859b3030ba680e7eab70;
+fresh readback07bb0fbfe26fb1bf21e7bee7f92ecb0e4e8892df7e30d083e3b746082527a296.
+A supplemental reader's f-string failed before SQL; corrected read-only verification
+passed without regeneration. Setup/typing and network-retirement naming failures
+remain recorded; all task databases are stopped and only empty owned networks
+were removed. This proves comparison-phase recovery, not pre-root target expiry,
+whole-product expiry, fresh reauthentication, supplier quality or production C.
+The pre-root source-timeout boundary is now verified without changing runtime
+budgets. Collection already stops at120 seconds, preserving30 seconds inside
+its150-second phase for closure. Three new paired-boundary cases plus10 existing
+expiry cases pass: ordinary source timeout can continue within that reserve;
+full phase exhaustion cannot borrow protected future headroom or reset deadlines.
+In one fresh1CPU/2GiB Linux run, the real10-second HTTP timeout was followed by an
+injected delayed handoff at135.050 seconds, within the original completion reserve.
+The whole worker then saved one readable complete report: seven simulated model
+stages once, two supplier dispatches, one attempt/success,139700 synthetic units,
+zero held risk, one claim and no takeover. Saved read/no-store, owner refusal and
+replay pass. Fresh read-only SQL verifies the actual missing-source seal, original
+inventory/deadline, report and counters without missing-field defaults.
+Evidence: gml-target-timeout-e2729c05e095/fixture/running-expiry-result.json SHA256
+5c1797b25f712f7c77735004dc0a9a352c03e011ddfbb11383867e80d7a68de2;
+independent readbackd6ef978a624b4d91734a1f5be768ebcd87b6c674e081341bfd17560e583215a9.
+Scoped Ruff/format, new-unit typing and host-controller typing pass. The exploratory
+strict check of previously untyped verifier modules remains unpassed with92 errors,
+outside the configured src/tests gate; no suppression or type configuration changed.
+Original edit-preflight/format/import-root failures remain in verification-notes.json.
+All containers stopped, only the empty owned network retired, evidence retained.
+This proves bounded source failure and completion, not pre-root process-loss recovery
+beyond the whole phase or whole-product expiry.
+
+Fresh authentication now passes both sealed-target and sealed-comparison Linux
+process-loss cases. A synthetic revoked session returns401; the normal endpoint
+reattaches a valid session to the same request. Each case keeps sealed evidence,
+original plan/clocks, two claims and exactly one reauthorization/completion. Seven
+simulated model calls and two supplier calls occur once each; saved reads/no-store,
+owner404 and replay pass. Independent read-only SQL before shutdown verifies one
+attempt/complete success,139700 synthetic units and zero held risk per case.
+Receipts use fixture/commercial-restart-result.json:
+
+- gml-target-auth-53b18c27dce4: d1695001292f628a17f5adc6d504b3e6cb0a8400c0866a66faf06935372edda5;
+  fresh readback8473b5c443e41310df0410c4d50a125131bb3b5178ef872ecd9267a4fedcd6cb.
+- gml-commercial-auth-b4238c3b0271: 478199ba65acb3405c00d25ec6bb2a4efeff0b33db12abcfcaee792550aad41d;
+  fresh readbackf8cdf06c47e12bd16a347336ae956de999ecb815724418a05d507d95d3ee3326.
+
+Three-verifier Ruff/format and host-controller typing pass. The initial container
+omitted its expected synthetic admin, failing before product SQL; its logs and
+empty-network guard failure remain, along with corrected mapped-file/format issues,
+in the comparison directory's verification-notes.json. All task containers stopped;
+only empty owned networks were removed. Runtime/schema/permissions did not change.
+Whole-product natural expiry now has a bounded same-database receipt in
+gml-product-deadline-ca059ffdc31c. The app was killed after both commercial seals;
+the original09:21:15.609443UTC deadline elapsed naturally with no running app or
+clock edits. Normal startup maintenance closed the task as partial, cancelled only
+unstarted stages, released input/worker/holds and retained original artifacts,
+seals and plan. Independent SQL/model readback verifies one paid attempt, zero
+complete successes,39700 synthetic units and zero held/active model occupancy.
+The original driver stopped on a verifier defect: counts()[4] counts retained
+automatic plans, not complete successes; expecting zero after a saved partial
+was wrong. The corrected assertion retains one plan. Its original failure and
+terminal readback remain; no report was regenerated or product rule changed.
+Fresh read-only cross-check before database shutdown independently passed:
+independent-final-validation.json SHA256
+6b0914726e1a9682f24abe438ac82e835d6e1a6e21fe7d0842f71d5065323dc6;
+post-auth-tail snapshot514699995a27edab82689bcbd1eb0632c9dae79e5d05aba273bddae39c996f82.
+Only the unexecuted authentication tail was supplemented on the same frozen app:
+expired task/report reads and a shape-valid resubmission returned401 with unchanged
+state and no new model/source boundary. The old CSRF token died with the driver;
+valid-CSRF exact replay and a fresh-session saved HTTP read are NOT VERIFIED by
+this case. Earlier separately scoped authentication/read receipts remain valid.
+Tail log SHA256473a9877ecfde21c285478e7859e89b7982dd282b7226f0a5419e410ce85faad.
+Its module-entry, strict-JSON-input and overlong synthetic-CSRF setup failures
+remain in the preceding tail logs. The database is stopped; only its independently
+verified empty network was retired. All seven task/component containers and logs
+remain. No production, real supplier or real model operation occurred.
+
+Startup preparation is separate from that expiry result. Earlier batch
+4bafc470836c failed its unchanged30-second HTTP guard with zero jobs; it remains
+failed and stopped. The frozen Linux-local overlay reused existing dependencies,
+verified2268 source files, and passed the expiry batch's three original30-second
+starts at20.56/20.21/17.08seconds. Windows-mounted cold/warm imports32.98/25.18seconds
+and two Linux imports18.56/26.85seconds are limited diagnostic samples, not capacity.
+The first overlay build's registry-metadata TLS failure is retained. A separate
+at-most60-second readiness candidate now uses real ASGI readiness and process/fatal
+checks with one preparation clock. Its12 component tests pass on Windows/Linux;
+eight snapshot checks and scoped formatting/typing pass. The final session-endpoint
+label correction was rechecked on Windows. HTTP200 from the session endpoint does
+not prove authenticated access. This candidate was NOT used by the frozen expiry
+batch and changes no product/session/model/PDF deadline or production setting.
+
+New Web/PDF readers and final plan/cost remain open, after the October28 production
+fault repairs. Native browser reauthentication is not claimed by these HTTP proofs.
+Production stays SC44/C inactive; no new material CI or production adoption occurred.
+
 ### October24 bounded source follow-up
 
 After this Steam News delivery, first verify the reported Steam review endpoint
@@ -2950,6 +4237,888 @@ automatic plan before C's normal-flow/live adoption; probe permission does not
 expand production allowance. E retains the existing Goal's separate boundary.
 No new provider call, purchase, production adoption or additional CI is implied.
 
+### October28 SC46 successor reconciliation
+
+The commercial draft now follows adopted SC45/r6po0076 as SC46/r6gc0077,
+reconciled by clean fast-forward to ea8efb49 and literal conflict resolution.
+Owned stashes04788468/c5d68ab4 remain;198 non-overlapping draft paths matched
+their saved bytes. SC45 refusal/result projection, management, retained rows
+and immutable audit protections are preserved. A compatibility gap was fixed:
+durable evidence-refusal recording now admits SC46 after exact catalog validation,
+rather than silently omitting its receipt.
+
+Restricted capture/rollback and a second fresh install pass. Full/compact
+fingerprints are3d5392fbd6b2190b838fb27c92dc67108e50c6732dca558c7fe7f44ecb7dfd7a /
+bebc3b3cb1d7edcf4a0536c3b86eec14608bc2a5b59de0810896b715a6e3da32.
+The five inherited outcome/refusal functions retain exact definitions, owners,
+settings and ACLs. Old data/ACL conservation, consumer admission, runtime/operator
+separation and six catalog-tamper refusals pass. The first capture failed because
+the verifier resolved a schema-qualified function under the migration login;
+a catalog-only lookup fixed it without granting privileges. Its rollback/log
+remain. Proof receipt SHA256:
+d0030edfe59d5a9fc778d4c1be27015586fd9b3c17444d9410dcdf5055db2c8e.
+
+Focused regression returned177 passed/one stale capability-count failure;
+the corrected six-case target passed. Ruff passed226 changed Python files and
+focused mypy passed11 files; original fixture-selection mistakes remain logged.
+A fresh SC46 normal-worker pair passes normal and all-commercial-source-failed
+cases, including HTTP saved reading/no-store, owner404 and no-work replay.
+The latter keeps independent evidence and verified news absence, not a fabricated
+all-source success. Independent typed-attempt/daily-usage readback verifies two
+saved complete results, two product attempts,12 settled synthetic model stages,
+239400 simulated usd_nano spent and zero held/worker slots. Its initial
+all-stages-settled assertion and later wrong total-row premise are preserved:
+two uninvoked news stages have null actual fees, both cases share one daily row,
+and seeded reports are outside these attempts. No product rule changed or report
+was regenerated. Corrected receipt SHA256:
+c5d932686cd53b32e9ba1f426cd2f123159d068f6e8c2849b44c6e57e9fc924e.
+
+Evidence is in gml-c-sc46-reconcile-e17227c3671d. Four task containers are stopped,
+logs retained and their empty owned networks removed. Prior partial/failure,
+process-loss and expiry proofs retain their exact older draft/version limits;
+this pair does not repeat OS restart, browser/PDF, capacity or live quality.
+C is inactive; production and live calls were unchanged. The independent
+commercial-reader boundary now preserves a sealed target when the planned later
+comparison has no saved result, without requiring news/strategic model output.
+Every planned slot remains explicit; missing bytes mean not_saved, not proven
+absence, failure or ongoing execution. Original/account/request/plan hashes,
+independent B custody, current read checks and separate Web/PDF purpose/custody
+remain required. Reading cannot grant dispatch or change fees/full-success counts.
+Twenty-two new offline cases pass, including incomplete later stages, source
+failures, changed custody/seals, expiry and access checks. Ruff/format and focused
+two-file mypy pass. The initial mypy invocation omitted the existing integration
+fixture import directory; its four import errors and corrected result remain in
+the same evidence directory. No product rule was relaxed.
+The report-owned SQL capture and private GET commercial endpoint are now wired,
+including detached validation and final owner/content/custody recapture. Older
+schemas read the owned original without querying absent commercial tables; the
+strict full-inventory strategy reader is unchanged. The reader adds one restricted
+runtime function, bringing SC46 to36 new functions (15 runtime,1 operator and20
+internal). Its fresh restricted installation/rollback, inherited guard and ACL/data
+conservation, consumer admission and six altered-catalog refusals pass. This
+reader-stage capture precedes the country-field fingerprints recorded below:
+5e1f9084031aa1c82f105f7a906034ea6a51f7d15cde972303ff62e849166de8 /
+c7c7243707f29f95275debc886931a1f28468b9a555c0f92d149ab13df918fb7.
+Receipt: reader-proof/result.json, SHA256
+9b937f176adcf58ae65a65de92a271641a54d09fc2bb046e241e5898646cd516.
+
+Twenty-one service/repository and six endpoint cases pass;19 existing news cases
+also pass. A192-case affected regression retained191 passes and a stale route-count
+failure; updating the expected count for the added GET passed its exact target.
+Nine-file Ruff/format and six-file focused mypy pass. The minimal native reader
+proof has44 SQL operations covering absent/unsealed later phases, retained target,
+wrong owner, deleted original, changed request, missing plan and authentication.
+The same-account two-case full worker rerun validates actual B custody through the
+commercial endpoint, source-failure material, no-store, owner404 and no-work replay.
+Independent readback confirms two complete reports/two attempts,12 settled simulated
+model stages,239400 simulated usd_nano, null actuals for uninvoked news stages and
+zero held/worker slots. Receipt: reader-worker-independent.json, SHA256
+91b3d2d685c5e14b2ac72bd8e33c67808a72974174008ac2858df4fe187fa550.
+These cases do not replace prior partial/failure or OS-restart evidence.
+
+All evidence remains in the same directory. The initial host bootstrap had no
+published loopback port and stopped before connection; the existing network-isolated
+Linux path completed the proof. A read-only verifier first used the wrong Alembic
+table name; catalog/source lookup corrected it to public.gmi_alembic_version before
+the successful snapshot, without writes or regeneration. Those failures, the route
+assertion and exact-edit readback premise errors remain recorded. All new databases
+are stopped, logs retained and owned empty networks removed.
+
+The commercial Web/PDF reader now adds a separately bound scale/play-investment
+chapter for retained material, while historical reports keep their original
+chapter count. Four qualified supplier estimates retain distinct units, displayed
+precision and exact linked evidence; unverified currency is not displayed as money.
+Descriptions remain labelled short source text. Missing later phases, ordinary
+source failure, uncertain reading and current purpose/custody restrictions are
+distinct. Neither reading nor export dispatches research or changes full-success
+accounting. PDF release recaptures owner/session, original bytes and phase seals;
+changed/deleted/cancelled or foreign material is refused. Contents and product
+copy now reflect actual saved additions rather than a fixed fourteen-chapter claim.
+
+Focused PDF/publication/release/pagination checks passed36 cases; the three
+absence cases were then strengthened to render actual failed/missing/legacy PDFs
+and passed again. The affected frontend group passed45 cases, followed by six
+reader cases after clearer target/reference labels; counts overlap. TypeScript,
+focused four-file mypy and affected Ruff/format pass. The normal English/Simplified/
+Traditional synthetic PDFs have18/19/19 pages; all56 rendered pages were inspected,
+including contents, commercial material, exact values and appendix links.
+Failed/missing commercial pages were separately inspected; independent base
+content remains readable. These samples are offline fixtures, not live report
+quality or production acceptance.
+
+The initial dynamic contents copy raised KeyError(count), fixed by supplying the
+count to the existing translation formatter. Earlier fixture/route expectation,
+strict-typing invocation, local binding-name, formatting and exact-edit readback
+errors are preserved with corrected results. Poppler argument and temporary-path
+preparation errors were corrected before rendering; no product rule or provider
+limit changed. Evidence: gml-c-commercial-reader-1a10bde89933425f94fc7a95dbfa607d,
+including final-commercial-pdf.xml, absence-readable.xml, commercial-labels-vitest.json
+and the PDF/image files. Formatting-only AST fingerprints matched before the later
+explicit failure-label improvement. Browser preparation is open at loopback20813;
+actual100% confirmation is pending, so real-zoom/keyboard/reflow/theme acceptance
+is not claimed. Final plan/cost/rights, coherent Git/CI, production and normal-flow
+adoption remain. C is inactive; no live calls or production changes ran.
+
+The [selected country-field decision](report-content-and-source-capabilities.md#october28-selected-audience-field-decision)
+now joins versioned v2 target/comparison requests, receipts, retained SQL binding,
+purpose-gated reading, numeric semantics and three-language Web/PDF presentation.
+Existing v1 request/snapshot bytes remain unchanged. At most10 supplied percentages
+retain exact decimals, source positions and whole/item gaps; missing countries are
+not zero and no normalized remainder or overlap measurement is invented. Body
+tables use a0–100% bar scale and two decimals; linked evidence retains exact values.
+The game title repeats with the PDF table if it moves to a new page. Country
+composition with language coverage and the rest of C remain separate unfinished work.
+
+Earlier component81/33 passes remain. The357-case request/contract run retained356
+passes and one incorrect whole-budget equality premise: the new contract correctly
+changes the bound plan hash. The corrected12 cases pass, followed by91 transport/
+comparison,206 semantics and21 final semantic cases (overlapping counts). Native
+country proof covers12 records and11 tamper refusals. Its first SQL CASE syntax
+failure rolled back; the second independent reader incorrectly compared equivalent
+UTC spellings. Corrected read-only comparison passed on the same12 saved records,
+without regeneration. Component/type/static failures and corrected results remain.
+
+The current full/compact SC46 catalog fingerprints supersede the reader capture:
+2f2e88e3fc7f6e4fa8d6894166e2d3573438a42f8644599dc27a00276cb53edc /
+348bbcfc839633e07b6ef556bde4fd14c13aa1fe635c077322076d1414fc7209.
+Only five existing function bodies changed for v2 country binding; this addition
+changes no relation, column, constraint, index, policy, ACL or interface grant.
+A fresh full restricted install/rollback, old-row/SC45-guard conservation, consumer
+admission, direct-access refusals and six altered-catalog refusals pass. The first
+calibration lacked a read-only frontend fixture mount and stopped before SC46;
+the corrected calibration and independent full proof pass. These are catalog/
+interface proofs; whole-worker recovery and live quality retain separate gates.
+
+One additional normal whole-worker case uses the exact v2 country draft. Target
+US25.125%/CN0% survives; a comparison total of110% rejects only its country field
+and preserves all four qualified commercial metrics. Normal saved HTTP reading,
+owner denial and duplicate replay pass. Independent stored-model/accounting
+readback confirms one complete report/one product attempt, seven settled simulated
+model stages, two finished source claims, USD0.000139700 simulated actual cost,
+zero held risk, cleared inputs and released worker. No success property is assumed
+to be persisted: the typed ProductAttempt and reconstructed DailyUsage agree.
+This adds no v2 process-kill, capacity or live-provider claim. Evidence is retained
+in gml-country-worker-d8bf00994437/worker/result.json and independent-readback.json;
+its database is stopped and its owned empty network removed.
+
+PDF fixture construction initially used Python-mode validation for JSON arrays;
+all11 new cases failed before the intended validators. JSON-mode construction
+corrected this and exposed the same false-positive premise in seven existing
+negative cases; those now assert actual content failures. The18 affected cases
+pass. Three final language PDFs pass after the game-title refinement; all six
+changed body/appendix pages were visually inspected. Four gap cases pass after
+the English exclusion-copy correction. Frontend40 affected cases pass, with13
+country cases repeated after that copy change. TypeScript/build and final five-file
+Ruff/format/strict mypy pass. The final long-line failure was formatting-only and
+is retained; the build's existing large-chunk warning was not suppressed.
+
+Evidence remains in gml-c-commercial-reader-1a10bde89933425f94fc7a95dbfa607d:
+country-*.xml, country-native-01/02.json and country-native-readback-03.json.
+Final page images are in gml-c-country-pdf-03. Full native proof is
+gml-country-sc46-832b70c71344/proof/result.json; failed/corrected calibration remains
+in gml-country-sc46-804dec7e8ec7 and gml-country-sc46-7009c6db5c38. All three
+databases are stopped, logs retained and their owned empty networks removed.
+The commercial reader's Chrome100% confirmation at20813 and same-tab200% remain
+pending; synthetic PDF evidence does not replace browser acceptance. No live
+source/model call, production change, additional fee allowance, Git delivery or
+actual CI is claimed for this draft.
+
+The selected IGDB language projection now has an explicit opt-in query/use/hash
+wrapper, preserving the old profile and C identity bytes. Missing, malformed,
+foreign, conflicting and oversized relations have bounded outcomes; independent
+valid rows survive. Only supplied support-type names determine interface/subtitle/
+audio coverage, with no unsupported-language or platform inference. The first
+focused run passes121 cases across new language and existing identity/profile
+owners. Four added same-language/multiple-type and authority/retention cases bring
+the language owner to51 passing cases; the two runs overlap. Final three-file
+Ruff, format and strict mypy pass. The initial long-line/format failures and the
+interpreter preflight's incorrect distribution-name lookup are retained as
+verification errors; the corrected preflight checks the actual editable package.
+An exact-edit postcheck also initially misclassified a successful documentation
+insertion because its replacement retained the old literal; immediate readback
+confirmed the intended bytes, and the helper now rejects that shape before write.
+Evidence is language-projection-01/02.xml in the same reader artifact directory.
+The opt-in language collection path now binds CompetitionPlan v8 to exact query,
+authority and four existing IGDB call receipts. It retains a compact identity-bound
+language projection in CompetitionBundle v6 (v4/v5 remain the C/commercial
+wrappers), without changing legacy profile/identity bytes or adding source calls.
+The existing fair scheduler, token cleanup, current permission and publication
+checks remain in force. Missing/malformed/oversized language fields and ordinary
+candidate failure preserve independent base/profile/history evidence; unknown
+transport, receipt-write failure, cancellation and uncertain cleanup retain their
+original execution/fee protections.
+
+The final affected graph run passes194 cases, including21 new language cases;
+these overlap earlier owner checks. Nine-file Ruff/format/strict mypy pass after
+correcting a reused typed loop variable and a test-only long line. The initial
+fixture failure incorrectly assumed game100 instead of the bound fixture target;
+its valid identity rejection remains recorded. Exact-edit prechecks refused two
+replacement shapes before writing; a separate removal postcheck was corrected
+by immediate full-block readback. Evidence is language-collection-01/02/03.xml
+in the same reader artifact directory. This collection checkpoint adds no
+database, production, live-source/model or delivery operation.
+
+Automatic V8 policy now selects language only through an explicit optional
+contract; omission preserves existing policy/query bytes. Target/candidate plans
+keep source-call inventory, execution deadlines, owner/request binding and risk
+bounds. Saved B-to-C input checks require the matching v6 bundle for that plan;
+legacy-bundle substitution and changed custody are refused. Saved-report lookup
+recognizes the language base as competition routing, not as an original; that
+lookup is still untrusted and grants no release authority. The affected242-case
+run passes;22 language-specific cases were repeated after a fixture type-narrowing
+assertion. Five-file Ruff/format/strict mypy pass. Initial test errors queried a
+policy-only property on the plan, assumed array-prefix receipt preservation and
+used Python strict validation on decoded JSON; corrected checks use the actual
+owner, call-ID matching and JSON validation. A test-only mypy invocation lacked
+the source roots; the corrected five-file invocation passed. Evidence is
+language-automatic-01..05.xml in the same artifact directory.
+
+The next language SQL guard now independently binds the exact query, identity,
+profile use, observation time, canonical content and bounded coverage envelope.
+Thirty-one affected unit checks and scoped Ruff/format/strict mypy pass; initial
+style failures were corrected by exact edits. The networkless PostgreSQL proof
+passes35 operations, including24 rejected tampering/version/bounds cases and a
+separate definition/graph readback. Evidence: language-sql-unit-01.xml in the
+reader artifacts and gml-language-custody-50c45d9de51d/result-01.json. That database
+is stopped; logs remain, and no dedicated Docker network was created. This is a
+pure successor-guard proof, not full product admission or saved-report release.
+The guards are now wired into the unpublished SC46 installer, including explicit
+V8 policy/plan selection, exact expanded query receipts, candidate derivation,
+publication and saved collection/reference routing. Historical migration files,
+owner/request/fee binding, fixed execution clocks and source-call counts are
+unchanged. The current full/compact catalog fingerprints are
+`e6b988b71efb855b8809f28c0fd83e7ab4de068a7d51f976a8966c1359d4e8d4` and
+`3a82e6586b5332db5fe2c750d67108cf4d4cf6cb1e72e8eef87c962224f6f04e`.
+The final networkless restricted installation proof passes12 named groups:
+rollback and commit, exact inherited SC45 guards, prior data/function ACL
+conservation, all consumer admissions, runtime permission refusal, six catalog
+mutations, and four language on/off × country V1/V2 combinations. The latter
+compare installed SQL and Python derivation, exact query text, fresh continuing
+policy/finite-plan admission, expired-policy refusal and changed custody refusal.
+The successor has36 new functions (15 runtime and one operator interface) and51
+replacements including the inventory helper; this language increment adds no
+function or grant. Independent final SQL readback confirms r6gc0077, zero policy
+and collection rows, and no adopted supplier allowance. This is not a complete
+language-enabled worker or final semantic-reader proof.
+
+Evidence is in the task-local `gml-language-sc46-bd67c670e2cb/proof/result.json`,
+its catalog/readback/code-identity receipts and retained logs. Calibration
+`c67721adf36b` proved exact rollback first. Initial batch `279da850a25c` retained
+both a pre-SQL missing-PYTHONPATH launch and the installer failure caused by
+PostgreSQL's normalized `$function$` delimiter; exact body-tail matching replaces
+the delimiter assumption, and all50 transformations match native SC45 definitions.
+Batch `1ceb34d51bb7` reached installation/consumer checks but its added reader used
+an expired fixture for current admission. Corrected read-only checks passed on
+that same database, followed by the final fresh installation proof. Historical
+fixture bytes were not renewed; current synthetic admission and historical
+saved derivation use separate clocks. All task databases are stopped; their
+owned empty networks are removed, with failed and successful evidence retained.
+
+The affected routing45, delimiter3, comparison39 and catalog21 unit checks pass;
+these counts overlap earlier checks. Scoped Ruff/format and six-file strict mypy
+pass. A formatting postcheck matched an already-existing second identical SQL
+line; broader unique-context readback proved only the intended edit, and final
+format verification passed. Evidence is language-routing-01.xml,
+language-routing-delimiter-02.xml, language-comparison-03.xml and
+language-catalog-04.xml in the existing reader artifact directory.
+
+The material-headroom follow-up adds ten cases;82 affected checks pass. A
+three-profile transport fixture retains192 relations per source and still saves/
+reopens valid analysis when the language field alone exceeds128KiB. A detached
+four-profile commercial/news graph with192 long multibyte relations per profile
+saves550,393 bytes, below the unchanged1MiB cap. Actual metered-request construction
+with fake responses produces72,875/75,648 input bytes and88,905/88,900 complete JSON
+bytes; truncation stays disabled and both synthetic fees settle. These are sampled
+headroom observations, not maximum aggregate/output or real token-usage proof.
+At that headroom checkpoint language rows were retained but absent from semantic
+input, so it did not accept the final audience analysis or budget. The full-input
+cost reservation was unchanged, not replaced by a byte/token estimate. No policy
+activation or whole language-enabled worker pass was claimed.
+
+This exercise reproduced37,056 rich comparisons for192 language rows. The
+conflict check now indexes identities once and preserves all-sides refusal,
+duplicate/language/type precedence and source ordering. A deterministic regression
+bounds the same case to384 comparisons; reversed mixed-conflict checks also pass.
+The same two full-list combined tests fell from10.084/9.792s to3.303/3.432s with
+identical measured byte sizes. These single Windows runs are not Render capacity
+or provider latency evidence. Three-file Ruff/format/strict mypy pass. No schema,
+permission, response limit, timeout, fee or source-call cap changed.
+Evidence: `material-headroom-summary.json`, `material-conflict-after-05.xml`,
+the before-comparison failure and prior headroom/combined XMLs in the same reader
+directory. Initial fixture count/strict-tuple mistakes, style fixes and the
+test-only mypy invocation missing its source root remain recorded. Full saved
+semantic release, worst-case combined bounds and audience/Web/PDF acceptance
+remained required at that checkpoint; no production, live provider/model, Git
+delivery or new CI was claimed.
+
+The language semantic path now includes all permitted valid relations, exact
+source positions, subject binding and separate interface/subtitle/audio meanings.
+Identical displayed facts share text while retaining every original position;
+original rows and identities are unchanged. Missing fields remain unknown, and
+country shares do not infer language demand. Model/Web/PDF permission and actual
+retention are checked independently. Synthetic two-role generation saves and
+reopens cited language analysis without new collection. The affected run passes99
+cases; a later23-case run overlaps22 and adds the remaining-boundary check. Scoped
+six-file Ruff/format/strict mypy pass. The initial over-limit repeated-text case
+and the verifier's wrong empty-ledger premise remain in language-semantic-01.xml
+and language-boundary-03.xml; corrected evidence is language-semantic-02/04.xml.
+
+The bounded aggregate comparison preserves source positions and current guards.
+The first four cases pass in capacity-candidates-08.xml; the added numeric-proof
+case passes in capacity-numeric-09.xml. Final Ruff/format/strict mypy pass. Earlier
+fixture/type-check failures and the corrected two test-only long lines remain
+recorded. These are synthetic byte measurements, not model-quality acceptance.
+
+| Retained subjects / draft | Synthesis UTF-8 bytes | Review UTF-8 bytes | Full synthesis / review JSON bytes | Saved semantic bytes / current read |
+| --- | ---: | ---: | --- | --- |
+| 4 / brief | 469,870 | 472,643 | 827,370 / 827,364 | 546,073 / pass |
+| 6 / brief | 679,834 | 682,607 | 1,209,138 / 1,209,132 | 794,807 / pass |
+| 6 / 16 findings across all 14 chapters | 679,834 | 713,428 | 1,209,138 / 1,260,665 | 891,161 / pass |
+| 6 / all three-language text fields at schema maxima | 679,834 | 1,763,188 | 1,209,138 / 3,212,441 | 2,990,681 / refused by current 1 MiB read guard |
+
+The six-subject input retains1,152 long language relations and117 evidence items;
+its saved bundle is774,794 bytes. Thus512 KiB synthesis is insufficient for this
+supported shape. The added16-finding numeric case has a58,099-byte model draft,
+923,908-byte review input and1,557,449-byte review wire; its evidence/proof-bound
+saved object is1,285,913 bytes and the unchanged1 MiB reader correctly refuses it.
+This demonstrates a save-bound gap independently of the schema-max stress draft.
+The full wire includes actual request-template prompts/schema/envelope and ASCII
+JSON escaping, not only UTF-8 input. Neither sample proves model-output token
+reachability or the maximum size of every legal proof graph.
+
+The user explicitly permits larger limits when1 MiB is insufficient, prioritizing
+report quality. One MiB is a measured candidate, not a product-quality ceiling.
+Do not discard source rows, citations or validated analysis to meet an arbitrary
+byte target. Choose coordinated versioned synthesis/review/wire/save boundaries,
+validate them through actual generation and saved release, then test the affected
+resource/SQL path. Retain finite guards and explicit over-limit outcomes. Historical
+plans/hashes stay unchanged; source permissions, calls, concurrency and fee reserves
+are separate limits. At that measurement point, runtime and production limits
+were unchanged; the bounded implementation checkpoint follows below.
+
+Two sequential networkless Linux cases used the existing approved image with
+1 CPU/2 GiB: concise all-chapter saved reading and numeric-proof construction.
+Both pass with zero OOM events; build/validation times are21.91/17.48 seconds and
+process peak RSS280,948/241,548 KiB. Whole pytest times54.44/39.94 seconds include
+imports; the numeric case stops at the old byte guard, so these are not throughput
+comparisons. Linux RSS and cgroup charge peaks are separate measures, neither is
+virtual address space. Read-only Windows mounts are not Render's filesystem.
+Both containers stopped; no network was created. SQL publication, larger-payload
+reopen, concurrent research/reading/PDF and hosted capacity remain unverified.
+
+Current [model limits](https://developers.openai.com/api/docs/models/gpt-6-luna),
+[pricing](https://developers.openai.com/api/docs/pricing) and
+[cache defaults](https://developers.openai.com/api/docs/guides/prompt-caching#cache-lifetime)
+were checked on October29. Existing922,000 input tokens,16,384/8,192 output tokens
+and conservative250/750 nano-USD token rates bound the two roles at USD0.479432;
+reserved risk is not expected consumption. Exact sample tokens remain unknown
+(tiktoken absent); bytes are not tokens. Final C phase costs remain open.
+Receipts in the same reader directory preserve both scopes and failures:
+c-capacity-candidates.json SHA256
+9e4983ff1ad6941d0327707a3ccf39999ca6f3f66fa8746c2421fc09c73209e9;
+c-capacity-followup-10.json SHA256
+987467fa01e141bbc1f87d96b2e61c12235ecb232421edf524d225ff27edcfd4.
+
+The subsequent Python candidate uses strategic-plan-v4 with coordinated2 MiB
+synthesis,4 MiB review,16 MiB wire and8 MiB saved-commercial limits. The wire
+bound includes JSON escaping and protocol overhead; it is not a token allowance.
+Version-specific parsing, exact plan/source/hash binding and old1 MiB limits are
+preserved. The two model roles, token bounds, USD0.479432 risk and270-second stage
+budget are unchanged. Source rows and validated findings are not trimmed.
+Generation/provider80 cases,27 reused reader passes and207 affected reader/cost/
+plan cases pass. Two initial failures were test-premise errors (a source clock
+and a mock without a typed plan); their observations and corrections are retained,
+with the later loss of raw temporary evidence recorded below.
+Scoped Ruff/format and strict typing pass. In the existing networkless1 CPU/2 GiB
+Linux image, all18 new runtime cases pass: requests1,209,086/1,557,398 bytes,
+saved1,287,531 bytes,16 accepted findings and two simulated calls. Whole pytest
+elapsed49.68 seconds; process peak RSS337,668 KiB and cgroup peak420,888,576 bytes
+remain distinct. No OOM occurred. This is single-process synthetic evidence,
+not real-model quality, SQL publication, HTTP/PDF overlap or hosted capacity.
+Receipt c-capacity-runtime-16.json in the same directory has SHA256
+0281ee6bb555833e8e7b48e690d00bff196ced200748cc20de01911e372ebcc8.
+The automatic Python/SQL path now selects v4 only for the explicit expanded C
+cost profile; existing plans and news-role limits remain unchanged. Whole-worker
+verification exposed a checkpoint that still required v3. It now compares the
+entire frozen model plan with the authorized automatic derivation, preserving
+request, source and fee binding instead of merely accepting another version.
+Restricted SC45-to-SC46 installation/rollback, conservation, consumer and
+catalog-refusal checks pass again in capacity-sql-verify-a2a05366fc34 after the
+canonical successor below. Six owner/language combinations match Python, with60
+altered plans refused. Compared with the earlier70cc6dcb8eaa catalog, only the
+canonical function body changes; tables, ACLs, owners and other functions match.
+After the final news-command repair below, current full/compact hashes are
+6021c13d5c3f06ac687467930708921c38e5f7f456d9b61b7a7ef5e3fecfcd3c and
+7fc47267e3767e4ab4355f94bf25f6f0a4e7d6cd2ded09242c8a0a5c541350f1.
+
+The actual offline BFF/background-worker/SQL path also passes independent
+save/reopen, replay, owner isolation and accounting checks for805,094-byte numeric
+and2,497,958-byte schema-stress artifacts. Each retains16 accepted findings and
+192 language rows for each of two subjects, one product attempt/complete result,
+settled simulated fees and zero held risk. The larger artifact's SHA256 is
+21571dcdc9ab7412bcafd7ed5af095a0e86facd5fcd97587a8f415cb4e335197.
+Schema stress exercises legal field maxima, not actual model token reachability
+or report quality. Both runs used the same bounded1 CPU/2 GiB isolated Linux
+application and PostgreSQL fixture, with no live calls or OOM. They do not prove
+multiple-worker, Web/PDF overlap or hosted capacity.
+
+The October29 timeout follow-up preserves earlier failures. The f86a472bb119
+polling response/final state and6d869f71b70b polling cause remain unknown; the
+8998a10dcda3 bind-mounted source-read OSError also remains unexplained. The
+e7e9dcb3d283 renewal recovered within its lease. Later7c24d8e5d760/4fc5b8338e26
+runs captured status503/SQLSTATE55P03 while the same account's news-cost
+transaction held its user-row lock. In4fc, a1.71-second preflight combined product
+binding and fee/input checks, exceeding the status reader's unchanged1-second
+lock wait. Test teardown then cancelled the worker; that is not evidence of an
+independent product cancellation. Its actual attempt JSON showed incomplete,
+held734,508,000 and spent79,700 simulated nano-USD, not complete success.
+
+Two bounded changes address avoidable work. A canonical-function successor
+handles valid scalar leaves in their parent call without altering bytes, ordering,
+depth, integer or size protections: actual PostgreSQL parity passes76 valid and11
+invalid inputs. Five-sample median function time falls31.206 to13.012 ms; this
+does not establish end-to-end improvement, and4fc still failed afterwards.
+The nonmutating news-cost preflight now releases its first account lock before
+the separate fee/input check. Neither returns a dispatch permit; actual dispatch
+still atomically repeats binding, fee and execution protections. No timeout,
+retry, fee limit or lease duration changed. Eighty-seven focused adapter/provider
+cases pass, including preflight failure and subsequent revocation; scoped Ruff,
+format and corrected strict typing pass. The initial typing failure is retained.
+
+Combined single-worker recovery proof cebc4c315e4d now passes with deliberate
+status-read and renewal lock conflicts. The accepted queued task survives503
+unchanged and is readable as the same task after release. Ten successful renewals
+retain the same worker/fence, each before the previously confirmed expiry
+(minimum remaining22.450318 seconds); exactly one claim and seven distinct model
+stage dispatches occur, with no takeover, expiry or duplicate. PostgreSQL logs
+contain only the two injected lock timeouts. The first status probe1fae29ab5ca1
+incorrectly expected a daily attempt before execution; the corrected readback
+explicitly verifies zero attempt rows and the positive queue-held reservation,
+without changing counting rules or treating missing fields as zero success.
+The final2,497,958-byte report saves/reopens with16 findings and all language rows,
+one complete attempt, simulated spend139,700 nano-USD and zero held risk.
+Its SHA256 is16e651d7c8c90caa2086d024b019e9871f6c7d5373374fe84fd053104c430c5b.
+This closes the bounded injected-lock recovery check on the amended offline
+version; it does not diagnose the uncaptured historical failures or prove
+multi-worker/PDF overlap, real-model quality or production capacity. Earlier60
+lease-loss/fence checks remain valid within their original scope.
+
+The later overlap diagnosis preserves11ce2aa7a02f/53afcfe7ed5b/e6c0eed27e73/
+0991d3f8cecb/16afbc6ab448 as failed reliability runs, even where reports completed.
+53af's one partial result remains unexplained: renewal recovered before expiry,
+so neither that renewal nor the concurrent catalog timeout is a proven cause.
+The other captured failures locate status/renewal blockers in owner-locked
+news admission or final publication; test teardown is separately identified.
+
+Three further bounded fixes preserve all guards: compact catalog admission hashes
+each complete row before aggregation (independent raw-row parity and tamper
+refusal); C publication batches existing restricted custody reads without new
+grants or a cache; language custody reuses the exact canonical envelope for its
+hash and byte count. The final change affects only one function body; all other
+catalog fields, ACLs and owners match the prior candidate. Publication reads fall
+from76 to58 queries in the observed transactions; these few observations are not
+a controlled throughput claim. Native proof afe7d8f18083 passes SC45 rollback,
+data/ACL conservation, successor consumers,60 altered-plan refusals and seven
+catalog-tamper refusals. Thirteen language boundary cases plus four independently
+computed byte counts preserve hash, UTF8, integer, depth and131072-byte limits.
+Focused snapshot checks pass122 cases (two inapplicable commercial-only skips);
+the final language/catalog checks pass34, with scoped static checks. Verifier
+role/cast and independent-readback mistakes are retained with their corrections.
+
+Final fault injection f3f0bf636831 passes: only the two deliberate database lock
+timeouts occur; eight successful renewals keep one worker/fence with at least
+22.415124 seconds of prior lease remaining, seven distinct calls, one complete
+2,497,958-byte saved/reopened artifact and zero held simulated risk.
+Two-worker overlap684baf6d0c62 passed without SQL/lock/statement errors, HTTP503,
+lease loss or duplicate dispatch; its31 renewals, complete saved reports and
+accounting remain valid. The subsequent PDF overlap0cab7bedafb8 nevertheless
+failed reliability: four55P03 lock timeouts occurred, with one complete and one
+partial report. Blockers were news fee checks reconstructing the same retained
+input twice while holding global execution/cost and owner locks. The partial
+retained its root, spent39700 simulated nano-USD and held0; it was not counted as
+complete. Captured C-preflight failure is a concrete clue, but missing request
+tags prevent an exact per-request causal claim. The older53af cause remains
+unknown. Passing successor runs do not erase either failed run.
+
+SC46 now reconstructs news input once, explicitly preserving the exact
+owner/attempt/operation link; the retained-input function still enforces live
+phase, lease, session, policy, stage state and custody. Atomic dispatch,
+settlement and unknown-risk handling remain intact. Independent raw-catalog
+comparison finds one function-body change and no ACL/owner/signature change.
+Native f29032f60f0b passes installation/rollback, data/permission conservation,
+60 altered-plan and seven catalog-tamper refusals. Scoped74 tests/static checks
+pass. Reader validation also replaces a Python per-character scan with an
+equivalent compiled character class: exhaustive Unicode and174 focused cases
+pass. Three same-byte pairs retain identical output and reduce median isolated
+parse/presentation time6.226 to3.992 seconds; this is not hosted throughput.
+
+PDF text accounting now applies the existing300000-character bound to the
+selected typed language, plus a900000-character retained three-language bound.
+Shared strings and raw dictionaries count fully; no translations or evidence are
+discarded. Forty-one focused cases preserve boundary rejection and round-trip
+content. Canonical/input/output/page,16-second render,192 MiB address-space,
+15-second CPU,24-second total and one-render protections remain unchanged.
+Failed fixture/measurement attempts1480/b5a/a3c are preserved, not PDF passes.
+
+Final same-condition overlap00e7b4e5d23e passes with two complete2,497,958-byte
+reports,16 findings and192 language rows per subject,14 unique simulated calls,
+26 successful renewals and no SQL errors,503, lease loss or duplicate dispatch.
+Independent typed readback confirms one complete attempt per report, spent139700
+and held0 each; execution overlaps70.076 seconds and the minimum previous-lease
+margin is24.212 seconds. Search, saved reopening, eight cross-owner404 refusals
+and no-fee replay pass. Two extreme-size strategy reads take6.27/7.52 seconds
+(previously12.22/12.46); this small sample is not a latency guarantee.
+English/simplified/traditional PDF render times are7.85/8.78/7.96 seconds,
+with66/100/100 pages, sampled CPU4.67/5.08/5.19 seconds and peak address space
+182083584 bytes. All three hashes match the already visually inspected PDFs.
+The fixture retains long synthetic content and one image with explicit language
+fallback; it does not prove live-model quality or all image-heavy reports.
+This is isolated product/model concurrency2 on1 CPU/2 GiB app and1 CPU/1 GiB
+database, not hosted6/3 acceptance. No timeout, retry, fee, lease, source or
+production setting was increased.
+
+Exact-command fault proof cf2ee9b3ef0e passes13 independent rollback cases:
+wrong owner/digest/amount, invalid stage order, missing product link, stale worker,
+cancel, wrong session, disabled fees, revoked policy, missing projection, expired
+operation and duplicate dispatch. Fee/attempt/execution rows remain unchanged;
+the normal worker then completes, settles, saves/reopens and rejects foreign
+reading. Earlier fixture failures04d/deca/86d/6e47 remain failures (wrong legacy
+root, overfilled synthetic account and obsolete phase-test expectations);
+416b used the wrong duplicate-error expectation and547e retained test locks
+across multiple injections, causing a status503. The corrected test separates
+rollback transactions; no product timeout, rejection rule or quota is weakened.
+This focused proof does not relabel the old full lifecycle harness as passed.
+
+The additional reader-timeout-closure-20261029/manifest.json in the same task
+attachment archive independently rehashes2697 files (214141472 bytes), including
+all these failures, final code, native proofs, PDFs and typed accounting.
+Manifest SHA256:
+de94b73c6ac56ab620b3a509d9c756386f4bfbfe1108ce85b5a2dffa4d47eb8b.
+Every backend source/tool/migration byte matches the final overlap identity.
+All task containers are stopped and their owned empty networks removed; the
+archive is outside Temp and original evidence remains preserved.
+
+After the user's C-drive cleanup, the old commercial-reader temporary directory,
+raw screenshots/XML and earlier container receipts were unavailable. Historical
+tool observations and hashes were retained, not reconstructed as original files.
+The affected capacity/native/whole-worker checks above were rerun; all new passes,
+failures, code snapshots and readbacks were hash-verified into task attachment
+c-capacity-4a79fd67c2d849acbbcfd751c0f811a1 outside Temp (154 evidence files).
+Its manifest-final.json SHA256 is
+84cd6fef0203d87855b76d5609101731b03fb99cd9b6873cf9c85adffef5f407.
+The later timeout-repair-20261029/manifest.json independently rehashes278 files,
+including failures, final readbacks and exact code; SHA256 is
+8c12c8f759cac0bd6bce719631fd3419e1539299c6bdf79791ffc0d8eaac5a00.
+The final timeout-overlap-closure-20261029/manifest.json independently rehashes
+413 files (253966649 bytes), including failed runs, corrected independent
+readbacks, final native/worker/overlap proofs and source snapshots. Its SHA256 is
+30515d6b6ced47f4253e4c1a6de63d0c394fbc4df667e57ee68361eacd193005.
+All task-owned test databases have stopped; their empty networks are removed.
+C is inactive. This is neither Git/CI delivery nor production adoption.
+
+The audience-reader draft joins the permission-closed language projection
+to owned capture, final recapture, the protected BFF and Web/PDF selection binding,
+independent of later model output. It retains exact identity, support types,
+omissions and source seals; denied purposes release no source rows. Original
+execution expiry grants no renewal, while current custody and owner/session
+guards still apply. Old bundles acquire no language claim. Native saved capture
+now passes82 operations, including four subjects with available or missing
+language fields after execution expiry, missing/unsealed B, expired or changed
+custody, owner/authentication refusal and unchanged stored rows. This component
+uses synthetic parent tables; the separate full SC46 installation below owns
+actual admission. Audience Web/PDF composition now joins country and language
+material only by exact subject identity, with independent source gaps, stable
+G/L evidence navigation and preserved old-report chapter counts. Focused Web
+coverage is62 distinct checks (49 existing plus13 final audience cases); TypeScript
+and build pass, retaining the existing bundle-size warning. PDF coverage is31
+distinct checks, with the seven audience cases rerun after the final pagination
+fix. All192 dense-fixture relations remain; measured records stay on one page
+and table headers repeat. English/simplified/traditional body, TOC and evidence
+pages were inspected; selected dense-table/appendix pages were inspected, not
+every unchanged PDF page. Scoped Ruff/format and11-owner typing pass.
+
+The first PDF fixtures used a string instead of a datetime, then retained ISO
+timestamps instead of the adapter's raw Unix input; their7/5 failures remain.
+Earlier type/import/query failures and the two observed pagination defects are
+retained in task attachment c-audience-reading-20261029. Its109 files/10451833
+bytes independently rehash; manifest SHA256:
+9995950612f9725a14d5a9c1e0e43ac1816667d0773969d5ed0d78c4bf628013.
+The subsequent audience reliability follow-up retains all failed batches.
+6713358f60e1 completed two reports but failed renewal with55P03; the transaction
+held the owner row across avoidable repeated reads. The same-transaction batch
+snapshot repair passes51 focused cases without changing lock/time budgets.
+db1ac2b40654 retains a57014 commercial snapshot timeout, two interrupted/partial
+results and a16.025-second traditional PDF timeout; its historical causal chain
+remains unknown. The no-PDF4304c69e4916 control passes two complete reports.
+The full e779f28bc36b overlap passes two complete reports,14 unique simulated
+calls,139700 nanoUSD per report and zero held risk. Its original verifier failed
+because it required a heartbeat after completed-job closure to be accepted.
+Corrected readback of the retained rows verifies one owner/fence, continuous
+accepted leases, completed terminal fence+1 and one correctly denied post-close
+heartbeat, with no expiry, takeover or duplicate dispatch. Eighteen positive/
+negative readback cases pass; the initial verifier and strict parsing failures
+remain. EN/CN/TW PDFs are154/189/189 pages at10.72/11.90/9.64 seconds; no SQL or
+HTTP500 error was observed. This is isolated product2/model2 evidence, not hosted6/3.
+Task attachment c-reader-reliability-20261029/final-checkpoint holds70 rehashed
+files; manifest22fe29ffb9e4961e73930f3d408823da92d7f307ca237f3c49b360e6e5d47f8c.
+Do not convert db1's unexplained historic failure into a pass.
+
+The user subsequently approved a concise appendix. Templatev33 retains all
+citation destinations, source/date/scope, important limitations, counterevidence
+and translation originals. Long originals can have labelled opening excerpts;
+technical IDs and repeated language relations remain in unchanged saved Evidence.
+The BFF builds an exact report/language/translation-revision URL from its configured
+public origin. It contains no token and grants no access; ordinary owner/session
+checks still apply. PDF links select the protected Evidence view without new work.
+Original-source links remain, with an explicit warning that their pages may change.
+Exports without a usable saved-evidence destination keep the full standalone appendix.
+
+Focused appendix coverage passes17 cases, including three-language preservation,
+safe/fallback URLs, complete reference targets and the observed orphan-citation
+regression. Five new route cases, TypeScript and scoped Ruff/format/typing pass.
+Protected PDF API feedback retains29 initial passes and12 fixture failures;13
+affected cases pass after correcting the mocks/explicit language selection.
+The earlier42 reader/PDF and13 commercial checks retain their scope. Final small
+dense PDFs shrink from41/42/42 to19/20/20 pages;192 language relations stay intact.
+Selected changed appendix pages were visually inspected. The language return-link
+orphan, isolated citation row and unnecessary blank final-page area were repaired.
+Internal PDF destinations independently resolve in both small and maximum samples.
+
+The final maximum-report PDF-only Linux check uses the same retained synthetic
+input,1 CPU/2 GiB and no network. EN/CN/TW shrink from154/189/189 to83/118/118 pages;
+final wall times are5.19/5.37/5.40 seconds. Earlier concise runs and their timings
+remain in the receipt; these are not production throughput or a new overlap run.
+PDF concurrency1,16-second wall,192 MiB address-space,15-second CPU and24-second
+overall guards remain unchanged. The containers exited without OOM and were removed;
+network-none created no network. Source data and prior failure evidence remain intact.
+Task attachment c-reader-reliability-20261029/concise-appendix independently rehashes
+220 files/50464914 bytes; manifest SHA256:
+5f21bc1155e095e9da63ea5e14b5f2e433578c536f07fc0594dd8a5f420612ec.
+This archive includes code, corrected and failed checks, PDFs and visual evidence
+outside Temp.
+
+Chrome20821 now passes user-confirmed100%/200%, EN/CN/TW, light/dark,
+keyboard evidence/return focus, independent source gaps and320/390/640 reflow.
+The200% receipt includes seven state checks, one verified native PNG and separately
+labelled JPEG visual support; capture/locator failures remain recorded. Exact
+Evidence preserves20.125 while the body displays20.13%, and source/permission/
+read failures keep independent material readable. The current11 frontend files
+and receipt are archived in c-reader-reliability-20261029/audience-200; manifest:
+53361cd8f770a96b420de3782a5df2c6224b57f044ac1a441de26fd78edc0229.
+Production PDF-to-web navigation is not verified. No provider/model/production
+action, Git delivery or material CI occurred. Final C content/plan/cost/rights
+still precede coherent Git/CI and C adoption.
+
+The selected play-structure projection passes40 offline cases (0.30s) and
+two-file strict typing/Ruff/format. It retains platform/mode/count uncertainty,
+rejects same-platform contradictions and foreign/duplicate rows, and preserves
+other valid rows. The pure64-row/64KiB component performs no I/O. Its eight-file
+checkpoint remains in c-reader-reliability-20261029/play-structure, SHA256:
+d3516da2989f96867d0a523680b0e879d402c457b31d23bf409beb15ff9631bb.
+
+The explicit profile-request-v2 and retained-envelope-v2 now bind these fields
+to the same /games query, exact identity, observation time, content hash and
+existing purpose/retention grant. V1 query/serialization remain unchanged; old
+grants and unrequested-field payloads cannot silently opt in.99 source/custody/
+legacy-collection cases pass, with scoped Ruff/format and source-plus-test typing.
+The first new test incorrectly expected the legacy whitelist to accept an
+unrequested field; corrected refusal assertions pass without product changes.
+Initial formatting/literal-type failures and a test-only typing invocation
+missing the source root remain recorded.17 code/log files independently rehash
+outside Temp in c-reader-reliability-20261029/play-custody; manifest SHA256:
+079911d588c8cf7b1b01e70b0fe2989c39dea24fb9a95927909d7e689ee92a87.
+The automatic request-v2 selection now derives planv9 and compact bundlev7,
+with exact query, identity, custody and saved-reopening binding.89 focused
+Python cases pass, including26 new play cases; old v1 collection stays covered.
+The game1 fixture initially used game0 originals and was correctly refused;
+matching fixture bytes resolve the failure without changing product protection.
+Initial static failures and the test-only typing scope error remain recorded;
+final scoped Ruff/format and12-file source-plus-test typing pass.
+The24 code/log files independently rehash outside Temp at
+c-reader-reliability-20261029/play-graph; manifest SHA256:
+7b23223295d31ffbdde9bb42274ca8a349791e9fcc8d90875daa2840e2a210f2.
+The v9/v7 SQL custody successor now passes99 native operations in network-none
+PostgreSQL18.6 (1 CPU/512 MiB):76 refusals, legacy and optional-field outcomes,
+and independent two-function/graph readback.79 focused Python cases and scoped
+static/seven-file typing pass. This component custody proof remains distinct
+from the subsequent full SC46 migration/consumer acceptance recorded below.
+
+Dense synthetic input exposed a separate parser limit: valid192-language/
+64-play rows use163196 UTF-8 bytes or286748 escaped bytes (compact encoding).
+The transport regression's spaced escaped encoding is291604 bytes and was
+refused by the old256KiB parser. Only explicit profile-request-v2 now uses the
+already planned512KiB transport cap; old queries stay256KiB.149 affected cases
+pass, including exact cap, cap+1 refusal, token cleanup and unchanged unknown/
+settled fee states. Scoped static and six-file typing pass. No request, source
+rate, model, fee or timeout limit increased. This synthetic bound is not a
+measurement of supplier frequency or production payload sizes.
+
+The original fixture/import, command/preflight and parser failures remain in
+the40-file/5333837-byte checkpoint c-reader-reliability-20261029/play-sql-headroom.
+Its manifest SHA256 is
+a4bbd53fd934c723b5aaf3935d9308e64355fdf96f0f958223cd413d11a8c534.
+That component database is stopped, with exit0/no OOM and no custom network.
+
+The subsequent native SC46 calibration8533b80b5796 and fresh admission9505d01c0f6d
+pass restricted installation/rollback, prior-row/ACL conservation, exact inherited
+SC45 outcomes, all consumers and seven catalog-tamper refusals. Six legacy/v1/v2
+profile × country-version combinations prove policy/plan/query/comparison parity;
+six owner/language budget cases retain60 changed-plan/cost refusals. Independent
+raw/compact comparison changes only12 existing function bodies and the one planv9
+constraint; no function or ACL is added/removed by this follow-up. Fingerprints:
+06eb0419d95dfcb02732a17fc632142d21eba8b480e487589e506e1903588861 /
+f0a1d4366f2e2d27fccc49899d0c9e61eb849cf12062e60b0a00752e2ae035f1.
+The changed catalog's scoped Ruff/format passes. The first container's internal
+network exposed no actual host loopback port; preflight stopped before verification
+or migration. Its logs remain and its empty owned network was removed. Fresh runs
+use the already accepted native loopback fixture and offline provider guards.
+All three containers are stopped with exit0/no OOM.63 files/34617324 bytes rehash
+outside Temp in c-reader-reliability-20261029/play-sc46-admission; manifest SHA256:
+4d9e5b40a3275fda3c432a6e5b246c0c406b463710c7fbbe5964108fa7fa18d0.
+Play semantic integration now retains exact platform/mode rows and separately
+bound positive player ceilings; absent/zero ceilings remain unknown. Model,
+Web and PDF purpose permissions remain independent. Catalog v4 admits play
+facts with separate play/non-play caps and exact saved-result revalidation;
+legacy versions keep their existing meaning.274 affected offline cases and
+nine-file Ruff/format/mypy pass. Two mixed-language/news/commercial headroom
+cases also pass with the existing expanded C plan and two simulated model calls.
+The dense four-profile sample retains64 play rows/profile and1024 numeric facts:
+model inputs1082982/1085755 bytes, complete requests1495768/1495763 bytes,
+saved result687053 bytes. This is synthetic byte headroom, not real token cost,
+provider capacity, whole-worker proof or an exhaustive six-profile maximum.
+The failed field-path, strict fixture and legacy-plan tests are retained alongside
+the fixes; no evidence truncation, rule weakening or budget increase was used.
+All32 code/evidence files (296369 bytes) independently rehash outside Temp in
+c-reader-reliability-20261029/play-semantics; manifest SHA256:
+d46bc1ddd9d1706e6474016ff1b644694f84c48a22a064a5b5dffa04435df4ee.
+The follow-up whole-worker case76447661193b now passes on isolated Linux1CPU/
+2GiB and PostgreSQL18.6: two subjects retain192 language and64 play rows each,
+512 platform-bound numeric facts and16 accepted findings in806443 saved bytes.
+Both subjects' play citations reach reviewed output. Seven simulated stages settle;
+one complete attempt/report, zero held risk, protected HTTP reopening/no-store,
+foreign-owner404 and no-dispatch replay pass before database shutdown. Actual
+fees/tokens and concurrent capacity are not measured. Native readback uses the
+stored JSON model and exact artifact hash; ancillary archive/query mistakes are
+recorded, not converted to zero costs. The first policy-version fixture failure
+and two wrong-subject mock failures remain failed; their cleanup fencing error
+is not a recovered-fee acceptance claim. No product rule changed to pass.
+All four databases stopped without OOM and their owned empty networks were removed.
+The110-file/52015881-byte play-worker archive independently rehashes outside Temp;
+manifest5acfdb15386dc1c8c6b8c849f260d36320bcba13b8a6473dab36f9b2a97cb686.
+Play presentation now pairs exact guarded v2 reads with platform-specific
+local/online cooperation and total-player tables. Body overview is bounded to
+three platforms; comparison games, extra features and raw fields are secondary.
+False, missing and zero remain distinct. PDF tables stay together, and concise
+appendices link once to the exact saved protected Evidence; standalone exports
+retain complete fields. This changes presentation, not grants or saved originals.
+Projection49 and related Web53 checks pass; the final affected Web21 include
+chapter-specific evidence return, read-only access and account invalidation.
+Final six PDF tests pass in18.69s with verified external temp; five-file
+Ruff/format, TypeScript and prior scoped typing pass. Counts overlap; full suites
+and builds remain material-CI-owned. All final compact EN/CN/TW pages6/7/13 and
+standalone64 pages13/14/19 were inspected without clipping or orphan table
+captions. These are selected synthetic pages, not live report-quality acceptance.
+Initial PDF test assumptions, a broad-DOM wait timeout, scoped-typing setup errors
+and preparation failures remain in the57-file/4978867-byte play-reader checkpoint
+under c-reader-reliability-20261029, independently rehashed outside Temp; manifest:
+d7b49a4e95060dc9039cef5e7d14d68aef06db79f1d5a6be3a1aeac51b530dfb.
+An October30 full-page readability follow-up consolidates only identical saved
+chapter notes in concise PDFs, retaining each chapter's forward/return links.
+Different qualifications and translation originals remain complete; final note
+lines keep their return links. The first focused run passed32/33; its new long-note
+assertion incorrectly included inter-page headers. Corrected body-frame extraction
+passes that remaining case, without changing product rules or text. Three-file
+Ruff/format and six-path scoped typing pass. All53 pre-change synthetic pages were
+reviewed in overviews; final CN/TW pages14–17 were inspected individually.
+Their first13 pages render byte-identically; the complete English PDF is unchanged.
+CN/TW shrink18→17 pages, but page reduction alone is not a quality conclusion.
+Failures, exact code, PDFs and visual proof are independently rehashed in the
+44-file/9132846-byte play-reader-note-groups checkpoint outside Temp; manifest:
+eaf60db5e121624c1dd4a1eb6027c22bcc0468f1ab34671ec83ce187a9db0c67.
+This is synthetic layout/navigation acceptance, not useful real-analysis or
+whole-C acceptance. No source/model/production operation occurred.
+The October30 replacement-tab follow-up passes user-confirmed100%/200%,
+three languages, light/dark examples, keyboard evidence return and320/390/640
+reflow. Actual narrow review found English words and chapter numbers splitting;
+scene rows with explicit labels and stable numbers correct that defect.
+Adjacent empty leaf topics now share only identical saved status/reason text;
+original topics, TOC/focus, evidence and unconfirmed-read behavior remain.
+TOC jumps show the shared explanation. PDF groups retain exact original-note
+forward/return destinations and do not hide findings, figures or distinct gaps.
+Final frontend24, new PDF/group7, scoped typing and Ruff/format pass. Earlier13
+related PDF cases are reused, not rerun. All48 synthetic PDF pages were reviewed
+in overviews, with affected table/group/appendix pages inspected larger.
+Bounded fixture reopening records no network events or console warnings/errors.
+Failed assumptions, narrow layouts and corrected typing/formatting invocations
+remain in the154-file play-coverage-layout checkpoint, independently rehashed
+outside Temp; manifest e0766c16cf2834a9832736156556a6fe444c1833a174d749b76019fc0c57db50.
+Earlier screenshot/URL-safety failures remain historical. This closes the scoped
+synthetic reader gate, not real-content quality, complete CI or C adoption.
+The October30 SC46 optional-Store worker proof bd49e2df57ba passes two normal
+selection/queued-generation cases without a browser supplement. Both retain
+Steam age_gate and no invented About facts. With commercial evidence available,
+a qualified short description reaches reviewed limited analysis; with commercial
+and news sources failed, independent substantive evidence still supports a saved
+report. Private HTTP reopening/no-store, foreign404 and no-work replay pass.
+Independent stored-model/hash/daily-counter readback confirms two complete
+attempts/reports,12 settled simulated stages,239400 nanoUSD spent and zero held
+risk. Two uninvoked news stages keep null actuals. This is not a partial/failure
+count, browser/PDF, process-restart or live-content test. New-verifier Ruff/format
+passes; pre-run formatting/namespace corrections and expected guard refusals remain.
+Both containers stopped without OOM; their owned empty internal network is gone.
+The47-file/13098417-byte optional-store-worker checkpoint independently rehashes
+outside Temp; manifest d24132e424401000e4efae7a769168c9e340299c2e903f2541f05c3e69a9e2f2.
+Remaining C content/plan/cost/rights, coherent Git/CI and live adoption are still
+open. C is inactive; no real calls or production changes ran. Field decisions
+remain at the capability matrix.
+
+The initial18 projection and13 semantic cases remain valid. New owned-reader
+checks pass22 cases; protected BFF passes7 and frontend wire/selection guards41.
+Scoped Ruff, formatting, typing and TypeScript pass. The first new fixture read
+exceeded its one-day custody, correctly causing eight refusals; the corrected
+clock remains beyond execution expiry and an explicit custody-expiry case was
+added. A test-only typing invocation omitted the source root; the corrected
+source-plus-test scope passes without suppressions. An unobservable frontend
+invocation is not counted: zero residual processes were confirmed, then the
+unchanged focused command produced the recorded41-case pass.
+The earlier projection archive remains immutable. Current code, failures and
+observed results are retained outside Temp in task attachment
+c-audience-owned-reader-20261029 (23 rehashed files); manifest SHA256:
+61e632e30991a88714cab709f26aeeb017c510d0da606b2ad34d439742004457.
+Native follow-up6726819f5a43 preserves the first verifier's wrong two-subject
+premise in4c53564b07ec; the shared fixture actually has four, now compared by exact
+subject ID. No product rule changed. A typing failure required an explicit
+non-null bundle assertion; corrected three-file typing and focused Ruff/format
+pass. Calibration62b8205d73c0 and fresh admission512191fdf78b pass restricted
+SC45 rollback/SC46 commit, prior rows/ACLs and outcome guards, all consumers,
+60 altered-plan and seven altered-catalog refusals. Independent comparison with
+the final timeout catalog finds only read_saved_gamalytic_report(uuid,text)'s
+body changed, with no added grant. That audience-reader checkpoint's full/compact fingerprints were
+e79859bc982f1c8aac7c925264820ed3fda7841fed58a2cd5296f0815bb415a3 /
+2d812481dfc76cb41b8f3fb7ae628e4016585e316d55a6d692081dc48f9f5ddb.
+The prior timeout proofs remain bounded unchanged-code evidence; this native
+follow-up is not another whole-worker, capacity or live acceptance run.
+All four task databases are stopped; no custom network was created. Their
+evidence and exact source snapshots remain outside Temp, indexed by49 rehashed
+files in c-audience-native-20261029/manifest.json, SHA256:
+36ca1f438f8250751c5191b02aab774eedbbdbf9cb5df7302326d4cda63fac7a.
+No production or provider operation occurred; C remains inactive.
+
+Chrome tab460321723 at20813 now has user-confirmed100% and200% checks: three
+languages, light/dark, country/missing-country/source-failure/unknown/legacy states,
+saved reopen, keyboard evidence/return, and separate320/390/640 reflow. Exact
+20.125% remains in evidence while display uses20.13%; zero remains zero and absent
+fields remain unknown. A long fixture select caused320px overflow; its local
+width correction passes reflow. A duplicate target fallback heading was removed
+and rechecked at200%;19 existing reader/country cases, TypeScript and production
+build pass (the existing >500 KiB bundle warning remains). Console warning/error
+reads were empty. Viewport emulation is reset; user zoom is retained.
+The screenshot commercial-unknown-200.jpg and commercial-reader-polish-05.xml
+were recorded in that temporary directory; their later unavailability is noted
+above. The observed commercial browser slice is retained as historical evidence,
+not a new screenshot readback or future audience/live-quality acceptance. Rebuild
+the removed loopback fixture before any further browser acceptance.
+
 ## Work packages and remaining gates
 
 Current adoption is owned by the linked handoff/runtime records; older checkpoints
@@ -2959,7 +5128,7 @@ above retain their original dates and do not undo later A/B acceptance.
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
 | B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
-| C — events, web material and commercial adapters | Bounded Steam News durable execution, publication and Web/PDF readers have recorded offline evidence. Full web/commercial integration, natural whole-product expiry and production/live acceptance remain open; see the checkpoints above. |
+| C — events, web material and commercial adapters | Steam News readers, bounded commercial lifecycle/recovery, SC46 compatibility and normal/failure worker accounting have offline evidence. Commercial readers have focused tests, synthetic PDF inspection and real Chrome 100%/200% acceptance; earlier pending-browser checkpoints are superseded for this slice. Versioned aggregate storage and the language-enabled worker have the bounded offline evidence above; remaining whole-C reliability/capacity, web/enrichment scope, final plan/cost/rights, Git/CI and production/live acceptance remain open; audience UI acceptance is recorded above. |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 

@@ -6,7 +6,7 @@ import hashlib
 import json
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Literal, Protocol, Self, runtime_checkable
 from uuid import UUID
 
@@ -25,20 +25,28 @@ from game_market_intel.research_reports.cost_provider import (
     ProductCostAdmission,
     ProviderResponseMetadata,
 )
+from game_market_intel.research_reports.event_evidence import (
+    EVENT_EXCERPT,
+    MAX_EVENT_RECORDS,
+    RetainedEventExcerpt,
+    event_prompt_names,
+    has_official_pages,
+    require_event_inventory,
+)
+from game_market_intel.research_reports.event_model_scope import EventModelScope
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.model_execution import (
     ProductModelExecutionRecorder,
 )
-from game_market_intel.research_reports.news_agents import (
-    NEWS_EVENT_INPUT_BYTES,
-    NEWS_REVIEW_INPUT_BYTES,
-)
+from game_market_intel.research_reports.news_capacity import news_input_limits
 from game_market_intel.research_reports.news_events import build_event_input
-from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import (
     NewsEventDraft,
     NewsEventReview,
     event_review_input,
+)
+from game_market_intel.research_reports.official_web_evidence import (
+    RetainedOfficialWebExcerpt,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.providers.openai_provider import (
@@ -48,7 +56,6 @@ from game_market_intel.research_reports.providers.openai_provider import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.sources.itad_projection import Closed
-from game_market_intel.sources.steam_news import NEWS_ITEMS
 
 if TYPE_CHECKING:
     from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
@@ -63,7 +70,12 @@ class NewsModelBinding(Closed):
     not permission to use a news source or add stages to a daily request.
     """
 
-    version: Literal["news-model-binding-v1"] = "news-model-binding-v1"
+    version: Literal["news-model-binding-v1", "news-model-binding-v2"] = (
+        "news-model-binding-v1"
+    )
+    scope: EventModelScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     owner_user_id: UUID
     attempt_id: UUID
     request_sha256: Hash
@@ -89,6 +101,17 @@ class NewsModelBinding(Closed):
         ):
             raise ValueError("News model binding has an invalid finite scope.")
         self.cost.check_execution()
+        if self.version == "news-model-binding-v1":
+            if self.scope is not None:
+                raise ValueError("Legacy news binding cannot carry a mixed scope.")
+        else:
+            if (
+                self.scope is None
+                or self.scope.context != self.context
+                or self.execution_sha256 != self.scope.sha256
+            ):
+                raise ValueError("Event model binding differs from its fixed scope.")
+            self.scope.require_model_interval(self.created_at, self.deadline_at)
         return self
 
     @property
@@ -104,6 +127,73 @@ class NewsModelBinding(Closed):
     @property
     def reservation_usd_nano(self) -> int:
         return self.cost.reserve("extraction") + self.cost.reserve("synthesis")
+
+
+def bind_event_models(
+    scope: EventModelScope,
+    records: tuple[RetainedEventExcerpt, ...],
+    *,
+    operation_id: UUID,
+    authorization_reference: str,
+    cost: ResearchCostPolicy,
+    now: datetime,
+) -> NewsModelBinding:
+    """Prepare exact mixed input after queue claim, without admitting dispatch.
+
+    The SQL owner must independently recapture the original checkpoint, journals,
+    current permissions and fees. This calculation cannot supply that authority.
+    """
+    scope = EventModelScope.model_validate_json(scope.model_dump_json())
+    deadline = now + timedelta(seconds=MODEL_OPERATION_SECONDS)
+    scope.require_model_interval(now, deadline)
+    ordered = tuple(
+        sorted(
+            (EVENT_EXCERPT.validate_json(row.model_dump_json()) for row in records),
+            key=lambda row: row.sha256,
+        )
+    )
+    require_event_inventory(ordered)
+    if not ordered or any(
+        not row.use.model_text
+        or (
+            isinstance(row, RetainedOfficialWebExcerpt)
+            and row.use.collection_sha256 not in scope.web_collection_sha256
+        )
+        for row in ordered
+    ):
+        raise ValueError("Event models require exact permitted source custody.")
+    value = build_event_input(
+        ordered,
+        owner_user_id=str(scope.owner_user_id),
+        product_request_id=str(scope.attempt_id),
+        synthetic=cost.synthetic,
+        now=now,
+    )
+    source_bytes = len(
+        json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    )
+    if source_bytes > news_input_limits(cost)[0]:
+        raise ValueError("Event model input exceeds its transport budget.")
+    prompts = tuple(
+        hashlib.sha256(_load_prompt(name).encode()).hexdigest()
+        for name in event_prompt_names(ordered)
+    )
+    return NewsModelBinding(
+        version="news-model-binding-v2",
+        scope=scope,
+        owner_user_id=scope.owner_user_id,
+        attempt_id=scope.attempt_id,
+        request_sha256=scope.request_sha256,
+        operation_id=operation_id,
+        execution_sha256=scope.sha256,
+        authorization_reference=authorization_reference,
+        created_at=now,
+        deadline_at=deadline,
+        records_sha256=fingerprint([row.model_dump(mode="json") for row in ordered]),
+        research_prompt_sha256=prompts[0],
+        review_prompt_sha256=prompts[1],
+        cost=cost,
+    )
 
 
 @runtime_checkable
@@ -122,8 +212,9 @@ class NewsCostClient(CostBoundOpenAIClient):
 
     Legacy extraction/synthesis names only index the two fee amounts. The C
     admission transaction must bind their logical news roles to this operation,
-    the same product request and its daily reservation. No runtime constructs
-    this adapter yet; unit ledgers are not durable admission evidence.
+    the same product request and its daily reservation. Mixed webpage bindings
+    still need the matching SQL admission successor; unit ledgers do not prove
+    that gate.
     """
 
     def __init__(
@@ -132,7 +223,7 @@ class NewsCostClient(CostBoundOpenAIClient):
         admission: NewsCostAdmission,
         operation: ResearchCostOperation,
         binding: NewsModelBinding,
-        records: tuple[RetainedNewsExcerpt, ...],
+        records: tuple[RetainedEventExcerpt, ...],
         *,
         clock: Callable[[], datetime],
         check: Callable[[], None],
@@ -147,7 +238,8 @@ class NewsCostClient(CostBoundOpenAIClient):
             or operation.policy != binding.cost
             or not isinstance(operation.execution, ProductModelExecutionRecorder)
             or not isinstance(admission, NewsCostAdmission)
-            or not 1 <= len(records) <= NEWS_ITEMS
+            or not 1 <= len(records) <= MAX_EVENT_RECORDS
+            or (has_official_pages(records) and binding.scope is None)
             or len({row.sha256 for row in records}) != len(records)
         ):
             raise ResearchCostUnavailable()
@@ -155,16 +247,19 @@ class NewsCostClient(CostBoundOpenAIClient):
         self._clock, self._check = clock, check
         self._records = tuple(
             sorted(
-                (
-                    RetainedNewsExcerpt.model_validate_json(row.model_dump_json())
-                    for row in records
-                ),
+                (EVENT_EXCERPT.validate_json(row.model_dump_json()) for row in records),
                 key=lambda row: row.sha256,
             )
         )
-        self._instructions = (
-            _load_prompt("news_events_v1.txt"),
-            _load_prompt("news_review_v1.txt"),
+        require_event_inventory(self._records)
+        if binding.scope is not None and any(
+            isinstance(row, RetainedOfficialWebExcerpt)
+            and row.use.collection_sha256 not in binding.scope.web_collection_sha256
+            for row in self._records
+        ):
+            raise ResearchCostUnavailable()
+        self._instructions = tuple(
+            _load_prompt(name) for name in event_prompt_names(self._records)
         )
         records_sha = fingerprint(
             [row.model_dump(mode="json") for row in self._records]
@@ -256,7 +351,7 @@ class NewsCostClient(CostBoundOpenAIClient):
             raise ResearchCostUnavailable()
         index = self._next_role
         expected = (NewsEventDraft, NewsEventReview)[index]
-        maximum = (NEWS_EVENT_INPUT_BYTES, NEWS_REVIEW_INPUT_BYTES)[index]
+        maximum = news_input_limits(self.binding.cost)[index]
         if (
             text_format is not expected
             or instructions != self._instructions[index]

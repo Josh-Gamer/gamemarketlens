@@ -309,9 +309,11 @@ class OwnedCompetitionModels:
         ):
             raise ResearchCostUnavailable()
         total_end = receipt.created_at + timedelta(seconds=plan.deadline_seconds)
-        phased = (
-            execution is not None and execution.version == "automatic-research-plan-v5"
-        )
+        phased = execution is not None and execution.version in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }
         if phased and execution is not None:
             total_end = read_strategy_phase_deadline(
                 self._factory, operation, execution, quote, cancelled=cancelled

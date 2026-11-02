@@ -1,0 +1,24 @@
+.reader { display: grid; gap: 1rem; min-width: 0; margin-block: 1.25rem; }
+.reader p { max-width: 75ch; }
+.reader summary { cursor: pointer; font-weight: 600; }
+.platform { margin-block: 1rem; min-width: 0; container-type: inline-size; }
+.platform table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.platform caption { text-align: start; font-weight: 600; padding-block: .5rem; overflow-wrap: anywhere; }
+.platform th, .platform td { text-align: start; vertical-align: top; padding: .6rem .4rem; border-bottom: 1px solid var(--gml-line); overflow-wrap: anywhere; }
+.platform th:first-child { width: 24%; }
+.platform td span { display: block; }
+.details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 1rem; }
+.details dt, .details dd { margin: 0; overflow-wrap: anywhere; }
+.note { color: var(--gml-muted); font-size: .95em; line-height: 1.55; }
+.raw { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.raw li { margin-block: .75rem; }
+.platform td .mobileLabel { display: none; }
+@container (max-width: 24rem) {
+  .platform table, .platform tbody { display: block; }
+  .platform caption { display: block; width: 100%; }
+  .platform thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .platform tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .8rem; padding-block: .8rem; border-bottom: 1px solid var(--gml-line); }
+  .platform tbody th, .platform tbody td { width: auto; padding: 0; border: 0; overflow-wrap: normal; }
+  .platform tbody th { grid-column: 1 / -1; }
+  .platform td .mobileLabel { display: block; margin-bottom: .45rem; color: var(--gml-muted); font-size: .85em; }
+}

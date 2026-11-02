@@ -219,7 +219,9 @@ def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
         report_json_bytes=raw, report_markdown_bytes=b"Synthetic original"
     )
     owner.translation = None
+    owner.config = SimpleNamespace(expected_origin="https://reports.example.test")
     owner.saved_visual = None
+    owner.strategy.commercial = None
     owner.pdf = MagicMock()
     owner.strategy.service.read = Mock(
         return_value=StrategyView(
@@ -276,7 +278,7 @@ def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
     assert len(captured) == 1
     publication = captured[0]
     assert isinstance(publication, Publication)
-    assert publication.template_version == "gamemarketlens-joint-a4-v32"
+    assert publication.template_version == "gamemarketlens-joint-a4-v33"
     assert original.descriptor.report_language is None
     assert publication.saved_evidence_url == (
         f"https://reports.example.test/reports/{saved.current.report_id}#evidence"

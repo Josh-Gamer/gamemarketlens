@@ -5,10 +5,18 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.event_evidence import (
+    RetainedEventExcerpt,
+    event_prompt_names,
+    has_official_pages,
+    require_event_inventory,
+)
+from game_market_intel.research_reports.news_capacity import news_input_limits
 from game_market_intel.research_reports.news_events import build_event_input
-from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import (
     NewsEventArtifact,
     NewsEventDraft,
@@ -22,14 +30,10 @@ from game_market_intel.research_reports.providers.openai_provider import (
     _parse,
 )
 from game_market_intel.research_reports.strategy_contract import fingerprint
-from game_market_intel.sources.steam_news import NEWS_ITEMS
-
-NEWS_EVENT_INPUT_BYTES = 262144
-NEWS_REVIEW_INPUT_BYTES = 524288
 
 
 def generate_news_events(
-    records: tuple[RetainedNewsExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...],
     *,
     owner_user_id: str,
     product_request_id: str,
@@ -39,6 +43,7 @@ def generate_news_events(
     model: str,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    cost: ResearchCostPolicy | None = None,
 ) -> NewsEventArtifact:
     """Research once, independently review once, then validate exact role closure.
 
@@ -48,8 +53,14 @@ def generate_news_events(
     automatic repair, retry, source acquisition or report publication here.
     """
     check()
-    if len(records) > NEWS_ITEMS:
-        raise ValueError("News role input exceeds the bounded manifest.")
+    source_limit, review_limit = news_input_limits(cost)
+    if cost is not None and (cost.model != model or cost.synthetic != synthetic):
+        raise ValueError("News capacity differs from its bound execution policy.")
+    require_event_inventory(records)
+    researcher_prompt, reviewer_prompt = event_prompt_names(records)
+    role_version: Literal["news-agents-v1", "news-agents-v2"] = (
+        "news-agents-v2" if has_official_pages(records) else "news-agents-v1"
+    )
     distinct = {record.sha256: record for record in records}
     ordered = tuple(distinct[key] for key in sorted(distinct))
 
@@ -70,13 +81,13 @@ def generate_news_events(
     if not visible["records"]:
         raise ValueError("No model-permitted news evidence supports event research.")
     source_text = json.dumps(visible, ensure_ascii=False, separators=(",", ":"))
-    if len(source_text.encode("utf-8")) > NEWS_EVENT_INPUT_BYTES:
+    if len(source_text.encode("utf-8")) > source_limit:
         raise ValueError("News research input exceeds its bounded byte limit.")
     current()
     draft = _parse(
         client,
         model=model,
-        instructions=_load_prompt("news_events_v1.txt"),
+        instructions=_load_prompt(researcher_prompt),
         input_text=source_text,
         text_format=NewsEventDraft,
         expected_type=NewsEventDraft,
@@ -92,13 +103,13 @@ def generate_news_events(
         now=clock(),
     )
     review_text = json.dumps(reviewed, ensure_ascii=False, separators=(",", ":"))
-    if len(review_text.encode("utf-8")) > NEWS_REVIEW_INPUT_BYTES:
+    if len(review_text.encode("utf-8")) > review_limit:
         raise ValueError("News review input exceeds its bounded byte limit.")
     current()
     review = _parse(
         client,
         model=model,
-        instructions=_load_prompt("news_review_v1.txt"),
+        instructions=_load_prompt(reviewer_prompt),
         input_text=review_text,
         text_format=NewsEventReview,
         expected_type=NewsEventReview,
@@ -107,7 +118,10 @@ def generate_news_events(
     current()
     ids = tuple(record.evidence_id for record in ordered if record.use.model_text)
     return NewsEventArtifact(
-        analysis_id="news-" + analysis_id.hex,
+        schema_version="news-event-artifact-v2"
+        if has_official_pages(records)
+        else "news-event-artifact-v1",
+        analysis_id=f"news-{analysis_id.hex}",
         owner_user_id=owner_user_id,
         product_request_id=product_request_id,
         synthetic=synthetic,
@@ -118,12 +132,14 @@ def generate_news_events(
         roles=(
             NewsRoleReceipt(
                 role="events_researcher",
+                version=role_version,
                 input_sha256=fingerprint(visible),
                 output_sha256=fingerprint(draft.model_dump(mode="json")),
                 evidence_ids=ids,
             ),
             NewsRoleReceipt(
                 role="evidence_reviewer",
+                version=role_version,
                 input_sha256=fingerprint(reviewed),
                 output_sha256=fingerprint(review.model_dump(mode="json")),
                 evidence_ids=ids,

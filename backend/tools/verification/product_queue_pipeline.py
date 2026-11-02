@@ -85,9 +85,16 @@ def prepare_queue(
     capacity_accounts=None,
     model_capacity=False,
     news_product=False,
+    commercial_product=False,
+    official_web=False,
+    verified_web_receipts=False,
+    wikidata_fixture=None,
 ):
-    assert type(news_product) is bool
-    assert not (news_product and model_capacity)
+    assert type(news_product) is bool and type(commercial_product) is bool
+    assert type(official_web) is bool and (not official_web or commercial_product)
+    assert type(verified_web_receipts) is bool
+    assert not verified_web_receipts or official_web
+    assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
     sources = Sources()
@@ -101,6 +108,10 @@ def prepare_queue(
         product_queue=True,
         values_sink=values_sink,
         capacity_accounts=capacity_accounts,
+        commercial_product=commercial_product,
+        official_web=official_web,
+        official_web_receipts=sources if verified_web_receipts else None,
+        wikidata_fixture=wikidata_fixture,
     )
     activate(resources, continuing=True, ordinary=True, timing=True, semantic=True)
 
@@ -121,15 +132,31 @@ def prepare_queue(
     )
     try:
         with migration.connect() as connection:
+            if commercial_product:
+                from game_market_intel.storage.postgresql import (
+                    commercial_product_catalog as commercial,
+                )
+
+            if official_web:
+                from game_market_intel.storage.postgresql import event_product_catalog
+
             revision = (
-                NEWS_REVISION
+                event_product_catalog.REVISION
+                if official_web
+                else commercial.REVISION
+                if commercial_product
+                else NEWS_REVISION
                 if news_product
                 else MODEL_CAPACITY_REVISION
                 if model_capacity
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if news_product:
+            if official_web:
+                event_product_catalog.admit_event_catalog(connection)
+            elif commercial_product:
+                commercial.admit_commercial_catalog(connection)
+            elif news_product:
                 admit_news_catalog(connection)
             elif model_capacity:
                 admit_model_capacity_catalog(connection)
@@ -182,8 +209,8 @@ def prepare_queue(
     return app, headers, fixtures, observations, clients, control, configure, counts
 
 
-def prepare_reauthentication(resources, values):
-    """One fictional second session; the driver revokes the old one after a kill."""
+def prepare_reauthentication(resources, values, *, owner_index=0):
+    """A fictional fresh session for the exact account used by the driver."""
     from game_market_intel.api.bff_application_config import (
         load_bff_application_configuration,
     )
@@ -194,6 +221,8 @@ def prepare_reauthentication(resources, values):
     from tools.verification.password_revalidation_cases import issue
 
     admin, runtime, _url, _roles, *_, owners = resources
+    assert owner_index in (0, 1)
+    owner, seed = owners[owner_index], 931 + owner_index
     config = load_bff_application_configuration(values)
     assert config is not None
     token = ApplicationSessionTokenCodec(config.session_keys).issue()
@@ -203,15 +232,15 @@ def prepare_reauthentication(resources, values):
                 "SELECT external_identity_id FROM gmi.external_identities "
                 "WHERE user_id=:o"
             ),
-            dict(o=owners[0]),
+            dict(o=owner),
         )
     gateway = gateway_for(resources, NEW, absent_first=False)
     with patch("tools.verification.password_revalidation_cases.ISSUER", NEW):
         issue(
             runtime,
-            owners[0],
+            owner,
             identity,
-            931,
+            seed,
             V3,
             revalidate=gateway.ensure,
             digest=token.session_digest,
@@ -231,18 +260,28 @@ def prepare_server_fixture(
     model_capacity=False,
     model_slots=2,
     news_product=False,
+    commercial_product=False,
 ):
     from tools.verification.issuer_cutover_pg import NEW
 
-    source_type = Sources
+    assert not (news_product and commercial_product)
+    source_type, activate = Sources, None
     if news_product:
         from tools.verification.c_product_pipeline_fixture import (
             NewsSources,
             activate_news,
         )
 
+        source_type, activate = NewsSources, activate_news
+    if commercial_product:
+        from tools.verification.commercial_product_pipeline_fixture import (
+            CommercialSources,
+            activate_commercial,
+        )
+
+        source_type, activate = CommercialSources, activate_commercial
+    if activate is not None:
         assert capacity_accounts is None and not model_capacity and model_slots == 2
-        source_type = NewsSources
     values = []
     with patch("tools.verification.product_queue_pipeline.Sources", source_type):
         _, headers, *_ = prepare_queue(
@@ -252,9 +291,10 @@ def prepare_server_fixture(
             capacity_accounts=capacity_accounts,
             model_capacity=model_capacity,
             news_product=news_product,
+            commercial_product=commercial_product,
         )
-    if news_product:
-        activate_news(resources)
+    if activate is not None:
+        activate(resources)
     if capacity_accounts is not None:
         from tools.verification.product_queue_load_fixture import add_accounts
 
@@ -307,7 +347,9 @@ def prepare_server_fixture(
         suffix=suffix,
         headers=headers,
         owners=[str(owner) for owner in owners],
-        reauth_headers=prepare_reauthentication(resources, values[0]),
+        reauth_headers=prepare_reauthentication(
+            resources, values[0], owner_index=1 if commercial_product else 0
+        ),
         admin_url=admin.url.set(port=5432).render_as_string(hide_password=False),
         operator_url=runtime.operator_engine.url.set(port=5432).render_as_string(
             hide_password=False
@@ -682,6 +724,7 @@ def main():
     parser.add_argument("--capacity-accounts", type=int, choices=(20, 50, 100))
     parser.add_argument("--model-capacity", action="store_true")
     parser.add_argument("--news-product", action="store_true")
+    parser.add_argument("--commercial-product", action="store_true")
     parser.add_argument("--model-slots", type=int, choices=(2, 4), default=2)
     args = parser.parse_args()
     assert args.capacity_accounts is None or args.server_fixture
@@ -689,6 +732,12 @@ def main():
     assert args.model_slots == 2 or args.model_capacity
     assert not args.news_product or (
         args.capacity_accounts is None and not args.model_capacity
+    )
+    assert not args.commercial_product or (
+        args.server_fixture
+        and not args.news_product
+        and args.capacity_accounts is None
+        and not args.model_capacity
     )
     if not args.child:
         result = subprocess.run(
@@ -706,6 +755,7 @@ def main():
                 *(["--server-fixture"] if args.server_fixture else []),
                 *(["--model-capacity"] if args.model_capacity else []),
                 *(["--news-product"] if args.news_product else []),
+                *(["--commercial-product"] if args.commercial_product else []),
                 "--model-slots",
                 str(args.model_slots),
                 *(
@@ -734,6 +784,7 @@ def main():
                 model_capacity=args.model_capacity,
                 model_slots=args.model_slots,
                 news_product=args.news_product,
+                commercial_product=args.commercial_product,
             )
         else:
             verify(resources, args.output, news_product=args.news_product)

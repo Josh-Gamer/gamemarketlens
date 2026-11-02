@@ -16,6 +16,43 @@ const refused = (reason: string) => ({ data: { operation: "research_job_rejected
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); sessionStorage.clear(); });
 
 describe("durable task wire and recovery", () => {
+  it.each([
+    { code: "service_unavailable" },
+    { code: "service_unavailable", message: "The research service is unavailable." }
+  ])("keeps a processing task after a guarded 503 and recovers only by an explicit read %#", async error => {
+    vi.spyOn(crypto, "randomUUID").mockReturnValue(JOB_ID);
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ data: null, warnings: [],
+      errors: [error] }),
+    { status: 503, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(response(syntheticJob("completed"), 200));
+    vi.stubGlobal("fetch", fetcher);
+    const read = vi.fn((id: string) => transport.request("productStatus", productStatusEnvelope(id), permit(), { id }));
+    const store = createProductRequests(read, () => true, () => true, sessionStorage);
+    const send = vi.fn().mockResolvedValue({ ok: false, failure: { code: "research_product_processing", status: 202,
+      outcomeUncertain: true, product: syntheticJob("processing") } });
+    await store.execute("same game", send);
+    await store.poll();
+    expect(store.snapshot()[0]).toMatchObject({ requestId: JOB_ID, phase: "unavailable",
+      status: { state: "processing" }, failure: { code: "service_unavailable", status: 503 } });
+    expect(sessionStorage.length).toBe(1);
+    await store.poll();
+    await store.execute("same game", send);
+    expect(read).toHaveBeenCalledTimes(1); expect(send).toHaveBeenCalledTimes(1);
+    await store.refresh(JOB_ID);
+    expect(store.snapshot()[0]).toMatchObject({ requestId: JOB_ID, phase: "finished",
+      status: { state: "completed" }, failure: null });
+    expect(read.mock.calls).toEqual([[JOB_ID], [JOB_ID]]);
+    expect(fetcher.mock.calls.map(call => call[1].method)).toEqual(["GET", "GET"]);
+    expect(sessionStorage.length).toBe(0); expect(send).toHaveBeenCalledTimes(1); store.clear();
+  });
+  it.each([
+    { code: "service_unavailable", message: "Private diagnostic text" },
+    { code: "service_unavailable", message: "The research service is unavailable.", retry: true },
+    { code: "research_product_completed", message: "Request completed. Saved results are available." },
+    { code: "service_unavailable", message: null }
+  ])("rejects unapproved status error fields and messages %#", error => {
+    expect(productStatusEnvelope(JOB_ID)({ data: null, warnings: [], errors: [error] })).toBe(false);
+  });
   it("accepts only server-bound partial reading outcomes without changing terminal state", () => {
     const partial = syntheticJob("partial");
     for (const reading_outcome of ["outputs_received", "interrupted"]) {

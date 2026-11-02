@@ -14,6 +14,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from game_market_intel.daily_product_source import ProductSourceReservation
 from game_market_intel.daily_product_usage import (
     PRODUCT_LEASE,
     DailyUsage,
@@ -45,13 +46,17 @@ from game_market_intel.research_reports.strategy_contract import Hash, fingerpri
 
 
 class ProductJobQuote(JobRecord):
-    # Historical quotes keep their exact unversioned JSON. V2 is the explicit
-    # C successor, not permission to reinterpret an old quote or its deadlines.
-    version: Literal["product-job-quote-v2"] | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
+    # Historical quotes keep their exact JSON. V2 adds C, V3 commercial phases,
+    # and V4 explicit web holds. None reinterprets an old quote or deadline.
+    version: (
+        Literal["product-job-quote-v2", "product-job-quote-v3", "product-job-quote-v4"]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     phase_inventory: ProductJobPhaseInventory | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    source_reservations: tuple[ProductSourceReservation, ...] = Field(
+        default=(), max_length=2, exclude_if=lambda value: not value
     )
     owner_user_id: UUID = Field(repr=False)
     request_id: UUID
@@ -72,18 +77,31 @@ class ProductJobQuote(JobRecord):
         )
         require_utc(self.quoted_at)
         names = tuple(stage.stage for stage in self.stages)
+        sources = tuple(row.source for row in self.source_reservations)
+        if (self.version == "product-job-quote-v4") != bool(sources) or (
+            sources and sources != ("official_web_search", "official_web_extract")
+        ):
+            raise ValueError("Web quote requires both exact source reservations.")
         if (self.version is None) != (self.phase_inventory is None):
             raise ValueError("C quote requires its explicit phase inventory version.")
         if self.phase_inventory is not None:
+            expected_inventory = (
+                "product-phase-inventory-v3"
+                if self.version == "product-job-quote-v4"
+                else "product-phase-inventory-v2"
+                if self.version == "product-job-quote-v3"
+                else "product-phase-inventory-v1"
+            )
             phase_names = tuple(row.phase for row in self.phase_inventory.phases)
             if (
-                self.kind != "report"
+                self.phase_inventory.version != expected_inventory
+                or self.kind != "report"
                 or "news_research" not in names
                 or ("language" in names) != ("translation" in phase_names)
                 or self.execution_seconds != self.phase_inventory.execution_seconds
             ):
                 raise ValueError("C quote phases differ from the priced product.")
-        if sum(stage.reserved_units for stage in self.stages) > MAX_MONEY:
+        if self.risk_units > MAX_MONEY:
             raise ValueError("Queue quote risk exceeds the accounting bound.")
         if any(
             stage.state != "planned" or stage.cost_policy is None
@@ -146,12 +164,26 @@ class ProductJobQuote(JobRecord):
         """Candidate time is for quoting only; do not persist it as an issued plan."""
         phases = (
             ProductJobPhaseInventory.automatic(candidate)
-            if candidate.version == "automatic-research-plan-v5"
+            if candidate.version
+            in {
+                "automatic-research-plan-v5",
+                "automatic-research-plan-v6",
+                "automatic-research-plan-v7",
+            }
             else None
         )
         return cls(
-            version="product-job-quote-v2" if phases is not None else None,
+            version=(
+                "product-job-quote-v4"
+                if candidate.version == "automatic-research-plan-v7"
+                else "product-job-quote-v3"
+                if candidate.version == "automatic-research-plan-v6"
+                else "product-job-quote-v2"
+                if phases is not None
+                else None
+            ),
             phase_inventory=phases,
+            source_reservations=candidate.budget.source_reservations,
             owner_user_id=candidate.owner_user_id,
             request_id=candidate.attempt_id,
             request_sha256=candidate.request_sha256,
@@ -212,7 +244,9 @@ class ProductJobQuote(JobRecord):
 
     @property
     def risk_units(self) -> int:
-        return sum(stage.reserved_units for stage in self.stages)
+        return sum(stage.reserved_units for stage in self.stages) + sum(
+            source.reserved_units for source in self.source_reservations
+        )
 
     @property
     def sha256(self) -> str:

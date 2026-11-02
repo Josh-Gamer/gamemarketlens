@@ -98,9 +98,15 @@ class OwnedProductJobService:
                     or prior.kind != "report"
                 ):
                     raise PersistenceConflictError()
-                if prior.original is None:
+                if prior.original is None and claim.quote.version not in {
+                    "product-job-quote-v3",
+                    "product-job-quote-v4",
+                }:
                     uow.rollback()
                     return ProductStart(prior, True, None)
+                # Commercial phases can precede the original report. The
+                # restricted resume command must prove the untouched root and
+                # terminal source journals before granting any continuation.
                 continued = self._resume_report(uow, claim)
                 uow.commit()
                 return continued

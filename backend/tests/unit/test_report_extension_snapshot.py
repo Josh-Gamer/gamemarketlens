@@ -29,9 +29,11 @@ from tools.verification.publication_fixtures import NOW, canonical
 if TYPE_CHECKING:
     from test_report_language_versions import ATTEMPT, OWNER, artifact
     from test_strategy_core import saved as strategy_fixture
+    from test_strategy_provider import plan as strategy_plan_fixture
 else:
     from tests.unit.test_report_language_versions import ATTEMPT, OWNER, artifact
     from tests.unit.test_strategy_core import saved as strategy_fixture
+    from tests.unit.test_strategy_provider import plan as strategy_plan_fixture
 
 
 @pytest.fixture(scope="module")
@@ -287,6 +289,7 @@ def test_strategy_snapshot_checks_hash_receipt_subjects_and_figures() -> None:
     captured = StoredStrategyPayload.capture(payload)
     report = captured.reports[0]
     receipt = MagicMock(
+        plan=strategy_plan_fixture(),
         state="completed",
         run_id=captured.selected,
         report_id=report,

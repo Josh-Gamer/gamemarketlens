@@ -22,39 +22,49 @@ from game_market_intel.storage.postgresql.research_session_transition import (
 )
 from tools.verification import postgresql_foundation as pg
 from tools.verification.password_revalidation_cases import CONFIG, ISSUER, MANAGEMENT
+from tools.verification.product_queue_linux_boundary import namespace_suffix
 from tools.verification.r6_browser_contract import ORIGIN
 
 
 @contextmanager
-def database(container, *, owner_seeds=(931, 932)):
+def database(container, *, owner_seeds=(931, 932), namespace_task: UUID | None = None):
     # Exact synthetic cohorts: existing browser fixtures and five-owner queue
     # claim/permission tests. Invalid cohorts fail before bootstrap writes.
     assert owner_seeds in ((931, 932), (931, 932, 933), (931, 932, 933, 934, 935))
-    observed = subprocess.check_output(
-        [
-            "docker",
-            "inspect",
-            "--format",
-            "{{json .Config.Labels}}|{{json .State.Running}}|"
-            "{{json .NetworkSettings.Ports}}",
-            container,
-        ],
-        encoding="utf-8",
-        timeout=15,
-    )
-    labels_raw, running, ports_raw = observed.strip().split("|")
-    labels, ports = json.loads(labels_raw), json.loads(ports_raw)
-    suffix = UUID(labels["gmi.task"]).hex[:12]
-    assert labels["gmi.slice"] == "phase-6g-r6" and container == "gmi-r6-" + suffix
-    assert json.loads(running) is True
-    (binding,) = ports["5432/tcp"]
-    assert binding["HostIp"] == "127.0.0.1"
+    if namespace_task is not None:
+        # Only the host-attested Linux bootstrap uses the database namespace.
+        # No URL input, Docker socket, published port or provider access is added.
+        suffix = namespace_suffix(container, namespace_task)
+        port = 5432
+    else:
+        observed = subprocess.check_output(
+            [
+                "docker",
+                "inspect",
+                "--format",
+                "{{json .Config.Labels}}|{{json .State.Running}}|"
+                "{{json .NetworkSettings.Ports}}",
+                container,
+            ],
+            encoding="utf-8",
+            timeout=15,
+        )
+        labels_raw, running, ports_raw = observed.strip().split("|")
+        labels, ports = json.loads(labels_raw), json.loads(ports_raw)
+        suffix = UUID(labels["gmi.task"]).hex[:12]
+        assert labels["gmi.slice"] == "phase-6g-r6"
+        assert container == "gmi-r6-" + suffix and json.loads(running) is True
+        bindings = ports.get("5432/tcp") or []
+        assert len(bindings) == 1, "No actual loopback port; use isolated bootstrap."
+        (binding,) = bindings
+        assert binding["HostIp"] == "127.0.0.1"
+        port = int(binding["HostPort"])
     url = URL.create(
         "postgresql+psycopg",
         username="gmi_g16w_admin_" + suffix,
         password="synthetic-r6-" + suffix,
         host="127.0.0.1",
-        port=int(binding["HostPort"]),
+        port=port,
         database="gmi_g16w_" + suffix,
         query={"connect_timeout": "5", "sslmode": "disable"},
     )

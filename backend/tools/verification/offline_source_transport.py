@@ -21,6 +21,8 @@ def source_transports(fixtures: SourceFixture) -> Iterator[None]:
             "api.igdb.com": "igdb",
             "id.twitch.tv": "igdb",
             "api.isthereanydeal.com": "itad",
+            "api.gamalytic.com": "gamalytic",
+            "api.tavily.com": "official_web",
             "opencritic-api.p.rapidapi.com": "opencritic",
             "www.wikidata.org": "wikidata",
             "api.steampowered.com": {

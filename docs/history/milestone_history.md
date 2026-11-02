@@ -3,6 +3,13 @@
 Status: historical entries retain their dated scope and compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns the current adopted state.
 
+## October26 UTC — Inactive commercial progress proof
+
+[Primary C record](../project/evidence-grounded-strategic-research.md#october24-commercial-projection-implementation)
+retains the isolated commercial progression and predecessor compatibility checks,
+failures and corrected independent readback. This remains an uncommitted C batch,
+not a migration, production activation, complete report or Starter-capacity verdict.
+
 ## October23 UTC — SC42 durable-artwork adoption
 
 [Production receipt](../project/recovered-report-artwork.md#sc42-production-adoption--october23):

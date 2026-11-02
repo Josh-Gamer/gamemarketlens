@@ -19,6 +19,10 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     _parse,
 )
+from game_market_intel.research_reports.strategy_capacity import (
+    LEGACY_REVIEW_BYTES,
+    LEGACY_SYNTHESIS_BYTES,
+)
 from game_market_intel.research_reports.strategy_contract import (
     StrategyArtifact,
     StrategyBundle,
@@ -27,8 +31,12 @@ from game_market_intel.research_reports.strategy_contract import (
     StrategySynthesisContent,
     fingerprint,
 )
-from game_market_intel.research_reports.strategy_figures import SavedStrategy, figures
+from game_market_intel.research_reports.strategy_figures import (
+    SavedStrategy,
+    figures,
+)
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
+from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
     SemanticArtifact,
@@ -63,6 +71,7 @@ def generate_strategy(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     semantic: Literal[False] = False,
+    plan: StrategyPlan | None = None,
 ) -> SavedStrategy: ...
 
 
@@ -76,6 +85,7 @@ def generate_strategy(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     semantic: Literal[False] = False,
+    plan: StrategyPlan | None = None,
 ) -> SavedCompetition: ...
 
 
@@ -89,6 +99,7 @@ def generate_strategy(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     semantic: Literal[True],
+    plan: StrategyPlan | None = None,
 ) -> SavedSemanticResearch: ...
 
 
@@ -102,6 +113,7 @@ def generate_strategy(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     semantic: bool,
+    plan: StrategyPlan | None = None,
 ) -> SavedStrategy | SavedCompetition | SavedSemanticResearch: ...
 
 
@@ -114,6 +126,7 @@ def generate_strategy(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     semantic: bool = False,
+    plan: StrategyPlan | None = None,
 ) -> SavedStrategy | SavedCompetition | SavedSemanticResearch:
     """Admission/settlement wraps client; check fences each dependency and release.
 
@@ -124,6 +137,14 @@ def generate_strategy(
 
     def current() -> None:
         authority_check()
+        if plan is not None:
+            plan.require_current(plan.owner_user_id, clock())
+            if plan.cost.model != model or plan.semantic != semantic:
+                raise ValueError("Strategic generation differs from its plan.")
+            if plan.version == "strategic-plan-v4" and (
+                not isinstance(bundle, NewsStrategyBundle) or bundle.commercial is None
+            ):
+                raise ValueError("Expanded strategy requires commercial evidence.")
         if isinstance(bundle, (CompetitionBundle, NewsStrategyBundle)):
             bundle.require_retained(clock())
 
@@ -134,7 +155,13 @@ def generate_strategy(
         raise ValueError("No model-permitted evidence supports strategic analysis.")
     if semantic:
         return _generate_semantic(
-            bundle, client=client, model=model, run_id=run_id, clock=clock, check=check
+            bundle,
+            client=client,
+            model=model,
+            run_id=run_id,
+            clock=clock,
+            check=check,
+            plan=plan,
         )
     if isinstance(bundle, NewsStrategyBundle):
         raise ValueError("News evidence requires semantic generation.")
@@ -237,11 +264,13 @@ def _generate_semantic(
     run_id: UUID,
     clock: Callable[[], datetime],
     check: Callable[[], None],
+    plan: StrategyPlan | None,
 ) -> SavedSemanticResearch:
     """The versioned two-role path; invalid units never cause correction calls."""
     visible = semantic_input(bundle, now=clock())
     text = json.dumps(visible, ensure_ascii=False, separators=(",", ":"))
-    if len(text.encode()) > 262144:
+    synthesis_limit = plan.synthesis_input_bytes if plan else LEGACY_SYNTHESIS_BYTES
+    if len(text.encode()) > synthesis_limit:
         raise ValueError("Strategic model input exceeds the bounded plan.")
     check()
     proposed = _parse(
@@ -261,7 +290,8 @@ def _generate_semantic(
         raise ValueError("No validated strategic findings remain for review.")
     review_input = {**visible, "draft": review_draft(synthesis)}
     review_text = json.dumps(review_input, ensure_ascii=False, separators=(",", ":"))
-    if len(review_text.encode()) > 524288:
+    review_limit = plan.review_input_bytes if plan else LEGACY_REVIEW_BYTES
+    if len(review_text.encode()) > review_limit:
         raise ValueError("Strategic review input exceeds the bounded plan.")
     check()
     proposed_review = _parse(
@@ -279,7 +309,11 @@ def _generate_semantic(
         row.evidence_id for row in bundle.evidence if row.model_allowed
     )
     artifact = SemanticArtifact(
-        schema_version="strategic_research_v4"
+        schema_version="strategic_research_v6"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.news_view.mixed
+        else "strategic_research_v5"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.commercial is not None
+        else "strategic_research_v4"
         if isinstance(bundle, NewsStrategyBundle)
         else "strategic_research_v3",
         analysis_id="strategy-" + run_id.hex,
@@ -306,10 +340,18 @@ def _generate_semantic(
     )
     check()
     return SavedSemanticResearch(
-        schema_version="saved_strategic_research_v4"
+        schema_version="saved_strategic_research_v6"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.news_view.mixed
+        else "saved_strategic_research_v5"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.commercial is not None
+        else "saved_strategic_research_v4"
         if isinstance(bundle, NewsStrategyBundle)
         else "saved_strategic_research_v3",
-        language_version="strategy-presentation-v4"
+        language_version="strategy-presentation-v6"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.news_view.mixed
+        else "strategy-presentation-v5"
+        if isinstance(bundle, NewsStrategyBundle) and bundle.commercial is not None
+        else "strategy-presentation-v4"
         if isinstance(bundle, NewsStrategyBundle)
         else "strategy-presentation-v3",
         artifact=artifact,

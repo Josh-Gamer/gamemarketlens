@@ -9,6 +9,7 @@ from uuid import UUID
 from game_market_intel.api.request_diagnostics import diagnostic_provider_response
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
+from game_market_intel.services.owned_commercial import OwnedCommercialService
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_news import OwnedNewsService
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
@@ -20,6 +21,7 @@ class BffStrategyRuntime:
     client_factory: Callable[[], OpenAIClient]
     competition: OwnedCompetitionProduct | None = None
     news: OwnedNewsService | None = None
+    commercial: OwnedCommercialService | None = None
 
     def execute(
         self,

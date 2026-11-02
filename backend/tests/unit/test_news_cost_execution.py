@@ -206,6 +206,72 @@ def test_news_transport_runs_only_after_atomic_commit_and_outside_transaction(
     assert not opened
 
 
+@pytest.mark.parametrize("fault", ["none", "binding", "fees"])
+def test_preflight_releases_each_lock_and_never_grants_dispatch(fault: str) -> None:
+    frozen, _unit, factory, recorder, operation, execution, _changed = setup()
+    first, second = transaction(), transaction()
+    factory.side_effect = [first, second]
+    events: list[str] = []
+
+    def leave_first(*_: object) -> Literal[False]:
+        events.append("released")
+        return False
+
+    first.__exit__.side_effect = leave_first
+
+    def enter_second() -> Any:
+        assert events == ["released"]
+        return second
+
+    second.__enter__.side_effect = enter_second
+    if fault == "binding":
+        first.daily_products.operation.side_effect = ResearchCostUnavailable()
+    if fault == "fees":
+        second.news_model_cost.require_binding.side_effect = ResearchCostUnavailable()
+    with product_execution_scope(frozen.context):
+        if fault == "none":
+            execution.require_news(frozen)
+        else:
+            with pytest.raises(ResearchCostUnavailable):
+                execution.require_news(frozen)
+    first.daily_products.operation.assert_called_once_with(
+        frozen.context, "news", frozen.operation_id
+    )
+    first.__exit__.assert_called_once()
+    first.commit.assert_not_called()
+    second.commit.assert_not_called()
+    first.model_executions.record.assert_not_called()
+    second.model_executions.record.assert_not_called()
+    assert recorder._uncalled is None
+    assert factory.call_args_list == [call(frozen.owner_user_id)] * (
+        1 if fault == "binding" else 2
+    )
+    if fault != "binding":
+        second.daily_products.lock_execution.assert_called_once_with(required=True)
+        second.news_model_cost.require_binding.assert_called_once_with(frozen)
+        second.__exit__.assert_called_once()
+
+
+def test_successful_preflight_cannot_bypass_later_revocation() -> None:
+    frozen, unit, _factory, recorder, operation, execution, changed = setup()
+    request = ModelRequestBinding(
+        operation_id=frozen.operation_id,
+        stage="extraction",
+        model=frozen.cost.model,
+        request_sha256="c" * 64,
+    )
+    with product_execution_scope(frozen.context):
+        execution.require_news(frozen)
+        unit.news_model_cost.command.side_effect = ResearchCostUnavailable()
+        with pytest.raises(ResearchCostUnavailable):
+            execution.dispatch_product(operation, request)
+    unit.commit.assert_not_called()
+    unit.model_executions.record.assert_not_called()
+    unit.daily_products.claim_bound.assert_not_called()
+    assert recorder._uncalled is None
+    changed.assert_not_called()
+
+
 def test_retargeted_operation_or_request_never_opens_transaction() -> None:
     frozen, unit, factory, recorder, operation, execution, changed = setup()
     request = ModelRequestBinding(

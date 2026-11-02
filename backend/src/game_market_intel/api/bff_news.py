@@ -19,7 +19,7 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
-from game_market_intel.research_reports.news_presentation import present_news
+from game_market_intel.research_reports.event_presentation import present_events
 from game_market_intel.services.owned_news import NewsView
 
 
@@ -56,7 +56,7 @@ def read_news(
 
         view = read()
         presentation = (
-            present_news(
+            present_events(
                 view.saved,
                 owner_user_id=context.user_id,
                 channel="web",

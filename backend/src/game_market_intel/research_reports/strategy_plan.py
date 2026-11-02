@@ -13,15 +13,33 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostPolicy,
 )
 from game_market_intel.research_reports.joint_contract import utc
-from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
+from game_market_intel.research_reports.strategy_capacity import (
+    C_COST_VERSION,
+    C_REVIEW_BYTES,
+    C_SAVED_BYTES,
+    C_SYNTHESIS_BYTES,
+    C_SYNTHETIC_COST_VERSION,
+    C_WIRE_BYTES,
+    LEGACY_REVIEW_BYTES,
+    LEGACY_SAVED_BYTES,
+    LEGACY_SYNTHESIS_BYTES,
+    LEGACY_WIRE_BYTES,
+)
+from game_market_intel.research_reports.strategy_contract import (
+    Hash,
+    fingerprint,
+)
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.sources.itad_projection import Closed
 
 
 class StrategyPlan(Closed):
-    version: Literal["strategic-plan-v1", "strategic-plan-v2", "strategic-plan-v3"] = (
-        "strategic-plan-v1"
-    )
+    version: Literal[
+        "strategic-plan-v1",
+        "strategic-plan-v2",
+        "strategic-plan-v3",
+        "strategic-plan-v4",
+    ] = "strategic-plan-v1"
     owner_user_id: UUID
     authorization_reference: str = Field(min_length=1, max_length=160)
     expires_at: datetime
@@ -33,19 +51,26 @@ class StrategyPlan(Closed):
     role_concurrency: Literal[1] = 1
     correction_calls: Literal[0] = 0
     # V1 remains byte-compatible; V2 uses the shared model-operation cap.
-    # V3 keeps V2's budget and selects the semantic-reference wording protocol.
+    # V3 selects semantic wording. V4 enlarges C bytes, not tokens/calls/time.
     deadline_seconds: Literal[120, 270] = 120
-    synthesis_input_bytes: Literal[262144] = 262144
-    review_input_bytes: Literal[524288] = 524288
+    synthesis_input_bytes: Literal[262144, 2097152] = 262144
+    review_input_bytes: Literal[524288, 4194304] = 524288
     _utc = field_validator("expires_at")(utc)
 
     @model_validator(mode="after")
     def explicit_plan(self) -> Self:
+        expanded = self.version == "strategic-plan-v4"
         expected = (
-            ("strategic-core-synthetic-v1", 512, 512)
+            (
+                C_SYNTHETIC_COST_VERSION if expanded else "strategic-core-synthetic-v1",
+                512,
+                512,
+            )
             if self.cost.synthetic
             else (
-                "strategic-core-gpt6-v2"
+                C_COST_VERSION
+                if expanded
+                else "strategic-core-gpt6-v2"
                 if self.cost.bound_method == "responses-max-input-v1"
                 else "strategic-core-gpt6-v1",
                 16384,
@@ -62,7 +87,16 @@ class StrategyPlan(Closed):
             )
             != expected
             or self.cost.translation_output is not None
-            or self.cost.request_bytes != 1_048_576
+            or (
+                self.synthesis_input_bytes,
+                self.review_input_bytes,
+                self.cost.request_bytes,
+            )
+            != (
+                (C_SYNTHESIS_BYTES, C_REVIEW_BYTES, C_WIRE_BYTES)
+                if expanded
+                else (LEGACY_SYNTHESIS_BYTES, LEGACY_REVIEW_BYTES, LEGACY_WIRE_BYTES)
+            )
             or self.cost.model
             != ("synthetic-model" if self.cost.synthetic else LUNA_MODEL)
             or any(g.synthetic != self.cost.synthetic for g in self.source_grants)
@@ -75,8 +109,18 @@ class StrategyPlan(Closed):
         return self
 
     @property
+    def semantic(self) -> bool:
+        return self.version in {"strategic-plan-v3", "strategic-plan-v4"}
+
+    @property
+    def saved_artifact_bytes(self) -> int:
+        return (
+            C_SAVED_BYTES if self.version == "strategic-plan-v4" else LEGACY_SAVED_BYTES
+        )
+
+    @property
     def reservation_usd_nano(self) -> int:
-        """Two separately bounded roles, reserved once against shared accounting."""
+        """Reserve two roles independently of their serialized byte envelopes."""
         return self.cost.reserve("extraction") + self.cost.reserve("synthesis")
 
     @property

@@ -87,7 +87,7 @@ class StrategyCostClient(CostBoundOpenAIClient):
 
     @property
     def _formats(self) -> tuple[type[BaseModel], type[BaseModel]]:
-        if self.plan.version == "strategic-plan-v3":
+        if self.plan.semantic:
             return DraftSynthesis, DraftReview
         return StrategySynthesisContent, StrategyReviewContent
 

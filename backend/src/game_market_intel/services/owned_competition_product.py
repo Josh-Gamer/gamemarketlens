@@ -185,7 +185,13 @@ class OwnedCompetitionProduct:
             execution.model_dump_json()
         )
         post_news = (
-            execution.version == "automatic-research-plan-v5" and quote is not None
+            execution.version
+            in {
+                "automatic-research-plan-v5",
+                "automatic-research-plan-v6",
+                "automatic-research-plan-v7",
+            }
+            and quote is not None
         )
         if post_news and (not product.resumed or product.collection_run_id is None):
             raise ResearchCostUnavailable()
@@ -288,7 +294,15 @@ class OwnedCompetitionProduct:
             now=self._clock(),
         )
         original_input: AutomaticOriginalInput | None = None
-        if execution.version == "automatic-research-plan-v5" and target.plan is None:
+        if (
+            execution.version
+            in {
+                "automatic-research-plan-v5",
+                "automatic-research-plan-v6",
+                "automatic-research-plan-v7",
+            }
+            and target.plan is None
+        ):
             original_input = prepare_original(
                 execution,
                 target,
@@ -329,7 +343,11 @@ class OwnedCompetitionProduct:
                 check_parent(uow.daily_products.read(product.context.attempt_id))
                 if uow.strategy.read_automatic_plan_bytes(product.context) != frozen:
                     raise ResearchCostUnavailable()
-                if execution.version == "automatic-research-plan-v5":
+                if execution.version in {
+                    "automatic-research-plan-v5",
+                    "automatic-research-plan-v6",
+                    "automatic-research-plan-v7",
+                }:
                     if original_input is not None:
                         # Registration binds or verifies the same original.
                         # SQL distinguishes preparation from post-C replay and

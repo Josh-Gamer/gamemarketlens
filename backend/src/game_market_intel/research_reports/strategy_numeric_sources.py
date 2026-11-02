@@ -27,6 +27,7 @@ from game_market_intel.research_reports.strategy_numeric_facts import (
     NumericQualification,
     SubjectName,
 )
+from game_market_intel.research_reports.strategy_play_numbers import play_numeric_facts
 from game_market_intel.sources.itad_projection import ItadOffer
 
 # Closed projection emitted by joint_projection for these exact retained fields.
@@ -207,9 +208,20 @@ def build_numeric_catalog(
     if isinstance(source, NewsStrategyBundle):
         source.require_retained(now)
         base = build_numeric_catalog(source.base, now=now)
+        commercial = source.commercial_materials(now=now, check=lambda: None)
         catalog = NumericCatalog(
-            version="semantic-numeric-catalog-v2",
-            facts=(*base.facts, *news_numeric_facts(source, now=now)),
+            version=(
+                "semantic-numeric-catalog-v4"
+                if base.version == "semantic-numeric-catalog-v4"
+                else "semantic-numeric-catalog-v3"
+                if source.commercial is not None
+                else "semantic-numeric-catalog-v2"
+            ),
+            facts=(
+                *base.facts,
+                *news_numeric_facts(source, now=now),
+                *(fact for material in commercial for fact in material.catalog.facts),
+            ),
             subject_names=base.subject_names,
         )
         catalog.require_authority(
@@ -332,7 +344,18 @@ def build_numeric_catalog(
                         qualification=qualification,
                     )
                 )
+        for material in source.play_materials():
+            if material.permitted("model"):
+                facts.extend(
+                    play_numeric_facts(material, subjects[material.subject_id])
+                )
     catalog = NumericCatalog(
+        version=(
+            "semantic-numeric-catalog-v4"
+            if isinstance(source, CompetitionBundle)
+            and source.schema_version == "strategy_evidence_v7"
+            else "semantic-numeric-catalog-v1"
+        ),
         facts=tuple(facts),
         subject_names=tuple(
             SubjectName(subject_id=key, title=title) for key, title in subjects.items()

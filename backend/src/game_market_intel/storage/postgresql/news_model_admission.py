@@ -20,8 +20,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.event_evidence import RetainedEventExcerpt
+from game_market_intel.research_reports.event_model_input import PreparedEventInput
 from game_market_intel.research_reports.model_queue import ModelQueue
-from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_model_input import PreparedNewsInput
 from game_market_intel.research_reports.news_provider import NewsModelBinding
 from game_market_intel.research_reports.product_execution import (
@@ -46,7 +47,7 @@ from game_market_intel.storage.postgresql.research_cost import ResearchCostOpera
 class ReservedNewsModels:
     operation: ResearchCostOperation
     binding: NewsModelBinding
-    records: tuple[RetainedNewsExcerpt, ...]
+    records: tuple[RetainedEventExcerpt, ...]
     admission: NewsModelCostExecution
 
 
@@ -64,7 +65,7 @@ class NewsModelAdmission:
 
     def reserve(
         self,
-        prepared: PreparedNewsInput,
+        prepared: PreparedNewsInput | PreparedEventInput,
         *,
         cancelled: Callable[[], bool] = lambda: False,
     ) -> ReservedNewsModels:

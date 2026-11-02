@@ -39,6 +39,9 @@ function mount(children: React.ReactNode) {
         state: "closed", attempt_id: null, saved_attempt_id: null, execution_available: false,
         analysis: null, cost: null }));
     }
+    if (path.endsWith("/commercial")) return Promise.resolve(json({
+      report_id: path.split("/").at(-2)!, original_sha256: "b".repeat(64), commercial: null
+    }));
     return fetcher(input, init);
   });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));

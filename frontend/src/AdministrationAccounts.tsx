@@ -4,6 +4,7 @@ import { useAdministrationEntry } from "./AdministrationContext";
 import { useAdministrationRead } from "./useAdministrationRead";
 import { AdministrationReadFailure } from "./AdministrationReadFailure";
 import { AdministrationAllowance } from "./AdministrationAllowance";
+import { AdministrationWebAccounting } from "./AdministrationWebAccounting";
 import { accountPageEnvelope, validAccountSearch, type AccountQuery, type AdministrationAccount } from "./administrationAccountWire";
 import Button from "./components/ui/button";
 import { UiText } from "./i18n/InterfaceLanguage";
@@ -52,6 +53,7 @@ function AccountSelector({ account, denied }: { account: AccountSession; denied:
         : !selected.policyActive ? <p role="status"><UiText text="Daily allowance policy is not active. No adjustment is available." /></p>
           : <AdministrationAllowance key={selected.account.user_id} account={account} denied={denied}
             ownerId={selected.account.user_id} autoRead onSelectionLockChange={setLocked} />}
+      <AdministrationWebAccounting account={account} denied={denied} ownerId={selected.account.user_id} />
     </div> : <>
       <p><UiText text="Choose an active account before adjusting its daily allowance." /></p>
       <form className={styles.form} onSubmit={event => { event.preventDefault(); search(); }}>

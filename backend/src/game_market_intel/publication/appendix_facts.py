@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_market_intel.publication.appendix import evidence_link, excerpt
-from game_market_intel.publication.reading_notes import label as words
+from game_market_intel.publication.commercial_layout import words
 
 if TYPE_CHECKING:
     from game_market_intel.publication.model import PublicationFact, PublicationSection

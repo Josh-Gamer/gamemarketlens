@@ -17,6 +17,9 @@ export function AdministrationAdmissionView({ value }: { value: AdmissionState }
       ["Cooldown basis", <UiText text={value.cooldown.personal_basis === "public_product_failures" ? "Independent product failures" : "Operation isolations"} />]
     ]} />
     <h5><UiText text="Execution and platform protection" /></h5>
+    <p><UiText text={value.budget_accounting_version
+      ? "Budget consumption includes actual spend, conservative charges and outstanding reservations. Conservative charges are not confirmed actual fees."
+      : "This older snapshot does not separately report conservative charges. Missing amounts are not verified zero."} /></p>
     <Facts rows={[
       ["Waiting in queue", value.queue.waiting], ["Ready in queue", value.queue.ready],
       ["Running in queue", value.queue.running], ["Recovering in queue", value.queue.recovering]
@@ -26,14 +29,16 @@ export function AdministrationAdmissionView({ value }: { value: AdmissionState }
       ["Account execution slots", value.owner_budget.active + " / " + value.owner_budget.max_active],
       ["Account cost limit", value.owner_budget.limit_units === null ? <UiText text="No account monetary ceiling" /> : <Money value={value.owner_budget.limit_units} />],
       ["Account actual spend", <Money value={value.owner_budget.spent_units} />],
-      ["Account held fees", <Money value={value.owner_budget.held_units} />]
+      ["Account held fees", <Money value={value.owner_budget.held_units} />],
+      ["Account conservative budget consumption", <Money value={value.owner_budget.assessed_units ?? null} />]
     ]} />}
     {value.platform_budget === null ? <p><UiText text="Platform budget records are unavailable." /></p> : <Facts rows={[
       ["Platform admission enabled", <UiText text={value.platform_budget.enabled ? "Yes" : "No"} />],
       ["Platform execution slots", value.platform_budget.active + " / " + value.platform_budget.max_active],
       ["Platform cost limit", value.platform_budget.limit_units === null ? <UiText text="No platform monetary ceiling" /> : <Money value={value.platform_budget.limit_units} />],
       ["Platform actual spend", <Money value={value.platform_budget.spent_units} />],
-      ["Platform held fees", <Money value={value.platform_budget.held_units} />]
+      ["Platform held fees", <Money value={value.platform_budget.held_units} />],
+      ["Platform conservative budget consumption", <Money value={value.platform_budget.assessed_units ?? null} />]
     ]} />}
     {value.risk === null ? <p><UiText text="Risk protection records are unavailable." /></p> : <Facts rows={[
       ["Risk protection enabled", <UiText text={value.risk.enabled ? "Yes" : "No"} />],
@@ -55,7 +60,8 @@ export function AdministrationAdmissionView({ value }: { value: AdmissionState }
     {usage === null ? <p><UiText text="No daily usage record is stored. This is not a zero-usage receipt." /></p> : <Facts rows={[
       ["Complete successful reports", usage.successful_reports], ["Reserved reports", usage.reserved_reports],
       ["Dispatched product requests", usage.paid_attempts], ["Reserved product requests", usage.reserved_attempts],
-      ["Daily actual spend", <Money value={usage.spent_units} />], ["Daily held fees", <Money value={usage.held_units} />]
+      ["Daily actual spend", <Money value={usage.spent_units} />], ["Daily held fees", <Money value={usage.held_units} />],
+      ["Daily conservative budget consumption", <Money value={value.daily.assessed_units ?? null} />]
     ]} />}
   </>;
 }

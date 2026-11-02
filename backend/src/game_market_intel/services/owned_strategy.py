@@ -447,14 +447,17 @@ class OwnedStrategyService:
                 run_id=run_id,
                 clock=self._clock,
                 check=check,
-                semantic=plan.version == "strategic-plan-v3",
+                semantic=plan.semantic,
+                plan=plan,
             )
             check()
-            if saved.artifact.bundle != bundle:
+            payload = saved.model_dump_json().encode("utf-8")
+            if (
+                saved.artifact.bundle != bundle
+                or len(payload) > plan.saved_artifact_bytes
+            ):
                 raise ResearchCostUnavailable()
-            receipt = execution.command(
-                "complete", payload=saved.model_dump_json().encode("utf-8")
-            )
+            receipt = execution.command("complete", payload=payload)
             if receipt.state != "completed":
                 raise ResearchCostUnavailable()
         except Exception:

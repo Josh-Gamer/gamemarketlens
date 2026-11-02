@@ -8,6 +8,11 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, field_validator, model_validator
 
 from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.research_reports.event_evidence import (
+    MAX_EVENT_RECORDS,
+    RetainedEventExcerpt,
+    require_event_inventory,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
@@ -28,9 +33,13 @@ class NewsCompletionInput(Closed):
     Neither this input nor its completion value counts a successful report.
     """
 
-    version: Literal["news-completion-input-v1"] = "news-completion-input-v1"
+    version: Literal["news-completion-input-v1", "news-completion-input-v2"] = (
+        "news-completion-input-v1"
+    )
     binding: NewsModelBinding
-    records: tuple[RetainedNewsExcerpt, ...] = Field(min_length=1, max_length=20)
+    records: tuple[RetainedEventExcerpt, ...] = Field(
+        min_length=1, max_length=MAX_EVENT_RECORDS
+    )
     attempt: ProductAttempt
     observations: tuple[ModelExecutionObservation, ModelExecutionObservation]
     spent_usd_nano: tuple[Units, Units]
@@ -41,6 +50,14 @@ class NewsCompletionInput(Closed):
     @model_validator(mode="after")
     def exact_completed_pair(self) -> Self:
         binding, attempt = self.binding, self.attempt
+        require_event_inventory(self.records)
+        if (self.version == "news-completion-input-v2") != (
+            binding.version == "news-model-binding-v2"
+        ) or (
+            self.version == "news-completion-input-v1"
+            and any(not isinstance(row, RetainedNewsExcerpt) for row in self.records)
+        ):
+            raise ValueError("News completion version differs from its owned input.")
         if (
             not binding.created_at <= self.closed_at <= self.captured_at
             or self.captured_at >= binding.deadline_at

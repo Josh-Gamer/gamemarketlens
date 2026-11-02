@@ -25,6 +25,16 @@ from game_market_intel.administration_recovery import (
     ManualRecoveryTarget,
 )
 from game_market_intel.administration_recovery_execution import ManualRecoveryQuery
+from game_market_intel.administration_web_accounting import WebAccountingQuery
+from game_market_intel.administration_web_money import (
+    WebMoneyRecoveryRequest,
+    WebMoneyRecoveryStatus,
+)
+from game_market_intel.administration_web_quote_proposal import (
+    WebQuoteDecision,
+    WebQuoteProposalResult,
+    WebQuoteTarget,
+)
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_administration_allowance import (
     MAX_ALLOWANCE_BODY_BYTES,
@@ -65,6 +75,12 @@ type IncidentOperation = Literal[
     "recovery-preview",
     "recovery-status",
     "recovery-check",
+    "web-accounting",
+    "web-money-recover",
+    "web-money-status",
+    "web-quote-prepare",
+    "web-quote-apply",
+    "web-quote-status",
     "notifications",
     "notification-state",
     "notification-prepare",
@@ -131,6 +147,44 @@ def build_administration_incident_router(
                             )
                         )
                     )
+                if operation.startswith("web-"):
+                    if not identity.web_accounting_enabled:
+                        return _response(status=404, error="not_found")
+                    if operation == "web-accounting":
+                        return _response(
+                            await common.await_worker(
+                                partial(
+                                    identity.read_web_accounting,
+                                    metadata,
+                                    WebAccountingQuery.model_validate_json(raw),
+                                )
+                            )
+                        )
+                    if operation.startswith("web-quote-"):
+                        target = (
+                            WebQuoteTarget.model_validate_json(raw)
+                            if operation == "web-quote-prepare"
+                            else WebQuoteDecision.model_validate_json(raw)
+                        )
+                        proposal = await common.await_worker(
+                            partial(
+                                identity.web_quote_proposal,
+                                metadata,
+                                target,
+                                apply=operation == "web-quote-apply",
+                            )
+                        )
+                        return _response(WebQuoteProposalResult(proposal=proposal))
+                    money_request = WebMoneyRecoveryRequest.model_validate_json(raw)
+                    action = (
+                        identity.recover_web_money
+                        if operation == "web-money-recover"
+                        else identity.read_web_money_recovery
+                    )
+                    result = await common.await_worker(
+                        partial(action, metadata, money_request)
+                    )
+                    return _response(WebMoneyRecoveryStatus(receipt=result))
                 if operation == "recovery-preview":
                     return _response(
                         await common.await_worker(
@@ -251,7 +305,7 @@ def build_administration_incident_router(
             return _response(
                 status=409,
                 error="recovery_conflict"
-                if operation.startswith("recovery-")
+                if operation.startswith(("recovery-", "web-"))
                 else "incident_conflict",
             )
         except ClientDisconnect:
@@ -292,6 +346,24 @@ def build_administration_incident_router(
     async def recovery_check(request: Request) -> Response:
         return await execute(request, "recovery-check")
 
+    async def web_accounting(request: Request) -> Response:
+        return await execute(request, "web-accounting")
+
+    async def web_money_recover(request: Request) -> Response:
+        return await execute(request, "web-money-recover")
+
+    async def web_money_status(request: Request) -> Response:
+        return await execute(request, "web-money-status")
+
+    async def web_quote_prepare(request: Request) -> Response:
+        return await execute(request, "web-quote-prepare")
+
+    async def web_quote_apply(request: Request) -> Response:
+        return await execute(request, "web-quote-apply")
+
+    async def web_quote_status(request: Request) -> Response:
+        return await execute(request, "web-quote-status")
+
     async def notifications(request: Request) -> Response:
         return await execute(request, "notifications")
 
@@ -308,6 +380,12 @@ def build_administration_incident_router(
         return await execute(request, "notification-apply")
 
     for operation, handler in (
+        ("web-accounting", web_accounting),
+        ("web-money-recover", web_money_recover),
+        ("web-money-status", web_money_status),
+        ("web-quote-prepare", web_quote_prepare),
+        ("web-quote-apply", web_quote_apply),
+        ("web-quote-status", web_quote_status),
         ("notifications", notifications),
         ("notification-state", notification_state),
         ("notification-prepare", notification_prepare),

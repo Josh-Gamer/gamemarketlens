@@ -162,7 +162,19 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v45-product-outcomes":
+    if revision == "gml-security-v47-official-events":
+        from game_market_intel.storage.postgresql.event_product_catalog import (
+            event_snapshot,
+        )
+
+        return event_snapshot(connection)
+    elif revision == "gml-security-v46-commercial-product":
+        from game_market_intel.storage.postgresql.commercial_product_catalog import (
+            commercial_snapshot,
+        )
+
+        return commercial_snapshot(connection)
+    elif revision == "gml-security-v45-product-outcomes":
         from game_market_intel.storage.postgresql import product_outcome_catalog
 
         return product_outcome_catalog.product_outcome_snapshot(connection)
@@ -459,7 +471,21 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v45-product-outcomes":
+    if revision == "gml-security-v47-official-events":
+        from game_market_intel.storage.postgresql.event_product_catalog import (
+            admit_event_catalog,
+        )
+
+        admit_event_catalog(connection)
+        return
+    elif revision == "gml-security-v46-commercial-product":
+        from game_market_intel.storage.postgresql.commercial_product_catalog import (
+            admit_commercial_catalog,
+        )
+
+        admit_commercial_catalog(connection)
+        return
+    elif revision == "gml-security-v45-product-outcomes":
         from game_market_intel.storage.postgresql import product_outcome_catalog
 
         product_outcome_catalog.admit_product_outcome_catalog(connection)

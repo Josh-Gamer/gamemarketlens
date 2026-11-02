@@ -10,19 +10,29 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from game_market_intel.research_reports.competition_bundle import (
     CompetitionBundle,
     CompetitionScope,
 )
+from game_market_intel.research_reports.event_evidence import (
+    RetainedEventExcerpt,
+    event_subject,
+)
+from game_market_intel.research_reports.gamalytic_semantic_material import (
+    GamalyticSemanticMaterial,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import publishable_events
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
-from game_market_intel.research_reports.saved_news import (
-    ReviewedSavedNews,
-    SavedNewsOutcome,
+from game_market_intel.research_reports.saved_event_view import (
+    SavedEventResult,
+    SavedEventView,
+)
+from game_market_intel.research_reports.strategy_commercial_sources import (
+    CommercialStrategySources,
 )
 from game_market_intel.research_reports.strategy_contract import (
     Hash,
@@ -33,26 +43,43 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.sources.itad_projection import Closed
+from game_market_intel.storage.event_snapshot import StoredEventSnapshot
 from game_market_intel.storage.news_snapshot import StoredNewsSnapshot
 
 
 class NewsStrategyBundle(Closed):
-    schema_version: Literal["strategy_evidence_v4"] = "strategy_evidence_v4"
+    schema_version: Literal[
+        "strategy_evidence_v4", "strategy_evidence_v5", "strategy_evidence_v8"
+    ] = "strategy_evidence_v4"
     base: StrategyBundle | CompetitionBundle
-    news: SavedNewsOutcome
+    news: SavedEventResult
+    commercial: CommercialStrategySources | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_graph(self) -> Self:
+        if self.news_view.mixed != (self.schema_version == "strategy_evidence_v8") or (
+            not self.news_view.mixed
+            and (self.commercial is not None)
+            != (self.schema_version == "strategy_evidence_v5")
+        ):
+            raise ValueError(
+                "Commercial sources require their versioned evidence graph."
+            )
+        if self.commercial is not None:
+            self.commercial.require_graph(self.base, self.news)
         original = (
             self.base.base if isinstance(self.base, CompetitionBundle) else self.base
         )
         target = original.scope.subjects[0]
         subjects = {row.subject_id for row in self.base.scope.subjects}
-        plan = self.news.binding.plan
+        plan = self.news_view.binding.plan
+        original_receipt = self.news_view.binding.original
         if (
             target.subject_id != "subject-0"
-            or target.original_report_id != self.news.original.report_id
-            or target.original_sha256 != self.news.original.content_sha256
+            or target.original_report_id != original_receipt.report_id
+            or target.original_sha256 != original_receipt.content_sha256
             or self.base.scope.as_of > self.news.completed_at
             or (
                 plan is not None
@@ -63,7 +90,7 @@ class NewsStrategyBundle(Closed):
                     )
                 )
             )
-            or any(row.request.subject_id not in subjects for row in self.records)
+            or any(event_subject(row) not in subjects for row in self.records)
         ):
             raise ValueError(
                 "News strategy input differs from its original or subjects."
@@ -80,11 +107,12 @@ class NewsStrategyBundle(Closed):
         return self
 
     @property
-    def records(self) -> tuple[RetainedNewsExcerpt, ...]:
-        outcome = self.news.outcome
-        return (
-            outcome.artifact.records if isinstance(outcome, ReviewedSavedNews) else ()
-        )
+    def news_view(self) -> SavedEventView:
+        return SavedEventView(self.news)
+
+    @property
+    def records(self) -> tuple[RetainedEventExcerpt, ...]:
+        return self.news_view.records
 
     @property
     def scope(self) -> StrategyScope | CompetitionScope:
@@ -110,13 +138,35 @@ class NewsStrategyBundle(Closed):
     def metrics(self) -> tuple[StrategyMetric, ...]:
         return self.base.metrics
 
+    def commercial_materials(
+        self, *, now: datetime, check: Callable[[], None]
+    ) -> tuple[GamalyticSemanticMaterial, ...]:
+        # Reconstruct saved evidence at its original composition time; current
+        # dispatch separately checks permission and execution expiry.
+        return (
+            ()
+            if self.commercial is None
+            else self.commercial.materials(
+                self.base, self.news, channel="model", now=now, check=check
+            )
+        )
+
     @property
     def evidence(self) -> tuple[StrategyEvidence, ...]:
         return (
             *self.base.evidence,
             *(
-                row.evidence(str(self.news.owner_user_id), self.news.completed_at)
+                row.evidence(
+                    str(self.news.context.owner_user_id), self.news.completed_at
+                )
                 for row in self.records
+            ),
+            *(
+                item
+                for material in self.commercial_materials(
+                    now=self.news.completed_at, check=lambda: None
+                )
+                for item in material.evidence
             ),
         )
 
@@ -127,6 +177,22 @@ class NewsStrategyBundle(Closed):
             "News is a bounded retained excerpt inventory, not exhaustive coverage.",
             "Reviewed events remain source-reported claims; plans are not occurrences.",
             "Publication, stated event and retrieval dates are distinct.",
+            *(
+                (
+                    "Official pages are retained excerpts, not full-page coverage; "
+                    "discovery titles, authorship and publication dates "
+                    "are unverified.",
+                )
+                if self.news_view.mixed
+                else ()
+            ),
+            *(
+                ()
+                if self.commercial is None
+                else self.commercial_materials(
+                    now=self.news.completed_at, check=lambda: None
+                )[0].limitations
+            ),
         )
 
     @property
@@ -140,7 +206,17 @@ class NewsStrategyBundle(Closed):
         if isinstance(self.base, CompetitionBundle):
             self.base.require_retained(now)
         for row in self.records:
-            row.require_retained(str(self.news.owner_user_id), now)
+            row.require_retained(str(self.news.context.owner_user_id), now)
+        if self.commercial is not None:
+            for phase in self.commercial.phases:
+                for record in phase.records:
+                    until = record.binding.permission.retention_until
+                    if (
+                        record.snapshot is not None
+                        and until is not None
+                        and now >= until
+                    ):
+                        raise ValueError("Saved commercial custody has expired.")
 
     def model_input(
         self, *, now: datetime, check: Callable[[], None]
@@ -154,16 +230,17 @@ class NewsStrategyBundle(Closed):
         check()
         value = self.model_validate_json(self.model_dump_json())
         value.require_retained(now)
-        outcome = value.news.outcome
+        custody = value.news_view
+        artifact = custody.artifact
         events = (
             publishable_events(
-                outcome.artifact,
-                owner_user_id=str(value.news.owner_user_id),
+                artifact,
+                owner_user_id=str(value.news.context.owner_user_id),
                 channel="model",
                 now=now,
                 check=check,
             )
-            if isinstance(outcome, ReviewedSavedNews)
+            if artifact is not None
             else ()
         )
         visible = value.base.model_input()
@@ -176,20 +253,11 @@ class NewsStrategyBundle(Closed):
             ],
             limitations=value.limitations,
             news={
-                "outcome": outcome.kind,
-                "collection_coverage": (
-                    "identity_unavailable"
-                    if value.news.binding.plan is None
-                    else "limited"
-                    if any(
-                        row.outcome is not None and row.outcome.kind != "projection"
-                        for row in value.news.collection
-                    )
-                    else "complete_for_planned_requests"
-                ),
+                "outcome": custody.kind,
+                "collection_coverage": custody.collection_coverage,
                 "review_coverage": (
-                    outcome.artifact.review.coverage
-                    if isinstance(outcome, ReviewedSavedNews)
+                    artifact.review.coverage
+                    if artifact is not None
                     else "no_substantive_news"
                 ),
                 "events": [event.model_dump(mode="json") for event in events],
@@ -197,7 +265,9 @@ class NewsStrategyBundle(Closed):
                     {
                         "evidence_id": row.evidence_id,
                         "record_sha256": row.sha256,
-                        "published_at": row.item.published_at.isoformat(),
+                        "published_at": row.item.published_at.isoformat()
+                        if isinstance(row, RetainedNewsExcerpt)
+                        else None,
                         "retrieved_at": row.retrieved_at.isoformat(),
                     }
                     for row in value.records
@@ -209,26 +279,52 @@ class NewsStrategyBundle(Closed):
                         "outcome": receipt.outcome.model_dump(mode="json"),
                     }
                     for source, receipt in zip(
-                        value.news.binding.plan.sources
-                        if value.news.binding.plan is not None
+                        custody.binding.plan.sources
+                        if custody.binding.plan is not None
                         else (),
-                        value.news.collection,
+                        custody.collection,
                         strict=True,
                     )
                     if receipt.outcome is not None
                 ],
                 "identity_omissions": [
-                    row.model_dump(mode="json") for row in value.news.binding.omissions
+                    row.model_dump(mode="json") for row in custody.binding.omissions
                 ],
             },
         )
+        if custody.mixed:
+            news = visible["news"]
+            assert isinstance(news, dict)
+            news["web_source_outcomes"] = [
+                {
+                    "kind": row.kind,
+                    "state": row.state,
+                    "failure": row.failure,
+                    "release_reason": row.release_reason,
+                    "candidate_count": row.candidate_count,
+                    "pages": [
+                        {
+                            "url": page.candidate.url,
+                            "status": page.status,
+                            "locally_truncated": page.locally_truncated,
+                        }
+                        for page in row.pages
+                    ],
+                }
+                for row in custody.web
+            ]
+        if value.commercial is not None:
+            visible["commercial"] = [
+                material.presentation.model_dump(mode="json")
+                for material in value.commercial_materials(now=now, check=check)
+            ]
         check()
         return visible
 
 
 def compose_news_strategy(
     base: StrategyBundle | CompetitionBundle,
-    snapshot: StoredNewsSnapshot,
+    snapshot: StoredNewsSnapshot | StoredEventSnapshot,
     canonical: bytes,
     context: ProductExecutionContext,
     *,
@@ -242,15 +338,22 @@ def compose_news_strategy(
     if snapshot.context != context or snapshot.owner != context.owner_user_id:
         raise ValueError("News strategy capture belongs to another request.")
     saved = snapshot.validate(canonical, now=now)
+    custody = SavedEventView(saved)
     if (
-        saved.binding.execution_sha256 != execution_sha256
-        or saved.binding.collection_binding_sha256 != collection_binding_sha256
+        custody.binding.execution_sha256 != execution_sha256
+        or custody.binding.collection_binding_sha256 != collection_binding_sha256
     ):
         raise ValueError(
             "News strategy capture differs from its current saved binding."
         )
     result = NewsStrategyBundle.model_validate(
-        {"base": base.model_dump(), "news": saved.model_dump()}
+        {
+            "schema_version": "strategy_evidence_v8"
+            if custody.mixed
+            else "strategy_evidence_v4",
+            "base": base.model_dump(),
+            "news": saved.model_dump(),
+        }
     )
     result.require_retained(now)
     check()

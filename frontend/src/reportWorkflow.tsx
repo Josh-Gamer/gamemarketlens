@@ -7,6 +7,7 @@ import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { newsGuard } from "./newsWire";
+import { commercialGuard } from "./commercialWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
@@ -352,6 +353,8 @@ export function createReportWorkflow(account: AccountSession | null) {
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
     listReports,
+    readCommercial: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
+      present(await request("reportCommercial", envelopeGuard(commercialGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     readNews: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportNews", envelopeGuard(newsGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     readStrategy: async (id: string, signal?: AbortSignal) =>
@@ -549,7 +552,8 @@ export function useReportDownload(identity: object, enabled = true) {
     };
   }, [identity, enabled, account]);
   async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string,
-    saved?: BffReportDetail, selection?: ReportLanguageSelection, strategyHash?: string | null, newsHash?: string | null) {
+    saved?: BffReportDetail, selection?: ReportLanguageSelection, strategyHash?: string | null, newsHash?: string | null,
+    commercialRevision?: string) {
     if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
     if (kind === "pdf" && (!account || !saved)) {
@@ -583,7 +587,7 @@ export function useReportDownload(identity: object, enabled = true) {
       let downloadFilename = filename;
       if (kind === "pdf") {
         if (!saved) return;
-        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection, strategyHash, newsHash);
+        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection, strategyHash, newsHash, commercialRevision);
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);
         requireCurrent(permit, controller.signal);

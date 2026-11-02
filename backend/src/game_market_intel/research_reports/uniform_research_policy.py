@@ -13,15 +13,28 @@ from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
+from game_market_intel.daily_product_source import ProductSourceReservation
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
 from game_market_intel.research_reports.standing_source_permission import (
     StandingSourcePermission,
 )
-from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
+from game_market_intel.research_reports.strategy_capacity import (
+    C_COST_VERSION,
+    C_REVIEW_BYTES,
+    C_SYNTHESIS_BYTES,
+    C_SYNTHETIC_COST_VERSION,
+    LEGACY_REVIEW_BYTES,
+    LEGACY_SYNTHESIS_BYTES,
+)
+from game_market_intel.research_reports.strategy_contract import (
+    Hash,
+    fingerprint,
+)
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUse
@@ -123,6 +136,89 @@ class UniformNewsPolicy(Closed):
         return self
 
 
+class UniformGamalyticPolicy(Closed):
+    """Explicit detail purposes, separate from IGDB discovery and supplier quota.
+
+    Each qualified Steam identity can contribute one detail response. The target
+    precedes root research; qualified comparison identities follow B. Missing or
+    duplicate identities consume no dispatch. This policy is not a quota receipt.
+    """
+
+    permission: CollectionPermission
+    supplier_allowance_sha256: Hash
+    source_charge: Literal["explicitly-included-no-incremental-charge"]
+    maximum_comparison_details: int = Field(ge=0, le=5)
+    detail_contract: Literal["gamalytic-detail-v1", "gamalytic-detail-v2"] = (
+        "gamalytic-detail-v1"
+    )
+
+    @model_validator(mode="after")
+    def exact_purposes(self) -> Self:
+        permission = self.permission
+        if not (
+            permission.model_text
+            and permission.model_metrics
+            and permission.display
+            and permission.export
+        ):
+            raise ValueError("Commercial detail needs its explicit product purposes.")
+        return self
+
+    @property
+    def maximum_details(self) -> int:
+        return 1 + self.maximum_comparison_details
+
+
+class UniformOfficialWebPolicy(Closed):
+    """Target-only discovery/extraction with independent, optional page rights.
+
+    Exact hosts come from the saved original. The approved content envelope is
+    narrowed to selected search URLs at execution; supplier access alone grants
+    no page rights. Quotes reserve money and credits, never settle either ledger.
+    """
+
+    provider_permission: CollectionPermission
+    page_permission: CollectionPermission | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    search_quote: WebSupplierQuote
+    extract_quote: WebSupplierQuote
+
+    @model_validator(mode="after")
+    def same_supplier_account(self) -> Self:
+        search, extract = self.search_quote, self.extract_quote
+        if (
+            search.account_sha256 != extract.account_sha256
+            or search.allowance_sha256 != extract.allowance_sha256
+            or any(
+                quote.synthetic != self.provider_permission.synthetic
+                for quote in (search, extract)
+            )
+        ):
+            raise ValueError("Web quotes differ from the permitted supplier account.")
+        if (
+            self.page_permission is not None
+            and self.page_permission.synthetic != self.provider_permission.synthetic
+        ):
+            raise ValueError("Web page and supplier permission environments differ.")
+        return self
+
+    @property
+    def reservations(self) -> tuple[ProductSourceReservation, ...]:
+        return (
+            ProductSourceReservation(
+                source="official_web_search",
+                quote_sha256=fingerprint(self.search_quote.model_dump(mode="json")),
+                reserved_units=self.search_quote.reserve_usd_nano,
+            ),
+            ProductSourceReservation(
+                source="official_web_extract",
+                quote_sha256=fingerprint(self.extract_quote.model_dump(mode="json")),
+                reserved_units=self.extract_quote.reserve_usd_nano,
+            ),
+        )
+
+
 class UniformResearchPolicy(Closed):
     """The current policy applies through the existing research admission rule.
 
@@ -132,8 +228,13 @@ class UniformResearchPolicy(Closed):
     or continuing operation. V5 binds the longer A/B strategic operation budget,
     without enabling news. V6 selects semantic numeric wording and local unit
     isolation with V5 time, source and cost bounds. V7 combines V6 strategy
-    with explicitly bounded news. No version activates registration or a
-    disabled account.
+    with explicitly bounded news. V8 adds independently permitted commercial
+    details before root research and after qualified comparison discovery. Its
+    optional language contract explicitly selects the expanded IGDB query;
+    omission preserves existing V8 plans and query bytes. V9 explicitly adds one
+    target web search and one extraction, with separate supplier quotes. It does
+    not infer per-page rights from the supplier permission.
+    No version activates registration or a disabled account.
     """
 
     version: Literal[
@@ -144,6 +245,8 @@ class UniformResearchPolicy(Closed):
         "uniform-research-policy-v5",
         "uniform-research-policy-v6",
         "uniform-research-policy-v7",
+        "uniform-research-policy-v8",
+        "uniform-research-policy-v9",
     ] = "uniform-research-policy-v1"
     revision: int = Field(ge=1, le=2_147_483_647)
     authorization_reference: str = Field(min_length=1, max_length=160)
@@ -164,6 +267,16 @@ class UniformResearchPolicy(Closed):
     news: UniformNewsPolicy | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    gamalytic: UniformGamalyticPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    language_profile: (
+        Literal["igdb-language-profile-request-v1", "igdb-language-profile-request-v2"]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    official_web: UniformOfficialWebPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("starts_at")(utc)
 
     @field_validator("expires_at")
@@ -180,6 +293,8 @@ class UniformResearchPolicy(Closed):
                 "uniform-research-policy-v5",
                 "uniform-research-policy-v6",
                 "uniform-research-policy-v7",
+                "uniform-research-policy-v8",
+                "uniform-research-policy-v9",
             }
             and self.expires_at is None
         )
@@ -192,12 +307,30 @@ class UniformResearchPolicy(Closed):
         uses = (*permissions, *self.source_grants)
         if self.news is not None:
             uses += (self.news.permission,)
+        if self.gamalytic is not None:
+            uses += (self.gamalytic.permission,)
+        if self.official_web is not None:
+            uses += (self.official_web.provider_permission,)
+            if self.official_web.page_permission is not None:
+                uses += (self.official_web.page_permission,)
         if (
             (
                 self.version
-                in {"uniform-research-policy-v4", "uniform-research-policy-v7"}
+                in {
+                    "uniform-research-policy-v4",
+                    "uniform-research-policy-v7",
+                    "uniform-research-policy-v8",
+                    "uniform-research-policy-v9",
+                }
             )
             != (self.news is not None)
+            or (
+                self.version
+                in {"uniform-research-policy-v8", "uniform-research-policy-v9"}
+            )
+            != (self.gamalytic is not None)
+            or (self.version == "uniform-research-policy-v9")
+            != (self.official_web is not None)
             or (
                 self.news is not None
                 and (
@@ -205,7 +338,29 @@ class UniformResearchPolicy(Closed):
                     or self.news.cost.synthetic != self.strategy_cost.synthetic
                 )
             )
-            or self.continuing != (self.expires_at is None)
+            or (
+                self.gamalytic is not None
+                and self.gamalytic.maximum_comparison_details > self.maximum_comparisons
+            )
+            or (
+                self.expanded_strategy
+                and self.version
+                not in {"uniform-research-policy-v8", "uniform-research-policy-v9"}
+            )
+            or (
+                self.news is not None
+                and self.news.cost.version in {C_COST_VERSION, C_SYNTHETIC_COST_VERSION}
+                and not self.expanded_strategy
+            )
+            or (self.expires_at is None) != self.continuing
+            or (
+                self.language_profile is not None
+                and (
+                    self.version
+                    not in {"uniform-research-policy-v8", "uniform-research-policy-v9"}
+                    or self.profile_permission is None
+                )
+            )
             or (self.continuing and self.audience != "all_admitted")
             or (self.expires_at is not None and self.starts_at >= self.expires_at)
             or (
@@ -245,8 +400,14 @@ class UniformResearchPolicy(Closed):
         return self
 
     @property
+    def expanded_strategy(self) -> bool:
+        """Explicit C cost version selects bytes without changing old hashes."""
+        return self.strategy_cost.version in {C_COST_VERSION, C_SYNTHETIC_COST_VERSION}
+
+    @property
     def sha256(self) -> Hash:
-        return fingerprint(self.model_dump(mode="json"))
+        payload = self.model_dump(mode="json")
+        return fingerprint(payload)
 
     @property
     def maximum_profiles(self) -> int:
@@ -264,6 +425,8 @@ class UniformResearchPolicy(Closed):
             self.maximum_profiles * 4
             + self.maximum_histories
             + (self.news.maximum_subjects if self.news else 0)
+            + (self.gamalytic.maximum_details if self.gamalytic else 0)
+            + (2 if self.official_web else 0)
         )
 
     @property
@@ -274,7 +437,13 @@ class UniformResearchPolicy(Closed):
         "automatic-product-v2",
         "automatic-product-v3",
         "automatic-product-v4",
+        "automatic-product-v5",
+        "automatic-product-v6",
     ]:
+        if self.version == "uniform-research-policy-v9":
+            return "automatic-product-v6"
+        if self.version == "uniform-research-policy-v8":
+            return "automatic-product-v5"
         if self.version == "uniform-research-policy-v7":
             return "automatic-product-v4"
         if self.version in {"uniform-research-policy-v5", "uniform-research-policy-v6"}:
@@ -300,17 +469,32 @@ class UniformResearchPolicy(Closed):
                 profiles=self.maximum_profiles,
                 histories=self.maximum_histories,
                 news_subjects=self.news.maximum_subjects if self.news else None,
+                gamalytic_details=self.gamalytic.maximum_details
+                if self.gamalytic
+                else None,
+                source_reservations=self.official_web.reservations
+                if self.official_web
+                else (),
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
         revised_timing = self.version in {
             "uniform-research-policy-v5",
             "uniform-research-policy-v6",
             "uniform-research-policy-v7",
+            "uniform-research-policy-v8",
+            "uniform-research-policy-v9",
         }
         plan = StrategyPlan(
-            version="strategic-plan-v3"
+            version="strategic-plan-v4"
+            if self.expanded_strategy
+            else "strategic-plan-v3"
             if self.version
-            in {"uniform-research-policy-v6", "uniform-research-policy-v7"}
+            in {
+                "uniform-research-policy-v6",
+                "uniform-research-policy-v7",
+                "uniform-research-policy-v8",
+                "uniform-research-policy-v9",
+            }
             else "strategic-plan-v2"
             if revised_timing
             else "strategic-plan-v1",
@@ -319,7 +503,14 @@ class UniformResearchPolicy(Closed):
             authorization_reference=self.authorization_reference,
             expires_at=deadline,
             cost=self.strategy_cost,
+            synthesis_input_bytes=(
+                C_SYNTHESIS_BYTES if self.expanded_strategy else LEGACY_SYNTHESIS_BYTES
+            ),
+            review_input_bytes=(
+                C_REVIEW_BYTES if self.expanded_strategy else LEGACY_REVIEW_BYTES
+            ),
             source_grants=tuple(
+                # Keep the original exact execution and source binding.
                 grant.for_execution(deadline)
                 if isinstance(grant, StandingSourcePermission)
                 else grant

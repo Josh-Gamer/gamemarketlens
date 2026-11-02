@@ -29,7 +29,7 @@ export function ResearchPreparation({ identity, pending, children, sourceControl
       })}</ul>
     </div>
     {sourceControls}
-    <div className="gml-preparation-run"><div><p className="gml-preparation-output"><FileText size={18} aria-hidden="true" /><UiText text={" One report. Fourteen sections."} /></p><ResearchCapacityNotice limitedEvidence retention={Boolean(identity.private_access)} /></div><div className="gml-preparation-action">{children}</div></div>
+    <div className="gml-preparation-run"><div><p className="gml-preparation-output"><FileText size={18} aria-hidden="true" /><UiText text={" One report, with linked evidence."} /></p><ResearchCapacityNotice limitedEvidence retention={Boolean(identity.private_access)} /></div><div className="gml-preparation-action">{children}</div></div>
     {pending && <ActivityStatus><strong><UiText text={"Research is in progress."} /></strong><p><UiText text={"Source collection and model execution may wait for available capacity. Results are confirmed after validation and saving. Leaving this view does not cancel dispatched work or its cost."} /></p></ActivityStatus>}
   </div>;
 }

@@ -1,4 +1,4 @@
-import { keys, reportId, utc, type Guard } from "./bffWire";
+import { keys, record, reportId, utc, type Guard } from "./bffWire";
 import { hash, ids, integer, key, list, one, text } from "./strategyWirePrimitives";
 import type { StrategyEvidence, Wording } from "./strategyWire";
 
@@ -32,14 +32,40 @@ export interface NewsCoverage {
   reason: typeof failureReasons[number] | typeof queueReasons[number] | null;
   permitted_excerpt_count: number | null; visible_excerpt_count: number;
 }
-export interface NewsPresentation {
-  version: "news-reader-v1"; saved_sha256: string; completed_at: string;
+export interface WebNewsEvidence {
+  evidence: StrategyEvidence; publication_id: string; source_title: string;
+  title_origin: "unverified_discovery_metadata"; source_author: null; feed_name: null;
+  reported_url_kind: "external"; publisher_verified: false; published_at: null;
+  locally_truncated: boolean; capture_extent: "provider_extracted_excerpt";
+}
+const webFailures = ["web_timeout", "web_permission", "web_rate_limited", "web_allowance",
+  "web_request_rejected", "web_upstream", "web_response_invalid"] as const;
+const webReleases = ["source_queue_busy", "source_wait_expired", "cancelled_before_dispatch"] as const;
+export interface WebPageCoverage {
+  ordinal: number; state: "extracted" | "not_returned" | "provider_failed" | "invalid_content" | "conflicting_response";
+  locally_truncated: boolean; evidence_id: string | null;
+}
+export interface WebCoverage {
+  kind: "search" | "extract"; state: "finished" | "released";
+  failure: typeof webFailures[number] | null; release_reason: typeof webReleases[number] | null;
+  candidate_count: number | null; pages: WebPageCoverage[];
+}
+interface NewsPresentationBase {
+  saved_sha256: string; completed_at: string;
   state: "reviewed" | "no_usable_news_evidence" | "no_verified_news_identity";
   collection: NewsCoverage[]; identity_gaps: { subject_id: string; reason: string }[];
-  events: NewsEventRow[]; evidence: NewsEvidence[];
+  events: NewsEventRow[];
   review_coverage: "complete_for_retained_input" | "incomplete" | null;
   excluded_events: number; withheld_events: number;
 }
+export interface LegacyNewsPresentation extends NewsPresentationBase {
+  version: "news-reader-v1"; evidence: NewsEvidence[];
+}
+export interface EventPresentation extends NewsPresentationBase {
+  version: "news-reader-v2"; state: "reviewed" | "no_usable_news_evidence";
+  evidence: (NewsEvidence | WebNewsEvidence)[]; web_collection: WebCoverage[];
+}
+export type NewsPresentation = LegacyNewsPresentation | EventPresentation;
 export interface NewsData { report_id: string; original_sha256: string; news: NewsPresentation | null }
 // The server validates translated meaning against retained evidence. Repeating the
 // historical ordered-digit heuristic here would reject valid calendar wording.
@@ -70,12 +96,21 @@ function event(v: unknown): v is NewsEvent {
     (v.relation === "none" ? v.related_event_id === null : key(v.related_event_id) && v.related_event_id !== v.event_id) &&
     v.semantic_review_required === true;
 }
-const eventRow = (v: unknown): v is NewsEventRow => keys(v, ["event", "evidence_ids", "review_status",
+const eventRow = (v: unknown, limit = 20): v is NewsEventRow => keys(v, ["event", "evidence_ids", "review_status",
   "review_reason", "interpretation", "independent_fact_confirmation"]) &&
-  event(v.event) && ids(v.evidence_ids, 1, 20) && one(v.review_status, ["supported", "limited"]) &&
+  event(v.event) && ids(v.evidence_ids, 1, limit) && one(v.review_status, ["supported", "limited"]) &&
   word(v.review_reason) && v.interpretation === "source_reported_event" && v.independent_fact_confirmation === false;
-function evidence(v: unknown): v is NewsEvidence {
-  if (!keys(v, ["evidence", "publication_id", "source_title", "source_author", "feed_name", "reported_url_kind",
+function evidence(v: unknown, mixed = false): v is NewsEvidence | WebNewsEvidence {
+  if (!record(v)) return false;
+  const web = mixed && v.capture_extent === "provider_extracted_excerpt";
+  if (web) {
+    if (!keys(v, ["evidence", "publication_id", "source_title", "title_origin", "source_author",
+      "feed_name", "reported_url_kind", "publisher_verified", "published_at", "locally_truncated", "capture_extent"]) ||
+      !key(v.publication_id) || !text(v.source_title, 500) ||
+      v.title_origin !== "unverified_discovery_metadata" || v.source_author !== null || v.feed_name !== null ||
+      v.reported_url_kind !== "external" || v.publisher_verified !== false || v.published_at !== null ||
+      typeof v.locally_truncated !== "boolean") return false;
+  } else if (!keys(v, ["evidence", "publication_id", "source_title", "source_author", "feed_name", "reported_url_kind",
     "publisher_verified", "published_at", "locally_truncated", "capture_extent"]) ||
     !key(v.publication_id) || !text(v.source_title, 500) || typeof v.source_author !== "string" ||
     v.source_author.length > 300 || !text(v.feed_name, 160) || !one(v.reported_url_kind, ["internal", "external"]) ||
@@ -87,7 +122,7 @@ function evidence(v: unknown): v is NewsEvidence {
     "nature", "reading_extent", "model_allowed", "web_allowed", "pdf_allowed"]) ||
     ![e.evidence_id, e.subject_id, e.source_id, e.original_fact_id].every(key) ||
     !text(e.source_url, 2000) || !text(e.attribution, 300) || !text(e.locator, 500) ||
-    e.section !== "recent_developments" || !text(e.statement, 6000) || !utc(e.observed_at) || !utc(e.retrieved_at) ||
+    e.section !== "recent_developments" || !text(e.statement, web ? 4000 : 6000) || !utc(e.observed_at) || !utc(e.retrieved_at) ||
     e.observed_at !== e.retrieved_at || e.time_basis !== "retrieved_snapshot" ||
     !hash(e.original_sha256) || !hash(e.content_sha256) || e.nature !== "testimony" ||
     e.reading_extent !== "bounded_excerpt" || e.web_allowed !== true ||
@@ -107,16 +142,37 @@ const coverage = (v: unknown): v is NewsCoverage => keys(v, ["subject_id", "stea
     v.permitted_excerpt_count === null && v.visible_excerpt_count === 0 &&
       (v.state === "failed" && one(v.reason, failureReasons) || v.state === "not_started" && one(v.reason, queueReasons)));
 const unique = (values: string[]) => new Set(values).size === values.length;
-
+const webPage = (v: unknown): v is WebPageCoverage =>
+  keys(v, ["ordinal", "state", "locally_truncated", "evidence_id"]) &&
+  integer(v.ordinal, 0, 4) && one(v.state, ["extracted", "not_returned", "provider_failed",
+    "invalid_content", "conflicting_response"]) && typeof v.locally_truncated === "boolean" &&
+  (v.evidence_id === null || v.state === "extracted" && key(v.evidence_id));
+function webCoverage(v: unknown): v is WebCoverage {
+  if (!keys(v, ["kind", "state", "failure", "release_reason", "candidate_count", "pages"]) ||
+    !one(v.kind, ["search", "extract"]) || !one(v.state, ["finished", "released"]) ||
+    !one(v.failure, [...webFailures, null]) || !one(v.release_reason, [...webReleases, null]) ||
+    !(v.candidate_count === null || integer(v.candidate_count, 0, 5)) ||
+    !list(v.pages, webPage, 0, 3) || !unique(v.pages.map(p => String(p.ordinal)))) return false;
+  if (v.state === "released") return v.release_reason !== null && v.failure === null &&
+    v.candidate_count === null && v.pages.length === 0;
+  if (v.release_reason !== null) return false;
+  if (v.failure !== null) return v.candidate_count === null && v.pages.length === 0;
+  return v.kind === "search" ? v.candidate_count !== null && v.pages.length === 0 :
+    v.candidate_count === null && v.pages.length > 0;
+}
 export function isNewsPresentation(v: unknown): v is NewsPresentation {
+  const mixed = typeof v === "object" && v !== null && "version" in v && v.version === "news-reader-v2";
   if (!keys(v, ["version", "saved_sha256", "completed_at", "state", "collection", "identity_gaps", "events", "evidence",
-    "review_coverage", "excluded_events", "withheld_events"]) ||
-    v.version !== "news-reader-v1" || !hash(v.saved_sha256) || !utc(v.completed_at) ||
-    !one(v.state, ["reviewed", "no_usable_news_evidence", "no_verified_news_identity"]) ||
+    "review_coverage", "excluded_events", "withheld_events", ...(mixed ? ["web_collection"] : [])]) ||
+    !one(v.version, ["news-reader-v1", "news-reader-v2"]) || !hash(v.saved_sha256) || !utc(v.completed_at) ||
+    !one(v.state, mixed ? ["reviewed", "no_usable_news_evidence"] :
+      ["reviewed", "no_usable_news_evidence", "no_verified_news_identity"]) ||
+    mixed && !list(v.web_collection, webCoverage, 0, 2) ||
     !list(v.collection, coverage, 0, 6) ||
     !list(v.identity_gaps, (g): g is { subject_id: string; reason: string } =>
       keys(g, ["subject_id", "reason"]) && key(g.subject_id) && text(g.reason, 80), 0, 6) ||
-    !list(v.events, eventRow, 0, 20) || !list(v.evidence, evidence, 0, 20) ||
+    !list(v.events, (row): row is NewsEventRow => eventRow(row, mixed ? 23 : 20), 0, 20) ||
+    !list(v.evidence, (row): row is NewsEvidence | WebNewsEvidence => evidence(row, mixed), 0, mixed ? 23 : 20) ||
     !one(v.review_coverage, ["complete_for_retained_input", "incomplete", null]) ||
     !integer(v.excluded_events, 0, 20) || !integer(v.withheld_events, 0, 20)) return false;
   if (!unique(v.collection.map(c => c.subject_id)) || !unique(v.identity_gaps.map(g => g.subject_id)) ||
@@ -141,9 +197,18 @@ export function isNewsPresentation(v: unknown): v is NewsPresentation {
       visited.add(related); related = prior.related_event_id;
     }
   }
-  const collection = v.collection, retained = v.evidence;
-  return collection.every(c => retained.filter(r => r.evidence.subject_id === c.subject_id).length === c.visible_excerpt_count) &&
-    retained.every(r => collection.some(c => c.subject_id === r.evidence.subject_id));
+  const collection = v.collection;
+  const retained = v.evidence.filter(r => r.capture_extent === "bounded_projection_only");
+  if (!collection.every(c => retained.filter(r => r.evidence.subject_id === c.subject_id).length === c.visible_excerpt_count) ||
+    !retained.every(r => collection.some(c => c.subject_id === r.evidence.subject_id))) return false;
+  if (mixed) {
+    if (!list(v.web_collection, webCoverage, 0, 2) || !unique(v.web_collection.map(c => c.kind))) return false;
+    const web = v.evidence.filter(r => r.capture_extent === "provider_extracted_excerpt");
+    const references = v.web_collection.flatMap(c => c.pages.flatMap(p => p.evidence_id === null ? [] : [p.evidence_id]));
+    return unique(references) && references.length === web.length &&
+      web.every(r => references.includes(r.evidence.evidence_id));
+  }
+  return true;
 }
 export function newsGuard(id: string, originalSha256?: string): Guard<NewsData> {
   return (v): v is NewsData => keys(v, ["report_id", "original_sha256", "news"]) &&

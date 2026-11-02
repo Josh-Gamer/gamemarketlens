@@ -258,10 +258,12 @@ COPY: dict[str, tuple[str, str]] = {
     "The research at a glance": ("研究概览", "研究概覽"),
     "THE RESEARCH AT A GLANCE": ("研究概览", "研究概覽"),
     "Inside the report": ("报告目录", "報告目錄"),
-    "14 chapters / saved evidence / explicit limitations": (
-        "14 个章节 / 已保存证据 / 明确局限",
-        "14 個章節 / 已儲存證據 / 明確局限",
+    "{count} chapters / saved evidence / explicit limitations": (
+        "{count} 个章节 / 已保存证据 / 明确局限",
+        "{count} 個章節 / 已儲存證據 / 明確局限",
     ),
+    "Supplier estimates and coverage": ("供应商估算与覆盖", "供應商估算與涵蓋"),
+    "Geography and language coverage": ("地域与语言覆盖", "地域與語言涵蓋"),
     "Evidence available": ("有可用证据", "有可用證據"),
     "See limitations": ("请查看局限", "請查看局限"),
     "Sources & evidence appendix": ("来源与证据附录", "來源與證據附錄"),

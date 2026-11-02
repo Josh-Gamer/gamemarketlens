@@ -20,6 +20,7 @@ from pydantic import Field, field_validator, model_validator
 
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_events import EventCalendar
+from game_market_intel.research_reports.strategy_play_context import PlayNumericContext
 from game_market_intel.sources.itad_projection import Closed
 
 type NumericLanguage = Literal["en", "zh-CN", "zh-TW"]
@@ -43,6 +44,15 @@ type NumericMeaning = Literal[
     "news_occurrence_date",
     "news_planned_date",
     "news_updated_date",
+    "estimated_copies_sold",
+    "estimated_players",
+    "estimated_owners",
+    "estimated_average_playtime",
+    "estimated_country_player_share",
+    "offline_coop_player_ceiling",
+    "offline_total_player_ceiling",
+    "online_coop_player_ceiling",
+    "online_total_player_ceiling",
 ]
 type NumericQualification = Literal[
     "snapshot_not_availability",
@@ -58,10 +68,15 @@ type NumericQualification = Literal[
     "reported_event_date",
     "planned_not_occurred",
     "reported_update_date",
+    "gamalytic_estimate_unknown_coverage",
+    "gamalytic_country_coverage_unknown",
+    "igdb_platform_player_ceiling",
 ]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,79}$")]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 _MARKER = re.compile(r"\[\[(?:N:(n-[0-9a-f]{24})|S:(s-[0-9a-f]{24}))\]\]")
+# Unicode decimal matching preserves str.isdecimal(), using one bounded scan.
+_UNBOUND_CHARACTER = re.compile(r"[\d\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 _LABELS: dict[NumericMeaning, tuple[str, str, str]] = {
     "price": ("observed price", "观察价格", "觀察價格"),
     "regular_price": ("regular price", "原价", "原價"),
@@ -101,10 +116,56 @@ _LABELS: dict[NumericMeaning, tuple[str, str, str]] = {
         "来源所述更新日期",
         "來源所述更新日期",
     ),
+    "estimated_copies_sold": ("estimated copies sold", "估计销量", "估計銷量"),
+    "estimated_players": ("estimated players", "估计玩家数", "估計玩家數"),
+    "estimated_owners": ("estimated owners", "估计拥有者数", "估計擁有者數"),
+    "estimated_average_playtime": (
+        "estimated average playtime",
+        "估计平均游玩时长",
+        "估計平均遊玩時長",
+    ),
+    "estimated_country_player_share": (
+        "estimated player share by country",
+        "估计玩家国家占比",
+        "估計玩家國家占比",
+    ),
+    "offline_coop_player_ceiling": (
+        "offline co-op ceiling",
+        "离线合作人数上限",
+        "離線合作人數上限",
+    ),
+    "offline_total_player_ceiling": (
+        "offline total ceiling",
+        "离线总人数上限",
+        "離線總人數上限",
+    ),
+    "online_coop_player_ceiling": (
+        "online co-op ceiling",
+        "联网合作人数上限",
+        "連線合作人數上限",
+    ),
+    "online_total_player_ceiling": (
+        "online total ceiling",
+        "联网总人数上限",
+        "連線總人數上限",
+    ),
+}
+_PLAY_CEILINGS = {
+    "offline_coop_player_ceiling",
+    "offline_total_player_ceiling",
+    "online_coop_player_ceiling",
+    "online_total_player_ceiling",
 }
 _SCORES = {"top_critic_average", "all_numeric_review_average"}
 _PRICE = {"price", "regular_price", "minimum_price", "maximum_price"}
 _COUNTS = {"observations", "missing_observations", "reviews"}
+_COMMERCIAL_UNITS: dict[NumericMeaning, str] = {
+    "estimated_copies_sold": "copies",
+    "estimated_players": "players",
+    "estimated_owners": "owners",
+    "estimated_average_playtime": "hours",
+    "estimated_country_player_share": "percent",
+}
 _NEWS_DATES: dict[NumericMeaning, NumericQualification] = {
     "news_publication_time": "publication_not_occurrence",
     "news_occurrence_date": "reported_event_date",
@@ -177,6 +238,23 @@ _QUALIFICATIONS: dict[NumericQualification, tuple[str, str, str]] = {
         "来源文案中的用语；须结合原文理解，并非独立分类结论",
         "來源文案中的用語；須結合原文理解，並非獨立分類結論",
     ),
+    "gamalytic_estimate_unknown_coverage": (
+        "Gamalytic estimate; retrieval time, not provider as-of; geography unknown",
+        "Gamalytic 估计；时间为采集时间，供应商基准时间及地域范围未知",
+        "Gamalytic 估計；時間為採集時間，供應商基準時間及地域範圍未知",
+    ),
+    "gamalytic_country_coverage_unknown": (
+        "Gamalytic player estimate; denominator and period unknown; "
+        "bounded country list, not language demand",
+        "Gamalytic 玩家估计；样本分母和统计期间未知；国家列表有限，不代表语言需求",
+        "Gamalytic 玩家估計；樣本分母和統計期間未知；國家列表有限，不代表語言需求",
+    ),
+    "igdb_platform_player_ceiling": (
+        "source-stated ceiling for the listed platform only; "
+        "current service unverified",
+        "来源所列平台的人数上限；当前服务状态未经验证",
+        "來源所列平台的人數上限；目前服務狀態未經驗證",
+    ),
 }
 
 
@@ -237,10 +315,33 @@ class NumericFact(Closed):
     window_end: datetime | None = None
     scope: str = Field(min_length=1, max_length=200)
     qualification: NumericQualification
+    country_code: str | None = Field(
+        default=None, pattern=r"^[a-zA-Z]{2}$", exclude_if=lambda value: value is None
+    )
+    play_context: PlayNumericContext | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("observed_at")(utc)
 
     @model_validator(mode="after")
     def semantic_shape(self) -> Self:
+        play = self.meaning in _PLAY_CEILINGS
+        if (self.play_context is not None) != play or (
+            self.qualification == "igdb_platform_player_ceiling"
+        ) != play:
+            raise ValueError(
+                "Player ceiling needs its exact context and qualification."
+            )
+        country = self.meaning == "estimated_country_player_share"
+        if (self.country_code is not None) != country or (
+            self.qualification == "gamalytic_country_coverage_unknown"
+        ) != country:
+            raise ValueError("Country estimate needs its exact code and qualification.")
+        if (
+            self.qualification == "gamalytic_estimate_unknown_coverage"
+            and self.meaning not in _COMMERCIAL_UNITS
+        ):
+            raise ValueError("Commercial qualification needs a commercial meaning.")
         for value in (self.subject_title, self.scope):
             if (
                 value != value.strip()
@@ -285,15 +386,43 @@ class NumericFact(Closed):
             if type(self.value) is not date or self.unit != "calendar_date":
                 raise ValueError("Release dates are dates, not observed counts.")
             return self
+        commercial_unit = _COMMERCIAL_UNITS.get(self.meaning)
+        limit = Decimal("1e15") if commercial_unit is not None else Decimal("1e12")
         if not isinstance(self.value, Decimal) or not (
             self.value.is_finite()
-            and 0 <= self.value <= Decimal("1e12")
+            and 0 <= self.value <= limit
             and len(self.value.as_tuple().digits) <= 40
             and isinstance(exponent := self.value.as_tuple().exponent, int)
             and -18 <= exponent <= 18
         ):
             raise ValueError("Numeric fact needs a finite nonnegative value.")
+        if play:
+            if (
+                self.unit != "players"
+                or not 0 < self.value <= 2_147_483_647
+                or self.value != self.value.to_integral_value()
+                or self.window_start is not None
+            ):
+                raise ValueError(
+                    "Player ceiling must retain its positive integer unit."
+                )
+            return self
+        if commercial_unit is not None:
+            if (
+                self.unit != commercial_unit
+                or self.qualification
+                != (
+                    "gamalytic_country_coverage_unknown"
+                    if country
+                    else "gamalytic_estimate_unknown_coverage"
+                )
+                or (country and self.value > 100)
+                or self.window_start is not None
+            ):
+                raise ValueError("Commercial estimate meaning, unit or scope changed.")
+            return self
         if self.meaning in _PRICE:
+            # Noncommercial price/count bounds remain unchanged.
             if re.fullmatch(r"[A-Z]{3}", self.unit) is None:
                 raise ValueError("Price requires its exact currency.")
         elif self.meaning in _COUNTS:
@@ -341,7 +470,10 @@ class NumericFact(Closed):
         else:
             assert isinstance(self.value, Decimal)
             precision = self.value
-            if self.meaning in _SCORES | {"recommend_percent"}:
+            if self.meaning in _SCORES | {
+                "recommend_percent",
+                "estimated_country_player_share",
+            }:
                 precision = precision.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             amount = format(precision, "f")
             if self.meaning in _PRICE:
@@ -354,11 +486,38 @@ class NumericFact(Closed):
                 amount += (" hours", " 小时", " 小時")[_index(language)]
             elif self.unit == "dimension_term":
                 amount = f"{int(precision)}D"
+            if self.meaning in _COMMERCIAL_UNITS:
+                suffix = {
+                    "copies": (" copies (estimated)", " 份（估计）", " 份（估計）"),
+                    "players": (
+                        " players (estimated)",
+                        " 位玩家（估计）",
+                        " 位玩家（估計）",
+                    ),
+                    "owners": (
+                        " owners (estimated)",
+                        " 位拥有者（估计）",
+                        " 位擁有者（估計）",
+                    ),
+                    "hours": (" (estimated)", "（估计）", "（估計）"),
+                    "percent": (" (estimated)", "（估计）", "（估計）"),
+                }
+                amount += suffix[self.unit][_index(language)]
+        if self.country_code is not None:
+            label = f"{label} · {self.country_code}"
+        if self.play_context is not None:
+            label = f"{label} · {self.play_context.label(language)}"
+            amount += (" players", " 人", " 人")[_index(language)]
         head = f"{self.subject_title} · {label}: {amount}"
         if not detailed:
             # Inline prose supplies the sentence; the reader exposes the full
             # immutable binding separately. Never repeat its subject/metric as
             # a label inside a natural sentence. Validation still uses full text.
+            if inline and (
+                self.country_code is not None or self.play_context is not None
+            ):
+                # Country/population and platform/mode remain attached in prose.
+                return f"{label}: {amount}"
             return amount if inline else head
         timing = _instant(self.observed_at, language)
         if self.window_start is not None and self.window_end is not None:
@@ -413,18 +572,34 @@ class SubjectName(Closed):
 
 
 class NumericCatalog(Closed):
-    version: Literal["semantic-numeric-catalog-v1", "semantic-numeric-catalog-v2"] = (
-        "semantic-numeric-catalog-v1"
-    )
-    facts: tuple[NumericFact, ...] = Field(max_length=192)
+    version: Literal[
+        "semantic-numeric-catalog-v1",
+        "semantic-numeric-catalog-v2",
+        "semantic-numeric-catalog-v3",
+        "semantic-numeric-catalog-v4",
+    ] = "semantic-numeric-catalog-v1"
+    # Existing 192 facts plus at most six profiles * 64 rows * four ceilings.
+    facts: tuple[NumericFact, ...] = Field(max_length=192 + 6 * 64 * 4)
     subject_names: tuple[SubjectName, ...] = Field(default=(), max_length=6)
 
     @model_validator(mode="after")
     def distinct(self) -> Self:
+        play_count = sum(row.meaning in _PLAY_CEILINGS for row in self.facts)
+        if len(self.facts) - play_count > 192:
+            raise ValueError("Non-play numeric catalog exceeds its original boundary.")
+        if play_count > 6 * 64 * 4:
+            raise ValueError("Player ceilings exceed the bounded retained row count.")
+        if play_count and self.version != "semantic-numeric-catalog-v4":
+            raise ValueError("Player ceilings require their versioned catalog.")
         if self.version == "semantic-numeric-catalog-v1" and any(
             row.meaning in _NEWS_DATES for row in self.facts
         ):
             raise ValueError("News date facts require the versioned C catalog.")
+        if self.version not in {
+            "semantic-numeric-catalog-v3",
+            "semantic-numeric-catalog-v4",
+        } and any(row.meaning in _COMMERCIAL_UNITS for row in self.facts):
+            raise ValueError("Commercial estimates require their versioned catalog.")
         if len({row.reference for row in self.facts}) != len(self.facts):
             raise ValueError("Duplicate numeric fact reference.")
         if len({row.subject_id for row in self.subject_names}) != len(
@@ -476,14 +651,7 @@ class NumericTemplate(Closed):
             or value != value.strip()
             or "[[" in outside
             or "]]" in outside
-            or any(
-                char.isdecimal()
-                or ord(char) < 32
-                or 127 <= ord(char) <= 159
-                or "\u202a" <= char <= "\u202e"
-                or "\u2066" <= char <= "\u2069"
-                for char in outside
-            )
+            or _UNBOUND_CHARACTER.search(outside) is not None
         ):
             raise ValueError("Numeric presentation contains unbound values or syntax.")
         return tuple(match[1] or match[2] for match in _MARKER.finditer(value))

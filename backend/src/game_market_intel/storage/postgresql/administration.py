@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from hashlib import sha256
 from uuid import UUID, uuid4
 
 from sqlalchemy import text
@@ -53,6 +54,23 @@ from game_market_intel.administration_recovery import (
     ManualRecoveryTarget,
 )
 from game_market_intel.administration_recovery_execution import ManualRecoveryStatus
+from game_market_intel.administration_web_accounting import (
+    WebAccountingPage,
+    WebAccountingQuery,
+)
+from game_market_intel.administration_web_money import (
+    WebMoneyRecoveryReceipt,
+    WebMoneyRecoveryRequest,
+)
+from game_market_intel.administration_web_quote import (
+    WebQuoteReview,
+    WebQuoteReviewRequest,
+)
+from game_market_intel.administration_web_quote_proposal import (
+    WebQuoteDecision,
+    WebQuoteProposal,
+    WebQuoteTarget,
+)
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     current_authorization,
@@ -71,6 +89,7 @@ from game_market_intel.storage.persistence_errors import (
 from game_market_intel.storage.postgresql.administration_notifications import (
     PostgresqlAdministrationNotifications,
 )
+from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.error_translation import (
     _sqlstate,
     translate_postgresql_error,
@@ -110,17 +129,23 @@ def _completed(value: object) -> bool:
 
 
 class PostgresqlAdministration:
-    __slots__ = ("_factory", "_notifications")
+    __slots__ = ("_factory", "_notifications", "_web_accounting")
 
     def __init__(
-        self, factory: OperatorPostgresqlSessionFactory, *, notifications: bool = False
+        self,
+        factory: OperatorPostgresqlSessionFactory,
+        *,
+        notifications: bool = False,
+        web_accounting: bool = False,
     ) -> None:
         if (
             type(factory) is not OperatorPostgresqlSessionFactory
             or type(notifications) is not bool
+            or type(web_accounting) is not bool
         ):
             raise PersistenceValidationError()
         self._factory = factory
+        self._web_accounting = web_accounting
         self._notifications = (
             PostgresqlAdministrationNotifications(self._execute)
             if notifications
@@ -137,6 +162,10 @@ class PostgresqlAdministration:
     def notifications_enabled(self) -> bool:
         return self._notifications is not None
 
+    @property
+    def web_accounting_enabled(self) -> bool:
+        return self._web_accounting
+
     def __repr__(self) -> str:
         return "PostgresqlAdministration()"
 
@@ -146,7 +175,10 @@ class PostgresqlAdministration:
             "SELECT gmi.read_administration_access(:owner,:request)",
             dict(request=_identifier(request_id)),
             lambda value: _access(value).model_copy(
-                update={"notifications_enabled": self.notifications_enabled}
+                update={
+                    "notifications_enabled": self.notifications_enabled,
+                    "web_accounting_enabled": self.web_accounting_enabled,
+                }
             ),
         )
 
@@ -551,6 +583,199 @@ class PostgresqlAdministration:
             ),
             _completed,
         )
+
+    def read_web_accounting(self, query: WebAccountingQuery) -> WebAccountingPage:
+        if type(query) is not WebAccountingQuery:
+            raise PersistenceValidationError()
+        try:
+            checked = WebAccountingQuery.model_validate_json(canonical(query))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+
+        def parse(value: object) -> WebAccountingPage:
+            page = WebAccountingPage.model_validate_json(json.dumps(value))
+            if (
+                page.owner_user_id != checked.owner_user_id
+                or page.after_operation_id != checked.after_operation_id
+            ):
+                raise PersistenceOperationError()
+            return page
+
+        return self._execute(
+            "SELECT gmi.read_administration_web_accounting(:owner,:target,:after)",
+            dict(
+                target=checked.owner_user_id,
+                after=checked.after_operation_id,
+            ),
+            parse,
+        )
+
+    def recover_web_money(
+        self, request: WebMoneyRecoveryRequest
+    ) -> WebMoneyRecoveryReceipt:
+        """Post one stored receipt; do not retry an uncertain acknowledgement."""
+        result = self._web_money_recovery(request, read_only=False)
+        if result is None:
+            raise PersistenceOperationError()
+        return result
+
+    def read_web_money_recovery(
+        self, request: WebMoneyRecoveryRequest
+    ) -> WebMoneyRecoveryReceipt | None:
+        """Observe an exact request after a lost acknowledgement without writing."""
+        return self._web_money_recovery(request, read_only=True)
+
+    def _web_money_recovery(
+        self, request: WebMoneyRecoveryRequest, *, read_only: bool
+    ) -> WebMoneyRecoveryReceipt | None:
+        if type(request) is not WebMoneyRecoveryRequest:
+            raise PersistenceValidationError()
+        try:
+            checked = WebMoneyRecoveryRequest.model_validate_json(canonical(request))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+        proof = current_authorization()
+        if proof is None:
+            raise SessionAuthorizationRequired()
+
+        def parse(value: object) -> WebMoneyRecoveryReceipt | None:
+            if value is None and read_only:
+                return None
+            receipt = WebMoneyRecoveryReceipt.model_validate_json(json.dumps(value))
+            if not receipt.matches(checked, proof.owner):
+                raise PersistenceOperationError()
+            return receipt
+
+        query = (
+            "SELECT gmi.read_administration_web_money_recovery(:owner,:request)"
+            if read_only
+            else "SELECT gmi.recover_administration_web_money"
+            "(:owner,:request,:target,:operation,:receipt)"
+        )
+        parameters: dict[str, object] = {"request": checked.request_id}
+        if not read_only:
+            parameters.update(
+                target=checked.owner_user_id,
+                operation=checked.operation_id,
+                receipt=checked.receipt_sha256,
+            )
+        return self._execute(query, parameters, parse)
+
+    def web_quote_proposal(
+        self, target: WebQuoteTarget, *, apply: bool = False
+    ) -> WebQuoteProposal | None:
+        """Prepare/read one bound proposal, or apply its current policy once."""
+        expected_type = WebQuoteDecision if apply else type(target)
+        if expected_type not in (WebQuoteTarget, WebQuoteDecision) or (
+            type(target) is not expected_type
+        ):
+            raise PersistenceValidationError()
+        try:
+            checked = expected_type.model_validate_json(canonical(target))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+
+        def parse(value: object) -> WebQuoteProposal | None:
+            if value is None and not apply:
+                return None
+            if not isinstance(value, dict):
+                raise PersistenceOperationError()
+            proposal = WebQuoteProposal.model_validate_json(json.dumps(value))
+            if not proposal.matches(checked) or (
+                apply and proposal.reviewed_by is None
+            ):
+                raise PersistenceOperationError()
+            return proposal
+
+        function = (
+            "apply_administration_web_quote_proposal"
+            if apply
+            else "read_administration_web_quote_proposal"
+        )
+        return self._execute(
+            f"SELECT gmi.{function}(:owner,:target,:operation,:receipt,:proposal)",
+            dict(
+                target=checked.owner_user_id,
+                operation=checked.operation_id,
+                receipt=checked.receipt_sha256,
+                proposal=(
+                    checked.proposal_sha256
+                    if isinstance(checked, WebQuoteDecision)
+                    else None
+                ),
+            ),
+            parse,
+        )
+
+    def review_web_quote(self, request: WebQuoteReviewRequest) -> WebQuoteReview:
+        """Post an internally prepared correction; unknown commits are read."""
+        if type(request) is not WebQuoteReviewRequest:
+            raise PersistenceValidationError()
+        try:
+            checked = WebQuoteReviewRequest.model_validate_json(canonical(request))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+        proof = current_authorization()
+        if proof is None:
+            raise SessionAuthorizationRequired()
+        expected = checked.for_actor(proof.owner)
+
+        def parse(value: object) -> WebQuoteReview:
+            result = self._web_quote_review(value)
+            if result != expected:
+                raise PersistenceOperationError()
+            return result
+
+        return self._execute(
+            "SELECT gmi.review_administration_web_quote"
+            "(:owner,:target,:operation,:content)",
+            dict(
+                target=checked.owner_user_id,
+                operation=checked.operation_id,
+                content=canonical(expected),
+            ),
+            parse,
+        )
+
+    def read_web_quote_review(
+        self, target: UUID, operation: UUID, expected: WebQuoteReview
+    ) -> WebQuoteReview | None:
+        """Read one exact review after a lost acknowledgement, without a write."""
+        if type(expected) is not WebQuoteReview:
+            raise PersistenceValidationError()
+        try:
+            checked = WebQuoteReview.model_validate_json(canonical(expected))
+        except (TypeError, ValueError):
+            raise PersistenceValidationError() from None
+
+        def parse(value: object) -> WebQuoteReview | None:
+            if value is None:
+                return None
+            result = self._web_quote_review(value)
+            if result != checked:
+                raise PersistenceOperationError()
+            return result
+
+        return self._execute(
+            "SELECT gmi.read_administration_web_quote_review"
+            "(:owner,:target,:operation,:replacement)",
+            dict(
+                target=_identifier(target),
+                operation=_identifier(operation),
+                replacement=sha256(canonical(checked.replacement_quote)).hexdigest(),
+            ),
+            parse,
+        )
+
+    @staticmethod
+    def _web_quote_review(value: object) -> WebQuoteReview:
+        if not isinstance(value, (bytes, memoryview)) or not 0 < len(value) <= 4096:
+            raise PersistenceOperationError()
+        content = bytes(value)
+        result = WebQuoteReview.model_validate_json(content)
+        if canonical(result) != content:
+            raise PersistenceOperationError()
+        return result
 
     def _execute[T](
         self, query: str, parameters: dict[str, object], parse: Callable[[object], T]

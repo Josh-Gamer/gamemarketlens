@@ -78,6 +78,8 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v43-news-product'::text",
         "SELECT 'gml-security-v44-administration-freshness'::text",
         "SELECT 'gml-security-v45-product-outcomes'::text",
+        "SELECT 'gml-security-v46-commercial-product'::text",
+        "SELECT 'gml-security-v47-official-events'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),

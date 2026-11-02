@@ -56,6 +56,10 @@ from game_market_intel.storage.postgresql.model_capacity_catalog import (
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.product_phase_snapshot import (
+    ProductPhaseSnapshot,
+    capture_phase,
+)
 
 _READ = text("SELECT gmi.read_product_job(:owner,:request)")
 _REPLAY_REQUEST = text("SELECT gmi.replay_product_job(:owner,:request,:hash)")
@@ -236,7 +240,23 @@ class PostgresqlProductJobRepository:
                 or result.job.kind != claim.stored.command.kind
                 or result.attempt.owner_user_id != self._owner
                 or result.attempt.request_sha256 != context.request_sha256
-                or result.attempt.original is None
+                or (
+                    result.attempt.original is None
+                    and (
+                        result.attempt.execution_budget is None
+                        or (
+                            claim.quote.version,
+                            result.attempt.execution_budget.version,
+                        )
+                        not in {
+                            ("product-job-quote-v3", "automatic-product-v5"),
+                            ("product-job-quote-v4", "automatic-product-v6"),
+                        }
+                        or result.attempt.closed_at is not None
+                        or result.attempt.result is not None
+                        or any(s.state != "planned" for s in result.attempt.stages)
+                    )
+                )
             ):
                 raise PersistenceConflictError()
             return result
@@ -271,8 +291,15 @@ class PostgresqlProductJobRepository:
                 raise PersistenceConflictError()
             return job
 
+    def capture_phase(self, context: ProductExecutionContext) -> ProductPhaseSnapshot:
+        """Batch custody reads while retaining the caller's execution lock."""
+        if context.owner_user_id != self._owner:
+            raise PersistenceValidationError()
+        with self._transaction():
+            return capture_phase(self._session, context)
+
     def execution_phase(self, context: ProductExecutionContext, command: str) -> bytes:
-        """Only fixed successor commands; SQL owns the clock and saved proof."""
+        """Fixed commands; SQL retains authority over clocks and saved proof."""
         from game_market_intel.storage.postgresql.product_phase_commands import (
             execution_phase,
         )

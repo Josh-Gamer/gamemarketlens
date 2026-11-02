@@ -19,9 +19,9 @@ from game_market_intel.publication.renderer import BOTTOM, _Layout, render_pdf
 from game_market_intel.research_reports.report_language import ReportLanguage
 
 if TYPE_CHECKING:
-    from test_publication_brief_appendix import reader_publication
+    from test_play_pdf import play_publication
 else:
-    from tests.unit.test_publication_brief_appendix import reader_publication
+    from tests.unit.test_play_pdf import play_publication
 
 KEYS = ("strengths", "weaknesses_and_player_pain_points")
 
@@ -30,7 +30,7 @@ KEYS = ("strengths", "weaknesses_and_player_pain_points")
 def test_group_pdf_retains_chapters_original_notes_and_actual_links(
     monkeypatch: pytest.MonkeyPatch, language: ReportLanguage, tmp_path: Path
 ) -> None:
-    value = reader_publication(language, compact=True)
+    value = play_publication(monkeypatch, language, compact=True)
     before = value.model_dump_json()
     groups = coverage_groups.groups(value)
     assert tuple(s.key for s in groups[KEYS[0]]) == KEYS
@@ -101,7 +101,7 @@ def test_group_pdf_retains_chapters_original_notes_and_actual_links(
 def test_distinct_coverage_or_retained_content_breaks_group(
     monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
-    value = reader_publication()
+    value = play_publication(monkeypatch)
     section = next(s for s in value.sections if s.key == KEYS[1])
     changes: dict[str, object] = {
         "status": "insufficient_evidence",

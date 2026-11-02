@@ -8,16 +8,18 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
+from game_market_intel.research_reports.event_evidence import (
+    MAX_EVENT_RECORDS,
+    RetainedEventExcerpt,
+    has_official_pages,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
     build_event_input,
     validate_event_candidates,
 )
-from game_market_intel.research_reports.news_evidence import (
-    Identity,
-    RetainedNewsExcerpt,
-)
+from game_market_intel.research_reports.news_evidence import Identity
 from game_market_intel.research_reports.strategy_contract import (
     Hash,
     Key,
@@ -39,25 +41,29 @@ class NewsEventDecision(Closed):
     event_id: Key
     status: Literal["supported", "limited", "reject"]
     reason: Wording
-    checked_record_sha256: tuple[Hash, ...] = Field(min_length=1, max_length=NEWS_ITEMS)
+    checked_record_sha256: tuple[Hash, ...] = Field(
+        min_length=1, max_length=MAX_EVENT_RECORDS
+    )
 
 
 class NewsEventReview(Closed):
     decisions: tuple[NewsEventDecision, ...] = Field(max_length=NEWS_ITEMS)
-    checked_record_sha256: tuple[Hash, ...] = Field(min_length=1, max_length=NEWS_ITEMS)
+    checked_record_sha256: tuple[Hash, ...] = Field(
+        min_length=1, max_length=MAX_EVENT_RECORDS
+    )
     coverage: ReviewCoverage
-    omitted_record_sha256: tuple[Hash, ...] = Field(max_length=NEWS_ITEMS)
+    omitted_record_sha256: tuple[Hash, ...] = Field(max_length=MAX_EVENT_RECORDS)
     limitations: Wording
 
 
 class NewsRoleReceipt(Closed):
     """Composition receipts; durable dispatched/settled ledger proof is separate."""
 
-    version: Literal["news-agents-v1"] = "news-agents-v1"
+    version: Literal["news-agents-v1", "news-agents-v2"] = "news-agents-v1"
     role: Literal["events_researcher", "evidence_reviewer"]
     input_sha256: Hash
     output_sha256: Hash
-    evidence_ids: tuple[Key, ...] = Field(min_length=1, max_length=NEWS_ITEMS)
+    evidence_ids: tuple[Key, ...] = Field(min_length=1, max_length=MAX_EVENT_RECORDS)
     status: Literal["completed"] = "completed"
 
 
@@ -83,7 +89,7 @@ def event_support(
 
 
 def event_review_input(
-    records: tuple[RetainedNewsExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...],
     draft: NewsEventDraft,
     *,
     owner_user_id: str,
@@ -120,14 +126,16 @@ def event_review_input(
 
 
 class NewsEventArtifact(Closed):
-    schema_version: Literal["news-event-artifact-v1"] = "news-event-artifact-v1"
+    schema_version: Literal["news-event-artifact-v1", "news-event-artifact-v2"] = (
+        "news-event-artifact-v1"
+    )
     analysis_id: Key
     owner_user_id: Identity
     product_request_id: Identity
     synthetic: bool
     generated_at: datetime
-    records: tuple[RetainedNewsExcerpt, ...] = Field(
-        min_length=1, max_length=NEWS_ITEMS
+    records: tuple[RetainedEventExcerpt, ...] = Field(
+        min_length=1, max_length=MAX_EVENT_RECORDS
     )
     draft: NewsEventDraft
     review: NewsEventReview
@@ -136,7 +144,15 @@ class NewsEventArtifact(Closed):
 
     @model_validator(mode="after")
     def complete_review(self) -> Self:
-        if len({record.sha256 for record in self.records}) != len(self.records):
+        web = has_official_pages(self.records)
+        if self.schema_version != (
+            "news-event-artifact-v2" if web else "news-event-artifact-v1"
+        ) or any(
+            role.version != ("news-agents-v2" if web else "news-agents-v1")
+            for role in self.roles
+        ):
+            raise ValueError("Event artifact and role versions differ from sources.")
+        if len(self.records) != len({record.sha256 for record in self.records}):
             raise ValueError("Duplicate retained news records in the artifact.")
         reviewed = event_review_input(
             self.records,

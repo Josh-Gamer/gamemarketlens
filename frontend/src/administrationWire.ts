@@ -1,5 +1,5 @@
 /** Closed administration entry projections. No identity or email grants authority. */
-import { envelopeGuard, instant, keys, utc, type Guard } from "./bffWire";
+import { envelopeGuard, instant, keys, record, utc, type Guard } from "./bffWire";
 
 export const ADMINISTRATION_ERRORS = [
   "authentication_required", "access_denied", "service_unavailable", "invalid_request",
@@ -11,6 +11,7 @@ export interface AdministrationAccess {
   capabilities: AdministrationCapability[];
   reauthenticated: boolean;
   notifications_enabled?: boolean;
+  web_accounting_enabled?: boolean;
   observed_at?: string | null;
   sensitive_expires_at?: string | null;
 }
@@ -19,6 +20,10 @@ export interface AdministrationAttentionSummary {
   has_unread: boolean;
 }
 export const isAdministrationAccess: Guard<AdministrationAccess> = (value): value is AdministrationAccess => {
+  if (record(value) && Object.hasOwn(value, "web_accounting_enabled")) {
+    const { web_accounting_enabled, ...base } = value;
+    return typeof web_accounting_enabled === "boolean" && isAdministrationAccess(base);
+  }
   const legacy = keys(value, ["capabilities", "reauthenticated"]) ||
     keys(value, ["capabilities", "reauthenticated", "notifications_enabled"]) && typeof value.notifications_enabled === "boolean";
   const timed = keys(value, ["capabilities", "reauthenticated", "notifications_enabled", "observed_at", "sensitive_expires_at"]) &&

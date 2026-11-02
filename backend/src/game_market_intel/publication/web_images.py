@@ -22,6 +22,7 @@ from game_market_intel.publication.assets import (
     VisualAdmission,
     safe_image,
 )
+from game_market_intel.publication.image_layout import BodyImageSlot, body_image
 from game_market_intel.publication.visual_release import CachedVisualRelease
 
 
@@ -78,6 +79,7 @@ class WebPresentation:
         owner_user_id: UUID,
         *,
         thumbnail: bool = False,
+        section: BodyImageSlot | None = None,
     ) -> WebImage | None:
         with self._lock:
             admission = self._admission
@@ -90,8 +92,22 @@ class WebPresentation:
                 if thumbnail
                 else ("artwork", "cover", "screenshot")
             )
+            images = self._assets.images
+            if section is not None:
+                if thumbnail:
+                    return None
+                eligible = tuple(
+                    item
+                    for item in images
+                    if item.provenance.game_id == game_id
+                    and item.provenance.use_basis == admission.use_basis
+                    and item.provenance.safe_sha256
+                    == hashlib.sha256(item.data).hexdigest()
+                )
+                chosen = body_image(eligible, section, hero_fallback=True)
+                images = (chosen,) if chosen is not None else ()
             for kind in kinds:
-                for item in self._assets.images:
+                for item in images:
                     p = item.provenance
                     if (
                         p.kind != kind

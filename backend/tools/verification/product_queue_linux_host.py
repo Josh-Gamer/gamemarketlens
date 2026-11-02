@@ -30,6 +30,13 @@ FAULTS = (
     "claim",
     "saved_original",
     "saved_news",
+    "saved_commercial_target",
+    "saved_commercial_comparisons",
+    "commercial_dispatched",
+    "commercial_target_dispatched",
+    "commercial_running_expired",
+    "commercial_target_timeout",
+    "commercial_unstarted",
     "news_dispatched",
     "saved_strategy",
     "saved_language",
@@ -44,18 +51,41 @@ FAULTS = (
 )
 
 
-def docker(*args: str) -> str:
+def docker(*args: str, timeout: float = 45) -> str:
     return subprocess.check_output(
         ["docker", *args],
         encoding="utf-8",
-        timeout=45,
+        timeout=timeout,
         stderr=subprocess.STDOUT if args[0] == "logs" else None,
     ).strip()
 
 
 class Controller:
-    def __init__(self, container: str, directory: Path, cases: str = "base") -> None:
+    def __init__(
+        self,
+        container: str,
+        directory: Path,
+        cases: str = "base",
+        source_image: str | None = None,
+    ) -> None:
+        self.source_image = source_image
+        if source_image is not None:
+            from tools.verification.product_queue_linux_snapshot import validate
+
+            validate(BACKEND, IMAGE, source_image)
         assert cases in (
+            "commercial_product_expired",
+            "commercial_target_auth",
+            "commercial_comparisons_auth",
+            "commercial_target_timeout",
+            "commercial_target",
+            "commercial_comparisons",
+            "commercial_uncertain",
+            "commercial_target_uncertain",
+            "commercial_phase_expired",
+            "commercial_unsealed_expired",
+            "commercial_running_expired",
+            "commercial_unstarted_expired",
             "news_saved",
             "news_uncertain",
             "source_overlap",
@@ -130,7 +160,8 @@ class Controller:
             "--tmpfs",
             "/tmp:rw,size=256m,mode=1777",
         ]
-        for part in ("src", "tools", "tests", "alembic"):
+        parts = () if self.source_image else ("src", "tools", "tests", "alembic")
+        for part in parts:
             args += [
                 "--mount",
                 "type=bind,source="
@@ -145,7 +176,7 @@ class Controller:
             + str(self.directory)
             + ",target=/run/gml-fixture"
             + ("" if driver else ",readonly"),
-            IMAGE,
+            self.source_image or IMAGE,
             "python",
             "-X",
             "utf8",
@@ -171,12 +202,48 @@ class Controller:
         self.serial += 1
         self.app = "gmi-queue-app-" + self.suffix + "-" + str(self.serial)
         module = (
-            "tools.verification.c_product_linux"
+            "tools.verification.commercial_product_linux"
+            if self.cases
+            in (
+                "commercial_product_expired",
+                "commercial_target_auth",
+                "commercial_comparisons_auth",
+                "commercial_target_timeout",
+                "commercial_target",
+                "commercial_comparisons",
+                "commercial_uncertain",
+                "commercial_target_uncertain",
+                "commercial_phase_expired",
+                "commercial_unsealed_expired",
+                "commercial_running_expired",
+                "commercial_unstarted_expired",
+            )
+            else "tools.verification.c_product_linux"
             if self.cases in ("news_saved", "news_uncertain")
             else "tools.verification.product_queue_server"
         )
         self.launch(self.app, module, fault=fault)
         return {"started": True}
+
+    def startup_state(self) -> dict[str, bool]:
+        assert self.app is not None
+        deadline = time.monotonic() + 4
+        info = json.loads(docker("inspect", self.app, timeout=4))[0]
+        running = info["State"]["Running"]
+        assert isinstance(running, bool)
+        if not running:
+            return dict(running=False, fatal=True)
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, "Container readiness inspection exceeded its bound."
+        logs = docker("logs", "--tail", "40", self.app, timeout=remaining)
+        fatal = any(
+            message in logs
+            for message in (
+                "Application startup failed. Exiting.",
+                "Error loading ASGI app.",
+            )
+        )
+        return dict(running=True, fatal=fatal)
 
     def stop(self, *, kill: bool = False) -> dict[str, Any]:
         if self.app is None:
@@ -264,9 +331,30 @@ class Controller:
             module = "tools.verification.c_product_linux"
         if self.cases == "news_uncertain":
             module = "tools.verification.c_product_uncertain"
+        if self.cases in (
+            "commercial_target",
+            "commercial_comparisons",
+            "commercial_target_auth",
+            "commercial_comparisons_auth",
+        ):
+            module = "tools.verification.commercial_product_linux"
+        if self.cases in (
+            "commercial_uncertain",
+            "commercial_target_uncertain",
+            "commercial_phase_expired",
+            "commercial_unsealed_expired",
+            "commercial_unstarted_expired",
+        ):
+            module = "tools.verification.commercial_product_uncertain"
+        if self.cases in ("commercial_running_expired", "commercial_target_timeout"):
+            module = "tools.verification.commercial_product_live_expiry"
+        if self.cases == "commercial_product_expired":
+            module = "tools.verification.commercial_product_deadline"
         self.launch(self.driver, module, driver=True)
         deadline = time.monotonic() + (
-            1200
+            4200
+            if self.cases == "commercial_product_expired"
+            else 1200
             if sustained or self.cases in ("load", "load_baseline", "load_timing")
             else 600
         )
@@ -289,6 +377,9 @@ class Controller:
                         result = self.stop(kill=value)
                     elif action == "event":
                         result = self.event(value)
+                    elif action == "startup_state":
+                        assert value is None
+                        result = self.startup_state()
                     else:
                         raise AssertionError("Unexpected isolated control action.")
                     response_name = "control-response-" + str(sequence) + ".json"
@@ -420,6 +511,18 @@ def main() -> None:
     parser.add_argument(
         "--cases",
         choices=(
+            "commercial_product_expired",
+            "commercial_target_auth",
+            "commercial_comparisons_auth",
+            "commercial_target_timeout",
+            "commercial_target",
+            "commercial_comparisons",
+            "commercial_uncertain",
+            "commercial_target_uncertain",
+            "commercial_phase_expired",
+            "commercial_unsealed_expired",
+            "commercial_running_expired",
+            "commercial_unstarted_expired",
             "news_saved",
             "news_uncertain",
             "source_overlap",
@@ -455,15 +558,18 @@ def main() -> None:
         ),
         default="base",
     )
+    parser.add_argument("--source-image")
     args = parser.parse_args()
     if args.retire_network is not None:
-        if args.fixture is not None:
+        if args.fixture is not None or args.source_image is not None:
             parser.error("Network retirement cannot run alongside a workload.")
         retire_network(args.container, args.retire_network)
         return
     if args.fixture is None:
         parser.error("A workload requires --fixture.")
-    raise SystemExit(Controller(args.container, args.fixture, args.cases).run())
+    raise SystemExit(
+        Controller(args.container, args.fixture, args.cases, args.source_image).run()
+    )
 
 
 if __name__ == "__main__":

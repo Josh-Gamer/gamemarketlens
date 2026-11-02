@@ -13,9 +13,9 @@ const noSubscription = () => () => undefined;
 const guard = envelopeGuard(isArtworkData, [...HISTORY_ERRORS, "image_denied", "image_changed"]);
 
 /** Saved state controls first preparation; reading or remounting cannot retry a claim. */
-export function ReportArtwork({ title, reportId, enabled, initial, version, takeRecoveredArtwork }: {
+export function ReportArtwork({ title, reportId, enabled, initial, version, takeRecoveredArtwork, onSavedReadState }: {
   title: string; reportId?: string; enabled: boolean; initial: boolean; version: string;
-  takeRecoveredArtwork: () => boolean;
+  takeRecoveredArtwork: () => boolean; onSavedReadState?: (ready: boolean, revision: number) => void;
 }) {
   const account = useAccountSession();
   const session = useSyncExternalStore(account?.subscribe ?? noSubscription, account?.snapshot ?? noSession);
@@ -26,12 +26,14 @@ export function ReportArtwork({ title, reportId, enabled, initial, version, take
   const [requestId, setRequestId] = useState<string>();
   const [failureCode, setFailureCode] = useState<string>();
   const [readRevision, setReadRevision] = useState(0);
+  const [heroReads, setHeroReads] = useState(0);
+  const heroRead = useCallback(() => setHeroReads(value => value + 1), []);
   const pending = useRef<AbortController | null>(null);
   const refreshButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const clear = () => {
       pending.current?.abort(); pending.current = null;
-      setData(null); setChecked(false); setBusy(false); setFailed(false); setRequestId(undefined); setFailureCode(undefined);
+      setHeroReads(0); setData(null); setChecked(false); setBusy(false); setFailed(false); setRequestId(undefined); setFailureCode(undefined);
     };
     clear();
     const unregister = account?.cleanupOnInvalidation(clear);
@@ -75,9 +77,13 @@ export function ReportArtwork({ title, reportId, enabled, initial, version, take
   const legacy = data?.enabled === false;
   const controlled = account !== null && reportId !== undefined;
   const denied = data?.enabled && ["revoked", "expired", "unavailable"].includes(data.web.state);
+  const ready = enabled && !!data && (data.enabled ? data.web.state === "ready" : heroReads > 0);
+  useEffect(() => {
+    onSavedReadState?.(ready, readRevision + heroReads);
+  }, [ready, readRevision, heroReads, onSavedReadState]);
   return <div className="gml-report-artwork">
     <PrivateGameVisual title={title} reportId={reportId} enabled={enabled && !denied && (!controlled || checked)}
-      initial={initial && (!controlled || legacy)} version={version} readRevision={readRevision}
+      initial={initial && (!controlled || legacy)} version={version} readRevision={readRevision} onRead={heroRead}
       takeRecoveredArtwork={!controlled || legacy ? takeRecoveredArtwork : undefined} />
     {controlled && data?.enabled && <div className="gml-report-note" aria-live="polite" aria-busy={busy || undefined}>
       {(["web", "pdf"] as const).map(use => <div key={use}>

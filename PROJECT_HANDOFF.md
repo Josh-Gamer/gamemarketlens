@@ -161,31 +161,431 @@ The [content-expansion guide](docs/project/report-content-and-source-capabilitie
 and existing Goal require useful new/reworked report sections and age-gate
 limited-coverage continuation, with reader/fee/compatibility acceptance. Reuse the
 existing continuation/tests and accurate source permissions. Continue staged C
-web/commercial/artwork additions. Starter's14-request probe
-is retained, not repeated; adopted A/B/capacity/artwork/fee evidence remains valid.
-Do not expand the inventory into an exhaustive prerequisite.
+web/commercial/artwork additions. The
+[commercial checkpoint](docs/project/evidence-grounded-strategic-research.md#october24-commercial-projection-implementation)
+owns projection/transport, atomic allowance/journal, fixed target/comparison
+derivation, shared scheduling, sealed reading and exact failure/readback evidence.
+Ordinary source failure preserves independent material; replay sends nothing;
+uncertainty, cancellation, current authority and fee protections remain.
+The current C draft connects owned target/comparison collection to the report
+coordinator and protected pre-root recovery. The existing260-operation/16-read
+SQL evidence is reused;139 affected application cases and one added lost-seal/
+new-worker replay case pass with scoped static checks. Failed fixtures and
+verification setup are retained at the commercial evidence owner. No source
+phase adds a paid stage or refreshes original request/fee/deadline bindings.
+New commercial plans keep the guarded post-C BFF/model path and original
+strategy cutoff;360 affected regressions and12-file static checks pass. Saved
+commercial material now derives distinct, source-bound estimate facts with
+three-language units;318 related cases and scoped static checks pass, while
+three legacy numeric catalogs remain byte-identical. Versioned commercial/C
+composition now passes simulated two-role generation and saved reader projection:
+262 affected cases and seven-file static checks pass. A33-case follow-up permits
+B profiles with target-only commercial scope, preserving independent evidence
+when that source fails or is denied. Independent commercial custody now joins
+generation and saved v5 reading:156 regressions,35 completion/read follow-ups
+(two overlap),11-file static checks and61 isolated SQL operations pass. Missing,
+foreign or unsealed material cannot release the report; ordinary failures keep
+valid evidence and settled fees. Exact publication/checkpoint extensions now pass
+five focused cases and three-file static checks;59 private SQL operations cover
+commercial custody and original-only publication, preserving accounting.
+C/Gamalytic is now reconciled as unpublished SC46/r6gc0077 after adopted SC45,
+on pushed-main ea8efb49. Both protected draft stashes remain; all198 non-overlap
+files matched their pre-reconciliation bytes before scoped successor edits.
+The [SC46 checkpoint](docs/project/evidence-grounded-strategic-research.md#october28-sc46-successor-reconciliation)
+owns restricted rollback/fresh-install proof, inherited SC45 guard conservation,
+consumer/permission admission, catalog tamper refusal and focused regression.
+Normal worker and commercial-source-failure cases passed on the reconciled draft
+before country-field additions, including saved reading, owner isolation, replay
+and independent accounting.
+No-evidence news stages retain null actual fees and a verified absence receipt;
+the independent verifier's two incorrect premises are preserved with corrections.
+All task databases are stopped; evidence remains and owned empty networks are
+removed. Earlier process-loss, natural expiry, registered/unregistered closure,
+fresh-authentication and pre-root timeout proofs retain their original draft
+versions and limits. The original512MiB OOM, uncaptured renewal blocker and
+whole-product verifier/HTTP gaps remain at the evidence owner; functional recovery
+does not establish capacity or provider quality.
+Independent commercial reading now includes report-owned SQL, final release
+recapture and a protected GET endpoint. It preserves a sealed target when later
+comparison/model stages are unfinished. That reader-stage SC46 catalog, isolated
+SQL, affected HTTP/service checks and full normal/source-failure worker pair pass;
+independent accounting matches saved results with no retained slots. Exact scope,
+corrected verifier failures and receipts are at the linked checkpoint. The strict
+strategy reader is unchanged. All task databases are stopped and evidence retained.
+Commercial Web/PDF rendering is implemented with focused checks and three-language
+synthetic PDF inspection; linked evidence and failed/missing/legacy reading retain
+their boundaries. The same linked checkpoint owns exact tests and failures.
+The selected country field now has v2 request/receipt/SQL and semantic binding,
+three-language Web/PDF tables, exact evidence and final synthetic page inspection.
+The updated SC46 restricted install/rollback, data/ACL/guard conservation and
+catalog-tamper checks pass. An additional v2 whole-worker case and independent
+readback prove valid target countries, isolated invalid comparison countries,
+retained comparison metrics, one complete report/attempt and settled simulated
+fees with no held risk. Replay and owner isolation pass; no additional process-kill
+or live quality is claimed. Task databases are stopped and owned empty networks
+removed; failures and version limits remain at the linked evidence owner.
+The opt-in IGDB language path connects projection, exact plan/query, shared
+scheduling and saved identity-bound publication. SC46 policy/plan/query and saved
+reference routing pass restricted installation/rollback, row/ACL conservation,
+consumer admission, catalog refusals and language/country-version parity checks.
+The linked evidence owner retains all focused/native receipts, failures and
+corrections. Task databases are stopped and their owned empty networks removed.
+Permission-bound language evidence now reaches synthetic generation and saved
+reopening, preserving all valid source positions and distinct support types.
+The affected headroom and semantic checks pass; the bounded conflict-index fix
+keeps original rejection and fee rules. Five aggregate cases expose both input
+and save limits: a58 KB numeric draft expands to1.29 MB with evidence/proofs.
+Two single-process Linux1 CPU/2 GiB cases pass without OOM; they do not establish
+concurrent or hosted capacity. The user prioritizes report quality and permits
+raising limits beyond1 MiB; it is not a fixed product ceiling. The versioned
+2/4/16/8 MiB capacity candidate now covers automatic Python/SQL selection,
+frozen-plan checkpoints and saved publication. Final restricted SC46
+installation/rollback and language-enabled whole-worker proofs pass, including
+2.50 MB saved/protected reopening with16 findings and all language rows retained.
+The timeout-first repairs remove duplicate canonical/input work, shorten
+nonmutating preflight lock intervals and batch existing restricted custody reads.
+SC46 installation/rollback and permission/custody gates pass. Injected status/
+renewal failures retain one worker/fence, unique calls and correct accounting.
+Final same-condition two-worker/PDF overlap00e7b4e5d23e passes: both2.50 MB
+reports complete,26 renewals,14 unique calls, no SQL timeout/503, lease loss or
+duplicate dispatch, and zero held simulated risk. Extreme-size analysis reads
+fall from about12 seconds to6.27/7.52 seconds in two observations; a separate
+same-byte comparison confirms equivalent numeric validation. Three long PDFs
+render in7.85/8.78/7.96 seconds with unchanged16-second/192 MiB/15 CPU-second/
+24-second/concurrency1 guards and byte-identical inspected output.
+PDF text limits now count the selected language while bounding retained
+three-language text separately. No evidence or translation was discarded.
+The linked checkpoint owns exact runs, test-fixture failures, guard acceptance
+and independent accounting. The earlier53af partial cause remains unknown;
+the failed0cab overlap and its partial count remain failures. These are bounded
+isolated product/model concurrency2 results, not hosted6/3 or production
+adoption. No timeout, retry, fee or production setting changed. The affected
+timeout/reader/PDF slice is ready for the coherent C delivery batch; do not
+repeat valid checks or expand capacity tuning. Next close audience/live-quality
+and final C plan/cost/rights gates before Git/CI and normal-user adoption.
+Chrome20813 commercial acceptance passes user-confirmed100%/200%, three languages,
+themes, saved reopen, evidence navigation and320/390/640 reflow. The fixture
+overflow and duplicate failure heading are fixed; focused tests/type/build pass.
+Audience protected capture now passes82 native operations plus the retained
+owned-reader/BFF/frontend checks. Expired execution leaves valid saved custody
+readable, while current owner/session, purpose, retention and final recapture
+remain enforced. Fresh SC46 restricted install/rollback, data/ACL conservation,
+consumer admission and tamper refusal pass after catalog recalibration. Only
+the saved-reader body differs from the final timeout catalog; exact evidence and
+corrected verifier failures are at the linked owner. All task databases are
+stopped. Audience Web/PDF composition now pairs independent country/language
+material;62 focused Web and31 distinct PDF cases pass, including the final
+seven-case pagination rerun. Scoped static/type/build and selected three-language
+PDF visual checks pass. Failures, final bytes and PDFs are hash-verified outside
+Temp in c-audience-reading-20261029, indexed at the same evidence owner.
+The current20821 fixture now passes user-confirmed100%/200% three-language,
+light/dark, evidence/focus, source-gap and320/390/640 acceptance. The exact200%
+receipt and current source bytes are retained outside Temp at the linked owner.
+The audience overlap's corrected independent readback now passes; the original
+terminal-heartbeat verifier failure and unexplained earlier partial/PDF timeout
+remain. The linked owner separates these from valid product2/model2 evidence.
+User-approved concise appendixv33 passes focused tests, exact internal links and
+selected three-language PDF inspection. Maximum synthetic PDFs shrink to83/118/118
+pages under unchanged Linux guards; final PDF-only timing passes, not a fresh
+overlap or hosted claim. Saved originals and owner-protected Evidence remain.
+Evidence/code are hash-verified outside Temp in the same task attachment's
+concise-appendix checkpoint. No live calls or production change occurred.
+Quantified overlap remains deferred. Play structure now includes automatic
+planv9/compact-bundlev7 and exact saved reopening, with89 focused Python cases
+and scoped static/typing acceptance. The linked owner retains earlier source/
+custody checks and failed/corrected fixtures; all checkpoints rehash outside Temp.
+Play SQL custody now has native refusal/legacy/readback evidence. Explicit v2
+parsing uses the already planned512KiB cap after a dense escaped-input regression;
+old queries retain256KiB. Fresh SC46 restricted install/rollback, six-mode
+routing, catalog/consumer admission and prior-row/ACL conservation now pass.
+The linked owner/archive preserves exact results and preparation failure.
+Play semantic/platform numeric integration now passes274 affected offline cases,
+two mixed-material headroom cases and nine-file static/typing checks. Exact
+permissions, unknowns and platform/mode bindings remain; failures and final bytes
+rehash in the linked owner's play-semantics checkpoint outside Temp. The normal
+play-enabled Linux worker now passes exact SQL publication/readback, protected
+reopening, replay and accounting. Its play-worker archive retains failures and
+final source hashes; all four task databases are stopped and networks retired.
+Play Web/PDF presentation now uses platform tables, secondary details and a
+concise protected-evidence appendix. Focused projection/reader/PDF checks,
+typing and PDF checks pass within the linked owner's recorded scope. Full-page
+review also found and repaired repeated original notes and orphan return links;
+exact navigation and all original qualifications remain. The57-file play-reader
+and44-file note-group checkpoints rehash outside Temp. The replacement play
+tab now passes user-confirmed100%/200%, three-language keyboard/reflow/theme
+checks and bounded console/network observation. Narrow English play rows and
+chapter numbers are corrected; identical empty leaf topics share their explanation
+while original navigation and evidence remain. The154-file play-coverage-layout
+receipt preserves tests, all48 synthetic PDF page overviews and failures outside
+Temp. This closes that offline reader gate, not real-content quality or C delivery.
+V1 grants/query/saved bytes stay unchanged. The optional-Store C worker now
+passes successful/failed commercial cases, protected saved reads, replay and
+independent accounting; the linked owner retains its bounded offline receipt.
+Browser/PDF coverage and real content remain separate gates. Final C and coherent
+Git/CI/adoption stay open; no live collection or production change occurred.
+The [official-web accounting checkpoint](docs/project/report-content-and-source-capabilities.md#november1-official-web-binding-and-accounting-checkpoint)
+owns the bounded acquisition/shared turn, exact worker/request/page rights,
+private PostgreSQL journal/day/shared-USD and two-transaction recovery evidence.
+Verified receipts survive refused posting; corrected quotes require an exact
+audit without erasing old overages. Concurrent/lost-acknowledgement/restart
+proofs and their initial failures remain there; task containers are stopped.
+Synthetic parent/fence fixtures do not prove complete runtime admission.
 
-The [October26 hosted capacity checkpoint](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
-now covers two complete results and one valid partial, exact fees/counts/cleanup,
-three fresh PDF files, research/PDF overlap, saved reopen/artwork and cross-owner
-refusal. The bounded cohort is closed; unchanged production controls have an
-independent readback. Actual three-way provider-call overlap remains unverified.
-A minimal background provider trace now preserves clean worker context and binds
-existing content-free timing to the exact product request/worker/fence; focused
-offline checks pass. Material6fd94c8e passed complete applicable CI885 and automatic
-Render Live deployment, with independent readiness204/no-store and normal Chrome
-homepage access. Live trace observation remains unverified. No new paid sample,
-settings or schema change is authorized by this diagnostic repair. The
-[reader follow-ups](docs/project/queue-fairness-capacity.md#reader-follow-ups-and-remaining-management-boundary--october27-utc)
-now remove premature report-open announcements and immediately read existing
-jobs after foreground session verification. Focused101 tests, typecheck and
-three-language user-confirmed100%/200% plus deterministic reflow passed. Material
-a1e44688 passed complete CI886, automatic Render Live and independent readiness204;
-Chrome loaded its matching bundle. Protected live task-transition verification
-was not repeated without an active cohort. Exact provider metadata and unit hashes
-now prove A's f3/f6 conflict in evidence roles, with f1/f2/f4/f5 independently
-reviewed and retained. Management sensitive-expiry projection and actual hosted
-three-way supplier overlap remain open. The C/Gamalytic draft stays in its worktree.
+Policy v9/plan v7, budget v6, quote v4 and checkpoint v3 keep web source holds
+within one product attempt. Reuse native start, custody and phase/handoff evidence.
+Recovery readiness now checks exact source/day custody: unknown dispatch or
+unposted verified money refuses continuation; known terminal ordinary gaps may
+continue, while permission denials remain blocked. Native33 decisions and six
+post-restart outcomes pass;49 scoped unit cases pass. The linked owner retains
+the counter/fixture/static failures and corrected independent readback.
+Synthetic parents and direct readiness checks do not prove full claim/resume,
+publication or whole-worker acceptance. Unknown cost/credits remain unknown.
+Typed v7 routing/pre-root continuation retains the identity-capable B format
+and its411-test receipt. Native commercial SQL and saved Web/PDF data readers
+now pass old/new capture, binding, expiry and custody checks. Nine private
+definitions match independent readback;246 distinct scoped unit cases pass.
+A saved-read deadline formerly referenced an unpersisted property; it now uses
+the original stored start and exact budget, without expiring legal saved reports.
+The linked owner retains the110-artifact receipt and failed/corrected checks.
+Synthetic parents and data-reader evidence do not prove full worker or visual
+acceptance. Shared supplier-credit guards now pass scoped unit/native concurrency,
+restart and immutable-audit checks in an inactive private fixture; the linked
+owner retains exact scope and failures. The management quote-review adapter
+now binds the actor to server session proof and uses two restricted wrappers
+for current manual-recovery authority and exact independent readback.
+All 65 scoped unit cases and 31 corrected native operations pass; original
+costs and product counts remain unchanged. Native checks use actual admin
+guards but synthetic password authority and product parents. The linked owner
+preserves the initial fixture failure and the corrected refusal evidence.
+Original-session completion has immutable proof, restricted money-only wrappers
+and authenticated-UoW adapters. The newly found outer-command duplicate dispatch
+acknowledgement is fixed: the old proof established one charge, not one send.
+Shared money/credit locks now precede owner/journal locks. Scoped 69 unit and
+product48/combined-allowance34/completion45 native operations pass; original
+accounting is preserved and exact function readbacks match. The linked owner
+retains the 53-artifact defect/correction receipt, prior completion evidence and
+synthetic-fixture limits. All task databases are stopped. Full authenticated
+admission and both end-to-end recovery paths remain open.
+
+Webpage-content permission is recorded; do not ask again. Fresh registration and
+owned search/extract have scoped native/HTTP evidence. Retained pages now join the
+existing two event roles with separate provenance, rights and unknown dates.
+Mixed version2 artifacts preserve legacy Steam bytes;23 new/324 scoped cases and
+full source typing pass. The linked owner retains evidence and corrected failures.
+Old saved-news envelopes explicitly refuse mixed artifacts without web custody.
+
+Mixed C source collection, model accounting, atomic publication and saved-v2
+reading now include the runtime repository and injected v7 source-phase bridge.
+Valid evidence survives ordinary source gaps; no substantive evidence skips C
+models. Captured web graphs are validated outside read transactions. The linked
+owner retains scoped unit/native proofs, exact runtime wrappers and ACL,
+independent count/fee readback, historical reading and corrected failures.
+Legacy v1 and unrelated drafts/index remain intact; all task databases are stopped.
+
+BFF composition shares the existing executor, account/request custody and
+deferred keys behind exact SC47 admission. Mixed Steam/web evidence reaches
+strategic composition and bound saved reading; v7 routing includes original/B
+reopening and both model owners. Reuse the linked owner's component, legacy-byte
+and scoped publication proofs; injected orchestration is not a whole-worker pass.
+
+Current web-accounting-handoff-20261102 connects separately verified money and
+credits through an optional account-owned reader and the normal BFF web phase.
+The linked owner records 238 distinct scoped passes (28 new), native binding-shape
+checks, exact SC47 migration/readback/rollback and six derived body corrections.
+Original stored authority, actual timestamps, fees and success rules remain intact.
+
+Mixed whole-worker completion, saved HTTP/isolation/replay and source-failure
+conservation proofs are retained. The bounded recovery successor now also passes
+actual process-exit fixtures and independent native maintenance/readback: fenced
+unsent holds release atomically; committed dispatch with unknown charges retains
+money/credits. Still-owned/auth-paused/successor-owned guards and atomic posting
+failure pass. A nonzero source quote exposed and fixed stage-only admission
+arithmetic; final positive-quote normal flow and111 scoped cases pass.
+The linked owner records exact inactive SC47 catalogs and preserved failures.
+The new-process BFF lifespan/maintenance now passes both exit86 boundaries with
+owned saved HTTP/no-store, foreign404 and independent native conservation checks.
+The linked owner preserves a constructor-versus-call observer error and correction.
+A separate pre-crash Steam publication55P03 retained its root and safely released
+unsent holds; its blocker remains unknown. One sampled repeat did not reproduce
+it, so general contention reliability is not passed. All three new databases are
+stopped; the104-file restart archive is retained. No timeout/retry/code changed.
+Mixed-reader user-confirmed100%/200%, three UI languages, themes, keyboard
+Evidence/return and320/390/640 reflow now pass on the same Chrome tab. Synthetic
+English model text is not translation-quality proof; old Windows URL-policy
+failure remains. Existing PDF proof is reused. Two payload regressions/static
+checks pass, including672875-byte reopening and pre-review oversized-input
+refusal, not native large-publication or final token-plan acceptance. The linked
+owner retains the55-file independently rehashed receipt. Run05's original
+blocker/partial root/hold are unchanged.
+
+The receipt-independence follow-up now preserves verified credits even when
+retained USD cannot be posted. The pending USD failure/hold and original proof
+remain; uncertainty/authority errors stop. The linked owner records58 settlement
+and55 caller passes, scoped static checks,36 native SQL operations and unchanged
+restart readback, with synthetic money/credit evidence. Both databases are
+stopped; the33-file archive preserves original verifier failures. This is not
+whole-worker/hosted recovery, and the two fee boundaries remain open.
+
+Webpage extraction permission continues without repeat approval. The user
+enabled Tavily PAYGO: normal Billing readback shows0/1500 plan credits, USD0
+spent, USD0.008/credit and no supplier monthly cap; Usage/Logs is accessible
+and empty. No application budget changed. Logs credits/request IDs do not
+supply per-call USD invoice amounts. The local recovery implementation below
+does not supply real USD receipts or owned late lookup. The user has now explicitly
+approved transferring the FULL original reserve into separately labelled
+conservative budget consumption after independently matched completed usage,
+while actual USD stays unknown. The new quote/v2-journal contract has24 focused
+passes; product-day assessment adds13 cases with67 existing passes. An inactive
+SQL candidate passes34 atomic shared/owner/day operations plus16 restart,
+concurrent replay and retained-over-budget-receipt checks. Synthetic parent/log
+fixtures are NOT full worker/admission/migration proof. The owned completion bridge
+now adds119 scoped passes and41 native original-proof operations, including late
+completion after takeover without new dispatch, replay, cancellation and pending
+actual receipts. The later readiness/saved-reading follow-up passes127 scoped
+cases and120 native operations; applicable pending-money/permission/legacy stops
+remain. Final allowance/authority composition and assessed admission successors
+now pass a restricted SC46 component installation/readback/rollback, preserving
+inherited ACLs/data.42 composition cases and scoped static checks pass. All task
+databases are stopped; the linked owner retains failures and exact evidence.
+The finite accounting offline closure now passes: explicit source/account/shared/
+day assessment views, allowance floors,168 native operations, final restricted
+SC47 freeze/rollback/consumer/drift checks and authenticated complete/partial
+worker paths with simulated suppliers/models. Complete: USD0.016 assessed,
+one attempt/full success. Cancelled partial: USD0.008 assessed, one attempt,
+zero full successes, readable saved original, owner isolation and no redispatch.
+Actual supplier dollars stay unknown; never-dispatched extraction has no charge.
+The capability owner retains failed verifier assumptions and corrected results,
+exact current hashes and the473-file management receipt. Same-tab100%/three-
+language/themes/keyboard/reflow passes; new labels are not claimed200%-verified.
+All databases are stopped and the protected index unchanged. No production
+conversion, activation, live call or Git/CI delivery occurred. Large-input byte
+bounds and the native save/PDF follow-up now pass within the limits below;
+do not restart the completed offline fee slice.
+
+November2 direction: keep historical lock-timeout attribution UNKNOWN and stop
+expanding that investigation. Its bounded non-reproduction is not a reliability
+pass. The fee policy and large-input byte/save/PDF offline checkpoints are
+complete within their stated scope. The approved minimum Tavily probe is now
+stopped after one search; extraction did not run. A subsequent bounded exact-key
+Logs read independently matches its request ID/search/basic/1 credit. The six
+recorded API reads retain the earlier400/empty/500 outcomes and unknown causes.
+Its timestamp follows local response completion; the false completion-time upper
+bound is repaired in matching, credit posting and budget assessment (202 related
+cases plus82 affected date-query checks, with failures/corrected reruns retained).
+Finite query dates cover complete original UTC days; exact identity, future-time,
+fee/replay and key-scope guards remain. USD0.008 operator-probe risk is unchanged,
+actual dollars unknown. This does not establish live owned-product posting or C
+quality acceptance. The restricted supplier-allowance operator path now passes
+58 focused cases and frozen SC47 migration/ACL/audit/rollback readback. The later
+strict large-report worker run FAILED at status503; its original failure and
+unknown avoidability remain. A separate bounded status-recovery diagnostic now
+completes seven fictional stages, saves/reopens the23-record/20-event result and
+independently verifies one attempt/full success, exact spend/assessment and zero
+holds. It exposed and fixed a frontend status-envelope mismatch: both approved
+503 formats preserve the task for explicit read-only recovery, without resubmit
+(83 tests). Two verifier assumptions were corrected against actual error schemas
+and the latest confirmed lease, not by changing product rules.24 lease cases and
+a same-batch read-only DB restart confirm one claim/no takeover/no duplicate
+dispatch, nine accepted renewals and one recovered unavailable renewal. The
+terminal fence correctly advances1 to2. All original failures remain; the task
+database is stopped and the protected index unchanged. This closes bounded
+whole-worker recovery safety, not zero-error availability or historical lock
+attribution. The capability owner retains current catalog hashes and precise
+limits. Final four-subject normal-flow proof now also passes: seven simulated
+stages, four profile/news/commercial subjects, saved reopening, isolation, one
+attempt/full success and no residual holds. Nine renewals and one claim verify
+execution ownership; three fixture-input failures remain preserved. The capability
+owner records exact counts, bounds and evidence. Continue real-quality/adoption
+gates; no broader lock tuning, production change or paid dispatch is scheduled.
+The [distributed saved-artwork checkpoint](docs/project/report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
+now has saved-only selectors, nonrepeated positioning/experience placement,
+protected recovery and synthetic three-language100%/200% Web/PDF evidence.
+PDF review found and repaired an isolated-picture page; failures remain preserved.
+This is not Git/CI delivery or actual saved-report acceptance. The
+[combined C plan/fee audit](docs/project/report-content-and-source-capabilities.md#combined-c-plan-and-fee-audit--november2)
+now independently computes seven calls/USD1.698620 and4,412 seconds with language
+reserved; these are candidate ceilings, not real quality or expected spend.
+The direct-entry five-stage guard rejects it, but normal durable-queue admission
+uses exact uniform/stage/source policy checks. Checksummed native evidence already
+shows an ordinary fixture accepting seven stages, one product attempt and one
+verified full success without remaining holds. The final four-subject readback
+now independently matches that plan and preserves actual-USD unknown accounting.
+Real token/output quality, final configuration and quota review remain. A new
+account-policy version is not yet proved necessary.
+The approved C reconciliation now follows main905fba91; all prior draft paths
+and main reader fixes are independently conserved, with the original index and
+stash retained.626 affected Python files pass format/lint, and14 affected tests
+pass after the merge. The capability owner retains the verifier/order failure
+and corrected readback. Continue coherent material delivery and actual CI;
+C remains inactive and real content/adoption acceptance remains required.
+A newly documented30-minute cache
+usage-detail compatibility fix passes211 cost/recovery checks without changing
+rates, risk limits or historical fees. Continue the final coherent C delivery
+and minimal authorized live acceptance; do not repeat closed offline checks.
+The two fee-recovery implementations now include authenticated BFF/UI retained-
+receipt posting and exact-policy historical overage review. The linked capability
+owner retains native70/40-operation proofs,19 UI cases, scoped static checks,
+restricted frozen SC47 migration/readback/drift checks and the466-file durable
+receipt. Same-tab100%/200%, three-language themes/keyboard and320/390/640 reflow
+now pass; the local fixture also rereads posted/reviewed results. Real USD receipt
+ownership and late lookup remain open; the whole fee gap is NOT closed.
+The v2 publication/table1MiB mismatch is repaired against its existing2MiB typed
+bound, retaining legacy1MiB.84 regressions, eight-file static checks, native24/8
+boundary cases and corrected SC47 freeze/readback pass; original failures remain.
+These probes do not establish token-reachable large reports or full save/PDF.
+The new independent sizing receipt confirms230848/240426-byte simulated replies;
+the512-token mock does not enforce those outputs. Ten additional metered large-
+input cases now cover exact inventories, truncation, bounds and retained fees,
+but fictional usage still cannot prove actual model quality/budget sufficiency.
+The legal-draft byte refusal is now fixed only for explicit C cost versions
+(2/4MiB research/review, legacy256/512KiB unchanged).150 scoped cases, native8/16
+policy cases, full authenticated23-record/20-event save/reopen and exact fee/
+count/isolation readback pass. A newly observed quadratic UTF-8 excerpt scan was
+minimally replaced with an equivalent predicate;273 native parity cases and the
+same worker pass without timeout. Historical lock attribution remains UNKNOWN.
+All300 pages of maximum-text en/zh-CN/zh-TW PDFs received overview review plus
+six detail inspections; these are boundary evidence, not real quality or token
+proof. The capability owner retains original failures, final SC47 hashes and
+the news-input-boundary-20261102 receipt. All task databases are stopped.
+C stays inactive; no production/live call, dependency change or Git/CI delivery.
+Continue real token/quality, owned Tavily reconciliation and coherent C delivery/
+adoption. Native switching, D, quality, security and architecture remain required.
+
+The October30 independent saved-reader delivery is safely complete; its actual
+CI, Live deployment and saved-report/PDF receipt is on pushed main905fba91 at
+docs/project/competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30.
+Its final Evidence navigation, grouped-topic scrolling and claim-index pagination
+are now reconciled into this protected C draft, preserving v33/audience/play.
+The [local reconciliation receipt](docs/project/report-content-and-source-capabilities.md#october30-main-reader-reconciliation-into-c)
+owns the scoped tests, visual review and preserved failures. This draft still
+starts at ea8efb49; whole-C Git/CI and adoption remain open. No production control,
+schema or paid call changed in this reconciliation. Resume the official-web
+durable account/request/lease, permission and fee binding, then final C content,
+automatic plan, costs, rights and normal-user adoption. Preserve unrelated drafts;
+do not auto-stash, wholesale-copy mixed renderer files or rewrite this baseline.
+The current fixture is rebuilt; old lost evidence remains explicitly historical.
+Do not repeat valid checks or expand capacity tuning.
+
+The accurate October28 Hollow Knight read-only follow-up is closed within the
+[capacity incident receipt](docs/project/queue-fairness-capacity.md#october28-production-fault-follow-ups--original-diagnostic-evidence):
+saved reading and task notes agree, one excluded analysis is explained, all five
+fees are settled and execution permits released; original/corrected audit remains.
+This did not regenerate, export or change costs and does not validate the later
+Steam transport repair against the live supplier.
+
+The [October27 hosted receipt](docs/project/queue-fairness-capacity.md#october27-hosted-outcome-and-remaining-limits)
+supersedes the older current-status summaries: request-level three-way overlap,
+same-task refresh/read-interruption recovery, saved reading/artwork, fee readback
+and A/B isolation have bounded hosted evidence. Remote computation remains
+unknown, but provider-internal GPU overlap is not an additional gate. Native
+foreground/background switching remains unverified; completed-report switching
+cannot substitute for an active task completing while hidden. Reuse the next
+already-authorized normal task if available, with no repeated paid cohort.
+October26 PDF/overlap and later reader/management receipts retain their scope;
+the capacity owner preserves their failures, exclusions and unknown reasons.
+Final C demand drives any upgrade proposal; Starter2500 is not a permanent
+design or measured capacity limit. Preserve the14-request probe and adopted
+A/B/capacity/artwork/fee evidence.
 
 Do not repeat migration, qualification or manual journal repair. The user
 confirmed repeated corrected retries with consumption recorded. Preserve prior
@@ -231,8 +631,8 @@ do not reopen capacity tuning or repeat valid reader acceptance.
    Broker production writes are closed; product6/model3/USD2/PDF16 and continuing
    A/B admission are restored, with zero active/held work at independent readback.
    Resume protected C/Gamalytic drafts without new capacity tuning or repeating
-   this migration. Their unpublished SC45/r6gc0076 must be renumbered/reconciled
-   after adopted SC45; preserve stash04788468 and unrelated draft bytes.
+   this migration. The C successor is now SC46/r6gc0077 after adopted SC45;
+   preserve stashes04788468/c5d68ab4 and unrelated draft bytes.
    The capacity owner retains migration/recovery receipts and historical unknowns.
    Earlier reader/recovery and management-expiry acceptance remains valid:
    complete CI889 on2fe72c40, native SC42-to44 conservation/permission proof,
@@ -241,21 +641,24 @@ do not reopen capacity tuning or repeat valid reader acceptance.
    confirmed commit, bounded restoration and live UI receipt remain at the
    capacity owner. Original admission/queue controls are restored; C stays
    inactive and all broker production-write actions are closed.
-   The [October27 hosted follow-up](docs/project/queue-fairness-capacity.md#october27-hosted-outcome-and-remaining-limits)
-   is at its bounded safe checkpoint on CI892/Live f1e13ddb. Three approved
-   Celeste requests saved readable partial reports; 15 stages settled, exact fees
-   and zero full-success credits read back, images/reopen and A/B isolation pass.
-   A refresh and B's client-read interruption recovered the same task. Final
-   controls are unchanged with no active work or held risk. Three outstanding
-   model response windows overlap, but simultaneous remote compute and native
-   Alt+Tab remain unverified. Rejected analyses retain review_rejected metadata;
-   detailed reviewer reasons are not saved. Do not invent them, label the cohort
-   fully complete, or add paid samples to chase a peak. This window is closed.
-   C/Gamalytic remains safely preserved on codex/c-phase-coverage. Its earlier
-   reconciliation retained169 unaffected files exactly and based the unpublished
-   SC45/r6gc0076 draft on SC44; that predecessor is now superseded by the adopted
-   SC45 above. Reconcile and renumber before accepting fresh catalog proof.
-   Stash04788468 retains the pre-reconciliation draft; do not overwrite it.
+   The [October27 hosted receipt](docs/project/queue-fairness-capacity.md#october27-hosted-outcome-and-remaining-limits)
+   remains at its bounded safe checkpoint: three saved readable partial reports,
+   fifteen settled calls, zero full-success credits, exact fees and no held work.
+   Request-level overlap reached three; remote compute and native Alt+Tab remain
+   unverified. The paid window is closed; do not add samples to chase a peak.
+   C/Gamalytic remains inactive on codex/c-phase-coverage, now based on ea8efb49.
+   Stashes04788468 and c5d68ab4 retain the earlier and pre-SC45 owned drafts.
+   The unpublished SC46/r6gc0077 successor now passes fresh restricted catalog,
+   rollback/commit, consumer and inherited SC45 guard-conservation proof.
+   Reuse the prior bounded C proofs for target/comparison process-loss recovery,
+   natural expiry, registered/unregistered closure, current-authority refusal,
+   pre-root timeout and fresh-authentication recovery. Whole-product expiry and
+   corrected independent readback reached an offline checkpoint; original failed
+   verifiers and supplemental HTTP limits remain at the strategic-research owner.
+   These old-draft proofs do not certify all SC46 recovery paths. Exact SC46
+   normal/failure worker and independent accounting checks now pass; complete
+   web/commercial integration, Web/PDF reader and final plan/cost gaps next;
+   preserve original clocks, supplier allowance and chargeable uncertainty.
    The [capacity record](docs/project/queue-fairness-capacity.md#current-checkpoint--october26-hosted-cohort)
    owns current results, failed/unknown evidence and the closed live scope.
    The following October21 implementation history remains valid only within its

@@ -24,6 +24,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.publication.image_layout import BodyImageSlot
 from game_market_intel.publication.saved_image_read import (
     SavedImageInvalid,
     SavedImageRead,
@@ -86,6 +87,7 @@ def private_presentation(
     *,
     thumbnail: bool = False,
     saved_only: bool = False,
+    section: BodyImageSlot | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
     from game_market_intel.publication.private_saved_visual import (
@@ -94,9 +96,13 @@ def private_presentation(
 
     # SC42 owns first preparation in the task or explicit recovery endpoint.
     # Older browser initial-result flags cannot dispatch a second acquisition.
-    saved_only = saved_only or (
-        isinstance(runtime.saved_visual, PrivateSavedVisualDelivery)
-        and runtime.saved_visual.durable_artwork
+    saved_only = (
+        saved_only
+        or section is not None
+        or (
+            isinstance(runtime.saved_visual, PrivateSavedVisualDelivery)
+            and runtime.saved_visual.durable_artwork
+        )
     )
     # Artwork follows an admitted IGDB binding, never a native numeric lookalike.
     game_id = bound_visual_game_id(report)
@@ -161,6 +167,7 @@ def private_presentation(
             visual,
             cancel,
             thumbnail=thumbnail,
+            section=section,
             saved_read=saved_read,
         )
         return response
@@ -193,6 +200,7 @@ def _release_presentation(
     cancelled: threading.Event,
     *,
     thumbnail: bool = False,
+    section: BodyImageSlot | None = None,
     saved_read: SavedImageRead | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
@@ -205,7 +213,12 @@ def _release_presentation(
         return safe_report_error(404, "report_not_found")
     digest = hashlib.sha256(detail.report_json_bytes).hexdigest()
     image = presentation.select(
-        game_id, digest, runtime.pdf_clock(), context.user_id, thumbnail=thumbnail
+        game_id,
+        digest,
+        runtime.pdf_clock(),
+        context.user_id,
+        thumbnail=thumbnail,
+        section=section,
     )
     release = runtime.authentication.session.mutation_guard.authorize(
         metadata,
@@ -260,6 +273,8 @@ def _release_presentation(
             return _saved_error(state)
         if image is None:
             visual_event("release", "no_image")
+            if section is not None:
+                return safe_report_error(404, "image_not_saved")
             return safe_report_error(502, "image_invalid")
     if image is None:
         visual_event("release", "no_image")

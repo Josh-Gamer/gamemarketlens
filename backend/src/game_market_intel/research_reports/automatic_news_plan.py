@@ -145,7 +145,7 @@ def _require_attempt(
     return attempt.original
 
 
-def _competitor_identities(
+def competitor_identity_dispositions(
     execution: AutomaticResearchPlan,
     candidate: AutomaticCollectionBinding,
     target_receipts: tuple[CollectionReceipt, ...],
@@ -263,7 +263,7 @@ def bind_automatic_news(
     candidate, _ = append_candidate_receipts(
         execution, context, current_policy, target, target_receipts, discovery, now=now
     )
-    identities = _competitor_identities(
+    identities = competitor_identity_dispositions(
         execution,
         candidate,
         target_receipts,

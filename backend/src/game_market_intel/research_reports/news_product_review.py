@@ -32,7 +32,7 @@ from game_market_intel.research_reports.execution_wait_budget import (
     QUEUE_WAIT_SECONDS,
 )
 from game_market_intel.research_reports.joint_contract import utc
-from game_market_intel.research_reports.news_agents import NEWS_REVIEW_INPUT_BYTES
+from game_market_intel.research_reports.news_capacity import news_input_limits
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.services.source_budgets import SOURCE_WAIT_SECONDS
 from game_market_intel.sources.itad_projection import Closed
@@ -78,7 +78,7 @@ class NewsProductBudgetReview(Closed):
             or self.news_cost.translation_output is not None
             or self.news_cost.synthetic != self.base.root_cost.synthetic
             or self.maximum_news_items < self.maximum_news_subjects
-            or self.news_cost.request_bytes <= NEWS_REVIEW_INPUT_BYTES
+            or self.news_cost.request_bytes <= news_input_limits(self.news_cost)[1]
             or self.reservation_usd_nano > MAX_MONEY
         ):
             raise ValueError("News product review has inconsistent bounds.")

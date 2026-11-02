@@ -79,10 +79,11 @@ def require_product_execution_budget(
     seconds = remaining_execution_seconds(attempt, kind)
     required_until = now + timedelta(seconds=seconds)
     budget = attempt.execution_budget
-    if (
-        isinstance(budget, AutomaticProductBudget)
-        and budget.version == "automatic-product-v4"
-    ):
+    if isinstance(budget, AutomaticProductBudget) and budget.version in {
+        "automatic-product-v4",
+        "automatic-product-v5",
+        "automatic-product-v6",
+    }:
         required_until = _phase_coverage_until(attempt, budget, kind, now, checkpoint)
     elif checkpoint is not None:
         raise ModelQueueUnavailable("queue_expired")
@@ -111,10 +112,32 @@ def _phase_coverage_until(
     if checkpoint is None or checkpoint.current is None:
         raise ModelQueueUnavailable("queue_expired")
     current = checkpoint.current
-    expected = [("research", 630)]
+    commercial = budget.version in {"automatic-product-v5", "automatic-product-v6"}
+    versions = {
+        "automatic-product-v4": (
+            "product-job-checkpoint-v1",
+            "product-phase-inventory-v1",
+        ),
+        "automatic-product-v5": (
+            "product-job-checkpoint-v2",
+            "product-phase-inventory-v2",
+        ),
+        "automatic-product-v6": (
+            "product-job-checkpoint-v3",
+            "product-phase-inventory-v3",
+        ),
+    }
+    expected = []
+    if commercial:
+        expected.append(("commercial_target", budget.gamalytic_target_seconds))
+    expected.append(("research", 630))
     if budget.collection_seconds:
         expected.append(("competition_collection", budget.collection_seconds))
-    expected.extend((("news", budget.news_seconds), ("strategy", 630)))
+    if commercial and budget.gamalytic_comparison_seconds:
+        expected.append(("commercial_comparisons", budget.gamalytic_comparison_seconds))
+    expected.extend(
+        (("news", budget.news_seconds + budget.official_web_seconds), ("strategy", 630))
+    )
     if any(stage.stage == "language" for stage in attempt.stages):
         expected.append(("translation", 630))
     future_seconds = (
@@ -129,6 +152,8 @@ def _phase_coverage_until(
         or checkpoint.request_id != attempt.attempt_id
         or checkpoint.request_sha256 != attempt.request_sha256
         or checkpoint.plan_sha256 != budget.plan_sha256
+        or (checkpoint.version, checkpoint.inventory.version)
+        != versions.get(budget.version)
         or checkpoint.execution_started_at != attempt.created_at
         or checkpoint.execution_deadline != attempt.expires_at
         or checkpoint.inventory.execution_seconds != budget.lease_seconds("report")

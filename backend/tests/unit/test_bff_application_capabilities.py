@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 60
+    assert len(profiles) == 62
     for profile in profiles:
         selected = application_capabilities(profile)
         assert isinstance(selected, frozenset)
@@ -84,6 +84,18 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert application_capabilities(
         "gml-security-v45-product-outcomes"
     ) == application_capabilities("gml-security-v44-administration-freshness")
+    assert application_capabilities(
+        "gml-security-v46-commercial-product"
+    ) == application_capabilities("gml-security-v45-product-outcomes") | {
+        "commercial_product"
+    }
+    assert application_capabilities(
+        "gml-security-v47-official-events"
+    ) == application_capabilities("gml-security-v46-commercial-product") | {
+        "official_web_product"
+    }
+    for profile in profiles - {"gml-security-v47-official-events"}:
+        assert "official_web_product" not in application_capabilities(profile)
 
 
 @pytest.mark.parametrize(
@@ -94,6 +106,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         "gml-security-v29",
         "gml-security-v29-administration-notifications ",
         "gml-security-v30-administration-notifications",
+        "gml-security-v48-official-events",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

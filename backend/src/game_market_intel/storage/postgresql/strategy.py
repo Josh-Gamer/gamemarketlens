@@ -60,6 +60,9 @@ from game_market_intel.research_reports.strategy_semantic_artifact import (
 )
 from game_market_intel.research_reports.strategy_versions import CollectionAction
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
+from game_market_intel.storage.commercial_strategy_snapshot import (
+    StoredCommercialStrategySnapshot,
+)
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
 from game_market_intel.storage.news_strategy_snapshot import StoredNewsStrategySnapshot
 from game_market_intel.storage.postgresql import (
@@ -74,13 +77,16 @@ from game_market_intel.storage.postgresql.automatic_candidates import (
 from game_market_intel.storage.postgresql.model_risk_errors import (
     risk_command,
 )
-from game_market_intel.storage.postgresql.news_outcome import (
-    PostgresqlNewsOutcomeRepository,
-)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.source_queue import bind_source_turn
+from game_market_intel.storage.postgresql.strategy_source_snapshot import (
+    capture as capture_news_sources,
+)
+from game_market_intel.storage.postgresql.strategy_source_snapshot import (
+    competition_snapshot,
+)
 from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
 
@@ -185,10 +191,11 @@ class PostgresqlStrategyRepository:
     def capture_strategy_phase_clock(
         self, execution: AutomaticResearchPlan
     ) -> tuple[bytes, datetime]:
-        if (
-            execution.owner_user_id != self._owner
-            or execution.version != "automatic-research-plan-v5"
-        ):
+        if execution.owner_user_id != self._owner or execution.version not in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }:
             raise ResearchCostUnavailable()
         self._bound()
         require_transaction_authorization(self._session, self._owner)
@@ -523,6 +530,34 @@ class PostgresqlStrategyRepository:
             raise ResearchCostUnavailable()
         return value
 
+    def capture_commercial_sources(
+        self,
+        report_id: str,
+        context: ProductExecutionContext,
+        execution_sha256: str,
+    ) -> StoredCommercialStrategySnapshot:
+        """Capture sealed bytes under current ownership; parse after SQL close."""
+        require_report_id(report_id)
+        if context.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        rows = self._session.execute(
+            text(
+                "SELECT phase,content FROM gmi.read_saved_gamalytic_phases("
+                ":owner,:report,:attempt,:execution)"
+            ),
+            dict(
+                owner=self._owner,
+                report=report_id,
+                attempt=context.attempt_id,
+                execution=execution_sha256,
+            ),
+        ).all()
+        return StoredCommercialStrategySnapshot.capture(
+            context, execution_sha256, tuple((row[0], row[1]) for row in rows)
+        )
+
     def read_product_snapshot(
         self, report_id: str, run_id: UUID | None = None
     ) -> (
@@ -542,24 +577,22 @@ class PostgresqlStrategyRepository:
         lookup = payload.news
         if lookup is not None and lookup.context.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
+        if lookup is not None:
+            return (
+                capture_news_sources(
+                    self._session,
+                    self._owner,
+                    self._assert_active,
+                    report_id,
+                    payload,
+                ),
+                model,
+            )
         collection = (
             self._read_competition_snapshot(report_id, payload)
             if payload.competition
             else None
         )
-        if lookup is not None:
-            news = PostgresqlNewsOutcomeRepository(
-                self._session, self._owner, self._assert_active
-            ).read(lookup.context, report_id, lookup.run_id)
-            execution = (
-                self.read_automatic_plan_bytes(lookup.context)
-                if collection is None
-                else None
-            )
-            return (
-                StoredNewsStrategySnapshot(payload, news, collection, execution),
-                model,
-            )
         return (collection if collection is not None else payload), model
 
     def _read_competition_snapshot(
@@ -570,25 +603,7 @@ class PostgresqlStrategyRepository:
             text("SELECT gmi.read_competition_publication(:owner,:report,:run)"),
             {"owner": self._owner, "report": report_id, "run": payload.selected},
         ).scalar_one()
-        if (
-            raw is None
-            or type(value) is not dict
-            or set(value) != {"receipt", "product_attempt_id", "product_request_sha256"}
-        ):
-            raise ResearchCostUnavailable()
-        collection = parse_collection_run(json.dumps(value["receipt"]))
-        product = ProductExecutionContext(
-            self._owner,
-            UUID(value["product_attempt_id"]),
-            value["product_request_sha256"],
-        )
-        if (
-            collection.owner_user_id != self._owner
-            or collection.report_id != report_id
-            or collection.run_id != payload.selected
-        ):
-            raise ResearchCostUnavailable()
-        return StoredCompetitionSnapshot(payload, raw, collection, product)
+        return competition_snapshot(self._owner, report_id, payload, raw, value)
 
     def read(
         self, report_id: str, run_id: UUID | None = None

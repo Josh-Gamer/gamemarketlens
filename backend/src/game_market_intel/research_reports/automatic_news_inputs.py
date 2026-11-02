@@ -139,15 +139,15 @@ class AutomaticNewsInput:
             bundle,
         )
 
-    def prepare(
+    def require_collection(
         self,
         context: ProductExecutionContext,
         current_policy: UniformResearchPolicy,
         *,
         now: datetime,
         started_at: datetime | None = None,
-    ) -> AutomaticNewsBinding:
-        """Recompute current custody; optionally retain a checked phase's clock.
+    ) -> tuple[AutomaticCollectionBinding, AutomaticCollectionBinding | None]:
+        """Verify shared saved B custody without selecting or granting C sources.
 
         started_at is not authority. The phase owner must bind it to the saved
         checkpoint before registration; current permissions still use now.
@@ -178,17 +178,7 @@ class AutomaticNewsInput:
                 )
             ):
                 raise ValueError("Original-only path contains unexpected B custody.")
-            return bind_automatic_news(
-                execution,
-                context,
-                current_policy,
-                attempt,
-                self.original_bytes,
-                (),
-                None,
-                now=now,
-                started_at=started_at,
-            )
+            return target, None
         if (
             self.candidate is None
             or self.prior_receipts is None
@@ -226,11 +216,41 @@ class AutomaticNewsInput:
             or bundle.base.scope.subjects[0].original_report_id
             != target.original_report_id
             or bundle.base.scope.subjects[0].original_sha256 != target.original_sha256
-            or bundle.schema_version != "strategy_evidence_v3"
+            or bundle.schema_version != receipt.plan.collection_schema_version
             or bundle.news_identities is None
         ):
             raise ValueError("Saved B publication differs from the automatic request.")
         bundle.require_retained(now)
+        return target, candidate
+
+    def prepare(
+        self,
+        context: ProductExecutionContext,
+        current_policy: UniformResearchPolicy,
+        *,
+        now: datetime,
+        started_at: datetime | None = None,
+    ) -> AutomaticNewsBinding:
+        """Select news only after checking its independent saved B inputs."""
+        target, _ = self.require_collection(
+            context, current_policy, now=now, started_at=started_at
+        )
+        execution, attempt = self.execution, self.attempt
+        if target.plan is None:
+            return bind_automatic_news(
+                execution,
+                context,
+                current_policy,
+                attempt,
+                self.original_bytes,
+                (),
+                None,
+                now=now,
+                started_at=started_at,
+            )
+        receipt, bundle = self.collection, self.bundle
+        assert receipt is not None and bundle is not None
+        assert bundle.news_identities is not None and self.prior_receipts is not None
         initial_ids = {row.igdb_id for row in target.plan.profiles}
         identities = tuple(
             row

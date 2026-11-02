@@ -10,7 +10,10 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID
 
-from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.product_job_checkpoint import (
+    ProductJobCheckpoint,
+    ProductPhaseReference,
+)
 from game_market_intel.product_job_execution import current_product_job_execution
 from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_research_plan import (
@@ -55,6 +58,7 @@ def read_news_strategy(
     root = base.base if isinstance(base, CompetitionBundle) else base
     if (
         context is None
+        or not isinstance(reference, ProductPhaseReference)
         or reference.operation_id is None
         or reference.kind not in {"news", "news_absence"}
         or len(root.scope.subjects) != 1
@@ -67,8 +71,22 @@ def read_news_strategy(
         frozen = work.strategy.read_automatic_plan_bytes(context)
         current, captured_at = work.strategy.capture_strategy_phase_clock(execution)
         original = work.automatic_reports.read_active_snapshot(reference.report_id)
-        snapshot = work.news_outcomes.read(
-            context, reference.report_id, reference.operation_id
+        snapshot = (
+            work.news_outcomes.read_events(
+                context, reference.report_id, reference.operation_id
+            )
+            if execution.version == "automatic-research-plan-v7"
+            else work.news_outcomes.read(
+                context, reference.report_id, reference.operation_id
+            )
+        )
+        commercial = (
+            work.strategy.capture_commercial_sources(
+                reference.report_id, context, execution.sha256
+            )
+            if execution.version
+            in {"automatic-research-plan-v6", "automatic-research-plan-v7"}
+            else None
         )
         work.rollback()
     check()
@@ -79,6 +97,11 @@ def read_news_strategy(
         or ProductJobCheckpoint.model_validate_json(current) != checkpoint
         or snapshot.attempt != attempt
         or snapshot.seal.outcome_sha256 != reference.content_sha256
+        or (
+            execution.version
+            in {"automatic-research-plan-v6", "automatic-research-plan-v7"}
+        )
+        != (commercial is not None)
         or not captured_at <= clock() < deadline
     ):
         raise ResearchCostUnavailable()
@@ -92,11 +115,14 @@ def read_news_strategy(
         now=clock(),
         check=check,
     )
-    kind = "news_absence" if value.news.outcome.kind == "no_evidence" else "news"
+    kind = "news_absence" if value.news_view.kind == "no_evidence" else "news"
     if (
         kind != reference.kind
         or value.news.completed_at > checkpoint.completed[-1].completed_at
     ):
         raise ResearchCostUnavailable()
+    if commercial is not None:
+        value = commercial.compose(value, execution)
+        value.model_input(now=clock(), check=check)
     check()
     return value

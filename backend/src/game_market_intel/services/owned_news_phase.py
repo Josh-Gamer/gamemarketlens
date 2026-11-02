@@ -32,6 +32,7 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.research_reports.event_model_input import PreparedEventInput
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_model_input import (
     PreparedNewsInput,
@@ -44,6 +45,11 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
 )
+from game_market_intel.services.event_collection import collect_event_input
+from game_market_intel.services.event_publication import (
+    DurableEventPublication,
+    PublishedEventPhase,
+)
 from game_market_intel.services.news_collection import collect_saved_news
 from game_market_intel.services.news_collection_accounting import (
     NewsCollectionUnitOfWork,
@@ -54,6 +60,7 @@ from game_market_intel.services.news_publication import (
     NewsPublicationUnitOfWork,
     PublishedNewsPhase,
 )
+from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -80,11 +87,13 @@ class OwnedNewsPhase:
         gate: SourceAcquisitionGate,
         models: NewsModelAdmission,
         *,
+        web: OwnedOfficialWebPhase | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._factory, self._executor = factory, executor
         self._gate, self._models = gate, models
+        self._web = web
         self._transport, self._clock = transport, clock
 
     async def execute(
@@ -96,7 +105,7 @@ class OwnedNewsPhase:
         cancelled: Callable[[], bool],
         check: Callable[[], None],
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> PublishedNewsPhase:
+    ) -> PublishedNewsPhase | PublishedEventPhase:
         context = ProductExecutionContext(
             execution.owner_user_id, execution.attempt_id, execution.request_sha256
         )
@@ -140,6 +149,43 @@ class OwnedNewsPhase:
             return before, policy, checkpoint, binding
 
         before, policy, checkpoint, binding = await self._executor.run(capture)
+        if execution.version == "automatic-research-plan-v7":
+            if self._web is None:
+                raise ResearchCostUnavailable()
+            mixed = await collect_event_input(
+                before,
+                policy,
+                quote,
+                checkpoint,
+                self._factory,
+                self._executor,
+                self._gate,
+                self._web,
+                cancelled=cancelled,
+                check=active,
+                transport=self._transport,
+                clock=self._clock,
+            )
+            reviewed = None
+            if mixed.records:
+                reviewed = await self._models_and_close(
+                    mixed,
+                    client_factory=client_factory,
+                    cancelled=cancelled,
+                    check=active,
+                    on_response=on_response,
+                )
+            publication_v2 = DurableEventPublication(
+                self._factory, self._executor, context, check=active
+            )
+            return await publication_v2.publish_events(
+                before,
+                mixed.journal,
+                reviewed,
+                policy=policy,
+                quote=quote,
+                checkpoint=checkpoint,
+            )
         # Stable routing is not permission to restart: existing journal/operation
         # guards reject closed, uncertain or already consumed work.
         run_id = uuid5(context.attempt_id, "news:" + execution.sha256)
@@ -196,7 +242,7 @@ class OwnedNewsPhase:
 
     async def _models_and_close(
         self,
-        prepared: PreparedNewsInput,
+        prepared: PreparedNewsInput | PreparedEventInput,
         *,
         client_factory: Callable[[], OpenAIClient],
         cancelled: Callable[[], bool],
@@ -235,6 +281,7 @@ class OwnedNewsPhase:
                     analysis_id=reserved.binding.operation_id,
                     client=bounded,
                     model=reserved.binding.cost.model,
+                    cost=reserved.binding.cost,
                     clock=self._clock,
                     check=active,
                 )

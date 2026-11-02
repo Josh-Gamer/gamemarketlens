@@ -142,8 +142,12 @@ def prepare(
     values_sink=None,
     product_queue=False,
     capacity_accounts=None,
+    commercial_product=False,
+    official_web=False,
+    official_web_receipts=None,
 ):
-    assert type(product_queue) is bool
+    assert type(product_queue) is bool and type(commercial_product) is bool
+    assert type(official_web) is bool and (not official_web or commercial_product)
     assert capacity_accounts in (None, 20, 50, 100)
     source_requests = (
         30 * capacity_accounts
@@ -260,6 +264,10 @@ def prepare(
     )
     if source_streams and "opencritic" in source_streams:
         values["GMI_BFF_OPENCRITIC_API_KEY"] = "synthetic-critic-key"
+    if commercial_product:
+        values["GMI_BFF_GAMALYTIC_API_KEY"] = "synthetic-commercial-key"
+    if official_web:
+        values["GMI_BFF_TAVILY_API_KEY"] = "synthetic-web-key"
     if visual_fixture is not None or all_accounts:
         values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
         values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
@@ -344,6 +352,7 @@ def prepare(
         ),
         wikidata_identity=lambda: wiki,
         joint_transport=None,
+        official_web_receipts=official_web_receipts,
         private_visual_transport=lambda: httpx.MockTransport(
             visual_fixture.wire if visual_fixture is not None else deny
         ),

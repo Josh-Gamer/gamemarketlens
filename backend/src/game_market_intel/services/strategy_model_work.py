@@ -76,11 +76,12 @@ def execute_roles(
             run_id=operation.operation_id,
             clock=clock,
             check=check,
-            semantic=plan.version == "strategic-plan-v3",
+            semantic=plan.semantic,
+            plan=plan,
         )
         check()
         payload = saved.model_dump_json().encode("utf-8")
-        if saved.artifact.bundle != bundle or len(payload) > 1_048_576:
+        if saved.artifact.bundle != bundle or len(payload) > plan.saved_artifact_bytes:
             raise ResearchCostUnavailable()
         completed = model_execution.command("complete", payload=payload)
         if (

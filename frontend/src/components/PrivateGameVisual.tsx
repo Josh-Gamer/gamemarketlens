@@ -14,15 +14,16 @@ type ImageResource = { url: string; kind: "artwork" | "cover" | "screenshot"; sy
 const noSession = () => null;
 const noSubscription = () => () => undefined;
 /** Bytes enter only through the bounded authenticated transport; never an arbitrary URL. */
-export function PrivateGameVisual({ title, reportId, enabled, compact = false, initial = false, version = "", readRevision = 0, takeRecoveredArtwork }: {
+export function PrivateGameVisual({ title, reportId, enabled, compact = false, initial = false, version = "", readRevision = 0, takeRecoveredArtwork, section, onRead }: {
   title: string; reportId?: string; enabled: boolean; compact?: boolean; initial?: boolean; version?: string; readRevision?: number;
-  takeRecoveredArtwork?: () => boolean;
+  takeRecoveredArtwork?: () => boolean; section?: "positioning" | "experience"; onRead?: () => void;
 }) {
   const account = useAccountSession();
   const t = useUiCopy();
   const container = useRef<HTMLDivElement>(null);
   const retryControl = useRef<HTMLButtonElement>(null);
-  const attemptKey = `${compact ? "thumbnail" : "hero"}:${reportId}:${version}`;
+  const view = section ?? (compact ? "thumbnail" : "hero");
+  const attemptKey = `${view}:${reportId}:${version}`;
   const started = useRef(false);
   const wasEnabled = useRef(enabled);
   const session = useSyncExternalStore(account?.subscribe ?? noSubscription, account?.snapshot ?? noSession);
@@ -47,7 +48,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
     reset.current = clear;
     const unregister = account?.cleanupOnInvalidation(clear);
     return () => { clear(); unregister?.(); };
-  }, [account, reportId, compact, version, session?.epoch]);
+  }, [account, reportId, compact, section, version, session?.epoch]);
   useEffect(() => {
     if (!enabled && wasEnabled.current && session?.status !== "checking") reset.current();
     wasEnabled.current = enabled;
@@ -65,29 +66,33 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
     if (first) setNote("");
     let release: (() => void) | undefined;
     try {
-      release = await acquirePresentationTurn(account, controller.signal, compact ? "thumbnail" : "hero", reportId);
+      release = await acquirePresentationTurn(account, controller.signal, view, reportId);
       const permit = account.lease();
       requireCurrent(permit, controller.signal);
       if (account.snapshot().epoch !== epoch || pending.current !== controller) return;
       // A recovered new result may use its original first acquisition once.
       // Ordinary saved reads and every remount after dispatch remain saved-only.
-      const acquire = first && canRequestPresentation(account, attemptKey) &&
+      const acquire = !section && first && canRequestPresentation(account, attemptKey) &&
         presentationOutcome(account, attemptKey) === undefined &&
         (initial || !compact && takeRecoveredArtwork?.() === true);
       setAcquiring(acquire);
       if (acquire) notePresentationAttempt(account, attemptKey, "pending");
       const result = await account.transport.presentation(reportId, permit, controller.signal,
-        compact ? "thumbnail" : "hero", acquire ? "initial" : "saved");
+        view, acquire ? "initial" : "saved");
       requireCurrent(permit, controller.signal);
       if (pending.current !== controller) return;
       if (!result.ok) {
         const failure = savedImageFailure(result.failure.code);
         setUnavailable(!failure.retry);
         setRequestId(result.failure.diagnostic?.requestId);
-        setNote(failure.message);
+        setNote(section && result.failure.code === "image_not_saved" ? "" : failure.message);
         return;
       }
       const { bytes, kind, synthetic, expiresMonotonic } = result.data;
+      if (section && kind !== "screenshot") {
+        setNote(savedImageFailure("image_invalid").message);
+        return;
+      }
       if (expiresMonotonic <= performance.now()) {
         setNote("This image display has expired. You can check whether artwork is still available.");
         return;
@@ -96,6 +101,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
       objectUrl.current = url;
       if (returnFocus && document.activeElement === retryControl.current) container.current?.focus({ preventScroll: true });
       setResource({ url, kind, synthetic }); setNote(""); setRequestId(undefined);
+      onRead?.();
       expiry.current = setTimeout(() => {
         if (objectUrl.current === url) {
           URL.revokeObjectURL(url); objectUrl.current = null; setResource(null);
@@ -112,7 +118,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
       if (pending.current === controller) { pending.current = null; setBusy(false); }
       release?.();
     }
-  }, [account, reportId, enabled, compact, attemptKey, initial, takeRecoveredArtwork]);
+  }, [account, reportId, enabled, compact, section, view, attemptKey, initial, takeRecoveredArtwork, onRead]);
   useEffect(() => {
     let current = true;
     // The microtask lets StrictMode dispose its probe before any network side effect.
@@ -123,15 +129,16 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false, i
     });
     return () => { current = false; };
   }, [account, reportId, attemptKey, enabled, load, readRevision, session?.status, session?.epoch]);
-  return <div ref={container} tabIndex={-1} role="group" aria-label={t("{value1} · {value2}", { value1: title, value2: t("Presentation image") })} className={compact ? "gml-private-visual gml-private-visual-compact" : "gml-private-visual"} aria-busy={busy || undefined}>
-    <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} thumbnail={compact} src={resource?.url} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged"
+  if (section && !resource && !busy && !note) return null;
+  return <div ref={container} tabIndex={-1} role="group" aria-label={t("{value1} · {value2}", { value1: title, value2: t("Presentation image") })} className={section ? "gml-private-visual gml-section-visual" : compact ? "gml-private-visual gml-private-visual-compact" : "gml-private-visual"} aria-busy={busy || undefined}>
+    {(!section || resource) && <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} thumbnail={compact} src={resource?.url} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged"
       onDecodeFailure={() => {
         if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
         objectUrl.current = null; setResource(null); setUnavailable(false);
         if (expiry.current) clearTimeout(expiry.current);
         expiry.current = null;
         setNote(savedImageFailure("image_invalid").message);
-      }} />
+      }} />}
     {busy && <p role="status" className="gml-artwork-loading"><ActivityIndicator /><span><UiText text={acquiring ? "Loading permitted artwork…" : "Reading saved artwork…"} /></span></p>}
     {account && reportId && !resource && note && !unavailable && <Button ref={retryControl} variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}><UiText text="Retry artwork reading" /></Button>}
     {note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}

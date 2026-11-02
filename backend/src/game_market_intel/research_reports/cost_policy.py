@@ -9,6 +9,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from game_market_intel.research_reports.strategy_capacity import (
+    C_COST_VERSION,
+    C_SYNTHETIC_COST_VERSION,
+    C_WIRE_BYTES,
+)
+
 MAX_MONEY = 9_000_000_000_000_000
 HISTORIC_MODEL = "gpt-5.6-luna"
 HISTORIC_PRICING: Literal["openai-direct-luna-standard-2026-09-14"] = (
@@ -25,6 +31,7 @@ LUNA_INPUT_POLICY_VERSIONS = frozenset(
         LUNA_INPUT_POLICY_VERSION,
         LUNA_INPUT_POLICY_VERSION + ".translation-v1",
         "strategic-core-gpt6-v2",
+        C_COST_VERSION,
     }
 )
 LUNA_MAX_OUTPUT = 128_000
@@ -102,7 +109,7 @@ class ResearchCostPolicy(BaseModel):
     translation_output: int | None = Field(
         default=None, ge=16, le=32_768, exclude_if=lambda value: value is None
     )
-    request_bytes: int = Field(ge=1024, le=4_194_304)
+    request_bytes: int = Field(ge=1024, le=C_WIRE_BYTES)
     input_rate: int = Field(gt=0, le=1_000_000)
     cached_input_rate: int = Field(ge=0, le=1_000_000)
     output_rate: int = Field(gt=0, le=1_000_000)
@@ -152,10 +159,19 @@ class ResearchCostPolicy(BaseModel):
             )
         elif self.settlement is not None:
             supported = False
+        expanded_wire = (
+            self.version == C_COST_VERSION and self.model == LUNA_MODEL
+        ) or (
+            self.version == C_SYNTHETIC_COST_VERSION
+            and self.model == "synthetic-model"
+            and self.synthetic
+        )
         if (
             not supported
             or not bound_supported
             or self.cached_input_rate > self.input_rate
+            or (self.request_bytes > 4_194_304 and not expanded_wire)
+            or (expanded_wire and self.request_bytes != C_WIRE_BYTES)
         ):
             raise ValueError("Unsupported cost policy.")
         if self.translation_output is not None and self.model not in {
@@ -326,6 +342,7 @@ class ResearchCostPolicy(BaseModel):
         if details.keys() not in (
             {"cached_tokens"},
             {"cached_tokens", "cache_write_tokens"},
+            {"cached_tokens", "cache_write_tokens", "cache_write_tokens_details"},
         ):
             return None
         if output_details.keys() != {"reasoning_tokens"}:
@@ -362,7 +379,23 @@ class ResearchCostPolicy(BaseModel):
             or reasoning > outgoing
         ):
             return None
+        if "cache_write_tokens_details" in details:
+            lifetime = details["cache_write_tokens_details"]
+            # The frozen schedules cover default 30-minute writes only.
+            # A known split is not permission to adopt the 12-hour tariff.
+            if (
+                self.model not in {HISTORIC_MODEL, LUNA_MODEL}
+                or not isinstance(lifetime, dict)
+                or lifetime.keys() != {"ttl_30m_tokens", "ttl_12h_tokens"}
+                or any(
+                    type(value) is not int or value < 0 for value in lifetime.values()
+                )
+                or lifetime["ttl_30m_tokens"] != written
+                or lifetime["ttl_12h_tokens"] != 0
+            ):
+                return None
         if self.model in {HISTORIC_MODEL, LUNA_MODEL}:
+            # Both old and newly detailed receipts retain the same bound/rates.
             if incoming > LUNA_MAX_INPUT or total > LUNA_CONTEXT:
                 return None
             rates = (

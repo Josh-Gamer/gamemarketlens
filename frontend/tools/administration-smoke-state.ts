@@ -1,12 +1,15 @@
 // Synthetic local acceptance only. No database, provider, Auth0 or TLS claim.
 import { notificationFixture, notificationData } from "./administration-notifications-smoke";
+import { webAccountingFixture, webAccountingData } from "./administration-web-smoke";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import type { AllowanceSubmission } from "../src/administrationAllowanceWire";
 import type { AccountQuery } from "../src/administrationAccountWire";
 import { accountPage } from "../src/test/administrationAccountFixture";
 import type { ManualRequest } from "../src/administrationRecoveryWire";
-import { adminAllowance, adminAllowanceReceipt } from "../src/test/administrationAllowanceFixture";
+import { adminAllowance,
+  adminAllowanceReceipt } from "../src/test/administrationAllowanceFixture";
+import { assessedAdmission } from "../src/test/administrationAssessedFixture";
 import { ADMIN_NOW, ADMIN_OWNER, adminSession, adminIncident, adminAttention, adminOperation,
   adminAdmission, adminTimeline } from "../src/test/administrationFixtures";
 
@@ -41,10 +44,13 @@ export class AdministrationFixtureTransport extends BffTransport {
     }
     if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices", "administrationNotifications", "administrationNotificationStatus"].includes(operation))
       return failure("service_unavailable", 503);
-    if (["administrationAllowancePreview", "administrationAllowanceChange", "administrationRecoveryCheck"].includes(operation) &&
+    if (["administrationAllowancePreview", "administrationAllowanceChange", "administrationRecoveryCheck",
+      "administrationWebMoneyRecover", "administrationWebQuoteApply"].includes(operation) &&
       (fixture.legacyAccess || Date.now() >= fixture.sensitiveUntil)) return failure("access_denied", 403);
-    let data: unknown = notificationFixture.enabled ? notificationData(operation, options.body) : undefined;
-    if (data !== undefined && operation === "administrationNotificationApply" && fixture.loseNextWrite) {
+    let data: unknown = webAccountingFixture.enabled ? webAccountingData(operation, options.body) : undefined;
+    if (data === undefined && notificationFixture.enabled) data = notificationData(operation, options.body);
+    if (data !== undefined && ["administrationNotificationApply", "administrationWebMoneyRecover",
+      "administrationWebQuoteApply"].includes(operation) && fixture.loseNextWrite) {
       fixture.loseNextWrite = false; return failure("network_unavailable", null, true);
     }
     if (data === undefined) switch (operation) {
@@ -57,6 +63,7 @@ export class AdministrationFixtureTransport extends BffTransport {
         const now = Date.now();
         data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"],
           reauthenticated: fixture.fresh, notifications_enabled: notificationFixture.enabled,
+          web_accounting_enabled: webAccountingFixture.enabled,
           ...(!fixture.legacyAccess ? { observed_at: new Date(now).toISOString(),
             sensitive_expires_at: fixture.fresh && fixture.sensitiveUntil > now
               ? new Date(fixture.sensitiveUntil).toISOString() : null } : {}) };
@@ -65,7 +72,8 @@ export class AdministrationFixtureTransport extends BffTransport {
       case "administrationSummary": data = { observed_at: ADMIN_NOW, has_unread: !fixture.read }; break;
       case "administrationIncidents": data = { observed_at: ADMIN_NOW, items: [{ ...adminIncident, acknowledged_revision: fixture.read ? 1 : 0 }], next_cursor: null }; break;
       case "administrationOperation": data = adminOperation; break;
-      case "administrationAdmission": data = { ...adminAdmission, long_term_exempt: false,
+      case "administrationAdmission": data = webAccountingFixture.mode.startsWith("assessed") ? assessedAdmission() : { ...adminAdmission, long_term_exempt: false,
+        observed_at: new Date().toISOString(),
         daily: { window: allowanceFor(ADMIN_OWNER).usage.window, policy: allowanceFor(ADMIN_OWNER).policy, usage: allowanceFor(ADMIN_OWNER).usage,
           allowance: allowanceFor(ADMIN_OWNER).revision ? { revision: allowanceFor(ADMIN_OWNER).revision, values: allowanceFor(ADMIN_OWNER).current } : null },
         cooldown: { ...adminAdmission.cooldown, personal_basis: "public_product_failures" } }; break;

@@ -65,6 +65,12 @@ class JointKeySource:
     def itad(self) -> SecretStr:
         return SecretStr(self._read("GMI_BFF_ITAD_API_KEY"))
 
+    def gamalytic(self) -> SecretStr:
+        return SecretStr(self._read("GMI_BFF_GAMALYTIC_API_KEY"))
+
+    def official_web(self) -> SecretStr:
+        return SecretStr(self._read("GMI_BFF_TAVILY_API_KEY"))
+
 
 def joint_configuration(source: Mapping[str, str]) -> ControlledResearchConfiguration:
     from game_market_intel.api.bff_application_config import _invalid, _object, _time

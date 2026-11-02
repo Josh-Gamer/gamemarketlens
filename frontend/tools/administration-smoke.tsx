@@ -13,6 +13,7 @@ import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 import "./administration-smoke.css";
 import { notificationFixture, notificationUpdate } from "./administration-notifications-smoke";
+import { webAccountingFixture } from "./administration-web-smoke";
 
 if (location.hostname !== "127.0.0.1") throw new Error("Loopback-only fixture");
 window.fetch = async () => { throw new Error("No network API calls are allowed in this fixture"); };
@@ -35,6 +36,11 @@ function Controls() {
     <button onClick={() => { fixture.fresh = !fixture.fresh; notify(); void account.check(); }}>Fresh sign-in: {String(fixture.fresh)}</button>
     <button onClick={() => { fixture.manual = !fixture.manual; notify(); }}>Manual checks: {String(fixture.manual)}</button>
     <button onClick={() => { fixture.loseNextWrite = true; notify(); }}>Lose next write response: {String(fixture.loseNextWrite)}</button>
+    {webAccountingFixture.enabled && <>
+      {(["pending", "overage", "unknown", "zero", "assessed", "assessed_pending", "assessed_posted"] as const).map(mode =>
+        <button key={mode} onClick={() => { webAccountingFixture.mode = mode; notify(); }}>Web fixture: {mode}</button>)}
+      <button onClick={() => { webAccountingFixture.proposalAvailable = !webAccountingFixture.proposalAvailable; notify(); }}>Toggle current proposal availability</button>
+    </>}
     {notificationFixture.enabled && <>
       <button onClick={() => { notificationUpdate("progress"); notify(); }}>Add routine progress</button>
       <button onClick={() => { notificationUpdate("outcome"); notify(); }}>Add important result</button>

@@ -14,6 +14,7 @@ import pytest
 
 from game_market_intel.api import bff_report_pdf
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_report_languages import LanguageSelection
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
@@ -51,13 +52,13 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
 ) -> None:
     case = fixture(source_failure=True, ongoing=False)
     owner = Mock(spec=BffReportHistoryRuntime)
-    owner.config.expected_origin = "https://reports.example.test"
     current = context(case)
     guard = owner.authentication.session.mutation_guard
     guard.authorize.return_value = SessionMutationAuthorizationResult(
         "authorized", "retain_cookie", current
     )
     owner.pdf_clock.return_value = case.value.completed_at
+    owner.config = SimpleNamespace(expected_origin="https://reports.example.test")
     owner.reports.read.return_value = SimpleNamespace(
         report_json_bytes=case.canonical, report_markdown_bytes=b"Saved synthetic root"
     )
@@ -69,10 +70,11 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
     )
     owner.translation.read.return_value = SimpleNamespace(
         original=case.canonical,
-        saved=None,
+        saved=SimpleNamespace(attempt_id=UUID(int=78)),
         report=SimpleNamespace(presentation=presentation(case.canonical, "en")),
     )
     owner.saved_visual = None
+    owner.strategy.commercial = None
     owner.pdf = MagicMock()
     owner.strategy.service.read.return_value = StrategyView(
         case.canonical, None, None, None
@@ -117,6 +119,7 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
             Mock(),
             case.value.original.report_id,
             cancelled,
+            selection=LanguageSelection("en", UUID(int=78)),
             news_hash=(
                 "0" * 64
                 if change == "stale"
@@ -140,6 +143,10 @@ def test_pdf_preserves_c_without_strategy_and_rechecks_before_release(
         assert b"%PDF" not in bytes(response.body)
     assert owner.pdf.render.call_count == (0 if change == "stale" else 1)
     for publication in rendered:
+        assert publication.saved_evidence_url == (
+            f"https://reports.example.test/reports/{case.value.original.report_id}"
+            "?language=en&revision=00000000-0000-0000-0000-00000000004e#evidence"
+        )
         assert publication.strategy is None and len(publication.sections) == 14
         if change == "historical":
             assert publication.news is None

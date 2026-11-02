@@ -6,7 +6,9 @@ import { strategyText } from "../StrategyReader";
 import { editionNote, sectionNotes, sectionStatus } from "./sectionNotes";
 import styles from "../JointReportResult.module.css";
 
-export type ReaderSection = JointSection;
+export type ReaderSection = JointSection |
+  { section_id: "commercial_context"; title: string } |
+  { section_id: "audience_context"; title: string };
 
 // Only leaf chapters without additional readers are eligible. New chapter kinds
 // remain independent until their retained content has been considered explicitly.

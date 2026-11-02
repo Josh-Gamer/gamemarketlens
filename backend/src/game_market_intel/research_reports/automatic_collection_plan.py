@@ -96,8 +96,17 @@ def _plan(
     ):
         raise ValueError("Automatic collection exceeds the frozen execution budget.")
     return CompetitionPlan(
-        version="strategic-competition-plan-v7"
-        if policy.version == "uniform-research-policy-v7"
+        version="strategic-competition-plan-v9"
+        if policy.language_profile == "igdb-language-profile-request-v2"
+        else "strategic-competition-plan-v8"
+        if policy.language_profile is not None
+        else "strategic-competition-plan-v7"
+        if policy.version
+        in {
+            "uniform-research-policy-v7",
+            "uniform-research-policy-v8",
+            "uniform-research-policy-v9",
+        }
         else "strategic-competition-plan-v6"
         if execution.model_plan.version == "strategic-plan-v3"
         else "strategic-competition-plan-v5"

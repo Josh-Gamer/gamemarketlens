@@ -247,16 +247,14 @@ def test_external_custody_expiring_during_research_stops_review() -> None:
     assert len(client.calls) == 1
 
 
-@pytest.mark.parametrize(
-    "limit, calls",
-    [("NEWS_EVENT_INPUT_BYTES", 0), ("NEWS_REVIEW_INPUT_BYTES", 1)],
-)
+@pytest.mark.parametrize("calls", [0, 1])
 def test_byte_bounds_stop_before_the_affected_dispatch(
-    monkeypatch: pytest.MonkeyPatch, limit: str, calls: int
+    monkeypatch: pytest.MonkeyPatch, calls: int
 ) -> None:
     source = (record(),)
     client = Client(outputs(source))
-    monkeypatch.setattr(news_agents, limit, 1)
+    limits = (1, 524288) if calls == 0 else (262144, 1)
+    monkeypatch.setattr(news_agents, "news_input_limits", lambda _cost: limits)
     with pytest.raises(ValueError, match="byte limit"):
         run(source, client)
     assert len(client.calls) == calls

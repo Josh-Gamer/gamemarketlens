@@ -15,7 +15,11 @@ as unavailable in the session acquisition ledger, suppressing remount recovery.
 Neither the later200 nor this correction proves a proxy or server root cause.
 
 The protected presentation POST accepts exact saved-only queries:
-`?read=saved` and `?read=saved&view=thumbnail`. Authentication, CSRF, current
+`?read=saved` and `?read=saved&view=thumbnail`. The C reader extension adds
+`?read=saved&view=positioning` and `?read=saved&view=experience` for distinct saved
+screenshots; those views reject initial-acquisition queries. The [chapter-image
+checkpoint](report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
+owns its acceptance/adoption limits. Authentication, CSRF, current
 owner, active immutable original, digest, verified game, use and final release
 checks remain mandatory. Foreign reports retain existence-safe404. Finite
 image-local outcomes distinguish not saved, expired, denied, changed, invalid,

@@ -25,7 +25,10 @@ class BffInputSnapshot(Mapping[str, str]):
         values: dict[str, str] = {}
         deferred: set[str] = set()
         for key in fields:
-            if lazy and key in _IMAGE_KEYS:
+            if (lazy and key in _IMAGE_KEYS) or key in {
+                "GMI_BFF_GAMALYTIC_API_KEY",
+                "GMI_BFF_TAVILY_API_KEY",
+            }:
                 if key in source:
                     deferred.add(key)
             elif key in source:

@@ -107,10 +107,11 @@ class BffProductJobOperation:
     ) -> ProductPhaseProgress | None:
         self._check(claim, product, cancelled)
         command = claim.stored.command
-        if (
-            product.automatic_plan is not None
-            and product.automatic_plan.version == "automatic-research-plan-v5"
-        ):
+        if product.automatic_plan is not None and product.automatic_plan.version in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }:
             return await self._phased_report(claim, product, cancelled)
         language: ReportLanguage | None = None
         if isinstance(command, ReportJobCommand):

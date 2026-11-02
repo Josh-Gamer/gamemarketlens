@@ -1,0 +1,508 @@
+{
+  "mixed": {
+    "version": "news-reader-v2",
+    "saved_sha256": "08d31bbc60ba18bba996a956fa2982998e644d89eeab7b643bb41e963e5bcd6d",
+    "completed_at": "2026-10-05T18:00:29Z",
+    "state": "reviewed",
+    "collection": [
+      {
+        "subject_id": "subject-0",
+        "steam_app_id": 123456,
+        "publication_window_start": "2026-09-05T18:00:20Z",
+        "publication_window_end": "2026-10-05T18:00:20Z",
+        "requested_items": 20,
+        "state": "received",
+        "reason": null,
+        "permitted_excerpt_count": 1,
+        "visible_excerpt_count": 1
+      }
+    ],
+    "web_collection": [
+      {
+        "kind": "search",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": 5,
+        "pages": []
+      },
+      {
+        "kind": "extract",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": null,
+        "pages": [
+          {
+            "ordinal": 0,
+            "state": "extracted",
+            "locally_truncated": false,
+            "evidence_id": "e-web-57b4d247529aec6561be47f7"
+          },
+          {
+            "ordinal": 1,
+            "state": "provider_failed",
+            "locally_truncated": false,
+            "evidence_id": null
+          },
+          {
+            "ordinal": 2,
+            "state": "not_returned",
+            "locally_truncated": false,
+            "evidence_id": null
+          }
+        ]
+      }
+    ],
+    "identity_gaps": [],
+    "events": [
+      {
+        "event": {
+          "event_id": "event-0",
+          "subject_id": "subject-0",
+          "title": {
+            "en": "A bounded source account",
+            "zh_cn": "A bounded source account",
+            "zh_tw": "A bounded source account"
+          },
+          "summary": {
+            "en": "The retained excerpt reports a synthetic update.",
+            "zh_cn": "The retained excerpt reports a synthetic update.",
+            "zh_tw": "The retained excerpt reports a synthetic update."
+          },
+          "state": "undetermined",
+          "quotes": [
+            {
+              "record_sha256": "57b4d247529aec6561be47f70047d33cb2f6e6b691ce76c22d2cb5490123eefc",
+              "text": "Useful saved page excerpt."
+            }
+          ],
+          "occurred": null,
+          "planned": null,
+          "updated": null,
+          "relation": "none",
+          "related_event_id": null,
+          "semantic_review_required": true
+        },
+        "evidence_ids": [
+          "e-web-57b4d247529aec6561be47f7"
+        ],
+        "review_status": "limited",
+        "review_reason": {
+          "en": "Synthetic review; real model quality is untested.",
+          "zh_cn": "Synthetic review; real model quality is untested.",
+          "zh_tw": "Synthetic review; real model quality is untested."
+        },
+        "interpretation": "source_reported_event",
+        "independent_fact_confirmation": false
+      },
+      {
+        "event": {
+          "event_id": "event-1",
+          "subject_id": "subject-0",
+          "title": {
+            "en": "A bounded source account",
+            "zh_cn": "A bounded source account",
+            "zh_tw": "A bounded source account"
+          },
+          "summary": {
+            "en": "The retained excerpt reports a synthetic update.",
+            "zh_cn": "The retained excerpt reports a synthetic update.",
+            "zh_tw": "The retained excerpt reports a synthetic update."
+          },
+          "state": "undetermined",
+          "quotes": [
+            {
+              "record_sha256": "74aa3b82627b2e3937cbe4aa16a61732036c5061120264e4ad5a72c4bb97ff50",
+              "text": "An independently retained Steam update."
+            }
+          ],
+          "occurred": null,
+          "planned": null,
+          "updated": null,
+          "relation": "none",
+          "related_event_id": null,
+          "semantic_review_required": true
+        },
+        "evidence_ids": [
+          "e-news-74aa3b82627b2e3937cbe4aa"
+        ],
+        "review_status": "limited",
+        "review_reason": {
+          "en": "Synthetic review; real model quality is untested.",
+          "zh_cn": "Synthetic review; real model quality is untested.",
+          "zh_tw": "Synthetic review; real model quality is untested."
+        },
+        "interpretation": "source_reported_event",
+        "independent_fact_confirmation": false
+      }
+    ],
+    "evidence": [
+      {
+        "evidence": {
+          "evidence_id": "e-web-57b4d247529aec6561be47f7",
+          "subject_id": "subject-0",
+          "source_id": "s-web-a36fea2a77169652be077edd",
+          "source_url": "https://studio.example.com/news/0",
+          "attribution": "studio.example.com",
+          "original_fact_id": "web-page-0",
+          "locator": "/pages/0/excerpt",
+          "section": "recent_developments",
+          "statement": "Useful saved page excerpt.",
+          "observed_at": "2026-10-05T18:00:27Z",
+          "time_basis": "retrieved_snapshot",
+          "retrieved_at": "2026-10-05T18:00:27Z",
+          "original_sha256": "57b4d247529aec6561be47f70047d33cb2f6e6b691ce76c22d2cb5490123eefc",
+          "content_sha256": "bcb2f0c6caba3d87789f4e1b700a550c4be0c5eec879fa70a6708b7cded200a1",
+          "nature": "testimony",
+          "reading_extent": "bounded_excerpt",
+          "model_allowed": true,
+          "web_allowed": true,
+          "pdf_allowed": true
+        },
+        "publication_id": "web-0dcba7997c4b0fa9e296520e",
+        "source_title": "Event 0",
+        "title_origin": "unverified_discovery_metadata",
+        "source_author": null,
+        "feed_name": null,
+        "reported_url_kind": "external",
+        "publisher_verified": false,
+        "published_at": null,
+        "locally_truncated": false,
+        "capture_extent": "provider_extracted_excerpt"
+      },
+      {
+        "evidence": {
+          "evidence_id": "e-news-74aa3b82627b2e3937cbe4aa",
+          "subject_id": "subject-0",
+          "source_id": "s-news-123456",
+          "source_url": "https://example.test/news",
+          "attribution": "Synthetic",
+          "original_fact_id": "news-123",
+          "locator": "/item/excerpt",
+          "section": "recent_developments",
+          "statement": "An independently retained Steam update.",
+          "observed_at": "2026-10-05T18:00:21Z",
+          "time_basis": "retrieved_snapshot",
+          "retrieved_at": "2026-10-05T18:00:21Z",
+          "original_sha256": "74aa3b82627b2e3937cbe4aa16a61732036c5061120264e4ad5a72c4bb97ff50",
+          "content_sha256": "6ed8230b30e6696d6242daf1ee6d08cd97b19e3c8bbfcef3b1a5e888a18ed5b0",
+          "nature": "testimony",
+          "reading_extent": "bounded_excerpt",
+          "model_allowed": true,
+          "web_allowed": true,
+          "pdf_allowed": true
+        },
+        "publication_id": "news-a4508785f9286d7362f228d1",
+        "source_title": "Synthetic news",
+        "source_author": "",
+        "feed_name": "synthetic-news-feed",
+        "reported_url_kind": "external",
+        "publisher_verified": false,
+        "published_at": "2026-10-04T18:00:20Z",
+        "locally_truncated": false,
+        "capture_extent": "bounded_projection_only"
+      }
+    ],
+    "review_coverage": "complete_for_retained_input",
+    "excluded_events": 0,
+    "withheld_events": 0
+  },
+  "web": {
+    "version": "news-reader-v2",
+    "saved_sha256": "529f2500f033d64353e8fac5229ed50f74f2ea5333951477cde0d47921295a7d",
+    "completed_at": "2026-10-05T18:00:29Z",
+    "state": "reviewed",
+    "collection": [
+      {
+        "subject_id": "subject-0",
+        "steam_app_id": 123456,
+        "publication_window_start": "2026-09-05T18:00:20Z",
+        "publication_window_end": "2026-10-05T18:00:20Z",
+        "requested_items": 20,
+        "state": "failed",
+        "reason": "news_timeout",
+        "permitted_excerpt_count": null,
+        "visible_excerpt_count": 0
+      }
+    ],
+    "web_collection": [
+      {
+        "kind": "search",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": 5,
+        "pages": []
+      },
+      {
+        "kind": "extract",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": null,
+        "pages": [
+          {
+            "ordinal": 0,
+            "state": "extracted",
+            "locally_truncated": false,
+            "evidence_id": "e-web-57b4d247529aec6561be47f7"
+          },
+          {
+            "ordinal": 1,
+            "state": "provider_failed",
+            "locally_truncated": false,
+            "evidence_id": null
+          },
+          {
+            "ordinal": 2,
+            "state": "not_returned",
+            "locally_truncated": false,
+            "evidence_id": null
+          }
+        ]
+      }
+    ],
+    "identity_gaps": [],
+    "events": [
+      {
+        "event": {
+          "event_id": "event-0",
+          "subject_id": "subject-0",
+          "title": {
+            "en": "A bounded source account",
+            "zh_cn": "A bounded source account",
+            "zh_tw": "A bounded source account"
+          },
+          "summary": {
+            "en": "The retained excerpt reports a synthetic update.",
+            "zh_cn": "The retained excerpt reports a synthetic update.",
+            "zh_tw": "The retained excerpt reports a synthetic update."
+          },
+          "state": "undetermined",
+          "quotes": [
+            {
+              "record_sha256": "57b4d247529aec6561be47f70047d33cb2f6e6b691ce76c22d2cb5490123eefc",
+              "text": "Useful saved page excerpt."
+            }
+          ],
+          "occurred": null,
+          "planned": null,
+          "updated": null,
+          "relation": "none",
+          "related_event_id": null,
+          "semantic_review_required": true
+        },
+        "evidence_ids": [
+          "e-web-57b4d247529aec6561be47f7"
+        ],
+        "review_status": "limited",
+        "review_reason": {
+          "en": "Synthetic review; real model quality is untested.",
+          "zh_cn": "Synthetic review; real model quality is untested.",
+          "zh_tw": "Synthetic review; real model quality is untested."
+        },
+        "interpretation": "source_reported_event",
+        "independent_fact_confirmation": false
+      }
+    ],
+    "evidence": [
+      {
+        "evidence": {
+          "evidence_id": "e-web-57b4d247529aec6561be47f7",
+          "subject_id": "subject-0",
+          "source_id": "s-web-a36fea2a77169652be077edd",
+          "source_url": "https://studio.example.com/news/0",
+          "attribution": "studio.example.com",
+          "original_fact_id": "web-page-0",
+          "locator": "/pages/0/excerpt",
+          "section": "recent_developments",
+          "statement": "Useful saved page excerpt.",
+          "observed_at": "2026-10-05T18:00:27Z",
+          "time_basis": "retrieved_snapshot",
+          "retrieved_at": "2026-10-05T18:00:27Z",
+          "original_sha256": "57b4d247529aec6561be47f70047d33cb2f6e6b691ce76c22d2cb5490123eefc",
+          "content_sha256": "bcb2f0c6caba3d87789f4e1b700a550c4be0c5eec879fa70a6708b7cded200a1",
+          "nature": "testimony",
+          "reading_extent": "bounded_excerpt",
+          "model_allowed": true,
+          "web_allowed": true,
+          "pdf_allowed": true
+        },
+        "publication_id": "web-0dcba7997c4b0fa9e296520e",
+        "source_title": "Event 0",
+        "title_origin": "unverified_discovery_metadata",
+        "source_author": null,
+        "feed_name": null,
+        "reported_url_kind": "external",
+        "publisher_verified": false,
+        "published_at": null,
+        "locally_truncated": false,
+        "capture_extent": "provider_extracted_excerpt"
+      }
+    ],
+    "review_coverage": "complete_for_retained_input",
+    "excluded_events": 0,
+    "withheld_events": 0
+  },
+  "gap": {
+    "version": "news-reader-v2",
+    "saved_sha256": "a1afa5956e1bafb8a7bc690a2beb557e486f2328b3a25248bb51d3962f051d65",
+    "completed_at": "2026-10-05T18:00:29Z",
+    "state": "reviewed",
+    "collection": [
+      {
+        "subject_id": "subject-0",
+        "steam_app_id": 123456,
+        "publication_window_start": "2026-09-05T18:00:20Z",
+        "publication_window_end": "2026-10-05T18:00:20Z",
+        "requested_items": 20,
+        "state": "received",
+        "reason": null,
+        "permitted_excerpt_count": 1,
+        "visible_excerpt_count": 1
+      }
+    ],
+    "web_collection": [
+      {
+        "kind": "search",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": 5,
+        "pages": []
+      },
+      {
+        "kind": "extract",
+        "state": "finished",
+        "failure": "web_upstream",
+        "release_reason": null,
+        "candidate_count": null,
+        "pages": []
+      }
+    ],
+    "identity_gaps": [],
+    "events": [
+      {
+        "event": {
+          "event_id": "event-0",
+          "subject_id": "subject-0",
+          "title": {
+            "en": "A bounded source account",
+            "zh_cn": "A bounded source account",
+            "zh_tw": "A bounded source account"
+          },
+          "summary": {
+            "en": "The retained excerpt reports a synthetic update.",
+            "zh_cn": "The retained excerpt reports a synthetic update.",
+            "zh_tw": "The retained excerpt reports a synthetic update."
+          },
+          "state": "undetermined",
+          "quotes": [
+            {
+              "record_sha256": "74aa3b82627b2e3937cbe4aa16a61732036c5061120264e4ad5a72c4bb97ff50",
+              "text": "An independently retained Steam update."
+            }
+          ],
+          "occurred": null,
+          "planned": null,
+          "updated": null,
+          "relation": "none",
+          "related_event_id": null,
+          "semantic_review_required": true
+        },
+        "evidence_ids": [
+          "e-news-74aa3b82627b2e3937cbe4aa"
+        ],
+        "review_status": "limited",
+        "review_reason": {
+          "en": "Synthetic review; real model quality is untested.",
+          "zh_cn": "Synthetic review; real model quality is untested.",
+          "zh_tw": "Synthetic review; real model quality is untested."
+        },
+        "interpretation": "source_reported_event",
+        "independent_fact_confirmation": false
+      }
+    ],
+    "evidence": [
+      {
+        "evidence": {
+          "evidence_id": "e-news-74aa3b82627b2e3937cbe4aa",
+          "subject_id": "subject-0",
+          "source_id": "s-news-123456",
+          "source_url": "https://example.test/news",
+          "attribution": "Synthetic",
+          "original_fact_id": "news-123",
+          "locator": "/item/excerpt",
+          "section": "recent_developments",
+          "statement": "An independently retained Steam update.",
+          "observed_at": "2026-10-05T18:00:21Z",
+          "time_basis": "retrieved_snapshot",
+          "retrieved_at": "2026-10-05T18:00:21Z",
+          "original_sha256": "74aa3b82627b2e3937cbe4aa16a61732036c5061120264e4ad5a72c4bb97ff50",
+          "content_sha256": "6ed8230b30e6696d6242daf1ee6d08cd97b19e3c8bbfcef3b1a5e888a18ed5b0",
+          "nature": "testimony",
+          "reading_extent": "bounded_excerpt",
+          "model_allowed": true,
+          "web_allowed": true,
+          "pdf_allowed": true
+        },
+        "publication_id": "news-a4508785f9286d7362f228d1",
+        "source_title": "Synthetic news",
+        "source_author": "",
+        "feed_name": "synthetic-news-feed",
+        "reported_url_kind": "external",
+        "publisher_verified": false,
+        "published_at": "2026-10-04T18:00:20Z",
+        "locally_truncated": false,
+        "capture_extent": "bounded_projection_only"
+      }
+    ],
+    "review_coverage": "complete_for_retained_input",
+    "excluded_events": 0,
+    "withheld_events": 0
+  },
+  "absence": {
+    "version": "news-reader-v2",
+    "saved_sha256": "e8abb9120e350a84c891eae8575afa04bb186b82259c4c228f512ae18ed7d360",
+    "completed_at": "2026-10-05T18:00:27Z",
+    "state": "no_usable_news_evidence",
+    "collection": [
+      {
+        "subject_id": "subject-0",
+        "steam_app_id": 123456,
+        "publication_window_start": "2026-09-05T18:00:20Z",
+        "publication_window_end": "2026-10-05T18:00:20Z",
+        "requested_items": 20,
+        "state": "failed",
+        "reason": "news_timeout",
+        "permitted_excerpt_count": null,
+        "visible_excerpt_count": 0
+      }
+    ],
+    "web_collection": [
+      {
+        "kind": "search",
+        "state": "finished",
+        "failure": null,
+        "release_reason": null,
+        "candidate_count": 5,
+        "pages": []
+      },
+      {
+        "kind": "extract",
+        "state": "finished",
+        "failure": "web_timeout",
+        "release_reason": null,
+        "candidate_count": null,
+        "pages": []
+      }
+    ],
+    "identity_gaps": [],
+    "events": [],
+    "evidence": [],
+    "review_coverage": null,
+    "excluded_events": 0,
+    "withheld_events": 0
+  }
+}

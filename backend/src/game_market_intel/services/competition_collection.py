@@ -14,7 +14,12 @@ from game_market_intel.research_reports.competition_bundle import (
     SubjectHistory,
     automatic_candidate_decision,
 )
-from game_market_intel.research_reports.competition_inputs import CompetitionRequest
+from game_market_intel.research_reports.competition_inputs import (
+    CompetitionRequest,
+)
+from game_market_intel.research_reports.competition_language import (
+    CompetitionLanguageProfile,
+)
 from game_market_intel.research_reports.competition_plan import CompetitionPlan
 from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
@@ -143,6 +148,7 @@ async def _collect_competition(
     discovery: RetainedCompetitiveProfile | None = None
     retained: list[RetainedCompetitiveProfile] = []
     news_identities: list[RetainedNewsIdentity] = []
+    language_profiles: list[CompetitionLanguageProfile] = []
     decisions: list[CandidateDecision] = []
     histories: list[SubjectHistory] = []
     limitations: list[str] = []
@@ -164,7 +170,14 @@ async def _collect_competition(
             raise ValueError("Competitive profile service is unavailable.")
         check()
         try:
-            if plan.supports_news_identity:
+            if plan.supports_language_profile:
+                language = await turns.language_profile(profiles, uses[igdb_id])
+                language_profiles.append(
+                    CompetitionLanguageProfile.from_retained(language)
+                )
+                news_identities.append(language.identity)
+                return language.identity.profile
+            elif plan.supports_news_identity:
                 identity = await turns.news_identity(profiles, uses[igdb_id])
                 news_identities.append(identity)
                 return identity.profile
@@ -285,11 +298,12 @@ async def _collect_competition(
     await accounting.release_reserved()
     check()
     return CompetitionBundle(
-        schema_version="strategy_evidence_v3"
-        if plan.supports_news_identity
-        else "strategy_evidence_v2",
+        schema_version=plan.collection_schema_version,
         news_identities=tuple(news_identities) if plan.supports_news_identity else None,
         base=base,
+        language_profiles=tuple(language_profiles)
+        if plan.supports_language_profile
+        else None,
         collected_at=clock(),
         discovery=discovery,
         decisions=tuple(decisions),

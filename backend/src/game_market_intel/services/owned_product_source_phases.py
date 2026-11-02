@@ -16,6 +16,7 @@ from game_market_intel.research_reports.competition_inputs import CompetitionReq
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.services.owned_commercial_phase import OwnedCommercialPhase
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
 from game_market_intel.services.owned_product_phase import (
@@ -44,9 +45,12 @@ class OwnedProductSourcePhases:
         competition: OwnedCompetitionProduct,
         news: OwnedNewsPhase,
         executor: ResearchReportSyncExecutor,
+        *,
+        commercial: OwnedCommercialPhase | None = None,
     ) -> None:
         self._phases, self._competition = phases, competition
         self._news, self._executor = news, executor
+        self._commercial = commercial
 
     async def execute(
         self,
@@ -63,7 +67,17 @@ class OwnedProductSourcePhases:
         execution = product.automatic_plan
         if (
             execution is None
-            or execution.version != "automatic-research-plan-v5"
+            or execution.version
+            not in {
+                "automatic-research-plan-v5",
+                "automatic-research-plan-v6",
+                "automatic-research-plan-v7",
+            }
+            or (
+                execution.version
+                in {"automatic-research-plan-v6", "automatic-research-plan-v7"}
+                and self._commercial is None
+            )
             or not isinstance(claim.stored.command, ReportJobCommand)
             or product.replayed
             or product.attempt.closed_at is not None
@@ -146,18 +160,53 @@ class OwnedProductSourcePhases:
             progress = entered
 
         run_id = product.collection_run_id
-        # A fixed prefix has at most root, optional B and C. Never retry a phase,
-        # loop on a source or take a new account/request/fee identity.
-        for _ in range(4):
+        # At most target, root, B, comparisons, news and strategy entry.
+        # Each turn consumes one saved phase; never retry a provider or extend
+        # the execution deadline to obtain a successful source result.
+        for _ in range(6):
             active()
             phase = progress.checkpoint.current
             if phase is None:
                 raise PersistenceConflictError()
+            if phase.phase in {"commercial_target", "commercial_comparisons"}:
+                if self._commercial is None:
+                    raise ResearchCostUnavailable()
+                result = await self._commercial.execute(
+                    claim, progress, cancelled=cancelled, check=active
+                )
+                active()
+                latest = await read()
+                if latest != progress:
+                    raise PersistenceConflictError()
+                after = await self._executor.run(
+                    lambda: self._phases.advance(claim, latest, phase.phase)
+                )
+                continued(latest, after)
+                reference = after.checkpoint.completed[-1].reference
+                if (
+                    reference.kind != phase.phase
+                    or reference.content_sha256 != result.sha256
+                    or reference.operation_id != result.binding.preview.operation_id
+                ):
+                    raise PersistenceConflictError()
+                if after.awaiting_authentication:
+                    return after
+                progress = after
+                continue
             original = progress.attempt.original
             if phase.phase == "research":
                 generated = None
                 if original is None:
-                    if product.resumed:
+                    if product.resumed and (
+                        execution.version
+                        not in {
+                            "automatic-research-plan-v6",
+                            "automatic-research-plan-v7",
+                        }
+                        or tuple(p.phase for p in progress.checkpoint.completed)
+                        != ("commercial_target",)
+                        or any(s.state != "planned" for s in progress.attempt.stages)
+                    ):
                         raise PersistenceConflictError()
                     generated = await generate_original()
                 latest = await read()

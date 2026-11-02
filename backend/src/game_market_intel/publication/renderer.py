@@ -18,10 +18,27 @@ from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 
 from game_market_intel.publication import appendix_facts, coverage_groups
 from game_market_intel.publication.assets import AssetBundle, SafeImage
+from game_market_intel.publication.audience_layout import evidence as audience_evidence
+from game_market_intel.publication.audience_layout import language_sources
+from game_market_intel.publication.audience_layout import section as audience_section
+from game_market_intel.publication.commercial import (
+    AUDIENCE_CHAPTER,
+    COMMERCIAL_CHAPTER,
+)
+from game_market_intel.publication.commercial_layout import (
+    evidence as commercial_evidence,
+)
+from game_market_intel.publication.commercial_layout import (
+    evidence_rows as commercial_rows,
+)
+from game_market_intel.publication.commercial_layout import (
+    section as commercial_section,
+)
 from game_market_intel.publication.copy import publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.image_copy import image_status
+from game_market_intel.publication.image_layout import BodyImageSlot, body_image
 from game_market_intel.publication.model import (
     MAX_PAGES,
     MAX_PDF_BYTES,
@@ -32,6 +49,7 @@ from game_market_intel.publication.model import (
 )
 from game_market_intel.publication.news import evidence as news_evidence
 from game_market_intel.publication.news import section as news_section
+from game_market_intel.publication.play_layout import section as play_section
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.publication.reading_notes import label as reading_label
 from game_market_intel.publication.strategy import evidence as strategy_evidence
@@ -816,7 +834,10 @@ class _Layout:
         )
         self.line(self.copy("Inside the report"), M, self.y - 54, 34, "#10202F", True)
         self.line(
-            self.copy("14 chapters / saved evidence / explicit limitations"),
+            self.copy(
+                "{count} chapters / saved evidence / explicit limitations",
+                count=str(len(self.p.sections)),
+            ),
             M,
             self.y - 79,
             10,
@@ -825,10 +846,12 @@ class _Layout:
         self.y -= 110
         start = self.y
         cell = (WIDTH - 26) / 2
+        row_count = (len(self.p.sections) + 1) // 2
+        row_height = 511 / row_count
         for index, section in enumerate(self.p.sections):
-            column, row_number = divmod(index, 7)
+            column, row_number = divmod(index, row_count)
             x = M + column * (cell + 26)
-            top = start - row_number * 73
+            top = start - row_number * row_height
             self.rect(x, top, cell, 0.6, "#CFDEE4")
             self.line(
                 f"{index + 1:02d}",
@@ -853,7 +876,11 @@ class _Layout:
             status_y = top - 22 - len(rows) * 14
             self.line(
                 self.copy(
-                    "Evidence available"
+                    "Supplier estimates and coverage"
+                    if section.key == COMMERCIAL_CHAPTER
+                    else "Geography and language coverage"
+                    if section.key == AUDIENCE_CHAPTER
+                    else "Evidence available"
                     if section.status == "available"
                     else "See limitations"
                 ),
@@ -863,7 +890,7 @@ class _Layout:
                 "#536A79",
                 destination=section.key,
             )
-        self.y = start - 7 * 73 - 5
+        self.y = start - row_count * row_height - 5
         if self.p.strategy is not None:
             self.paragraph(
                 {
@@ -944,12 +971,30 @@ class _Layout:
                 if section is coverage_group[0]:
                     coverage_groups.draw(self, coverage_group, i)
                 continue
-            if self.p.strategy is not None and any(
-                figure.section == section.key for figure in self.p.strategy.figures
+            image_slot: BodyImageSlot | None = (
+                "positioning"
+                if section.key == "product_positioning"
+                else "experience"
+                if section.key == "core_experience_and_differentiation"
+                else None
+            )
+            shot = body_image(self.assets.images, image_slot) if image_slot else None
+            # Begin illustrated chapters together with their reading context.
+            # Otherwise a short section can strand its picture on the next page.
+            if shot is not None or (
+                self.p.strategy is not None
+                and any(
+                    figure.section == section.key for figure in self.p.strategy.figures
+                )
             ):
                 self.ensure(TOP - BOTTOM)
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             strategy_section(self, section.key)
+            commercial_section(self, section.key)
+            audience_section(self, section.key)
+            play_section(self, section.key)
+            if section.key in {COMMERCIAL_CHAPTER, AUDIENCE_CHAPTER}:
+                continue
             news_section(self, section.key)
             if self.p.news is not None and section.key == "recent_developments":
                 continue
@@ -1050,26 +1095,20 @@ class _Layout:
                     self.paragraph(
                         section.limitation, size=10, color="#536A79", after=16
                     )
-            if section.key == "core_experience_and_differentiation":
-                shots = (
-                    image
-                    for image in self.assets.images
-                    if image.provenance.kind == "screenshot"
+            if shot is not None:
+                self.ensure(242)
+                self.picture(shot, M, self.y - 198, WIDTH, 198)
+                self.y -= 207
+                self.paragraph(
+                    self.copy(
+                        "Screenshot {index} / presentation asset; "
+                        "not additional market evidence.",
+                        index="1" if image_slot == "positioning" else "2",
+                    ),
+                    size=8.5,
+                    color="#536A79",
+                    after=16,
                 )
-                for index, shot in enumerate(shots, 1):
-                    self.ensure(242)
-                    self.picture(shot, M, self.y - 198, WIDTH, 198)
-                    self.y -= 207
-                    self.paragraph(
-                        self.copy(
-                            "Screenshot {index} / presentation asset; "
-                            "not additional market evidence.",
-                            index=str(index),
-                        ),
-                        size=8.5,
-                        color="#536A79",
-                        after=16,
-                    )
         # Reuse a sparse final body page instead of leaving only a few lines
         # before an otherwise forced appendix page. The heading keeps its space.
         if self.y < TOP - 180:
@@ -1149,6 +1188,8 @@ class _Layout:
         appendix_facts.introduction(self)
         strategy_evidence(self)
         news_evidence(self)
+        commercial_evidence(self)
+        audience_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
             self.copy(
@@ -1421,6 +1462,16 @@ class _Layout:
                 prefix + row.event.event_id
                 for row in self.p.news.presentation.events
                 for prefix in ("news-event-", "news-review-")
+            }
+        if self.p.commercial is not None:
+            expected |= {"commercial-coverage"}
+            expected |= {
+                "commercial-evidence-" + row.key for row in commercial_rows(self)
+            }
+        if language_sources(self):
+            expected |= {"audience-coverage"}
+            expected |= {
+                "audience-evidence-" + row.subject_id for row in language_sources(self)
             }
         if not expected.issubset(self.anchors):
             raise ValueError("PDF reference destinations are incomplete.")

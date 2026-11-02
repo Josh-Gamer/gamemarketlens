@@ -32,7 +32,13 @@ class ProductPhaseReference(JobRecord):
     """Bounded lookup metadata; SQL must still read the exact owned saved bytes."""
 
     kind: Literal[
-        "original", "collection", "news", "news_absence", "strategy", "translation"
+        "original",
+        "collection",
+        "commercial_comparisons",
+        "news",
+        "news_absence",
+        "strategy",
+        "translation",
     ]
     report_id: str = Field(pattern=r"^report-[0-9a-f]{12}$")
     content_sha256: Hash = Field(repr=False)
@@ -40,7 +46,23 @@ class ProductPhaseReference(JobRecord):
 
     @model_validator(mode="after")
     def nonzero_operation(self) -> Self:
-        if self.operation_id is not None and not self.operation_id.int:
+        if (self.operation_id is not None and not self.operation_id.int) or (
+            self.kind == "commercial_comparisons" and self.operation_id is None
+        ):
+            raise ValueError("Checkpoint reference operation is invalid.")
+        return self
+
+
+class CommercialTargetPhaseReference(JobRecord):
+    """Pre-report manifest lookup; SQL must read its owned outcome or omission."""
+
+    kind: Literal["commercial_target"]
+    content_sha256: Hash = Field(repr=False)
+    operation_id: UUID = Field(repr=False)
+
+    @model_validator(mode="after")
+    def nonzero_operation(self) -> Self:
+        if not self.operation_id.int:
             raise ValueError("Checkpoint reference operation is invalid.")
         return self
 
@@ -63,20 +85,28 @@ class ProductPhaseClock(JobRecord):
 
 class CompletedProductPhase(ProductPhaseClock):
     completed_at: datetime
-    reference: ProductPhaseReference
+    reference: ProductPhaseReference | CommercialTargetPhaseReference = Field(
+        discriminator="kind"
+    )
 
     @model_validator(mode="after")
     def saved_reference(self) -> Self:
         require_utc(self.completed_at)
         kinds = {
+            "commercial_target": {"commercial_target"},
             "research": {"original"},
             "competition_collection": {"collection"},
+            "commercial_comparisons": {"commercial_comparisons"},
             "news": {"news", "news_absence"},
             "strategy": {"strategy"},
             "translation": {"translation"},
         }
         if (
-            not self.started_at <= self.completed_at < self.deadline_at
+            self.completed_at < self.started_at
+            or (
+                self.completed_at >= self.deadline_at
+                and self.phase not in {"commercial_target", "commercial_comparisons"}
+            )
             or self.reference.kind not in kinds[self.phase]
         ):
             raise ValueError("Checkpoint completion or reference kind differs.")
@@ -90,7 +120,11 @@ class ProductJobCheckpoint(JobRecord):
     execution owner must separately obtain current SQL authority before dispatch.
     """
 
-    version: Literal["product-job-checkpoint-v1"] = "product-job-checkpoint-v1"
+    version: Literal[
+        "product-job-checkpoint-v1",
+        "product-job-checkpoint-v2",
+        "product-job-checkpoint-v3",
+    ] = "product-job-checkpoint-v1"
     owner_user_id: UUID = Field(repr=False)
     request_id: UUID
     request_sha256: Hash = Field(repr=False)
@@ -99,7 +133,7 @@ class ProductJobCheckpoint(JobRecord):
     execution_started_at: datetime
     execution_deadline: datetime
     inventory: ProductJobPhaseInventory
-    completed: tuple[CompletedProductPhase, ...] = Field(max_length=5)
+    completed: tuple[CompletedProductPhase, ...] = Field(max_length=7)
     current: ProductPhaseClock | None
 
     @model_validator(mode="after")
@@ -109,6 +143,13 @@ class ProductJobCheckpoint(JobRecord):
         )
         require_utc(self.execution_started_at)
         require_utc(self.execution_deadline)
+        expected_inventory = {
+            "product-job-checkpoint-v1": "product-phase-inventory-v1",
+            "product-job-checkpoint-v2": "product-phase-inventory-v2",
+            "product-job-checkpoint-v3": "product-phase-inventory-v3",
+        }[self.version]
+        if self.inventory.version != expected_inventory:
+            raise ValueError("Checkpoint and inventory versions differ.")
         if self.execution_deadline != self.execution_started_at + timedelta(
             seconds=self.inventory.execution_seconds
         ):
@@ -137,7 +178,16 @@ class ProductJobCheckpoint(JobRecord):
             ):
                 raise ValueError("Checkpoint phase order, clock or headroom differs.")
             if index < len(self.completed):
-                preceding = self.completed[index].completed_at
+                completion = self.completed[index]
+                if completion.completed_at >= self.execution_deadline or (
+                    completion.completed_at >= completion.deadline_at
+                    and self.version
+                    not in {"product-job-checkpoint-v2", "product-job-checkpoint-v3"}
+                ):
+                    raise ValueError("Checkpoint completion exceeds its product clock.")
+                # Late source closure is structural metadata only; restricted
+                # SQL must verify a v3 expiry seal before accepting this prefix.
+                preceding = completion.completed_at
         return self
 
     @property
@@ -165,7 +215,17 @@ class ProductJobCheckpoint(JobRecord):
             != (context.owner_user_id, context.attempt_id, context.request_sha256)
             or (attempt.owner_user_id, attempt.attempt_id, attempt.request_sha256)
             != (context.owner_user_id, context.attempt_id, context.request_sha256)
-            or quote.version != "product-job-quote-v2"
+            or (self.version, quote.version)
+            != {
+                "automatic-research-plan-v7": (
+                    "product-job-checkpoint-v3",
+                    "product-job-quote-v4",
+                ),
+                "automatic-research-plan-v6": (
+                    "product-job-checkpoint-v2",
+                    "product-job-quote-v3",
+                ),
+            }.get(plan.version, ("product-job-checkpoint-v1", "product-job-quote-v2"))
             or self.quote_sha256 != quote.sha256
             or self.plan_sha256 != plan.sha256
             or self.inventory != expected
@@ -180,17 +240,19 @@ class ProductJobCheckpoint(JobRecord):
             != tuple((s.stage, s.reserved_units, s.cost_policy) for s in plan.stages)
         ):
             raise ValueError("Checkpoint differs from its frozen product binding.")
-        if self.completed:
+        root = next((row for row in self.completed if row.phase == "research"), None)
+        if root is not None:
             original = attempt.original
-            root = self.completed[0]
             if (
                 original is None
+                or not isinstance(root.reference, ProductPhaseReference)
                 or root.reference.report_id != original.report_id
                 or root.reference.content_sha256 != original.content_sha256
                 or original.bound_at > root.completed_at
                 or any(
                     row.reference.report_id != original.report_id
                     for row in self.completed
+                    if isinstance(row.reference, ProductPhaseReference)
                 )
             ):
                 raise ValueError("Checkpoint saved original binding differs.")
@@ -199,8 +261,10 @@ class ProductJobCheckpoint(JobRecord):
         states: dict[str, str] = {stage.stage: stage.state for stage in attempt.stages}
         for row in self.completed:
             wanted = {
+                "commercial_target": (),
                 "research": ("extraction", "synthesis"),
                 "competition_collection": (),
+                "commercial_comparisons": (),
                 "news": ("news_research", "news_review"),
                 "strategy": ("strategic_synthesis", "strategic_review"),
                 "translation": ("language",),

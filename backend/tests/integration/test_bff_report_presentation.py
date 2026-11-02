@@ -24,6 +24,7 @@ from game_market_intel.publication.assets import (
     VisualAdmission,
     safe_image,
 )
+from game_market_intel.publication.image_layout import BodyImageSlot
 from game_market_intel.publication.private_saved_visual import (
     PrivateSavedVisualDelivery,
 )
@@ -94,7 +95,15 @@ def admitted(
     return WebPresentation(grant, AssetBundle((image,)), synthetic=True), grant, image
 
 
-@pytest.mark.parametrize("query", ["?read=saved", "?read=saved&view=thumbnail"])
+@pytest.mark.parametrize(
+    "query",
+    [
+        "?read=saved",
+        "?read=saved&view=thumbnail",
+        "?read=saved&view=positioning",
+        "?read=saved&view=experience",
+    ],
+)
 def test_saved_read_cannot_fall_back_to_first_acquisition(
     key: rsa.RSAPrivateKey, joint_original: JointReportExport, query: str
 ) -> None:
@@ -124,6 +133,9 @@ def test_saved_read_cannot_fall_back_to_first_acquisition(
                 "?read=saved&owner=other",
                 "?read=initial",
                 "?read=saved&view=other",
+                "?view=positioning",
+                "?view=experience",
+                "?read=initial&view=positioning",
             ):
                 assert (
                     await client.post(path + invalid, headers=headers, json={})
@@ -342,6 +354,7 @@ def test_image_release_rechecks_authority_after_preparation(
                 owner_user_id: UUID,
                 *,
                 thumbnail: bool = False,
+                section: BodyImageSlot | None = None,
             ) -> WebImage | None:
                 result = original_select(
                     self,
@@ -350,6 +363,7 @@ def test_image_release_rechecks_authority_after_preparation(
                     now,
                     owner_user_id,
                     thumbnail=thumbnail,
+                    section=section,
                 )
                 assert result is not None and memory.active == 0
                 if action == "delete":

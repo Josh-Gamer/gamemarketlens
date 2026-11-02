@@ -237,12 +237,15 @@ established. Saved metadata lacks the rejected review's explanatory text; the
 reader truthfully reports counts and that limitation. Do not treat these as full
 content acceptance or infer the rejection's substantive correctness.
 
-Thirty distinct create/terminal log records cover 15 responses. Outstanding
-client response windows peak at 3; the observed create/final-GET transport intervals
-peak at 2. Intermediate GETs are not logged individually and no in_progress
-observation is retained. Three simultaneous remote computations remain unproved;
-completed counts and these upper windows do not close that gap. Browser/server
-clock differences prevent a combined click-to-readable latency claim.
+Thirty distinct create/terminal log records cover 15 responses. Three issued
+requests awaiting terminal responses overlap: the request-level overlap evidence
+is obtained, with a peak of 3. Observed create/final-GET transport intervals peak
+at 2. Intermediate GETs are not logged individually and no in_progress observation
+is retained. The outstanding windows include polling and do not prove continuous
+remote execution or simultaneous computation. Remote execution remains unknown;
+provider-internal GPU parallelism is not an added acceptance gate or a reason for
+more paid reports. Browser/server clock differences prevent a combined
+click-to-readable latency claim.
 
 A refresh found the same accepted task. A 38-second B-only read interruption
 produced ERR_INTERNET_DISCONNECTED and an accurate unknown-state message; one
@@ -260,6 +263,18 @@ cost slots or held risk, with SC44, queue revision 10, product concurrency 6,
 model permits 3, shared risk USD 2 and continuing all_admitted revision 12
 unchanged. Readiness returned 204/no-store.
 The paid cohort is closed; no recovery mutation or retry is needed.
+
+The remaining narrow hosted check is native foreground/background switching.
+Switching away from a completed saved report can verify foreground re-read and
+reading continuity, but cannot prove that an active task finishes while hidden.
+Prefer the next already-authorized normal task: retain its accepted ID, observe
+real visible/hidden transitions through native app switching, then correlate its
+server completion and same-task refresh after returning. Do not cancel submission,
+disconnect supplier work, change concurrency or repeat the three-account cohort.
+If no suitable active task exists, keep that case unverified; any necessary new
+paid sample first needs a frozen minimal call/cost/window/stop scope and applicable
+authority. Reuse the completed refresh, read interruption, saved-report and fee
+checks. These observations do not establish public-load capacity or P95 latency.
 
 Receipts remain in gml-provider-timing-20261027 and the matching read-only
 gml-management-adoption-20261027-6a2e2a65 results. Cohort summary SHA256:
@@ -500,6 +515,42 @@ New detailed review metadata and durable no-evidence refusal have native offline
 proof, not a fresh live-provider sample. The Render build's npm summary reported
 two moderate/one high finding; exact advisory/reachability analysis remains for
 the Goal's dependency review, not an unverified clean-security claim.
+
+### October28 production fault follow-ups — original diagnostic evidence
+
+The pre-repair side readback identified Expedition 33 events
+8a572fbc-252d-4b79-b961-3d7a2bae1a08 and
+abc4fb1f-94d4-4ef8-b810-0b9410bc773c (05:23:39/05:24:14 UTC) as Steam
+age-gate stops, with no observed model send, report, unknown fee or held risk.
+Native code on f1e13ddb converted JointSteamAccessRequired to
+ResearchCostUnavailable in the queued path.
+
+The historical Hollow Knight diagnostic covers
+task62c03619-0d26-4a61-9137-4b28c47aff6e,
+incident743fdc2c-895d-4e1c-9029-804745476733 and report-4fad4aa0eafc
+(saved Simplified revision4b753ce2-31eb-47d1-959c-21b61ccb4e4b): five
+settled calls/USD0.020114875, no holds/unknowns and zero full-success credits.
+That attributed readback rejected f-pricing for mixing a GOG quote with Steam
+numeric context while six analyses remained. The old projection created
+product_stopped despite original_saved. This preserves the original diagnostic;
+it does not assert that historical model calls were rerun.
+
+On October29 at00:38:46 UTC, authenticated read-only Chrome inspection reopened
+that exact report/revision, its task and management incident. Report and task
+both say the saved report can be read; the notes identify one omitted analysis
+in pricing and disclose that the specific historical review explanation was not
+retained. Other analyses and both supplier price cards remain visible. Web/PDF
+artwork status is saved; no new PDF export or collection ran. The management
+timeline retains the original stopped event at06:10:29 and the corrective update
+recorded16:38:01 on October28. Both retain original_saved=true,
+complete_saved=false, five dispatches, USD0.020114875 actual, zero held/unknown
+costs; all three execution permits are released. The update explicitly records
+received model output without full-success credit. No retrospective explanation,
+fresh Steam live acceptance or new model/source call is claimed. The normal
+read-only path remained available after sensitive-action freshness expired.
+Metadata receipt: gml-c-commercial-reader-1a10bde89933425f94fc7a95dbfa607d/
+saved-hollow-and-commercial-receipt.json, SHA256
+2449774cf5bc3af44c139a650c7bbfb8c697f7350891d80eb448e1774ee31494.
 
 ### Reader follow-ups and remaining management boundary — October27 UTC
 

@@ -19,11 +19,14 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.event_model_input import PreparedEventInput
 from game_market_intel.research_reports.model_execution import (
     ModelRequestBinding,
     ProductModelExecutionRecorder,
 )
-from game_market_intel.research_reports.news_model_input import PreparedNewsInput
+from game_market_intel.research_reports.news_model_input import (
+    PreparedNewsInput,
+)
 from game_market_intel.research_reports.news_provider import NewsModelBinding
 from game_market_intel.research_reports.product_execution import (
     current_product_execution,
@@ -45,7 +48,9 @@ class PostgresqlNewsModelCostRepository:
     ) -> None:
         self._session, self._owner, self._assert_active = session, owner, assert_active
 
-    def reserve(self, prepared: PreparedNewsInput, operation: UUID) -> NewsModelBinding:
+    def reserve(
+        self, prepared: PreparedNewsInput | PreparedEventInput, operation: UUID
+    ) -> NewsModelBinding:
         """Recapture stored authority and reserve on the database's fixed clock."""
         self._assert_active()
         if (
@@ -164,14 +169,19 @@ class NewsModelCostExecution:
             or current_product_execution(binding.owner_user_id) != binding.context
         ):
             raise ResearchCostUnavailable()
-        with (
-            authorization_scope(self._operation.authorization),
-            self._factory(binding.owner_user_id) as uow,
-        ):
-            uow.daily_products.lock_execution(required=True)
-            uow.daily_products.operation(binding.context, "news", binding.operation_id)
-            uow.news_model_cost.require_binding(binding)
-        # No commit or transport permit: the dispatch transaction rechecks it.
+        with authorization_scope(self._operation.authorization):
+            # These are nonmutating preflight checks, not one dispatch permit.
+            # Release the first account lock before the independent fee/input
+            # check. The later atomic dispatch still repeats both protections.
+            with self._factory(binding.owner_user_id) as uow:
+                uow.daily_products.lock_execution(required=True)
+                uow.daily_products.operation(
+                    binding.context, "news", binding.operation_id
+                )
+            with self._factory(binding.owner_user_id) as uow:
+                uow.daily_products.lock_execution(required=True)
+                uow.news_model_cost.require_binding(binding)
+        # No commit, cached authority or transport permit is returned.
 
     def dispatch(self, operation: ResearchCostOperation, stage: CostStage) -> None:
         raise ResearchCostUnavailable()  # C cannot use an unregistered legacy path.

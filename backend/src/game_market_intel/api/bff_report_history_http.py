@@ -50,6 +50,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
     http_origin_matches,
 )
+from game_market_intel.publication.image_layout import BodyImageSlot
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
@@ -76,6 +77,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}/artwork"),
     ("POST", "/api/v1/reports/{report_id}/artwork"),
     ("GET", "/api/v1/reports/{report_id}/news"),
+    ("GET", "/api/v1/reports/{report_id}/commercial"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -99,6 +101,7 @@ type Operation = Literal[
     "artwork_read",
     "artwork_prepare",
     "news_read",
+    "commercial_read",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -115,6 +118,7 @@ class _Input:
     selection: LanguageSelection | None = None
     saved_image_only: bool = False
     artwork_use: Literal["web", "pdf"] | None = None
+    image_section: BodyImageSlot | None = None
 
 
 def _metadata(
@@ -127,11 +131,19 @@ def _metadata(
     saved_image_only = operation == "presentation" and query in (
         b"read=saved",
         b"read=saved&view=thumbnail",
+        b"read=saved&view=positioning",
+        b"read=saved&view=experience",
     )
     thumbnail = operation == "presentation" and query in (
         b"view=thumbnail",
         b"read=saved&view=thumbnail",
     )
+    image_section: BodyImageSlot | None = None
+    if operation == "presentation":
+        if query == b"read=saved&view=positioning":
+            image_section = "positioning"
+        elif query == b"read=saved&view=experience":
+            image_section = "experience"
     selection = None
     if query and operation in ("translation_read", "translation_execute", "pdf"):
         selection = parse_selection(query, history=operation == "translation_read")
@@ -208,6 +220,8 @@ def _metadata(
         expected_path += "/artwork"
     if operation == "news_read":
         expected_path += "/news"
+    if operation == "commercial_read":
+        expected_path += "/commercial"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(
@@ -261,6 +275,7 @@ def _metadata(
         after,
         selection,
         saved_image_only,
+        image_section=image_section,
     )
 
 
@@ -411,6 +426,7 @@ def _operation(
                 cancelled,
                 thumbnail=value.thumbnail,
                 saved_only=value.saved_image_only,
+                section=value.image_section,
             )
         assert value.artifact_kind is not None
         markdown = value.artifact_kind == "markdown"
@@ -469,6 +485,19 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
+                    if operation == "commercial_read":
+                        from game_market_intel.api.bff_commercial import (
+                            commercial_request,
+                        )
+
+                        assert value.report_id is not None
+                        return await commercial_request(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                            value.content_length,
+                        )
                     if operation == "news_read":
                         from game_market_intel.api.bff_news import news_request
 
@@ -593,6 +622,7 @@ def build_report_history_router(
         "artwork_read",
         "artwork_prepare",
         "news_read",
+        "commercial_read",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

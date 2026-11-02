@@ -9,6 +9,7 @@ import { AdministrationAdmissionView } from "./AdministrationAdmissionView";
 import { AdministrationTimeline } from "./AdministrationTimeline";
 import { AdministrationAttention } from "./AdministrationAttention";
 import { AdministrationManualRecovery } from "./AdministrationManualRecovery";
+import { AdministrationWebAccounting } from "./AdministrationWebAccounting";
 
 export function AdministrationIncidentDetails({ account, denied, incident, onAcknowledged, notificationMode = false }: {
   account: AccountSession; denied: () => void; incident: IncidentSummary; notificationMode?: boolean;
@@ -29,5 +30,6 @@ export function AdministrationIncidentDetails({ account, denied, incident, onAck
       {value => <AdministrationAdmissionView value={value} />}
     </AdministrationReadPanel>
     <AdministrationTimeline account={account} denied={denied} incidentId={incidentId} ownerId={ownerId} />
+    <AdministrationWebAccounting account={account} denied={denied} ownerId={ownerId} />
   </>;
 }

@@ -71,7 +71,14 @@ class ProductPhaseProgress:
 
 
 PhaseAction = Literal[
-    "enter", "research", "competition_collection", "news", "strategy", "translation"
+    "enter",
+    "commercial_target",
+    "research",
+    "competition_collection",
+    "commercial_comparisons",
+    "news",
+    "strategy",
+    "translation",
 ]
 
 
@@ -96,10 +103,13 @@ class OwnedProductPhase:
             or claim.authorization.admission_deadline <= self._clock()
         ):
             raise SessionAuthorizationRequired()
-        if (
-            not isinstance(claim.stored.command, ReportJobCommand)
-            or claim.quote.version != "product-job-quote-v2"
-        ):
+        if not isinstance(
+            claim.stored.command, ReportJobCommand
+        ) or claim.quote.version not in {
+            "product-job-quote-v2",
+            "product-job-quote-v3",
+            "product-job-quote-v4",
+        }:
             raise PersistenceConflictError()
 
     @staticmethod
@@ -167,11 +177,9 @@ class OwnedProductPhase:
                     raise PersistenceConflictError()
                 # Same established policy -> fees -> account -> job lock order.
                 work.daily_products.lock_execution(required=True)
+                snapshot = work.product_jobs.capture_phase(claim.context)
                 current = self._decode(
-                    claim,
-                    work.strategy.read_automatic_plan_bytes(claim.context),
-                    work.daily_products.read(claim.context.attempt_id),
-                    work.product_jobs.execution_phase(claim.context, "read"),
+                    claim, snapshot.plan, snapshot.attempt, snapshot.checkpoint
                 )
                 if current != previous:
                     raise PersistenceConflictError()

@@ -1,6 +1,6 @@
 /** Read-only product projection. It is not a report or permission to dispatch. */
 import { jobStatusGuard, terminalJobState, type ResearchJobStatus } from "./researchProductJobs";
-import { envelopeGuard, HISTORY_ERRORS, instant, keys, reportId, utc, uuid,
+import { envelopeGuard, HISTORY_ERRORS, instant, keys, reportId, researchEnvelopeGuard, utc, uuid,
   type BffEnvelope, type Guard } from "./bffWire";
 
 export const productRequestId = (value: unknown): value is string =>
@@ -59,5 +59,10 @@ export function productStatusGuard(expected: string): Guard<ProductStatus> {
   return (value): value is ProductStatus => legacyStatusGuard(expected)(value) || jobStatusGuard(expected)(value);
 }
 export function productStatusEnvelope(expected: string): Guard<BffEnvelope<ProductStatus>> {
-  return envelopeGuard(productStatusGuard(expected), HISTORY_ERRORS);
+  const ordinary = envelopeGuard(productStatusGuard(expected), HISTORY_ERRORS);
+  const research = researchEnvelopeGuard(productStatusGuard(expected));
+  // Session guards return code-only errors; the owned read returns closed research errors.
+  // Keep the existing success shape and error-code allowlist unchanged.
+  return (value): value is BffEnvelope<ProductStatus> => ordinary(value) ||
+    (research(value) && value.data === null && value.errors.every(error => HISTORY_ERRORS.some(code => code === error.code)));
 }

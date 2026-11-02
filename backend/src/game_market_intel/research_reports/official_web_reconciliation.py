@@ -1,0 +1,232 @@
+"""Match a separate authenticated supplier log to one saved web dispatch.
+
+This is an internal accounting boundary, not an upload or public API. The caller
+must obtain the body from the documented Logs endpoint using the original
+verified supplier account/key and key-scoped query below. Raw response usage,
+public pricing and caller-supplied log files are not accounting authority.
+No HTTP, database mutation, USD settlement or execution permission occurs here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from decimal import Decimal
+from typing import Literal, cast
+
+from pydantic import Field, field_validator
+
+from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.official_web_accounting import (
+    OfficialWebCollectionRecord,
+    WebCreditEvidence,
+)
+from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
+from game_market_intel.sources.itad_prices import bounded_json
+from game_market_intel.sources.itad_projection import Closed
+from game_market_intel.sources.official_web_request import OfficialWebSearch
+from game_market_intel.sources.official_web_source import WebResponseObservation
+
+WEB_LOG_BYTES = 131_072
+WEB_LOG_ROWS = 100
+
+
+class WebLogUnavailable(ValueError):
+    def __init__(self) -> None:
+        super().__init__("Exact supplier request accounting is unavailable.")
+
+
+class WebRequestLogReceipt(Closed):
+    """Only the matched accounting row; unrelated keys/logs are not retained."""
+
+    version: Literal["official-web-request-log-v1"] = "official-web-request-log-v1"
+    binding_sha256: Hash
+    account_sha256: Hash
+    source_response_sha256: Hash
+    supplier_request_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    )
+    endpoint: Literal["search", "extract"]
+    depth: Literal["basic"] = "basic"
+    logged_at: datetime
+    charged_credits: Decimal = Field(ge=0, le=1000, allow_inf_nan=False)
+    _utc = field_validator("logged_at")(utc)
+
+    @property
+    def sha256(self) -> str:
+        return fingerprint(self.model_dump(mode="json"))
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class WebCreditVerification:
+    receipt: WebRequestLogReceipt
+    evidence: WebCreditEvidence
+    log_response_sha256: str
+    reported_usage_matches: bool | None
+
+
+def _call(
+    journal: OfficialWebCollectionRecord,
+) -> tuple[OfficialWebCollectionRecord, WebResponseObservation]:
+    try:
+        checked = OfficialWebCollectionRecord.model_validate_json(
+            journal.model_dump_json()
+        )
+        observation = checked.observation
+        if (
+            checked.dispatched_at is None
+            or not isinstance(observation, WebResponseObservation)
+            or observation.receipt.request_id_status != "reported"
+        ):
+            raise WebLogUnavailable()
+        return checked, observation
+    except (ValueError, TypeError):
+        raise WebLogUnavailable() from None
+
+
+def official_web_log_dates(start: datetime, end: datetime) -> tuple[str, str]:
+    """Cover the whole dispatch day; date filters are not accounting authority."""
+    first, last = utc(start), utc(end)
+    if first > last:
+        raise WebLogUnavailable()
+    try:
+        through = last.date() + timedelta(days=1)
+    except OverflowError:
+        raise WebLogUnavailable() from None
+    return first.date().isoformat(), through.isoformat()
+
+
+def official_web_log_parameters(
+    journal: OfficialWebCollectionRecord,
+) -> dict[str, object]:
+    """One finite query, not an endless scan or a request to recollect a page."""
+    checked, _ = _call(journal)
+    assert checked.dispatched_at is not None
+    first, last = official_web_log_dates(
+        checked.dispatched_at, checked.completed_at or checked.updated_at
+    )
+    return {
+        "limit": WEB_LOG_ROWS,
+        "start_date": first,
+        "end_date": last,
+        "endpoints": [
+            "search"
+            if isinstance(checked.binding.request, OfficialWebSearch)
+            else "extract"
+        ],
+        "filter_by_api_key": True,
+    }
+
+
+def verify_official_web_credit_log(
+    journal: OfficialWebCollectionRecord,
+    body: bytes,
+    *,
+    authenticated_account_sha256: str,
+    retrieved_at: datetime,
+) -> WebCreditVerification:
+    """Verify exact ID/account/endpoint/time, without inferring actual money.
+
+    Unavailable, truncated or conflicting logs leave the old hold untouched.
+    A verified zero applies only to credits. Supplier overages are retained rather
+    than clamped to the quote. Re-reading an identical row reuses the original
+    verification timestamp; it cannot rewrite an existing settlement.
+    """
+    try:
+        checked, observation = _call(journal)
+        binding = checked.binding
+        if (
+            authenticated_account_sha256 != binding.supplier_quote.account_sha256
+            or utc(retrieved_at) < checked.updated_at
+            or type(body) is not bytes
+            or not 0 < len(body) <= WEB_LOG_BYTES
+        ):
+            raise WebLogUnavailable()
+        payload = bounded_json(
+            body,
+            maximum_items=WEB_LOG_ROWS,
+            maximum_nodes=2048,
+            maximum_string_characters=2048,
+        )
+        if type(payload) is not dict:
+            raise WebLogUnavailable()
+        rows, count, log_id = (
+            payload.get("logs"),
+            payload.get("count"),
+            payload.get("request_id"),
+        )
+        if (
+            type(rows) is not list
+            or len(rows) > WEB_LOG_ROWS
+            or type(count) is not int
+            or count != len(rows)
+            or type(log_id) is not str
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", log_id) is None
+            or log_id == observation.receipt.request_id
+        ):
+            raise WebLogUnavailable()
+        matches = [
+            row
+            for row in rows
+            if type(row) is dict
+            and row.get("request_id") == observation.receipt.request_id
+        ]
+        if len(matches) != 1:
+            raise WebLogUnavailable()
+        row = matches[0]
+        endpoint: Literal["search", "extract"] = (
+            "search" if isinstance(binding.request, OfficialWebSearch) else "extract"
+        )
+        amount, stamp = row.get("credits"), row.get("timestamp")
+        if (
+            row.get("endpoint") != endpoint
+            or row.get("depth") != "basic"
+            or type(amount) not in (int, Decimal)
+            or type(stamp) is not str
+        ):
+            raise WebLogUnavailable()
+        logged_at = utc(datetime.fromisoformat(stamp))
+        assert checked.dispatched_at is not None
+        # Supplier log timestamps can follow the local HTTP completion. Match
+        # the exact dispatch identity above and bound both clocks by retrieval.
+        if not (
+            checked.dispatched_at
+            <= (checked.completed_at or checked.updated_at)
+            <= retrieved_at
+            and checked.dispatched_at <= logged_at <= retrieved_at
+        ):
+            raise WebLogUnavailable()
+        receipt = WebRequestLogReceipt(
+            binding_sha256=binding.sha256,
+            account_sha256=authenticated_account_sha256,
+            source_response_sha256=observation.receipt.response_sha256,
+            supplier_request_id=cast(str, observation.receipt.request_id),
+            endpoint=endpoint,
+            logged_at=logged_at,
+            charged_credits=Decimal(cast(int | Decimal, amount)).normalize(),
+        )
+        evidence = WebCreditEvidence(
+            binding_sha256=binding.sha256,
+            evidence_sha256=receipt.sha256,
+            charged_credits=receipt.charged_credits,
+            verified_at=retrieved_at,
+        )
+        if checked.credits is not None:
+            previous = checked.credits
+            if (
+                previous.evidence_sha256 != evidence.evidence_sha256
+                or previous.charged_credits != evidence.charged_credits
+            ):
+                raise WebLogUnavailable()
+            evidence = previous
+        reported = observation.receipt.usage.reported_credits
+        return WebCreditVerification(
+            receipt,
+            evidence,
+            hashlib.sha256(body).hexdigest(),
+            None if reported is None else reported == receipt.charged_credits,
+        )
+    except (ValueError, TypeError, OverflowError):
+        raise WebLogUnavailable() from None

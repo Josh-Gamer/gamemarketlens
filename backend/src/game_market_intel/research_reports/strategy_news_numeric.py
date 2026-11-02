@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from game_market_intel.research_reports.event_evidence import event_text_hashes
 from game_market_intel.research_reports.news_events import NewsEventTime
+from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import publishable_events
-from game_market_intel.research_reports.saved_news import ReviewedSavedNews
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_numeric_facts import (
     NumericFact,
@@ -24,8 +25,8 @@ def news_numeric_facts(
     bundle: NewsStrategyBundle, *, now: datetime
 ) -> tuple[NumericFact, ...]:
     bundle.require_retained(now)
-    outcome = bundle.news.outcome
-    if not isinstance(outcome, ReviewedSavedNews):
+    artifact = bundle.news_view.artifact
+    if artifact is None:
         return ()
     records = {row.sha256: row for row in bundle.records if row.use.model_text}
     titles = {row.subject_id: row.title for row in bundle.scope_for("model").subjects}
@@ -43,11 +44,12 @@ def news_numeric_facts(
             qualification="publication_not_occurrence",
         )
         for record in records.values()
+        if isinstance(record, RetainedNewsExcerpt)
     ]
     # No callback grants dispatch here: this is deterministic stored-data replay.
     reviewed = publishable_events(
-        outcome.artifact,
-        owner_user_id=str(bundle.news.owner_user_id),
+        artifact,
+        owner_user_id=str(bundle.news.context.owner_user_id),
         channel="model",
         now=now,
         check=lambda: None,
@@ -70,12 +72,16 @@ def news_numeric_facts(
                     subject_id=event.subject_id,
                     subject_title=titles[event.subject_id],
                     evidence_id=record.evidence_id,
-                    evidence_sha256=record.item.excerpt_sha256,
+                    evidence_sha256=event_text_hashes(record)[0],
                     meaning=meaning,
                     value=value.calendar,
                     unit="calendar_period",
                     observed_at=record.retrieved_at,
-                    scope=f"Steam news / {event.event_id}",
+                    scope=(
+                        f"Steam news / {event.event_id}"
+                        if isinstance(record, RetainedNewsExcerpt)
+                        else f"Official web excerpt / {event.event_id}"
+                    ),
                     qualification=qualification,
                 )
             )

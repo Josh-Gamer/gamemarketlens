@@ -207,7 +207,11 @@ class OwnedAutomaticOriginal:
             self._clock()
             + timedelta(seconds=330 + execution.model_plan.deadline_seconds + 30),
         )
-        phased = execution.version == "automatic-research-plan-v5"
+        phased = execution.version in {
+            "automatic-research-plan-v5",
+            "automatic-research-plan-v6",
+            "automatic-research-plan-v7",
+        }
         if phased:
             total_end = read_strategy_phase_deadline(
                 self._factory, operation, execution, quote, cancelled=cancelled

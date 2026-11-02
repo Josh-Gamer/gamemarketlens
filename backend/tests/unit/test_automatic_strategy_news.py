@@ -15,6 +15,7 @@ from uuid import UUID
 import pytest
 
 from game_market_intel.product_job_checkpoint import (
+    CommercialTargetPhaseReference,
     CompletedProductPhase,
     ProductJobCheckpoint,
     ProductPhaseClock,
@@ -46,11 +47,14 @@ def checkpoint_for(case: Fixture) -> tuple[ProductJobCheckpoint, ProductJobQuote
     inventory = ProductJobPhaseInventory.automatic(plan)
     root = case.value.original
     rows = []
+    kind: str
     start = plan.created_at
     for item in inventory.phases:
         if item.phase == "strategy":
             break
-        if item.phase == "research":
+        if item.phase in {"commercial_target", "commercial_comparisons"}:
+            end, kind, digest = start, item.phase, "c" * 64
+        elif item.phase == "research":
             end, kind, digest = root.bound_at, "original", root.content_sha256
         elif item.phase == "competition_collection":
             end, kind, digest = case.value.binding.created_at, "collection", "b" * 64
@@ -67,7 +71,13 @@ def checkpoint_for(case: Fixture) -> tuple[ProductJobCheckpoint, ProductJobQuote
                 started_at=start,
                 deadline_at=start + timedelta(seconds=item.seconds),
                 completed_at=end,
-                reference=ProductPhaseReference(
+                reference=CommercialTargetPhaseReference(
+                    kind="commercial_target",
+                    content_sha256=digest,
+                    operation_id=UUID(int=76),
+                )
+                if item.phase == "commercial_target"
+                else ProductPhaseReference(
                     kind=cast(Any, kind),
                     report_id=root.report_id,
                     content_sha256=digest,
@@ -78,6 +88,9 @@ def checkpoint_for(case: Fixture) -> tuple[ProductJobCheckpoint, ProductJobQuote
         start = end
     return (
         ProductJobCheckpoint(
+            version="product-job-checkpoint-v2"
+            if plan.version == "automatic-research-plan-v6"
+            else "product-job-checkpoint-v1",
             owner_user_id=plan.owner_user_id,
             request_id=plan.attempt_id,
             request_sha256=plan.request_sha256,

@@ -102,9 +102,12 @@ class SemanticRoleReceipt(Closed):
 
 
 class SemanticArtifact(Closed):
-    schema_version: Literal["strategic_research_v3", "strategic_research_v4"] = (
-        "strategic_research_v3"
-    )
+    schema_version: Literal[
+        "strategic_research_v3",
+        "strategic_research_v4",
+        "strategic_research_v5",
+        "strategic_research_v6",
+    ] = "strategic_research_v3"
     analysis_id: Key
     generated_at: datetime
     bundle: StrategyBundle | CompetitionBundle | NewsStrategyBundle
@@ -115,10 +118,27 @@ class SemanticArtifact(Closed):
 
     @model_validator(mode="after")
     def validated_support(self) -> Self:
-        if isinstance(self.bundle, NewsStrategyBundle) != (
-            self.schema_version == "strategic_research_v4"
+        if (
+            isinstance(self.bundle, NewsStrategyBundle)
+            and self.bundle.news_view.mixed
+            and self.bundle.commercial is None
         ):
-            raise ValueError("News evidence requires the versioned C artifact.")
+            raise ValueError(
+                "Mixed events require independently saved commercial custody."
+            )
+        expected = (
+            "strategic_research_v6"
+            if isinstance(self.bundle, NewsStrategyBundle)
+            and self.bundle.news_view.mixed
+            else "strategic_research_v5"
+            if isinstance(self.bundle, NewsStrategyBundle)
+            and self.bundle.commercial is not None
+            else "strategic_research_v4"
+            if isinstance(self.bundle, NewsStrategyBundle)
+            else "strategic_research_v3"
+        )
+        if self.schema_version != expected:
+            raise ValueError("Evidence requires its exact versioned artifact.")
         validate_prepared(
             self.synthesis, self.review, self.bundle, now=self.generated_at
         )
@@ -194,22 +214,45 @@ def semantic_histories(artifact: SemanticArtifact) -> tuple[HistoryFigure, ...]:
 
 class SavedSemanticResearch(Closed):
     schema_version: Literal[
-        "saved_strategic_research_v3", "saved_strategic_research_v4"
+        "saved_strategic_research_v3",
+        "saved_strategic_research_v4",
+        "saved_strategic_research_v5",
+        "saved_strategic_research_v6",
     ] = "saved_strategic_research_v3"
     artifact: SemanticArtifact
     figures: tuple[StrategyFigure, ...] = Field(max_length=2)
     history_figures: tuple[HistoryFigure, ...] = Field(max_length=6)
     language_version: Literal[
-        "strategy-presentation-v3", "strategy-presentation-v4"
+        "strategy-presentation-v3",
+        "strategy-presentation-v4",
+        "strategy-presentation-v5",
+        "strategy-presentation-v6",
     ] = "strategy-presentation-v3"
     analysis_sha256: Hash
 
     @model_validator(mode="after")
     def deterministic(self) -> Self:
-        news = self.artifact.schema_version == "strategic_research_v4"
-        if (self.schema_version == "saved_strategic_research_v4") != news or (
-            self.language_version == "strategy-presentation-v4"
-        ) != news:
+        versions = {
+            "strategic_research_v3": (
+                "saved_strategic_research_v3",
+                "strategy-presentation-v3",
+            ),
+            "strategic_research_v4": (
+                "saved_strategic_research_v4",
+                "strategy-presentation-v4",
+            ),
+            "strategic_research_v5": (
+                "saved_strategic_research_v5",
+                "strategy-presentation-v5",
+            ),
+            "strategic_research_v6": (
+                "saved_strategic_research_v6",
+                "strategy-presentation-v6",
+            ),
+        }
+        if (self.schema_version, self.language_version) != versions[
+            self.artifact.schema_version
+        ]:
             raise ValueError(
                 "Saved semantic versions differ from their evidence graph."
             )

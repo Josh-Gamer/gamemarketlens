@@ -58,7 +58,12 @@ def test_default_remains_current_catalog_only(monkeypatch: pytest.MonkeyPatch) -
     ],
 )
 @pytest.mark.parametrize(
-    "profile", ["gml-security-v42-durable-artwork", "gml-security-v43-news-product"]
+    "profile",
+    [
+        "gml-security-v42-durable-artwork",
+        "gml-security-v43-news-product",
+        "gml-security-v46-commercial-product",
+    ],
 )
 def test_durable_marker_requires_exact_catalog_even_for_inventory(
     monkeypatch: pytest.MonkeyPatch,

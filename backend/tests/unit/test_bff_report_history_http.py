@@ -230,6 +230,7 @@ def test_delete_strict_empty_body_precedes_auth(
         "/" + REPORT,
         "/" + REPORT + "/artifacts/markdown",
         "/" + REPORT + "/artifacts/json",
+        "/" + REPORT + "/commercial",
         "delete",
     ],
 )

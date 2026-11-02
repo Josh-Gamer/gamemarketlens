@@ -52,7 +52,8 @@ export function allowanceReceiptEnvelope(proposal: AllowanceSubmission) {
     equal(value.proposed, change.values) && value.expires_at === usage.window.resets_at &&
     BigInt(value.committed.successful_reports) === BigInt(usage.successful_reports) + BigInt(usage.reserved_reports) &&
     BigInt(value.committed.paid_attempts) === BigInt(usage.paid_attempts) + BigInt(usage.reserved_attempts) &&
-    BigInt(value.committed.risk_units) === BigInt(usage.spent_units) + BigInt(usage.held_units)), ADMINISTRATION_ERRORS);
+    BigInt(value.committed.risk_units) === BigInt(usage.spent_units) + BigInt(usage.held_units) +
+      BigInt(usage.assessed_units ?? 0)), ADMINISTRATION_ERRORS);
 }
 /** Avoid floating-point rounding when accepting up to nine USD decimal places. */
 export function parseAllowanceUsd(text: string): number | null {

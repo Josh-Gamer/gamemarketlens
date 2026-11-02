@@ -27,6 +27,11 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
 from game_market_intel.publication.appendix import saved_evidence_url
+from game_market_intel.publication.commercial import (
+    PublicationCommercial,
+    valid_selection,
+)
+from game_market_intel.publication.commercial import selection as commercial_selection
 from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.durable_artwork_pdf import DurablePdfArtwork
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
@@ -36,8 +41,8 @@ from game_market_intel.publication.private_saved_visual import (
     PrivateSavedVisualDelivery,
 )
 from game_market_intel.research_reports.competition_artifact import SavedCompetition
+from game_market_intel.research_reports.event_presentation import present_events
 from game_market_intel.research_reports.joint_report import JointReportExport
-from game_market_intel.research_reports.news_presentation import present_news
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
@@ -58,6 +63,7 @@ def _pdf(
     selection: LanguageSelection | None = None,
     strategy_hash: str | None = None,
     news_hash: str | None = None,
+    commercial_revision: str | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -152,7 +158,7 @@ def _pdf(
                 raise SessionAuthorizationRequired()
 
         news_projection = (
-            present_news(
+            present_events(
                 saved_news,
                 owner_user_id=context.user_id,
                 channel="pdf",
@@ -162,6 +168,27 @@ def _pdf(
             if saved_news is not None
             else None
         )
+        commercial_service = (
+            runtime.strategy.commercial if runtime.strategy is not None else None
+        )
+        commercial_view = (
+            commercial_service.read(
+                context.user_id, report_id, channel="pdf", check=check_news
+            )
+            if commercial_service is not None
+            else None
+        )
+        saved_commercial = (
+            commercial_view.saved if commercial_view is not None else None
+        )
+        current_commercial = commercial_selection(saved_commercial)
+        if (
+            commercial_revision is not None
+            and commercial_revision != current_commercial
+            or commercial_view is not None
+            and commercial_view.original != detail.report_json_bytes
+        ):
+            raise PdfCancelled()
         with runtime.pdf.lease(cancelled), ExitStack() as visual_scope:
             publication = from_joint(
                 detail.report_json_bytes,
@@ -177,6 +204,13 @@ def _pdf(
                     translated.saved.attempt_id
                     if translated is not None and translated.saved is not None
                     else None,
+                ),
+                commercial=(
+                    PublicationCommercial(
+                        report_id=report_id, presentation=saved_commercial
+                    )
+                    if saved_commercial is not None
+                    else None
                 ),
                 news=(
                     PublicationNews(
@@ -283,7 +317,7 @@ def _pdf(
                     raise PdfCancelled()
                 if (
                     latest_news.saved is not None
-                    and present_news(
+                    and present_events(
                         latest_news.saved,
                         owner_user_id=current.user_id,
                         channel="pdf",
@@ -292,6 +326,12 @@ def _pdf(
                     )
                     != news_projection
                 ):
+                    raise PdfCancelled()
+            if commercial_service is not None:
+                latest_commercial = commercial_service.read(
+                    current.user_id, report_id, channel="pdf", check=check_news
+                )
+                if latest_commercial != commercial_view:
                     raise PdfCancelled()
             if translated is not None and selection is not None:
                 assert runtime.translation is not None
@@ -324,6 +364,7 @@ def _pdf(
                     "Content-Type": "application/pdf",
                     "X-GML-Strategy-SHA256": current_hash,
                     "X-GML-News-SHA256": current_news_hash,
+                    "X-GML-Commercial-Selection": current_commercial,
                     "Content-Length": str(len(data)),
                     "Content-Disposition": pdf_disposition(
                         publication.title,
@@ -358,6 +399,11 @@ async def download_pdf(
     *,
     selection: LanguageSelection | None = None,
 ) -> Response:
+    commercial_revisions = request.headers.getlist("x-gml-commercial-selection")
+    if len(commercial_revisions) > 1 or (
+        commercial_revisions and not valid_selection(commercial_revisions[0])
+    ):
+        raise common.RejectedRequest()
     news_hashes = request.headers.getlist("x-gml-news-sha256")
     if (
         len(news_hashes) > 1
@@ -396,6 +442,7 @@ async def download_pdf(
                 selection,
                 hashes[0] if hashes else None,
                 news_hashes[0] if news_hashes else None,
+                commercial_revisions[0] if commercial_revisions else None,
             ),
         )
     )

@@ -21,7 +21,15 @@ from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUs
 from game_market_intel.sources.igdb_competitive_profile import (
     IgdbCompetitiveProfileAdapter,
 )
-from game_market_intel.sources.igdb_news_identity import IgdbNewsIdentityAdapter
+from game_market_intel.sources.igdb_language_profile import (
+    IgdbLanguageProfileAdapter,
+    LanguageProfileRequest,
+    LanguageProfileUse,
+    LanguageProfileVersion,
+)
+from game_market_intel.sources.igdb_news_identity import (
+    IgdbNewsIdentityAdapter,
+)
 from game_market_intel.sources.itad_history_contract import (
     HISTORY_BYTES,
     HistoryRequest,
@@ -96,6 +104,8 @@ class CompetitionPlan(Closed):
         "strategic-competition-plan-v5",
         "strategic-competition-plan-v6",
         "strategic-competition-plan-v7",
+        "strategic-competition-plan-v8",
+        "strategic-competition-plan-v9",
     ] = "strategic-competition-plan-v1"
     model_plan: StrategyPlan
     collection_authorization_reference: str = Field(min_length=1, max_length=160)
@@ -112,7 +122,9 @@ class CompetitionPlan(Closed):
     # explicitly binds the C cross-identity query, with the same call/byte caps.
     # V5 binds A/B strategic-plan-v2 timing with unchanged collection calls.
     # V6 binds the semantic model protocol with the same time and call envelope.
-    # V7 combines that protocol with V4's explicit C cross-identity query.
+    # V7 binds the semantic protocol to C identity; V8 also selects the exact
+    # language query. V9 adds play structure to that same request. These versions
+    # preserve call, response-byte and execution budgets.
     deadline_seconds: int = Field(default=300, ge=300, le=1956)
 
     @model_validator(mode="after")
@@ -127,9 +139,23 @@ class CompetitionPlan(Closed):
             != (self.model_plan.version == "strategic-plan-v2")
             or (
                 self.version
-                in {"strategic-competition-plan-v6", "strategic-competition-plan-v7"}
+                in {
+                    "strategic-competition-plan-v6",
+                    "strategic-competition-plan-v7",
+                    "strategic-competition-plan-v8",
+                    "strategic-competition-plan-v9",
+                }
             )
-            != (self.model_plan.version == "strategic-plan-v3")
+            != self.model_plan.semantic
+            or (
+                self.model_plan.version == "strategic-plan-v4"
+                and self.version
+                not in {
+                    "strategic-competition-plan-v7",
+                    "strategic-competition-plan-v8",
+                    "strategic-competition-plan-v9",
+                }
+            )
             or (
                 self.version
                 not in {
@@ -137,6 +163,8 @@ class CompetitionPlan(Closed):
                     "strategic-competition-plan-v5",
                     "strategic-competition-plan-v6",
                     "strategic-competition-plan-v7",
+                    "strategic-competition-plan-v8",
+                    "strategic-competition-plan-v9",
                 }
                 and (self.version == "strategic-competition-plan-v3")
                 != any(row.retention_until is None for row in uses)
@@ -181,6 +209,8 @@ class CompetitionPlan(Closed):
             "strategic-competition-plan-v5",
             "strategic-competition-plan-v6",
             "strategic-competition-plan-v7",
+            "strategic-competition-plan-v8",
+            "strategic-competition-plan-v9",
         }
 
     @property
@@ -189,13 +219,68 @@ class CompetitionPlan(Closed):
         return self.version in {
             "strategic-competition-plan-v4",
             "strategic-competition-plan-v7",
+            "strategic-competition-plan-v8",
+            "strategic-competition-plan-v9",
         }
+
+    @property
+    def supports_language_profile(self) -> bool:
+        """Explicit query selection; existing grants alone never opt in."""
+        return self.version in {
+            "strategic-competition-plan-v8",
+            "strategic-competition-plan-v9",
+        }
+
+    @property
+    def supports_play_structure(self) -> bool:
+        return self.version == "strategic-competition-plan-v9"
+
+    @property
+    def language_profile_version(self) -> LanguageProfileVersion:
+        if not self.supports_language_profile:
+            raise ValueError("Language query is outside the exact collection plan.")
+        return (
+            "igdb-language-profile-request-v2"
+            if self.supports_play_structure
+            else "igdb-language-profile-request-v1"
+        )
+
+    @property
+    def collection_schema_version(
+        self,
+    ) -> Literal[
+        "strategy_evidence_v2",
+        "strategy_evidence_v3",
+        "strategy_evidence_v6",
+        "strategy_evidence_v7",
+    ]:
+        if self.supports_play_structure:
+            return "strategy_evidence_v7"
+        if self.supports_language_profile:
+            return "strategy_evidence_v6"
+        return (
+            "strategy_evidence_v3"
+            if self.supports_news_identity
+            else "strategy_evidence_v2"
+        )
+
+    def language_use(self, use: CompetitiveProfileUse) -> LanguageProfileUse:
+        if not self.supports_language_profile or use not in self.profiles:
+            raise ValueError("Language use is outside the exact collection plan.")
+        return LanguageProfileUse(
+            request_sha256=LanguageProfileRequest(
+                version=self.language_profile_version, igdb_id=use.igdb_id
+            ).sha256,
+            profile_use=use,
+        )
 
     def profile_query(self, igdb_id: int) -> str:
         if igdb_id not in {row.igdb_id for row in self.profiles}:
             raise ValueError("Profile query is outside the exact collection plan.")
         adapter = (
-            IgdbNewsIdentityAdapter()
+            IgdbLanguageProfileAdapter(self.language_profile_version)
+            if self.supports_language_profile
+            else IgdbNewsIdentityAdapter()
             if self.supports_news_identity
             else IgdbCompetitiveProfileAdapter()
         )

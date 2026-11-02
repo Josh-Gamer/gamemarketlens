@@ -12,11 +12,16 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
 )
+from game_market_intel.daily_product_source import ProductSourceCharge
 from game_market_intel.daily_product_usage import ProductStage, StageCharge
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
-from game_market_intel.research_reports.cost_policy import CostStage, ResearchCostPolicy
+from game_market_intel.research_reports.cost_policy import (
+    MAX_MONEY,
+    CostStage,
+    ResearchCostPolicy,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
@@ -43,6 +48,8 @@ class AutomaticResearchPlan(Closed):
         "automatic-research-plan-v3",
         "automatic-research-plan-v4",
         "automatic-research-plan-v5",
+        "automatic-research-plan-v6",
+        "automatic-research-plan-v7",
     ] = "automatic-research-plan-v1"
     policy: UniformResearchPolicy
     owner_user_id: UUID
@@ -61,7 +68,11 @@ class AutomaticResearchPlan(Closed):
             self.owner_user_id, self.attempt_id, self.request_sha256
         )
         expected_version = (
-            "automatic-research-plan-v5"
+            "automatic-research-plan-v7"
+            if self.policy.version == "uniform-research-policy-v9"
+            else "automatic-research-plan-v6"
+            if self.policy.version == "uniform-research-policy-v8"
+            else "automatic-research-plan-v5"
             if self.policy.version == "uniform-research-policy-v7"
             else "automatic-research-plan-v4"
             if self.policy.version == "uniform-research-policy-v6"
@@ -105,6 +116,13 @@ class AutomaticResearchPlan(Closed):
             self.policy.profile_permission,
             self.policy.history_permission,
             self.policy.news.permission if self.policy.news else None,
+            self.policy.gamalytic.permission if self.policy.gamalytic else None,
+            self.policy.official_web.provider_permission
+            if self.policy.official_web
+            else None,
+            self.policy.official_web.page_permission
+            if self.policy.official_web
+            else None,
         ):
             if permission is None:
                 continue
@@ -117,6 +135,8 @@ class AutomaticResearchPlan(Closed):
                 or permission.expires_at <= self.deadline_at
             ):
                 raise ValueError("Source permission cannot cover the execution budget.")
+        if self.reserved_usd_nano > MAX_MONEY:
+            raise ValueError("Automatic risk exceeds the accounting bound.")
         return self
 
     @property
@@ -130,6 +150,12 @@ class AutomaticResearchPlan(Closed):
             news_subjects=self.policy.news.maximum_subjects
             if self.policy.news
             else None,
+            gamalytic_details=self.policy.gamalytic.maximum_details
+            if self.policy.gamalytic
+            else None,
+            source_reservations=self.policy.official_web.reservations
+            if self.policy.official_web
+            else (),
         )
 
     @property
@@ -141,14 +167,25 @@ class AutomaticResearchPlan(Closed):
         return self.created_at + timedelta(seconds=self.deadline_seconds)
 
     def collection_permission(
-        self, kind: Literal["profile", "history"]
+        self, kind: Literal["profile", "history", "gamalytic", "official_web_provider"]
     ) -> CollectionPermission | None:
-        """Materialize a source lease once from this immutable execution."""
-        permission = (
-            self.policy.profile_permission
-            if kind == "profile"
-            else self.policy.history_permission
-        )
+        """Materialize one finite source lease; web page rights stay independent."""
+        if kind == "official_web_provider":
+            permission = (
+                self.policy.official_web.provider_permission
+                if self.policy.official_web
+                else None
+            )
+        elif kind == "gamalytic":
+            permission = (
+                self.policy.gamalytic.permission if self.policy.gamalytic else None
+            )
+        elif kind == "profile":
+            permission = self.policy.profile_permission
+        elif kind == "history":
+            permission = self.policy.history_permission
+        else:
+            raise ValueError("Unknown automatic source permission.")
         if permission is not None and self.policy.continuing:
             return permission.for_execution(self.deadline_at)
         return permission
@@ -198,8 +235,18 @@ class AutomaticResearchPlan(Closed):
         return len(self.stages)
 
     @property
+    def source_charges(self) -> tuple[ProductSourceCharge, ...]:
+        """Unused source holds for the same admitted product attempt."""
+        return tuple(
+            ProductSourceCharge(reservation=reservation)
+            for reservation in self.budget.source_reservations
+        )
+
+    @property
     def reserved_usd_nano(self) -> int:
-        return sum(stage.reserved_units for stage in self.stages)
+        return sum(stage.reserved_units for stage in self.stages) + sum(
+            charge.held_units for charge in self.source_charges
+        )
 
     @property
     def sha256(self) -> Hash:
@@ -242,7 +289,11 @@ def compile_research_plan(
     if authorization is None or authorization.owner != context.owner_user_id:
         raise SessionAuthorizationRequired()
     plan = AutomaticResearchPlan(
-        version="automatic-research-plan-v5"
+        version="automatic-research-plan-v7"
+        if policy.version == "uniform-research-policy-v9"
+        else "automatic-research-plan-v6"
+        if policy.version == "uniform-research-policy-v8"
+        else "automatic-research-plan-v5"
         if policy.version == "uniform-research-policy-v7"
         else "automatic-research-plan-v4"
         if policy.version == "uniform-research-policy-v6"
@@ -262,8 +313,12 @@ def compile_research_plan(
         translation_cost=translation_cost,
     )
     required_until = plan.deadline_at
-    if plan.version == "automatic-research-plan-v5":
-        # Only the explicit successor uses phase coverage. SQL independently
+    if plan.version in {
+        "automatic-research-plan-v5",
+        "automatic-research-plan-v6",
+        "automatic-research-plan-v7",
+    }:
+        # Only explicit successors use phase coverage. SQL independently
         # checks the accepted inventory; this plan alone grants no dispatch.
         from game_market_intel.product_job_phase import ProductJobPhaseInventory
 
