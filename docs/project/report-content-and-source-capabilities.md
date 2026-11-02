@@ -1987,6 +1987,43 @@ migration does not close C configuration, real token/quality, owned Tavily
 reconciliation or normal-account acceptance. No production allocation value,
 USD14 daily policy or new paid C sample is approved by this adoption.
 
+### Steam News link compatibility — November3 preparation
+
+A production read-only readback reconfirms SC48, continuing all-admitted A/B
+revision12, ordinary5/8/USD10, model/risk3/3/USD2 and empty C supplier allocations.
+The existing memory receiver remains available. C configuration and paid report
+acceptance are still open; no adoption window or paid sample starts here.
+
+The authorized free metadata probe received HTTP200 and26,934 bytes, but the
+projection rejected a link. Three bounded diagnostic follow-ups (20/2/1 items,
+one request each) identify literal spaces in the feed-name path of the exact
+HTTPS steamstore-a.akamaihd.net/news/externalpost route. This is a confirmed URL
+compatibility defect, not a transport failure or evidence of a provider outage.
+The correction preserves the original saved URL/hash and percent-encodes spaces
+only for reading. Shared public-link validation accepts encoded spaces solely
+inside that bounded exact-host external-post feed segment; other paths, hosts,
+protocols, controls, credentials and private parameters retain their checks.
+No linked article is followed and no publisher/authorship claim is added.
+
+The post-fix single20-item probe passes with the same26,934-byte response SHA256
+4ccfb71237d5f07486c05ba88a11937098beb342cd93bb50bd94c37028754cd2 as the first
+shape diagnostic: two in-window items retained, one foreign AppID and17 older
+items explicitly omitted. The recent feeds are PC Gamer and Rock, Paper, Shotgun;
+this does not establish official-publisher coverage or third-party use permission.
+Across all five windows: five free anonymous requests, no automatic retry,
+model/image/linked-page calls, raw-body retention or production writes.
+
+There are136 distinct focused passing cases: existing source/custody/PDF checks
+plus21 link regressions, including immutable save/reopen, Web/PDF encoded links
+and a surviving event after another source fails. Four-file Ruff/format and
+seven-file focused typing pass. Earlier helper/typing-scope failures are retained;
+the final correction uses the existing fixture's direct import and complete
+fixture search roots, with no rule suppression. Full backend/typing/CLI gates
+remain actual material-CI-owned. No UI layout, schema, quota or source cap changed.
+Evidence and original failures: final-c-plan-audit-20261102/
+c-adoption-preparation-20261103. Hosted C report quality, owned source accounting,
+source-use configuration and normal-account acceptance remain unverified.
+
 ### Bounded Tavily provider probe — November2
 
 Approved bounded live scope (now stopped; not full acceptance): within15 minutes,

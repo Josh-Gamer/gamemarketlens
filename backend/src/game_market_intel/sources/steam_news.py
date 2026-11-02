@@ -68,7 +68,18 @@ class SteamNewsItem(Closed):
     locally_truncated: bool
     reading_extent: Literal["api_excerpt"] = "api_excerpt"
     _utc = field_validator("published_at")(utc)
-    _url = field_validator("url")(public_link)
+
+    @field_validator("url")
+    @classmethod
+    def source_link(cls, value: str) -> str:
+        public_link(value.replace(" ", "%20"))
+        return value
+
+    @property
+    def reading_url(self) -> str:
+        # Retain the exact provider URL in the saved item; only its clickable
+        # presentation percent-encodes spaces. No destination is followed.
+        return public_link(self.url.replace(" ", "%20"))
 
     @model_validator(mode="after")
     def exact_excerpt(self) -> Self:

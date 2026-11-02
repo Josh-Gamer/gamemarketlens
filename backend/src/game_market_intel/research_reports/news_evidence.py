@@ -121,7 +121,7 @@ class RetainedNewsExcerpt(Closed):
             evidence_id=self.evidence_id,
             subject_id=self.request.subject_id,
             source_id=f"s-news-{self.request.steam_app_id}",
-            source_url=self.item.url,
+            source_url=self.item.reading_url,
             attribution=self.item.feed_label,
             original_fact_id="news-" + self.item.gid,
             locator="/item/excerpt",
