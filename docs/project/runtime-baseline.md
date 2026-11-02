@@ -4,13 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Reader code — October30,10:00UTC observation:** complete-CI900 b19c1367 is Live
-on the original service after one bounded manual deployment; checksPass remains.
-Readiness204/no-store and A's saved-report/Evidence/new51-page PDF readback pass.
-This updates reader presentation only, with no migration or control change;
-the October28 control readback below is not refreshed by this observation.
-The [reader receipt](competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30)
-owns exact deployment, preservation, visual evidence and diagnostic limitations.
+**Compatible C code — November2,18:33UTC observation:** complete-CI9060499cfed
+is Live on the original service through automatic deployment
+`dep-dbkdc2qjnfac7382b05g`; independent readiness returns204 at18:34:26UTC.
+This code rollout changes no database or policy and does not activate C.
+The [C receipt](report-content-and-source-capabilities.md#continuing-supplier-allowance--adoption-gap-november2)
+owns successor delivery and its remaining gates. The October30 saved-report,
+Evidence and51-page PDF acceptance remains valid within its original
+[reader scope](competition-product-integration.md#saved-reader-appendix-and-repeated-gaps--october30).
+
+**Limited read-only preflight — November2,18:58:19UTC database observation:**
+SC45/r6po0076 matches its exact compact catalog. Existing migration/operator
+identities and read-only guards pass. Queue revision12 is accepting/claiming,
+20 maximum nonterminal,6 progressing,20 accepted/minute,3 accepted/owner/minute,
+1800s maximum waiting,30s lease and10-item recovery batch. No production write
+or role/grant change occurred. This limited read does not refresh account/model/
+fee/PDF values or the older zero-occupancy observation below; all receipts and
+original preflight failures remain with the linked C adoption evidence.
 
 **Current controls — October28,16:44:18UTC independent readback:** SC45/r6po0076
 is adopted with exact catalog/ACL and retained-data conservation. Queue revision12

@@ -1923,9 +1923,30 @@ the9 affected cases pass again. Forty-file format/lint and1,940-file typing pass
 with affected verifier formatting/lint checked separately. Earlier formatting,
 selection/import/type errors, SQL CASE syntax, migration read-role and strict-JSON
 fixture failures are retained with corrected results. Task databases are stopped.
-Final material CI, deployment and production readback remain required for SC48.
+Material fba27138 is pushed. CI907 passes formatting and full typing, then records
+20,418 backend passes/4 skips and three stale successor-expectation failures;
+downstream CLI/UI steps did not run. Explicit SC48 capability sets and the79-step
+linear chain are corrected without changing historical hashes or runtime gates.
+All70 affected cases and three-file format/lint pass; source-backed typing passes
+1,062 files. The initial test-only typing invocation lacked its source roots and
+remains a diagnostic failure. Corrected actual CI and deployment remain required.
+
+The production preflight independently confirms the existing SC45 catalog and
+queue; the [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+owns those dated values. Original preflight failures preserve the mistaken
+backend-TLS check, unavailable driver attribute, omitted-default parameter check
+and missing migration-role selection. Nine synthetic checks and corrected
+read-only migration/operator verification pass; no grant, write or outage occurred.
+The exact proposed SC45-to-SC48 chain adds13 private tables and96 functions:
+25 existing-runtime interfaces,9 operator interfaces and62 internal functions.
+It replaces79 distinct existing bodies, adds two assessed ledger columns and
+column SELECT only to the existing NOLOGIN operator-function owner; no login role
+or runtime direct-table grant is added. Per-step inventory and all signatures are
+retained in final-c-plan-audit-20261102/sc45-to-sc48-scope.json. Production window
+rehearsal, independent successor readback and recovery remain prerequisites.
 No production allocation value or budget increase is selected. Receipts remain
-in final-c-plan-audit-20261102/continuing-allowance.
+in final-c-plan-audit-20261102/continuing-allowance, ci907-regression-alignment and
+private-neon-access-20261103. C activation and real-report acceptance remain open.
 
 ### Bounded Tavily provider probe — November2
 

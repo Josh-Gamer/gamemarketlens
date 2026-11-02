@@ -532,8 +532,12 @@ inactive. The
 now has restricted SC48 migration/rollback, exact consumer/ACL/data readback,
 rolling-credit/unknown-fee checks and a saved full-worker result. Corrected
 read-only verification of that same batch passes; original verifier failures
-remain. Final SC48 Git/CI, deployment, exact production configuration and live
-acceptance remain. Continue adoption preparation; do not repeat valid old checks.
+remain. SC48 material fba27138 is pushed; CI907 exposes three stale successor
+expectations after20,418 backend passes. Their correction passes70 targeted cases
+and source-backed typing; corrected actual CI/deployment remain. Limited
+production preflight passes with no writes; the runtime baseline owns its values.
+Finish the exact migration/recovery window, continuing allocation and minimal
+approved C live acceptance; do not repeat valid old checks or raise budgets.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery
