@@ -181,8 +181,8 @@ class EventWordingUnavailable(EventCandidateUnavailable):
     """A candidate's language presentations cannot preserve its numeric meaning."""
 
 
-def require_event_wording(event: NewsEventCandidate) -> None:
-    """Called only alongside exact source/subject and independent review guards."""
+def event_calendar_tokens(event: NewsEventCandidate) -> tuple[str, ...]:
+    """Return only explicitly normalized dates, never inferred publication dates."""
     tokens = []
     for value in (event.occurred, event.planned, event.updated):
         if value is None:
@@ -195,9 +195,15 @@ def require_event_wording(event: NewsEventCandidate) -> None:
             and calendar.day is not None
         ):
             tokens.append(date(calendar.year, calendar.month, calendar.day).isoformat())
+    return tuple(tokens)
+
+
+def require_event_wording(event: NewsEventCandidate) -> None:
+    """Called only alongside exact source/subject and independent review guards."""
+    tokens = event_calendar_tokens(event)
     try:
         for wording in (event.title, event.summary):
-            wording.require_bound_numbers(tuple(tokens))
+            wording.require_bound_numbers(tokens)
     except ValueError as exc:
         raise EventWordingUnavailable("Event numeric wording is unavailable.") from exc
 

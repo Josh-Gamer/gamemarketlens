@@ -13,10 +13,12 @@ from game_market_intel.research_reports.event_evidence import (
     RetainedEventExcerpt,
     has_official_pages,
 )
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
     build_event_input,
+    event_calendar_tokens,
     reviewable_event_candidates,
 )
 from game_market_intel.research_reports.news_evidence import Identity
@@ -40,7 +42,7 @@ class NewsEventDraft(Closed):
 class NewsEventDecision(Closed):
     event_id: Key
     status: Literal["supported", "limited", "reject"]
-    reason: Wording
+    reason: EventWording
     checked_record_sha256: tuple[Hash, ...] = Field(
         min_length=1, max_length=MAX_EVENT_RECORDS
     )
@@ -156,6 +158,39 @@ class NewsEventArtifact(Closed):
     def excluded_candidate_count(self) -> int:
         return len(self.draft.events) - len(self.reviewable_events)
 
+    @property
+    def excluded_review_ids(self) -> frozenset[str]:
+        """Keep unusable review wording and its dependants out of publication."""
+        events = self.reviewable_events
+        decisions = {row.event_id: row for row in self.review.decisions}
+        excluded: set[str] = set()
+        for event in events:
+            try:
+                decisions[event.event_id].reason.require_bound_numbers(
+                    event_calendar_tokens(event)
+                )
+            except ValueError:
+                excluded.add(event.event_id)
+        while True:
+            propagated = excluded | {
+                event.event_id for event in events if event.related_event_id in excluded
+            }
+            if propagated == excluded:
+                return frozenset(excluded)
+            excluded = propagated
+
+    @property
+    def excluded_event_count(self) -> int:
+        excluded = self.excluded_review_ids
+        return (
+            self.excluded_candidate_count
+            + len(excluded)
+            + sum(
+                row.status == "reject" and row.event_id not in excluded
+                for row in self.review.decisions
+            )
+        )
+
     @model_validator(mode="after")
     def complete_review(self) -> Self:
         web = has_official_pages(self.records)
@@ -270,7 +305,10 @@ def publishable_events(
     indexed = {event.event_id: event for event in selected}
     decisions = {decision.event_id: decision for decision in artifact.review.decisions}
     visible: set[str] = set()
+    excluded = artifact.excluded_review_ids
     for event in selected:
+        if event.event_id in excluded:
+            continue
         support = event_support(event, indexed)
         if decisions[event.event_id].status != "reject" and all(
             (

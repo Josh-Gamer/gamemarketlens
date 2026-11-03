@@ -2190,9 +2190,46 @@ fee contract; the expected hash, schema and validation assertions are not change
 Mixed-web v2 instructions and the new source-bound wording/candidate isolation
 remain intact. All265 affected prompt/schema, old/mixed admission/provider and
 wording cases pass; no Python source or typing changed in this correction.
-Production remains on the preceding healthy version; no deployment or C operation
-followed either failed gate. Renewed full CI, deployment and C acceptance are pending.
+Neither failed gate was deployed. Corrected24b521e2 passed complete CI917:
+20,563 backend cases/four retained skips, both typing targets and CLI. Automatic
+Live deployment and readiness passed; the runtime owner records exact controls.
 
+The revision21 trial accepted request d959cf74-cbfb-4af3-bd9f-3128816d11cf and saved
+report-a250ea2fb148 (original SHA
+fda1e87fe08f560bc0c0d9cf7f8bcbf5f18ea470bfa7eebf450824b872ab0a9f).
+It closed partial at21:44:15UTC. Four model calls settled USD0.006529825; four
+Gamalytic details survived. Strategy/translation/Tavily did not dispatch. Saved
+Wikidata was unavailable, so the official-host prerequisite correctly prevented
+web dispatch; this is not official-web acceptance. OpenCritic5403 was matched by
+independent identity edges and retained its unknown-type coverage limit.
+Independent accounting and A/B restoration passed; no full success or hold remains.
+
+The first reviewer reason has the same count and bound full ISO date in reordered
+clauses. Its legacy Wording constructor rejects the whole review before publication.
+Visible provider output and a synthetic reproduction establish this sufficient
+cause; the production warning does not retain the underlying exception text.
+All four exact support manifests match. A separate named-month suspicion was
+withdrawn: the existing March4/3月4日 equivalence passes in isolation. Do not add
+another date rule or use that initial suspicion as a product defect.
+
+The bounded correction applies the existing source-bound date guard to individual
+review reasons and saved DTOs. Invalid reasons and their transitive dependants are
+excluded from all publication channels, while valid siblings, original hashes and
+fees remain. All-invalid review output stays auditable without a retry or complete
+success. Exact manifests, owner/custody permissions, role fingerprints, legacy
+prompts and SQL bindings remain unchanged. There are352 distinct focused passing
+cases (98 initial and275 related,21 overlapping), including saved mixed Web/PDF,
+changed/missing/duplicated dates/counts, metered settlement and success accounting.
+Twelve-file strict typing and14-file Ruff/format pass. New test JSON/tuple and date-
+state construction failures, initial formatting, and test-root/tuple typing errors
+are preserved with their corrections; no product assertion was relaxed. Existing
+layout and native SQL evidence remain applicable to unchanged owners; full local
+suites are NOT RERUN — new material CI owns them. This correction still requires
+Git/CI, deployment and fresh bounded C acceptance.
+
+Trial metadata and source/recovery receipts are in renewal-prompt-binding-20261104;
+REVIEW-NUMERIC-DIAGNOSIS corrects its earlier undetermined outcome snapshot. Local
+checks are in review-wording-20261104. Neither stores raw provider responses.
 Evidence is grouped in renewal-date-repair-20261104 (scope, exact result, restoration
 and source diagnostics) and renewal-source-repair-20261104/wording-repair (code
 checks and preserved failures), under the existing external task evidence root.

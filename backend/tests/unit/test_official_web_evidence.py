@@ -131,7 +131,9 @@ def compose(
             NewsEventDecision(
                 event_id=row.event_id,
                 status="reject" if row.event_id in rejected else "limited",
-                reason=words("Synthetic reviewer decision; real quality is untested."),
+                reason=EventWording.model_validate(
+                    words("Synthetic reviewer decision; real quality is untested.")
+                ),
                 checked_record_sha256=tuple(sorted(event_support(row, indexed))),
             )
             for row in events

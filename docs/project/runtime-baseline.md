@@ -4,19 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November3 UTC:** complete CI914-tested
-`89b540bfeab3eca1547602da24d9ea3baf218fd5` deployed automatically as
-`dep-dbl3iq7lk1mc73a925r0` at19:45:49UTC; readiness204 passed at19:46:56UTC.
+**Current C trial recovery — November3 UTC:** complete CI917-tested
+`24b521e208db6232177ab867d8b1598268494b66` deployed automatically as
+`dep-dbl56lgae00c738f011g` at21:36:33UTC; readiness204 passed at21:37:16UTC.
 SC48/r6wa0079 and approved supplier keys remain; no migration was repeated.
-A's revision19 trial saved an English original before event numeric-wording
-validation stopped continuation. Independent readback at19:58:55UTC confirms
-continuing all-admitted A/B revision20/event31 and queue32 accepting/claiming:
-20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary
-5/8/USD10 remain unchanged. Gamalytic and Tavily allocations are disabled
-revision8; C is not formally activated. All active/held/assessed counts are zero.
-This attempt settled three calls at USD0.00593115 with zero complete successes;
+A's revision21 trial saved an English original and commercial snapshots before
+review-wording validation stopped continuation. Independent readback at21:47:55UTC
+confirms continuing all-admitted A/B revision22/event33 and queue36 accepting/
+claiming:20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and
+ordinary5/8/USD10 remain unchanged. Gamalytic and Tavily allocations are disabled
+revision10; C is not formally activated. All active/held/assessed counts are zero.
+This attempt settled four calls at USD0.006529825 with zero complete successes;
 prior settled and historical unknown fees are preserved. Readiness204/no-store
-passed again at20:19:42UTC. The
+passed again at21:49:20UTC. The
 [bounded trial and wording repair](report-content-and-source-capabilities.md#source-bound-event-wording--november3)
 owns the exact result, recovery, source gaps and remaining acceptance.
 

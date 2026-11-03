@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from game_market_intel.research_reports.event_evidence import RetainedEventExcerpt
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_events import build_event_input
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import (
@@ -42,8 +43,8 @@ def review_for(
             NewsEventDecision(
                 event_id=row.event_id,
                 status="limited",
-                reason=words(
-                    "Synthetic excerpt supports only the stated narrow claim."
+                reason=EventWording.model_validate(
+                    words("Synthetic excerpt supports only the stated narrow claim.")
                 ),
                 checked_record_sha256=tuple(sorted(event_support(row, indexed))),
             )
@@ -484,12 +485,12 @@ def test_publication_checks_current_owner_custody_time_and_authority() -> None:
         )
 
 
-def test_shared_wording_contract_rejects_cross_language_numeric_drift() -> None:
+def test_changed_review_still_requires_exact_role_fingerprint() -> None:
     value = artifact().model_dump(mode="python")
     value["review"]["decisions"][0]["reason"] = {
         "en": "2 excerpts.",
         "zh_cn": "3 excerpts.",
         "zh_tw": "2 excerpts.",
     }
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match="fingerprints"):
         NewsEventArtifact.model_validate(value)

@@ -13,6 +13,7 @@ from uuid import UUID
 import pytest
 
 from game_market_intel.daily_product_usage import ProductExecutionBinding
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionObservation,
     ModelRequestBinding,
@@ -123,7 +124,9 @@ def fixture(
                 status="reject"
                 if rejected and row.event_id == "event-0"
                 else "limited",
-                reason=words("Synthetic review; real model quality is untested."),
+                reason=EventWording.model_validate(
+                    words("Synthetic review; real model quality is untested.")
+                ),
                 checked_record_sha256=tuple(
                     quote.record_sha256 for quote in row.quotes
                 ),

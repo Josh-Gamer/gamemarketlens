@@ -17,6 +17,7 @@ from typing import Any
 from game_market_intel.daily_product_usage import DailyUsage, ProductAttempt
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_completion_input import NewsCompletionInput
@@ -209,7 +210,9 @@ def verify_prepared(
             NewsEventDecision(
                 event_id=e.event_id,
                 status="limited",
-                reason=words("Synthetic review; actual quality is not proved."),
+                reason=EventWording.model_validate(
+                    words("Synthetic review; actual quality is not proved.")
+                ),
                 checked_record_sha256=tuple(q.record_sha256 for q in e.quotes),
             )
             for e in events

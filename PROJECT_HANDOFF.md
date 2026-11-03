@@ -550,13 +550,15 @@ OpenCritic acquisition pass; background Wikidata still records its coverage gap.
 The [date-candidate repair](docs/project/report-content-and-source-capabilities.md#c-date-candidate-isolation--november3)
 passed CI914 and automatic Live. The next trial exposed a separate positional
 numeric-wording rejection; the [bounded correction](docs/project/report-content-and-source-capabilities.md#source-bound-event-wording--november3)
-passes36 focused and289 related cases plus scoped static checks. Original saved
-results, settled fees and independent A/B restoration remain intact; the runtime
-owner records revision20 and disabled C allocations. CI915 fixture types are
-corrected; CI916 passed20,562 cases but exposed the changed legacy prompt hash.
-The exact frozen prompt is restored to preserve SQL fee binding;265 affected
-prompt/admission/provider/wording cases pass. Full CI, deployment and real C
-acceptance remain required. C is not formally enabled.
+passed CI917 and automatic Live after fixture typing and the frozen legacy prompt
+were corrected. Its next trial reached independent review, then exposed the same
+positional numeric guard in an individual reviewer reason. The source-bound review
+correction now passes352 distinct focused cases, saved Web/PDF and fee/success
+checks, plus scoped typing/static checks; Git/actual CI and deployment remain.
+Original results and settled fees are conserved. The runtime owner records A/B
+revision22, queue36 and disabled C allocations after independent restoration.
+C real quality/official-web/reading acceptance and formal enablement remain open;
+normal search does not erase the saved Wikidata gap or OpenCritic coverage limit.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;

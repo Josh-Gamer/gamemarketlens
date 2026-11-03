@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from game_market_intel.publication.news import date_label
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_events import (
     EventCalendar,
     EventDateUnavailable,
@@ -166,7 +167,9 @@ def test_reader_dto_and_pdf_label_cannot_publish_invalid_dates(field: str) -> No
             event=candidate,
             evidence_ids=("e-source",),
             review_status="supported",
-            review_reason=words("A review cannot replace the date evidence guard."),
+            review_reason=EventWording.model_validate(
+                words("A review cannot replace the date evidence guard.")
+            ),
         )
     assert invalid is not None
     with pytest.raises(EventDateUnavailable, match="normalization"):

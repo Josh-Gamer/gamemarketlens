@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from test_news_agents import outputs
     from test_news_candidate_isolation import partly_invalid
     from test_news_date_isolation import incorrectly_dated
+    from test_news_review_wording import review_wording
     from test_news_self_relation_isolation import self_linked
     from test_news_strategy_snapshot import saved_case
 else:
@@ -43,6 +44,7 @@ else:
     from tests.unit.test_news_agents import outputs
     from tests.unit.test_news_candidate_isolation import partly_invalid
     from tests.unit.test_news_date_isolation import incorrectly_dated
+    from tests.unit.test_news_review_wording import review_wording
     from tests.unit.test_news_self_relation_isolation import self_linked
     from tests.unit.test_news_strategy_snapshot import saved_case
 
@@ -71,11 +73,13 @@ def bound_original(plan: AutomaticResearchPlan, raw: bytes) -> ProductAttempt:
 
 
 @pytest.mark.parametrize("kind", ["reviewed", "empty", "identity"])
-@pytest.mark.parametrize("invalid_news", [False, True, "quote", "self", "date"])
+@pytest.mark.parametrize(
+    "invalid_news", [False, True, "quote", "self", "date", "review"]
+)
 @pytest.mark.parametrize("source_failure", [False, True])
 def test_only_complete_valid_content_advances_success(
     kind: Literal["reviewed", "empty", "identity"],
-    invalid_news: bool | Literal["quote", "self", "date"],
+    invalid_news: bool | Literal["quote", "self", "date", "review"],
     source_failure: bool,
 ) -> None:
     with (
@@ -83,7 +87,9 @@ def test_only_complete_valid_content_advances_success(
         patch(
             "tests.unit.test_saved_news.outputs",
             side_effect=(
-                incorrectly_dated
+                review_wording
+                if invalid_news == "review"
+                else incorrectly_dated
                 if invalid_news == "date"
                 else self_linked
                 if invalid_news == "self"

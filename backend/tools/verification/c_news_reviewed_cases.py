@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
@@ -68,7 +69,7 @@ def artifact_for(captured, *, incomplete=False):
             NewsEventDecision(
                 event_id=event.event_id,
                 status="reject" if incomplete else "limited",
-                reason=wording,
+                reason=EventWording.model_validate(wording),
                 checked_record_sha256=(records[0].sha256,),
             ),
         ),

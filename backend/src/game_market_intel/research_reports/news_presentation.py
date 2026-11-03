@@ -14,6 +14,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_collection_completion import (
     NewsFailureOutcome,
@@ -25,6 +26,7 @@ from game_market_intel.research_reports.news_collection_completion import (
 )
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
+    event_calendar_tokens,
     require_event_wording,
 )
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
@@ -42,7 +44,6 @@ from game_market_intel.research_reports.strategy_contract import (
     Hash,
     Key,
     StrategyEvidence,
-    Wording,
 )
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.steam_news import NEWS_ITEMS
@@ -83,13 +84,14 @@ class NewsEventPresentation(Closed):
     event: NewsEventCandidate
     evidence_ids: tuple[Key, ...] = Field(min_length=1, max_length=NEWS_ITEMS)
     review_status: Literal["supported", "limited"]
-    review_reason: Wording
+    review_reason: EventWording
     interpretation: Literal["source_reported_event"] = "source_reported_event"
     independent_fact_confirmation: Literal[False] = False
 
     @model_validator(mode="after")
     def verified_event_wording(self) -> Self:
         require_event_wording(self.event)
+        self.review_reason.require_bound_numbers(event_calendar_tokens(self.event))
         return self
 
 
@@ -212,9 +214,7 @@ def present_news(
             if row.review.status != "reject"
         )
         coverage = artifact.review.coverage
-        excluded = artifact.excluded_candidate_count + sum(
-            row.status == "reject" for row in artifact.review.decisions
-        )
+        excluded = artifact.excluded_event_count
         withheld = len(artifact.draft.events) - excluded - len(events)
         state: Literal[
             "reviewed", "no_usable_news_evidence", "no_verified_news_identity"

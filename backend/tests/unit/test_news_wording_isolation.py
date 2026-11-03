@@ -153,7 +153,7 @@ def test_changed_missing_or_duplicated_values_never_reach_review(
             event=candidate,
             evidence_ids=("e-source",),
             review_status="supported",
-            review_reason=words("Review."),
+            review_reason=EventWording.model_validate(words("Review.")),
         )
 
 
