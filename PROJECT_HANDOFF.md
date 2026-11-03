@@ -547,11 +547,14 @@ has exact values. Original A/B and disabled C allocations remain restored.
 The [selection-source follow-up](docs/project/report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
 passed complete CI913 and automatic Live. Fresh normal search/preparation and
 OpenCritic acquisition pass; background Wikidata still records its coverage gap.
-The [new C date-candidate failure](docs/project/report-content-and-source-capabilities.md#c-date-candidate-isolation--november3)
-retains A's saved root, exact settled fees and independent A/B restoration. Its
-minimal isolation repair passes251 focused cases; actual CI/deployment and renewed
-C acceptance remain required. C is not formally enabled. The title-field assessment
-stays separate. A's two real exclusions still need a counted top notice with
+The [date-candidate repair](docs/project/report-content-and-source-capabilities.md#c-date-candidate-isolation--november3)
+passed CI914 and automatic Live. The next trial exposed a separate positional
+numeric-wording rejection; the [bounded correction](docs/project/report-content-and-source-capabilities.md#source-bound-event-wording--november3)
+passes36 focused and289 related cases plus scoped static checks. Original saved
+results, settled fees and independent A/B restoration remain intact; the runtime
+owner records revision20 and disabled C allocations. This correction still needs
+actual CI/deployment and renewed C acceptance. C is not formally enabled.
+The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;
 freeze each exact scope/cost/window and preserve fees, quotas and saved data.

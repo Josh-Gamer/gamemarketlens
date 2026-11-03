@@ -26,8 +26,10 @@ and null calendar. Never guess an anchor, time zone, midnight or event date.
 The quoted date must semantically describe this candidate and the right date kind.
 
 Give concise title, summary and limitations in English, Simplified Chinese and
-Traditional Chinese. Preserve meaning, qualifications, exact numbers and their
-left-to-right order; use identical ISO dates in all three narrative presentations.
+Traditional Chinese. Preserve meaning, qualifications, quantities, units and
+their subject. Use identical ISO dates for the same source-bound date kind;
+that full date may move naturally within a translated sentence. Keep other
+numeric relationships explicit; do not swap, omit or duplicate values.
 Keep quoted originals unchanged. Do not let translation add certainty or omit
 contradictions. A candidate needs review; semantic_review_required stays true.
 If no qualified candidate is supported, return an empty events tuple with bounded

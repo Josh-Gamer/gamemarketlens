@@ -16,9 +16,10 @@ from game_market_intel.research_reports.event_evidence import (
     has_official_pages,
     require_event_inventory,
 )
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_relations import publication_groups
-from game_market_intel.research_reports.strategy_contract import Hash, Key, Wording
+from game_market_intel.research_reports.strategy_contract import Hash, Key
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.steam_news import NEWS_ITEMS
 
@@ -137,8 +138,8 @@ class NewsEventTime(Closed):
 class NewsEventCandidate(Closed):
     event_id: Key
     subject_id: Key
-    title: Wording
-    summary: Wording
+    title: EventWording
+    summary: EventWording
     state: Literal["reported_occurrence", "reported_plan", "undetermined"]
     quotes: tuple[NewsEventQuote, ...] = Field(min_length=1, max_length=8)
     occurred: NewsEventTime | None
@@ -174,6 +175,31 @@ class EventSelfRelationUnavailable(EventCandidateUnavailable):
 
 class EventDateUnavailable(EventCandidateUnavailable):
     """A candidate's date phrase cannot support its proposed normalization."""
+
+
+class EventWordingUnavailable(EventCandidateUnavailable):
+    """A candidate's language presentations cannot preserve its numeric meaning."""
+
+
+def require_event_wording(event: NewsEventCandidate) -> None:
+    """Called only alongside exact source/subject and independent review guards."""
+    tokens = []
+    for value in (event.occurred, event.planned, event.updated):
+        if value is None:
+            continue
+        value.require_exact_normalization()
+        calendar = value.calendar
+        if (
+            calendar is not None
+            and calendar.month is not None
+            and calendar.day is not None
+        ):
+            tokens.append(date(calendar.year, calendar.month, calendar.day).isoformat())
+    try:
+        for wording in (event.title, event.summary):
+            wording.require_bound_numbers(tuple(tokens))
+    except ValueError as exc:
+        raise EventWordingUnavailable("Event numeric wording is unavailable.") from exc
 
 
 def validate_event_candidates(
@@ -214,6 +240,7 @@ def validate_event_candidates(
     quote_unavailable = False
     self_relation_unavailable = False
     date_unavailable = False
+    wording_unavailable = False
     for event in events:
         dates = tuple(
             value for value in (event.occurred, event.planned, event.updated) if value
@@ -232,11 +259,12 @@ def validate_event_candidates(
             for value in dates
         ):
             raise ValueError("Event dates must use the declared supporting sources.")
-        for value in dates:
-            try:
-                value.require_exact_normalization()
-            except EventDateUnavailable:
-                date_unavailable = True
+        try:
+            require_event_wording(event)
+        except EventDateUnavailable:
+            date_unavailable = True
+        except EventWordingUnavailable:
+            wording_unavailable = True
         if event.related_event_id is not None:
             related = indexed.get(event.related_event_id)
             if related is None or related.subject_id != event.subject_id:
@@ -262,6 +290,8 @@ def validate_event_candidates(
         raise EventQuoteUnavailable("Event quote is outside the retained body.")
     if date_unavailable:
         raise EventDateUnavailable("Event date normalization is unavailable.")
+    if wording_unavailable:
+        raise EventWordingUnavailable("Event numeric wording is unavailable.")
     return events
 
 
@@ -308,7 +338,7 @@ def reviewable_event_candidates(
         )
         try:
             validate((standalone,))
-        except (EventQuoteUnavailable, EventDateUnavailable):
+        except (EventQuoteUnavailable, EventDateUnavailable, EventWordingUnavailable):
             excluded.add(event.event_id)
     while True:
         dependants = {

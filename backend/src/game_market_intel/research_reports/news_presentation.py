@@ -23,7 +23,10 @@ from game_market_intel.research_reports.news_collection_completion import (
     NewsTransportOutcome,
     OrdinaryNewsFailure,
 )
-from game_market_intel.research_reports.news_events import NewsEventCandidate
+from game_market_intel.research_reports.news_events import (
+    NewsEventCandidate,
+    require_event_wording,
+)
 from game_market_intel.research_reports.news_evidence import RetainedNewsExcerpt
 from game_market_intel.research_reports.news_review import (
     ReviewCoverage,
@@ -85,10 +88,8 @@ class NewsEventPresentation(Closed):
     independent_fact_confirmation: Literal[False] = False
 
     @model_validator(mode="after")
-    def verified_event_dates(self) -> Self:
-        for value in (self.event.occurred, self.event.planned, self.event.updated):
-            if value is not None:
-                value.require_exact_normalization()
+    def verified_event_wording(self) -> Self:
+        require_event_wording(self.event)
         return self
 
 

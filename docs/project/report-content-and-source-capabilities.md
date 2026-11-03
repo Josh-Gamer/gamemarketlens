@@ -2136,10 +2136,56 @@ fixture-type/format/read-path preparation errors are preserved; no product
 assertion was relaxed. Layout/wording/SQL are unchanged: reuse the
 existing browser/PDF visual and116-operation native evidence with their original
 limits. Full local suites are NOT RERUN — actual material CI owns them. The date
-repair's CI, deployment and renewed real C acceptance are still pending.
+repair passed complete CI914 (20541 backend cases,4 retained skips, typing and
+CLI), automatic Live89b540bf and readiness204. The next C trial below still
+did not complete acceptance.
 Evidence is under the existing renewal-source-repair-20261104 directory, including
 TASK-TERMINAL, c-live-result-readback, restore-result and paired synthetic date
-reproductions. Raw provider output is not retained in these diagnostic files.
+reproductions. Diagnostic files retain metadata, not raw provider output.
+
+### Source-bound event wording — November3
+
+The CI914/Live trial revision19 accepted A's normal Celeste request
+16f23d0d-49c0-457a-b05b-7e863cbfc90f and saved report-aa906d7cfd31, original
+SHAda6ab17c8ba943b00ec09b0301ba314101d48ca49e482991cfe8c741fb21e28c.
+It ended partial/interrupted at19:54:01UTC. Three calls settled USD0.00593115;
+review, strategy, language and Tavily did not dispatch. Four Gamalytic attempts
+settled: three rival details survived and target acquisition failed. That source
+gap is distinct from the fatal event parsing issue. OpenCritic evidence survived;
+background Wikidata retained its rate/maxlag gap. No new PDF acceptance is claimed.
+Independent result readback and restoration passed; runtime baseline owns the
+continuing A/B controls. No complete success, held risk or active work remains.
+
+The actual event draft has a bound2026-03-04 date and count10 in all languages,
+but Chinese places that date before the count. Legacy positional Wording rejects
+the whole draft. A synthetic offline reproduction confirms this sufficient
+failure path; the production warning itself does not expose the exception text.
+The repair parses bounded event wording before source-bound candidate validation.
+One unambiguous exact full date may move as a unit; changed/missing/duplicated
+values and ambiguous date kinds do not gain that allowance. Other quantities
+keep their existing guard. This is not unrestricted numeric sorting or proof of
+arbitrary translation equivalence: exact source/subject/quote/date checks and
+independent semantic review still apply. Historical strategic Wording is unchanged.
+
+Invalid numeric wording and dependent events are excluded before review while
+valid siblings and original output hashes survive. All-invalid input stops before
+review; foreign source/subject, custody and cycle failures remain hard stops.
+Saved-reader DTOs retain the same date/wording guard. Current focused36 and related
+289 cases pass, including metered fees, refusal, immutable saved reopening and
+Web/PDF projections; four-file typing, Ruff and formatting pass. The initial
+60-second outer test timeout (99%, no final result), diagnostic package-name error,
+format and test-root/type failures remain preserved. The observable rerun took
+65.65 seconds without changed assertions or product deadlines. Layout/schema are
+unchanged; prior actual three-language visual/native evidence is reused within
+its original limits. Full CI, deployment and renewed C acceptance remain pending.
+
+Evidence is grouped in renewal-date-repair-20261104 (scope, exact result, restoration
+and source diagnostics) and renewal-source-repair-20261104/wording-repair (code
+checks and preserved failures), under the existing external task evidence root.
+The native foreground/background check was NOT RUN after a tool identification
+refusal. Separate reconciliation lock warnings remain unassigned; none is used
+as the cause of this model-output rejection. New calls use separately frozen
+bounds under the user's standing approval, never the closed trial window.
 
 ### Title-field and recovery compatibility
 
