@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current compatible code and SC48 adoption — November2 UTC:** CI908-tested
+**Current C trial recovery — November3 UTC:** CI910-tested
+`7a04306730c00a87c9ef52bc09de9560e99fa1c0` is Live on the original service,
+including the two explicitly approved supplier keys; no schema migration repeated.
+The single B trial ended with a saved original and a local event-citation failure.
+Independent database readback at15:49:09UTC confirms original all-admitted A/B
+restored as revision14/event25, queue revision20 accepting/claiming with capacity
+for20 nonterminal tasks, at most6 progressing and1800s waiting. Model/risk3/3/USD2 and ordinary
+5/8/USD10 remain. Gamalytic and Tavily allocations are disabled revision2; C is
+not formally enabled. All active/held/assessed counts are zero. Three model calls
+settled USD0.004670275; one attempt and zero complete successes are preserved.
+The [bounded trial and repair](report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
+owns exact identities, root cause, restoration, unknowns and remaining acceptance.
+
+**Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as
 `dep-dbke65hsrm7s73ep92qg`. After SC45-to-SC48 migration and independent catalog/
 ACL readback, the same code resumed Live as `dep-dbkessnb9u1s73bsiu6g`.

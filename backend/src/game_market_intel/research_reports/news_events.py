@@ -161,6 +161,10 @@ class NewsEventCandidate(Closed):
         return self
 
 
+class EventQuoteUnavailable(ValueError):
+    """A candidate cites text outside its permitted retained body excerpt."""
+
+
 def validate_event_candidates(
     records: tuple[RetainedEventExcerpt, ...],
     events: tuple[NewsEventCandidate, ...],
@@ -196,6 +200,7 @@ def validate_event_candidates(
     indexed = {event.event_id: event for event in events}
     if len(indexed) != len(events):
         raise ValueError("Duplicate event candidate identity.")
+    quote_unavailable = False
     for event in events:
         dates = tuple(
             value for value in (event.occurred, event.planned, event.updated) if value
@@ -203,14 +208,12 @@ def validate_event_candidates(
         quotes = (*event.quotes, *(value.quote for value in dates))
         for quote in quotes:
             source = sources.get(quote.record_sha256)
-            if (
-                source is None
-                or event_subject(source) != event.subject_id
-                or quote.text not in event_excerpt(source)
-            ):
+            if source is None or event_subject(source) != event.subject_id:
                 raise ValueError(
                     "Event quote, owner, subject or purpose is unavailable."
                 )
+            if quote.text not in event_excerpt(source):
+                quote_unavailable = True
         if any(
             value.quote.record_sha256 not in {q.record_sha256 for q in event.quotes}
             for value in dates
@@ -230,7 +233,67 @@ def validate_event_candidates(
             if related is None:
                 raise ValueError("Event relation target is unavailable.")
             previous = related.related_event_id
+    if quote_unavailable:
+        raise EventQuoteUnavailable("Event quote is outside its retained body.")
     return events
+
+
+def reviewable_event_candidates(
+    records: tuple[RetainedEventExcerpt, ...],
+    events: tuple[NewsEventCandidate, ...],
+    *,
+    owner_user_id: str,
+    product_request_id: str,
+    synthetic: bool,
+    now: datetime,
+) -> tuple[NewsEventCandidate, ...]:
+    """Isolate unsupported quotes and dependent claims, never custody failures.
+
+    Original model output remains unchanged for receipts and audit. The reviewer
+    receives only this deterministic subset. A title is not silently promoted to
+    body evidence. Empty surviving drafts stop before another model dispatch.
+    """
+
+    def validate(values: tuple[NewsEventCandidate, ...]) -> None:
+        validate_event_candidates(
+            records,
+            values,
+            owner_user_id=owner_user_id,
+            product_request_id=product_request_id,
+            synthetic=synthetic,
+            now=now,
+        )
+
+    # Check the whole original graph first: a bad quote cannot hide a later
+    # custody, date or relation failure in the same candidate.
+    try:
+        validate(events)
+    except EventQuoteUnavailable:
+        pass
+    else:
+        return events
+    excluded: set[str] = set()
+    for event in events:
+        # Relation closure is checked below against the surviving original graph.
+        standalone = event.model_copy(
+            update={"relation": "none", "related_event_id": None}
+        )
+        try:
+            validate((standalone,))
+        except EventQuoteUnavailable:
+            excluded.add(event.event_id)
+    while True:
+        dependants = {
+            row.event_id for row in events if row.related_event_id in excluded
+        }
+        if dependants <= excluded:
+            break
+        excluded.update(dependants)
+    selected = tuple(row for row in events if row.event_id not in excluded)
+    if events and not selected:
+        raise EventQuoteUnavailable("Supported news event candidates are unavailable.")
+    validate(selected)
+    return selected
 
 
 def build_event_input(

@@ -537,16 +537,20 @@ is now adopted with exact catalog/ACL and91-table permitted-row readback. The fi
 360s outer-timeout window rolled back and fully restored; measured serial-query
 latency justified one separately frozen900s successor, which passed without SQL
 errors or relaxed SQL/lock limits. Service/worker/readiness and original admission
-restore pass; the runtime baseline owns current revision16 controls. Saved-report
-reopen awaits normal login. The existing private receiver retains both connections
-in memory; do not close it or recollect merely for a code revision. The
-[Steam News link correction](docs/project/report-content-and-source-capabilities.md#steam-news-link-compatibility--november3-preparation)
-preserves original URLs while encoding feed-path spaces for reading. Offline
-regressions and a same-response-hash free probe pass; material CI/deployment
-remain required. Finish C's continuing supplier allocation, minimal explicitly
-approved paid sample and normal-account/quality/fee acceptance. The migration
-authorized no C activation, USD14 budget or new paid sample. Reuse valid evidence;
-do not repeat the migration, foundations or capacity tuning.
+restore passed. The runtime baseline now owns the later recovered controls.
+The [Steam News link correction](docs/project/report-content-and-source-capabilities.md#steam-news-link-compatibility--november3-preparation)
+passed CI910 and deployed. The [single C trial and candidate-isolation repair](docs/project/report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
+retain the partial saved report, USD0.004670275 settled fees and independent A/B
+revision14 restoration. A title-only citation failed the body-quote validator;
+one local candidate then aborted C continuation. Scoped code now isolates only
+text mismatches and dependent candidates, preserves original outputs/receipts,
+and refuses complete-success credit. Focused regression and116 native SQL checks
+pass; actual material CI/deployment and a new explicitly approved bounded sample
+remain required. C is not formally enabled. After this repair's safe checkpoint,
+finish the bounded title-field assessment and exact B-request Wikidata/OpenCritic
+omission check; do not confuse the older A report or assert an unproved mismatch.
+Keep existing private connections in memory and preserve source/audit records.
+Do not repeat migrations, foundations or capacity tuning.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery

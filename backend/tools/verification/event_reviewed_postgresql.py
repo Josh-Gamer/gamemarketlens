@@ -20,6 +20,7 @@ from game_market_intel.research_reports.automatic_news_inputs import AutomaticNe
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_completion_input import NewsCompletionInput
+from game_market_intel.research_reports.news_events import NewsEventQuote
 from game_market_intel.research_reports.news_review import (
     NewsEventDecision,
     NewsEventDraft,
@@ -120,17 +121,26 @@ def verify_saved_guards(
     )
 
 
-def verify(proof: Proof, *, runtime: bool = False) -> dict[str, Any]:
+def verify(
+    proof: Proof, *, runtime: bool = False, isolate_quote: bool = False
+) -> dict[str, Any]:
     """Publish synthetic reviewed results through the selected SQL boundary."""
     prior = closed_fixture(proof)
     install(proof)
     if runtime:
         runtime_sql.install(proof)
-    return verify_prepared(proof, prior, runtime=runtime, seed=True)
+    return verify_prepared(
+        proof, prior, runtime=runtime, seed=True, isolate_quote=isolate_quote
+    )
 
 
 def verify_prepared(
-    proof: Proof, prior: dict[str, Any], *, runtime: bool, seed: bool = False
+    proof: Proof,
+    prior: dict[str, Any],
+    *,
+    runtime: bool,
+    seed: bool = False,
+    isolate_quote: bool = False,
 ) -> dict[str, Any]:
     """Continue an intact fixture without new calls, clocks or settlement."""
     before = fee_snapshot(proof, "reviewed-before-publication")
@@ -209,7 +219,25 @@ def verify_prepared(
         omitted_record_sha256=(),
         limitations=words("Missing pages remain unknown."),
     )
+    if isolate_quote:
+        bad_quote = "This synthetic quote is absent from the retained body."
+        assert all(
+            bad_quote not in row.evidence(owner, completion.closed_at).statement
+            for row in completion.records
+        )
+        excluded = events[0].model_copy(
+            update={
+                "event_id": "excluded-quote",
+                "quotes": (
+                    NewsEventQuote(
+                        record_sha256=completion.records[0].sha256, text=bad_quote
+                    ),
+                ),
+            }
+        )
+        draft = draft.model_copy(update={"events": (*draft.events, excluded)})
     client = Client((draft, review))
+    # The unmodified two receipts bind the original and reduced review input.
     artifact = generate_news_events(
         completion.records,
         owner_user_id=owner,
@@ -368,7 +396,11 @@ CREATE TRIGGER probe_reviewed_handoff BEFORE UPDATE ON gmi.product_jobs FOR EACH
         and usage.successful_reports == 0
     )
     assert any(p.status == "provider_failed" for row in saved.web for p in row.pages)
-    assert len(saved.artifact.records) == 1 and len(saved.artifact.draft.events) == 1
+    assert len(saved.artifact.records) == 1
+    assert len(saved.artifact.draft.events) == 1 + int(isolate_quote)
+    assert saved.artifact.excluded_candidate_count == int(isolate_quote)
+    assert len(saved.artifact.reviewable_events) == 1
+    assert len(saved.artifact.review.decisions) == 1
     proof.run("cross-owner-reviewed-read", query, owner=2, error="read unavailable")
     proof.run(
         "revoked-reviewed-read",
@@ -397,6 +429,7 @@ CREATE TRIGGER probe_reviewed_handoff BEFORE UPDATE ON gmi.product_jobs FOR EACH
         "predecessor": prior,
         "calls": len(proof.calls),
         "published": 1,
+        "local_quote_exclusions": saved.artifact.excluded_candidate_count,
         "product_attempts": usage.paid_attempts,
         "complete_successes": usage.successful_reports,
         "real_model_calls": 0,
@@ -413,12 +446,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--container", required=True)
     parser.add_argument("--runtime", action="store_true")
+    parser.add_argument("--isolate-quote", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(exist_ok=False)
     proof = Proof(args.container, args.output / "calls.json")
     proof.check_container()
-    result = verify(proof, runtime=args.runtime)
+    result = verify(proof, runtime=args.runtime, isolate_quote=args.isolate_quote)
     (args.output / "result.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )

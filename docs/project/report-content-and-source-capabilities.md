@@ -1987,12 +1987,79 @@ migration does not close C configuration, real token/quality, owned Tavily
 reconciliation or normal-account acceptance. No production allocation value,
 USD14 daily policy or new paid C sample is approved by this adoption.
 
+### C trial ValueError and local candidate isolation — November3
+
+The CI910/Live7a043067 trial used ordinary B's normal Celeste selection and one
+Generate action: request8f9c7b06-f5f0-4028-a445-ff16f68f55b1, saved original
+report-85d1f2182963. Three model calls completed and settled USD0.004670275;
+news review, strategy and language never dispatched. Four Gamalytic details
+succeeded; Tavily and image preparation did not dispatch. The task ended partial,
+with one paid attempt, zero complete successes and no new held/unknown fees.
+The report remains readable in its original language; target-language PDF and
+new artwork are unverified, not passed. Original A/B admission and disabled C
+allocations were independently restored; the runtime baseline owns exact values.
+
+Exact saved-source and bound-record readback locates the ValueError: the fifth
+candidate quote matches its saved publication title but occurs zero times in the
+permitted body excerpt. Earlier candidate/date quotes match their bodies. The
+provider response completed normally. This is not proof of a false title,
+fabrication, timeout or a supplier outage. The defect is the whole-draft rejection
+of a local quote mismatch before review and subsequent phases.
+
+The scoped repair retains original researcher output and both receipt hashes;
+only body-text mismatches and their dependent candidates leave the reviewer input.
+Owner/request/subject/purpose/custody, date/relation, execution and fee guards stay.
+An entirely excluded draft stops before reviewer dispatch. New saved projections
+derive the exclusion count from stored data; no computed property is assumed to
+be stored in JSON, and excluded results cannot count as complete success. Legacy
+valid input fingerprints remain unchanged. Targeted source/role/reopen/count and
+mixed-source regressions, scoped typing and native116-operation publication/read/
+replay/isolation/fee checks pass. The native case saves one valid event plus its
+unaltered excluded candidate and two receipts, with one attempt and zero complete
+successes. It uses synthetic parents/models, not a full-worker or live-quality
+proof. Prior launcher/type/edit failures remain. The task database stopped exit0,
+no OOM, networknone. Actual material CI/deployment remain pending.
+
+Title-field assessment is separate: Steam's saved item title belongs to the hashed,
+purpose-bound source record, while the webpage candidate title is explicitly
+unverified discovery metadata. A future title quote must identify its source field,
+match exactly, preserve date/state limits and pass independent semantic/relation
+review; title matching alone proves neither occurrence nor duplicate_report.
+Do not concatenate it into the body or rewrite historical outputs. Versioned
+quote/prompt/artifact and Web/PDF locator compatibility must be evaluated before
+support, rather than treating body-only matching as a universal evidence rule.
+No title path or additional collection is enabled by this repair.
+
+Once a newly filtered C artifact is saved, recovery must keep a reader containing
+this repair; older code expects every original candidate to have a review decision
+and cannot read that new subset artifact. Existing valid artifacts are unchanged.
+Disable new C admission if necessary, preserve stored outputs/receipts and deploy
+a compatible correction; do not downgrade the reader past this compatibility fix.
+
+Evidence: final-c-plan-audit-20261102/c-adoption-preparation-20261103, including
+c-news-diagnostic-readback, C-LIVE-ACCEPTANCE, c-live-restore-result and
+news-candidate-repair. The prior open-window snapshot is retained. Local versus
+DB clocks remain separately recorded. The exact B request's Wikidata rate-limit
+classification and OpenCritic association omission still need bounded read-only
+analysis; the older A report is distinct. The second user-supplied source case is
+A's Phantom Blade Zero report-5b183bc34b16, revision84824b43-b0b8-4705-a935-cdfa3aa75a1b;
+its request binding still needs independent confirmation. Its screenshot maps
+Wikidata to binding_absent and OpenCritic to binding_unverified, not rate limiting.
+Check saved diagnostics before attributing either omission. The repeated
+"1 analysis omitted" notice also needs per-stage/count verification, not text-only
+deduplication. User manual Alt+Tab acceptance during that A generation passed
+without an observed problem; this does not independently prove visibility timing,
+fee conservation or historical disconnect cause. Do not repeat a paid sample for
+that manual acceptance. Do not call an unverified association a proven mismatch.
+User approval permits one new necessary report after repair,
+within the frozen single C sample limit, not automatic repeated paid retries.
+
 ### Steam News link compatibility — November3 preparation
 
-A production read-only readback reconfirms SC48, continuing all-admitted A/B
-revision12, ordinary5/8/USD10, model/risk3/3/USD2 and empty C supplier allocations.
-The existing memory receiver remains available. C configuration and paid report
-acceptance are still open; no adoption window or paid sample starts here.
+The earlier production read-only preflight confirmed SC48, continuing all-admitted
+A/B revision12, ordinary5/8/USD10, model/risk3/3/USD2 and empty C allocations.
+The trial and later restoration above supersede that preflight's current status;
+the source-link evidence below retains its original no-paid-call scope.
 
 The authorized free metadata probe received HTTP200 and26,934 bytes, but the
 projection rejected a link. Three bounded diagnostic follow-ups (20/2/1 items,

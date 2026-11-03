@@ -204,7 +204,9 @@ def present_news(
             if row.review.status != "reject"
         )
         coverage = artifact.review.coverage
-        excluded = sum(row.status == "reject" for row in artifact.review.decisions)
+        excluded = artifact.excluded_candidate_count + sum(
+            row.status == "reject" for row in artifact.review.decisions
+        )
         withheld = len(artifact.draft.events) - excluded - len(events)
         state: Literal[
             "reviewed", "no_usable_news_evidence", "no_verified_news_identity"

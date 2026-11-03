@@ -302,9 +302,9 @@ class OwnedProductCompletionService:
                 assert isinstance(saved, SavedSemanticResearch)
                 assert isinstance(saved.artifact.bundle, NewsStrategyBundle)
                 news_artifact = saved.artifact.bundle.news_view.artifact
-                if (
-                    news_artifact is not None
-                    and news_artifact.review.coverage == "incomplete"
+                if news_artifact is not None and (
+                    news_artifact.review.coverage == "incomplete"
+                    or news_artifact.excluded_candidate_count > 0
                 ):
                     raise PersistenceConflictError()
             if isinstance(saved, SavedSemanticResearch) and saved.artifact.partial:

@@ -17,7 +17,7 @@ from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
     build_event_input,
-    validate_event_candidates,
+    reviewable_event_candidates,
 )
 from game_market_intel.research_reports.news_evidence import Identity
 from game_market_intel.research_reports.strategy_contract import (
@@ -97,7 +97,7 @@ def event_review_input(
     synthetic: bool,
     now: datetime,
 ) -> dict[str, object]:
-    validate_event_candidates(
+    selected = reviewable_event_candidates(
         records,
         draft.events,
         owner_user_id=owner_user_id,
@@ -114,13 +114,12 @@ def event_review_input(
     )
     if not visible["records"]:
         raise ValueError("No model-permitted news evidence is available for review.")
-    indexed = {event.event_id: event for event in draft.events}
+    indexed = {event.event_id: event for event in selected}
     return {
         **visible,
-        "draft": draft.model_dump(mode="json"),
+        "draft": draft.model_copy(update={"events": selected}).model_dump(mode="json"),
         "required_event_records": {
-            event.event_id: sorted(event_support(event, indexed))
-            for event in draft.events
+            event.event_id: sorted(event_support(event, indexed)) for event in selected
         },
     }
 
@@ -142,6 +141,21 @@ class NewsEventArtifact(Closed):
     roles: tuple[NewsRoleReceipt, NewsRoleReceipt]
     _utc = field_validator("generated_at")(utc)
 
+    @property
+    def reviewable_events(self) -> tuple[NewsEventCandidate, ...]:
+        return reviewable_event_candidates(
+            self.records,
+            self.draft.events,
+            owner_user_id=self.owner_user_id,
+            product_request_id=self.product_request_id,
+            synthetic=self.synthetic,
+            now=self.generated_at,
+        )
+
+    @property
+    def excluded_candidate_count(self) -> int:
+        return len(self.draft.events) - len(self.reviewable_events)
+
     @model_validator(mode="after")
     def complete_review(self) -> Self:
         web = has_official_pages(self.records)
@@ -162,7 +176,7 @@ class NewsEventArtifact(Closed):
             synthetic=self.synthetic,
             now=self.generated_at,
         )
-        indexed = {event.event_id: event for event in self.draft.events}
+        indexed = {event.event_id: event for event in self.reviewable_events}
         decisions = {decision.event_id: decision for decision in self.review.decisions}
         eligible = sorted(
             (record for record in self.records if record.use.model_text),
@@ -252,10 +266,11 @@ def publishable_events(
     records = {record.sha256: record for record in artifact.records}
     for record in artifact.records:
         record.require_retained(owner_user_id, now)
-    indexed = {event.event_id: event for event in artifact.draft.events}
+    selected = artifact.reviewable_events
+    indexed = {event.event_id: event for event in selected}
     decisions = {decision.event_id: decision for decision in artifact.review.decisions}
     visible: set[str] = set()
-    for event in artifact.draft.events:
+    for event in selected:
         support = event_support(event, indexed)
         if decisions[event.event_id].status != "reject" and all(
             (

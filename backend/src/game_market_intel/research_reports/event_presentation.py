@@ -211,7 +211,9 @@ def present_events(
             if row.review.status != "reject"
         )
         coverage = artifact.review.coverage
-        excluded = sum(row.status == "reject" for row in artifact.review.decisions)
+        excluded = artifact.excluded_candidate_count + sum(
+            row.status == "reject" for row in artifact.review.decisions
+        )
         withheld = len(artifact.draft.events) - excluded - len(events)
     steam_records = tuple(
         record for record in records if isinstance(record, RetainedNewsExcerpt)
