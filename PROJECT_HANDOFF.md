@@ -553,8 +553,12 @@ numeric-wording rejection; the [bounded correction](docs/project/report-content-
 passed CI917 and automatic Live after fixture typing and the frozen legacy prompt
 were corrected. Its next trial reached independent review, then exposed the same
 positional numeric guard in an individual reviewer reason. The source-bound review
-correction now passes352 distinct focused cases, saved Web/PDF and fee/success
-checks, plus scoped typing/static checks; Git/actual CI and deployment remain.
+correction passes352 distinct focused cases, saved Web/PDF and fee/success
+checks, plus scoped typing/static checks. Actual CI918 stopped at two large-input
+fixture round-trip failures;20,590 cases passed and four existing skips remain.
+The shared fixture correction now passes all20 affected capacity/metering/reopen
+cases and scoped typing/static checks. New actual CI and automatic deployment
+remain required; no new model call or production configuration was made.
 Original results and settled fees are conserved. The runtime owner records A/B
 revision22, queue36 and disabled C allocations after independent restoration.
 C real quality/official-web/reading acceptance and formal enablement remain open;

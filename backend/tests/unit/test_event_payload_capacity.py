@@ -141,7 +141,9 @@ def large_input(
             **{
                 **kwargs,
                 "decisions": tuple(
-                    row.model_copy(update={"reason": wording(1600)})
+                    row.model_copy(
+                        update={"reason": EventWording.model_validate(wording(1600))}
+                    )
                     for row in kwargs["decisions"][:20]
                 ),
                 "limitations": wording(1600),

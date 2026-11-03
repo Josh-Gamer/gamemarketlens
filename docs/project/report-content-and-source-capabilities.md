@@ -2224,8 +2224,21 @@ Twelve-file strict typing and14-file Ruff/format pass. New test JSON/tuple and d
 state construction failures, initial formatting, and test-root/tuple typing errors
 are preserved with their corrections; no product assertion was relaxed. Existing
 layout and native SQL evidence remain applicable to unchanged owners; full local
-suites are NOT RERUN — new material CI owns them. This correction still requires
-Git/CI, deployment and fresh bounded C acceptance.
+suites are NOT RERUN — new material CI owns them. Commit274d7e62 reached actual
+CI918, which passed complete typing and20,590 backend cases with four retained
+skips, but failed two large-input saved round-trip cases. Both failures share the
+large-input fixture: model_copy injected a legacy Wording review reason without
+validation, while saved decoding correctly produced EventWording. Local execution
+reproduced both failures. The fixture now validates the same1600-character values
+as EventWording; source content, size bounds, assertions and production logic are
+unchanged. All20 capacity/metering/reopen cases and scoped typing/Ruff/format pass.
+An initial scoped typing run omitted the source search root; its output remains
+with the corrected exact-worktree search-path result. Full CI918 and its two
+failures are retained; later CLI/frontend/extension steps were not run, not passed.
+The correction requires a new actual CI result and automatic deployment before
+fresh bounded C acceptance. The prepared revision23 trial made one normal search
+and one identity preparation, but no model call or configuration write before
+this gate failed. Expired preflight/session evidence is not reused.
 
 Trial metadata and source/recovery receipts are in renewal-prompt-binding-20261104;
 REVIEW-NUMERIC-DIAGNOSIS corrects its earlier undetermined outcome snapshot. Local
