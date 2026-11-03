@@ -20,6 +20,7 @@ from game_market_intel.research_reports.event_evidence import (
     event_subject,
     require_event_inventory,
 )
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
@@ -101,8 +102,10 @@ def candidate(
     return NewsEventCandidate(
         event_id=name,
         subject_id=event_subject(source),
-        title=words("A bounded source account"),
-        summary=words("The retained excerpt reports a synthetic update."),
+        title=EventWording.model_validate(words("A bounded source account")),
+        summary=EventWording.model_validate(
+            words("The retained excerpt reports a synthetic update.")
+        ),
         state="undetermined",
         quotes=(
             NewsEventQuote(record_sha256=source.sha256, text=event_excerpt(source)),

@@ -2177,7 +2177,13 @@ Web/PDF projections; four-file typing, Ruff and formatting pass. The initial
 format and test-root/type failures remain preserved. The observable rerun took
 65.65 seconds without changed assertions or product deadlines. Layout/schema are
 unchanged; prior actual three-language visual/native evidence is reused within
-its original limits. Full CI, deployment and renewed C acceptance remain pending.
+its original limits. CI915 rejected four constructor arguments in two existing
+test fixtures (`test_official_web_evidence` and `test_event_payload_capacity`):
+the event fields now require EventWording while those fixtures passed Wording.
+The exact correction validates those existing values as EventWording, preserving
+all content and assertions. The42 focused fixture/wording cases pass in8.69s.
+Production remains on the preceding healthy version; no deployment or C operation
+followed the failed gate. Renewed full CI, deployment and C acceptance are pending.
 
 Evidence is grouped in renewal-date-repair-20261104 (scope, exact result, restoration
 and source diagnostics) and renewal-source-repair-20261104/wording-repair (code

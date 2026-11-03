@@ -19,6 +19,7 @@ from game_market_intel.research_reports.event_evidence import (
     event_excerpt,
     event_subject,
 )
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
@@ -115,8 +116,8 @@ def large_input(
         return NewsEventCandidate(
             event_id=name,
             subject_id=event_subject(record),
-            title=wording(200),
-            summary=wording(summary),
+            title=EventWording.model_validate(wording(200)),
+            summary=EventWording.model_validate(wording(summary)),
             state="undetermined",
             quotes=(
                 NewsEventQuote(

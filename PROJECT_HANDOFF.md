@@ -552,8 +552,10 @@ passed CI914 and automatic Live. The next trial exposed a separate positional
 numeric-wording rejection; the [bounded correction](docs/project/report-content-and-source-capabilities.md#source-bound-event-wording--november3)
 passes36 focused and289 related cases plus scoped static checks. Original saved
 results, settled fees and independent A/B restoration remain intact; the runtime
-owner records revision20 and disabled C allocations. This correction still needs
-actual CI/deployment and renewed C acceptance. C is not formally enabled.
+owner records revision20 and disabled C allocations. CI915 blocked this correction
+on two old event fixtures with mismatched text types; their constructor inputs
+are corrected without changing content or assertions. Renewed complete CI,
+deployment and C acceptance remain required. C is not formally enabled.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;
