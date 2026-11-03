@@ -4,9 +4,10 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November3 UTC:** complete CI911-tested
-f1f8d0e6b29d6a8c3f05d248806a21c220cb7702 deployed automatically as
-dep-dbl14217lnhs738gofr0 on the original service. SC48/r6wa0079 and the two
+**Current C trial recovery — November3 UTC:** complete CI912-tested
+220012337455390ef76ce6177bde379ec85cfcdc deployed automatically as
+dep-dbl20c7lk1mc73eho23g on the original service; independent readiness204
+passed at18:02:52UTC. SC48/r6wa0079 and the two
 approved supplier keys remain; no migration was repeated. The renewed B trial
 saved its original before a self-referencing event stopped C continuation.
 Independent readback at17:21:00UTC confirms continuing all-admitted A/B

@@ -15,7 +15,10 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
-from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.critic_cross_id import (
+    verified_base_steam_cross_id,
+    wikidata_critic_cross_id,
+)
 from game_market_intel.research_reports.edition_bindings import (
     inherit_subject,
     label_base,
@@ -433,6 +436,9 @@ async def discover_bindings(
                         steam_app_id=int(steam.provider_id),
                         title=source_title,
                         revision=selected.revision,
+                        verified_steam_base=verified_base_steam_cross_id(
+                            scope, verified_bindings
+                        ),
                         selected_game_type=base_subject.game_type
                         if base_subject is not None
                         else igdb.game_type

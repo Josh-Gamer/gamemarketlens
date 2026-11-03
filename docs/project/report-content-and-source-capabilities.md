@@ -2023,7 +2023,8 @@ Focused evidence:220 news/role/saved/completion cases plus six added self-link
 completion cases pass; the fixtures exercise typed JSON parsing, two metered roles,
 exact original hashes, forged-review refusal, Web/PDF reopening and unchanged fees.
 The initial fixture tuple type/search-root errors are retained and corrected;
-scoped typing/static checks and actual material CI own their separate gates.
+scoped typing/static checks pass. Commit22001233 passed complete CI912, automatic
+Live dep-dbl20c7lk1mc73eho23g and independent readiness204 at18:02:52UTC.
 Prior116 native publication/replay/owner/fee operations remain applicable unchanged
 SQL evidence, not a new native run. Existing three-language layout/PDF evidence
 is reused because no presentation bytes changed. No additional live model call
@@ -2048,10 +2049,47 @@ Wikidata identity_rate_limited while IGDB completed. The classification can cove
 retained and remains unknown. Prepare requestaffe1cd2-f176-4ba1-865d-60fbeb320db3
 at17:12:11UTC records OpenCritic rejection field type/value_kind null, followed by
 binding_unverified. The chosen Celeste/IGDB26226/Steam504230 binding retained four
-other sources. Missing required type evidence does not prove the wrong game or
-prove every other required field was present. No extra diagnostic supplier call
-or weakened association check was used. These identities establish the new B
-selection, not the earlier A/B preparation history; do not retroactively join them.
+other sources. Missing type does not prove the wrong game or establish that every
+other required field was present. These identities establish this B selection,
+not earlier A/B preparation history; do not retroactively join them.
+
+A separately bounded credential-free diagnostic at17:42:31UTC made one existing
+Celeste search request. It returned HTTP200/API maxlag, Retry-After5,506 bytes in
+1.811s; the window stopped with no retry. Only status/code/count/hash were kept.
+This proves replication lag for that probe, not excessive client frequency or the
+exact cause of the earlier search. The current official
+[MediaWiki maxlag guidance](https://www.mediawiki.org/wiki/Manual:Maxlag_parameter)
+distinguishes interactive user-waiting queries from noninteractive work. The
+source repair explicitly marks normal BFF/local search and selection preparation
+interactive and omits maxlag there; default/background clients and report-profile
+collection retain maxlag5. Same host, User-Agent, shared scheduling, rate/byte/time
+bounds and no automatic retries remain. HTTP429/API rate/maxlag still stop. No
+proxy, endpoint substitution or provider protection bypass is introduced.
+
+OpenCritic now has a bounded missing-type rule for the joint base-game path:
+canonical IGDB must independently classify the exact selected base game and
+provide the exact Steam edge; the critic detail must agree on ID, title and Steam
+ID. Ambiguous type, missing Steam, malformed/conflicting values, edition/base
+inheritance or inconsistent supplemental bindings fail the exception. Saved joint
+projection rechecks the full chain. The supplier type remains unknown with partial
+source coverage; it is not fabricated as BASE. Existing Wiki/Hollow Knight and
+valid old snapshots remain readable. Standalone callers receive no default
+exception. No API request, model, permission, schema, quota or retention is added.
+The September23 supplier schema observation remains dated; a fresh Swagger page
+was unavailable, so it is not reported as a new complete schema audit.
+
+Local evidence:277 related backend cases, six new conflict guards and ten BFF
+discovery cases pass (the ten overlap nine earlier cases). Complete/partial
+source collection, strict stored JSON roundtrip and ordinary critic failure
+isolation are covered. Frontend34 existing checks plus six new read/limitation/
+legacy checks pass, as do affected Ruff/format, scoped typing and TypeScript.
+Initial new-fixture search/unknown-type premises, one wrong test path, projection
+wrapper misuse and static typing/format failures remain retained and corrected;
+no product assertion was relaxed. Presentation/CSS/PDF bytes are unchanged, so
+existing three-language layout/zoom/PDF evidence is reused, not newly claimed.
+Actual material CI, deployment and fresh normal-source/C acceptance remain open.
+Evidence is retained outside Temp under the existing final-c-plan-audit-20261102/
+c-adoption-preparation-20261103/renewal-20261103/source-diagnostics directory.
 
 A's Phantom Blade Zero report-5b183bc34b16/revision84824b43-b0b8-4705-a935-cdfa3aa75a1b
 is independently bound to request17909543-de6d-499f-b82d-b1372f51cfb5. Two distinct

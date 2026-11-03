@@ -541,16 +541,15 @@ restore passed. The runtime baseline now owns the later recovered controls.
 The [Steam News link correction](docs/project/report-content-and-source-capabilities.md#steam-news-link-compatibility--november3-preparation)
 passed CI910/Live. The [C trial and local-candidate repair](docs/project/report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
 retains both saved roots, exact fees and independent A/B restoration. The first
-quote repair passed complete CI911/automatic Livef1f8d0e6. One newly authorized
-B trial then exposed a self-referencing duplicate-report event before review.
-Original A/B controls and disabled C allocations are restored; the runtime owner
-has exact current values. The bounded offline successor excludes self-links and
-dependants without accepting them, weakening hard guards or granting full-success
-credit.220 regressions plus six completion cases and focused typing/static checks
-pass; actual successor CI/deployment remain required. C is not formally enabled.
-Exact fresh-selection logs confirm Wikidata rate-limit classification and missing
-OpenCritic type evidence; detailed wire cause and historical A/B correlation remain
-unknown. The title-field assessment stays separate. A's two real exclusions still
+quote repair passed complete CI911. The successor self-link exclusion now passed
+complete CI912, automatic deployment and independent readiness; the runtime owner
+has exact values. Original A/B and disabled C allocations remain restored.
+The [selection-source follow-up](docs/project/report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
+confirms maxlag for one new Wikidata probe without assigning the older failure
+cause. Interactive query parameters and independently verified Steam/OpenCritic
+missing-type compatibility now have focused backend/frontend/static evidence;
+actual material CI/deployment and fresh-source/C acceptance remain required.
+C is not formally enabled. The title-field assessment stays separate. A's two real exclusions still
 need a single counted top notice with distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;
 freeze each exact scope/cost/window and preserve fees, quotas and saved data.

@@ -1140,6 +1140,7 @@ class BffApplicationResources:
                         (
                             HttpxWikidataIdentityClient(
                                 title_search=True,
+                                interactive=True,
                             )
                             if factories.wikidata_identity
                             is HttpxWikidataIdentityClient
@@ -1237,6 +1238,7 @@ class BffApplicationResources:
                 HttpxWikidataIdentityClient(
                     observation.source_request if observation is not None else None,
                     title_search=True,
+                    interactive=True,
                 )
                 if factories.wikidata_identity is HttpxWikidataIdentityClient
                 else factories.wikidata_identity()

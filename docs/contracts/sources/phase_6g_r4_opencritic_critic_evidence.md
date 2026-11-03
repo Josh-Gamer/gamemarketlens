@@ -19,7 +19,13 @@ remaster metadata can match their corresponding selected types; DLC, expansion a
 episode metadata require compatible selected add-ons. Base-game selection cannot
 inherit an add-on entry. Exact IDs/title/Steam conflicts still reject that source;
 the verified Wiki cross-ID missing-type rule remains separately disclosed. Legacy
-callers retain the base-game default. This changes no source-use or retention right.
+callers retain the base-game default. The later
+[exact Steam-chain amendment](../../project/report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
+also admits absent type only for an independently classified IGDB base game, its
+verified exact Steam edge, and matching OpenCritic detail ID/title/Steam ID. It
+retains unknown-type/partial disclosure; absent Steam, ambiguous selected type,
+edition inheritance and explicit conflicts do not gain this exception. This
+changes no source-use or retention right.
 
 ## Decision, authority and limits
 

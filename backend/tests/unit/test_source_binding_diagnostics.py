@@ -77,13 +77,27 @@ class DiscoveryFixtures(JointFixtures):
         return httpx.MockTransport(reply)
 
 
-@pytest.mark.parametrize("verified", [False, True])
+@pytest.mark.parametrize(
+    "verified,base", [(False, False), (True, False), (False, True)]
+)
 def test_exact_chain_prevents_second_search_but_keeps_price_discovery(
     verified: bool,
+    base: bool,
 ) -> None:
     fixture, admission = DiscoveryFixtures(), Admission()
     fixture.critic.detail["type"] = None
     current = identity.scope((("Steam", "123456"),))
+    if base:
+        current = current.model_copy(
+            update={
+                "bindings": tuple(
+                    row.model_copy(update={"game_type": "base_game"})
+                    if row.stream == "igdb"
+                    else row
+                    for row in current.bindings
+                )
+            }
+        )
     resources = JointCollectorResources(
         ("opencritic", "itad"),
         critic_key=lambda: SecretStr(CRITIC_KEY),
@@ -119,12 +133,16 @@ def test_exact_chain_prevents_second_search_but_keeps_price_discovery(
             verified_bindings=critic.bind(steam=True) if verified else (),
         )
     )
-    assert [b.stream for b in bindings] == ["itad"]
+    assert [b.stream for b in bindings] == (
+        ["opencritic", "itad"] if base else ["itad"]
+    )
+    if base:
+        assert bindings[0].evidence_references == ("steam:123456/opencritic:42",)
     assert any(stream == "opencritic" for stream, _, _ in fixture.requests) != verified
     assert count == len(fixture.requests)
     assert count >= 3
     assert [e.reason for e in exclusions] == (
-        [] if verified else ["binding_unverified"]
+        [] if verified or base else ["binding_unverified"]
     )
     assert sum(action == "begin" for action, _ in admission.calls) == (
         1 if verified else 2

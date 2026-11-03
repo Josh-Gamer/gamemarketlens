@@ -166,6 +166,8 @@ export function snapshotWithBinding<B extends Pick<CriticBinding,
     (value.limitation !== withoutExcludedLinks(value.limitation) && value.excluded_review_count === 0) ||
     (String(withoutExcludedLinks(value.limitation)).startsWith("opencritic_game_type_not_supplied") &&
       value.binding.selection_method !== "wikidata_cross_id" &&
+      !(value.binding.selection_method === "official_steam_cross_id" &&
+        integer(value.binding.igdb_id, 1) && integer(value.binding.steam_app_id, 1)) &&
       (value.binding.igdb_id !== 14593 || value.binding.opencritic_game_id !== 4002 ||
         value.title.toLowerCase() !== "hollow knight" || ![null, 367520].includes(value.binding.steam_app_id))) ||
     value.coverage !== (value.limitation || value.reviews.length < 2 ? "partial" : "available")) return false;

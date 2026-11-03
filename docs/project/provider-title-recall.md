@@ -24,11 +24,14 @@ failure was title validation, not failed extension delivery or an age-check bypa
 
 For the protected BFF's Han-containing name search, one existing Wikidata search
 slot now uses Action API `action=query&list=search`, a quoted `inlabel` phrase,
-namespace0, limit5, empty search properties/info, maxlag5 and the existing fixed
-HTTPS endpoint. Nonalphanumeric query punctuation becomes spaces inside that
+namespace0, limit5, empty search properties/info and the existing fixed HTTPS
+endpoint. The later [interactive identity amendment](report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
+omits maxlag only for user-waiting search/preparation; background profile reads
+retain maxlag5. Nonalphanumeric query punctuation becomes spaces inside that
 phrase; it cannot introduce operators, wildcards or language suffixes.
 This replaces the prefix request in that slot; it adds no fallback, pagination,
-retry or request. Latin and the separate legacy prefix client remain unchanged.
+retry or request. Latin and legacy prefix search methods remain unchanged; their
+lag parameter now follows the explicit interactive/background client role.
 
 Only at most five valid distinct namespace0 QIDs reach the already-admitted
 exact-QID enrichment. Labels come from that enrichment; snippets never become

@@ -19,7 +19,10 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
-from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.critic_cross_id import (
+    steam_critic_cross_id,
+    wikidata_critic_cross_id,
+)
 from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
 from game_market_intel.research_reports.joint_configuration import (
     JointOneRootAuthorization,
@@ -234,6 +237,9 @@ class JointCollectorResources:
                     else "official_steam_cross_id"
                 ),
                 allow_missing_game_type=one_root is not None,
+                verified_steam_base=one_root is None
+                and not wiki_critic
+                and steam_critic_cross_id(scope),
                 selected_game_type=base_subject.game_type
                 if base_subject is not None
                 else igdb.game_type

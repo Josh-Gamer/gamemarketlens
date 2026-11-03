@@ -470,7 +470,7 @@ def create_app(
     resolved_wikidata_identity_service = (
         wikidata_identity_service
         or WikidataIdentityService(
-            wikidata_identity_client or HttpxWikidataIdentityClient()
+            wikidata_identity_client or HttpxWikidataIdentityClient(interactive=True)
         )
     )
     resolved_game_identity_match_service = (

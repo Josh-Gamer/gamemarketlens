@@ -96,9 +96,16 @@ class HttpxWikidataIdentityClient:
         on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
         *,
         title_search: bool = False,
+        interactive: bool = False,
     ) -> None:
         self._on_request = on_request
         self._title_search = title_search
+        self._interactive = interactive
+
+    def _lag_parameters(self) -> tuple[tuple[str, str], ...]:
+        # Wikimedia permits omission only for a user waiting on an interactive
+        # lookup. Background clients retain maxlag=5; this adds no retry.
+        return () if getattr(self, "_interactive", False) else (("maxlag", "5"),)
 
     async def _request(
         self,
@@ -177,7 +184,7 @@ class HttpxWikidataIdentityClient:
                     ("srprop", ""),
                     ("srinfo", ""),
                     ("uselang", language),
-                    ("maxlag", "5"),
+                    *self._lag_parameters(),
                 ),
                 timeout_seconds=timeout_seconds,
             )
@@ -192,7 +199,7 @@ class HttpxWikidataIdentityClient:
                 ("uselang", language),
                 ("type", "item"),
                 ("limit", "5"),
-                ("maxlag", "5"),
+                *self._lag_parameters(),
             ),
             timeout_seconds=timeout_seconds,
         )
@@ -227,7 +234,7 @@ class HttpxWikidataIdentityClient:
                 ("languages", languages),
                 ("languagefallback", "1"),
                 ("uselang", "en"),
-                ("maxlag", "5"),
+                *self._lag_parameters(),
             ),
             timeout_seconds=timeout_seconds,
         )

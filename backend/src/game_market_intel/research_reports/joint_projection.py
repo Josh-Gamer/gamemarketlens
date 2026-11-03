@@ -7,7 +7,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.critic_cross_id import (
+    steam_critic_cross_id,
+    wikidata_critic_cross_id,
+)
 from game_market_intel.research_reports.fact_budgets import OwnedFactDraft
 from game_market_intel.research_reports.igdb_fact_projector import (
     IgdbStructuredFactProjector,
@@ -642,6 +645,7 @@ def project_joint_source(
             or (
                 missing_type
                 and not wiki_critic
+                and not steam_critic_cross_id(scope)
                 and (
                     selected.canonical_source_id != "14593"
                     or selected.title != "Hollow Knight"

@@ -486,6 +486,11 @@ class OpenCriticSnapshot(Closed):
                 limitation is not None
                 and limitation.startswith("opencritic_game_type_not_supplied")
                 and self.binding.selection_method != "wikidata_cross_id"
+                and not (
+                    isinstance(self.binding, OpenCriticBinding)
+                    and self.binding.selection_method == "official_steam_cross_id"
+                    and self.binding.steam_app_id is not None
+                )
                 and (
                     self.binding.igdb_id != 14593
                     or self.binding.opencritic_game_id != 4002
@@ -672,6 +677,7 @@ def project_opencritic(
     selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
     allow_missing_game_type: bool = False,
     selected_game_type: str = "base_game",
+    verified_steam_base: bool = False,
     native_wikidata_id: str | None = None,
     alternate_title: str | None = None,
 ) -> OpenCriticSnapshot:
@@ -698,6 +704,15 @@ def project_opencritic(
         and _name(title).casefold() == "hollow knight"
         and game.get("type") is None
     ) or (selection_method == "wikidata_cross_id" and game.get("type") is None)
+    missing_type_confirmed = missing_type_confirmed or (
+        verified_steam_base
+        and igdb_id is not None
+        and selected_game_type == "base_game"
+        and selection_method == "official_steam_cross_id"
+        and steam_app_id is not None
+        and supplier_steam == str(steam_app_id)
+        and game.get("type") is None
+    )
     if (
         not _selected_type_matches(game.get("type"), selected_game_type)
         and not missing_type_confirmed
@@ -880,8 +895,9 @@ def _require_discovery_identity(
     steam_app_id: int,
     title: str,
     selected_game_type: str = "base_game",
+    verified_steam_base: bool = False,
 ) -> None:
-    """Do not manufacture a binding from absent optional provider metadata."""
+    """No title-only binding; missing type needs an independent exact base chain."""
     game = _field("detail_shape", detail, _object)
     if (
         _field("id", game.get("id"), lambda value: _int(value, positive=True))
@@ -909,7 +925,12 @@ def _require_discovery_identity(
             raise _identity("steamId", "string")
     # Only after every supplied identity agrees may absence become no binding.
     for field in ("type", "steamId"):
-        if game.get(field) is None:
+        if game.get(field) is None and not (
+            field == "type"
+            and verified_steam_base
+            and selected_game_type == "base_game"
+            and steam == str(steam_app_id)
+        ):
             raise OpenCriticSourceError("opencritic_unavailable", field, "null")
 
 
@@ -1019,6 +1040,7 @@ class OpenCriticCriticSource:
         title: str,
         revision: int,
         selected_game_type: str = "base_game",
+        verified_steam_base: bool = False,
     ) -> OpenCriticBinding | NativeCriticBinding:
         """Resolve the official Steam cross-ID before report generation."""
         if igdb_id is not None:
@@ -1070,6 +1092,7 @@ class OpenCriticCriticSource:
                         steam_app_id=steam_app_id,
                         title=title,
                         selected_game_type=selected_game_type,
+                        verified_steam_base=verified_steam_base and igdb_id is not None,
                     )
                     return project_opencritic(
                         detail,
@@ -1081,6 +1104,7 @@ class OpenCriticCriticSource:
                         expected_id=game_id,
                         retrieved_at=self._utc_clock(),
                         selected_game_type=selected_game_type,
+                        verified_steam_base=verified_steam_base,
                     ).binding
         except OpenCriticSourceError as error:
             if self._on_rejection is not None:
@@ -1105,6 +1129,7 @@ class OpenCriticCriticSource:
         allow_missing_game_type: bool = False,
         expected_selection_method: OpenCriticSelectionMethod | None = None,
         selected_game_type: str = "base_game",
+        verified_steam_base: bool = False,
         native_wikidata_id: str | None = None,
         alternate_title: str | None = None,
     ) -> OpenCriticSnapshot:
@@ -1145,6 +1170,15 @@ class OpenCriticCriticSource:
                     or expected_id != 4002
                     or steam_app_id not in (None, 367520)
                     or _name(title).casefold() != "hollow knight"
+                )
+            )
+            or (
+                verified_steam_base
+                and (
+                    selection_method != "official_steam_cross_id"
+                    or igdb_id is None
+                    or steam_app_id is None
+                    or selected_game_type != "base_game"
                 )
             )
             or (selection_method == "official_steam_cross_id" and steam_app_id is None)
@@ -1241,6 +1275,7 @@ class OpenCriticCriticSource:
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
+                        verified_steam_base=verified_steam_base,
                         native_wikidata_id=native_wikidata_id,
                         alternate_title=alternate_title,
                         retrieved_at=self._utc_clock(),
@@ -1282,6 +1317,7 @@ class OpenCriticCriticSource:
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
+                        verified_steam_base=verified_steam_base,
                         native_wikidata_id=native_wikidata_id,
                         alternate_title=alternate_title,
                         retrieved_at=self._utc_clock(),

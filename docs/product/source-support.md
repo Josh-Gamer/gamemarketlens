@@ -136,6 +136,11 @@ that source; dependent bindings sharing a disputed identity are also excluded. R
 Account/session failure and ambiguous operation cleanup remain hard stops.
 Exclusions are saved and shown; missing evidence is never invented.
 OpenCritic and ITAD can collect by their own verified IDs without an IGDB request.
+The [bounded selection-source amendment](../project/report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
+adds interactive Wikidata lag handling and permits absent OpenCritic type only
+with an independently verified base-game/Steam identity chain; supplier type
+remains unknown and explicit conflicts still reject. Its focused implementation
+evidence is separate from pending fresh normal-source/C acceptance.
 ITAD info/prices use its game UUID; a Steam AppID is optional. An exact missing
 source record can be inspected and explicitly confirmed for the selected base
 game. This includes a missing Steam identity: the exact English public product
