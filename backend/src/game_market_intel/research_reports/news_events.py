@@ -153,7 +153,6 @@ class NewsEventCandidate(Closed):
     def coherent_claim(self) -> Self:
         if (
             (self.relation == "none") != (self.related_event_id is None)
-            or self.related_event_id == self.event_id
             or (self.state != "reported_occurrence" and self.occurred is not None)
             or len({(q.record_sha256, q.text) for q in self.quotes}) != len(self.quotes)
         ):
@@ -161,8 +160,16 @@ class NewsEventCandidate(Closed):
         return self
 
 
-class EventQuoteUnavailable(ValueError):
+class EventCandidateUnavailable(ValueError):
+    """A locally unusable candidate; never a shared authority failure."""
+
+
+class EventQuoteUnavailable(EventCandidateUnavailable):
     """A candidate cites text outside its permitted retained body excerpt."""
+
+
+class EventSelfRelationUnavailable(EventCandidateUnavailable):
+    """A candidate cannot establish a duplicate or revision relation to itself."""
 
 
 def validate_event_candidates(
@@ -201,6 +208,7 @@ def validate_event_candidates(
     if len(indexed) != len(events):
         raise ValueError("Duplicate event candidate identity.")
     quote_unavailable = False
+    self_relation_unavailable = False
     for event in events:
         dates = tuple(
             value for value in (event.occurred, event.planned, event.updated) if value
@@ -227,14 +235,21 @@ def validate_event_candidates(
         previous = event.related_event_id
         while previous is not None:
             if previous in seen:
+                if indexed[previous].related_event_id == previous:
+                    self_relation_unavailable = True
+                    break
                 raise ValueError("Event relations cannot contain cycles.")
             seen.add(previous)
             related = indexed.get(previous)
             if related is None:
                 raise ValueError("Event relation target is unavailable.")
             previous = related.related_event_id
+    if self_relation_unavailable:
+        raise EventSelfRelationUnavailable(
+            "Event relations cannot refer to themselves."
+        )
     if quote_unavailable:
-        raise EventQuoteUnavailable("Event quote is outside its retained body.")
+        raise EventQuoteUnavailable("Event quote is outside the retained body.")
     return events
 
 
@@ -247,11 +262,12 @@ def reviewable_event_candidates(
     synthetic: bool,
     now: datetime,
 ) -> tuple[NewsEventCandidate, ...]:
-    """Isolate unsupported quotes and dependent claims, never custody failures.
+    """Isolate bad quotes, self-relations and dependants, never custody failures.
 
-    Original model output remains unchanged for receipts and audit. The reviewer
-    receives only this deterministic subset. A title is not silently promoted to
-    body evidence. Empty surviving drafts stop before another model dispatch.
+    Draft shape is not an accepted relation: self-links stay in the original
+    output for audit but cannot reach review or publication. Remaining events
+    keep their exact relation and quote bytes. A title is not promoted to body
+    evidence. Empty surviving drafts stop before another model dispatch.
     """
 
     def validate(values: tuple[NewsEventCandidate, ...]) -> None:
@@ -264,15 +280,15 @@ def reviewable_event_candidates(
             now=now,
         )
 
-    # Check the whole original graph first: a bad quote cannot hide a later
-    # custody, date or relation failure in the same candidate.
+    # Validate every original source binding first. A local quote/self-link
+    # defect cannot hide custody, date, foreign-target or multi-event cycles.
     try:
         validate(events)
-    except EventQuoteUnavailable:
+    except EventCandidateUnavailable:
         pass
     else:
         return events
-    excluded: set[str] = set()
+    excluded = {row.event_id for row in events if row.related_event_id == row.event_id}
     for event in events:
         # Relation closure is checked below against the surviving original graph.
         standalone = event.model_copy(
@@ -291,7 +307,9 @@ def reviewable_event_candidates(
         excluded.update(dependants)
     selected = tuple(row for row in events if row.event_id not in excluded)
     if events and not selected:
-        raise EventQuoteUnavailable("Supported news event candidates are unavailable.")
+        raise EventCandidateUnavailable(
+            "Supported news event candidates are unavailable."
+        )
     validate(selected)
     return selected
 

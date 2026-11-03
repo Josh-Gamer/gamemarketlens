@@ -539,18 +539,23 @@ latency justified one separately frozen900s successor, which passed without SQL
 errors or relaxed SQL/lock limits. Service/worker/readiness and original admission
 restore passed. The runtime baseline now owns the later recovered controls.
 The [Steam News link correction](docs/project/report-content-and-source-capabilities.md#steam-news-link-compatibility--november3-preparation)
-passed CI910 and deployed. The [single C trial and candidate-isolation repair](docs/project/report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
-retain the partial saved report, USD0.004670275 settled fees and independent A/B
-revision14 restoration. A title-only citation failed the body-quote validator;
-one local candidate then aborted C continuation. Scoped code now isolates only
-text mismatches and dependent candidates, preserves original outputs/receipts,
-and refuses complete-success credit. Focused regression and116 native SQL checks
-pass; actual material CI/deployment and a new explicitly approved bounded sample
-remain required. C is not formally enabled. After this repair's safe checkpoint,
-finish the bounded title-field assessment and exact B-request Wikidata/OpenCritic
-omission check; do not confuse the older A report or assert an unproved mismatch.
-Keep existing private connections in memory and preserve source/audit records.
-Do not repeat migrations, foundations or capacity tuning.
+passed CI910/Live. The [C trial and local-candidate repair](docs/project/report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
+retains both saved roots, exact fees and independent A/B restoration. The first
+quote repair passed complete CI911/automatic Livef1f8d0e6. One newly authorized
+B trial then exposed a self-referencing duplicate-report event before review.
+Original A/B controls and disabled C allocations are restored; the runtime owner
+has exact current values. The bounded offline successor excludes self-links and
+dependants without accepting them, weakening hard guards or granting full-success
+credit.220 regressions plus six completion cases and focused typing/static checks
+pass; actual successor CI/deployment remain required. C is not formally enabled.
+Exact fresh-selection logs confirm Wikidata rate-limit classification and missing
+OpenCritic type evidence; detailed wire cause and historical A/B correlation remain
+unknown. The title-field assessment stays separate. A's two real exclusions still
+need a single counted top notice with distinct expanded reasons. User authorization
+now covers necessary additional bounded calls without another approval question;
+freeze each exact scope/cost/window and preserve fees, quotas and saved data.
+Keep existing private connections in memory; do not repeat migrations, foundations
+or capacity tuning.
 A newly documented30-minute cache
 usage-detail compatibility fix passes211 cost/recovery checks without changing
 rates, risk limits or historical fees. Continue the final coherent C delivery

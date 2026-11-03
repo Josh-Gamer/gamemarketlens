@@ -306,15 +306,21 @@ def test_relation_must_resolve_to_same_subject_and_have_no_cycles() -> None:
         validate((source,), (first, circular))
 
 
-def test_invalid_candidate_state_and_self_relation_are_rejected() -> None:
+def test_invalid_candidate_state_and_relation_shape_are_rejected() -> None:
     source = record(text="The date is February 2030.")
     for changes in (
         {"relation": "revision"},
-        {"relation": "revision", "related_event_id": "event-one"},
         {"occurred": date_claim(source, "February 2030")},
     ):
         with pytest.raises(ValidationError, match="inconsistent"):
             event(source, **changes)
+
+
+def test_self_relation_is_rejected_by_evidence_validation() -> None:
+    source = record()
+    candidate = event(source, relation="revision", related_event_id="event-one")
+    with pytest.raises(ValueError, match="refer to themselves"):
+        validate((source,), (candidate,))
 
 
 def test_manifest_size_duplicate_ids_and_owner_boundaries() -> None:

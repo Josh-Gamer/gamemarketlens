@@ -4,18 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November3 UTC:** CI910-tested
-`7a04306730c00a87c9ef52bc09de9560e99fa1c0` is Live on the original service,
-including the two explicitly approved supplier keys; no schema migration repeated.
-The single B trial ended with a saved original and a local event-citation failure.
-Independent database readback at15:49:09UTC confirms original all-admitted A/B
-restored as revision14/event25, queue revision20 accepting/claiming with capacity
-for20 nonterminal tasks, at most6 progressing and1800s waiting. Model/risk3/3/USD2 and ordinary
-5/8/USD10 remain. Gamalytic and Tavily allocations are disabled revision2; C is
-not formally enabled. All active/held/assessed counts are zero. Three model calls
-settled USD0.004670275; one attempt and zero complete successes are preserved.
-The [bounded trial and repair](report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
-owns exact identities, root cause, restoration, unknowns and remaining acceptance.
+**Current C trial recovery — November3 UTC:** complete CI911-tested
+f1f8d0e6b29d6a8c3f05d248806a21c220cb7702 deployed automatically as
+dep-dbl14217lnhs738gofr0 on the original service. SC48/r6wa0079 and the two
+approved supplier keys remain; no migration was repeated. The renewed B trial
+saved its original before a self-referencing event stopped C continuation.
+Independent readback at17:21:00UTC confirms continuing all-admitted A/B
+revision16/event27 and queue24 accepting/claiming:20 nonterminal,6 progressing,
+1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged.
+Gamalytic and Tavily allocations are disabled revision4; C is not formally
+activated. All active/held/assessed counts are zero. Three calls settled
+USD0.004906650; one attempt and zero complete successes remain. Readiness204
+passed at17:23:07 localUTC. The
+[bounded trials and repair](report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
+owns exact identities, prior recovery, source-check limits and remaining acceptance.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

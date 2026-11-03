@@ -1989,70 +1989,99 @@ USD14 daily policy or new paid C sample is approved by this adoption.
 
 ### C trial ValueError and local candidate isolation — November3
 
-The CI910/Live7a043067 trial used ordinary B's normal Celeste selection and one
-Generate action: request8f9c7b06-f5f0-4028-a445-ff16f68f55b1, saved original
-report-85d1f2182963. Three model calls completed and settled USD0.004670275;
-news review, strategy and language never dispatched. Four Gamalytic details
-succeeded; Tavily and image preparation did not dispatch. The task ended partial,
-with one paid attempt, zero complete successes and no new held/unknown fees.
-The report remains readable in its original language; target-language PDF and
-new artwork are unverified, not passed. Original A/B admission and disabled C
-allocations were independently restored; the runtime baseline owns exact values.
+The first CI910/Live7a043067 B trial saved report-85d1f2182963 for request
+8f9c7b06-f5f0-4028-a445-ff16f68f55b1. Three model calls settled USD0.004670275;
+news review, strategy, language, Tavily and images did not dispatch. The fifth
+candidate cited its saved publication title, not the permitted body excerpt.
+This was a local evidence-field mismatch, not proof of fabricated text or an
+upstream outage. Original A/B revision14 and disabled C allocations were restored.
+The quote-isolation correction f1f8d0e6 passed complete CI911 and automatic Live
+as dep-dbl14217lnhs738gofr0; no migration was repeated.
 
-Exact saved-source and bound-record readback locates the ValueError: the fifth
-candidate quote matches its saved publication title but occurs zero times in the
-permitted body excerpt. Earlier candidate/date quotes match their bodies. The
-provider response completed normally. This is not proof of a false title,
-fabrication, timeout or a supplier outage. The defect is the whole-draft rejection
-of a local quote mismatch before review and subsequent phases.
+The separately authorized fresh normal B selection submitted once as request
+6f41b2f8-2275-45fe-88a3-1e4383b5d093 under trial revision15. It saved original
+report-648562e929c9, SHA692a74638db85c9f9e1c989146ea1fed42976b4909dc30f633020f097cd31250.
+Three calls settled USD0.004906650; four Gamalytic details succeeded. News review,
+strategy and language were unused/cancelled; Tavily and images were not reached.
+The task ended partial/interrupted at17:17:19UTC, one attempt, zero complete
+successes and zero new held/assessed/unknown fees. The saved root reopened through
+the ordinary report route; login revalidation was pending and protected controls
+were disabled, so this is not fresh authenticated PDF/image/language acceptance.
 
-The scoped repair retains original researcher output and both receipt hashes;
-only body-text mismatches and their dependent candidates leave the reviewer input.
-Owner/request/subject/purpose/custody, date/relation, execution and fee guards stay.
-An entirely excluded draft stops before reviewer dispatch. New saved projections
-derive the exclusion count from stored data; no computed property is assumed to
-be stored in JSON, and excluded results cannot count as complete success. Legacy
-valid input fingerprints remain unchanged. Targeted source/role/reopen/count and
-mixed-source regressions, scoped typing and native116-operation publication/read/
-replay/isolation/fee checks pass. The native case saves one valid event plus its
-unaltered excluded candidate and two receipts, with one attempt and zero complete
-successes. It uses synthetic parents/models, not a full-worker or live-quality
-proof. Prior launcher/type/edit failures remain. The task database stopped exit0,
-no OOM, networknone. Actual material CI/deployment remain pending.
+The completed third model response has five events and actual output. Its first
+candidate identifies itself as its duplicate-report target. That is independently
+sufficient to fail the current relation guard; the generic protected stop is not
+a newly observed quote ValueError, and the other four candidates are not thereby
+certified. The bounded repair retains the invalid original in the draft/receipt,
+excludes self-linked candidates and transitive dependants from review/publication,
+and continues with independently valid events. Unknown targets, multi-event cycles,
+source/subject/purpose/date/custody, execution and fee checks remain hard guards.
+All-invalid input stops before the reviewer. A reviewer cannot reintroduce an
+excluded event, and partial results still cannot count as complete success.
 
-Title-field assessment is separate: Steam's saved item title belongs to the hashed,
-purpose-bound source record, while the webpage candidate title is explicitly
-unverified discovery metadata. A future title quote must identify its source field,
-match exactly, preserve date/state limits and pass independent semantic/relation
-review; title matching alone proves neither occurrence nor duplicate_report.
-Do not concatenate it into the body or rewrite historical outputs. Versioned
-quote/prompt/artifact and Web/PDF locator compatibility must be evaluated before
-support, rather than treating body-only matching as a universal evidence rule.
-No title path or additional collection is enabled by this repair.
+Focused evidence:220 news/role/saved/completion cases plus six added self-link
+completion cases pass; the fixtures exercise typed JSON parsing, two metered roles,
+exact original hashes, forged-review refusal, Web/PDF reopening and unchanged fees.
+The initial fixture tuple type/search-root errors are retained and corrected;
+scoped typing/static checks and actual material CI own their separate gates.
+Prior116 native publication/replay/owner/fee operations remain applicable unchanged
+SQL evidence, not a new native run. Existing three-language layout/PDF evidence
+is reused because no presentation bytes changed. No additional live model call
+was used for this repair, and C formal/quality acceptance is still open.
 
-Once a newly filtered C artifact is saved, recovery must keep a reader containing
-this repair; older code expects every original candidate to have a review decision
-and cannot read that new subset artifact. Existing valid artifacts are unchanged.
-Disable new C admission if necessary, preserve stored outputs/receipts and deploy
-a compatible correction; do not downgrade the reader past this compatibility fix.
+Independent recovery at17:21:00UTC confirms all-admitted A/B revision16/event27,
+queue24 accepting/claiming and disabled Gamalytic/Tavily revision4. All active,
+held and assessed counts are zero; shared spent is729868080 nanoUSD. Readiness204
+was confirmed at17:23:07 localUTC. The runtime baseline owns current controls.
+Preflight/path/epoch/readback failures remain preserved: the incorrect Tavily
+window epoch rolled back, the same original epoch then passed a paired offline
+check, and a post-commit read failure was resolved by separate readback, not replay.
+The user subsequently approved necessary additional bounded calls without another
+approval question; freeze the next exact sample, costs and limits before execution.
+Do not turn this into unlimited retries, quota increases or deletion of saved data.
 
-Evidence: final-c-plan-audit-20261102/c-adoption-preparation-20261103, including
-c-news-diagnostic-readback, C-LIVE-ACCEPTANCE, c-live-restore-result and
-news-candidate-repair. The prior open-window snapshot is retained. Local versus
-DB clocks remain separately recorded. The exact B request's Wikidata rate-limit
-classification and OpenCritic association omission still need bounded read-only
-analysis; the older A report is distinct. The second user-supplied source case is
-A's Phantom Blade Zero report-5b183bc34b16, revision84824b43-b0b8-4705-a935-cdfa3aa75a1b;
-its request binding still needs independent confirmation. Its screenshot maps
-Wikidata to binding_absent and OpenCritic to binding_unverified, not rate limiting.
-Check saved diagnostics before attributing either omission. The repeated
-"1 analysis omitted" notice also needs per-stage/count verification, not text-only
-deduplication. User manual Alt+Tab acceptance during that A generation passed
-without an observed problem; this does not independently prove visibility timing,
-fee conservation or historical disconnect cause. Do not repeat a paid sample for
-that manual acceptance. Do not call an unverified association a proven mismatch.
-User approval permits one new necessary report after repair,
-within the frozen single C sample limit, not automatic repeated paid retries.
+### Exact selection-source checks and remaining reader follow-up
+
+Fresh search request3ee43c66-9e8d-4ba5-9937-249fada4cdfd at17:11:59UTC records
+Wikidata identity_rate_limited while IGDB completed. The classification can cover
+429, Retry-After or provider rate/maxlag responses; the exact wire variant is not
+retained and remains unknown. Prepare requestaffe1cd2-f176-4ba1-865d-60fbeb320db3
+at17:12:11UTC records OpenCritic rejection field type/value_kind null, followed by
+binding_unverified. The chosen Celeste/IGDB26226/Steam504230 binding retained four
+other sources. Missing required type evidence does not prove the wrong game or
+prove every other required field was present. No extra diagnostic supplier call
+or weakened association check was used. These identities establish the new B
+selection, not the earlier A/B preparation history; do not retroactively join them.
+
+A's Phantom Blade Zero report-5b183bc34b16/revision84824b43-b0b8-4705-a935-cdfa3aa75a1b
+is independently bound to request17909543-de6d-499f-b82d-b1372f51cfb5. Two distinct
+analysis exclusions explain its repeated top notice: f3 numeric_wording_invalid
+with unknown chapter, and f4 review_rejected in weaknesses_and_player_pain_points.
+A later reader correction must aggregate validated unit identities by kind for
+its summary while retaining separate expanded reasons; text-only deduplication
+would lose a real omission. It is not implemented in this backend repair. User
+manual Alt+Tab acceptance during A's generation remains bounded user evidence,
+not proof of the old disconnect cause or independently observed timing/accounting.
+
+### Title-field and recovery compatibility
+
+Steam's saved title belongs to a hashed, purpose-bound source; a webpage candidate
+title is unverified discovery metadata. Future title quotations need explicit
+source-field locators, exact matching, date/state limits and independent semantic
+review. A title match proves neither occurrence nor duplicate_report. Do not
+concatenate titles into bodies or rewrite historical outputs. Versioned quote,
+prompt, artifact and Web/PDF compatibility remain a separate assessment.
+
+New filtered artifacts require a compatible reader that understands the retained
+original and reviewed subset. Preserve receipts and outputs, disable new C
+admission if necessary, and deploy a compatible correction; do not downgrade past
+that reader. Existing valid artifact fingerprints are unchanged.
+
+Evidence stays in final-c-plan-audit-20261102/c-adoption-preparation-20261103:
+original c-news-diagnostic-readback/news-candidate-repair; renewal-20261103 contains
+SOURCE-IDENTITY-CHECK, c-live-result-readback, restore-v2-result and focused repair
+receipts. Raw provider input/output is not written to those files. Local and DB
+clocks are separately labelled; preserved failures never become passed evidence.
 
 ### Steam News link compatibility — November3 preparation
 
