@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from game_market_intel.research_reports.news_events import (
     EventCalendar,
+    EventDateUnavailable,
     NewsEventCandidate,
     NewsEventQuote,
     NewsEventTime,
@@ -218,8 +219,10 @@ def test_date_binding_rejects_omitted_or_guessed_normalization() -> None:
         ("February 6, 2030", EventCalendar(year=2030, month=2, day=6)),
         (" ", None),
     ):
-        with pytest.raises(ValidationError, match="normalization"):
-            NewsEventTime(quote=quote, expression=expression, calendar=calendar)
+        when = NewsEventTime(quote=quote, expression=expression, calendar=calendar)
+        candidate = event(source, state="reported_occurrence", occurred=when)
+        with pytest.raises(EventDateUnavailable, match="normalization"):
+            validate((source,), (candidate,))
 
 
 @pytest.mark.parametrize("text", [" ", "\t\n"])

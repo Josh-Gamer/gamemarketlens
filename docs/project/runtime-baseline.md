@@ -4,21 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November3 UTC:** complete CI912-tested
-220012337455390ef76ce6177bde379ec85cfcdc deployed automatically as
-dep-dbl20c7lk1mc73eho23g on the original service; independent readiness204
-passed at18:02:52UTC. SC48/r6wa0079 and the two
-approved supplier keys remain; no migration was repeated. The renewed B trial
-saved its original before a self-referencing event stopped C continuation.
-Independent readback at17:21:00UTC confirms continuing all-admitted A/B
-revision16/event27 and queue24 accepting/claiming:20 nonterminal,6 progressing,
-1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged.
-Gamalytic and Tavily allocations are disabled revision4; C is not formally
-activated. All active/held/assessed counts are zero. Three calls settled
-USD0.004906650; one attempt and zero complete successes remain. Readiness204
-passed at17:23:07 localUTC. The
-[bounded trials and repair](report-content-and-source-capabilities.md#c-trial-valueerror-and-local-candidate-isolation--november3)
-owns exact identities, prior recovery, source-check limits and remaining acceptance.
+**Current C trial recovery — November3 UTC:** complete CI913-tested
+`dc907156cbf2a82a6fd82f6d6873b75c38bdf136` deployed automatically as
+`dep-dbl2lom7bikc739mph3g` at18:44:21UTC; readiness204 passed at18:44:37UTC.
+SC48/r6wa0079 and the approved supplier keys remain; no migration was repeated.
+A's revision17 trial saved an English original before invalid event-date
+normalization stopped continuation. Independent readback at18:55:05UTC confirms
+continuing all-admitted A/B revision18/event29 and queue28 accepting/claiming:
+20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary
+5/8/USD10 remain unchanged. Gamalytic and Tavily allocations are disabled
+revision6; C is not formally activated. All active/held/assessed counts are zero.
+Three calls settled USD0.005587025; one attempt and zero complete successes remain.
+Readiness204 passed again at18:56:29UTC. The
+[bounded trial and date isolation](report-content-and-source-capabilities.md#c-date-candidate-isolation--november3)
+owns the exact result, recovery, source-readback and remaining acceptance.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

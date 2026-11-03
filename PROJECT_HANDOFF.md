@@ -545,12 +545,14 @@ quote repair passed complete CI911. The successor self-link exclusion now passed
 complete CI912, automatic deployment and independent readiness; the runtime owner
 has exact values. Original A/B and disabled C allocations remain restored.
 The [selection-source follow-up](docs/project/report-content-and-source-capabilities.md#exact-selection-source-checks-and-remaining-reader-follow-up)
-confirms maxlag for one new Wikidata probe without assigning the older failure
-cause. Interactive query parameters and independently verified Steam/OpenCritic
-missing-type compatibility now have focused backend/frontend/static evidence;
-actual material CI/deployment and fresh-source/C acceptance remain required.
-C is not formally enabled. The title-field assessment stays separate. A's two real exclusions still
-need a single counted top notice with distinct expanded reasons. User authorization
+passed complete CI913 and automatic Live. Fresh normal search/preparation and
+OpenCritic acquisition pass; background Wikidata still records its coverage gap.
+The [new C date-candidate failure](docs/project/report-content-and-source-capabilities.md#c-date-candidate-isolation--november3)
+retains A's saved root, exact settled fees and independent A/B restoration. Its
+minimal isolation repair passes251 focused cases; actual CI/deployment and renewed
+C acceptance remain required. C is not formally enabled. The title-field assessment
+stays separate. A's two real exclusions still need a counted top notice with
+distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;
 freeze each exact scope/cost/window and preserve fees, quotas and saved data.
 Keep existing private connections in memory; do not repeat migrations, foundations

@@ -117,21 +117,21 @@ class NewsEventQuote(Closed):
 
 
 class NewsEventTime(Closed):
+    """Unverified draft date; normalization is checked with its retained evidence."""
+
     quote: NewsEventQuote
     expression: str = Field(min_length=1, max_length=160)
     calendar: EventCalendar | None
 
-    @model_validator(mode="after")
-    def exact_normalization(self) -> Self:
+    def require_exact_normalization(self) -> None:
         if (
             not self.expression.strip()
             or self.expression not in self.quote.text
             or self.calendar != explicit_calendar(self.expression)
         ):
-            raise ValueError(
+            raise EventDateUnavailable(
                 "Event date phrase or explicit calendar normalization differs."
             )
-        return self
 
 
 class NewsEventCandidate(Closed):
@@ -172,6 +172,10 @@ class EventSelfRelationUnavailable(EventCandidateUnavailable):
     """A candidate cannot establish a duplicate or revision relation to itself."""
 
 
+class EventDateUnavailable(EventCandidateUnavailable):
+    """A candidate's date phrase cannot support its proposed normalization."""
+
+
 def validate_event_candidates(
     records: tuple[RetainedEventExcerpt, ...],
     events: tuple[NewsEventCandidate, ...],
@@ -209,6 +213,7 @@ def validate_event_candidates(
         raise ValueError("Duplicate event candidate identity.")
     quote_unavailable = False
     self_relation_unavailable = False
+    date_unavailable = False
     for event in events:
         dates = tuple(
             value for value in (event.occurred, event.planned, event.updated) if value
@@ -227,6 +232,11 @@ def validate_event_candidates(
             for value in dates
         ):
             raise ValueError("Event dates must use the declared supporting sources.")
+        for value in dates:
+            try:
+                value.require_exact_normalization()
+            except EventDateUnavailable:
+                date_unavailable = True
         if event.related_event_id is not None:
             related = indexed.get(event.related_event_id)
             if related is None or related.subject_id != event.subject_id:
@@ -250,6 +260,8 @@ def validate_event_candidates(
         )
     if quote_unavailable:
         raise EventQuoteUnavailable("Event quote is outside the retained body.")
+    if date_unavailable:
+        raise EventDateUnavailable("Event date normalization is unavailable.")
     return events
 
 
@@ -262,7 +274,7 @@ def reviewable_event_candidates(
     synthetic: bool,
     now: datetime,
 ) -> tuple[NewsEventCandidate, ...]:
-    """Isolate bad quotes, self-relations and dependants, never custody failures.
+    """Isolate bad quotes, dates, self-relations and their dependent candidates.
 
     Draft shape is not an accepted relation: self-links stay in the original
     output for audit but cannot reach review or publication. Remaining events
@@ -280,8 +292,8 @@ def reviewable_event_candidates(
             now=now,
         )
 
-    # Validate every original source binding first. A local quote/self-link
-    # defect cannot hide custody, date, foreign-target or multi-event cycles.
+    # Validate every original source binding first. A local quote/date/self-link
+    # defect cannot hide custody, source ownership, foreign targets or cycles.
     try:
         validate(events)
     except EventCandidateUnavailable:
@@ -296,7 +308,7 @@ def reviewable_event_candidates(
         )
         try:
             validate((standalone,))
-        except EventQuoteUnavailable:
+        except (EventQuoteUnavailable, EventDateUnavailable):
             excluded.add(event.event_id)
     while True:
         dependants = {

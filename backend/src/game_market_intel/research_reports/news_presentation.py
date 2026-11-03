@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_collection_completion import (
@@ -83,6 +83,13 @@ class NewsEventPresentation(Closed):
     review_reason: Wording
     interpretation: Literal["source_reported_event"] = "source_reported_event"
     independent_fact_confirmation: Literal[False] = False
+
+    @model_validator(mode="after")
+    def verified_event_dates(self) -> Self:
+        for value in (self.event.occurred, self.event.planned, self.event.updated):
+            if value is not None:
+                value.require_exact_normalization()
+        return self
 
 
 class NewsPresentation(Closed):

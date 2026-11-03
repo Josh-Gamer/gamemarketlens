@@ -2087,9 +2087,14 @@ Initial new-fixture search/unknown-type premises, one wrong test path, projectio
 wrapper misuse and static typing/format failures remain retained and corrected;
 no product assertion was relaxed. Presentation/CSS/PDF bytes are unchanged, so
 existing three-language layout/zoom/PDF evidence is reused, not newly claimed.
-Actual material CI, deployment and fresh normal-source/C acceptance remain open.
-Evidence is retained outside Temp under the existing final-c-plan-audit-20261102/
-c-adoption-preparation-20261103/renewal-20261103/source-diagnostics directory.
+Commit dc907156 passed complete CI913 (backend20521, frontend2051, extension162,
+typing/CLI/builds and required-step gate), automatic Live and readiness204.
+Fresh A normal search returned Wikidata candidates; preparation matched all six
+identities. Report acquisition retained OpenCritic5403 with unknown-type coverage,
+while background Wikidata correctly retained its rate/maxlag gap. The new C trial
+is recorded below; these source checks do not complete C acceptance. Evidence
+remains outside Temp in the existing source-diagnostics and sibling
+renewal-source-repair-20261104 directories.
 
 A's Phantom Blade Zero report-5b183bc34b16/revision84824b43-b0b8-4705-a935-cdfa3aa75a1b
 is independently bound to request17909543-de6d-499f-b82d-b1372f51cfb5. Two distinct
@@ -2100,6 +2105,41 @@ its summary while retaining separate expanded reasons; text-only deduplication
 would lose a real omission. It is not implemented in this backend repair. User
 manual Alt+Tab acceptance during A's generation remains bounded user evidence,
 not proof of the old disconnect cause or independently observed timing/accounting.
+
+### C date candidate isolation — November3
+
+On CI913/Live dc907156, A normally selected Celeste and submitted once as request
+234a712e-d806-4285-ac07-29a48313ea8d. Trial revision17 saved English original
+report-3d2c88e82158 (SHA46ddcd63dd831bec19222fb7425eaabfe748c88479b1b510470441d8070d86a5).
+The task ended partial/interrupted at18:51:11UTC. Three model calls settled
+USD0.005587025; review, strategy, language, Tavily and images did not dispatch.
+Four Gamalytic details were retained. Independent result/readback and restoration
+passed; the runtime baseline owns continuing A/B controls and zero remaining holds.
+The actual output exists; a provider log-list placeholder is not contrary evidence.
+
+The third candidate supplies calendar2026-03-04 for “As of March 4, 2026”. The
+exact-phrase normalizer does not accept that whole expression as a calendar date.
+A typed-JSON offline reproduction confirms that the old constructor rejects the
+entire draft, including independent siblings. This is sufficient to explain the
+parse failure; it does not certify every other field. This output has no self-link.
+The bounded repair preserves the original date claim and receipt, isolates the
+invalid candidate and transitive dependants, and permits review of valid survivors.
+No date is guessed or silently rewritten. Publication DTOs and PDF date labels
+retain exact normalization guards; identity, custody, source purpose/binding,
+foreign targets, cycles and fees remain hard stops. All-invalid candidates stop
+before review, and exclusions cannot count as complete success.
+
+Focused regression251 cases pass, including typed parsing, metered roles,
+unchanged fees, original hashes, review refusal, Web/PDF reopen and completion
+accounting. Scoped six-file typing, Ruff and formatting also pass. Initial
+fixture-type/format/read-path preparation errors are preserved; no product
+assertion was relaxed. Layout/wording/SQL are unchanged: reuse the
+existing browser/PDF visual and116-operation native evidence with their original
+limits. Full local suites are NOT RERUN — actual material CI owns them. The date
+repair's CI, deployment and renewed real C acceptance are still pending.
+Evidence is under the existing renewal-source-repair-20261104 directory, including
+TASK-TERMINAL, c-live-result-readback, restore-result and paired synthetic date
+reproductions. Raw provider output is not retained in these diagnostic files.
 
 ### Title-field and recovery compatibility
 

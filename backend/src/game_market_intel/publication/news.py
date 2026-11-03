@@ -81,6 +81,7 @@ def _subject(layout: _Layout, subject_id: str) -> str:
 
 
 def date_label(value: NewsEventTime) -> str:
+    value.require_exact_normalization()
     calendar = value.calendar
     if calendar is None:
         return value.expression
