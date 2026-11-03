@@ -2182,8 +2182,16 @@ test fixtures (`test_official_web_evidence` and `test_event_payload_capacity`):
 the event fields now require EventWording while those fixtures passed Wording.
 The exact correction validates those existing values as EventWording, preserving
 all content and assertions. The42 focused fixture/wording cases pass in8.69s.
+CI916 then passed full typing and20,562 backend cases, with four existing skips,
+but failed the frozen prompt-asset hash guard. The event repair had also changed
+news_events_v1, whose original hash is required by both Steam-only and mixed-input
+SQL fee bindings. Restoring that exact legacy prompt preserves the established
+fee contract; the expected hash, schema and validation assertions are not changed.
+Mixed-web v2 instructions and the new source-bound wording/candidate isolation
+remain intact. All265 affected prompt/schema, old/mixed admission/provider and
+wording cases pass; no Python source or typing changed in this correction.
 Production remains on the preceding healthy version; no deployment or C operation
-followed the failed gate. Renewed full CI, deployment and C acceptance are pending.
+followed either failed gate. Renewed full CI, deployment and C acceptance are pending.
 
 Evidence is grouped in renewal-date-repair-20261104 (scope, exact result, restoration
 and source diagnostics) and renewal-source-repair-20261104/wording-repair (code
