@@ -231,4 +231,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
     } == {
         "gml-security-v47-official-events",
         "gml-security-v48-continuing-web",
+        "gml-security-v49-web-wait",
     }

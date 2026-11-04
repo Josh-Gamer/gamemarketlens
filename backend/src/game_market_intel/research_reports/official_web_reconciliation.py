@@ -120,6 +120,63 @@ def official_web_log_parameters(
     }
 
 
+def official_web_log_batch_parameters(
+    journals: tuple[OfficialWebCollectionRecord, ...],
+) -> dict[str, object]:
+    """Read one product's search/extract logs together, never an account scan.
+
+    The original source clocks and holds remain unchanged. A later durable
+    accounting owner must separately authorize each bounded lookup.
+    """
+    if not 1 <= len(journals) <= 2:
+        raise WebLogUnavailable()
+    checked = tuple(_call(row)[0] for row in journals)
+    first = checked[0].binding
+    identities = set()
+    operations = set()
+    endpoints: list[str] = []
+    starts: list[str] = []
+    ends: list[str] = []
+    for row in checked:
+        binding = row.binding
+        if (
+            row.state != "finished"
+            or binding.context != first.context
+            or binding.parent_execution_sha256 != first.parent_execution_sha256
+            or binding.policy_sha256 != first.policy_sha256
+            or binding.supplier_quote.account_sha256
+            != first.supplier_quote.account_sha256
+            or binding.supplier_quote.synthetic != first.supplier_quote.synthetic
+            or (binding.session_id, binding.worker_id, binding.fence)
+            != (first.session_id, first.worker_id, first.fence)
+        ):
+            raise WebLogUnavailable()
+        _, observation = _call(row)
+        parameters = official_web_log_parameters(row)
+        endpoint = (
+            "search" if isinstance(binding.request, OfficialWebSearch) else "extract"
+        )
+        identity = observation.receipt.request_id
+        if (
+            identity in identities
+            or binding.operation_id in operations
+            or endpoint in endpoints
+        ):
+            raise WebLogUnavailable()
+        identities.add(identity)
+        operations.add(binding.operation_id)
+        endpoints.append(endpoint)
+        starts.append(str(parameters["start_date"]))
+        ends.append(str(parameters["end_date"]))
+    return {
+        "limit": WEB_LOG_ROWS,
+        "start_date": min(starts),
+        "end_date": max(ends),
+        "endpoints": sorted(endpoints),
+        "filter_by_api_key": True,
+    }
+
+
 def verify_official_web_credit_log(
     journal: OfficialWebCollectionRecord,
     body: bytes,

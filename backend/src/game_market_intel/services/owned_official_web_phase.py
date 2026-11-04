@@ -170,8 +170,17 @@ class OwnedOfficialWebPhase:
                 utc_clock=self._clock,
             )
             journal = accounting.journal
-            if self._accounting is not None and journal.state == "finished":
+            web_policy = execution.policy.official_web
+            if (
+                self._accounting is not None
+                and journal.state == "finished"
+                and web_policy is not None
+                and web_policy.accounting_wait is None
+            ):
                 journal = await self._accounting.complete(journal, check=active)
+            # The explicit waiting successor seals both one-shot collections
+            # first. Its durable accounting owner claims a joint lookup later;
+            # no Logs delay may consume the original extraction window.
             active()
             return journal
 

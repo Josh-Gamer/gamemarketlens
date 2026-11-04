@@ -23,6 +23,7 @@ from game_market_intel.research_reports.official_web_reconciliation import (
     WEB_LOG_BYTES,
     WebCreditVerification,
     WebLogUnavailable,
+    official_web_log_batch_parameters,
     official_web_log_parameters,
     verify_official_web_credit_log,
 )
@@ -40,7 +41,7 @@ class OfficialWebLogRead:
 
     def __init__(
         self,
-        journal: OfficialWebCollectionRecord,
+        journal: OfficialWebCollectionRecord | tuple[OfficialWebCollectionRecord, ...],
         *,
         authenticated_account_sha256: str,
         api_key: Callable[[], SecretStr],
@@ -50,15 +51,25 @@ class OfficialWebLogRead:
         clock: Callable[[], float] = time.monotonic,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        self._journal = OfficialWebCollectionRecord.model_validate_json(
-            journal.model_dump_json()
+        originals = journal if isinstance(journal, tuple) else (journal,)
+        if not 1 <= len(originals) <= 2:
+            raise WebLogUnavailable()
+        self._journals = tuple(
+            OfficialWebCollectionRecord.model_validate_json(row.model_dump_json())
+            for row in originals
         )
-        self._parameters = official_web_log_parameters(self._journal)
-        quote = self._journal.binding.supplier_quote
-        if (
-            quote.account_sha256 != authenticated_account_sha256
-            or not math.isfinite(deadline)
-            or (quote.synthetic and not isinstance(transport, httpx.MockTransport))
+        self._parameters = (
+            official_web_log_batch_parameters(self._journals)
+            if isinstance(journal, tuple)
+            else official_web_log_parameters(self._journals[0])
+        )
+        if not math.isfinite(deadline) or any(
+            row.binding.supplier_quote.account_sha256 != authenticated_account_sha256
+            or (
+                row.binding.supplier_quote.synthetic
+                and not isinstance(transport, httpx.MockTransport)
+            )
+            for row in self._journals
         ):
             raise WebLogUnavailable()
         self._account = authenticated_account_sha256
@@ -82,6 +93,44 @@ class OfficialWebLogRead:
         return min(WEB_LOG_SECONDS, remaining)
 
     async def read(self) -> WebCreditVerification:
+        if len(self._journals) != 1:
+            raise WebLogUnavailable()
+        body = await self._body()
+        result = verify_official_web_credit_log(
+            self._journals[0],
+            body,
+            authenticated_account_sha256=self._account,
+            retrieved_at=self._utc(),
+        )
+        self._current()
+        return result
+
+    async def read_many(self) -> tuple[WebCreditVerification | None, ...]:
+        """One HTTP response, independent exact matching for each original call.
+
+        Missing or conflicting rows remain explicit None; a valid sibling does
+        not settle them. This method never posts evidence or admits a retry.
+        """
+        body = await self._body()
+        retrieved_at = self._utc()
+        results: list[WebCreditVerification | None] = []
+        for journal in self._journals:
+            self._current()
+            try:
+                result = verify_official_web_credit_log(
+                    journal,
+                    body,
+                    authenticated_account_sha256=self._account,
+                    retrieved_at=retrieved_at,
+                )
+            except WebLogUnavailable:
+                results.append(None)
+            else:
+                results.append(result)
+        self._current()
+        return tuple(results)
+
+    async def _body(self) -> bytes:
         if self._attempted:
             raise WebLogUnavailable()
         self._attempted = True
@@ -144,14 +193,7 @@ class OfficialWebLogRead:
                         if length is not None and int(length) != len(body):
                             raise WebLogUnavailable()
                         self._current()
-                        result = verify_official_web_credit_log(
-                            self._journal,
-                            bytes(body),
-                            authenticated_account_sha256=self._account,
-                            retrieved_at=self._utc(),
-                        )
-                        self._current()
-                        return result
+                        return bytes(body)
         except TimeoutError:
             if not budget.expired():
                 raise

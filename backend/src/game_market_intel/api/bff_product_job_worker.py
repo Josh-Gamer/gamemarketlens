@@ -44,6 +44,7 @@ from game_market_intel.services.owned_product_request import (
     OwnedProductRequestService,
     ProductStart,
 )
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,
 )
@@ -64,7 +65,8 @@ _MAX_LOCAL_TASKS = 32
 _POLL_SECONDS = 2.0
 _FAILURE_SECONDS = (2.0, 5.0, 15.0, 60.0)
 type JobOperation = Callable[
-    [ProductJobClaim, ProductStart, Event], Awaitable[ProductPhaseProgress | None]
+    [ProductJobClaim, ProductStart, Event],
+    Awaitable[ProductPhaseProgress | ProductAccountingPause | None],
 ]
 
 
@@ -303,14 +305,16 @@ class BffProductJobWorker:
                         raise asyncio.CancelledError()
                     outcome = await self._operation(claim, start, cancelled)
                     if outcome is not None:
-                        if (
-                            type(outcome) is not ProductPhaseProgress
-                            or start.automatic_plan is None
-                        ):
+                        if start.automatic_plan is None:
                             raise PersistenceValidationError()
-                        outcome.require_authentication_pause(
-                            claim, start.automatic_plan
-                        )
+                        if type(outcome) is ProductAccountingPause:
+                            outcome.require_pause(claim, start.automatic_plan)
+                        elif type(outcome) is ProductPhaseProgress:
+                            outcome.require_authentication_pause(
+                                claim, start.automatic_plan
+                            )
+                        else:
+                            raise PersistenceValidationError()
                         # The committed handoff already fenced this worker and
                         # preserved its task, results, reservations and clocks.
                         # Stop renewal without closing the unfinished product.

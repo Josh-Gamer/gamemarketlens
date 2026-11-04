@@ -21,6 +21,7 @@ export interface PublicProductJob {
   cancellation_requested_at: string | null;
   report_id: string | null;
   evidence_refusal?: ProductEvidenceRefusal;
+  waiting_for?: "source_accounting";
 }
 export interface ResearchJobStatus extends PublicProductJob {
   operation: "research_job_status";
@@ -51,6 +52,9 @@ function coherentJob(value: Record<string, unknown>): boolean {
       terminalJobState(value.state as string) !== (closed !== null) ||
       (closed !== null && (closed < (started ?? accepted) || cancelled !== null && cancelled > closed)) ||
       (cancelled !== null && cancelled < accepted) || (value.phase !== null && started === null)) return false;
+  if (Object.hasOwn(value, "waiting_for") &&
+      (value.waiting_for !== "source_accounting" || value.state !== "recovering" ||
+        value.kind !== "report" || cancelled !== null || started === null)) return false;
   if (Object.hasOwn(value, "evidence_refusal") &&
       (!evidenceRefusalGuard(value.evidence_refusal) || value.state !== "failed" || value.kind !== "report" ||
         value.report_id !== null || cancelled !== null || started === null || deadline === null ||
@@ -58,7 +62,8 @@ function coherentJob(value: Record<string, unknown>): boolean {
   return !["completed", "partial"].includes(value.state as string) || (value.report_id !== null && started !== null);
 }
 function jobKeys(value: unknown, extra: string[] = []): value is Record<string, unknown> {
-  return keys(value, [...FIELDS, ...extra]) || keys(value, [...FIELDS, ...extra, "evidence_refusal"]);
+  return keys(value, [...FIELDS, ...extra]) || keys(value, [...FIELDS, ...extra, "evidence_refusal"]) ||
+    keys(value, [...FIELDS, ...extra, "waiting_for"]);
 }
 export const publicJobGuard: Guard<PublicProductJob> = (value): value is PublicProductJob =>
   jobKeys(value) && coherentJob(value);

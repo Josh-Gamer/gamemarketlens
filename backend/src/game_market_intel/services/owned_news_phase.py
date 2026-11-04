@@ -40,6 +40,9 @@ from game_market_intel.research_reports.news_model_input import (
 )
 from game_market_intel.research_reports.news_provider import NewsCostClient
 from game_market_intel.research_reports.news_review import NewsEventArtifact
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.uniform_research_policy import (
@@ -60,7 +63,11 @@ from game_market_intel.services.news_publication import (
     NewsPublicationUnitOfWork,
     PublishedNewsPhase,
 )
+from game_market_intel.services.owned_event_accounting_wait import (
+    OwnedEventAccountingWait,
+)
 from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -88,12 +95,13 @@ class OwnedNewsPhase:
         models: NewsModelAdmission,
         *,
         web: OwnedOfficialWebPhase | None = None,
+        accounting_wait: OwnedEventAccountingWait | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._factory, self._executor = factory, executor
         self._gate, self._models = gate, models
-        self._web = web
+        self._web, self._accounting_wait = web, accounting_wait
         self._transport, self._clock = transport, clock
 
     async def execute(
@@ -105,7 +113,7 @@ class OwnedNewsPhase:
         cancelled: Callable[[], bool],
         check: Callable[[], None],
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> PublishedNewsPhase | PublishedEventPhase:
+    ) -> PublishedNewsPhase | PublishedEventPhase | ProductAccountingPause:
         context = ProductExecutionContext(
             execution.owner_user_id, execution.attempt_id, execution.request_sha256
         )
@@ -152,20 +160,12 @@ class OwnedNewsPhase:
         if execution.version == "automatic-research-plan-v7":
             if self._web is None:
                 raise ResearchCostUnavailable()
-            mixed = await collect_event_input(
-                before,
-                policy,
-                quote,
-                checkpoint,
-                self._factory,
-                self._executor,
-                self._gate,
-                self._web,
-                cancelled=cancelled,
-                check=active,
-                transport=self._transport,
-                clock=self._clock,
+            selected = await self._event_input(
+                before, policy, quote, checkpoint, cancelled=cancelled, check=active
             )
+            if isinstance(selected, ProductAccountingPause):
+                return selected
+            mixed, waiting = selected
             reviewed = None
             if mixed.records:
                 reviewed = await self._models_and_close(
@@ -185,6 +185,7 @@ class OwnedNewsPhase:
                 policy=policy,
                 quote=quote,
                 checkpoint=checkpoint,
+                accounting_wait=waiting,
             )
         # Stable routing is not permission to restart: existing journal/operation
         # guards reject closed, uncertain or already consumed work.
@@ -239,6 +240,53 @@ class OwnedNewsPhase:
         return await publication.publish(
             before, journal, artifact, quote=quote, checkpoint=checkpoint
         )
+
+    async def _event_input(
+        self,
+        before: AutomaticNewsInput,
+        policy: UniformResearchPolicy,
+        quote: ProductJobQuote,
+        checkpoint: ProductJobCheckpoint,
+        *,
+        cancelled: Callable[[], bool],
+        check: Callable[[], None],
+    ) -> (
+        tuple[PreparedEventInput, OfficialWebAccountingWait | None]
+        | ProductAccountingPause
+    ):
+        waiting = self._accounting_wait
+        opted = before.execution.budget.official_web_accounting_seconds > 0
+        if self._web is None or (opted and waiting is None):
+            raise ResearchCostUnavailable()
+        if opted:
+            assert waiting is not None
+            resumed = await waiting.resume(
+                before, policy, quote, checkpoint, check=check
+            )
+            if resumed is not None:
+                return resumed.prepared, resumed.waiting
+        collected = await collect_event_input(
+            before,
+            policy,
+            quote,
+            checkpoint,
+            self._factory,
+            self._executor,
+            self._gate,
+            self._web,
+            cancelled=cancelled,
+            check=check,
+            transport=self._transport,
+            clock=self._clock,
+        )
+        if opted:
+            assert waiting is not None
+            paused = await waiting.pause(
+                before, quote, checkpoint, collected, check=check
+            )
+            if paused is not None:
+                return paused
+        return collected, None
 
     async def _models_and_close(
         self,

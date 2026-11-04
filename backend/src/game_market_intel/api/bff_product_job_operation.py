@@ -48,6 +48,7 @@ from game_market_intel.services.owned_product_report_phases import (
     OwnedProductReportPhases,
 )
 from game_market_intel.services.owned_product_request import ProductStart
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.services.report_regeneration_intents import (
     RegenerationIntentBinding,
 )
@@ -104,7 +105,7 @@ class BffProductJobOperation:
 
     async def __call__(
         self, claim: ProductJobClaim, product: ProductStart, cancelled: Event
-    ) -> ProductPhaseProgress | None:
+    ) -> ProductPhaseProgress | ProductAccountingPause | None:
         self._check(claim, product, cancelled)
         command = claim.stored.command
         if product.automatic_plan is not None and product.automatic_plan.version in {
@@ -235,7 +236,7 @@ class BffProductJobOperation:
 
     async def _phased_report(
         self, claim: ProductJobClaim, product: ProductStart, cancelled: Event
-    ) -> ProductPhaseProgress | None:
+    ) -> ProductPhaseProgress | ProductAccountingPause | None:
         phases, strategy = self._report_phases, self._runtime.history.strategy
         command = claim.stored.command
         if (

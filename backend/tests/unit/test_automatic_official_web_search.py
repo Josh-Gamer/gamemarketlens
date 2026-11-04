@@ -129,10 +129,13 @@ def case(
     owner: int = 1,
     page_permission: CollectionPermission | None = None,
     assessed_budget: bool = False,
+    accounting_wait: bool = False,
 ) -> Case:
     raw = original(urls)
     root = JointReportExport.model_validate_json(raw)
     data = web_policy(comparisons=0).model_dump()
+    if accounting_wait:
+        data["official_web"]["accounting_wait"] = "official-web-accounting-wait-v1"
     if assessed_budget:
         for field in ("search_quote", "extract_quote"):
             data["official_web"][field]["budget_accounting"] = (

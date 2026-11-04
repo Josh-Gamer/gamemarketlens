@@ -558,16 +558,45 @@ Live826f886f; previous failures are preserved. The fresh A trial saved its Engli
 root and four commercial subjects with usable Wikidata/OpenCritic, but stopped
 before C because production had no independent paid-web receipt reader. The
 [bounded receipt connection](docs/project/report-content-and-source-capabilities.md#production-web-receipt-connection--november4)
-passed375 distinct focused checks and complete actual CI920 at d578af28. Exact
-account configuration, deployment and live owned posting remain open. A bounded
-search diagnostic also reproduced omitted phrase quotes in the query echo; its
-narrow compatibility repair passes203 related tests/typing/static checks and
-awaits material CI. Immediate and four-minute Logs reads did not find that new
-probe; the original production call now has independently matched one-credit
-usage, but no closed-task posting was performed. Do not infer immediate Logs
-availability or discard either unknown-risk record. Decide the bounded accounting
-recovery path before another full C trial. A/B revision24/queue40 and disabled
-C allocations remain restored; C formal/quality/reading acceptance is open.
+passed375 distinct focused checks and complete actual CI920 at d578af28. The
+narrow query-echo correction also passed203 related checks, complete CI921 and
+automatic Live a80542bd; independent readiness204/no-store passed. Saved-report
+rereading needs fresh authentication. Explicit account configuration and owned
+posting remain open. A separately bounded final Logs read matched both searches;
+the new diagnostic's USD0.008 is recorded as conservative consumption with actual
+USD unknown. The production call's USD0.008 remains held, with no fabricated old
+worker or closed-task posting. Delayed Logs, not a missing successful response,
+now require a durable accounting handoff before another full C trial.
+The delayed-accounting draft includes SC49 installation, independent lookup
+scheduling, application lifetime wiring and a distinct source-usage waiting status.
+The linked owner records the frozen catalog/ACL proofs, corrected phase/RLS/
+retained-origin defects and original failures. Workflow11 now passes all seven
+simulated model stages, saved reopening, owner isolation and independent fees/
+success counts. One injected and one natural renewal failure recover before the
+same worker's last confirmed lease expires, with no unexpected takeover or duplicate
+dispatch; this is bounded safety evidence, not zero-error availability. Exact
+workflow8 blockers and the tool-interrupted workflow10 remain separately recorded.
+Whole-process lookup-loss recovery now passes with unchanged real lease/due times,
+no source recollection, two original/five resumed simulated stages and independent
+fee/count/save/isolation readback. Final frozen Alembic and all restricted consumer
+admissions also pass on the recorded SC49 hashes. A separate production-role
+window rehearsal preserves full hashes of104 permitted tables, including nonzero
+held/assessed counters, through rollback/commit/restore;29 RLS-inaccessible tables
+are explicitly omitted. The empty-queue fixture failure is retained and corrected.
+The prepared executor's23 gates pass and refuse an unfrozen commit before credential
+access. Budget recomputation retains9 calls/USD2.208772 maximum and derives8012
+seconds queue-plus-execution scope for the new opt-in; no old deadline is extended.
+All final task databases are stopped with evidence retained; a fresh Docker read
+confirms the engine responds with no running/paused containers. In the same Chrome
+20827 tab, user-established100%/200% three-language source-wait/status/keyboard
+checks and320/390/640-pixel reflow now pass. The premature fixture-switch batch
+is retained as not passed; actual polled/explicitly queried states provide the
+replacement evidence. Both zoom states retain separate in-page receipts, with
+no horizontal overflow or console errors. Material Git/CI and compatible Live
+remain next; no production migration or activation is claimed.
+Frontend81 protocol/recovery checks and typecheck pass. Do not start another paid
+C trial until delayed-accounting recovery is verified. Production remains restored
+A/B revision24/queue40, C allocations disabled; no live operation in this batch.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;

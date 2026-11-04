@@ -21,6 +21,9 @@ from game_market_intel.services.official_web_runtime_receipts import (
     BoundedOfficialWebReceipts,
 )
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
+from game_market_intel.services.owned_event_accounting_wait import (
+    OwnedEventAccountingWait,
+)
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
 from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
 from game_market_intel.services.owned_product_completion import (
@@ -56,6 +59,7 @@ def build_news_report_phases(
     *,
     commercial_enabled: bool = False,
     official_web_enabled: bool = False,
+    accounting_wait_enabled: bool = False,
     on_change: Callable[[], None],
 ) -> OwnedProductReportPhases | None:
     controlled = config.controlled_research
@@ -81,6 +85,10 @@ def build_news_report_phases(
         or factories.joint_synthetic != (web_transport is not None)
     ):
         raise RuntimeError("Official-web application resources are unavailable.")
+    if accounting_wait_enabled and (
+        not official_web_enabled or config.official_web_log_account_sha256 is None
+    ):
+        raise RuntimeError("Web accounting wait resources are unavailable.")
     executor = BffWorkerExecutor()
     commercial = (
         build_commercial_phase(config, factories, factory, executor, gate)
@@ -128,6 +136,11 @@ def build_news_report_phases(
         transport=transport() if transport is not None else None,
         clock=factories.utc_clock,
         web=web,
+        accounting_wait=(
+            OwnedEventAccountingWait(factory, executor, clock=factories.utc_clock)
+            if accounting_wait_enabled
+            else None
+        ),
     )
     sources = OwnedProductSourcePhases(
         jobs.phases, competition, news, executor, commercial=commercial

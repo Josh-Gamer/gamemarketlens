@@ -62,6 +62,19 @@ describe("durable task wire and recovery", () => {
     expect(jobStatusGuard(JOB_ID)({ ...partial, reading_outcome: "success" })).toBe(false);
     expect(jobStatusGuard(JOB_ID)({ ...partial, reading_outcome: null })).toBe(false);
   });
+  it("accepts source-accounting waits only on a coherent existing report task", () => {
+    const waiting = { ...syntheticJob("recovering"), waiting_for: "source_accounting" };
+    expect(jobStatusGuard(JOB_ID)(waiting)).toBe(true);
+    const { operation: _operation, status_url: _url, ...job } = waiting;
+    expect(jobListGuard({ operation: "research_job_list", available: true, jobs: [job] })).toBe(true);
+    for (const change of [
+      { waiting_for: null }, { waiting_for: "source" }, { state: "processing" },
+      { kind: "translation" }, { cancellation_requested_at: "2026-10-18T10:02:00Z" },
+      { execution_started_at: null, execution_deadline: null, phase: null },
+      { reading_outcome: "outputs_received" }, { provider_request_id: "private" }
+    ]) expect(jobStatusGuard(JOB_ID)({ ...waiting, ...change })).toBe(false);
+    expect(jobStatusGuard(JOB_ID)(syntheticJob("recovering"))).toBe(true);
+  });
   it("separates a never-processed submission from an existing task and never retries automatically", async () => {
     const busy = { data: { operation: "research_submission_busy", processed: false },
       warnings: [], errors: [{ code: "research_submission_busy" }] };

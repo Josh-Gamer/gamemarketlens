@@ -183,6 +183,9 @@ class UniformOfficialWebPolicy(Closed):
     )
     search_quote: WebSupplierQuote
     extract_quote: WebSupplierQuote
+    accounting_wait: Literal["official-web-accounting-wait-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def same_supplier_account(self) -> Self:
@@ -475,6 +478,9 @@ class UniformResearchPolicy(Closed):
                 source_reservations=self.official_web.reservations
                 if self.official_web
                 else (),
+                official_web_accounting_wait=self.official_web.accounting_wait
+                if self.official_web
+                else None,
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
         revised_timing = self.version in {

@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v48-continuing-web":
+    if profile == "gml-security-v49-web-wait":
+        from game_market_intel.storage.postgresql import official_web_wait_catalog
+
+        official_web_wait_catalog.admit_web_wait_catalog(connection)
+    elif profile == "gml-security-v48-continuing-web":
         from game_market_intel.storage.postgresql import (
             continuing_web_allowance_catalog,
         )

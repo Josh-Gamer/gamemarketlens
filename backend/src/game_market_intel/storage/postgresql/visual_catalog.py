@@ -81,6 +81,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v46-commercial-product'::text",
         "SELECT 'gml-security-v47-official-events'::text",
         "SELECT 'gml-security-v48-continuing-web'::text",
+        "SELECT 'gml-security-v49-web-wait'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import secrets
@@ -134,6 +135,9 @@ from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.model_execution_admission import (
     BoundModelExecution,
+)
+from game_market_intel.storage.postgresql.official_web_wait_store import (
+    PostgresqlOfficialWebWaitStore,
 )
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     admit_password_receiver,
@@ -355,6 +359,7 @@ class BffApplicationResources:
             raise ValueError("PDF render configuration is invalid.")
         self._entered = False
         self._queue_store: PostgresqlProductJobWorkerStore | None = None
+        self._web_wait_store: PostgresqlOfficialWebWaitStore | None = None
         self._queue_worker: BffProductJobWorker | None = None
         self._queue_revalidate: Callable[[UUID], None] | None = None
         self._continuation: BffReportContinuationRuntime | None = None
@@ -399,10 +404,19 @@ class BffApplicationResources:
         failed = False
         stage = "database acquisition"
         automatic_recovery: AutomaticModelRecovery | None = None
+        application_loop = asyncio.get_running_loop()
 
         def recovery_changed() -> None:
             if automatic_recovery is not None:
                 automatic_recovery.changed()
+
+        def product_changed() -> None:
+            def wake() -> None:
+                if self._queue_worker is not None:
+                    self._queue_worker.changed()
+                recovery_changed()
+
+            application_loop.call_soon_threadsafe(wake)
 
         try:
             engines: list[Engine] = []
@@ -451,6 +465,20 @@ class BffApplicationResources:
                         self._news_product_schema and self._commercial_product_schema
                     ):
                         raise RuntimeError("Official-web predecessors are unavailable.")
+                    if (
+                        "official_web_accounting_wait" in capabilities
+                        and config.product_queue_enabled
+                        and config.official_web_log_account_sha256 is not None
+                    ):
+                        if not self._official_web_product_schema:
+                            raise RuntimeError(
+                                "Web accounting predecessor unavailable."
+                            )
+                        self._web_wait_store = PostgresqlOfficialWebWaitStore(
+                            engine,
+                            clock=self._factories.utc_clock,
+                            on_change=product_changed,
+                        )
                     if config.product_queue_enabled:
                         if "product_queue" not in capabilities:
                             raise RuntimeError("Product queue migration is required.")
@@ -963,6 +991,7 @@ class BffApplicationResources:
                         self._source_gate,
                         commercial_enabled=self._commercial_product_schema,
                         official_web_enabled=self._official_web_product_schema,
+                        accounting_wait_enabled=self._web_wait_store is not None,
                         on_change=recovery_changed,
                     )
                 products = BffProductRuntime(
@@ -1051,6 +1080,7 @@ class BffApplicationResources:
         finally:
             self._history = None
             self._queue_store = None
+            self._web_wait_store = None
             self._prepared_visual = None
             self._cost_admission = None
             self._joint_sources = None
@@ -1373,15 +1403,33 @@ class BffApplicationResources:
             clock=self._factories.utc_clock,
             revalidate=self._queue_revalidate,
         )
+        web_wait = None
+        if self._web_wait_store is not None and products.report_phases is not None:
+            from game_market_intel.api.bff_web_accounting_runtime import (
+                build_web_accounting_background,
+            )
+
+            web_wait = build_web_accounting_background(
+                self._config, self._factories, self._web_wait_store
+            )
         self._queue_worker = worker
         try:
             worker.start()
+            if web_wait is not None:
+                web_wait.start()
             if self._observation is not None:
                 self._observation.product_queue_started()
             yield worker
         finally:
             try:
-                await await_owned(worker.aclose, check_cancelled=False)
+                try:
+                    if web_wait is not None:
+                        try:
+                            await await_owned(worker.quiesce, check_cancelled=False)
+                        finally:
+                            await await_owned(web_wait.aclose, check_cancelled=False)
+                finally:
+                    await await_owned(worker.aclose, check_cancelled=False)
             finally:
                 self._queue_worker = None
 

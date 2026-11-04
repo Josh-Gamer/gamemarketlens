@@ -92,6 +92,9 @@ from game_market_intel.storage.postgresql.official_web_credits import (
 from game_market_intel.storage.postgresql.official_web_owned import (
     PostgresqlOfficialWebCollectionRepository,
 )
+from game_market_intel.storage.postgresql.official_web_wait_repository import (
+    PostgresqlOfficialWebWaitRepository,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -574,6 +577,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlOfficialWebCollectionRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def official_web_wait(self) -> PostgresqlOfficialWebWaitRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlOfficialWebWaitRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

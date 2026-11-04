@@ -24,6 +24,7 @@ from game_market_intel.services.owned_product_phase import (
     ProductPhaseProgress,
 )
 from game_market_intel.services.owned_product_request import ProductStart
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -63,7 +64,7 @@ class OwnedProductSourcePhases:
         cancelled: Callable[[], bool],
         check: Callable[[], None],
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
-    ) -> ProductSourcesReady | ProductPhaseProgress:
+    ) -> ProductSourcesReady | ProductPhaseProgress | ProductAccountingPause:
         execution = product.automatic_plan
         if (
             execution is None
@@ -323,6 +324,9 @@ class OwnedProductSourcePhases:
                 check=active,
                 on_response=on_response,
             )
+            if isinstance(published, ProductAccountingPause):
+                published.require_pause(claim, execution)
+                return published
             after = published.progress
             continued(progress, after)
             if (

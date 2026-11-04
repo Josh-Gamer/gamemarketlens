@@ -64,7 +64,9 @@ def verify(
     status_reader=None,
     expected_subjects=2,
     continuing_web=False,
+    accounting_wait=False,
 ):
+    assert not accounting_wait or (assessed_web_budget and continuing_web)
     assert expected_subjects in (2, 4)
     assert expected_subjects == 2 or (cases == ["normal"] and assessed_web_budget)
     assert not assessed_web_budget or verified_web_receipts
@@ -107,6 +109,7 @@ def verify(
                 official_web=official_web,
                 verified_web_receipts=verified_web_receipts,
                 continuing_web=continuing_web,
+                accounting_wait=accounting_wait,
                 wikidata_fixture=wiki,
             )
         )
@@ -115,6 +118,7 @@ def verify(
             resources,
             assessed_budget=assessed_web_budget,
             continuing_web=continuing_web,
+            accounting_wait=accounting_wait,
         )
     else:
         activate_commercial(resources, countries=countries)

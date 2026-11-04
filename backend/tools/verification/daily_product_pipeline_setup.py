@@ -145,9 +145,11 @@ def prepare(
     commercial_product=False,
     official_web=False,
     official_web_receipts=None,
+    accounting_wait=False,
 ):
     assert type(product_queue) is bool and type(commercial_product) is bool
     assert type(official_web) is bool and (not official_web or commercial_product)
+    assert type(accounting_wait) is bool and (not accounting_wait or official_web)
     assert capacity_accounts in (None, 20, 50, 100)
     source_requests = (
         30 * capacity_accounts
@@ -268,6 +270,8 @@ def prepare(
         values["GMI_BFF_GAMALYTIC_API_KEY"] = "synthetic-commercial-key"
     if official_web:
         values["GMI_BFF_TAVILY_API_KEY"] = "synthetic-web-key"
+    if accounting_wait:
+        values["GMI_BFF_TAVILY_LOG_ACCOUNT_SHA256"] = "4" * 64
     if visual_fixture is not None or all_accounts:
         values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
         values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"

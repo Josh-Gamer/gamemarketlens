@@ -2192,6 +2192,8 @@
   "Processing": "處理中",
   "Confirmation needed": "需要確認",
   "Recovering saved work": "正在恢復已儲存進度",
+  "Waiting for source usage confirmation": "等待來源用量確認",
+  "Waiting for source usage confirmation. Saved work is retained. You can leave this page and return later; do not submit the request again.": "正在等待來源用量確認。已儲存的內容會保留。可以離開此頁，稍後回來查看；請勿重複提交。",
   "Partially completed": "部分完成",
   "Waiting time expired": "等待已逾時",
   "Report research": "報告研究",

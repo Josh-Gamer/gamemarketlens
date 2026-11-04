@@ -13,6 +13,9 @@ from uuid import UUID
 import pytest
 
 from game_market_intel.daily_product_usage import ProductExecutionBinding
+from game_market_intel.product_job_execution import ProductJobExecution
+from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
+from game_market_intel.research_reports.event_model_input import PreparedEventInput
 from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionObservation,
@@ -28,6 +31,9 @@ from game_market_intel.research_reports.news_review import (
 )
 from game_market_intel.research_reports.official_web_accounting import (
     OfficialWebCollectionRecord,
+)
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
 )
 from game_market_intel.research_reports.official_web_daily import (
     apply_official_web_journal,
@@ -113,6 +119,19 @@ def fixture(
         raw, search=settle(raw.search), extraction=settle(raw.extraction)
     )
     value = prepared(p, collected, usable=source != "web")
+    return publication_fixture(p, value, rejected=rejected)
+
+
+def publication_fixture(
+    p: Probe,
+    value: PreparedEventInput,
+    *,
+    rejected: bool = False,
+    before: AutomaticNewsInput | None = None,
+    worker: ProductJobExecution | None = None,
+    accounting_wait: OfficialWebAccountingWait | None = None,
+) -> Fixture:
+    """Reuse the same synthetic model/publication proof after either input path."""
     model = value.model_binding(UUID(int=300), now=p.now())
     finished = p.now() + timedelta(seconds=2)
     events = tuple(candidate(row, f"event-{i}") for i, row in enumerate(value.records))
@@ -150,7 +169,7 @@ def fixture(
         clock=lambda: finished,
         check=lambda: None,
     )
-    after = p.attempt
+    after = before.attempt if before is not None else p.attempt
     for row in value.web:
         after = apply_official_web_journal(
             after, row, policy_sha256=p.execution.policy.sha256, now=p.now()
@@ -194,15 +213,16 @@ def fixture(
         completed_at=finished,
     )
     evidence = EventSaveEvidence(
-        before=p.captured,
+        before=before or p.captured,
         policy=p.execution.policy,
         quote=p.quote,
         checkpoint=p.checkpoint,
-        worker=p.worker,
+        worker=worker or p.worker,
         journal=value.journal,
         projections=value.projections,
         web=value.web,
         completion=completion,
+        accounting_wait=accounting_wait,
     )
     return Fixture(saved, evidence, p)
 

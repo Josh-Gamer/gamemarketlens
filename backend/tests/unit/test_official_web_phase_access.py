@@ -64,14 +64,22 @@ PREDECESSORS = (
 
 
 @pytest.mark.parametrize("comparisons", [0, 3])
+@pytest.mark.parametrize("accounting_wait", [False, True])
 @pytest.mark.parametrize("kind", ["research", "news", "strategy", "translation"])
 def test_model_phase_conserves_web_holds_and_all_future_time(
-    comparisons: int, kind: ExecutionKind
+    comparisons: int, kind: ExecutionKind, accounting_wait: bool
 ) -> None:
-    plan, _, _ = sample(
-        current_policy(comparisons=comparisons, ongoing=True, included=False),
-        translated=True,
-    )
+    policy = current_policy(comparisons=comparisons, ongoing=True, included=False)
+    if accounting_wait:
+        assert policy.official_web is not None
+        policy = policy.model_copy(
+            update=dict(
+                official_web=policy.official_web.model_copy(
+                    update=dict(accounting_wait="official-web-accounting-wait-v1")
+                )
+            )
+        )
+    plan, _, _ = sample(policy, translated=True)
     attempt = product(plan)
     initial = checkpoint(plan)
     index = [row.phase for row in initial.inventory.phases].index(kind)

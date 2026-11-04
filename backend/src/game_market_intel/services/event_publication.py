@@ -19,6 +19,9 @@ from game_market_intel.research_reports.event_absence import (
 )
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_review import NewsEventArtifact
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
+)
 from game_market_intel.research_reports.saved_events import (
     EventJournalSeal,
     EventSaveEvidence,
@@ -49,6 +52,7 @@ def prepare_event_publication(
     quote: ProductJobQuote,
     checkpoint: ProductJobCheckpoint,
     worker: ProductJobExecution,
+    accounting_wait: OfficialWebAccountingWait | None = None,
 ) -> StoredEventSnapshot:
     """Full graph validation after capture closes, before the write transaction."""
     ledger = captured.ledger
@@ -66,6 +70,7 @@ def prepare_event_publication(
             projections=ledger.projections,
             web=captured.web,
             completion=completion,
+            accounting_wait=accounting_wait,
         )
         reviewed = SavedEventOutcome(
             collection=captured.collection,
@@ -91,6 +96,7 @@ def prepare_event_publication(
             projections=ledger.projections,
             web=captured.web,
             attempt=ledger.attempt,
+            accounting_wait=accounting_wait,
         )
         saved = SavedEventAbsence.capture(absence, now=ledger.captured_at)
         seal = saved.validate_creation(absence)
@@ -193,6 +199,7 @@ class DurableEventPublication(DurableNewsPublication):
         policy: UniformResearchPolicy,
         quote: ProductJobQuote,
         checkpoint: ProductJobCheckpoint,
+        accounting_wait: OfficialWebAccountingWait | None = None,
     ) -> PublishedEventPhase:
         async with self._lock:
             self._active()
@@ -219,6 +226,7 @@ class DurableEventPublication(DurableNewsPublication):
                     quote=quote,
                     checkpoint=checkpoint,
                     worker=worker,
+                    accounting_wait=accounting_wait,
                 )
             )
             return await self._executor.run(

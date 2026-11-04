@@ -136,7 +136,15 @@ def _phase_coverage_until(
     if commercial and budget.gamalytic_comparison_seconds:
         expected.append(("commercial_comparisons", budget.gamalytic_comparison_seconds))
     expected.extend(
-        (("news", budget.news_seconds + budget.official_web_seconds), ("strategy", 630))
+        (
+            (
+                "news",
+                budget.news_seconds
+                + budget.official_web_seconds
+                + budget.official_web_accounting_seconds,
+            ),
+            ("strategy", 630),
+        )
     )
     if any(stage.stage == "language" for stage in attempt.stages):
         expected.append(("translation", 630))

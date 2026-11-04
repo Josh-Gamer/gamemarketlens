@@ -62,6 +62,27 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
 }
 const completedCopy = "Request completed. Saved results are available.";
 
+it.each([
+  ["en", "Waiting for source usage confirmation. Saved work is retained. You can leave this page and return later; do not submit the request again.", "Waiting for source usage confirmation", "Recent requests", "Cancel this request", "Open saved report"],
+  ["zh-CN", "正在等待来源用量确认。已保存的内容会保留。可以离开此页，稍后回来查看；请勿重复提交。", "等待来源用量确认", "近期请求", "取消此请求", "打开已保存的报告"],
+  ["zh-TW", "正在等待來源用量確認。已儲存的內容會保留。可以離開此頁，稍後回來查看；請勿重複提交。", "等待來源用量確認", "近期請求", "取消此請求", "開啟已儲存的報告"]
+] as const)("recovers a source-accounting wait without dispatching in %s", async (language, message, label, recent, cancel, open) => {
+  const status = { ...syntheticJob("recovering"), report_id: REPORT, waiting_for: "source_accounting" as const };
+  const { operation: _operation, status_url: _url, ...job } = status;
+  const { fetcher } = setup(async () => response(status, 202), language, true, false, undefined,
+    async () => response({ operation: "research_job_list", available: true, jobs: [job] }));
+  expect(await screen.findByText(message)).toBeVisible();
+  fireEvent.click(screen.getByText(recent));
+  expect(screen.getByText(label, { exact: false, selector: "strong" })).toBeVisible();
+  expect(screen.getByRole("button", { name: cancel })).toBeEnabled();
+  expect(screen.getByRole("link", { name: open })).toHaveAttribute("href", "/reports/" + REPORT);
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+  const row = { requestId: ID, phase: "waiting" as const, status, reads: 1, failure: null };
+  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. No new research was started.");
+  expect(recoveryMessage({ ...row, status: { ...status, cancellation_requested_at: "2026-10-18T10:02:00Z" } }))
+    .toBe("Cancellation requested. Waiting for server confirmation; saved work and charges are retained.");
+});
+
 it.each(["en", "zh-CN", "zh-TW"] as const)("reads the existing task immediately after foreground authentication in %s", async language => {
   let finished = false, visible = true;
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visible ? "visible" : "hidden");

@@ -71,11 +71,21 @@ class PublicProductJob(JobRecord):
     closed_at: datetime | None
     cancellation_requested_at: datetime | None
     report_id: str | None = Field(pattern=r"^report-[0-9a-f]{12}$")
+    waiting_for: Literal["source_accounting"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent_public_state(self) -> Self:
         if not self.request_id.int:
             raise ValueError("Product request identity is unavailable.")
+        if self.waiting_for is not None and (
+            self.state != "recovering"
+            or self.kind != "report"
+            or self.cancellation_requested_at is not None
+            or self.execution_started_at is None
+        ):
+            raise ValueError("Product accounting wait differs from its live task.")
         for timestamp in (
             self.accepted_at,
             self.wait_deadline,

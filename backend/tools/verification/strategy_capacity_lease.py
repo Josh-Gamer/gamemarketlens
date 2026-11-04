@@ -13,14 +13,15 @@ from tools.verification.commercial_product_pipeline import save
 
 
 @contextmanager
-def observe_renewals(admin, output, *, inject=False):
+def observe_renewals(admin, output, *, inject=False, minimum_fence=1):
+    assert type(minimum_fence) is int and minimum_fence >= 1
     original_renew = PostgresqlProductJobWorkerStore.renew
     rows, blocked = [], []
     injected = False
 
     def renew(store, claim):
         nonlocal injected
-        forced = inject and not injected
+        forced = inject and not injected and claim.lease.fence >= minimum_fence
         injected = injected or forced
         fields = dict(
             request_id=str(claim.lease.request_id),

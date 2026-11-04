@@ -24,10 +24,7 @@ from game_market_intel.research_reports.automatic_news_inputs import AutomaticNe
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
-from game_market_intel.research_reports.event_model_input import (
-    _content_seal,
-    prepare_event_model_input,
-)
+from game_market_intel.research_reports.event_model_input import _content_seal
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
@@ -45,11 +42,17 @@ from game_market_intel.research_reports.official_web_accounting import (
     WebMoneyEvidence,
     WebReleaseReason,
 )
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
+)
 from game_market_intel.research_reports.official_web_budget import WebBudgetAssessment
 from game_market_intel.research_reports.official_web_daily import (
     apply_official_web_journal,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.recovered_event_input import (
+    prepare_retained_event_input,
+)
 from game_market_intel.research_reports.saved_news import (
     MAX_SAVED_NEWS_BYTES,
     NewsModelCompletion,
@@ -168,6 +171,7 @@ class EventSaveEvidence:
     projections: tuple[RetainedNewsProjection, ...]
     web: tuple[OfficialWebCollectionRecord, ...]
     completion: NewsCompletionInput
+    accounting_wait: OfficialWebAccountingWait | None = None
 
 
 class EventJournalSeal(Closed):
@@ -324,7 +328,7 @@ class SavedEventOutcome(Closed):
             ),
             None,
         )
-        prepared = prepare_event_model_input(
+        prepared = prepare_retained_event_input(
             before,
             saved.context,
             evidence.policy,
@@ -336,6 +340,7 @@ class SavedEventOutcome(Closed):
             search,
             extraction,
             now=saved.completed_at,
+            accounting_wait=evidence.accounting_wait,
         )
         prepared._current(saved.completed_at)
         if (

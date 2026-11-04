@@ -4,10 +4,12 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November4 UTC:** complete CI919-tested
-`826f886ffc825702e6b50f4beddda62331fa9055` reached automatic Live
-`dep-dbl6u9bm8hqs739r6m1g`. SC48/r6wa0079 and approved supplier keys remain;
-no migration was repeated. The revision23 trial saved a readable English root
+**Current C trial recovery — November4 UTC:** complete CI921-tested
+`a80542bd4830d85faab94271f94c2029624b4f65` reached automatic Live
+`dep-dbl9e72vcj2c738fpbpg`; independent readiness returned204/no-store at02:26:33UTC.
+The saved-report reread required fresh authentication and is NOT PASSED.
+SC48/r6wa0079 and approved supplier keys remain; no migration or configuration
+change was repeated. The earlier revision23 trial saved a readable English root
 and four commercial subjects, then stopped before C/model continuation because
 paid-web accounting was unverified. At01:21:10UTC independent recovery confirms
 continuing all-admitted A/B revision24/event35 and queue40 accepting/claiming:

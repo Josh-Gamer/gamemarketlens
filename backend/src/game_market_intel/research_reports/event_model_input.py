@@ -18,6 +18,7 @@ from game_market_intel.research_reports.automatic_news_inputs import AutomaticNe
 from game_market_intel.research_reports.automatic_news_phase import prepare_news_phase
 from game_market_intel.research_reports.automatic_official_web_search import (
     WEB_SEARCH_WINDOW_SECONDS,
+    PreparedOfficialWebSearch,
     prepare_official_web_search,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
@@ -102,11 +103,18 @@ class PreparedEventInput:
     authorization_reference: str
     prepared_at: datetime
 
-    def _current(self, now: datetime, *, require_records: bool = True) -> None:
+    def require_source_custody(self, now: datetime) -> None:
+        """Validate saved material only; this does not permit model work."""
         utc(now)
         if (
             now < self.prepared_at
-            or (require_records and not self.records)
+            or self.scope.context
+            != ProductExecutionContext(
+                self.journal.owner_user_id,
+                self.journal.attempt_id,
+                self.journal.request_sha256,
+            )
+            or any(row.binding.context != self.scope.context for row in self.web)
             or self.scope.news_binding_sha256 != self.journal.binding_sha256
             or self.scope.news_collection_sha256
             != fingerprint(self.journal.model_dump(mode="json"))
@@ -114,13 +122,21 @@ class PreparedEventInput:
             != tuple(sorted(_content_seal(row) for row in self.web))
             or _records(self.journal, self.projections, self.web, now) != self.records
             or any(
-                row.state == "finished"
-                and (
-                    (row.money is None and row.budget_assessment is None)
-                    or row.failure in {"web_permission", "web_request_rejected"}
-                )
+                row.state not in {"finished", "released"}
+                or row.updated_at > now
+                or row.failure in {"web_permission", "web_request_rejected"}
                 for row in self.web
             )
+        ):
+            raise ValueError("Event input is absent, changed or requires fee recovery.")
+
+    def _current(self, now: datetime, *, require_records: bool = True) -> None:
+        self.require_source_custody(now)
+        if (require_records and not self.records) or any(
+            row.state == "finished"
+            and row.money is None
+            and row.budget_assessment is None
+            for row in self.web
         ):
             raise ValueError("Event input is absent, changed or requires fee recovery.")
 
@@ -154,11 +170,52 @@ def prepare_event_model_input(
     *,
     now: datetime,
 ) -> PreparedEventInput:
-    """Compare source outputs to the original pre-collection captured input.
+    """Validate the original worker's uninterrupted collected source input."""
+    phase = checkpoint.current
+    if phase is None or not phase.started_at <= now < phase.deadline_at:
+        raise ValueError("Mixed event preparation requires the original active phase.")
+    discovered = prepare_official_web_search(
+        captured,
+        context,
+        current_policy,
+        quote,
+        checkpoint,
+        worker,
+        now=phase.started_at,
+    )
+    return rebuild_event_model_input(
+        captured,
+        context,
+        current_policy,
+        quote,
+        checkpoint,
+        discovered,
+        journal,
+        projections,
+        search,
+        extraction,
+        now=now,
+    )
 
-    Re-derivation at the stored start is historical comparison, not permission
-    to rerun either source. Model waiting uses the original complete C deadline.
-    A new lease/reauthentication still needs the durable recovery owner.
+
+def rebuild_event_model_input(
+    captured: AutomaticNewsInput,
+    context: ProductExecutionContext,
+    current_policy: UniformResearchPolicy,
+    quote: ProductJobQuote,
+    checkpoint: ProductJobCheckpoint,
+    discovered: PreparedOfficialWebSearch,
+    journal: NewsCollectionRun,
+    projections: tuple[RetainedNewsProjection, ...],
+    search: OfficialWebCollectionRecord | None,
+    extraction: OfficialWebCollectionRecord | None,
+    *,
+    now: datetime,
+) -> PreparedEventInput:
+    """Shared source comparison, never worker or model admission.
+
+    The entry owner must independently re-derive discovery against either the
+    current original worker or a sealed recovery origin. SQL repeats that proof.
     """
     utc(now)
     phase = checkpoint.current
@@ -179,16 +236,8 @@ def prepare_event_model_input(
         RetainedNewsProjection.model_validate_json(row.model_dump_json())
         for row in projections
     )
-    discovered = prepare_official_web_search(
-        captured,
-        context,
-        current_policy,
-        quote,
-        checkpoint,
-        worker,
-        now=phase.started_at,
-    )
     search = (
+        # Normalize source records after the entry owner checks their origin.
         OfficialWebCollectionRecord.model_validate_json(search.model_dump_json())
         if search is not None
         else None

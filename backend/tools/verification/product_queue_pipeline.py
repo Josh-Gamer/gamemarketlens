@@ -89,6 +89,7 @@ def prepare_queue(
     official_web=False,
     verified_web_receipts=False,
     continuing_web=False,
+    accounting_wait=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
@@ -96,6 +97,7 @@ def prepare_queue(
     assert type(verified_web_receipts) is bool
     assert not verified_web_receipts or official_web
     assert type(continuing_web) is bool and (not continuing_web or official_web)
+    assert type(accounting_wait) is bool and (not accounting_wait or continuing_web)
     assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
@@ -113,6 +115,7 @@ def prepare_queue(
         commercial_product=commercial_product,
         official_web=official_web,
         official_web_receipts=sources if verified_web_receipts else None,
+        accounting_wait=accounting_wait,
         wikidata_fixture=wikidata_fixture,
     )
     activate(resources, continuing=True, ordinary=True, timing=True, semantic=True)
@@ -147,8 +150,15 @@ def prepare_queue(
                     continuing_web_allowance_catalog as continuing,
                 )
 
+            if accounting_wait:
+                from game_market_intel.storage.postgresql import (
+                    official_web_wait_catalog as wait,
+                )
+
             revision = (
-                continuing.REVISION
+                wait.REVISION
+                if accounting_wait
+                else continuing.REVISION
                 if continuing_web
                 else event_product_catalog.REVISION
                 if official_web
@@ -161,7 +171,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if continuing_web:
+            if accounting_wait:
+                wait.admit_web_wait_catalog(connection)
+            elif continuing_web:
                 continuing.admit_continuing_web_catalog(connection)
             elif official_web:
                 event_product_catalog.admit_event_catalog(connection)

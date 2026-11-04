@@ -2290,8 +2290,10 @@ and outer typing interruption are preserved in web-accounting-handoff-20261104.
 No schema, permissions, budget, validator or UI bytes changed; prior native SQL
 and layout evidence is reused within scope. Full local suites are NOT RERUN —
 material CI owns them. Commit d578af28 passed complete actual CI920, including
-backend typing/tests/CLI and the required-step gate. Deployment, explicit account
-configuration and live owned posting remain unverified; it is not yet adopted.
+backend typing/tests/CLI and the required-step gate. Its automatic deployment
+passed; the query successor below also passed complete CI921 and automatic Live.
+Explicit account configuration and live owned posting remain unverified; the
+connection alone is not full accounting adoption.
 
 A separate bounded one-search diagnostic reproduced a query-echo mismatch: the
 provider omitted only the ASCII phrase quotes. The request still uses the exact
@@ -2312,8 +2314,287 @@ Logs documentation promises request records, not an immediate availability SLA.
 Do not claim the adapter alone resolves delayed receipts or start another full
 C trial before deciding the bounded accounting/recovery path. Safe counts/hashes
 and the closed probe scopes are in web-response-and-logs-20261104; no raw
-responses or keys are retained. Query compatibility still needs material CI.
-Production remains the restored A/B configuration; formal C acceptance is open.
+responses or keys are retained. Query compatibility passed complete actual CI921
+and automatic Live; independent readiness204/no-store also passed. Saved-report
+rereading encountered expired authentication and is NOT PASSED. Production
+remains the restored A/B configuration; formal C acceptance is open.
+
+A final separately scoped read at02:10:19UTC matched both exact request IDs to
+search/basic/one credit. For the operator diagnostic, the observed availability
+interval is later than the four-minute read and no later than the fifteen-minute
+read; one sample does not establish a supplier SLA or the underlying delay cause.
+The new probe now has an append-only USD0.008 conservative-consumption receipt,
+with actual USD unknown; its original hold evidence remains. No production
+journal, historical probe or closed-task hold was changed. All diagnostic readers
+ended; no paid replay or further log polling is scheduled.
+
+The remaining C blocker is a durable delayed-receipt handoff. Preserve the exact
+account/request/source/fee binding and the current requirement for independently
+matched credits before assessment/model continuation. Do not merely increase the
+HTTP timeout, keep an SQL/model/source permit while waiting, fabricate the old
+worker, or convert a missing receipt to zero. The bounded successor design is:
+
+- Finish and seal the already authorized one-shot source collections within
+  their original120/240-second clocks. Retain source outcomes independently.
+- If usage is not yet verifiable, persist a same-request accounting wait, keep
+  full risk/credit reservations and release product execution ownership only
+  after an acknowledged checkpoint. The saved root remains readable. No new
+  attempt, source call or model dispatch is created by a status read or restart.
+- Admit at most four key-scoped Logs reads for the same product at fixed due
+  points (initial, five, fifteen and twenty-five minutes), jointly matching its at
+  most two original source operations. Persist each attempted read before I/O;
+  a crash consumes that attempt. Keep existing body/row/request limits and
+  shared source scheduling. No automatic unbounded retry or paid collection.
+- A new versioned plan must explicitly reserve at most1800 additional seconds
+  for that accounting window; existing request/phase/session deadlines never
+  extend. Resume only after exact independent postings, a fresh execution fence
+  and current account/session/permission/budget checks. Retain the original
+  source/fee origin; a new worker does not acquire authority to recollect.
+- Expiry, cancellation, missing/conflicting/over-bound receipts and pending
+  actual-money postings retain risk and saved results. Show a specific waiting
+  or ended explanation, and keep incomplete outcomes out of full success.
+- Reuse the current single process and private PostgreSQL custody; no new service,
+  model allowance, monetary ceiling, production concurrency or public access.
+  Freeze the exact compatible schema/functions/ACL and independent readback
+  before adoption. Closed old requests require separately scoped completion
+  only, with audit, never resumption of cancelled model stages.
+
+The inactive local draft includes a bounded joint Logs reader, immutable
+wait/lookup records, collected-source seals and explicit plan arithmetic. The
+opt-in is the nested version accounting_wait=official-web-accounting-wait-v1,
+mirrored in the frozen automatic budget. Omission preserves old serialization
+and deadlines. It adds1800 seconds to new request/news-phase headroom, not the
+120/240-second collection clocks,270-second model cap, fee quote or call count.
+The successor SQL must derive the same budget at every admission/checkpoint;
+SC48's closed policy key list does not admit this field. No installer or runtime
+pause/resume path has been delivered or adopted.
+
+Local83 planning,49 source-custody and16 existing mixed-collection regressions
+pass, with14-file strict typing and lint. Earlier batch-reader144 and wait-record17
+checks remain scoped local evidence. Tests preserve fees/source seals, reject
+cross-owner or altered references, refuse missing response IDs, keep model
+admission blocked on unknown cost, and preserve model headroom. They do not prove
+SQL commit acknowledgement, restart/lease takeover, production posting or user
+status. Wait scheduling also avoids catch-up bursts after a late restart; claimed
+reads consume the bounded attempt even if their response is lost.
+
+The next local draft adds uninstalled SQL for sealed source/checkpoint recapture,
+separate finite lookup claims, completion-only credit/assessment wrappers and
+bounded expiry. Original account/request/fee bindings remain; the lookup never
+restores an old product worker. Owner-scoped SKIP LOCKED claims avoid waiting
+on unrelated accounts. Existing atomic fee commands still own risk/accounting.
+Scoped closure/source/plan tests58, claim tests12 and recovery transforms8 pass;
+these counts overlap earlier groups. Ten-file typing/lint passed before the last
+recovery guard and two uniqueness indexes. The original claim-fixture failures
+and duplicate-wakeup-transform failure remain with their corrections. The first
+Docker inspection timed out after15s; that failure remains recorded. The later
+owned-engine observation and native checks below supersede NOT RUN, without
+changing any production or runtime-adoption claim.
+
+The draft now also supplies short-transaction claim/fee stores and one bounded
+lookup using the existing shared Tavily scheduler. Its new SQL wrappers remain
+uninstalled: exact catalog admission is mandatory, no old worker/password scope
+is synthesized, and source concurrency/waiting limits are unchanged. Received
+credits survive queue-cleanup failure and cancellation; per-call independent
+readback precedes completion. Known overage or pending actual-money postings
+retain risk and known usage, rather than being treated as missing logs to poll.
+No actual USD is inferred and no full success is created.
+
+Latest store/scope checks45, lookup/fee checks23 and source transforms4 pass;
+these overlap prior groups. Strict typing/lint passed for the affected boundaries.
+Preserved failures include the oversized pytest parameter ID exceeding Windows'
+environment limit, a fixture missing the explicit assessment opt-in, nested
+asyncio fixture setup and corrected SQL literal/static issues. Payload sizes,
+product guards and assertions were retained. The process-only Docker observation
+was not engine proof. A subsequent native command completed successfully; the
+existing postgres:18.6 image then ran in labelled networkless1CPU/512MiB fixtures.
+No daemon/global-network change or dependency installation was needed.
+
+Native plan parity now passes24 Python/SQL cases, six invalid waits and two
+cross-version quote refusals, with independent zero task/plan/attempt readback.
+The first fixture lacked two NOLOGIN roles and rolled back; its correction is
+recorded. Actual wait tables/triggers pass55 checks for private ACL/RLS, original
+seals, finite ordinals, restart spacing, cancellation and immutable history. The
+first read exposed nullable completion times incorrectly passed to a strict time
+formatter; only those nullable projections were corrected. Five waits and seven
+lookup histories are independently retained. These are not complete migration,
+claim-scheduler or model-readiness proofs.
+
+Native journal/day/shared-budget completion exposed an unparenthesized SQL CASE
+and a mismatch between completion and dispatch expiry. Both are corrected in
+the inactive draft: the same unfinished lookup can acknowledge already-posted
+usage after its dispatch lease, while a reaper-completed/closed history cannot
+be rewritten. No fresh dispatch authority or original-worker impersonation is
+introduced. Source-scope/owner refusals, atomic rollback, original cancellation,
+same-revision replay, stale-write refusal and late acknowledgement execute
+against real journals and ledgers. A fixture selected a private helper under the
+runtime role and was corrected to its original-proof public interface; no grant
+was widened. Another fixture expected an old revision to replay after a later
+assessment; the product correctly rejected it.
+
+The final write batch stopped on its overly specific expected error text for
+pending actual money. The actual immutable-transition refusal was confirmed in
+the SQL condition, and the expectation corrected. Six read-only checks on that
+same retained database then passed: one100-unit assessment, one100-unit unknown
+hold, unchanged101-unit existing spend,175 total held including75 unrelated units,
+and a retained77-unit actual receipt still pending. Both products retain one
+attempt and zero full successes. These are synthetic nano-USD amounts. Seventeen
+additional checks include rolled-back reaper/late-ack and closed-wait fault
+injection plus independent unchanged ledger/history readback; counts overlap.
+The failed batch remains failed, with its valid cases and corrected readback
+identified separately; no full-write-batch rerun is claimed.
+
+Affected six-file lint/format and three runtime-module strict typing pass; the
+new completion verifier also passes strict typing. The101 affected wait/store/
+completion/lookup/source/recovery regressions pass. Earlier static invocation and
+local exact-edit dollar-literal failures remain recorded and corrected. Both
+active task databases stopped with exit0/no OOM; their data/logs and earlier
+failed fixtures remain. All used network=none and created no Docker network.
+Safe receipts stay in web-accounting-handoff-20261104; no provider/model or
+production operation occurred.
+
+Fresh-worker continuation now separates retained source origin from current
+execution permission. Pure reconstruction keeps the exact original session/worker/
+fence as data, requires the newer worker and current authorization, and refuses
+unposted source fees. Reviewed/rejected publication, no-evidence handling, saved
+readback and owner isolation pass114 affected checks. Fixture corrections preserve
+ordered fee revisions, an identifiable failed response and the original finite
+retention boundary; no source license was extended. A native33-check origin proof
+confirms the lookup cannot replace current execution settings, and rejects altered
+source identities, stale fences and cross-owner reads. Its parent/phase helpers
+are synthetic: it is not full model admission or full migration evidence.
+
+The draft carries an acknowledged accounting pause through the news/product
+coordinators, worker and application composition. Ready continuation uses retained
+sources and a fresh execution claim. An ambiguous commit, mismatched pause or
+missing posted fee cannot authorize continuation. The shared Tavily lane and
+bounded periodic Logs worker use no model permission; shutdown drains completion
+before closing database resources. Existing source/fee/model limits and old-policy
+routing remain. Component checks pass:91 handoff/pause/source,108 application,
+nine background and23 store cases (one assertion corrected in an eight-case
+rerun). Groups overlap; they are not full-workflow acceptance.
+
+SC49/r6wr0080 adds two private RLS tables and24 restricted functions, transforms19
+existing functions, and updates four password-admission helpers plus the version
+marker (24 existing definitions changed). No new login or direct runtime table
+grant. Final capture5 passes restricted installation, exact role/ACL/data rollback
+and plan parity. Full catalog fingerprint is
+418f83c6349cb8f9550c4dcbea6385b281ae1232bb7c3da0af2ada8183ee3f64;
+compact isa3a3f44de131283f4d735a9cd21ef1e15bc818e718ca3fd1f723b5bcaf20a448.
+The final frozen Alembic installation and actual runtime/password/operator
+consumer rerun also pass on these exact hashes: active migration refusal,
+transactional rollback/commit, unchanged business rows and existing ACLs, all
+three BFF logins, password receiver/checker, operator and narrow management
+admissions. The standalone runner's initial syntax failure occurred before any
+container/database operation; its corrected run and both stopped fixtures are
+preserved. Earlier catalog captures remain evidence only for their own bytes.
+
+Normal authenticated workflows exposed and repaired opt-in phase-budget parity,
+RLS owner context around the independent checkpoint read, ready-news continuation
+and retained-origin validation in both model-input readers. Old plans, source/model
+clocks, foreign-owner isolation and fee/response seals remain. Earlier failed
+workflows3/5/7 retain their lock/status failures; their causes are not inferred
+from later samples. Workflow8 completed all seven simulated model stages, save,
+reopen, isolation and accounting, but its two renewal timeouts did not pass the
+separate reliability gate. Its exact lock samples identify one blocker running
+daily_product_operation and one running capture_event_publication on the same
+account. No avoidable lock or authority defect has been demonstrated; timeouts and
+retry policy are unchanged.
+
+Workflow11 independently passes the bounded renewal-safety check: one forced
+owner-row conflict plus one natural renewal failure recover on the same second
+worker before its last confirmed lease expires. The two expected execution
+claims surround one accounting handoff; no lease expiry, unexpected takeover or
+duplicate dispatch occurs. Accepted renewals are3/5; end margins are28.314079/
+27.579888 seconds. All seven simulated stages finish; report-48ed7bc3e810 saves
+and reopens with owner isolation. Independent accounting confirms one attempt,
+one full success, USD0.000139700 fictional model spend, USD0.016 assessed supplier
+consumption, zero held risk/active executions and unknown actual supplier USD.
+One joint Logs read matches the two original source operations without recollection.
+This proves bounded recovery safety, not zero-error availability, production
+capacity or live supplier timing. Workflow10 was interrupted by a local tool
+kernel reset; its processing state/held risk, PostgreSQL logs and stopped database
+remain preserved, NOT PASSED. Workflow9 never started while Docker's existing
+engine was waking. No global settings or dependencies changed. All receipts and
+original failures remain together in web-accounting-handoff-20261104.
+
+The optional public waiting_for=source_accounting projection distinguishes an open
+receipt wait from interruption, cancellation and unreadable status. Backend29
+projection/model cases and frontend81 protocol/recovery cases pass, with TypeScript
+checking. User-established100% in the same Chrome20827 tab now passes three-language
+waiting/cancellation/completion/unreadable-state reading, light/dark presentation,
+keyboard saved-result navigation and focus return, plus320/390/640-pixel reflow.
+The initial rapid fixture switches retained a previously confirmed cancellation
+until normal polling; that batch is NOT PASSED and retained. Replacement evidence
+uses actual polled or explicitly queried results, including read-only recovery
+from unknown status. The fixture report is only a navigation placeholder, not a
+new report-content/PDF or live acceptance. The user subsequently set and confirmed
+200% in the same Chrome tab; in-page three-language/light-dark reading, unknown
+status/retry, cancellation, completion, saved-link navigation and keyboard focus
+also pass, with no horizontal overflow or console errors. CSS measurements are
+supporting evidence, not independent zoom proof. Receipts are ui-100-confirmed-states.json,
+ui-100-three-language-reflow.json and ui-200-confirmed.json in the same external
+evidence root. Source/model responses are fictional; no provider or production
+operation occurred.
+
+Workflow12 now passes whole-process loss after the first committed lookup and
+before its response. The separate process consumes that abandoned ordinal, waits
+for its real120-second lease and300.137414 seconds after completion, then uses
+one new Logs read. It performs no search/extract recollection and continues the
+same request84127802-abde-4e4f-9a5e-319df51077ab/report-2e16d84a8c6f: two original
+plus five resumed simulated model stages, owned reopening, cross-owner404 and
+independent one-attempt/one-success accounting pass. Spent139700nano and assessed
+16000000nano are retained, held/active are zero, actual supplier USD stays unknown.
+A pre-handoff renewal owner-row timeout is preserved; the final lifecycle has only
+the two expected claims and no expired/failed takeover. Its blocker is unknown;
+this process-loss proof does not replace workflow11's observed renewal-safety test.
+All three final fixtures are stopped with exit0/no OOM; data and logs remain, and
+no Docker network was created. No runtime deadlines were moved to accelerate proof.
+
+The SC49 window core now passes a separate restricted-role conservation rehearsal:
+close configured controls, roll back an exact upgrade, commit it, independently
+reread104 permitted tables, then restore original controls. Full-row hashes include
+assessed_units, unlike the earlier SC47 conversion-specific projection. Synthetic
+nonzero held8000000nano and assessed16000000nano survive unchanged; a one-unit
+assessed alteration is detected. These artificial sentinels prove conservation,
+not genuine supplier ledger consistency, which workflows11/12 cover separately.
+The29 RLS-inaccessible tables are explicitly omitted from this production-role
+fingerprint; the complete native catalog proof and normal saved-report readback
+remain separate. The first rehearsal stopped because its fresh queue had null
+capacity; normal operator configuration corrected only that fixture. Both databases
+are stopped, with failures/data/logs retained and no new network. The prepared
+window's23 gate checks pass; it rejects an unfrozen commit before credential access.
+
+Code-first compatibility is explicit: SC48 never receives the accounting-wait
+capability. Only admitted SC49 plus enabled queue and a verified configured Logs
+account composes its background worker; omission leaves existing A/B intact.
+Before adoption, finish real browser100%/200% acceptance, exact material CI and
+compatible automatic Live. Freeze that commit and current original controls, then
+use one30-minute SC48-to49 window: read-only admission/idle/fee preflight, close
+acceptance/claims/research, suspend the original service, atomic upgrade and fresh
+connection readback, resume health, restore original controls. Nonzero unknown
+risk is allowed and must survive exactly; no clearing or historical reclassification
+is a prerequisite. New wait tables must be empty. Roll back before commit; after
+commit retain SC49 and compatible code, disable new C work and safely drain/query
+existing tasks. Never replay an ambiguous commit or resume a closed old report.
+
+The next separately bounded C sample retains the approved one Celeste Chinese
+report plus at most two saved-language calls: seven initial/nine total model
+calls, USD1.698620 initial/USD2.208772 total protection,61 content and19 image
+requests, at most three PDFs/twelve saved reads, no automatic paid retry. Joint
+Logs are at most four for the product, replacing immediate per-source lookups.
+Pure recomputation of the frozen approved policies confirms execution4412->6212
+seconds; with the unchanged1800-second queue budget, admission needs8012 seconds
+of remaining trial scope. A fresh trial is at most four hours and distinct from
+formal all_admitted adoption; old permission/session/task deadlines are unchanged.
+Collection/model caps and call/risk inventory do not grow. Verify fresh session
+phase coverage, current supplier remaining allowance, exact Logs account/key
+binding, risk headroom and disabled-policy revision successors before configuration;
+append allowance history without resetting used requests. After the actual report,
+independently verify result/fee/count/source/image/language/PDF/owner isolation and
+reader usefulness before formal C activation. Prepared scope is not an opened
+window or successful live acceptance; closed historical tasks keep separate audited
+completion only. Standing migration/call authority applies without repeat approval.
 
 ### Title-field and recovery compatibility
 

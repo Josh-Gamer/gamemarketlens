@@ -10,6 +10,9 @@ from game_market_intel.daily_product_source import ProductSourceReservation
 from game_market_intel.research_reports.competition_budget import (
     CompetitionBudget,
 )
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    WEB_ACCOUNTING_WAIT_SECONDS,
+)
 
 
 class AutomaticProductBudget(BaseModel):
@@ -38,9 +41,17 @@ class AutomaticProductBudget(BaseModel):
     source_reservations: tuple[ProductSourceReservation, ...] = Field(
         default=(), max_length=2, exclude_if=lambda value: not value
     )
+    official_web_accounting_wait: Literal["official-web-accounting-wait-v1"] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
 
     @model_validator(mode="after")
     def exact_version(self) -> Self:
+        if (
+            self.official_web_accounting_wait is not None
+            and self.version != "automatic-product-v6"
+        ):
+            raise ValueError("Accounting wait requires the complete web budget.")
         sources = tuple(item.source for item in self.source_reservations)
         if (self.version == "automatic-product-v6") != bool(sources) or (
             sources and sources != ("official_web_search", "official_web_extract")
@@ -120,6 +131,16 @@ class AutomaticProductBudget(BaseModel):
         # Protocol ceiling only; neither a measured latency nor a fresh grant.
         return 270 if self.source_reservations else 0
 
+    @property
+    def official_web_accounting_seconds(self) -> int:
+        # Explicit opt-in is hashed into the new request. Historical budgets
+        # retain their exact bytes/deadlines; collection and model caps do not grow.
+        return (
+            WEB_ACCOUNTING_WAIT_SECONDS
+            if self.official_web_accounting_wait is not None
+            else 0
+        )
+
     def lease_seconds(self, kind: Literal["report", "translation", "strategy"]) -> int:
         if kind != "report":
             raise ValueError("Automatic planning applies only to a new report.")
@@ -128,6 +149,7 @@ class AutomaticProductBudget(BaseModel):
             + self.gamalytic_target_seconds
             + self.gamalytic_comparison_seconds
             + self.official_web_seconds
+            + self.official_web_accounting_seconds
         )
         if self.profiles + self.histories == 0:
             seconds = 1800 + self.strategy_model_seconds - 120

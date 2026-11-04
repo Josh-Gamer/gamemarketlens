@@ -19,9 +19,6 @@ from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.product_job_execution import ProductJobExecution
 from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
-from game_market_intel.research_reports.event_model_input import (
-    prepare_event_model_input,
-)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
@@ -31,10 +28,16 @@ from game_market_intel.research_reports.news_projection_custody import (
 from game_market_intel.research_reports.official_web_accounting import (
     OfficialWebCollectionRecord,
 )
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
+)
 from game_market_intel.research_reports.official_web_daily import (
     apply_official_web_journal,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.recovered_event_input import (
+    prepare_retained_event_input,
+)
 from game_market_intel.research_reports.saved_events import (
     MAX_SAVED_EVENTS_BYTES,
     SavedEventOutcome,
@@ -63,6 +66,7 @@ class EventAbsenceEvidence:
     projections: tuple[RetainedNewsProjection, ...]
     web: tuple[OfficialWebCollectionRecord, ...]
     attempt: ProductAttempt
+    accounting_wait: OfficialWebAccountingWait | None = None
 
 
 def verify_event_absence(
@@ -89,7 +93,7 @@ def verify_event_absence(
         (r for r in evidence.web if isinstance(r.binding.request, OfficialWebExtract)),
         None,
     )
-    prepared = prepare_event_model_input(
+    prepared = prepare_retained_event_input(
         before,
         evidence.worker.product,
         evidence.policy,
@@ -101,6 +105,7 @@ def verify_event_absence(
         search,
         extract,
         now=now,
+        accounting_wait=evidence.accounting_wait,
     )
     prepared._current(now, require_records=False)
     if prepared.records:

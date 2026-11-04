@@ -36,6 +36,8 @@ export function recoveryMessage(row: ProductRecovery): string {
       return "Cancellation requested. Waiting for server confirmation; saved work and charges are retained.";
     if (row.status.state === "processing" && row.status.execution_started_at === null)
       return "Request accepted. Preparing to begin processing.";
+    if (row.status.waiting_for === "source_accounting")
+      return "Waiting for source usage confirmation. Saved work is retained. You can leave this page and return later; do not submit the request again.";
     const message = PRODUCT_REQUEST_MESSAGES["research_product_" + row.status.state];
     if (message) return message;
   }
@@ -95,7 +97,8 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
         const unconfirmed = discovery.phase === "unavailable" || row?.phase === "unavailable";
         return <li key={job.request_id}>
           <strong><UiText text={KIND_LABELS[job.kind]} /> · {unconfirmed &&
-            <><UiText text="Last confirmed status:" /> </>}<UiText text={job.evidence_refusal ? "No usable evidence" : STATE_LABELS[job.state]} /></strong>
+            <><UiText text="Last confirmed status:" /> </>}<UiText text={job.evidence_refusal ? "No usable evidence" :
+              job.waiting_for === "source_accounting" ? "Waiting for source usage confirmation" : STATE_LABELS[job.state]} /></strong>
           <time dateTime={job.accepted_at}>{libraryTimeLabel(job.accepted_at, language, true)}</time>
           <Button type="button" disabled={!ready} onClick={() => {
             store.inspect(job.request_id);

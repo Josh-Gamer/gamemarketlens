@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 63
+    assert len(profiles) == 64
     for profile in profiles:
         selected = application_capabilities(profile)
         assert isinstance(selected, frozenset)
@@ -97,9 +97,17 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert application_capabilities(
         "gml-security-v48-continuing-web"
     ) == application_capabilities("gml-security-v47-official-events")
+    assert application_capabilities(
+        "gml-security-v49-web-wait"
+    ) == application_capabilities("gml-security-v48-continuing-web") | {
+        "official_web_accounting_wait"
+    }
+    for profile in profiles - {"gml-security-v49-web-wait"}:
+        assert "official_web_accounting_wait" not in application_capabilities(profile)
     for profile in profiles - {
         "gml-security-v47-official-events",
         "gml-security-v48-continuing-web",
+        "gml-security-v49-web-wait",
     }:
         assert "official_web_product" not in application_capabilities(profile)
 

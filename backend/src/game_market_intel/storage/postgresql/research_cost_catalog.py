@@ -211,6 +211,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v46-commercial-product",
         "gml-security-v47-official-events",
         "gml-security-v48-continuing-web",
+        "gml-security-v49-web-wait",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

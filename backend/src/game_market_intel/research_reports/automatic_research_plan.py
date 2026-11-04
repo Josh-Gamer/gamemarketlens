@@ -156,6 +156,9 @@ class AutomaticResearchPlan(Closed):
             source_reservations=self.policy.official_web.reservations
             if self.policy.official_web
             else (),
+            official_web_accounting_wait=self.policy.official_web.accounting_wait
+            if self.policy.official_web
+            else None,
         )
 
     @property

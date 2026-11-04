@@ -1,4 +1,4 @@
-"""Real SC47 consumer logins and private interface bounds; no activation."""
+"""Real SC47–SC49 consumer logins and private interface bounds; no activation."""
 
 from collections.abc import Callable
 from typing import Any, cast
@@ -47,16 +47,37 @@ from tools.verification.native_identity_pg import snapshot_data
 
 
 def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]:
+    from game_market_intel.storage.postgresql import official_web_wait_catalog as wait
+    from game_market_intel.storage.postgresql import (
+        official_web_wait_definitions as definitions,
+    )
     from game_market_intel.storage.postgresql.continuing_web_allowance_catalog import (
         CONTRACT as CONTINUING,
     )
     from game_market_intel.storage.postgresql.continuing_web_allowance_catalog import (
         admit_continuing_web_catalog,
     )
+    from game_market_intel.storage.postgresql.official_web_wait_schema import (
+        TABLES as WAIT_TABLES,
+    )
 
-    assert contract in {CONTRACT, CONTINUING}
-    continuing = contract == CONTINUING
-    admit_catalog = admit_continuing_web_catalog if continuing else admit_event_catalog
+    assert contract in {CONTRACT, CONTINUING, wait.CONTRACT}
+    continuing, waiting = contract == CONTINUING, contract == wait.CONTRACT
+    admit_catalog = {
+        CONTRACT: admit_event_catalog,
+        CONTINUING: admit_continuing_web_catalog,
+        wait.CONTRACT: wait.admit_web_wait_catalog,
+    }[contract]
+    functions = FUNCTIONS + (definitions.FUNCTIONS if waiting else ())
+    tables = TABLES + (WAIT_TABLES if waiting else ())
+    signatures = RUNTIME_SIGNATURES + (
+        definitions.RUNTIME_SIGNATURES if waiting else ()
+    )
+    flags = dict(
+        official_events=contract == CONTRACT,
+        continuing_web=continuing,
+        web_wait=waiting,
+    )
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)
     before = rows(admin)
@@ -78,15 +99,12 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         connection.row_factory = dict_row
         try:
             connection.execute("SET TRANSACTION READ ONLY")
-            admit_operator_administration_catalog(
-                connection, official_events=not continuing, continuing_web=continuing
-            )
+            admit_operator_administration_catalog(connection, **flags)
             _password_catalog(connection, contract)
             try:
                 admit_operator_administration_catalog(
                     connection,
-                    official_events=not continuing,
-                    continuing_web=continuing,
+                    **flags,
                     commercial_product=True,
                 )
             except ValueError as error:
@@ -123,13 +141,13 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         assert admit_product_job_catalog(connection) == contract
         assert admit_product_execution_catalog(connection) == contract
         admit_visual_catalog(connection, durable=True)
-        for signature, _definition in FUNCTIONS:
+        for signature, _definition in functions:
             allowed = connection.scalar(
                 text("SELECT has_function_privilege(current_user,:f,'EXECUTE')"),
                 {"f": "gmi." + signature},
             )
-            assert allowed is (signature in RUNTIME_SIGNATURES), signature
-        for table in TABLES:
+            assert allowed is (signature in signatures), signature
+        for table in tables:
             assert (
                 connection.scalar(
                     text(
@@ -140,7 +158,17 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
                 )
                 is False
             ), table
-        for signature in RUNTIME_SIGNATURES:
+        for signature in signatures:
+            if signature in {
+                "reconcile_official_web_accounting_waits()",
+                "next_official_web_accounting_lookup()",
+            }:
+                value = connection.scalar(text("SELECT gmi." + signature))
+                if signature == "reconcile_official_web_accounting_waits()":
+                    assert type(value) is int and value == 0
+                else:
+                    assert value is None
+                continue
             name, types = signature[:-1].split("(")
             statement = (
                 "SELECT gmi."
@@ -160,8 +188,8 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         admit_catalog(connection)
     assert rows(admin) == before
     passed.append(
-        f"{len(FUNCTIONS)} event function ACLs, {len(TABLES)} private tables, "
-        f"{len(RUNTIME_SIGNATURES)} unbound wrapper refusals; "
+        f"{len(functions)} event/wait function ACLs, {len(tables)} private tables, "
+        f"{len(signatures)} runtime interface bounds; "
         "job/fee/artwork admission and unchanged business rows"
     )
     return passed

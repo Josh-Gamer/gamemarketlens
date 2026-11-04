@@ -100,6 +100,7 @@ def admit_administration_principal(
         "gml-security-v46-commercial-product",
         "gml-security-v47-official-events",
         "gml-security-v48-continuing-web",
+        "gml-security-v49-web-wait",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -124,6 +125,7 @@ def admit_administration_principal(
         "gml-security-v46-commercial-product",
         "gml-security-v47-official-events",
         "gml-security-v48-continuing-web",
+        "gml-security-v49-web-wait",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

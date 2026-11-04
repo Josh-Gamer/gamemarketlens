@@ -135,7 +135,9 @@ def activate_events(
     expanded_input=False,
     full_scope=False,
     continuing_web=False,
+    accounting_wait=False,
 ):
+    assert not accounting_wait or (assessed_budget and continuing_web)
     assert not full_scope or (expanded_input and assessed_budget)
     prior = activate_commercial(resources)
     now = datetime.now(UTC)
@@ -200,6 +202,8 @@ def activate_events(
             },
         ),
     )
+    if accounting_wait:
+        data["official_web"]["accounting_wait"] = "official-web-accounting-wait-v1"
     if expanded_input:
         from game_market_intel.research_reports.strategy_capacity import (
             C_COST_VERSION,

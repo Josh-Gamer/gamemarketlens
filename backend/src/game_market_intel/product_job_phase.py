@@ -128,7 +128,11 @@ class ProductJobPhaseInventory(JobRecord):
         phases += [
             ProductPhaseTiming(
                 phase="news",
-                seconds=budget.news_seconds + budget.official_web_seconds,
+                seconds=(
+                    budget.news_seconds
+                    + budget.official_web_seconds
+                    + budget.official_web_accounting_seconds
+                ),
             ),
             ProductPhaseTiming(
                 phase="strategy", seconds=overhead + budget.strategy_model_seconds
