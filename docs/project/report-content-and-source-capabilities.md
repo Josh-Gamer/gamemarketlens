@@ -112,7 +112,7 @@ as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 | OpenCritic | Current bounded numeric aggregates, review counts/platforms and critic entries already serve reports. | Prefer time/source/disagreement coverage; evaluate date/popularity/blend samples, outlet/author context, URL matching and recent-review discovery. | Bounded combinations only. Popularity is not market share; old Swagger enums need current compatibility evidence; avoid repeating averages as new insight. |
 | Wikidata | Independent identity/alias and bounded profile evidence. | Retain necessary matching and supported background. | Identity alone is not substantive report evidence; deduplication must not remove independent verification. |
 | Steam News | Candidate C retains permitted official events, exact dates and source outcomes; production C is inactive. | Reuse the implemented independent saved-event reader and source-failure isolation for the operating timeline. | Wire compatibility is distinct from C product adoption; unknown/missing events are not evidence of no activity. |
-| Tavily | Bounded target discovery/extraction, one-use transport and saved Wikidata host selection have offline boundary evidence; exact SC47 application admission also passes in isolation. No production calls. | Discover attributable official updates and developer explanations. Search snippets/generated answers remain discovery only. | Durable account/request/lease, source/content rights, fee accounting, final automatic plan and real-content acceptance remain open. Host inclusion does not prove authorship or relevance. |
+| Tavily | Bounded target discovery/extraction, one-use transport and saved Wikidata host selection have offline boundary evidence; exact SC47 application admission also passes in isolation. The November4 trial dispatched one search with invalid-content projection and retained unknown cost; its missing production receipt connection is under repair below. | Discover attributable official updates and developer explanations. Search snippets/generated answers remain discovery only. | Durable account/request/lease, source/content rights, fee accounting, final automatic plan and real-content acceptance remain open. Host inclusion does not prove authorship or relevance. |
 | Gamalytic Starter | Purchased Starter; the retained14-request probe had6 success/8 Pro-only403. Three details, bounded list/stats and one header-path history succeeded. Candidate SC46 retains four qualified detail estimates and short descriptions with independent Web/PDF reading, exact evidence and source-failure isolation; the commercial reader has offline tests, PDF inspection and Chrome 100%/200% acceptance. Full C and production content acceptance remain open. | Scale/play-investment and country/language audience composition have bounded offline evidence, including the audience reader's user-confirmed100%/200% checks; live acceptance remains open. Eligible overlap metadata, qualified short-description fallback in the full workflow and static assets still need their applicable integration/acceptance. Evaluate upgrades against the final request demand and useful capability gaps; do not trim necessary evidence merely to fit Starter. | Unverified currency is withheld from monetary display. Preserve separate sales/players/owners/played-time semantics; refunds/netness, overlap denominator and historical intervals remain unknown. Description samples207–268characters are not full mechanics. playtimeData=true is Boolean;366history entries do not prove continuity/completeness. |
 | Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Place useful, nonrepetitive assets naturally in summary, experience and comparison. Generalize provider binding where justified. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
 
@@ -2235,10 +2235,11 @@ unchanged. All20 capacity/metering/reopen cases and scoped typing/Ruff/format pa
 An initial scoped typing run omitted the source search root; its output remains
 with the corrected exact-worktree search-path result. Full CI918 and its two
 failures are retained; later CLI/frontend/extension steps were not run, not passed.
-The correction requires a new actual CI result and automatic deployment before
-fresh bounded C acceptance. The prepared revision23 trial made one normal search
-and one identity preparation, but no model call or configuration write before
-this gate failed. Expired preflight/session evidence is not reused.
+The corrected826f886f passed complete CI919 (20,592 backend cases, four retained
+skips, both typing targets and CLI) and automatic Live dep-dbl6u9bm8hqs739r6m1g.
+The prepared revision23 trial made no model call or configuration write before
+that gate passed; expired preflight/session evidence was replaced. The fresh
+trial and its distinct accounting blocker are recorded below.
 
 Trial metadata and source/recovery receipts are in renewal-prompt-binding-20261104;
 REVIEW-NUMERIC-DIAGNOSIS corrects its earlier undetermined outcome snapshot. Local
@@ -2250,6 +2251,46 @@ The native foreground/background check was NOT RUN after a tool identification
 refusal. Separate reconciliation lock warnings remain unassigned; none is used
 as the cause of this model-output rejection. New calls use separately frozen
 bounds under the user's standing approval, never the closed trial window.
+
+### Production web receipt connection — November4
+
+After CI919/Live, A's normal Celeste request a3630dc3-ed4b-4d8b-96fc-617b5ed29427
+ran at01:16–01:17UTC under temporary revision23. It saved report-b1f0589d8be9 and
+four commercial subjects; Wikidata and OpenCritic both supplied usable evidence.
+Two model calls settled USD0.002881350, one attempt and zero full successes.
+C models, strategy, Chinese and artwork did not run. One Tavily search returned
+HTTP200/5752 complete bytes but projected web_response_invalid; extraction did
+not dispatch. Its USD0.008 remains unknown held risk. The precise invalid-content
+cause is not retained and remains unknown; do not infer an outage or changed query.
+
+Independent readback and A/B restoration passed; current controls belong to the
+[runtime baseline](runtime-baseline.md). The saved English root/commercial views
+remain readable. This closed trial is not C, translation, image or PDF acceptance.
+Safe receipts and the visible saved state are in renewal-login-ready-20261104.
+
+The production composition supplied no independent receipt reader. Thus the paid
+search had no verified credits/money/assessment, and PreparedEventInput correctly
+refused model admission. The missing integration is repaired without relaxing
+that fee guard: explicit GMI_BFF_TAVILY_LOG_ACCOUNT_SHA256 selects the independently
+verified account for the existing key-scoped Logs reader. It must match the
+original supplier quote; never derive deployment authority from request input.
+Configuration is optional for compatible A/B startup, but C preflight must require
+its exact verified account and Logs entitlement before enabling paid web work.
+Secrets remain deferred. Each finished collection gets at most one10s Logs read,
+no automatic retry, no source/model permit or SQL transaction across the wait.
+Only an independently matched receipt uses existing atomic credit posting and
+full-reservation budget assessment; actual USD remains unknown. Missing, delayed,
+conflicting or over-bound logs retain risk; session/fence/authority failures stop.
+
+375 distinct focused regressions pass, including ordinary failed content with
+a sole valid Steam source, missing-log hard stop, account mismatch, cancellation,
+fees and unchanged success counts. Five-file strict typing/Ruff/format pass.
+The diagnostic distribution/test-path mistakes, initial test typing/formatting
+and outer typing interruption are preserved in web-accounting-handoff-20261104.
+No schema, permissions, budget, validator or UI bytes changed; prior native SQL
+and layout evidence is reused within scope. Full local suites are NOT RERUN —
+material CI owns them. This repair still requires Git/CI/deployment, explicit
+configuration/readback and a fresh bounded trial; it is not yet adopted.
 
 ### Title-field and recovery compatibility
 

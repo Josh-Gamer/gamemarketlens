@@ -553,16 +553,16 @@ numeric-wording rejection; the [bounded correction](docs/project/report-content-
 passed CI917 and automatic Live after fixture typing and the frozen legacy prompt
 were corrected. Its next trial reached independent review, then exposed the same
 positional numeric guard in an individual reviewer reason. The source-bound review
-correction passes352 distinct focused cases, saved Web/PDF and fee/success
-checks, plus scoped typing/static checks. Actual CI918 stopped at two large-input
-fixture round-trip failures;20,590 cases passed and four existing skips remain.
-The shared fixture correction now passes all20 affected capacity/metering/reopen
-cases and scoped typing/static checks. New actual CI and automatic deployment
-remain required; no new model call or production configuration was made.
-Original results and settled fees are conserved. The runtime owner records A/B
-revision22, queue36 and disabled C allocations after independent restoration.
-C real quality/official-web/reading acceptance and formal enablement remain open;
-normal search does not erase the saved Wikidata gap or OpenCritic coverage limit.
+correction and large-input fixture repair passed complete CI919 and automatic
+Live826f886f; previous failures are preserved. The fresh A trial saved its English
+root and four commercial subjects with usable Wikidata/OpenCritic, but stopped
+before C because production had no independent paid-web receipt reader. The
+[bounded receipt connection](docs/project/report-content-and-source-capabilities.md#production-web-receipt-connection--november4)
+now passes375 distinct focused checks and affected typing/static checks; it needs
+material CI/deployment, exact account configuration and fresh live acceptance.
+A/B revision24/queue40 and disabled C allocations were independently restored.
+The new USD0.008 unknown hold is retained. Original results, settled fees and
+historical source gaps remain; C formal/quality/reading acceptance is open.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;

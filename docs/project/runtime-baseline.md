@@ -4,21 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November3 UTC:** complete CI917-tested
-`24b521e208db6232177ab867d8b1598268494b66` deployed automatically as
-`dep-dbl56lgae00c738f011g` at21:36:33UTC; readiness204 passed at21:37:16UTC.
-SC48/r6wa0079 and approved supplier keys remain; no migration was repeated.
-A's revision21 trial saved an English original and commercial snapshots before
-review-wording validation stopped continuation. Independent readback at21:47:55UTC
-confirms continuing all-admitted A/B revision22/event33 and queue36 accepting/
-claiming:20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and
-ordinary5/8/USD10 remain unchanged. Gamalytic and Tavily allocations are disabled
-revision10; C is not formally activated. All active/held/assessed counts are zero.
-This attempt settled four calls at USD0.006529825 with zero complete successes;
-prior settled and historical unknown fees are preserved. Readiness204/no-store
-passed again at21:49:20UTC. The
-[bounded trial and wording repair](report-content-and-source-capabilities.md#source-bound-event-wording--november3)
-owns the exact result, recovery, source gaps and remaining acceptance.
+**Current C trial recovery — November4 UTC:** complete CI919-tested
+`826f886ffc825702e6b50f4beddda62331fa9055` reached automatic Live
+`dep-dbl6u9bm8hqs739r6m1g`. SC48/r6wa0079 and approved supplier keys remain;
+no migration was repeated. The revision23 trial saved a readable English root
+and four commercial subjects, then stopped before C/model continuation because
+paid-web accounting was unverified. At01:21:10UTC independent recovery confirms
+continuing all-admitted A/B revision24/event35 and queue40 accepting/claiming:
+20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary
+5/8/USD10 remain unchanged. Gamalytic/Tavily allocations are disabled revision12;
+C is not formally activated. All active slots are zero. Two calls settled
+USD0.002881350; zero full successes. The Tavily USD0.008 unknown hold is retained,
+not cleared or reclassified as zero; assessed amount remains zero. The
+[web receipt connection](report-content-and-source-capabilities.md#production-web-receipt-connection--november4)
+owns the exact saved result, code gap, recovery and remaining acceptance.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

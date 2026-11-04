@@ -16,6 +16,9 @@ from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_news_runtime import build_news_report_phases
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.services.official_web_runtime_receipts import (
+    BoundedOfficialWebReceipts,
+)
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
 )
@@ -68,15 +71,21 @@ def test_invalid_or_absent_key_refuses_before_provider_access(
 @pytest.mark.parametrize("enabled", [False, True])
 @pytest.mark.parametrize("queued", [False, True])
 @pytest.mark.parametrize("receipts", [False, True])
+@pytest.mark.parametrize("configured_logs", [False, True])
 def test_application_shares_custody_and_scheduler_only_after_admission(
     admitted: bool,
     enabled: bool,
     queued: bool,
     receipts: bool,
+    configured_logs: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     probe = ResourceProbe(monkeypatch)
-    config = replace(configuration(enabled), product_queue_enabled=queued)
+    config = replace(
+        configuration(enabled),
+        product_queue_enabled=queued,
+        official_web_log_account_sha256="4" * 64 if configured_logs else None,
+    )
     capabilities = {
         "strategy",
         "trial",
@@ -139,15 +148,24 @@ def test_application_shares_custody_and_scheduler_only_after_admission(
                         == id(products.requests._factory)
                     )
                     assert web._gate is news._gate is owner._source_gate
-                    assert (web._accounting is not None) == receipts
+                    assert (web._accounting is not None) == (
+                        receipts or configured_logs
+                    )
                     if web._accounting is not None:
                         assert id(web._accounting._factory) == id(web._factory)
                         assert web._accounting._executor is web._executor
-                        assert (
-                            web._accounting._reader is factories.official_web_receipts
-                        )
-                        assert isinstance(factories.official_web_receipts, Mock)
-                        factories.official_web_receipts.read.assert_not_called()
+                        if receipts:
+                            assert (
+                                web._accounting._reader
+                                is factories.official_web_receipts
+                            )
+                            assert isinstance(factories.official_web_receipts, Mock)
+                            factories.official_web_receipts.read.assert_not_called()
+                        else:
+                            assert isinstance(
+                                web._accounting._reader, BoundedOfficialWebReceipts
+                            )
+                            assert web._accounting._reader._account == "4" * 64
                     assert web._executor is news._executor
                     assert web._clock is news._clock is factories.utc_clock
                     assert config.joint_key_source is not None

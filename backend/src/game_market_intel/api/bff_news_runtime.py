@@ -17,6 +17,9 @@ from game_market_intel.research_reports.model_queue import ModelQueue
 from game_market_intel.services.official_web_accounting_handoff import (
     OwnedOfficialWebAccounting,
 )
+from game_market_intel.services.official_web_runtime_receipts import (
+    BoundedOfficialWebReceipts,
+)
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
 from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
@@ -90,6 +93,15 @@ def build_news_report_phases(
     web = None
     if official_web_enabled:
         assert keys is not None
+        receipts = factories.official_web_receipts
+        if receipts is None and config.official_web_log_account_sha256 is not None:
+            receipts = BoundedOfficialWebReceipts(
+                account_sha256=config.official_web_log_account_sha256,
+                api_key=keys.official_web,
+                transport=web_transport,
+                clock=factories.monotonic_clock,
+                utc_clock=factories.utc_clock,
+            )
         web = OwnedOfficialWebPhase(
             factory,
             executor,
@@ -100,10 +112,10 @@ def build_news_report_phases(
                 OwnedOfficialWebAccounting(
                     factory,
                     executor,
-                    factories.official_web_receipts,
+                    receipts,
                     clock=factories.utc_clock,
                 )
-                if factories.official_web_receipts is not None
+                if receipts is not None
                 else None
             ),
             clock=factories.utc_clock,

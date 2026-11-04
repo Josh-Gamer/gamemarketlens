@@ -107,6 +107,7 @@ BFF_CONFIGURATION_KEYS = (
     "GMI_BFF_ITAD_API_KEY",
     "GMI_BFF_GAMALYTIC_API_KEY",
     "GMI_BFF_TAVILY_API_KEY",
+    "GMI_BFF_TAVILY_LOG_ACCOUNT_SHA256",
     JOINT_CONFIGURATION_KEY,
     TRIAL_CONFIGURATION_KEY,
     "GMI_BFF_OPENCRITIC_API_KEY",
@@ -360,6 +361,7 @@ class BffApplicationConfiguration:
     administration: AdministrationConfiguration | None = None
     product_queue_enabled: bool = False
     pdf_render_seconds: int = 12
+    official_web_log_account_sha256: str | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -458,6 +460,13 @@ def load_bff_application_configuration(
         if type(pdf_value) is not str or pdf_value not in {"12", "16"}:
             raise _invalid(field)
         pdf_render_seconds = int(pdf_value)
+        field = "GMI_BFF_TAVILY_LOG_ACCOUNT_SHA256"
+        log_account = source.get(field)
+        if field in source and (
+            type(log_account) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", log_account) is None
+        ):
+            raise _invalid(field)
         values: dict[str, str] = {}
         for field in tuple(INPUT_LIMITS)[1:]:
             if source.get("GMI_BFF_RESEARCH_MODE") in {
@@ -566,6 +575,7 @@ def load_bff_application_configuration(
             administration=administration,
             product_queue_enabled=queue_enabled,
             pdf_render_seconds=pdf_render_seconds,
+            official_web_log_account_sha256=log_account,
             saved_visual=visual,
             visual_keys=JointKeySource(source) if visual is not None else None,
             joint_key_source=(
