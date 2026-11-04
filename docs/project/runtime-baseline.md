@@ -4,9 +4,10 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November4 UTC:** complete CI926-tested
-`98989e43d0320da0829ea8335d488355209513b7` reached automatic Live
-`dep-dblm3prl550s73fbnapg` with independent readiness204. SC49/r6wr0080
+**Current C trial recovery — November4 UTC:** complete CI927-tested
+`363969851e7eb0612910e09664deef239de40eae` reached automatic Live
+`dep-dblnsf49v7es7390h9pg` with independent readiness204/no-store18:51:42UTC.
+SC49/r6wr0080
 is installed with independent catalog/ACL readback and original service restored.
 The bounded A trial saved a report, four commercial subjects and Chinese
 translation. Seven model calls settled USD0.031046350; one product attempt is
@@ -20,10 +21,11 @@ allocations are disabled revision14; C is not formally activated. All active
 product/model/source/recovery counts are zero. Global spent792108430nanoUSD,
 assessed0 and the historical8000000nanoUSD unknown hold are conserved.
 The [SC49 trial and reader follow-up](report-content-and-source-capabilities.md#sc49-trial-and-saved-reader-follow-up--november4)
-owns the exact receipts, source gaps and reader defect. A local correction passes
-independent read-only validation of the unchanged saved artifact; its full CI,
-hosted reading and actual PDF acceptance remain pending. That repair neither
-reclassifies partial success nor rewrites retained results or historical costs.
+owns the exact receipts, source gaps and reader repairs. Normal hosted Chinese
+reading now verifies the unchanged six findings and one excluded analysis;
+two actual PDF exports returned503. The bounded font/memory follow-up has local
+Linux and reader evidence, but its material CI/deployment and actual PDF are not
+yet accepted. No production limits, retained results or historical costs change.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

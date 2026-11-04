@@ -576,17 +576,16 @@ not exercise official-web accounting because Wikidata was unavailable. Original
 A/B and disabled C allocations are independently restored; the runtime baseline
 owns exact revisions and preserved historical unknown fees. C formal adoption
 and real delayed-Logs recovery remain open.
-The saved reader exposed two confirmed defects: C snapshots were incorrectly
-required to share the original report hash, and early language/projection reads
-could remain stale after server task completion. The candidate adds explicit
-retained-source bindings and a single owner-scoped read after terminal status;
-old A/B checks, selected revisions, permissions and fees remain unchanged.
-Focused backend/static checks and107 distinct frontend cases pass after a tamper
-fixture correction. Independent read-only replay of the actual unchanged saved
-artifact passes: six findings,19 evidence records and one preserved exclusion.
-No additional model/source call or production write was needed. Finish this
-coherent batch's full actual CI/deployment, then normal saved-page/PDF acceptance;
-do not treat the local replay as hosted acceptance or regenerate this report.
+The retained-binding and completed-read repair passed complete CI927/automatic
+Live36396985. Normal hosted Chinese reading confirms six findings and one saved
+exclusion, with unchanged owner/fee protections. Two actual PDF503s remain
+preserved; local follow-up reproduces missing Hangul and avoidable image/font
+memory copies. The coherent repair retains prior font metrics, exact JPEG and
+TrueType subset bytes, and all limits. Three large-image Linux samples pass;
+Windows timeout/cancellation follow-up passes after one preserved timing failure
+whose cause is unknown. Numeric-only trailing groups now retain subject/metric
+labels without changing stored proofs. Finish this batch's actual CI/deployment
+and re-export the existing report; no regeneration or production limit increase.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence is complete;
 reuse it. The Docker engine responded with no running/paused test containers.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with

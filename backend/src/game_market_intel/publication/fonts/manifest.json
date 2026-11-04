@@ -1,13 +1,15 @@
 {
-  "font_version": "gml-noto-sc-2.004-v1",
+  "font_version": "gml-noto-sc-2.004-hangul-v2",
   "source_commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
   "source_sha256": "d68bafcb48a2707749396aa12bbbd833cb70401f3a9a689fd2902c7e0d295964",
   "license": "SIL Open Font License 1.1",
   "fonts": [
     {
       "file": "GMLText-Regular.ttf",
-      "sha256": "ae0fcd4f77088a9ef42b681fd6730bbf165ab28ec38a4cbd08139425ff957239",
-      "bytes": 10596180,
+      "sha256": "a48982e8dfae297a9d2185641ff7d5f80096aee4ea1a974636e8ecbe3a819fb6",
+      "bytes": 12756036,
+      "source_path": "Sans/Variable/TTF/NotoSansCJKsc-VF.ttf",
+      "source_sha256": "990c807e79c25662a5a9ecf7f971baeb2bf2eab9a559e5ecf15cdfdb8561d21f",
       "weight": 400,
       "latin_subset": false
     },

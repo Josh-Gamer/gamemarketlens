@@ -2624,9 +2624,50 @@ artifact (SHA5a72a2738f2050f1b48b02228d629ae8e6adcf39fe57feb290d57ddcf9b78649).
 Candidate backend projection and actual frontend guards both pass: six findings,
 19 evidence records, three source bindings and one retained review_rejected
 exclusion. No provider/model call or production write ran for this repair.
-Its material CI, deployment, normal hosted reading and actual PDF export remain
-pending; local replay is not visual acceptance. The live sample did not exercise
+Material36396985 passed complete CI927 (41887354469) and automatic Live
+dep-dblnsf49v7es7390h9pg; independent readiness204/no-store passed18:51:42UTC.
+The normal saved Chinese page displays six findings, the one saved exclusion
+and its exact reader explanation. Two initial news/artwork503 reads recovered
+through the existing explicit query buttons, without source/model calls.
+Actual PDF attempts cc2a03e2 and dcfaf462 both returned503/pdf_unavailable at
+12.724s and20.080s. The first server trace shows completed ASGI output without
+application cancellation or disconnect; neither opaque response identifies its
+worker cause. No new downloaded PDF exists yet. The sample did not exercise
 official-web fallback/recovery or complete formal all-admitted C adoption.
+
+The bounded PDF follow-up independently reproduces missing Hangul glyph rejection
+in a synthetic language table; the actual saved source lists Korean's native
+name. The controlled regular font now retains all30,890 prior codepoints and
+horizontal metrics, adds modern Hangul/Jamo, and pins the42,420-codepoint output
+and its OFL upstream source. Its offline rebuild reproduces the exact digest.
+This is not universal-script support or permission to replace unknown glyphs.
+A separate Linux large-image simulation reproduces MemoryError with both old
+and expanded fonts. Direct embedding preserves sanitized JPEG bytes and avoids
+RGB decoding merely for cache identity; bounded glyph-table access preserves
+exact TrueType subsets without copying the entire glyf table. Paired byte checks
+retain image dimensions, duplicate-image reuse and missing-glyph rejection.
+No memory, CPU, concurrency, renderer or whole-export limit is increased.
+
+On the existing offline1CPU/2GiB image, three synthetic reports with three
+2.1-megapixel images (2,454,900 saved bytes) now export in6.147/7.780/7.135s
+for English/Simplified/Traditional,33/50/50 pages. Worker limits remain192MiB
+address space,15 CPU seconds and16s rendering/24s overall. Sampled child RSS
+peaks are180.9–181.6MB; these are sampled lower bounds, not Render capacity.
+RUSAGE_CHILDREN maxima include fork inheritance/cumulative history and are not
+used as isolated-worker RSS. All prior Linux failures remain in the bundle.
+Language tables, native names, appendix and cover were visually checked.
+
+The same repair makes numeric shortening clause-local: prose in an earlier
+sentence cannot strip subject/metric labels from a trailing numeric-only group.
+Natural inline labels stay compact; stored numeric proofs and values do not
+change.91 numeric/presentation checks pass.35 PDF/memory checks initially had
+34 passes and one Windows12s worker timeout; the instrumented same-input worker
+completed in2.733s, then the six affected memory/timeout/cancellation cases passed
+without limit changes. That single timing cause remains unknown, not a stability
+claim. The21 earlier font/audience/presentation cases, scoped type/lint/format,
+byte-preservation checks and deterministic rebuild pass. Corrected preparation/
+typing/locator failures are preserved. Final material CI/deployment and actual
+hosted PDF remain pending for this follow-up; no report regeneration is needed.
 
 Receipts are in the existing c-adoption-preparation-20261103/
 renewal-accounting-wait-20261104 bundle: adopt/restore-result, result-readback,

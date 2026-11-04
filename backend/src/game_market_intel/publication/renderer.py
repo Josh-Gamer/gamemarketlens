@@ -37,8 +37,10 @@ from game_market_intel.publication.commercial_layout import (
 from game_market_intel.publication.copy import publication_text
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
+from game_market_intel.publication.font_tables import bound_glyph_table
 from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.image_layout import BodyImageSlot, body_image
+from game_market_intel.publication.jpeg_image import image_reader
 from game_market_intel.publication.model import (
     MAX_PAGES,
     MAX_PDF_BYTES,
@@ -72,7 +74,9 @@ def _fonts() -> str:
         if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
             raise ValueError("Controlled PDF font integrity failed.")
         if name not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont(name, str(path)))
+            font = TTFont(name, str(path))
+            bound_glyph_table(font)
+            pdfmetrics.registerFont(font)
     return str(manifest["font_version"])
 
 
@@ -570,7 +574,7 @@ class _Layout:
         ratio = min(width / p.width, height / p.height)
         iw, ih = p.width * ratio, p.height * ratio
         self.canvas.drawImage(
-            ImageReader(io.BytesIO(image.data)),
+            image_reader(image),
             x + (width - iw) / 2,
             y + (height - ih) / 2,
             iw,

@@ -124,7 +124,47 @@ def test_inline_value_preserves_sentence_meaning_without_repeated_labels() -> No
         assert " · " in compact
 
 
-def test_observation_count_and_equivalent_dates_are_one_bound_fact() -> None:
+@pytest.mark.parametrize("separator", [". ", "。", "; ", "；", "! ", "？"])
+def test_trailing_numeric_group_keeps_labels_after_unrelated_prose(
+    separator: str,
+) -> None:
+    first = price()
+    second = NumericFact.model_validate(
+        {**first.model_dump(), "meaning": "regular_price", "value": Decimal("20")}
+    )
+    catalog = NumericCatalog(facts=(first, second))
+    wording = template(f"Saved conclusion{separator}{first.marker} {second.marker}")
+    before = catalog.model_dump_json()
+    proof = NumericWordingProof.bind(wording, catalog)
+    for language in LANGUAGES:
+        rendered = wording.render(catalog, language, detailed=False)
+        assert rendered == (
+            f"Saved conclusion{separator}"
+            + first.read(language, detailed=False)
+            + " "
+            + second.read(language, detailed=False)
+        )
+    # Existing stored proof/values stay exact; only reader shortening changes.
+    proof.validate_rendered(
+        catalog, {language: wording.render(catalog, language) for language in LANGUAGES}
+    )
+    assert catalog.model_dump_json() == before
+
+
+def test_inline_label_after_a_sentence_boundary_is_not_duplicated() -> None:
+    fact = price()
+    catalog = NumericCatalog(facts=(fact,))
+    wording = NumericTemplate(
+        en=f"Saved conclusion. The observed price is {fact.marker}.",
+        zh_cn=f"已保存结论。观察价格为{fact.marker}。",
+        zh_tw=f"已儲存結論。觀察價格為{fact.marker}。",
+    )
+    for language in LANGUAGES:
+        rendered = wording.render(catalog, language, detailed=False)
+        assert "USD 10.00" in rendered and "Celeste" not in rendered
+
+
+def test_bound_observation_count_preserves_equivalent_calendar_dates() -> None:
     fact = NumericFact.model_validate(
         {
             **price().model_dump(),

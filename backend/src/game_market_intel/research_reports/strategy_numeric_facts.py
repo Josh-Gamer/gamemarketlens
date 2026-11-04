@@ -673,15 +673,23 @@ class NumericTemplate(Closed):
             if Counter(refs) != expected or not set(refs) <= facts.keys():
                 raise ValueError("Numeric presentation changed fact references.")
         template = self.read(language)
-        has_prose = any(char.isalpha() for char in _MARKER.sub("", template))
 
-        def expand(match: re.Match[str]) -> str:
-            fact = facts[match[1] or match[2]]
-            if isinstance(fact, NumericFact):
-                return fact.read(language, detailed=detailed, inline=has_prose)
-            return fact.read(language, detailed=detailed)
+        def expand_clause(clause: re.Match[str]) -> str:
+            # Earlier prose cannot label a separate trailing group of numbers.
+            # Keep natural inline wording compact, but retain the typed subject
+            # and metric for standalone references in each sentence/clause.
+            text = clause[0]
+            has_prose = any(char.isalpha() for char in _MARKER.sub("", text))
 
-        rendered = _MARKER.sub(expand, template)
+            def expand(match: re.Match[str]) -> str:
+                fact = facts[match[1] or match[2]]
+                if isinstance(fact, NumericFact):
+                    return fact.read(language, detailed=detailed, inline=has_prose)
+                return fact.read(language, detailed=detailed)
+
+            return _MARKER.sub(expand, text)
+
+        rendered = re.sub(r"[^.!?。！？；;\n]+", expand_clause, template)
         if len(rendered) > 6000:
             raise ValueError("Rendered numeric wording exceeds the reader boundary.")
         return rendered
