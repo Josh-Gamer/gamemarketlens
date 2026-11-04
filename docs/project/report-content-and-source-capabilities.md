@@ -2289,8 +2289,31 @@ The diagnostic distribution/test-path mistakes, initial test typing/formatting
 and outer typing interruption are preserved in web-accounting-handoff-20261104.
 No schema, permissions, budget, validator or UI bytes changed; prior native SQL
 and layout evidence is reused within scope. Full local suites are NOT RERUN —
-material CI owns them. This repair still requires Git/CI/deployment, explicit
-configuration/readback and a fresh bounded trial; it is not yet adopted.
+material CI owns them. Commit d578af28 passed complete actual CI920, including
+backend typing/tests/CLI and the required-step gate. Deployment, explicit account
+configuration and live owned posting remain unverified; it is not yet adopted.
+
+A separate bounded one-search diagnostic reproduced a query-echo mismatch: the
+provider omitted only the ASCII phrase quotes. The request still uses the exact
+quoted title and host restrictions. Projection now accepts that one equivalent
+echo while rejecting changed title/keywords, an absent query, partial quotes and
+changed whitespace; returned candidates retain identity/host/extraction/replay guards.
+This explains the new diagnostic, not the earlier unretained response body.
+203 related projection/transport/accounting tests and affected typing/Ruff/format
+pass; unchanged SQL and reader proofs are reused. No extra model, extraction,
+image or production write occurred. Initial format/exact-edit diagnostics remain.
+
+The diagnostic reported one credit under USD0.008 maximum risk; actual USD is unknown.
+Its immediate Logs lookup and one later independent read did not contain the
+new request after four minutes. The later read independently matched the original
+production search to one credit, but did not post or release that closed task
+through a fabricated worker. Both unknown-risk records remain distinct. Existing
+Logs documentation promises request records, not an immediate availability SLA.
+Do not claim the adapter alone resolves delayed receipts or start another full
+C trial before deciding the bounded accounting/recovery path. Safe counts/hashes
+and the closed probe scopes are in web-response-and-logs-20261104; no raw
+responses or keys are retained. Query compatibility still needs material CI.
+Production remains the restored A/B configuration; formal C acceptance is open.
 
 ### Title-field and recovery compatibility
 

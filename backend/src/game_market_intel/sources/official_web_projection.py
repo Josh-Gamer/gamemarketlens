@@ -209,7 +209,10 @@ def project_web_search(
     body: bytes, request: OfficialWebSearch, retrieved_at: datetime
 ) -> WebSearchSnapshot:
     payload = _payload(body, WEB_SEARCH_BYTES)
-    if payload.get("query") != request.query:
+    # Tavily can omit the ASCII phrase delimiters in its echoed query. Accept
+    # only that exact representation of our bound request, never a rewritten
+    # title, keyword set or general punctuation/whitespace normalization.
+    if payload.get("query") not in (request.query, request.query.replace('"', "")):
         raise OfficialWebInvalid()
     candidates: list[WebCandidate] = []
     omissions: list[WebDiscoveryOmission] = []

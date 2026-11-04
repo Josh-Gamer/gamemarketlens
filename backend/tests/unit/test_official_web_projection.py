@@ -136,7 +136,56 @@ def test_scope_does_not_broaden_to_lookalike_subdomain_or_private_url(url: str) 
         web_url(url, search().scope.official_hosts)
 
 
+@pytest.mark.parametrize("omit_phrase_quotes", (False, True))
+def test_supplier_echo_keeps_bound_identity_and_host_scope(
+    omit_phrase_quotes: bool,
+) -> None:
+    request = search()
+    echo = request.query.replace('"', "") if omit_phrase_quotes else request.query
+    result = project_web_search(
+        wire(
+            {
+                "query": echo,
+                "results": [
+                    {"title": "Update", "url": "https://studio.example.com/news/1"},
+                    {"title": "Other game", "url": "https://other.example.com/news/1"},
+                ],
+            }
+        ),
+        request,
+        NOW,
+    )
+    assert result.request == request
+    assert result.request.parameters["query"] == request.query
+    assert result.request.scope.identity_sha256 == "a" * 64
+    assert len(result.candidates) == 1
+    assert result.candidates[0].evidence_eligible is False
+    assert result.omissions[0].reason == "outside_hosts"
+    assert result.extraction((0,)).search == request
+    assert WebSearchSnapshot.model_validate_json(result.model_dump_json()) == result
+
+
+@pytest.mark.parametrize(
+    "query",
+    (
+        "Different Game official updates developer announcements",
+        "Example Game unofficial updates developer announcements",
+        "Example Game official updates developer announcements site:other.example.com",
+        "Example Game official updates developer announcements ",
+        "Example  Game official updates developer announcements",
+        "ExampleGame official updates developer announcements",
+        '"Example Game official updates developer announcements',
+        None,
+        ["Example Game official updates developer announcements"],
+    ),
+)
+def test_supplier_query_changes_remain_rejected(query: object) -> None:
+    with pytest.raises(OfficialWebInvalid):
+        project_web_search(wire({"query": query, "results": []}), search(), NOW)
+
+
 def test_bad_candidates_and_duplicates_do_not_discard_valid_discovery() -> None:
+    """A query match does not promote malformed or out-of-scope results."""
     request = search()
     payload = {
         "query": request.query,

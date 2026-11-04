@@ -558,11 +558,16 @@ Live826f886f; previous failures are preserved. The fresh A trial saved its Engli
 root and four commercial subjects with usable Wikidata/OpenCritic, but stopped
 before C because production had no independent paid-web receipt reader. The
 [bounded receipt connection](docs/project/report-content-and-source-capabilities.md#production-web-receipt-connection--november4)
-now passes375 distinct focused checks and affected typing/static checks; it needs
-material CI/deployment, exact account configuration and fresh live acceptance.
-A/B revision24/queue40 and disabled C allocations were independently restored.
-The new USD0.008 unknown hold is retained. Original results, settled fees and
-historical source gaps remain; C formal/quality/reading acceptance is open.
+passed375 distinct focused checks and complete actual CI920 at d578af28. Exact
+account configuration, deployment and live owned posting remain open. A bounded
+search diagnostic also reproduced omitted phrase quotes in the query echo; its
+narrow compatibility repair passes203 related tests/typing/static checks and
+awaits material CI. Immediate and four-minute Logs reads did not find that new
+probe; the original production call now has independently matched one-credit
+usage, but no closed-task posting was performed. Do not infer immediate Logs
+availability or discard either unknown-risk record. Decide the bounded accounting
+recovery path before another full C trial. A/B revision24/queue40 and disabled
+C allocations remain restored; C formal/quality/reading acceptance is open.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;

@@ -92,8 +92,20 @@ class Probe:
         )
 
 
-def test_search_dispatch_and_observation_precede_result_and_cannot_replay() -> None:
+@pytest.mark.parametrize("omit_phrase_quotes", (False, True))
+def test_search_dispatch_and_observation_precede_result_and_cannot_replay(
+    omit_phrase_quotes: bool,
+) -> None:
     probe = Probe()
+    if omit_phrase_quotes:
+        probe.response = httpx.Response(
+            200,
+            json={
+                "query": search().query.replace('"', ""),
+                "results": [],
+                "usage": {"credits": 1},
+            },
+        )
     source = probe.source()
     result = asyncio.run(source.acquire())
     assert isinstance(result, WebSearchSnapshot)
