@@ -41,6 +41,7 @@ from game_market_intel.services.owned_product_report_phases import (
     OwnedProductReportPhases,
 )
 from game_market_intel.services.owned_product_request import ProductStart
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.services.research_report_execution import (
     InlineResearchReportExecutor,
 )
@@ -258,7 +259,9 @@ class Harness(Sources):
             raise PersistenceConflictError()
         self.success += 1
 
-    async def run_report(self) -> ProductPhaseProgress | None:
+    async def run_report(
+        self,
+    ) -> ProductPhaseProgress | ProductAccountingPause | None:
         return await self.report.execute(
             self.claim,
             self.product,

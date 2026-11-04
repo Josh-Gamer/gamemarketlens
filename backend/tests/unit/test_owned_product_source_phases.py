@@ -40,6 +40,7 @@ from game_market_intel.services.owned_product_source_phases import (
     OwnedProductSourcePhases,
     ProductSourcesReady,
 )
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.services.research_report_execution import (
     InlineResearchReportExecutor,
 )
@@ -269,7 +270,9 @@ class Harness:
             self.pause(self.state)
         return PublishedNewsPhase(cast(StoredNewsSnapshot, Mock()), self.state)
 
-    async def run(self) -> ProductSourcesReady | ProductPhaseProgress:
+    async def run(
+        self,
+    ) -> ProductSourcesReady | ProductPhaseProgress | ProductAccountingPause:
         return await self.service.execute(
             self.claim,
             self.product,

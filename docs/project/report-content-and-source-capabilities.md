@@ -2568,12 +2568,17 @@ window's23 gate checks pass; it rejects an unfrozen commit before credential acc
 Code-first compatibility is explicit: SC48 never receives the accounting-wait
 capability. Only admitted SC49 plus enabled queue and a verified configured Logs
 account composes its background worker; omission leaves existing A/B intact.
-Browser100%/200% acceptance is complete. Material9dbd6f93 reached main, but CI922
-stopped at one catalog-constant formatting difference; all later gates were
-skipped. The exact line-wrap correction preserves the AST, catalog hashes and
-limits; complete local format/lint pass. Its full CI and compatible automatic
-Live remain required. The original failed job/log is retained beside the other
-receipts. Freeze the accepted commit and current original controls, then
+Browser100%/200% acceptance is complete. Material9dbd6f93 reached main; CI922
+stopped at catalog formatting. Its d009dfa5 correction preserves the AST, catalog
+hashes and limits. The redundant narrow CI923 was cancelled and full CI924 ran;
+it passed format/lint, then found two old test-helper return annotations missing
+ProductAccountingPause. Adding that type changes no runtime code or assertion;
+51 focused tests, scoped Linux/win32 typing and format/lint pass. The first local
+typing command omitted the source search path and failed import resolution; the
+corrected command uses the same worktree backend/src, without suppressing errors.
+Both failed CI logs and local diagnostics remain in the external evidence bundle.
+Corrected full CI and compatible Live are still required. Freeze the accepted
+commit and current original controls, then
 use one30-minute SC48-to49 window: read-only admission/idle/fee preflight, close
 acceptance/claims/research, suspend the original service, atomic upgrade and fresh
 connection readback, resume health, restore original controls. Nonzero unknown

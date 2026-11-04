@@ -593,10 +593,13 @@ checks and320/390/640-pixel reflow now pass. The premature fixture-switch batch
 is retained as not passed; actual polled/explicitly queried states provide the
 replacement evidence. Both zoom states retain separate in-page receipts, with
 no horizontal overflow or console errors. Material9dbd6f93 reached main; CI922
-failed one catalog-constant formatting check before subsequent gates ran. The
-minimal format correction preserves the AST/hashes/limits and passes local
-format/lint. Corrected complete CI and compatible Live remain required; no
-production migration or activation is claimed.
+failed catalog formatting. The d009dfa5 correction preserves AST/hashes/limits.
+Narrow CI923 was cancelled; full CI924 passed format/lint but found two old
+helper return annotations missing ProductAccountingPause. Their type-only repair
+passes51 focused tests, scoped Linux/win32 typing and format/lint; runtime and
+assertions are unchanged. Original failures are retained at the topic owner.
+Corrected complete CI and compatible Live remain required; no production
+migration or activation is claimed.
 Frontend81 protocol/recovery checks and typecheck pass. Do not start another paid
 C trial until delayed-accounting recovery is verified. Production remains restored
 A/B revision24/queue40, C allocations disabled; no live operation in this batch.
