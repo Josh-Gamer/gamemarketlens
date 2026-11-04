@@ -20,6 +20,7 @@ interface ReportRecord {
   unconfirmed: ReportLanguage | null;
   blocker: ReportLanguageData["blocked_by"];
   generated: boolean;
+  completion?: string;
 }
 type Send = (operation: "reportTranslation" | "translateReport",
   guard: Guard<BffEnvelope<ReportLanguageData>>, body: unknown, id: string,
@@ -126,6 +127,23 @@ export function createReportLanguageStore(send: Send, current: () => boolean,
     subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; },
     snapshot: () => revision,
     get, ensure, read, execute,
+    afterCompletion: (original: JointReportExport, completion: string): Promise<void> => {
+      const row = record(original, true);
+      if (!row || !current() || !completion || row.completion === completion) return Promise.resolve();
+      row.completion = completion;
+      // Wait for any earlier read so its pre-publication reply cannot overwrite this one.
+      return Promise.all([...row.jobs.values()]).then(async () => {
+        if (!isCurrent(row)) return;
+        if (!current()) { row.completion = undefined; publish(); return; }
+        const languages = new Set([row.language, original.descriptor.report_language ?? "en", ...row.entries.keys()]);
+        for (const language of languages) {
+          if (!current() || !isCurrent(row)) return;
+          const revision = row.entries.get(language)?.data?.selected_revision;
+          // Refresh status without moving a reader off an already selected saved revision.
+          await read(original, { language, ...(revision ? { revision } : {}) });
+        }
+      });
+    },
     language: (original: JointReportExport) => record(original)?.language ?? original.descriptor.report_language ?? "en",
     select: (original: JointReportExport, language: ReportLanguage, revision?: string) => {
       const row = record(original, true);

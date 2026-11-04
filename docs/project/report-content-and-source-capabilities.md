@@ -2577,33 +2577,63 @@ ProductAccountingPause. Adding that type changes no runtime code or assertion;
 typing command omitted the source search path and failed import resolution; the
 corrected command uses the same worktree backend/src, without suppressing errors.
 Both failed CI logs and local diagnostics remain in the external evidence bundle.
-Corrected full CI and compatible Live are still required. Freeze the accepted
-commit and current original controls, then
-use one30-minute SC48-to49 window: read-only admission/idle/fee preflight, close
-acceptance/claims/research, suspend the original service, atomic upgrade and fresh
-connection readback, resume health, restore original controls. Nonzero unknown
-risk is allowed and must survive exactly; no clearing or historical reclassification
-is a prerequisite. New wait tables must be empty. Roll back before commit; after
-commit retain SC49 and compatible code, disable new C work and safely drain/query
-existing tasks. Never replay an ambiguous commit or resume a closed old report.
+### SC49 trial and saved-reader follow-up — November4
 
-The next separately bounded C sample retains the approved one Celeste Chinese
-report plus at most two saved-language calls: seven initial/nine total model
-calls, USD1.698620 initial/USD2.208772 total protection,61 content and19 image
-requests, at most three PDFs/twelve saved reads, no automatic paid retry. Joint
-Logs are at most four for the product, replacing immediate per-source lookups.
-Pure recomputation of the frozen approved policies confirms execution4412->6212
-seconds; with the unchanged1800-second queue budget, admission needs8012 seconds
-of remaining trial scope. A fresh trial is at most four hours and distinct from
-formal all_admitted adoption; old permission/session/task deadlines are unchanged.
-Collection/model caps and call/risk inventory do not grow. Verify fresh session
-phase coverage, current supplier remaining allowance, exact Logs account/key
-binding, risk headroom and disabled-policy revision successors before configuration;
-append allowance history without resetting used requests. After the actual report,
-independently verify result/fee/count/source/image/language/PDF/owner isolation and
-reader usefulness before formal C activation. Prepared scope is not an opened
-window or successful live acceptance; closed historical tasks keep separate audited
-completion only. Standing migration/call authority applies without repeat approval.
+Complete CI926 (41860701079) at98989e43 and automatic compatible Live passed.
+The bounded SC48-to49 migration, independent catalog/ACL readback, service/worker
+recovery and original-control restoration passed. The runtime baseline owns the
+adopted versions and controls. Preserved failed CI/preflight/workflow receipts
+above are not rewritten as successes. Browser source-wait100%/200% acceptance in
+the same20827 Chrome tab covers three languages, status distinctions, keyboard
+and320/390/640-pixel reflow. The premature fixture-switch attempt is not passed;
+replacement evidence uses confirmed polled/explicitly queried states with no
+overflow or console errors. Its receipts preserve both actual zoom states.
+
+The separately bounded A trial retained nine maximum model calls/USD2.208772,
+61 content/19 image requests and four-hour scope, without extending old plans.
+Request ce41caab-7754-46b0-9305-c5a6fffeaf91 saved report-b57a86f350a1 and reached
+terminal partial at17:44:17UTC: seven settled calls/USD0.031046350, one attempt,
+no complete-success count and no request-held/assessed amount or active slot.
+Four Gamalytic subjects and four news events are saved; two news candidates and
+one strategic finding remain excluded. Chinese translation and Web/PDF images
+are stored. Wikidata returned rate_limited, so official-web discovery did not
+run; both unused web reservations were cancelled. This is not live proof of
+delayed Logs or its recovery worker. Independent restoration17:48:09UTC preserved
+all results, fees and historical unknown risk; C formal activation remains open.
+
+The normal saved page exposed a reader defect, not missing analysis: the v4
+frontend required C news/commercial evidence to share the original report hash.
+Read-only diagnostics identify exactly three legitimate independently retained
+bindings. The candidate v5 projection derives closed bindings from revalidated
+saved records and checks subject/source/URL/locator/time/both hashes against the
+visible evidence. Original and B evidence still pass their prior relationship
+guards; an ID prefix alone is insufficient. No saved artifact, analysis rule,
+permission, fee, database schema or full-success decision changes.
+An early language/projection read also remained cached after task completion.
+A once-per-terminal-version owner-scoped read now waits for earlier reads, keeps
+selected saved revisions and respects session invalidation. It does not dispatch
+translation, recollect sources or retry uncertain paid work.
+
+Focused backend presentation/bundle tests, three-file Ruff/format and typing,
+frontend typecheck and107 distinct cases across eight files pass. An all-zero
+fixture initially tested an unchanged hash, then its distinct-hash correction
+passed the17 affected cases. Initial formatting/fixture typing and incomplete
+mypy fixture-root failures remain recorded; no assertion or check was disabled.
+At18:19:07UTC a fresh read-only transaction replayed the exact252718-byte saved
+artifact (SHA5a72a2738f2050f1b48b02228d629ae8e6adcf39fe57feb290d57ddcf9b78649).
+Candidate backend projection and actual frontend guards both pass: six findings,
+19 evidence records, three source bindings and one retained review_rejected
+exclusion. No provider/model call or production write ran for this repair.
+Its material CI, deployment, normal hosted reading and actual PDF export remain
+pending; local replay is not visual acceptance. The live sample did not exercise
+official-web fallback/recovery or complete formal all-admitted C adoption.
+
+Receipts are in the existing c-adoption-preparation-20261103/
+renewal-accounting-wait-20261104 bundle: adopt/restore-result, result-readback,
+saved-reader-diagnostic and saved-reader-repaired-1, plus
+SAVED-READER-REPAIR-CHECKS.json. They retain exact candidate hashes, failures and
+counts without raw saved/provider content. Reuse the actual saved report for
+reader/PDF completion; do not regenerate it to repair its presentation.
 
 ### Title-field and recovery compatibility
 

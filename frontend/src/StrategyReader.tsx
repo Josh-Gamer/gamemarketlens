@@ -98,8 +98,7 @@ export function StrategySection({ value, language, prefix, section, onInspect, o
   const competition = value.version !== "strategy-reader-v1" ? value : null;
   const history = section === "pricing_and_promotions" ? competition?.history_figures ?? [] : [];
   const extra = competition && (section === "competitor_comparison" || section === "pricing_and_promotions");
-  const partial = (value.version === "strategy-reader-v3" || value.version === "strategy-reader-v4") &&
-    value.partial && section === "executive_summary";
+  const partial = "partial" in value && value.partial && section === "executive_summary";
   if (!rows.length && !figures.length && !extra && !partial) return null;
   return <StrategyCitations value={value}><div className={styles.section}>
     {partial && showReadingNotes && <ReadingNotes notes={analysisReadingNotes(value, language)} language={language} />}

@@ -56,7 +56,11 @@ export interface SemanticPresentationV4 extends Omit<SemanticPresentationV3, "ve
   version: "strategy-reader-v4";
   exclusions: import("./strategyExclusions").ReaderExclusion[];
 }
-export type SemanticPresentation = SemanticPresentationV3 | SemanticPresentationV4;
+export interface SemanticPresentationV5 extends Omit<SemanticPresentationV4, "version"> {
+  version: "strategy-reader-v5";
+  source_bindings: import("./strategySourceBindings").ReaderSourceBinding[];
+}
+export type SemanticPresentation = SemanticPresentationV3 | SemanticPresentationV4 | SemanticPresentationV5;
 export type CompetitiveReader = CompetitionPresentation | SemanticPresentation;
 const role = (v: unknown) => one(v, ["direct_competitor", "experience_reference", "commercial_reference"]);
 const igdbId = (v: unknown) => integer(v, 1, 2147483647);

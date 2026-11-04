@@ -36,6 +36,7 @@ import { NewsSection, NewsEvidenceSection, NewsOriginalNotes } from "./NewsReade
 import { useSavedCommercial } from "./useSavedCommercial";
 import { CommercialSection, CommercialEvidenceSection } from "./CommercialReader";
 import { commercialTitle } from "./commercialReaderCopy";
+import { useSavedResultRevision } from "./useSavedResultRevision";
 import { commercialSelection } from "./commercialSelection";
 import { AudienceSection, AudienceEvidenceSection } from "./AudienceReader";
 import { PlaySection, playTitle } from "./PlayReader";
@@ -56,7 +57,11 @@ export function JointReportResult(props: JointReportResultProps) {
     !original.presentation && !original.reader_language;
   const interactive = available && props.enabled !== false && workflow.current();
   const entry = available ? store.get(original) : undefined;
+  const completion = useSavedResultRevision(original.report.report_id);
   useEffect(() => { if (interactive) store.ensure(original); }, [interactive, original, store, entry]);
+  useEffect(() => {
+    if (interactive && completion) void store.afterCompletion(original, completion);
+  }, [interactive, completion, original, store]);
   const value = entry?.data?.report ?? original;
   const language = store.language(original), uiLanguage = useInterfaceLanguage().language;
   const selection: ReportLanguageSelection | undefined = entry?.data?.report ? {

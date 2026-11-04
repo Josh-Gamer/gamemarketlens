@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReportWorkflow } from "./reportWorkflow";
+import { useSavedResultRefresh } from "./useSavedResultRevision";
 import type { CommercialData } from "./commercialWire";
 
 export function useSavedCommercial(reportId: string, enabled: boolean, originalSha256?: string) {
@@ -31,6 +32,7 @@ export function useSavedCommercial(reportId: string, enabled: boolean, originalS
     if (enabled && workflow.kind === "protected") void refresh(); else clear();
     return () => { clear(); unregister(); };
   }, [enabled, workflow, refresh]);
+  useSavedResultRefresh(reportId, enabled && !busy && workflow.current(), refresh);
   return { data: enabled && workflow.inFlight() && data?.report_id === reportId &&
       (originalSha256 === undefined || data.original_sha256 === originalSha256) ? data : null,
     busy, unconfirmed: enabled && unconfirmed, refresh, canRead: enabled && workflow.current() };

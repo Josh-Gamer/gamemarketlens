@@ -567,42 +567,28 @@ the new diagnostic's USD0.008 is recorded as conservative consumption with actua
 USD unknown. The production call's USD0.008 remains held, with no fabricated old
 worker or closed-task posting. Delayed Logs, not a missing successful response,
 now require a durable accounting handoff before another full C trial.
-The delayed-accounting draft includes SC49 installation, independent lookup
-scheduling, application lifetime wiring and a distinct source-usage waiting status.
-The linked owner records the frozen catalog/ACL proofs, corrected phase/RLS/
-retained-origin defects and original failures. Workflow11 now passes all seven
-simulated model stages, saved reopening, owner isolation and independent fees/
-success counts. One injected and one natural renewal failure recover before the
-same worker's last confirmed lease expires, with no unexpected takeover or duplicate
-dispatch; this is bounded safety evidence, not zero-error availability. Exact
-workflow8 blockers and the tool-interrupted workflow10 remain separately recorded.
-Whole-process lookup-loss recovery now passes with unchanged real lease/due times,
-no source recollection, two original/five resumed simulated stages and independent
-fee/count/save/isolation readback. Final frozen Alembic and all restricted consumer
-admissions also pass on the recorded SC49 hashes. A separate production-role
-window rehearsal preserves full hashes of104 permitted tables, including nonzero
-held/assessed counters, through rollback/commit/restore;29 RLS-inaccessible tables
-are explicitly omitted. The empty-queue fixture failure is retained and corrected.
-The prepared executor's23 gates pass and refuse an unfrozen commit before credential
-access. Budget recomputation retains9 calls/USD2.208772 maximum and derives8012
-seconds queue-plus-execution scope for the new opt-in; no old deadline is extended.
-All final task databases are stopped with evidence retained; a fresh Docker read
-confirms the engine responds with no running/paused containers. In the same Chrome
-20827 tab, user-established100%/200% three-language source-wait/status/keyboard
-checks and320/390/640-pixel reflow now pass. The premature fixture-switch batch
-is retained as not passed; actual polled/explicitly queried states provide the
-replacement evidence. Both zoom states retain separate in-page receipts, with
-no horizontal overflow or console errors. Material9dbd6f93 reached main; CI922
-failed catalog formatting. The d009dfa5 correction preserves AST/hashes/limits.
-Narrow CI923 was cancelled; full CI924 passed format/lint but found two old
-helper return annotations missing ProductAccountingPause. Their type-only repair
-passes51 focused tests, scoped Linux/win32 typing and format/lint; runtime and
-assertions are unchanged. Original failures are retained at the topic owner.
-Corrected complete CI and compatible Live remain required; no production
-migration or activation is claimed.
-Frontend81 protocol/recovery checks and typecheck pass. Do not start another paid
-C trial until delayed-accounting recovery is verified. Production remains restored
-A/B revision24/queue40, C allocations disabled; no live operation in this batch.
+The [SC49 adoption and saved-reader follow-up](docs/project/report-content-and-source-capabilities.md#sc49-trial-and-saved-reader-follow-up--november4)
+now supersedes the draft-window status: complete CI926/automatic Live and the
+production migration passed. Original failures and offline recovery/conservation
+proofs remain at that owner. The bounded A trial saved C analysis, commercial
+subjects and Chinese translation; one reviewed analysis remains excluded. It did
+not exercise official-web accounting because Wikidata was unavailable. Original
+A/B and disabled C allocations are independently restored; the runtime baseline
+owns exact revisions and preserved historical unknown fees. C formal adoption
+and real delayed-Logs recovery remain open.
+The saved reader exposed two confirmed defects: C snapshots were incorrectly
+required to share the original report hash, and early language/projection reads
+could remain stale after server task completion. The candidate adds explicit
+retained-source bindings and a single owner-scoped read after terminal status;
+old A/B checks, selected revisions, permissions and fees remain unchanged.
+Focused backend/static checks and107 distinct frontend cases pass after a tamper
+fixture correction. Independent read-only replay of the actual unchanged saved
+artifact passes: six findings,19 evidence records and one preserved exclusion.
+No additional model/source call or production write was needed. Finish this
+coherent batch's full actual CI/deployment, then normal saved-page/PDF acceptance;
+do not treat the local replay as hosted acceptance or regenerate this report.
+Same-tab20827 source-wait100%/200% and three-language/reflow evidence is complete;
+reuse it. The Docker engine responded with no running/paused test containers.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;

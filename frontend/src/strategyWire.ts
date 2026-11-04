@@ -1,5 +1,6 @@
 import { instant, keys, reportId, utc, uuid, type Guard } from "./bffWire";
 import { readerExclusion } from "./strategyExclusions";
+import { baseReaderEvidence } from "./strategySourceBindings";
 import { JOINT_SECTIONS } from "./jointReport";
 import { competitionScope, competitionExtras, competitionRelations, type CompetitionPresentation, type SemanticPresentation } from "./competitionWire";
 import { text, key, hash, integer, one, list, ids, decimal, wording } from "./strategyWirePrimitives";
@@ -148,12 +149,14 @@ const figure = (v: unknown): v is StrategyFigure => keys(v, ["figure_id", "kind"
       v.rows.every(r => r.value === null && r.extent === null && (r.text === null) === (r.missing_reason !== null)));
 export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is StrategyPresentation => {
   const version = typeof v === "object" && v !== null && "version" in v ? v.version : null;
-  const semantic = version === "strategy-reader-v3" || version === "strategy-reader-v4";
+  const supplemental = version === "strategy-reader-v5";
+  const semantic = version === "strategy-reader-v3" || version === "strategy-reader-v4" || supplemental;
   if (!keys(v, ["version", "analysis_id", "analysis_sha256", "generated_at", "synthetic", "scope",
     "findings", "executive_finding_ids", "figures", "evidence", "excluded_findings", "role_input_hashes", "role_output_hashes",
     ...(version === "strategy-reader-v2" || semantic ? ["history_figures", "discovery", "conflicts"] : []),
-    ...(semantic ? ["partial"] : []), ...(version === "strategy-reader-v4" ? ["exclusions"] : [])]) ||
-    !one(v.version, ["strategy-reader-v1", "strategy-reader-v2", "strategy-reader-v3", "strategy-reader-v4"]) ||
+    ...(semantic ? ["partial"] : []), ...(version === "strategy-reader-v4" || supplemental ? ["exclusions"] : []),
+    ...(supplemental ? ["source_bindings"] : [])]) ||
+    !one(v.version, ["strategy-reader-v1", "strategy-reader-v2", "strategy-reader-v3", "strategy-reader-v4", "strategy-reader-v5"]) ||
     semantic && (typeof v.partial !== "boolean" || v.excluded_findings !== 0 && v.partial !== true) ||
     !key(v.analysis_id) || !hash(v.analysis_sha256) ||
     !utc(v.generated_at) || typeof v.synthetic !== "boolean" ||
@@ -164,7 +167,7 @@ export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is Str
     !list(v.figures, figure, 0, 2) || !list(v.evidence, evidence, 0, 192) ||
     !integer(v.excluded_findings, 0, 16) || !list(v.role_input_hashes, hash, 2, 2) ||
     !list(v.role_output_hashes, hash, 2, 2)) return false;
-  if (v.version === "strategy-reader-v4") {
+  if (v.version === "strategy-reader-v4" || v.version === "strategy-reader-v5") {
     const visibleFindingIds = new Set(v.findings.map(row => row.finding.finding_id));
     if (!list(v.exclusions, readerExclusion, 0, 20) ||
       v.exclusions.filter(note => note.kind === "finding").length !== v.excluded_findings ||
@@ -174,9 +177,11 @@ export const isStrategyPresentation: Guard<StrategyPresentation> = (v): v is Str
         note.unit_id !== null && visibleFindingIds.has(note.unit_id))) return false;
   }
   const selectedScope = v.scope;
+  const baseEvidence = supplemental ? baseReaderEvidence(v.source_bindings, v.evidence) : v.evidence;
+  if (baseEvidence === null) return false;
   if (v.version !== "strategy-reader-v1" &&
     (!competitionExtras(v) || !competitionRelations({
-    scope: selectedScope, evidence: v.evidence, history_figures: v.history_figures, discovery: v.discovery, conflicts: v.conflicts
+    scope: selectedScope, evidence: baseEvidence, history_figures: v.history_figures, discovery: v.discovery, conflicts: v.conflicts
   }))) return false;
   const subjects = new Map<string, StrategySubject | import("./competitionWire").CollectedSubject>(selectedScope.subjects.map(s => [s.subject_id, s]));
   const facts = new Map(v.evidence.map(e => [e.evidence_id, e]));

@@ -34,6 +34,10 @@ from game_market_intel.research_reports.strategy_presentation import (
     DiscoveryPresentation,
     present_discovery,
 )
+from game_market_intel.research_reports.strategy_reader_bindings import (
+    ReaderSourceBinding,
+    reader_source_bindings,
+)
 from game_market_intel.research_reports.strategy_reader_exclusions import (
     ReaderExclusion,
     reader_exclusions,
@@ -89,7 +93,10 @@ class ReviewedSemanticFinding(Closed):
 
 
 class SemanticPresentation(Closed):
-    version: Literal["strategy-reader-v4"] = "strategy-reader-v4"
+    version: Literal["strategy-reader-v4", "strategy-reader-v5"] = "strategy-reader-v4"
+    source_bindings: tuple[ReaderSourceBinding, ...] | None = Field(
+        default=None, max_length=192, exclude_if=lambda value: value is None
+    )
     analysis_id: Key
     analysis_sha256: Hash
     generated_at: datetime
@@ -213,7 +220,16 @@ def present_semantic(
         )
         - len(findings)
     )
+    visible_evidence = tuple(row for key, row in permitted.items() if key in cited)
     return SemanticPresentation(
+        version="strategy-reader-v5"
+        if isinstance(bundle, NewsStrategyBundle)
+        else "strategy-reader-v4",
+        source_bindings=(
+            reader_source_bindings(bundle, visible_evidence)
+            if isinstance(bundle, NewsStrategyBundle)
+            else None
+        ),
         analysis_id=artifact.analysis_id,
         analysis_sha256=saved.analysis_sha256,
         generated_at=artifact.generated_at,
@@ -235,7 +251,7 @@ def present_semantic(
             present_discovery(base) if isinstance(base, CompetitionBundle) else None
         ),
         conflicts=conflicts,
-        evidence=tuple(row for key, row in permitted.items() if key in cited),
+        evidence=visible_evidence,
         excluded_findings=excluded,
         partial=artifact.partial or bool(excluded),
         exclusions=reader_exclusions(artifact, frozenset(accepted)),

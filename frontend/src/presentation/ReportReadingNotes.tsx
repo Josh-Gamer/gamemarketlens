@@ -9,7 +9,7 @@ type Note = { summary: string; explanation: string; sections: string[] };
 const text = (language: ReportLanguage, en: string, cn: string, tw: string) =>
   language === "en" ? en : language === "zh-CN" ? cn : tw;
 export function analysisReadingNotes(value: StrategyPresentation | null | undefined, language: ReportLanguage): Note[] {
-  if (value?.version === "strategy-reader-v4") return exclusionReadingNotes(value.exclusions, language);
+  if (value && "exclusions" in value) return exclusionReadingNotes(value.exclusions, language);
   if (!value || !value.excluded_findings && !(value.version === "strategy-reader-v3" && value.partial)) return [];
   // Historical projections do not expose per-unit metadata.
   const n = value.excluded_findings;

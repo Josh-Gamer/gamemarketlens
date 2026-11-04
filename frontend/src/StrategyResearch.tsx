@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { RequestReference } from "./components/RequestReference";
 import { useReportWorkflow } from "./reportWorkflow";
+import { useSavedResultRefresh } from "./useSavedResultRevision";
 import type { ReportLanguage } from "./reportLanguage";
 import type { StrategyData } from "./strategyWire";
 import { strategyText } from "./StrategyReader";
@@ -38,6 +39,7 @@ export function useStrategy(reportId: string, enabled: boolean) {
     else clear();
     return () => { clear(); unregister(); };
   }, [enabled, workflow, refresh]);
+  useSavedResultRefresh(reportId, enabled && !busy && workflow.current(), refresh);
   // Same-account checks suspend actions; only epoch invalidation removes saved reading.
   return { data: enabled && workflow.inFlight() && data?.report_id === reportId ? data : null,
     busy, unconfirmed: enabled && unconfirmed, requestId: enabled ? failure.requestId : undefined, failureCode: enabled ? failure.code : undefined, refresh };

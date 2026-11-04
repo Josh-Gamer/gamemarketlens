@@ -4,22 +4,26 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November4 UTC:** complete CI921-tested
-`a80542bd4830d85faab94271f94c2029624b4f65` reached automatic Live
-`dep-dbl9e72vcj2c738fpbpg`; independent readiness returned204/no-store at02:26:33UTC.
-The saved-report reread required fresh authentication and is NOT PASSED.
-SC48/r6wa0079 and approved supplier keys remain; no migration or configuration
-change was repeated. The earlier revision23 trial saved a readable English root
-and four commercial subjects, then stopped before C/model continuation because
-paid-web accounting was unverified. At01:21:10UTC independent recovery confirms
-continuing all-admitted A/B revision24/event35 and queue40 accepting/claiming:
-20 nonterminal,6 progressing,1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary
-5/8/USD10 remain unchanged. Gamalytic/Tavily allocations are disabled revision12;
-C is not formally activated. All active slots are zero. Two calls settled
-USD0.002881350; zero full successes. The Tavily USD0.008 unknown hold is retained,
-not cleared or reclassified as zero; assessed amount remains zero. The
-[web receipt connection](report-content-and-source-capabilities.md#production-web-receipt-connection--november4)
-owns the exact saved result, code gap, recovery and remaining acceptance.
+**Current C trial recovery — November4 UTC:** complete CI926-tested
+`98989e43d0320da0829ea8335d488355209513b7` reached automatic Live
+`dep-dblm3prl550s73fbnapg` with independent readiness204. SC49/r6wr0080
+is installed with independent catalog/ACL readback and original service restored.
+The bounded A trial saved a report, four commercial subjects and Chinese
+translation. Seven model calls settled USD0.031046350; one product attempt is
+not counted as complete success because one reviewed analysis was excluded.
+Wikidata was rate-limited, so official-web discovery and its delayed accounting
+path were not exercised. The request has no remaining fee hold or active slots.
+At17:48:09UTC independent recovery confirms all-admitted A/B revision26/event37,
+queue46 accepting/claiming:20 nonterminal,6 progressing,1800s waiting. Model/risk
+3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged. Gamalytic/Tavily
+allocations are disabled revision14; C is not formally activated. All active
+product/model/source/recovery counts are zero. Global spent792108430nanoUSD,
+assessed0 and the historical8000000nanoUSD unknown hold are conserved.
+The [SC49 trial and reader follow-up](report-content-and-source-capabilities.md#sc49-trial-and-saved-reader-follow-up--november4)
+owns the exact receipts, source gaps and reader defect. A local correction passes
+independent read-only validation of the unchanged saved artifact; its full CI,
+hosted reading and actual PDF acceptance remain pending. That repair neither
+reclassifies partial success nor rewrites retained results or historical costs.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as
