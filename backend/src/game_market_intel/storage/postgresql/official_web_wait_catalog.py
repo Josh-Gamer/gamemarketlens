@@ -20,9 +20,7 @@ CONTRACT = "gml-security-v49-web-wait"
 REVISION = "r6wr0080"
 # Freeze only from restricted SC48-to-SC49 installation and independent readback.
 WAIT_SHA256 = "418f83c6349cb8f9550c4dcbea6385b281ae1232bb7c3da0af2ada8183ee3f64"
-WAIT_COMPACT_SHA256 = (
-    "a3a3f44de131283f4d735a9cd21ef1e15bc818e718ca3fd1f723b5bcaf20a448"
-)
+WAIT_COMPACT_SHA256 = "a3a3f44de131283f4d735a9cd21ef1e15bc818e718ca3fd1f723b5bcaf20a448"
 LIMITS = CatalogLimits(136, 1112, 2217, 269, 281, 432)
 RELATION_LIMIT = 404
 FUNCTION_LIMIT = 431

@@ -592,8 +592,11 @@ confirms the engine responds with no running/paused containers. In the same Chro
 checks and320/390/640-pixel reflow now pass. The premature fixture-switch batch
 is retained as not passed; actual polled/explicitly queried states provide the
 replacement evidence. Both zoom states retain separate in-page receipts, with
-no horizontal overflow or console errors. Material Git/CI and compatible Live
-remain next; no production migration or activation is claimed.
+no horizontal overflow or console errors. Material9dbd6f93 reached main; CI922
+failed one catalog-constant formatting check before subsequent gates ran. The
+minimal format correction preserves the AST/hashes/limits and passes local
+format/lint. Corrected complete CI and compatible Live remain required; no
+production migration or activation is claimed.
 Frontend81 protocol/recovery checks and typecheck pass. Do not start another paid
 C trial until delayed-accounting recovery is verified. Production remains restored
 A/B revision24/queue40, C allocations disabled; no live operation in this batch.
