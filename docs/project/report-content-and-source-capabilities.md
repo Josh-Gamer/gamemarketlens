@@ -2874,8 +2874,38 @@ saved language version. This is a retained acceptance gap, not a passed export.
 No C enablement, source/model call or paid sample ran during this repair window.
 Receipts, including window-migrate/window-restore, sc51-normal-reopen and
 sc51-b-post-restore-readback, remain in the existing news-recovery-repair bundle.
-Next: bounded strategic-timeout diagnosis and the interrupted report's language/
-PDF path, then the remaining C normal-flow acceptance. Prior failures stay intact.
+The bounded response diagnosis independently confirms65,817 input and8,274
+output tokens (74,091 total,1,826 reasoning tokens within output), default-tier
+gpt-6-luna, and the exact settled synthesis receipt. The OpenAI detail page agrees
+with the saved usage and operation binding. It exposes creation time, not an exact
+completion time or provider duration.16:29:53UTC is reconciliation time, never a
+claim that the provider ran until then. The code stopped same-response observation
+at its240-second cap (238.422s observed,111 polls still in progress), inside the
+shared270-second strategic phase. No HTTP failure or empty response is established.
+A larger deadline's sufficiency is unproved; preserve quality and settled costs,
+and do not automatically redispatch the historical response.
+
+The original-PDF repair removes the mistaken dependence on an absent requested-
+language descriptor. A confirmed not-generated/not-requested language can export
+the original; failed or unconfirmed language reads still block export. The finite
+PDF-only `?view=original` selector prevents a newly saved translation from changing
+that choice between reading and export. Original filenames carry `Original`;
+existing no-query and exact language/revision behavior remain compatible. Owner,
+CSRF, selected additions, canonical bytes and final delete/revoke/session checks
+remain enforced. No model, source, schema or accounting changes are included.
+28 focused backend and94 frontend checks, affected lint/typing and frontend build
+pass. The interrupted first test runner has no final receipt and is not a pass;
+the corrected exact suite completed normally. User-confirmed same-tab100% and
+agent three-language320/390/640 reflow, light/dark header, keyboard/focus, explicit
+original selection and unknown-state refusal pass. No new console error occurred
+after the frozen reload. Corrected fixture guards, immutable-original cache
+scoping and omitted Vite declarations remain separately recorded as verifier
+failures; no product protection was relaxed. This local interaction-only slice
+does not trigger real200%; it was not independently verified. Actual downloaded
+original PDF, final material CI and deployment remain to be completed. Receipts
+stay in the same news-recovery-repair bundle; no additional live call was made.
+Next finish that coherent repair, then calibrate the remaining strategic wait
+boundary and C normal-flow acceptance. Prior failures stay intact.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

@@ -119,6 +119,7 @@ class _Input:
     saved_image_only: bool = False
     artwork_use: Literal["web", "pdf"] | None = None
     image_section: BodyImageSlot | None = None
+    original_pdf: bool = False
 
 
 def _metadata(
@@ -145,7 +146,12 @@ def _metadata(
         elif query == b"read=saved&view=experience":
             image_section = "experience"
     selection = None
-    if query and operation in ("translation_read", "translation_execute", "pdf"):
+    original_pdf = operation == "pdf" and query == b"view=original"
+    if (
+        query
+        and not original_pdf
+        and operation in ("translation_read", "translation_execute", "pdf")
+    ):
         selection = parse_selection(query, history=operation == "translation_read")
         if operation == "translation_execute" and (
             selection.revision is not None or selection.before is not None
@@ -168,6 +174,7 @@ def _metadata(
                 or thumbnail
                 or after is not None
                 or selection is not None
+                or original_pdf
             )
         )
         or scope.get("scheme") != "https"
@@ -276,6 +283,7 @@ def _metadata(
         selection,
         saved_image_only,
         image_section=image_section,
+        original_pdf=original_pdf,
     )
 
 
@@ -586,6 +594,7 @@ def build_report_history_router(
                             value.metadata,
                             value.report_id,
                             selection=value.selection,
+                            original=value.original_pdf,
                         )
                     if operation == "presentation":
                         from game_market_intel.api.bff_report_presentation import (

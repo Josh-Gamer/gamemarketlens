@@ -39,7 +39,10 @@ it.each([
   expect(validPdfDisposition(value, id)).toBe(false);
 });
 
-it("uses the report language and UTC generation date", () => {
+it("uses the actual edition and UTC generation date", () => {
+  const original = "GameMarketLens-Game-Original-2026-10-01.pdf";
+  expect(pdfDownloadName("Game", generated, "original")).toBe(original);
+  expect(validPdfDisposition(disposition(original), id)).toBe(true);
   expect(pdfDownloadName("Game", "2026-10-01T00:30:00+02:00")).toBe("GameMarketLens-Game-English-2026-09-30.pdf");
   expect(pdfDownloadName("悟空", generated, "zh-CN")).toBe("GameMarketLens-悟空-简体中文-2026-10-01.pdf");
   expect(pdfDownloadName("悟空", generated, "zh-TW")).toBe("GameMarketLens-悟空-繁體中文-2026-10-01.pdf");

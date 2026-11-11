@@ -17,7 +17,7 @@ from game_market_intel.api.bff_report_translation_runtime import (
     BffReportTranslationRuntime,
 )
 from game_market_intel.publication.engine import PdfEngine
-from game_market_intel.publication.model import Publication
+from game_market_intel.publication.model import Publication, from_joint
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
@@ -198,6 +198,92 @@ class LanguageService(OwnedReportTranslationService):
             raise TranslationExecutionFailed(receipt)
         self.versions.setdefault(language, []).append(saved)
         return self.read_language(owner, report_id, language)
+
+
+@pytest.mark.parametrize("has_translation", [False, True])
+def test_explicit_original_pdf_preserves_untranslated_saved_content(
+    key: rsa.RSAPrivateKey,
+    declared_report: JointReportExport,
+    monkeypatch: pytest.MonkeyPatch,
+    has_translation: bool,
+) -> None:
+    async def run() -> None:
+        memory = LanguageMemory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            detail = memory.add(owner, saved_joint(owner, declared_report))
+            path = f"{BASE}/{detail.report.report_id}"
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            if has_translation:
+                saved = artifact(detail.report_json_bytes, "zh-CN")
+                saved = saved.model_copy(
+                    update={
+                        "binding": TranslationBinding.for_original(
+                            owner, detail.report_json_bytes, language="zh-CN"
+                        )
+                    }
+                )
+                memory.languages.versions["zh-CN"] = [saved]
+            rendered: list[Publication] = []
+
+            def render(
+                self: PdfEngine,
+                publication: Publication,
+                cancelled: threading.Event,
+                *,
+                owner_user_id: UUID,
+            ) -> bytes:
+                assert owner_user_id == owner and not cancelled.is_set()
+                rendered.append(publication)
+                return b"%PDF-synthetic-original-selection"
+
+            monkeypatch.setattr(PdfEngine, "render", render)
+            denied = await client.post(
+                path + "/pdf?view=original", headers=SAME_ORIGIN, json={}
+            )
+            assert denied.status_code == 403 and not rendered
+            for query in (
+                "view=original&language=zh-CN",
+                "view=original&view=original",
+                "view=%6Friginal",
+            ):
+                invalid = await client.post(
+                    path + "/pdf?" + query, headers=headers, json={}
+                )
+                assert invalid.status_code == 400 and not rendered
+            invalid_language = await client.get(
+                path + "/translation?view=original", headers=SAME_ORIGIN
+            )
+            assert invalid_language.status_code == 400
+            response = await client.post(
+                path + "/pdf?view=original", headers=headers, json={}
+            )
+            assert response.status_code == 200 and len(rendered) == 1
+            secure(response)
+            expected = from_joint(detail.report_json_bytes, exported_at=NOW)
+            assert rendered[0].canonical_sha256 == expected.canonical_sha256
+            assert rendered[0].report_language is None
+            assert rendered[0].sections == expected.sections
+            assert (
+                rendered[0].saved_evidence_url
+                == f"https://app.example.test/reports/{detail.report.report_id}#evidence"
+            )
+            assert "-Original-" in response.headers["content-disposition"]
+            reopened = await client.get(path, headers=SAME_ORIGIN)
+            assert reopened.status_code == 200
+            assert memory.saved[(owner, detail.report.report_id)] == detail
+            assert memory.clients == memory.closed == len(memory.languages.calls) == 0
+            _, other_csrf = await signed_in(client, provider, "synthetic-other-owner")
+            isolated = await client.post(
+                path + "/pdf?view=original",
+                headers={**SAME_ORIGIN, "X-GMI-CSRF": other_csrf},
+                json={},
+            )
+            assert isolated.status_code == 404 and len(rendered) == 1
+            assert memory.clients == 0
+
+    asyncio.run(run())
 
 
 def test_language_history_pdf_and_failure_retention(

@@ -598,11 +598,17 @@ retains offline/failure proofs and the production receipt. B's original report,
 images and commercial Evidence navigation reopen normally; saved bytes and zero
 full-success count are unchanged. Its earlier strategic unknown was reconciled
 before this window, not cleared by migration. Historical source risk remains.
-Next address the separate strategic provider timeout and the original-fallback/
-disabled-PDF path, then resume bounded C acceptance. C is still off. No new paid
-sample ran in this repair window. Retain the unexplained password-safety SQL
-timeout and prior verifier failures; do not relax guards or repeat provider work
-to resolve an old fee.
+The original-fallback PDF repair now passes28 backend/94 frontend focused cases,
+affected lint/typing/build and three-language same-tab user-confirmed100%,
+320/390/640 reflow and keyboard checks. Explicit original selection preserves
+owner/release protection and cannot silently select a later translation. Actual
+CI/deployment and B's downloaded original PDF are still pending. The linked owner
+records corrected verifier failures separately. Exact usage and OpenAI detail
+confirm completed synthesis output, but not its completion duration; the earlier
+238.422s local stop was the240-second observation cap within the270-second phase.
+Finish this repair, then calibrate that separate boundary before bounded C
+acceptance. C is still off; no new paid sample ran here. Retain the unexplained
+password-safety SQL timeout; do not repeat provider work to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
 valid. User-confirmed successful in-generation Alt+Tab switching is accepted on

@@ -1,5 +1,7 @@
 // Synthetic SC45 saved-reader acceptance; every transport operation stays offline.
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { pendingLanguage } from "../src/test/reportLanguageVersionsFixture";
+import type { ReportLanguageSelection } from "../src/reportLanguageSelection";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Link } from "react-router";
 import { AccountSession } from "../src/accountSession";
@@ -18,10 +20,12 @@ import "../src/styles/appearance.css";
 import "./news-reader-smoke.css";
 
 const original = jointFixture(), detail = jointDetail(original), id = original.report.report_id;
+const originalPdfMode = new URLSearchParams(location.search).get("originalPdf") === "1";
+let recordPdf: (selection: string) => void = () => undefined;
 let mode = "shared";
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
-    options: { signal?: AbortSignal } = {}): Promise<BffReply<T>> {
+    options: { signal?: AbortSignal; selection?: ReportLanguageSelection } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     let data: unknown;
     const now = Date.now();
@@ -29,6 +33,11 @@ class FixtureTransport extends BffTransport {
       session: { session_id: "00000000-0000-0000-0000-000000000001", created_at: new Date(now - 1000).toISOString(),
         last_seen_at: new Date(now).toISOString(), idle_expires_at: new Date(now + 3600000).toISOString(),
         absolute_expires_at: new Date(now + 14400000).toISOString() } };
+    else if (operation === "reportTranslation") {
+      if (mode === "unknown") return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
+      data = pendingLanguage(options.selection?.language ?? "en");
+    } else if (operation === "reportCommercial") data = {
+      report_id: id, original_sha256: detail.artifacts.json.sha256, commercial: null };
     else if (operation === "reportNews") data = {
       report_id: id, original_sha256: detail.artifacts.json.sha256, news: null };
     else if (operation === "reportStrategy") {
@@ -48,25 +57,39 @@ class FixtureTransport extends BffTransport {
     requireCurrent(permit, signal);
     return { ok: false as const, failure: { code: "report_not_found", status: 404, outcomeUncertain: false } };
   }
-  override async pdf(): ReturnType<BffTransport["pdf"]> { throw new Error("PDF is verified separately"); }
+  override async pdf(...args: Parameters<BffTransport["pdf"]>): ReturnType<BffTransport["pdf"]> {
+    requireCurrent(args[1], args[2]);
+    recordPdf(typeof args[3] === "string" ? args[3] : "unexpected selection");
+    // Exercise the normal error/focus path; real PDF bytes are verified separately.
+    return { ok: false, failure: { code: "pdf_unavailable", status: 503, outcomeUncertain: false } };
+  }
 }
-const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));
 function Fixture() {
   const { language, setLanguage } = useInterfaceLanguage(), { appearance, setAppearance } = useAppearance();
-  const [revision, setRevision] = useState(0);
-  const value = jointFixture();
-  value.reader_language = language;
-  const notes = {
-    en: "No usable review sample was retained. This does not mean players have no concerns.",
-    "zh-CN": "未保留可用的评论样本；这不能证明玩家没有顾虑。",
-    "zh-TW": "未保留可用的評論樣本；這不能證明玩家沒有顧慮。",
-  };
-  value.report.structured_facts = value.report.structured_facts.filter(f => f.kind !== "player_text");
-  for (const section of value.report.sections) if (["strengths", "weaknesses_and_player_pain_points", "player_feedback_themes"].includes(section.section_id)) {
-    Object.assign(section, { status: "not_collected", summary: null, limitation: notes[language],
-      claim_ids: [], fact_ids: [], source_ids: [] });
-    if (mode === "distinct" && section.section_id === "weaknesses_and_player_pain_points") section.limitation = "A distinct saved reason.";
-  }
+  // Each language represents a different synthetic immutable original. Do not
+  // reuse an owner cache across intentionally changed original descriptors.
+  const account = useMemo(() => new AccountSession(new FixtureTransport({
+    kind: "protected", origin: "https://synthetic.example.invalid" })), [language]);
+  useEffect(() => () => account.dispose(), [account]);
+  const [revision, setRevision] = useState(0), [pdfSelection, setPdfSelection] = useState("not requested");
+  useEffect(() => { recordPdf = setPdfSelection; return () => { recordPdf = () => undefined; }; }, []);
+  const value = useMemo(() => {
+    const value = jointFixture();
+    if (originalPdfMode) value.descriptor.report_language = language;
+    else value.reader_language = language;
+    const notes = {
+      en: "No usable review sample was retained. This does not mean players have no concerns.",
+      "zh-CN": "未保留可用的评论样本；这不能证明玩家没有顾虑。",
+      "zh-TW": "未保留可用的評論樣本；這不能證明玩家沒有顧慮。",
+    };
+    value.report.structured_facts = value.report.structured_facts.filter(f => f.kind !== "player_text");
+    for (const section of value.report.sections) if (["strengths", "weaknesses_and_player_pain_points", "player_feedback_themes"].includes(section.section_id)) {
+      Object.assign(section, { status: "not_collected", summary: null, limitation: notes[language],
+        claim_ids: [], fact_ids: [], source_ids: [] });
+      if (mode === "distinct" && section.section_id === "weaknesses_and_player_pain_points") section.limitation = "A distinct saved reason.";
+    }
+    return value;
+  }, [language, revision]);
   return <><aside className="news-fixture-controls" aria-label="Offline acceptance controls">
     <p>Fictional saved report · No live collection or model calls.</p>
     <label>Language <select value={language} onChange={e => setLanguage(e.target.value as InterfaceLanguage)}>
@@ -82,8 +105,9 @@ function Fixture() {
     <button onClick={() => setRevision(n => n + 1)}>Reopen saved report</button>{" "}
     <Link to={"/reports/" + id + "#evidence"}>Open saved Evidence link</Link>{" "}
     <Link to={"/reports/" + id}>Report route</Link>
+    {originalPdfMode && <p role="status">Last offline PDF selection: {pdfSelection}. No PDF request leaves this fixture.</p>}
   </aside><main className="news-fixture-main"><AccountSessionProvider account={account}>
-    <PrivateWorkspace preserveReading><JointReportResult key={revision + language} value={value} saved={detail} idPrefix="reader" /></PrivateWorkspace>
+    <PrivateWorkspace preserveReading><JointReportResult key={revision + language} value={value} saved={jointDetail(value)} idPrefix="reader" /></PrivateWorkspace>
   </AccountSessionProvider></main></>;
 }
 createRoot(document.getElementById("root")!).render(

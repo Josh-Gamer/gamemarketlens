@@ -83,8 +83,14 @@ Explicit add/retry/retranslation uses saved permitted text without recollection 
 another report slot. Complete saved revisions survive failed/partial/unknown attempts.
 Per-language compare-and-set and a report-wide active/unknown guard prevent
 duplicate execution; historical revision selectors are owner-bound. PDF revalidates
-the exact selected revision before releasing bytes. Revision history is paged in
-groups of20 and exposes only completed artifact metadata.
+the exact selected revision before releasing bytes. An explicit PDF-only
+`?view=original` selects the canonical original even when its descriptor requested
+a translation or a translation finishes concurrently. It cannot combine with a
+language/revision selector and does not add a language revision. The reader offers
+this fallback only after confirming no language attempt was requested; unreadable
+status remains a blocked export. Owner/session/canonical and selected-addition
+checks still run before bytes are released. Revision history is paged in groups
+of20 and exposes only completed artifact metadata.
 SC11/r12lv0041 evolves the earlier SC9 translation artifact key and finite functions
 while preserving source grants, accounting and original bytes. Runtime adoption
 is separate from schema availability; startup never migrates or seeds translation

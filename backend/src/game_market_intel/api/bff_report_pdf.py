@@ -64,6 +64,7 @@ def _pdf(
     strategy_hash: str | None = None,
     news_hash: str | None = None,
     commercial_revision: str | None = None,
+    original: bool = False,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -85,6 +86,8 @@ def _pdf(
         projected = report_detail(detail, context.user_id, report_id)
         if type(projected.json_export) is not JointReportExport:
             return safe_report_error(422, "pdf_unsupported")
+        if original and selection is not None:
+            raise ValueError("Original PDF cannot select a translation.")
         presentation = None
         translated = None
         if selection is not None:
@@ -101,7 +104,8 @@ def _pdf(
             ):
                 raise ValueError("PDF language has no saved reader version.")
         elif (
-            runtime.translation is not None
+            not original
+            and runtime.translation is not None
             and projected.json_export.descriptor.report_language is not None
         ):
             translated = runtime.translation.read(context.user_id, report_id)
@@ -200,6 +204,8 @@ def _pdf(
                     report_id,
                     selection.language
                     if selection
+                    else None
+                    if original
                     else projected.json_export.descriptor.report_language,
                     translated.saved.attempt_id
                     if translated is not None and translated.saved is not None
@@ -370,7 +376,7 @@ def _pdf(
                         publication.title,
                         report_id,
                         publication.generated_at,
-                        publication.report_language or "en",
+                        "original" if original else publication.report_language or "en",
                     ),
                 }
             )
@@ -398,6 +404,7 @@ async def download_pdf(
     report_id: str,
     *,
     selection: LanguageSelection | None = None,
+    original: bool = False,
 ) -> Response:
     commercial_revisions = request.headers.getlist("x-gml-commercial-selection")
     if len(commercial_revisions) > 1 or (
@@ -443,6 +450,7 @@ async def download_pdf(
                 hashes[0] if hashes else None,
                 news_hashes[0] if news_hashes else None,
                 commercial_revisions[0] if commercial_revisions else None,
+                original,
             ),
         )
     )

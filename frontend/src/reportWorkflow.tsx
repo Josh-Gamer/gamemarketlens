@@ -4,7 +4,7 @@ import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import type { ApiError } from "./types";
 import type { ReportLanguage } from "./reportLanguage";
 import { createReportLanguageStore } from "./reportLanguageStore";
-import type { ReportLanguageSelection } from "./reportLanguageSelection";
+import type { ReportLanguageSelection, ReportPdfSelection } from "./reportLanguageSelection";
 import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { newsGuard } from "./newsWire";
 import { commercialGuard } from "./commercialWire";
@@ -552,7 +552,7 @@ export function useReportDownload(identity: object, enabled = true) {
     };
   }, [identity, enabled, account]);
   async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string,
-    saved?: BffReportDetail, selection?: ReportLanguageSelection, strategyHash?: string | null, newsHash?: string | null,
+    saved?: BffReportDetail, selection?: ReportPdfSelection, strategyHash?: string | null, newsHash?: string | null,
     commercialRevision?: string) {
     if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";

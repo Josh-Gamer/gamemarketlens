@@ -7,7 +7,7 @@ import { privateImageExpiry } from "./privateImageExpiry";
 import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
-import { languageQuery, type ReportLanguageSelection } from "./reportLanguageSelection";
+import { languageQuery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -439,7 +439,7 @@ export class BffTransport {
   }
 
   async pdf(
-    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportLanguageSelection,
+    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportPdfSelection,
     strategyHash?: string | null, newsHash?: string | null, commercialRevision?: string
   ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
@@ -447,7 +447,7 @@ export class BffTransport {
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     if (strategyHash !== undefined && strategyHash !== null && !/^[0-9a-f]{64}$/.test(strategyHash)) throw new Error("Invalid strategic revision.");
     if (newsHash !== undefined && newsHash !== null && !/^[0-9a-f]{64}$/.test(newsHash)) throw new Error("Invalid saved news revision.");
-    const query = languageQuery(selection);
+    const query = selection === "original" ? "?view=original" : languageQuery(selection);
     if (commercialRevision !== undefined && !validCommercialSelection(commercialRevision)) throw new Error("Invalid saved commercial selection.");
     try {
       return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {

@@ -42,6 +42,9 @@ def test_rejects_noncanonical_report_identifier(report_id: str) -> None:
 
 
 def test_localized_labels_and_utc_generation_date() -> None:
+    assert pdf_filename("Game", GENERATED, "original") == (
+        "GameMarketLens-Game-Original-2026-10-01.pdf"
+    )
     timestamp = "2026-10-01T00:30:00+02:00"
     assert pdf_filename("Game", timestamp) == (
         "GameMarketLens-Game-English-2026-09-30.pdf"

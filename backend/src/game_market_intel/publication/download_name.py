@@ -10,13 +10,18 @@ from urllib.parse import quote
 def pdf_filename(
     title: str,
     generated_at: str,
-    language: Literal["en", "zh-CN", "zh-TW"] = "en",
+    language: Literal["en", "zh-CN", "zh-TW", "original"] = "en",
 ) -> str:
     generated = datetime.fromisoformat(generated_at)
     if generated.tzinfo is None:
         raise ValueError("Report timestamp requires a timezone.")
     date = generated.astimezone(UTC).date().isoformat()
-    languages = {"en": "English", "zh-CN": "简体中文", "zh-TW": "繁體中文"}
+    languages = {
+        "en": "English",
+        "zh-CN": "简体中文",
+        "zh-TW": "繁體中文",
+        "original": "Original",
+    }
     if language not in languages:
         raise ValueError("Invalid report language.")
     cleaned = "".join(
@@ -32,7 +37,7 @@ def pdf_disposition(
     title: str,
     report_id: str,
     generated_at: str,
-    language: Literal["en", "zh-CN", "zh-TW"] = "en",
+    language: Literal["en", "zh-CN", "zh-TW", "original"] = "en",
 ) -> str:
     if re.fullmatch(r"report-[0-9a-f]{12}", report_id) is None:
         raise ValueError("Invalid report identifier.")

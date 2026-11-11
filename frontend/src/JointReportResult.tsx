@@ -27,7 +27,7 @@ import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES } from "./reportLanguage";
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
-import type { ReportLanguageSelection } from "./reportLanguageSelection";
+import type { ReportLanguageSelection, ReportPdfSelection } from "./reportLanguageSelection";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { SavedStrategyReadError, SavedStrategyAvailability, useStrategy } from "./StrategyResearch";
 import { StrategySection, StrategyEvidence, strategyText } from "./StrategyReader";
@@ -67,7 +67,7 @@ export function JointReportResult(props: JointReportResultProps) {
   const selection: ReportLanguageSelection | undefined = entry?.data?.report ? {
     language, ...(entry.data.selected_revision ? { revision: entry.data.selected_revision } : {})
   } : undefined;
-  const originalPdf = available && !original.descriptor.report_language &&
+  const originalPdf = available &&
     entry?.data?.availability === "not_generated" && entry.data.state === "not_requested" &&
     !entry.busy && !entry.failure && !store.unconfirmed(original);
   const notice = available ? <UiLanguageScope language={uiLanguage}>
@@ -76,14 +76,14 @@ export function JointReportResult(props: JointReportResultProps) {
   return <UiLanguageScope language={entry?.data?.report ? language : original.descriptor.report_language}>
     {available && routed && <ReportLanguageRoute original={original} store={store} enabled={interactive} />}
     <JointReportBody {...props} value={value} originalValue={original}
-      translationNotice={notice} pdfSelection={selection} originalPdf={originalPdf}
+      translationNotice={notice} pdfSelection={originalPdf ? "original" : selection} originalPdf={originalPdf}
       pdfReady={!available || !!selection || originalPdf} />
   </UiLanguageScope>;
 }
 function JointReportBody({ value, originalValue = value, translationNotice, pdfSelection, pdfReady = true, originalPdf = false,
   saved, capture, enabled = true, idPrefix = "joint", before }:
   JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode;
-    pdfSelection?: ReportLanguageSelection; pdfReady?: boolean; originalPdf?: boolean }) {
+    pdfSelection?: ReportPdfSelection; pdfReady?: boolean; originalPdf?: boolean }) {
   const t = useUiCopy(), routed = useInRouterContext();
   const artworkReportId = saved?.summary.report_id ??
     (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined);
@@ -185,7 +185,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
       const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at,
-        value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
+        originalPdf ? "original" : value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined,
         kind === "pdf" && strategy.data ? strategy.data.analysis?.analysis_sha256 ?? null : undefined,
         kind === "pdf" && news.data ? news.data.news?.saved_sha256 ?? null : undefined,

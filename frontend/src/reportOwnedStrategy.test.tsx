@@ -35,7 +35,7 @@ function strategy(present: boolean, closed = false): StrategyData {
 
 async function mount(options: {
   present?: boolean; closed?: boolean; capture?: boolean; language?: ReportLanguage;
-  legacy?: boolean; languageRead?: () => Promise<Response>;
+  legacy?: boolean; originalFallback?: boolean; languageRead?: () => Promise<Response>;
   read?: () => Promise<Response>;
 } = {}) {
   const language = options.language ?? "en", data = strategy(options.present ?? false, options.closed);
@@ -69,9 +69,9 @@ async function mount(options: {
       data: null, warnings: [], errors: [{ code: "report_not_found" }]
     }), { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === "/api/v1/reports/" + id + "/translation?language=" + (options.legacy ? "en" : language))
-      return options.languageRead ? options.languageRead() : Promise.resolve(json(options.legacy ? pendingLanguage("en") : { ...translated,
+      return options.languageRead ? options.languageRead() : Promise.resolve(json(options.legacy || options.originalFallback ? pendingLanguage(options.legacy ? "en" : language) : { ...translated,
         report: { ...value, reader_language: language, presentation: translated.report!.presentation } }));
-    expect(path).toBe("/api/v1/reports/" + id + "/pdf" + (options.legacy ? "" : "?language=" + language + "&revision=" + languageRevision(1)));
+    expect(path).toBe("/api/v1/reports/" + id + "/pdf" + (options.legacy || options.originalFallback ? "?view=original" : "?language=" + language + "&revision=" + languageRevision(1)));
     expect(init?.headers).toMatchObject({ "X-GML-Strategy-SHA256": expectedHash,
       "X-GML-Commercial-Selection": "none" });
     return Promise.resolve(new Response(pdfBytes, { headers: {
@@ -147,12 +147,12 @@ it.each([true, false])("exports a historical report with no analysis; capability
 });
 
 it.each((["en", "zh-CN", "zh-TW"] as const).flatMap(language =>
-  [false, true].map(present => ({ language, present }))))(
-  "exports untagged legacy original in $language, preserving analysis=$present", async ({ language, present }) => {
+  [false, true].flatMap(present => [false, true].map(legacy => ({ language, present, legacy })))))(
+  "exports confirmed original in $language, preserving analysis=$present and legacy=$legacy", async ({ language, present, legacy }) => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:legacy") });
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
-    const { pdf, fetcher } = await mount({ legacy: true, language, present });
+    const { pdf, fetcher } = await mount({ legacy, originalFallback: true, language, present });
     await waitFor(() => expect(pdf).toBeEnabled());
     expect(pdf).toHaveTextContent(language === "en" ? "Download original PDF" :
       language === "zh-CN" ? "下载原文 PDF" : "下載原文 PDF");
@@ -160,15 +160,15 @@ it.each((["en", "zh-CN", "zh-TW"] as const).flatMap(language =>
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     const writes = fetcher.mock.calls.filter(([, init]) => init?.method === "POST");
     expect(writes.map(([path]) => String(path))).toEqual([
-      "/api/v1/reports/" + id + "/presentation?read=saved", "/api/v1/reports/" + id + "/pdf"
+      "/api/v1/reports/" + id + "/presentation?read=saved", "/api/v1/reports/" + id + "/pdf?view=original"
     ]);
     expect(fetcher.mock.calls.filter(([p]) => String(p).endsWith("/strategy"))).toHaveLength(1);
   });
 
-it("does not use legacy fallback while language status is unreadable", async () => {
+it.each([false, true])("does not use original fallback while language status is unreadable; legacy=%s", async legacy => {
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
-  const { pdf, fetcher } = await mount({ legacy: true, languageRead: () => pending });
+  const { pdf, fetcher } = await mount({ legacy, originalFallback: true, languageRead: () => pending });
   await waitFor(() => expect(fetcher.mock.calls.some(([p]) => String(p).includes("/translation?"))).toBe(true));
   expect(pdf).toBeDisabled();
   await act(async () => {

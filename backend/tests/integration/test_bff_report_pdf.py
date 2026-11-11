@@ -221,12 +221,14 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("original", [False, True])
 @pytest.mark.parametrize("action", ["revoke", "delete", "credential"])
 def test_rendered_bytes_are_discarded_after_authorization_changes(
     key: rsa.RSAPrivateKey,
     joint_original: JointReportExport,
     monkeypatch: pytest.MonkeyPatch,
     action: str,
+    original: bool,
 ) -> None:
     async def run() -> None:
         memory = ReportMemory()
@@ -268,7 +270,8 @@ def test_rendered_bytes_are_discarded_after_authorization_changes(
 
             monkeypatch.setattr(PdfEngine, "render", render_then_invalidate)
             response = await client.post(
-                f"{BASE}/{detail.report.report_id}/pdf",
+                f"{BASE}/{detail.report.report_id}/pdf"
+                + ("?view=original" if original else ""),
                 headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf},
                 json={},
             )

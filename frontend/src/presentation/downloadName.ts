@@ -1,5 +1,5 @@
-export type PdfReportLanguage = "en" | "zh-CN" | "zh-TW";
-const languageNames = { en: "English", "zh-CN": "简体中文", "zh-TW": "繁體中文" } as const;
+export type PdfReportLanguage = "en" | "zh-CN" | "zh-TW" | "original";
+const languageNames = { en: "English", "zh-CN": "简体中文", "zh-TW": "繁體中文", original: "Original" } as const;
 
 function portableTitle(title: string): string {
   const cleaned = title.normalize("NFKC").replace(/[\p{C}<>:"/\\|?*]/gu, "").replace(/\s+/gu, " ").replace(/^[. -]+|[. -]+$/g, "");
@@ -24,9 +24,10 @@ export function validPdfDisposition(value: string | null, reportId: string): boo
   if (!value?.startsWith(prefix) || value.length > 1024) return false;
   try {
     const name = decodeURIComponent(value.slice(prefix.length));
-    const dated = /^GameMarketLens-(.+)-(English|简体中文|繁體中文)-(\d{4}-\d{2}-\d{2})\.pdf$/.exec(name);
+    const dated = /^GameMarketLens-(.+)-(English|简体中文|繁體中文|Original)-(\d{4}-\d{2}-\d{2})\.pdf$/.exec(name);
     if (dated) {
-      const language = dated[2] === "English" ? "en" : dated[2] === "简体中文" ? "zh-CN" : "zh-TW";
+      const language = dated[2] === "Original" ? "original" :
+        dated[2] === "English" ? "en" : dated[2] === "简体中文" ? "zh-CN" : "zh-TW";
       return name === pdfDownloadName(dated[1], dated[3] + "T00:00:00Z", language);
     }
     const suffix = `-${reportId}.pdf`;
