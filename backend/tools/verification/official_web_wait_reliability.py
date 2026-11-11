@@ -7,7 +7,9 @@ from sqlalchemy import text
 from tools.verification.commercial_product_pipeline import save
 
 
-def verify_handoff_lease(admin, owner, output, renewals, *, injected):
+def verify_handoff_lease(
+    admin, owner, output, renewals, *, injected, verification_refresh=False
+):
     with admin.connect() as connection:
         connection.exec_driver_sql("SET TRANSACTION READ ONLY")
         job = dict(
@@ -52,16 +54,25 @@ def verify_handoff_lease(admin, owner, output, renewals, *, injected):
     assert job["reservation_pending"] is False and wait["original_fence"] == 1
     assert wait["close_reason"] == "ready"
     lifecycle = [row for row in events if row["action"] != "phase"]
+    refresh_actions = ["awaiting_auth", "reauthorized"] if verification_refresh else []
     assert [row["action"] for row in lifecycle] == [
         "accepted",
         "claimed",
         "recovering",
+        *refresh_actions,
         "claimed",
         "completed",
     ]
     pause = lifecycle[2]["occurred_at"]
     assert lifecycle[2]["reason"] == "progress"
-    assert pause <= wait["closed_at"] <= lifecycle[3]["occurred_at"]
+    if verification_refresh:
+        expired, refreshed = lifecycle[3:5]
+        assert expired["state"] == "awaiting_auth"
+        assert refreshed["state"] == "recovering"
+        assert expired["reason"] == refreshed["reason"] == "authentication"
+        assert pause <= expired["occurred_at"] <= refreshed["occurred_at"]
+        assert refreshed["occurred_at"] <= wait["closed_at"]
+    assert pause <= wait["closed_at"] <= lifecycle[-2]["occurred_at"]
     assert all(row["state"] not in {"failed", "expired", "cancelled"} for row in events)
     assert renewals and {row["fence"] for row in renewals} == {1, 3}
     assert all(row["request_id"] == str(job["request_id"]) for row in renewals)
@@ -127,6 +138,7 @@ def verify_handoff_lease(admin, owner, output, renewals, *, injected):
             workers=results,
             claims=2,
             accounting_handoffs=1,
+            verification_refreshes=int(verification_refresh),
             unexpected_takeovers=0,
             lease_expired=False,
             no_duplicate_dispatch=True,

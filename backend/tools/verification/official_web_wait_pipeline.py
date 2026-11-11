@@ -27,14 +27,29 @@ from tools.verification.r6_browser_database import database
 from tools.verification.strategy_capacity_lease import observe_renewals
 
 
-def workflow(resources, output, *, renewal_conflict=False, before_log_reply=None):
+def workflow(
+    resources,
+    output,
+    *,
+    renewal_conflict=False,
+    before_log_reply=None,
+    wait_verification=False,
+    before_status_read=None,
+    status_request=None,
+):
     admin, _runtime, *_rest, owners = resources
     observed = []
     instances = []
     statuses = []
 
     async def read_status(browser, path, headers):
-        response = await browser.get(path, headers=headers)
+        if before_status_read is not None:
+            await before_status_read()
+        response = (
+            await browser.get(path, headers=headers)
+            if status_request is None
+            else await status_request(browser, path, headers)
+        )
         if response.status_code in (200, 202):
             status = response.json()["data"]
             if "waiting_for" in status:
@@ -131,6 +146,7 @@ def workflow(resources, output, *, renewal_conflict=False, before_log_reply=None
             assessed_web_budget=True,
             continuing_web=True,
             accounting_wait=True,
+            wait_verification=wait_verification,
             status_reader=read_status,
         )
     save(output, "owned-wait-statuses.json", statuses)
@@ -156,13 +172,24 @@ def workflow(resources, output, *, renewal_conflict=False, before_log_reply=None
     assert row[0] == "completed" and row[1] > row[2]
     assert tuple(row[3:9]) == ("ready", True, 1, "matched", 2, True)
     assert row[9] is not None
-    verify_handoff_lease(admin, owners[1], output, renewals, injected=renewal_conflict)
+    verify_handoff_lease(
+        admin,
+        owners[1],
+        output,
+        renewals,
+        injected=renewal_conflict,
+        verification_refresh=wait_verification,
+    )
     save(
         output,
         "wait-workflow-result.json",
         dict(
             passed=True,
-            native_schema="gml-security-v49-web-wait",
+            native_schema=(
+                "gml-security-v50-wait-verification"
+                if wait_verification
+                else "gml-security-v49-web-wait"
+            ),
             pause_without_model_permission=True,
             receipts_before_resume=True,
             fresh_worker_fence=True,

@@ -1,6 +1,6 @@
 """Short committed delayed-lookup transactions; no old product worker context.
 
-Only SC49 is admitted. A claim leaves the store after commit acknowledgement;
+Only exact SC49/SC50 catalogs are admitted. Claims leave after commit acknowledgement;
 failures never retry or grant I/O authority. Fee completion uses a separate facade.
 """
 
@@ -32,8 +32,8 @@ from game_market_intel.storage.postgresql.error_translation import (
 from game_market_intel.storage.postgresql.official_web_collection_schema import (
     MAX_RECORD_BYTES,
 )
-from game_market_intel.storage.postgresql.official_web_wait_catalog import (
-    admit_web_wait_catalog,
+from game_market_intel.storage.postgresql.wait_verification_catalog import (
+    admit_supported_web_wait_catalog,
 )
 
 
@@ -58,7 +58,7 @@ class PostgresqlOfficialWebWaitStore:
             with self._engine.begin() as connection:
                 connection.execute(text("SET LOCAL lock_timeout='1s'"))
                 connection.execute(text("SET LOCAL statement_timeout='5s'"))
-                admit_web_wait_catalog(connection)
+                admit_supported_web_wait_catalog(connection)
                 if owner is not None:
                     connection.execute(
                         text("SELECT set_config('app.current_user_id',:owner,true)"),

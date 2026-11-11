@@ -2676,6 +2676,131 @@ SAVED-READER-REPAIR-CHECKS.json. They retain exact candidate hashes, failures an
 counts without raw saved/provider content. Reuse the actual saved report for
 reader/PDF completion; do not regenerate it to repair its presentation.
 
+### Source-wait recovery — November5
+
+CI928/run41898009257 at1454c6b7 passed and deployed automatically. The actual
+A saved-report export is64 A4 pages,1557917 bytes, SHA
+06f5d34c173178019340ac176fa3b267e3bfb38e273354628ef065cdbf4c260b.
+Its593 internal destinations and130 external links, overview of every page,
+selected details, Korean text, chapter images and chart axes passed. This closes
+the saved-PDF follow-up, without assigning a cause to the two earlier503s or
+increasing renderer limits. Evidence: pdf-font-followup/hosted-1454-20261105.
+
+The bounded ordinary-B request e34cf58d-8142-40ad-9feb-bc28164518ec saved
+report-f52c0329f455 at00:03:09.810UTC. Its retained source records were completed
+at00:03:30–31. An accounting wait opened00:03:31.936, with its original
+00:33:31.936 deadline. At00:11:57 it entered awaiting_auth; the same valid B
+session resumed through the normal existing-request action at00:21:23.
+Independent Logs lookup3 matched search1/extract0 credits at00:21:34, and closed
+the wait ready without repeating collection. A fresh worker claimed00:21:35.333
+but raised ValueError00:21:36. The saved base result remains readable; no Chinese
+translation was published and its PDF option correctly remains unavailable.
+A's normal page was denied access to B's report. Independent typed-result,
+saved-report, attempt/full-success, fee and slot readback passed00:27:56.
+The runtime baseline owns restored controls and exact monetary totals.
+
+The whole service entry reproduced the failure: it checked a new collection
+plan before selecting retained-source recovery. The actual fresh-collection
+deadline was00:20:28.794, while the still-valid C phase ended00:54:58.794.
+The source collection therefore expired before worker re-entry; the phase had
+not expired. The repair tries existing sealed recovery first; any genuinely new
+collection still uses the original preparation guards. Four service-entry
+regressions plus the existing recovery/preparation/collection cases pass68;
+revoked authority, unposted fees and expired phases still block. No deadline,
+call count, permission or validation threshold is relaxed.
+
+A separate code defect classified verification_required as expired authentication
+in the accounting lookup worker. Valid session clocks and the observed pause are
+consistent with this path, but the historical password observation was not
+readable through the approved diagnostic role; that exact historical attribution
+remains unconfirmed. SC50/r6wv0081 reuses the ordinary one-shot password-safety
+verification receipt. Only the two existing claim functions change behavior;
+four password helpers and the version function change their exact version guard.
+There are no new tables, functions, roles or persistent grants. Frozen restricted
+migration, rollback, unchanged rows/ACLs and84 function/9 private-table/21 runtime
+interface bounds pass. Full/compact hashes are980eb1a0…/a0b67989…; complete hashes
+are pinned in the catalog. The bounded SC50 workflow and corrected independent
+readback below now pass; final Git/CI and production adoption remain pending.
+Installation and offline recovery are not C acceptance.
+
+The first new pipeline was interrupted by a local tool-kernel reset while a
+separate typing check awaited output. Its synthetic saved report, recovering
+state, zero lookup claims and logs were retained; neither that pipeline nor the
+lost typing result is passed. The repeated focused typing completed with zero
+issues in40 changed source/test files. The original failed unit run had162 passes
+and three stale version/chain assertions; those assertions were corrected without
+removing predecessor checks, and the20 affected/new catalog cases pass.
+
+The second pipeline exposed a verifier error: cancellation was injected by direct
+field update without the required revision transition. The immutable binding
+trigger correctly rejected it. The verifier now uses the existing authenticated
+cancel interface and marks each fault attempt before execution. The third run
+stopped on an HTTP503 status read; no matching PostgreSQL error established its
+cause. It is NOT PASSED. Its saved data, logs and stopped container are retained.
+November11 diagnostic v4 identified a users-row lock timeout during the verifier's
+administrative rollback faults. Those faults now finish before ordinary HTTP
+reads; this does not establish the cause of historical production warnings.
+V5 passed stale/revoked/cancelled rollback cases but exposed a missing fictional
+Management response. The SC50 case now enables the existing finite authentication
+fixture; no permission check is replaced. V6 stopped during predecessor setup at
+the180-second outer limit, before the new workflow. V7 separated preparation from
+workflow timing: setup114.57s, followed by a Gamalytic projection rejection. Its
+failed sample, SQL error and metadata are retained; the exact rejected field is
+not yet established. Product deadlines and assertions remain unchanged. The
+initial v4 launch was NOT RUN because the Docker engine pipe was unavailable;
+later engine readiness is independently confirmed. The affected47 Python files
+pass format/lint. V8/v9 reached ordinary verification and independent Logs; v9
+saves a separate refresh readback with exactly one candidate/resume, unchanged
+protected records, duplicate rejection and no premature execution. Both full
+workflows stopped on503 during subsequent polling. V9 lock sampling identifies
+checker PID563 waiting on PID337 as that same-owner transaction runs model-queue
+and daily-product accounting (observed transaction age1.54s). This is a Windows
+application with1-CPU/512-MiB synthetic PostgreSQL, not a hosted capacity result.
+The bounded observer adds diagnostic cost; no production attribution or general
+performance conclusion follows. The Gamalytic rejection did not recur and its
+exact cause remains unknown. A bounded review found the same-owner transaction
+atomically binds model scheduling, current execution authority and daily fees;
+no safely removable work was established. No production protection was split.
+
+V10 injected one real owner-lock status503 and verified explicit GET-only recovery
+to202 with protected rows unchanged. Its verifier then hit its75-second local
+limit: source wait opened58 seconds after admission, leaving less than one normal
+30-second background cycle. The old proof polled every0.5 seconds, unlike the
+web client. Only the SC50 proof now uses the actual30-second base polling cadence
+and a finite180-second observation window; SQL/session/lease/phase limits and all
+other scenarios remain unchanged. This is functional recovery, not capacity or
+zero-error latency acceptance. The original timeout and a corrected readback-query
+error remain preserved.
+
+V11 completed the normal HTTP/background workflow, saved and reopened its report,
+verified owner isolation and exact fees/counts. Its final verifier incorrectly
+expected the SC49 lifecycle without the deliberately exercised awaiting_auth and
+reauthorized pair. The scenario-specific assertion now requires exactly that pair,
+correct states/reasons/order, the same two execution claims and original fences.
+Corrected read-only verification of the retained v11 database passes without
+replaying collection or model work; the original exit1 remains recorded. Evidence
+is sc50-v11-corrected-readback. It verifies one product attempt/one complete success,
+seven mock model stages (139700 nano-USD),16000000 assessed nano-USD with actual
+Tavily USD unknown, zero held funds/active execution, one Logs lookup and no
+recollection. Three/six successful renewal receipts leave25.02/29.27 seconds of
+lease margin; no expiry, extra takeover or duplicate dispatch occurs. The forced
+status503 recovers through one explicit GET; there is no incidental503 in v11.
+Safety observation refresh, rollback refusal for revocation/cancellation and no
+execution before matched receipts also pass. All fixtures are stopped and retained;
+no production operation or live provider call occurred. Git/actual CI and
+production adoption remain open.
+
+The user independently confirmed earlier successful Alt+Tab switching during
+actual report generation and explicitly accepted that gap onNovember5. Record
+this as PASSED — user actual acceptance, not agent reproduction. The later switch
+after B's task had ended is not used as in-flight evidence. No extra sample is
+needed solely for switching.
+
+Detailed receipts remain in formal-adoption-20261105 under the existing renewal
+bundle: recovery-clock-readback, recovery-entry-red/focused/static,
+sc50-install-capture/frozen, sc50-compatibility-unit/corrected,
+USER-NATIVE-SWITCH-ACCEPTANCE and the preserved outer-interruption record.
+
 ### Title-field and recovery compatibility
 
 Steam's saved title belongs to a hashed, purpose-bound source; a webpage candidate

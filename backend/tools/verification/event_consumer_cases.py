@@ -51,6 +51,9 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
     from game_market_intel.storage.postgresql import (
         official_web_wait_definitions as definitions,
     )
+    from game_market_intel.storage.postgresql import (
+        wait_verification_catalog as refresh,
+    )
     from game_market_intel.storage.postgresql.continuing_web_allowance_catalog import (
         CONTRACT as CONTINUING,
     )
@@ -61,12 +64,14 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         TABLES as WAIT_TABLES,
     )
 
-    assert contract in {CONTRACT, CONTINUING, wait.CONTRACT}
-    continuing, waiting = contract == CONTINUING, contract == wait.CONTRACT
+    assert contract in {CONTRACT, CONTINUING, wait.CONTRACT, refresh.CONTRACT}
+    continuing = contract == CONTINUING
+    waiting = contract in {wait.CONTRACT, refresh.CONTRACT}
     admit_catalog = {
         CONTRACT: admit_event_catalog,
         CONTINUING: admit_continuing_web_catalog,
         wait.CONTRACT: wait.admit_web_wait_catalog,
+        refresh.CONTRACT: refresh.admit_wait_verification_catalog,
     }[contract]
     functions = FUNCTIONS + (definitions.FUNCTIONS if waiting else ())
     tables = TABLES + (WAIT_TABLES if waiting else ())
@@ -76,7 +81,8 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
     flags = dict(
         official_events=contract == CONTRACT,
         continuing_web=continuing,
-        web_wait=waiting,
+        web_wait=contract == wait.CONTRACT,
+        wait_verification=contract == refresh.CONTRACT,
     )
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)

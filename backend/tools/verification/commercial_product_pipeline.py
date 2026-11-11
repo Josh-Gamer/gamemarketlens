@@ -65,6 +65,7 @@ def verify(
     expected_subjects=2,
     continuing_web=False,
     accounting_wait=False,
+    wait_verification=False,
 ):
     assert not accounting_wait or (assessed_web_budget and continuing_web)
     assert expected_subjects in (2, 4)
@@ -110,6 +111,7 @@ def verify(
                 verified_web_receipts=verified_web_receipts,
                 continuing_web=continuing_web,
                 accounting_wait=accounting_wait,
+                wait_verification=wait_verification,
                 wikidata_fixture=wiki,
             )
         )
@@ -256,7 +258,13 @@ def verify(
                 control.update(revision=control["revision"] + 1, claiming=True)
                 configure()
                 seen = []
-                async with asyncio.timeout(75):
+                # SC50 includes background verification plus the real 30-second
+                # accounting worker cycle. Match the normal browser
+                # startProductPolling base cadence instead of making this
+                # functional recovery proof a 0.5-second status-read load test.
+                completion_wait = 180 if wait_verification else 75
+                status_interval = 30 if wait_verification else 0.5
+                async with asyncio.timeout(completion_wait):
                     while True:
                         assert not worker_errors, worker_errors
                         response = (
@@ -275,7 +283,7 @@ def verify(
                         seen.append((job["state"], job["phase"]))
                         if response.status_code == 200:
                             break
-                        await asyncio.sleep(0.5)
+                        await asyncio.sleep(status_interval)
                 with admin.connect() as c:
                     raw = c.scalar(
                         text(

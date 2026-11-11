@@ -23,7 +23,6 @@ from game_market_intel.product_job_execution import current_product_job_executio
 from game_market_intel.product_job_quotes import ProductJobQuote
 from game_market_intel.research_reports.automatic_news_inputs import AutomaticNewsInput
 from game_market_intel.research_reports.automatic_news_phase import prepare_news_phase
-from game_market_intel.research_reports.automatic_news_plan import AutomaticNewsBinding
 from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
@@ -137,7 +136,7 @@ class OwnedNewsPhase:
             AutomaticNewsInput,
             UniformResearchPolicy,
             ProductJobCheckpoint,
-            AutomaticNewsBinding,
+            datetime,
         ]:
             active()
             with self._factory(context.owner_user_id) as uow:
@@ -149,14 +148,11 @@ class OwnedNewsPhase:
             before = AutomaticNewsInput.capture(raw)
             policy = UniformResearchPolicy.model_validate_json(policy_bytes)
             checkpoint = ProductJobCheckpoint.model_validate_json(checkpoint_bytes)
-            binding = prepare_news_phase(
-                before, context, policy, quote, checkpoint, now=stamp
-            )
             if before.execution != execution:
                 raise ResearchCostUnavailable()
-            return before, policy, checkpoint, binding
+            return before, policy, checkpoint, stamp
 
-        before, policy, checkpoint, binding = await self._executor.run(capture)
+        before, policy, checkpoint, stamp = await self._executor.run(capture)
         if execution.version == "automatic-research-plan-v7":
             if self._web is None:
                 raise ResearchCostUnavailable()
@@ -187,8 +183,12 @@ class OwnedNewsPhase:
                 checkpoint=checkpoint,
                 accounting_wait=waiting,
             )
-        # Stable routing is not permission to restart: existing journal/operation
-        # guards reject closed, uncertain or already consumed work.
+        # v7 checks a sealed recovery before fresh-source preparation. Its
+        # collector still validates the original clock when no recovery exists.
+        # The earlier plan has no accounting wait and keeps its first-entry guard.
+        binding = prepare_news_phase(
+            before, context, policy, quote, checkpoint, now=stamp
+        )
         run_id = uuid5(context.attempt_id, "news:" + execution.sha256)
         accounting = await register_news_collection(
             self._factory,

@@ -50,7 +50,7 @@ def fixture(
     engine = Mock(spec=Engine)
     engine.begin.return_value = transaction
     catalog = Mock()
-    monkeypatch.setattr(module, "admit_web_wait_catalog", catalog)
+    monkeypatch.setattr(module, "admit_supported_web_wait_catalog", catalog)
     committed: list[bool] = []
 
     def finish(

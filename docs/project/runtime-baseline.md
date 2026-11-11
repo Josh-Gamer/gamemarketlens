@@ -4,28 +4,27 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November4 UTC:** complete CI927-tested
-`363969851e7eb0612910e09664deef239de40eae` reached automatic Live
-`dep-dblnsf49v7es7390h9pg` with independent readiness204/no-store18:51:42UTC.
-SC49/r6wr0080
-is installed with independent catalog/ACL readback and original service restored.
-The bounded A trial saved a report, four commercial subjects and Chinese
-translation. Seven model calls settled USD0.031046350; one product attempt is
-not counted as complete success because one reviewed analysis was excluded.
-Wikidata was rate-limited, so official-web discovery and its delayed accounting
-path were not exercised. The request has no remaining fee hold or active slots.
-At17:48:09UTC independent recovery confirms all-admitted A/B revision26/event37,
-queue46 accepting/claiming:20 nonterminal,6 progressing,1800s waiting. Model/risk
-3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged. Gamalytic/Tavily
-allocations are disabled revision14; C is not formally activated. All active
-product/model/source/recovery counts are zero. Global spent792108430nanoUSD,
-assessed0 and the historical8000000nanoUSD unknown hold are conserved.
-The [SC49 trial and reader follow-up](report-content-and-source-capabilities.md#sc49-trial-and-saved-reader-follow-up--november4)
-owns the exact receipts, source gaps and reader repairs. Normal hosted Chinese
-reading now verifies the unchanged six findings and one excluded analysis;
-two actual PDF exports returned503. The bounded font/memory follow-up has local
-Linux and reader evidence, but its material CI/deployment and actual PDF are not
-yet accepted. No production limits, retained results or historical costs change.
+**Current C trial recovery — November5 UTC:** complete CI928-tested
+`1454c6b760a02ce86d691ffb979b3fd95c68c1f0` reached automatic Live
+`dep-dblotsjncjis73fpu6m0`. SC49/r6wr0080 remains installed. The normal A
+saved-report PDF now passes actual-file reading, links and visual review; prior
+PDF503s remain preserved, without a proven common cause.
+
+The bounded ordinary-B C trial saved its base report but interrupted after delayed
+source accounting. Two model calls settled USD0.002548100. Independently matched
+Tavily search/extract usage was1/0 credits; USD0.016 is conservative assessed
+budget consumption, while actual source USD remains unknown. It is one product
+attempt and zero full successes, with no remaining request hold or active slots.
+At00:27:01UTC independent recovery confirms all-admitted continuing A/B
+revision28/event39; Gamalytic/Tavily allocations are disabled revision16, and C
+is not formally activated. Queue50 accepts/claims20 nonterminal,6 progressing,
+1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged.
+All active product/model/source/recovery counts are zero. Global spent
+794656530nanoUSD, assessed16000000nanoUSD and historical8000000nanoUSD unknown
+hold are conserved. The [C recovery receipt](report-content-and-source-capabilities.md#source-wait-recovery--november5)
+owns the exact timeline, failures, repairs and remaining acceptance. A successor
+SC50 repair is in isolated verification; no SC50 production migration or renewed
+C acceptance is claimed.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

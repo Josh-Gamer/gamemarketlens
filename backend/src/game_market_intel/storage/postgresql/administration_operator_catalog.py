@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql import (
     report_custody_catalog,
     semantic_validation_catalog,
     strategy_timing_catalog,
+    wait_verification_catalog,
 )
 from game_market_intel.storage.postgresql.account_export import Connection
 from game_market_intel.storage.postgresql.research_cost_catalog import (
@@ -60,6 +61,7 @@ def admit_operator_administration_catalog(
     official_events: bool = False,
     continuing_web: bool = False,
     web_wait: bool = False,
+    wait_verification: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -88,12 +90,16 @@ def admit_operator_administration_catalog(
                 official_events,
                 continuing_web,
                 web_wait,
+                wait_verification,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if web_wait:
+    if wait_verification:
+        catalog = official_web_wait_catalog
+        expected = wait_verification_catalog.VERIFICATION_SHA256
+    elif web_wait:
         catalog = official_web_wait_catalog
         expected = official_web_wait_catalog.WAIT_SHA256
     elif continuing_web:

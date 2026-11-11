@@ -1,0 +1,48 @@
+"""SC50 wait verification; unchanged SC49 objects, grants and retention."""
+
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.official_web_wait_catalog import (
+    web_wait_snapshot,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    catalog_fingerprint,
+)
+
+CONTRACT = "gml-security-v50-wait-verification"
+REVISION = "r6wv0081"
+# Freeze only after restricted isolated installation and independent readback.
+VERIFICATION_SHA256 = "980eb1a0a2bc790540eb5f92b07d67955d9555baabc4aeaacab3468c6ba53005"
+VERIFICATION_COMPACT_SHA256 = (
+    "a0b6798971d31f3a6b3cb42e223283d7f1f312457c78fdb85f32519514689fdc"
+)
+
+
+def admit_wait_verification_catalog(connection: Connection) -> None:
+    if (
+        not VERIFICATION_COMPACT_SHA256
+        or catalog_fingerprint(web_wait_snapshot(connection, compact=True))
+        != VERIFICATION_COMPACT_SHA256
+    ):
+        raise ValueError("Wait verification catalog is incompatible.")
+
+
+def admit_supported_web_wait_catalog(connection: Connection) -> None:
+    """Admit the exact supported wait version, with no failed-gate fallback."""
+    from game_market_intel.storage.postgresql.official_web_wait_catalog import (
+        CONTRACT as PREDECESSOR,
+    )
+    from game_market_intel.storage.postgresql.official_web_wait_catalog import (
+        admit_web_wait_catalog,
+    )
+    from game_market_intel.storage.postgresql.security_contract import (
+        latest_security_profile,
+    )
+
+    profile = latest_security_profile(connection)
+    if profile == CONTRACT:
+        admit_wait_verification_catalog(connection)
+    elif profile == PREDECESSOR:
+        admit_web_wait_catalog(connection)
+    else:
+        raise ValueError("Web accounting wait is unavailable for this catalog.")

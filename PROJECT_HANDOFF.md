@@ -576,18 +576,36 @@ not exercise official-web accounting because Wikidata was unavailable. Original
 A/B and disabled C allocations are independently restored; the runtime baseline
 owns exact revisions and preserved historical unknown fees. C formal adoption
 and real delayed-Logs recovery remain open.
-The retained-binding and completed-read repair passed complete CI927/automatic
-Live36396985. Normal hosted Chinese reading confirms six findings and one saved
-exclusion, with unchanged owner/fee protections. Two actual PDF503s remain
-preserved; local follow-up reproduces missing Hangul and avoidable image/font
-memory copies. The coherent repair retains prior font metrics, exact JPEG and
-TrueType subset bytes, and all limits. Three large-image Linux samples pass;
-Windows timeout/cancellation follow-up passes after one preserved timing failure
-whose cause is unknown. Numeric-only trailing groups now retain subject/metric
-labels without changing stored proofs. Finish this batch's actual CI/deployment
-and re-export the existing report; no regeneration or production limit increase.
-Same-tab20827 source-wait100%/200% and three-language/reflow evidence is complete;
-reuse it. The Docker engine responded with no running/paused test containers.
+The retained-binding/completed-read repair and PDF follow-up now pass actual
+CI928/automatic Live1454c6b7 and the normal A64-page downloaded PDF. Reuse its
+all-page overview, selected details, internal links, images and Korean evidence;
+keep the two original503s and their unresolved exact causes.
+The [November5 source-wait recovery](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5)
+owns the new ordinary-B trial: its base report and fees were saved, but a fresh
+collection-plan check incorrectly blocked retained-source recovery after the
+collection deadline while the original C phase remained open. The service-entry
+repair passes68 focused cases. The separate SC50 candidate routes stale safety
+observations through existing one-shot verification; restricted migration,
+rollback, ACL/data conservation, runtime principals and40-file focused typing pass.
+November11 isolated refresh readback confirms one candidate/one resume, unchanged
+protected rows, duplicate rejection and no execution during accounting wait.
+The bounded transaction review established atomic scheduling/authority/fee binding,
+without a proven safely removable operation. V11 now completes save/reopen, owner
+isolation and accounting after one deliberately forced status503 and explicit GET
+recovery. Its final verifier omitted the expected safety-refresh event pair; the
+corrected read-only recheck of the retained database passes, with one attempt/one
+full success, unchanged bindings, no lease loss/extra dispatch and zero held funds.
+The original exit1 and earlier failures remain; this is recovery proof, not
+zero-error latency or hosted capacity acceptance. Only the proof uses the real
+30-second client polling base and180-second observation window; production limits
+are unchanged. Continue coherent Git/actual CI delivery. No SC50 production
+migration has run. The last November5 independent production
+readback restored continuing A/B with C disabled; the runtime baseline owns its
+exact revisions, totals and zero-active-work observation.
+Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
+valid. User-confirmed successful in-generation Alt+Tab switching is accepted on
+November5 as user actual acceptance, not agent reproduction; do not repeat a
+paid sample solely for that gap. Isolated databases retain their evidence.
 The title-field assessment stays separate. A's two real exclusions still need a counted top notice with
 distinct expanded reasons. User authorization
 now covers necessary additional bounded calls without another approval question;
@@ -626,7 +644,8 @@ the news-input-boundary-20261102 receipt. All task databases are stopped.
 C stays inactive; the boundary probes made no production/live call or dependency
 change. Current Git/CI status is recorded above. Continue real token/quality,
 owned Tavily reconciliation and coherent C delivery/
-adoption. Native switching, D, quality, security and architecture remain required.
+adoption. D, quality, security and architecture remain required; native switching
+is now user-verified as recorded above.
 
 The October30 independent saved-reader delivery is safely complete; its actual
 CI, Live deployment and saved-report/PDF receipt is on pushed main905fba91 at

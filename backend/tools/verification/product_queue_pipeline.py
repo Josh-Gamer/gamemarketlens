@@ -90,6 +90,7 @@ def prepare_queue(
     verified_web_receipts=False,
     continuing_web=False,
     accounting_wait=False,
+    wait_verification=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
@@ -98,6 +99,9 @@ def prepare_queue(
     assert not verified_web_receipts or official_web
     assert type(continuing_web) is bool and (not continuing_web or official_web)
     assert type(accounting_wait) is bool and (not accounting_wait or continuing_web)
+    assert type(wait_verification) is bool and (
+        not wait_verification or accounting_wait
+    )
     assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
@@ -108,6 +112,7 @@ def prepare_queue(
         discovery_wikidata=True,
         source_streams=("igdb", "wikidata", "steam_store", "itad"),
         session_policy=V3,
+        browser_revalidation=wait_verification,
         all_accounts=True,
         product_queue=True,
         values_sink=values_sink,
@@ -155,8 +160,15 @@ def prepare_queue(
                     official_web_wait_catalog as wait,
                 )
 
+            if wait_verification:
+                from game_market_intel.storage.postgresql import (
+                    wait_verification_catalog as refresh,
+                )
+
             revision = (
-                wait.REVISION
+                refresh.REVISION
+                if wait_verification
+                else wait.REVISION
                 if accounting_wait
                 else continuing.REVISION
                 if continuing_web
@@ -171,7 +183,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if accounting_wait:
+            if wait_verification:
+                refresh.admit_wait_verification_catalog(connection)
+            elif accounting_wait:
                 wait.admit_web_wait_catalog(connection)
             elif continuing_web:
                 continuing.admit_continuing_web_catalog(connection)
