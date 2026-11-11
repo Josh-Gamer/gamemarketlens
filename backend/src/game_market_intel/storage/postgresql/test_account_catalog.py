@@ -63,6 +63,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v48-continuing-web'::text",
         "SELECT 'gml-security-v49-web-wait'::text",
         "SELECT 'gml-security-v50-wait-verification'::text",
+        "SELECT 'gml-security-v51-news-recovery'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

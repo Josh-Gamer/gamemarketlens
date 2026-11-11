@@ -2720,8 +2720,9 @@ There are no new tables, functions, roles or persistent grants. Frozen restricte
 migration, rollback, unchanged rows/ACLs and84 function/9 private-table/21 runtime
 interface bounds pass. Full/compact hashes are980eb1a0…/a0b67989…; complete hashes
 are pinned in the catalog. The bounded SC50 workflow and corrected independent
-readback below now pass; final Git/CI and production adoption remain pending.
-Installation and offline recovery are not C acceptance.
+readback below pass. Complete CI929 and Live18f3a844 preceded its November11
+production migration and independent readback. Installation and offline recovery
+are not C acceptance; the renewed ordinary-B trial below did not complete it.
 
 The first new pipeline was interrupted by a local tool-kernel reset while a
 separate typing check awaited output. Its synthetic saved report, recovering
@@ -2787,8 +2788,78 @@ lease margin; no expiry, extra takeover or duplicate dispatch occurs. The forced
 status503 recovers through one explicit GET; there is no incidental503 in v11.
 Safety observation refresh, rollback refusal for revocation/cancellation and no
 execution before matched receipts also pass. All fixtures are stopped and retained;
-no production operation or live provider call occurred. Git/actual CI and
-production adoption remain open.
+no production operation or live provider call occurred in that isolated proof.
+
+The November11 B trial saved report-40db89f9a783. Four model calls settled
+USD0.007659075; strategic synthesis remained provider-in-progress when its
+238.422-second local observation ended. No strategic review or translation was
+dispatched. The synthesis reservation USD0.242788 remains unknown, not zero.
+An independent rollback diagnostic proved a distinct recovery defect: the
+background resumability predicate restored its caller context before reading
+owner-bound saved mixed news. The historical reader correctly rejected it,
+rolling back cleanup. An exact stored-owner recovery closed the request as
+partial without provider IO; original report hashes and fees were preserved.
+The runtime baseline owns the restored continuing A/B and disabled C controls.
+
+SC51/r6nr0082 captures that historical reference within the existing protected
+owner scope, then restores the caller on normal and exceptional exits. It changes
+the recovery predicate, the mixed-absence reference reader, four existing
+password-version helpers and the version function; no new tables, interfaces,
+roles or persistent permissions. The absence reader now canonicalizes receipt
+UTC timestamps like the reviewed reader: equivalent +00:00/Z notation must not
+reject an otherwise identical sealed journal. A native empty-news workflow
+exposed this omission after collecting and accounting for its sources; the
+original saved report and fees survived. Exact timestamp/content checks remain.
+The frozen seven-function Alembic install passes restricted-login execution,
+rollback, independent full/compact catalog readback, ACL/data conservation and
+runtime/operator/password consumers. The same saved-input probe reproduces SC50
+and passes empty/foreign/owner context restoration, direct-reader refusal,
+cancellation/expiry rejection and corrupted-reference refusal. The native mixed
+absence workflow now saves/reopens without news model calls; its five remaining
+model stages settle99700 nanoUSD, source assessment is8000000, holds/active work
+are zero and full successes remain zero. Changing the actual receipt timestamp
+still fails custody validation; equivalent UTC notation alone is accepted.
+The verifier's missing-claiming setup, legacy-seal mismatch and untyped SQL
+parameter failures are retained separately.155 prior focused cases, three final
+transform regressions and affected lint/format/typing pass. Complete CI is not
+yet run.
+The first workflow fixture omitted deferred Logs. Its corrected run reached all
+seven mock model results, then cancelled after a password-safety SQL timeout.
+Raw readback shows a saved partial, USD0.000139700 settled, USD0.016 assessed
+and zero holds. After Docker recovery, independent typed reconciliation passed:
+zero full successes,139700 nanoUSD settled, no holds or active execution, and
+the unchanged saved original. No
+forced renewal blocker, lease expiry or duplicate dispatch was observed; the
+timeout cause remains unknown. A separate normal workflow completed seven stages,
+saved/reopened the report and passed isolation/accounting. Two verifier defects
+then surfaced:30-second polling missed a brief wait, and schema support was
+incorrectly treated as injected reauthentication. The verifier now reads the
+actual owner status before the simulated Logs reply and declares reauthentication
+expectations separately; product guards/timers are unchanged. Retained normal2
+data passes corrected independent readback: one full success, two legitimate
+worker claims, no lease expiry/takeover/redispatch, settled139700 nanoUSD and
+no holds. Its original exit1 remains recorded, not rewritten as a clean run.
+Docker became unavailable during the original partial readback at17:00 UTC.
+After the user restored it, exact container/image/label checks admitted only the
+retained fixture; workflow2-readback-restored passed without regenerating work,
+and the container stopped successfully. Bootstrap-only ownership-check misuse,
+outer-tool interruption and earlier failures remain in the same evidence bundle.
+The dispatched-unknown mixed-news workflow also passes natural-expiry recovery:
+one strategic invocation, no review/translation redispatch, saved bytes unchanged,
+79700 nanoUSD settled,16000000 assessed,242788000 still unknown/held, zero active
+execution and zero full successes. Owned reopen, foreign404 and idempotent replay
+pass in both new workflows. All task fixtures are stopped and retained.
+The existing repair PLAN.json freezes seven function updates and exact catalog
+fingerprints. The window rehearsal passes close, rollback, commit, independent
+readback and original-control restoration, preserving nonzero held/assessed fees.
+Its restricted digest covers106 tables;29 inaccessible tables are explicitly
+omitted, including direct report/account/audit reads. Separate native admin/reader
+proofs cover retained data and owner isolation.23 window guards reject unfrozen
+commits, missing CI and unsafe recovery inputs before credentials are read.
+Exact CI/Live, production migration and normal-service readback remain open; no
+C enablement or new paid sample is part of this repair. Production remains on
+restored A/B; C is off. The strategic provider timeout stays a separate bounded
+investigation after SC51 adoption.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

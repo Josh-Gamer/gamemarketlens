@@ -34,6 +34,8 @@ def workflow(
     renewal_conflict=False,
     before_log_reply=None,
     wait_verification=False,
+    news_recovery=False,
+    expect_verification_refresh=False,
     before_status_read=None,
     status_request=None,
 ):
@@ -41,8 +43,11 @@ def workflow(
     observed = []
     instances = []
     statuses = []
+    status_context = None
 
     async def read_status(browser, path, headers):
+        nonlocal status_context
+        status_context = (browser, path, headers)
         if before_status_read is not None:
             await before_status_read()
         response = (
@@ -104,6 +109,14 @@ def workflow(
                 assert waiting[4] is None and waiting[5] == 1
                 assert waiting[6] is None and waiting[7] == 0
                 assert len(self.invoices) == 2
+                if news_recovery:
+                    # Read the real owner endpoint while Logs is still pending.
+                    # A 30-second poll may legitimately miss this short state.
+                    assert status_context is not None
+                    count = len(statuses)
+                    status_response = await read_status(*status_context)
+                    assert status_response.status_code == 202
+                    assert len(statuses) == count + 1
                 if before_log_reply is not None:
                     before_log_reply(self.invoices)
                 # Independent credit facts only. Actual USD remains unknown.
@@ -147,6 +160,7 @@ def workflow(
             continuing_web=True,
             accounting_wait=True,
             wait_verification=wait_verification,
+            news_recovery=news_recovery,
             status_reader=read_status,
         )
     save(output, "owned-wait-statuses.json", statuses)
@@ -178,7 +192,7 @@ def workflow(
         output,
         renewals,
         injected=renewal_conflict,
-        verification_refresh=wait_verification,
+        verification_refresh=expect_verification_refresh,
     )
     save(
         output,
@@ -186,7 +200,9 @@ def workflow(
         dict(
             passed=True,
             native_schema=(
-                "gml-security-v50-wait-verification"
+                "gml-security-v51-news-recovery"
+                if news_recovery
+                else "gml-security-v50-wait-verification"
                 if wait_verification
                 else "gml-security-v49-web-wait"
             ),
@@ -209,6 +225,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--renewal-conflict", action="store_true")
+    parser.add_argument("--news-recovery", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     assert_canonical_offline_child_environment(os.environ, root)
@@ -218,7 +235,13 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
-        workflow(resources, args.output, renewal_conflict=args.renewal_conflict)
+        workflow(
+            resources,
+            args.output,
+            renewal_conflict=args.renewal_conflict,
+            wait_verification=args.news_recovery,
+            news_recovery=args.news_recovery,
+        )
 
 
 if __name__ == "__main__":

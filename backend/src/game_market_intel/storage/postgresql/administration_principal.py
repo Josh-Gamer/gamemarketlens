@@ -102,6 +102,7 @@ def admit_administration_principal(
         "gml-security-v48-continuing-web",
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
+        "gml-security-v51-news-recovery",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -128,6 +129,7 @@ def admit_administration_principal(
         "gml-security-v48-continuing-web",
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
+        "gml-security-v51-news-recovery",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

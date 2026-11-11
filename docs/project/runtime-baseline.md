@@ -4,27 +4,27 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C trial recovery — November5 UTC:** complete CI928-tested
-`1454c6b760a02ce86d691ffb979b3fd95c68c1f0` reached automatic Live
-`dep-dblotsjncjis73fpu6m0`. SC49/r6wr0080 remains installed. The normal A
-saved-report PDF now passes actual-file reading, links and visual review; prior
-PDF503s remain preserved, without a proven common cause.
+**Current C trial recovery — November11 UTC:** complete CI929-tested
+`18f3a844110422115eb2a1a52c962e54f8c832e3` resumed Live as
+`dep-dbq8furbc2fs7399jsrg` after SC50/r6wv0081 migration and independent
+readback. Readiness204 and background-worker startup passed.
 
-The bounded ordinary-B C trial saved its base report but interrupted after delayed
-source accounting. Two model calls settled USD0.002548100. Independently matched
-Tavily search/extract usage was1/0 credits; USD0.016 is conservative assessed
-budget consumption, while actual source USD remains unknown. It is one product
-attempt and zero full successes, with no remaining request hold or active slots.
-At00:27:01UTC independent recovery confirms all-admitted continuing A/B
-revision28/event39; Gamalytic/Tavily allocations are disabled revision16, and C
-is not formally activated. Queue50 accepts/claims20 nonterminal,6 progressing,
-1800s waiting. Model/risk3/3/USD2, PDF16 and ordinary5/8/USD10 remain unchanged.
-All active product/model/source/recovery counts are zero. Global spent
-794656530nanoUSD, assessed16000000nanoUSD and historical8000000nanoUSD unknown
-hold are conserved. The [C recovery receipt](report-content-and-source-capabilities.md#source-wait-recovery--november5)
-owns the exact timeline, failures, repairs and remaining acceptance. A successor
-SC50 repair is in isolated verification; no SC50 production migration or renewed
-C acceptance is claimed.
+The renewed ordinary-B Celeste trial saved a readable base report, commercial
+and reviewed-news material, but strategic synthesis timed out and translation
+was not dispatched. Stored-owner cleanup closed the request as partial without
+repeating provider work or counting full success. The
+[C recovery receipt](report-content-and-source-capabilities.md#source-wait-recovery--november5)
+owns the exact defect, saved-byte checks, fees, failure and SC51 repair evidence.
+
+At16:19:07.861254UTC independent restoration confirms continuing all-admitted
+A/B revision30/event41 and disabled Gamalytic/Tavily allocations revision18.
+Queue58 accepts/claims20 nonterminal,6 progressing,1800s waiting; model/risk3/3/
+USD2, PDF16 and ordinary5/8/USD10 are unchanged. All active product/model/source/
+recovery counts are zero. Global spent802315605nanoUSD and assessed16000000nanoUSD
+are conserved. Held250788000nanoUSD comprises new strategic unknown242788000
+and historical source unknown8000000; neither is zeroed or treated as actual cost.
+C remains disabled and not formally accepted. SC51 is a candidate, not adopted.
+The earlier November5 and November11 failures remain at the receipt owner.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

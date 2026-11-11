@@ -123,6 +123,7 @@ def install(connection: Connection) -> None:
         "gml-security-v48-continuing-web",
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
+        "gml-security-v51-news-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

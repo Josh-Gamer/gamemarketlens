@@ -584,24 +584,26 @@ The [November5 source-wait recovery](docs/project/report-content-and-source-capa
 owns the new ordinary-B trial: its base report and fees were saved, but a fresh
 collection-plan check incorrectly blocked retained-source recovery after the
 collection deadline while the original C phase remained open. The service-entry
-repair passes68 focused cases. The separate SC50 candidate routes stale safety
-observations through existing one-shot verification; restricted migration,
-rollback, ACL/data conservation, runtime principals and40-file focused typing pass.
-November11 isolated refresh readback confirms one candidate/one resume, unchanged
-protected rows, duplicate rejection and no execution during accounting wait.
-The bounded transaction review established atomic scheduling/authority/fee binding,
-without a proven safely removable operation. V11 now completes save/reopen, owner
-isolation and accounting after one deliberately forced status503 and explicit GET
-recovery. Its final verifier omitted the expected safety-refresh event pair; the
-corrected read-only recheck of the retained database passes, with one attempt/one
-full success, unchanged bindings, no lease loss/extra dispatch and zero held funds.
-The original exit1 and earlier failures remain; this is recovery proof, not
-zero-error latency or hosted capacity acceptance. Only the proof uses the real
-30-second client polling base and180-second observation window; production limits
-are unchanged. Continue coherent Git/actual CI delivery. No SC50 production
-migration has run. The last November5 independent production
-readback restored continuing A/B with C disabled; the runtime baseline owns its
-exact revisions, totals and zero-active-work observation.
+repair passes68 focused cases. SC50 is now adopted after complete CI929 and
+exact Live/readback. Its renewed B
+trial saved useful report material but timed out during strategic synthesis;
+a separate saved-news owner-context defect blocked background cleanup. Exact
+stored-owner recovery preserved the saved bytes and unknown cost, closed the
+request as partial and restored continuing A/B with C disabled. The runtime
+baseline owns current controls and fees.
+The linked source-wait owner records SC51/r6nr0082's two minimal corrections:
+owner-scoped background news reads and canonical UTC receipt timestamps for
+verified absence. Frozen restricted migration, catalog/ACL/data conservation,
+normal saved workflow, absence/corrupt-reference guards and natural-expiry
+unknown-dispatch recovery pass. Unknown fees remain held; partial results count
+zero full successes. Docker is restored and task fixtures are stopped/retained.
+Prior verifier failures and the unexplained password-safety SQL timeout remain.
+The exact window rehearsal and23 safety guards pass; complete actual CI/Live,
+production migration and independent service readback are next. Then address
+the separate strategic provider timeout and resume bounded C acceptance.
+No production operation or paid sample occurred during this repair. Do not relax
+guards, infer an old timeout cause or repeat paid work to resolve an old fee.
+Reuse the original source-wait/status503 and unaffected reading evidence.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
 valid. User-confirmed successful in-generation Alt+Tab switching is accepted on
 November5 as user actual acceptance, not agent reproduction; do not repeat a

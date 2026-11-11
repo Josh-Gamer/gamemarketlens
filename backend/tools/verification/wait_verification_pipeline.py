@@ -285,6 +285,7 @@ def verify(resources, output, *, status_read_conflict=False):
             resources,
             output,
             wait_verification=True,
+            expect_verification_refresh=True,
             before_status_read=before_status_read,
             status_request=read_recovery,
         )

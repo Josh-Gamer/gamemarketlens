@@ -26,6 +26,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v48-continuing-web",
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
+        "gml-security-v51-news-recovery",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -44,7 +45,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v50-wait-verification":
+    if profile == "gml-security-v51-news-recovery":
+        from game_market_intel.storage.postgresql import news_recovery_catalog
+
+        news_recovery_catalog.admit_news_recovery_catalog(connection)
+    elif profile == "gml-security-v50-wait-verification":
         from game_market_intel.storage.postgresql import wait_verification_catalog
 
         wait_verification_catalog.admit_wait_verification_catalog(connection)
