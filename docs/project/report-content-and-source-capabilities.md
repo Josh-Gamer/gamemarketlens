@@ -2793,7 +2793,10 @@ no production operation or live provider call occurred in that isolated proof.
 The November11 B trial saved report-40db89f9a783. Four model calls settled
 USD0.007659075; strategic synthesis remained provider-in-progress when its
 238.422-second local observation ended. No strategic review or translation was
-dispatched. The synthesis reservation USD0.242788 remains unknown, not zero.
+dispatched. The synthesis reservation USD0.242788 was initially unknown, not zero.
+Post-SC51 typed readback now confirms the earlier16:29:53UTC reconciliation against
+the exact completed response; the runtime baseline owns current amounts. The
+partial/full-success state and original JSON/Markdown hashes are unchanged.
 An independent rollback diagnostic proved a distinct recovery defect: the
 background resumability predicate restored its caller context before reading
 owner-bound saved mixed news. The historical reader correctly rejected it,
@@ -2821,8 +2824,10 @@ are zero and full successes remain zero. Changing the actual receipt timestamp
 still fails custody validation; equivalent UTC notation alone is accepted.
 The verifier's missing-claiming setup, legacy-seal mismatch and untyped SQL
 parameter failures are retained separately.155 prior focused cases, three final
-transform regressions and affected lint/format/typing pass. Complete CI is not
-yet run.
+transform regressions and affected lint/format/typing pass. Complete actual CI
+43098962140/job130784158076 subsequently passed:20961 backend tests,4 skips,
+2020 typed files, lint/format, canonical offline CLI and the required gate.
+Unchanged frontend/extension suites were skipped by complete-push classification.
 The first workflow fixture omitted deferred Logs. Its corrected run reached all
 seven mock model results, then cancelled after a password-safety SQL timeout.
 Raw readback shows a saved partial, USD0.000139700 settled, USD0.016 assessed
@@ -2856,10 +2861,21 @@ Its restricted digest covers106 tables;29 inaccessible tables are explicitly
 omitted, including direct report/account/audit reads. Separate native admin/reader
 proofs cover retained data and owner isolation.23 window guards reject unfrozen
 commits, missing CI and unsafe recovery inputs before credentials are read.
-Exact CI/Live, production migration and normal-service readback remain open; no
-C enablement or new paid sample is part of this repair. Production remains on
-restored A/B; C is off. The strategic provider timeout stays a separate bounded
-investigation after SC51 adoption.
+The approved production window ran November11,21:59:40–22:09:14UTC. Fresh
+read-only SC50 preflight, admission closure, Render suspension, atomic SC51
+upgrade, independent full/compact catalog and ACL readback, same-commit resume
+and original-control restoration passed. Production digests conserve106 readable
+tables;29 restricted tables remain explicitly outside that digest proof. Exact B
+readback separately conserves its saved JSON/Markdown and partial-success rule.
+The runtime baseline owns actual Live/schema, restored controls and current fees.
+Normal B library/body, saved-image status and commercial Evidence round-trip pass;
+English and Chinese both fall back to the original, with PDF disabled pending a
+saved language version. This is a retained acceptance gap, not a passed export.
+No C enablement, source/model call or paid sample ran during this repair window.
+Receipts, including window-migrate/window-restore, sc51-normal-reopen and
+sc51-b-post-restore-readback, remain in the existing news-recovery-repair bundle.
+Next: bounded strategic-timeout diagnosis and the interrupted report's language/
+PDF path, then the remaining C normal-flow acceptance. Prior failures stay intact.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

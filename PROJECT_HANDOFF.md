@@ -591,18 +591,18 @@ a separate saved-news owner-context defect blocked background cleanup. Exact
 stored-owner recovery preserved the saved bytes and unknown cost, closed the
 request as partial and restored continuing A/B with C disabled. The runtime
 baseline owns current controls and fees.
-The linked source-wait owner records SC51/r6nr0082's two minimal corrections:
-owner-scoped background news reads and canonical UTC receipt timestamps for
-verified absence. Frozen restricted migration, catalog/ACL/data conservation,
-normal saved workflow, absence/corrupt-reference guards and natural-expiry
-unknown-dispatch recovery pass. Unknown fees remain held; partial results count
-zero full successes. Docker is restored and task fixtures are stopped/retained.
-Prior verifier failures and the unexplained password-safety SQL timeout remain.
-The exact window rehearsal and23 safety guards pass; complete actual CI/Live,
-production migration and independent service readback are next. Then address
-the separate strategic provider timeout and resume bounded C acceptance.
-No production operation or paid sample occurred during this repair. Do not relax
-guards, infer an old timeout cause or repeat paid work to resolve an old fee.
+SC51/r6nr0082's owner-context and canonical absence-receipt repairs now pass
+complete actual CI, exact Live, production migration and independent restoration.
+The runtime baseline owns adopted controls and fees; the linked source-wait owner
+retains offline/failure proofs and the production receipt. B's original report,
+images and commercial Evidence navigation reopen normally; saved bytes and zero
+full-success count are unchanged. Its earlier strategic unknown was reconciled
+before this window, not cleared by migration. Historical source risk remains.
+Next address the separate strategic provider timeout and the original-fallback/
+disabled-PDF path, then resume bounded C acceptance. C is still off. No new paid
+sample ran in this repair window. Retain the unexplained password-safety SQL
+timeout and prior verifier failures; do not relax guards or repeat provider work
+to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
 valid. User-confirmed successful in-generation Alt+Tab switching is accepted on
