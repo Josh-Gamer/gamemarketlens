@@ -607,9 +607,12 @@ phase. SC52's explicit new-plan role waits have completed isolated verification;
 old plans, prices, calls and risk limits remain unchanged. Frozen migration,
 role compatibility,64 SQL/Python budget cases and the normal worker's saved
 result/fees/isolation now pass. Injected queue expiry retains dispatched unknown
-risk and releases only uncalled review. Material delivery, production adoption
-and real extended-wait acceptance remain pending. Preserve the two failed workflow
-receipts (candidate-clock mismatch, then incomplete simulated Logs transport).
+risk and releases only uncalled review. The material implementation is pushed; CI933 exposed ten stale Alembic-head
+assertions in predecessor tests. Their exact successor corrections now pass all
+63 affected cases, with historical hashes and lineage retained. Corrected actual
+CI, Live, production adoption and real extended-wait acceptance remain pending.
+Preserve the CI933 failure and the two failed workflow receipts (candidate-clock
+mismatch, then incomplete simulated Logs transport).
 Finish this bounded repair and production adoption before C normal acceptance.
 C is still off; no new paid sample ran here. Retain the unexplained password-
 safety SQL timeout; do not repeat provider work to resolve an old fee.

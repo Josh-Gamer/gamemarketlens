@@ -2946,8 +2946,13 @@ and cancel/revoke/fence stops are virtual-clock unit checks; this workflow does
 not prove production latency or process restart.296 focused cases are resolved
 (295 initial passes, one stale version enumeration corrected with its seven-case
 file), plus72 source-runtime cases; affected lint/format and40-file typing pass.
-Actual CI/Live and production
-adoption are still pending.
+The material implementation was pushed as895aa8ab. Actual CI933 failed only
+on ten predecessor-test assertions still naming SC51 as the current Alembic head:
+20991 cases passed and4 skipped; CLI and final acceptance did not pass. The
+follow-up adds the exact SC52-to-SC51 edge/count while preserving historical
+hashes and permissions. All63 cases in the ten affected files now pass locally,
+as do their format/lint checks. Corrected material CI, Live and production
+adoption remain pending; Render still serves the prior f6fba141 version.
 All new evidence lives in the existing attachment family, `strategy-wait-20261112`;
 no production or real supplier call has run for this candidate.
 
