@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v51-news-recovery":
+    if profile == "gml-security-v52-strategic-wait":
+        from game_market_intel.storage.postgresql import strategic_wait_catalog
+
+        strategic_wait_catalog.admit_strategic_wait_catalog(connection)
+    elif profile == "gml-security-v51-news-recovery":
         from game_market_intel.storage.postgresql import news_recovery_catalog
 
         news_recovery_catalog.admit_news_recovery_catalog(connection)

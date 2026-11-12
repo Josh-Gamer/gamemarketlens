@@ -12,11 +12,13 @@ from game_market_intel.storage.postgresql import (
     official_web_wait_catalog as predecessor,
 )
 from game_market_intel.storage.postgresql import security_contract
+from game_market_intel.storage.postgresql import strategic_wait_catalog as strategic
 from game_market_intel.storage.postgresql import wait_verification_catalog as successor
 
 
 @pytest.mark.parametrize(
-    "profile", [predecessor.CONTRACT, successor.CONTRACT, recovery.CONTRACT]
+    "profile",
+    [predecessor.CONTRACT, successor.CONTRACT, recovery.CONTRACT, strategic.CONTRACT],
 )
 def test_supported_wait_version_uses_only_its_own_catalog(
     monkeypatch: pytest.MonkeyPatch, profile: str
@@ -24,7 +26,12 @@ def test_supported_wait_version_uses_only_its_own_catalog(
     connection = Mock(spec=Connection)
     gates = {
         contract: Mock()
-        for contract in (predecessor.CONTRACT, successor.CONTRACT, recovery.CONTRACT)
+        for contract in (
+            predecessor.CONTRACT,
+            successor.CONTRACT,
+            recovery.CONTRACT,
+            strategic.CONTRACT,
+        )
     }
     monkeypatch.setattr(security_contract, "latest_security_profile", lambda _: profile)
     monkeypatch.setattr(
@@ -36,6 +43,9 @@ def test_supported_wait_version_uses_only_its_own_catalog(
     monkeypatch.setattr(
         recovery, "admit_news_recovery_catalog", gates[recovery.CONTRACT]
     )
+    monkeypatch.setattr(
+        strategic, "admit_strategic_wait_catalog", gates[strategic.CONTRACT]
+    )
     successor.admit_supported_web_wait_catalog(connection)
     for contract, gate in gates.items():
         if contract == profile:
@@ -44,18 +54,26 @@ def test_supported_wait_version_uses_only_its_own_catalog(
             gate.assert_not_called()
 
 
-@pytest.mark.parametrize("profile", [successor.CONTRACT, recovery.CONTRACT])
+@pytest.mark.parametrize(
+    "profile", [successor.CONTRACT, recovery.CONTRACT, strategic.CONTRACT]
+)
 def test_bad_successor_catalog_does_not_fall_back(
     monkeypatch: pytest.MonkeyPatch, profile: str
 ) -> None:
     old = Mock()
     monkeypatch.setattr(security_contract, "latest_security_profile", lambda _: profile)
     monkeypatch.setattr(predecessor, "admit_web_wait_catalog", old)
-    chosen = recovery if profile == recovery.CONTRACT else successor
+    chosen = {
+        successor.CONTRACT: successor,
+        recovery.CONTRACT: recovery,
+        strategic.CONTRACT: strategic,
+    }[profile]
     monkeypatch.setattr(chosen, "web_wait_snapshot", lambda *_a, **_k: {})
     previous = Mock()
-    if profile == recovery.CONTRACT:
+    if profile in {recovery.CONTRACT, strategic.CONTRACT}:
         monkeypatch.setattr(successor, "admit_wait_verification_catalog", previous)
+    if profile == strategic.CONTRACT:
+        monkeypatch.setattr(recovery, "admit_news_recovery_catalog", previous)
     with pytest.raises(ValueError, match="incompatible"):
         successor.admit_supported_web_wait_catalog(Mock(spec=Connection))
     old.assert_not_called()

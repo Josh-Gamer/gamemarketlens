@@ -14,8 +14,11 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import (
+    MODEL_DISPATCH_MINIMUM_SECONDS,
+    MODEL_POLL_SECONDS,
     CostBoundOpenAIClient,
     ModelCostAdmission,
+    ModelResponseWaitLimits,
     ProviderResponseMetadata,
 )
 from game_market_intel.research_reports.providers.openai_provider import (
@@ -30,6 +33,12 @@ from game_market_intel.research_reports.strategy_plan import StrategyPlan
 from game_market_intel.research_reports.strategy_semantic_units import (
     DraftReview,
     DraftSynthesis,
+)
+from game_market_intel.research_reports.strategy_wait_budget import (
+    STRATEGY_AFTER_REVIEW_SECONDS,
+    STRATEGY_REVIEW_HEADROOM_SECONDS,
+    STRATEGY_REVIEW_SECONDS,
+    STRATEGY_SYNTHESIS_SECONDS,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
@@ -72,9 +81,41 @@ class StrategyCostClient(CostBoundOpenAIClient):
             else deadline,
         )
 
+    @property
+    def _operation_seconds(self) -> float:
+        return self.plan.deadline_seconds
+
+    def _response_wait_limits(self, stage: CostStage) -> ModelResponseWaitLimits:
+        if self.plan.strategic_wait is None:
+            return super()._response_wait_limits(stage)
+        if stage == "extraction":
+            observation = STRATEGY_SYNTHESIS_SECONDS
+            protected = STRATEGY_REVIEW_HEADROOM_SECONDS
+            minimum = MODEL_DISPATCH_MINIMUM_SECONDS + protected
+        elif stage == "synthesis":
+            observation = STRATEGY_REVIEW_SECONDS
+            protected = STRATEGY_AFTER_REVIEW_SECONDS
+            # Do not buy a review with only a fraction of its observation window.
+            minimum = observation + protected
+        else:
+            raise ResearchCostUnavailable()
+        return ModelResponseWaitLimits(
+            observation_seconds=observation,
+            protected_after_seconds=protected,
+            minimum_dispatch_seconds=minimum,
+            maximum_polls=int(observation / MODEL_POLL_SECONDS) + 15,
+        )
+
+    def _check_observation(self) -> None:
+        if self.plan.strategic_wait is not None:
+            self._check()
+
     def _parse_settled_result(
         self, raw: dict[str, Any], text_format: type[BaseModel]
     ) -> OpenAIParsedResponse:
+        # Receipt/usage settlement still precedes a stopped-execution rejection.
+        if self.plan.strategic_wait is not None:
+            self._check()
         try:
             parsed = super()._parse_settled_result(raw, text_format)
         except ResearchCostUncertain:

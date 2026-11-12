@@ -14,7 +14,7 @@ from typing import Literal
 class CompetitionBudget:
     profiles: int
     histories: int
-    strategy_model_seconds: Literal[120, 270] = 120
+    strategy_model_seconds: Literal[120, 270, 960] = 120
 
     def __post_init__(self) -> None:
         if (
@@ -24,7 +24,7 @@ class CompetitionBudget:
             or not 0 <= self.histories <= 6
             or self.profiles + self.histories == 0
             or type(self.strategy_model_seconds) is not int
-            or self.strategy_model_seconds not in (120, 270)
+            or self.strategy_model_seconds not in (120, 270, 960)
         ):
             raise ValueError("Competition timing requires a finite source inventory.")
 

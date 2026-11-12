@@ -30,6 +30,10 @@ from game_market_intel.research_reports.strategy_contract import (
     fingerprint,
 )
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
+from game_market_intel.research_reports.strategy_wait_budget import (
+    STRATEGY_OPERATION_SECONDS,
+    StrategyWaitProfile,
+)
 from game_market_intel.sources.itad_projection import Closed
 
 
@@ -51,8 +55,12 @@ class StrategyPlan(Closed):
     role_concurrency: Literal[1] = 1
     correction_calls: Literal[0] = 0
     # V1 remains byte-compatible; V2 uses the shared model-operation cap.
-    # V3 selects semantic wording. V4 enlarges C bytes, not tokens/calls/time.
-    deadline_seconds: Literal[120, 270] = 120
+    # V3 selects semantic wording. V4 retains its original time unless the
+    # complete expanded plan explicitly selects the versioned role wait.
+    strategic_wait: StrategyWaitProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    deadline_seconds: Literal[120, 270, 960] = 120
     synthesis_input_bytes: Literal[262144, 2097152] = 262144
     review_input_bytes: Literal[524288, 4194304] = 524288
     _utc = field_validator("expires_at")(utc)
@@ -78,8 +86,15 @@ class StrategyPlan(Closed):
             )
         )
         if (
-            self.deadline_seconds
-            != (120 if self.version == "strategic-plan-v1" else 270)
+            (self.strategic_wait is not None and not expanded)
+            or self.deadline_seconds
+            != (
+                STRATEGY_OPERATION_SECONDS
+                if self.strategic_wait is not None
+                else 120
+                if self.version == "strategic-plan-v1"
+                else 270
+            )
             or (
                 self.cost.version,
                 self.cost.extraction_output,

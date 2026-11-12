@@ -13,6 +13,10 @@ from game_market_intel.research_reports.competition_budget import (
 from game_market_intel.research_reports.official_web_accounting_wait import (
     WEB_ACCOUNTING_WAIT_SECONDS,
 )
+from game_market_intel.research_reports.strategy_wait_budget import (
+    STRATEGY_OPERATION_SECONDS,
+    StrategyWaitProfile,
+)
 
 
 class AutomaticProductBudget(BaseModel):
@@ -45,8 +49,14 @@ class AutomaticProductBudget(BaseModel):
         Field(default=None, exclude_if=lambda value: value is None)
     )
 
+    strategic_wait: StrategyWaitProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def exact_version(self) -> Self:
+        if self.strategic_wait is not None and self.version != "automatic-product-v6":
+            raise ValueError("Strategic role wait requires the complete C budget.")
         if (
             self.official_web_accounting_wait is not None
             and self.version != "automatic-product-v6"
@@ -83,8 +93,11 @@ class AutomaticProductBudget(BaseModel):
         return self
 
     @property
-    def strategy_model_seconds(self) -> Literal[120, 270]:
-        # Successors retain V3 model timing; V2 keeps its original bounds.
+    def strategy_model_seconds(self) -> Literal[120, 270, 960]:
+        # Omission retains old plans exactly; only an explicit hash-bound profile
+        # changes strategy. News, research and translation stay at their old caps.
+        if self.strategic_wait is not None:
+            return STRATEGY_OPERATION_SECONDS
         return (
             270
             if self.version

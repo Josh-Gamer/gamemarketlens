@@ -29,7 +29,10 @@ def admit_wait_verification_catalog(connection: Connection) -> None:
 
 def admit_supported_web_wait_catalog(connection: Connection) -> None:
     """Admit the exact supported wait version, with no failed-gate fallback."""
-    from game_market_intel.storage.postgresql import news_recovery_catalog
+    from game_market_intel.storage.postgresql import (
+        news_recovery_catalog,
+        strategic_wait_catalog,
+    )
     from game_market_intel.storage.postgresql.official_web_wait_catalog import (
         CONTRACT as PREDECESSOR,
     )
@@ -41,7 +44,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == news_recovery_catalog.CONTRACT:
+    if profile == strategic_wait_catalog.CONTRACT:
+        strategic_wait_catalog.admit_strategic_wait_catalog(connection)
+    elif profile == news_recovery_catalog.CONTRACT:
         news_recovery_catalog.admit_news_recovery_catalog(connection)
     elif profile == CONTRACT:
         admit_wait_verification_catalog(connection)

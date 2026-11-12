@@ -49,6 +49,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
         "gml-security-v51-news-recovery",
+        "gml-security-v52-strategic-wait",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -116,6 +117,7 @@ def admit_product_execution_catalog(connection: Connection) -> str:
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
         "gml-security-v51-news-recovery",
+        "gml-security-v52-strategic-wait",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

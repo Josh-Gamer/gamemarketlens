@@ -105,6 +105,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v49-web-wait", ("official_web_accounting_wait",)),
     ("gml-security-v50-wait-verification", ()),
     ("gml-security-v51-news-recovery", ()),
+    ("gml-security-v52-strategic-wait", ()),
 )
 
 

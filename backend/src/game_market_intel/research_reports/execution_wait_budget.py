@@ -1,7 +1,7 @@
 """Budget admission for the current finite product plan, not a lease extension.
 
 The root's 270 seconds include its bounded source acquisition. Strategy uses its
-versioned120/270-second plan; news and translation use a270-second operation cap.
+versioned120/270/960-second plan; news and translation use a270-second operation cap.
 Every remaining operation reserves 30 seconds for transaction/publication/close work.
 Only later operations need another queue wait; the current one is rechecked at
 binding, every queue claim and immediately before its fee reservation.
@@ -143,7 +143,10 @@ def _phase_coverage_until(
                 + budget.official_web_seconds
                 + budget.official_web_accounting_seconds,
             ),
-            ("strategy", 630),
+            (
+                "strategy",
+                QUEUE_WAIT_SECONDS + budget.strategy_model_seconds + COMPLETION_SECONDS,
+            ),
         )
     )
     if any(stage.stage == "language" for stage in attempt.stages):

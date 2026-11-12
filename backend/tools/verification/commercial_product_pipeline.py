@@ -67,6 +67,7 @@ def verify(
     accounting_wait=False,
     wait_verification=False,
     news_recovery=False,
+    strategic_wait=False,
 ):
     assert not accounting_wait or (assessed_web_budget and continuing_web)
     assert expected_subjects in (2, 4)
@@ -114,6 +115,7 @@ def verify(
                 accounting_wait=accounting_wait,
                 wait_verification=wait_verification,
                 news_recovery=news_recovery,
+                strategic_wait=strategic_wait,
                 wikidata_fixture=wiki,
             )
         )
@@ -123,6 +125,8 @@ def verify(
             assessed_budget=assessed_web_budget,
             continuing_web=continuing_web,
             accounting_wait=accounting_wait,
+            expanded_input=strategic_wait,
+            strategic_wait=strategic_wait,
         )
     else:
         activate_commercial(resources, countries=countries)

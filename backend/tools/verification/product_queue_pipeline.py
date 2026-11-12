@@ -92,6 +92,7 @@ def prepare_queue(
     accounting_wait=False,
     wait_verification=False,
     news_recovery=False,
+    strategic_wait=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
@@ -104,6 +105,7 @@ def prepare_queue(
         not wait_verification or accounting_wait
     )
     assert type(news_recovery) is bool and (not news_recovery or wait_verification)
+    assert type(strategic_wait) is bool and (not strategic_wait or news_recovery)
     assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
@@ -172,8 +174,15 @@ def prepare_queue(
                     news_recovery_catalog as recovery,
                 )
 
+            if strategic_wait:
+                from game_market_intel.storage.postgresql import (
+                    strategic_wait_catalog as strategic,
+                )
+
             revision = (
-                recovery.REVISION
+                strategic.REVISION
+                if strategic_wait
+                else recovery.REVISION
                 if news_recovery
                 else refresh.REVISION
                 if wait_verification
@@ -192,7 +201,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if news_recovery:
+            if strategic_wait:
+                strategic.admit_strategic_wait_catalog(connection)
+            elif news_recovery:
                 recovery.admit_news_recovery_catalog(connection)
             elif wait_verification:
                 refresh.admit_wait_verification_catalog(connection)

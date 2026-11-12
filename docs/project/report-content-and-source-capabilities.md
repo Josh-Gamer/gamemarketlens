@@ -2901,11 +2901,55 @@ original selection and unknown-state refusal pass. No new console error occurred
 after the frozen reload. Corrected fixture guards, immutable-original cache
 scoping and omitted Vite declarations remain separately recorded as verifier
 failures; no product protection was relaxed. This local interaction-only slice
-does not trigger real200%; it was not independently verified. Actual downloaded
-original PDF, final material CI and deployment remain to be completed. Receipts
-stay in the same news-recovery-repair bundle; no additional live call was made.
-Next finish that coherent repair, then calibrate the remaining strategic wait
-boundary and C normal-flow acceptance. Prior failures stay intact.
+does not trigger real200%; it was not independently verified. Actual CI932
+(run43115234935), automatic Render Live dep-dbqfk4rrjlhs73fqqnhg and healthy
+readback now pass at f6fba1418d82266736cfb889bdb37c010724f052. B downloaded the
+47-page Original PDF normally; its SHA256 is
+`7586d285f09f11afdae16e54ec492cced600fd8165d89ef649133d3d13e0e3c7`.
+Independent readback resolves403 internal links and81 external links, preserving
+commercial/news evidence, three report images and the logo. The all-page structural
+scan and20 selected detail pages found no clipped or missing selected content. The
+first image-render attempt hit Windows path length and remains failed; the short-
+path rerender passed. Receipts stay in news-recovery-repair and the sibling
+`pdf-original-20261112` bundle. No additional live call was made. This closes
+original export, not strategic completion or full C acceptance.
+
+The bounded strategic-wait candidate is SC52/r6sd0083. Only new expanded C
+plans explicitly selecting `strategic-role-wait-v1` receive synthesis600s,
+review300s and30s between/after roles:960s per operation,990s queue fencing and
+1320s strategy phase including the existing330s queue wait. Whole-request
+rounding grows by660/720s. These are finite protocol bounds, not measured latency
+percentiles; the historical response completion duration remains unknown. Old
+plan bytes/deadlines, other model phases, prompts, tokens, call counts, source
+permissions, sessions, costs and concurrency stay unchanged. Review headroom is
+checked before and after registration; GET polling never creates a replacement
+response. A stopped execution may settle exact usage but cannot publish late
+unreviewed analysis. Unfinished dispatched calls retain unknown risk.
+The restricted frozen migration updates19 existing definitions, creates no
+object or persistent permission, and preserves table/ACL/data readback.64
+SQL/Python budget cases and16 invalid-profile refusals pass; the final full and
+compact fingerprints are `2c34f64458c6a699eb0026a09fc6e3c11bc108b2eed9fead7b2c46d6216f116f`
+and `ab5539a3a24cadc730d74448942314e265c62390d1a1267e4aa5784375d7d0ef`.
+The first worker proof exposed an omitted candidate-append clock derivation;
+that exact successor now includes the selected delta. The second verifier
+incorrectly combined delayed accounting with a source fixture lacking Logs;
+its180s failure and retained USD0.016 risk remain recorded. The corrected verifier
+reuses the existing independent-Logs workflow, without relaxing product limits.
+The corrected SC52 normal HTTP worker now completes seven distinct fictional
+model stages, saves/reopens its result, counts one complete product and preserves
+owner isolation. Independent Logs resume with a fresh execution fence and no
+repeat collection. At strategic dispatch, both queue clocks equal the persisted
+operation start plus990s; rollback-only expiry releases USD0.236644 uncalled
+review and retains USD0.242788 dispatched unknown synthesis. The normal flow
+then settles both roles and releases active/held model risk. Long600/300s waits
+and cancel/revoke/fence stops are virtual-clock unit checks; this workflow does
+not prove production latency or process restart.296 focused cases are resolved
+(295 initial passes, one stale version enumeration corrected with its seven-case
+file), plus72 source-runtime cases; affected lint/format and40-file typing pass.
+Actual CI/Live and production
+adoption are still pending.
+All new evidence lives in the existing attachment family, `strategy-wait-20261112`;
+no production or real supplier call has run for this candidate.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

@@ -35,6 +35,7 @@ def workflow(
     before_log_reply=None,
     wait_verification=False,
     news_recovery=False,
+    strategic_wait=False,
     expect_verification_refresh=False,
     before_status_read=None,
     status_request=None,
@@ -161,6 +162,7 @@ def workflow(
             accounting_wait=True,
             wait_verification=wait_verification,
             news_recovery=news_recovery,
+            strategic_wait=strategic_wait,
             status_reader=read_status,
         )
     save(output, "owned-wait-statuses.json", statuses)
@@ -200,7 +202,9 @@ def workflow(
         dict(
             passed=True,
             native_schema=(
-                "gml-security-v51-news-recovery"
+                "gml-security-v52-strategic-wait"
+                if strategic_wait
+                else "gml-security-v51-news-recovery"
                 if news_recovery
                 else "gml-security-v50-wait-verification"
                 if wait_verification

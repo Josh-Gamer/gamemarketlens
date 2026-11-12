@@ -125,7 +125,7 @@ class CompetitionPlan(Closed):
     # V7 binds the semantic protocol to C identity; V8 also selects the exact
     # language query. V9 adds play structure to that same request. These versions
     # preserve call, response-byte and execution budgets.
-    deadline_seconds: int = Field(default=300, ge=300, le=1956)
+    deadline_seconds: int = Field(default=300, ge=300, le=2646)
 
     @model_validator(mode="after")
     def finite_authority(self) -> Self:

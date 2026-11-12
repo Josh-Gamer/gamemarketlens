@@ -166,6 +166,7 @@ def password_catalog_snapshot(
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
         "gml-security-v51-news-recovery",
+        "gml-security-v52-strategic-wait",
     }:
         from game_market_intel.storage.postgresql.official_web_wait_catalog import (
             web_wait_snapshot,
@@ -484,7 +485,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v51-news-recovery":
+    if revision == "gml-security-v52-strategic-wait":
+        from game_market_intel.storage.postgresql import strategic_wait_catalog
+
+        strategic_wait_catalog.admit_strategic_wait_catalog(connection)
+        return
+    elif revision == "gml-security-v51-news-recovery":
         from game_market_intel.storage.postgresql import news_recovery_catalog
 
         news_recovery_catalog.admit_news_recovery_catalog(connection)

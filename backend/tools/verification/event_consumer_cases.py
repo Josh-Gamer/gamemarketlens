@@ -52,6 +52,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
     from game_market_intel.storage.postgresql import (
         official_web_wait_definitions as definitions,
     )
+    from game_market_intel.storage.postgresql import strategic_wait_catalog as strategic
     from game_market_intel.storage.postgresql import (
         wait_verification_catalog as refresh,
     )
@@ -71,15 +72,22 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         wait.CONTRACT,
         refresh.CONTRACT,
         recovery.CONTRACT,
+        strategic.CONTRACT,
     }
     continuing = contract == CONTINUING
-    waiting = contract in {wait.CONTRACT, refresh.CONTRACT, recovery.CONTRACT}
+    waiting = contract in {
+        wait.CONTRACT,
+        refresh.CONTRACT,
+        recovery.CONTRACT,
+        strategic.CONTRACT,
+    }
     admit_catalog = {
         CONTRACT: admit_event_catalog,
         CONTINUING: admit_continuing_web_catalog,
         wait.CONTRACT: wait.admit_web_wait_catalog,
         refresh.CONTRACT: refresh.admit_wait_verification_catalog,
         recovery.CONTRACT: recovery.admit_news_recovery_catalog,
+        strategic.CONTRACT: strategic.admit_strategic_wait_catalog,
     }[contract]
     functions = FUNCTIONS + (definitions.FUNCTIONS if waiting else ())
     tables = TABLES + (WAIT_TABLES if waiting else ())
@@ -92,6 +100,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         web_wait=contract == wait.CONTRACT,
         wait_verification=contract == refresh.CONTRACT,
         news_recovery=contract == recovery.CONTRACT,
+        strategic_wait=contract == strategic.CONTRACT,
     )
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)

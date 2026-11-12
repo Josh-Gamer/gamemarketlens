@@ -340,6 +340,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v49-web-wait",
                     "gml-security-v50-wait-verification",
                     "gml-security-v51-news-recovery",
+                    "gml-security-v52-strategic-wait",
                 }
             ):
                 raise PersistenceValidationError()
@@ -462,6 +463,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v49-web-wait",
             "gml-security-v50-wait-verification",
             "gml-security-v51-news-recovery",
+            "gml-security-v52-strategic-wait",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -630,6 +632,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v49-web-wait",
                         "gml-security-v50-wait-verification",
                         "gml-security-v51-news-recovery",
+                        "gml-security-v52-strategic-wait",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -823,6 +826,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v49-web-wait",
                     "gml-security-v50-wait-verification",
                     "gml-security-v51-news-recovery",
+                    "gml-security-v52-strategic-wait",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -956,6 +960,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v49-web-wait",
             "gml-security-v50-wait-verification",
             "gml-security-v51-news-recovery",
+            "gml-security-v52-strategic-wait",
         }:
             return None
         return self._product_change(

@@ -42,7 +42,8 @@ from game_market_intel.research_reports.providers.openai_provider import (
 if TYPE_CHECKING:
     from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
-# All model stages share a budget below the existing 300-second queue lease.
+# Legacy model stages share a budget below their 300-second queue lease.
+# Explicit strategic plans override only their own finite role bounds.
 # Leave time for validation/publication; GETs never create a replacement response.
 MODEL_OPERATION_SECONDS = 270.0
 MODEL_RESPONSE_SECONDS = 240.0
@@ -55,6 +56,16 @@ MODEL_MAX_POLLS = 135  # Secondary finite bound, not the normal elapsed-time cut
 
 class ModelResponseWaitExpired(ResearchCostUncertain):
     """Local observation ended; remote termination and usage remain independent."""
+
+
+@dataclass(frozen=True, slots=True)
+class ModelResponseWaitLimits:
+    """Internal role bounds selected by the adapter, never caller-supplied times."""
+
+    observation_seconds: float = MODEL_RESPONSE_SECONDS
+    protected_after_seconds: float = 0.0
+    minimum_dispatch_seconds: float = MODEL_DISPATCH_MINIMUM_SECONDS
+    maximum_polls: int = MODEL_MAX_POLLS
 
 
 _EXTRACTORS = frozenset(
@@ -200,9 +211,19 @@ class CostBoundOpenAIClient:
         ):
             raise ResearchCostUnavailable()
         self._deadline = min(
-            now + MODEL_OPERATION_SECONDS,
+            now + self._operation_seconds,
             execution_deadline if execution_deadline is not None else inf,
         )
+
+    @property
+    def _operation_seconds(self) -> float:
+        return MODEL_OPERATION_SECONDS
+
+    def _response_wait_limits(self, stage: CostStage) -> ModelResponseWaitLimits:
+        return ModelResponseWaitLimits()
+
+    def _check_observation(self) -> None:
+        """Specialized roles may recheck their existing cancellation/fence guard."""
 
     @property
     def responses(self) -> CostBoundOpenAIClient:
@@ -286,7 +307,8 @@ class CostBoundOpenAIClient:
             "gml_request_sha256": request_sha256,
         }
         policy.check_request(stage, request)
-        if self._deadline - time.monotonic() < MODEL_DISPATCH_MINIMUM_SECONDS:
+        wait = self._response_wait_limits(stage)
+        if self._deadline - time.monotonic() < wait.minimum_dispatch_seconds:
             raise ResearchCostUnavailable()
         binding = ModelRequestBinding(
             operation_id=operation.operation_id,
@@ -303,9 +325,9 @@ class CostBoundOpenAIClient:
             self._admission.dispatch(operation, stage)
             if execution is not None:
                 execution.register(binding, policy)
-        # Recheck after the durable claim: slow registration must not reduce the
-        # fresh POST to a fraction of its ordinary transport window.
-        if self._deadline - time.monotonic() < MODEL_DISPATCH_MINIMUM_SECONDS:
+        # Recheck after the durable claim: slow registration cannot consume the
+        # protected next-role/completion allowance or the fresh POST window.
+        if self._deadline - time.monotonic() < wait.minimum_dispatch_seconds:
             if execution is not None:
                 execution.abandon_before_invocation(binding)
                 raise ResearchCostUnavailable()
@@ -315,6 +337,10 @@ class CostBoundOpenAIClient:
         http_status: int | None = None
         started_at = datetime.now(UTC).isoformat()
         started = time.monotonic()
+        response_deadline = min(
+            self._deadline - wait.protected_after_seconds,
+            started + wait.observation_seconds,
+        )
         response_id: str | None = None
         observed_status: str | None = None
         execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
@@ -453,19 +479,14 @@ class CostBoundOpenAIClient:
                 "queued",
                 "in_progress",
             }:
-                remaining = (
-                    min(self._deadline, started + MODEL_RESPONSE_SECONDS)
-                    - time.monotonic()
-                )
+                remaining = response_deadline - time.monotonic()
                 if response_id is None:
                     raise ResearchCostUncertain()
-                if remaining <= MODEL_POLL_SECONDS or polls >= MODEL_MAX_POLLS:
+                if remaining <= MODEL_POLL_SECONDS or polls >= wait.maximum_polls:
                     raise ModelResponseWaitExpired()
                 time.sleep(MODEL_POLL_SECONDS)
-                remaining = (
-                    min(self._deadline, started + MODEL_RESPONSE_SECONDS)
-                    - time.monotonic()
-                )
+                self._check_observation()
+                remaining = response_deadline - time.monotonic()
                 if remaining <= 0:
                     raise ModelResponseWaitExpired()
                 polls += 1

@@ -37,6 +37,10 @@ from game_market_intel.research_reports.strategy_contract import (
 )
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.research_reports.strategy_plan import StrategyPlan
+from game_market_intel.research_reports.strategy_wait_budget import (
+    STRATEGY_OPERATION_SECONDS,
+    StrategyWaitProfile,
+)
 from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUse
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 from game_market_intel.sources.itad_projection import Closed
@@ -280,6 +284,9 @@ class UniformResearchPolicy(Closed):
     official_web: UniformOfficialWebPolicy | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    strategic_wait: StrategyWaitProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("starts_at")(utc)
 
     @field_validator("expires_at")
@@ -304,6 +311,10 @@ class UniformResearchPolicy(Closed):
 
     @model_validator(mode="after")
     def consistent_authority(self) -> Self:
+        if self.strategic_wait is not None and (
+            self.version != "uniform-research-policy-v9" or not self.expanded_strategy
+        ):
+            raise ValueError("Strategic role wait requires the expanded C policy.")
         permissions = tuple(
             p for p in (self.profile_permission, self.history_permission) if p
         )
@@ -481,6 +492,7 @@ class UniformResearchPolicy(Closed):
                 official_web_accounting_wait=self.official_web.accounting_wait
                 if self.official_web
                 else None,
+                strategic_wait=self.strategic_wait,
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
         revised_timing = self.version in {
@@ -504,7 +516,12 @@ class UniformResearchPolicy(Closed):
             else "strategic-plan-v2"
             if revised_timing
             else "strategic-plan-v1",
-            deadline_seconds=270 if revised_timing else 120,
+            strategic_wait=self.strategic_wait,
+            deadline_seconds=STRATEGY_OPERATION_SECONDS
+            if self.strategic_wait is not None
+            else 270
+            if revised_timing
+            else 120,
             owner_user_id=owner,
             authorization_reference=self.authorization_reference,
             expires_at=deadline,

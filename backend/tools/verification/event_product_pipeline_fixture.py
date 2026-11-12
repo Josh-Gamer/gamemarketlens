@@ -136,9 +136,11 @@ def activate_events(
     full_scope=False,
     continuing_web=False,
     accounting_wait=False,
+    strategic_wait=False,
 ):
     assert not accounting_wait or (assessed_budget and continuing_web)
     assert not full_scope or (expanded_input and assessed_budget)
+    assert not strategic_wait or expanded_input
     prior = activate_commercial(resources)
     now = datetime.now(UTC)
     allowance = WebAllowancePolicy(
@@ -213,6 +215,8 @@ def activate_events(
         for cost in (data["strategy_cost"], data["news"]["cost"]):
             cost.update(version=C_COST_VERSION, request_bytes=C_WIRE_BYTES)
         data["news"]["maximum_items"] = 20
+    if strategic_wait:
+        data["strategic_wait"] = "strategic-role-wait-v1"
     if full_scope:
         data["news"]["maximum_subjects"] = 4
         data["gamalytic"].update(

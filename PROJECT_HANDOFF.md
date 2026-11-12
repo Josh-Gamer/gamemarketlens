@@ -598,17 +598,21 @@ retains offline/failure proofs and the production receipt. B's original report,
 images and commercial Evidence navigation reopen normally; saved bytes and zero
 full-success count are unchanged. Its earlier strategic unknown was reconciled
 before this window, not cleared by migration. Historical source risk remains.
-The original-fallback PDF repair now passes28 backend/94 frontend focused cases,
-affected lint/typing/build and three-language same-tab user-confirmed100%,
-320/390/640 reflow and keyboard checks. Explicit original selection preserves
-owner/release protection and cannot silently select a later translation. Actual
-CI/deployment and B's downloaded original PDF are still pending. The linked owner
-records corrected verifier failures separately. Exact usage and OpenAI detail
-confirm completed synthesis output, but not its completion duration; the earlier
-238.422s local stop was the240-second observation cap within the270-second phase.
-Finish this repair, then calibrate that separate boundary before bounded C
-acceptance. C is still off; no new paid sample ran here. Retain the unexplained
-password-safety SQL timeout; do not repeat provider work to resolve an old fee.
+The original-fallback PDF repair is complete: actual CI932, automatic Live and
+B's normal47-page downloaded Original PDF pass. Reuse the linked owner's file,
+image/link and selected-page evidence. The strategic timeout remains separate:
+exact usage confirms completed synthesis output but not its completion duration;
+the238.422s local stop was the240-second observation cap within the270-second
+phase. SC52's explicit new-plan role waits have completed isolated verification;
+old plans, prices, calls and risk limits remain unchanged. Frozen migration,
+role compatibility,64 SQL/Python budget cases and the normal worker's saved
+result/fees/isolation now pass. Injected queue expiry retains dispatched unknown
+risk and releases only uncalled review. Material delivery, production adoption
+and real extended-wait acceptance remain pending. Preserve the two failed workflow
+receipts (candidate-clock mismatch, then incomplete simulated Logs transport).
+Finish this bounded repair and production adoption before C normal acceptance.
+C is still off; no new paid sample ran here. Retain the unexplained password-
+safety SQL timeout; do not repeat provider work to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
 valid. User-confirmed successful in-generation Alt+Tab switching is accepted on
