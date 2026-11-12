@@ -36,7 +36,19 @@ else:
 
 @pytest.mark.parametrize(
     "scenario",
-    ["saved", "audience", "old_schema", "no_strategy", "foreign", "deleted", "session"],
+    [
+        "saved",
+        "audience",
+        "old_schema",
+        "no_strategy",
+        "foreign",
+        "deleted",
+        "session",
+        "unavailable",
+        "unavailable_final",
+        "denied",
+        "disabled",
+    ],
 )
 def test_bff_retained_commercial_read_and_release_protection(
     monkeypatch: pytest.MonkeyPatch, scenario: str
@@ -91,6 +103,23 @@ def test_bff_retained_commercial_read_and_release_protection(
                 replace(context, session_id=UUID(int=456)),
             ),
         ]
+    elif scenario in ("unavailable", "unavailable_final", "denied", "disabled"):
+        expected = 401 if scenario in ("denied", "disabled") else 503
+        initial = CurrentSessionResolution("authenticated", "retain_cookie", context)
+        rejected = CurrentSessionResolution(
+            "invalid_session"
+            if scenario == "denied"
+            else "account_unavailable"
+            if scenario == "disabled"
+            else "service_unavailable",
+            "clear_cookie" if scenario in ("denied", "disabled") else "retain_cookie",
+            None,
+        )
+        runtime.authentication.session.current_session.resolve.side_effect = (
+            [initial, initial, rejected]
+            if scenario == "unavailable_final"
+            else [initial, rejected]
+        )
     with authorization_scope(None):
         response = read_commercial(runtime, Mock(), stored.report_id)
     assert response.status_code == expected
@@ -113,6 +142,10 @@ def test_bff_retained_commercial_read_and_release_protection(
             assert data is None
     else:
         assert "commercial-report-reader-v1" not in str(body)
+        if scenario in ("unavailable", "unavailable_final"):
+            assert "set-cookie" not in response.headers
+        elif scenario in ("session", "denied", "disabled"):
+            assert "Max-Age=0" in response.headers["set-cookie"]
     protected.execute.assert_not_called()
     protected.client_factory.assert_not_called()
     protected.service.read.assert_not_called()

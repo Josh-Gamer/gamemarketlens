@@ -490,15 +490,54 @@ def test_missing_persisted_fields_are_not_default_zero(field: str) -> None:
         ProductSourceReceipt.model_validate(raw)
 
 
-def test_pending_source_or_unknown_money_cannot_be_a_complete_success() -> None:
-    value = completed_models(product())
+@pytest.mark.parametrize("zero", [False, True])
+def test_verified_success_releases_only_never_registered_sources(zero: bool) -> None:
+    value = completed_models(product(zero=zero))
+    before = usage(value)
+    verified = result(value)
+    complete = value.complete(verified, verified.verified_at)
+    assert complete.original == value.original and complete.stages == value.stages
+    assert complete.result == verified
+    assert complete.complete(verified, verified.verified_at) == complete
+    assert all(
+        charge.receipt is None and charge.cancelled_at == complete.closed_at
+        for charge in complete.source_charges
+    )
+    after = usage(complete)
+    assert (after.paid_attempts, after.successful_reports) == (1, 1)
+    assert after.spent_units == before.spent_units == 6
+    assert after.assessed_units == before.assessed_units == 0
+    assert after.held_units == 0
+    assert complete.model_validate_json(complete.model_dump_json()) == complete
+    if not zero:
+        with pytest.raises(ValueError, match="Closed product cannot register"):
+            apply(complete, reserved())
+
+
+def test_unused_sources_cannot_make_unfinished_models_successful() -> None:
+    value = product().dispatch("extraction", NOW).settle("extraction", 1, NOW)
     with pytest.raises(ValueError):
         value.complete(result(value), result(value).verified_at)
+    assert value.result is None and usage(value).successful_reports == 0
+    assert all(charge.cancelled_at is None for charge in value.source_charges)
+
+
+@pytest.mark.parametrize("state", ["reserved", "dispatched", "unknown"])
+def test_registered_source_or_unknown_money_cannot_be_a_complete_success(
+    state: str,
+) -> None:
+    value = completed_models(product())
     journal = reserved()
     value = apply(value, journal)
-    journal = journal.dispatch(NOW)
-    value = apply(value, journal)
-    journal = journal.fail("web_timeout", NOW)
-    value = apply(value, journal)
+    if state != "reserved":
+        journal = journal.dispatch(NOW)
+        value = apply(value, journal)
+    if state == "unknown":
+        journal = journal.fail("web_timeout", NOW)
+        value = apply(value, journal)
+    before = usage(value)
     with pytest.raises(ValueError):
         value.complete(result(value), result(value).verified_at)
+    assert usage(value) == before and value.result is None
+    assert value.source_charges[0].receipt is not None
+    assert value.source_charges[0].cancelled_at is None

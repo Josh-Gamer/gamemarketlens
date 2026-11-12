@@ -2951,10 +2951,70 @@ on ten predecessor-test assertions still naming SC51 as the current Alembic head
 20991 cases passed and4 skipped; CLI and final acceptance did not pass. The
 follow-up adds the exact SC52-to-SC51 edge/count while preserving historical
 hashes and permissions. All63 cases in the ten affected files now pass locally,
-as do their format/lint checks. Corrected material CI, Live and production
-adoption remain pending; Render still serves the prior f6fba141 version.
-All new evidence lives in the existing attachment family, `strategy-wait-20261112`;
-no production or real supplier call has run for this candidate.
+as do their format/lint checks. Corrected actual CI934 at8d702637 passes21001
+backend cases with4 skips, typing, both offline CLI paths and the required gate.
+Its automatic deployment and subsequent exact-version recovery are Live.
+
+SC52 committed in the November12 diagnostic window; recovery independently
+admits its exact compact/full catalogs and preserves106 readable table digests
+(29 restricted tables omitted). Original service and admission restore at
+04:27:28UTC; the runtime baseline owns exact controls and nonzero fees. The
+migration changes no provider usage and does not activate C. The earlier240s
+outer timeout and PendingRollbackError retain unproved initiating causes. A
+separate read-only catalog profile passed; its11.24s end-to-end time includes
+9.48s driver/database execution and does not prove server CPU or explain the
+failures. Identical conservation batching reduces109 round trips to17, with
+six equivalent snapshot/rollback/commit/tamper checks and unchanged SQL/lock
+bounds. The diagnostic attempt committed after71.054s; new-connection failures
+then delayed independent reads and service recovery. First-driver-error metadata
+and all failed receipts remain preserved, including a180s read-only timeout.
+No lock-timeout or proxy root cause is asserted. Successful recovery does not
+retroactively pass those attempts.
+
+Evidence stays in `strategy-wait-20261112/adoption`, principally
+`renewal-diagnostic-0358`, with earlier renewals and bounded diagnostics retained.
+C's initial read-only preflight failed with PendingRollbackError before any
+configuration write. One unchanged-bounds repeat passed53 statements in37.51s;
+later full-catalog transports disconnected again. A bounded64KiB segmented read
+preserves the same repeatable-read snapshot, exact bytes/hash and full catalog
+admission (18 parity checks,46 runner checks);46 chunks completed in79.47s.
+This is a diagnostic transport change, not a schema, lock or timeout change.
+The connection-loss cause remains unknown. Receipts are retained under
+`strategy-wait-20261112/adoption/formal-c/segmented-readback`.
+
+C was then independently configured for one bounded ordinary-B trial. Request
+`27e08a72-c196-46f0-9520-41c0a602c583` saved original, strategy and Chinese bytes
+but logged a final ValidationError and closed partial. All seven model stages
+settled USD0.03149135. Independent retained-artifact/custody readback validates
+the original, exact translation coverage, event seal/model receipt, competition
+and commercial records, and complete strategic artifact. The last open journal
+revision23 reproduces `Closed product retains unregistered source work.`: its
+two never-registered web reservations remained held when `complete` set closure.
+The normal failure closure released them later. Local `complete` now releases
+only never-registered reservations alongside verified closure. Exact journal
+replay then passes without changing live results, counters or charges. The
+unchanged SQL guard independently rejects a hidden registered source even when
+the supplied product projection pretends it is unused. No schema change is needed.
+
+Two actual report requests returned401 after save/reopen; the original bound
+session was independently unrevoked and within its deadline. A separate artwork
+status request returned503. Offline reproduction proves that news/commercial
+final authorization incorrectly changed a temporary503 into401 with Cookie
+clearing. The repair preserves the authoritative response and withholds content;
+genuine revocation/account loss and session-identity changes still reject access.
+The initiating branch of those two historical401s is not recorded, so their
+precise cause remains unproved. No cookie/session lifetime or privilege change.
+
+The `strategy-wait-20261112/saved-reader-authorization` evidence retains all red
+checks and test-premise corrections. Corrected33 reader unit cases plus2 existing
+integration cases,84 completion/fee/partial-result cases, focused lint/format/
+typing, exact stored pre/post-fix replay and the isolated networkless PostgreSQL
+custody guard pass. PostgreSQL is stopped; logs/container are retained and no
+network was created. Whole backend/typing/CLI are NOT RERUN locally, CI-owned.
+No UI layout changed; existing applicable reading evidence is reused. New CI,
+Live and normal C acceptance remain pending. The runtime baseline owns exact
+restored controls/fees: C disabled, A/B continuing, no active execution. No new
+PDF was exported; no old partial result was relabeled complete.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

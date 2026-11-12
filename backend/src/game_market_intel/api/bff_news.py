@@ -12,7 +12,11 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
-from game_market_intel.api.bff_strategy import authorize_strategy, strategy_failure
+from game_market_intel.api.bff_strategy import (
+    ReportAuthorizationResponse,
+    authorize_strategy,
+    strategy_failure,
+)
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -45,9 +49,10 @@ def read_news(
             current = authorize_strategy(
                 runtime, metadata, execute=False, activity=False
             )
+            if isinstance(current, Response):
+                raise ReportAuthorizationResponse(current)
             if (
-                isinstance(current, Response)
-                or current.user_id != context.user_id
+                current.user_id != context.user_id
                 or current.session_id != context.session_id
                 or current.credential_digest != context.credential_digest
                 or current.policy_version != context.policy_version

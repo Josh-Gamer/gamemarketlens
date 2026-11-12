@@ -49,6 +49,14 @@ from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
 
+class ReportAuthorizationResponse(Exception):
+    """Stop projection while preserving the authoritative authentication result."""
+
+    def __init__(self, response: Response) -> None:
+        super().__init__("Saved report authorization was not confirmed.")
+        self.response = response
+
+
 class ExecuteStrategy(Closed):
     request: StrategyRequest | CompetitionRequest
     prior_attempt: UUID | None = None
@@ -260,6 +268,8 @@ def _strategy(
 def strategy_failure(error: Exception) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
+    if isinstance(error, ReportAuthorizationResponse):
+        return error.response
     if isinstance(error, SessionAuthorizationRequired):
         return safe_report_error(401, "authentication_required", clear=True)
     if isinstance(error, PersistenceNotFoundError):

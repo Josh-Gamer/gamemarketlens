@@ -4,33 +4,41 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C recovery adoption — November11,22:09 UTC:** complete actual CI
-`43098962140` passed for `40f3acbf6154e36924a5583408d68f798252a57b`.
-SC51/r6nr0082 is adopted; independent catalog, ACL and restoration readbacks pass.
-The same commit resumed Live as `dep-dbqedfl6e07s73evd2eg`, with readiness204
-and durable-worker startup. The
-[C recovery receipt](report-content-and-source-capabilities.md#source-wait-recovery--november5)
-owns the exact migration, conservation scope, original failures and remaining
-strategic-timeout investigation.
+**Current C recovery state — November12,15:34 UTC:** production remains
+CI934-tested `8d702637c8458b6ff65d160565985bceb5964d28`, Live deployment
+`dep-dbqjshgn74is73cdsul0`. SC52/r6sd0083 is adopted; its catalog and retained-data
+checks are recorded at the [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
+Do not repeat that migration. Its earlier timeout/connection failures remain
+preserved without an asserted network or lock root cause.
 
-Queue revision60 restores accepting/claiming:20 nonterminal,6 progressing,1800s
-waiting,20 accepted/minute and3 per owner/minute. Model/risk3/3/USD2, PDF16,
-ordinary5/8/USD10, continuing all-admitted A/B revision30/event41 and disabled
-Gamalytic/Tavily allocations revision18 are unchanged. No provider call ran in
-this migration window. C remains disabled and not formally accepted.
+A separate bounded C configuration was independently adopted and one ordinary B
+request ran. It saved its original, strategic analysis and Chinese translation,
+but final completion raised ValidationError and the request closed partial.
+Formal C acceptance did not pass. Safe restoration independently read back at
+15:34:18.678664UTC: queue revision70 accepts/claims20 nonterminal requests with
+6 progressing,1800s waiting,20 accepted/minute and3 per owner/minute; model/risk
+3/3/USD2, PDF16 and ordinary5/8/USD10 are unchanged. Continuing all-admitted
+A/B revision32/event43 is enabled; Gamalytic/Tavily revision20 is disabled.
+All active product/model/source/recovery counts are zero.
 
-Independent restoration at22:09:13.786045UTC preserves global spent814679655,
-held8000000 and assessed16000000 nanoUSD, with active execution0. Exact B-attempt
-readback confirms its earlier strategic reservation was reconciled at16:29:53UTC
-against the recorded completed response: USD0.012364050 actual cost, not zero.
-Its total settled model cost is USD0.020023125; full-success count remains zero.
-The remaining USD0.008 historical source risk is still held and unknown.
+Request `27e08a72-c196-46f0-9520-41c0a602c583` saved
+`report-a413c1c5c439`. Seven model stages settled USD0.03149135; its held risk
+is zero and its stored complete-success count remains zero. Global spent is
+846171005 nanoUSD; historical held8000000 and assessed16000000 are unchanged.
+The earlier B strategic reconciliation remains USD0.012364050 actual and
+USD0.020023125 total. The USD0.008 historical source fee remains unknown/held.
 
-B's normal library reopen, original body, saved-image status and Evidence return
-pass after migration; the saved JSON/Markdown hashes are unchanged. The original
-strategic timeout and undispatched review/translation remain. Both selected
-language views show the original fallback and PDF is disabled pending a saved
-language version; this path is not marked accepted.
+The exact pre-close journal reproduces the completion defect: two never-registered
+web reservations were not released on successful closure. Saved originals,
+translation coverage and independently captured C custody validate. Local repair
+releases only unused reservations under the existing SQL journal guard; it does
+not rewrite this historical partial outcome. A separate proven C-reader defect
+mapped final authorization503 to401/cookie clearing. Its local repair preserves
+the authoritative status; the initiating branch of the two actual401s remains
+unproved. New material CI/deployment and normal C acceptance are still pending.
+
+Earlier B saved-report/image/Evidence and the actual47-page Original PDF receipt
+remain valid within their original scope. No new PDF was exported in this trial.
 
 **Historical compatible code and SC48 adoption — November2 UTC:** CI908-tested
 `69a988166f1ba05990d95b853d59d47a6c70d924` first deployed automatically as

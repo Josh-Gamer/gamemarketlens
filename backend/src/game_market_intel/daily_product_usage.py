@@ -1010,7 +1010,14 @@ class ProductAttempt(StrictRecord):
                 raise ValueError("Attempt completion conflicts with its receipt.")
             return self
         self.require_live(now)
-        return self._changed(result=result, closed_at=now)
+        # Verified saved content can finish without an eligible optional source.
+        # Only never-registered work is released; SQL rechecks journal custody
+        # under the existing completion locks before committing this transition.
+        return self._changed(
+            result=result,
+            closed_at=now,
+            source_charges=tuple(s.cancel_unused(now) for s in self.source_charges),
+        )
 
 
 class DailyUsage(StrictRecord):

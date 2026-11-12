@@ -607,15 +607,23 @@ phase. SC52's explicit new-plan role waits have completed isolated verification;
 old plans, prices, calls and risk limits remain unchanged. Frozen migration,
 role compatibility,64 SQL/Python budget cases and the normal worker's saved
 result/fees/isolation now pass. Injected queue expiry retains dispatched unknown
-risk and releases only uncalled review. The material implementation is pushed; CI933 exposed ten stale Alembic-head
-assertions in predecessor tests. Their exact successor corrections now pass all
-63 affected cases, with historical hashes and lineage retained. Corrected actual
-CI, Live, production adoption and real extended-wait acceptance remain pending.
-Preserve the CI933 failure and the two failed workflow receipts (candidate-clock
-mismatch, then incomplete simulated Logs transport).
-Finish this bounded repair and production adoption before C normal acceptance.
-C is still off; no new paid sample ran here. Retain the unexplained password-
-safety SQL timeout; do not repeat provider work to resolve an old fee.
+risk and releases only uncalled review. Actual CI934/Live and SC52 migration
+passed; no migration repeat is needed. A subsequent ordinary B trial saved all
+seven model responses, strategic analysis and Chinese translation but failed
+final completion. Exact pre-close replay identifies two never-registered web
+reservations omitted from successful closure. The minimal local repair releases
+only unused work, retaining registered/unknown-fee protection; focused tests,
+exact saved replay and isolated SQL custody checks pass. A second proven repair
+preserves final authorization503 in C readers rather than converting it to401
+and clearing Cookie. The exact initiating branch of the two historical401s
+remains unknown. Finish this coherent batch through actual CI/Live and bounded
+saved reading before continuing formal C acceptance; do not regenerate to
+diagnose the saved result or rewrite its historical partial/success count.
+The runtime baseline owns the15:34UTC safe restoration: C off, continuing A/B,
+all active work released, actual and historical unknown fees preserved. The
+linked source capability owner retains all failures and transport diagnostics.
+Retain the unexplained password-safety SQL timeout; do not repeat provider work
+to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.
 Same-tab20827 source-wait100%/200% and three-language/reflow evidence remains
 valid. User-confirmed successful in-generation Alt+Tab switching is accepted on

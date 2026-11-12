@@ -167,7 +167,17 @@ def test_bff_reads_sealed_survivor_with_no_provider_or_strategic_execution() -> 
 
 
 @pytest.mark.parametrize(
-    "change", ["session", "denied", "retention", "delete", "changed"]
+    "change",
+    [
+        "session",
+        "denied",
+        "unavailable",
+        "unavailable_final",
+        "disabled",
+        "retention",
+        "delete",
+        "changed",
+    ],
 )
 def test_bff_revalidates_before_releasing_projection(change: str) -> None:
     case = fixture(ongoing=False)
@@ -188,6 +198,16 @@ def test_bff_revalidates_before_releasing_projection(change: str) -> None:
             first,
             second,
         ]
+    elif change in ("unavailable", "unavailable_final", "disabled"):
+        expected = 401 if change == "disabled" else 503
+        second = CurrentSessionResolution(
+            "account_unavailable" if change == "disabled" else "service_unavailable",
+            "clear_cookie" if change == "disabled" else "retain_cookie",
+            None,
+        )
+        owner.authentication.session.current_session.resolve.side_effect = (
+            [first, first, second] if change == "unavailable_final" else [first, second]
+        )
     elif change == "retention":
         expected = 503
         owner.pdf_clock.return_value = case.value.completed_at + timedelta(days=2)
@@ -204,7 +224,18 @@ def test_bff_revalidates_before_releasing_projection(change: str) -> None:
         response = read_news(owner, Mock(), case.value.original.report_id)
     assert response.status_code == expected
     assert b"news-reader-v1" not in bytes(response.body)
+    assert response.headers["cache-control"] == "no-store"
+    if change in ("unavailable", "unavailable_final"):
+        assert "set-cookie" not in response.headers
+        owner.authentication.session.current_session.resolve.side_effect = None
+        with authorization_scope(None):
+            recovered = read_news(owner, Mock(), case.value.original.report_id)
+        assert recovered.status_code == 200
+        assert b"news-reader-v1" in bytes(recovered.body)
+    elif change in ("session", "denied", "disabled"):
+        assert "Max-Age=0" in response.headers["set-cookie"]
     owner.strategy.execute.assert_not_called()
+    owner.strategy.client_factory.assert_not_called()
 
 
 @pytest.mark.parametrize("strategy_present", [True, False])
