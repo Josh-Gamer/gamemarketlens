@@ -15,13 +15,17 @@ from game_market_intel.research_reports.event_evidence import (
     has_official_pages,
     require_event_inventory,
 )
-from game_market_intel.research_reports.news_capacity import news_input_limits
+from game_market_intel.research_reports.event_subjects import EventSubject
+from game_market_intel.research_reports.news_capacity import (
+    news_input_limits,
+)
 from game_market_intel.research_reports.news_events import build_event_input
 from game_market_intel.research_reports.news_review import (
     NewsEventArtifact,
     NewsEventDraft,
     NewsEventReview,
     NewsRoleReceipt,
+    NewsSemanticReview,
     event_review_input,
 )
 from game_market_intel.research_reports.providers.openai_provider import (
@@ -44,6 +48,7 @@ def generate_news_events(
     clock: Callable[[], datetime],
     check: Callable[[], None],
     cost: ResearchCostPolicy | None = None,
+    subjects: tuple[EventSubject, ...] = (),
 ) -> NewsEventArtifact:
     """Research once, independently review once, then validate exact role closure.
 
@@ -57,9 +62,15 @@ def generate_news_events(
     if cost is not None and (cost.model != model or cost.synthetic != synthetic):
         raise ValueError("News capacity differs from its bound execution policy.")
     require_event_inventory(records)
-    researcher_prompt, reviewer_prompt = event_prompt_names(records)
-    role_version: Literal["news-agents-v1", "news-agents-v2"] = (
-        "news-agents-v2" if has_official_pages(records) else "news-agents-v1"
+    researcher_prompt, reviewer_prompt = event_prompt_names(
+        records, semantic=bool(subjects)
+    )
+    role_version: Literal["news-agents-v1", "news-agents-v2", "news-agents-v3"] = (
+        "news-agents-v3"
+        if subjects
+        else "news-agents-v2"
+        if has_official_pages(records)
+        else "news-agents-v1"
     )
     distinct = {record.sha256: record for record in records}
     ordered = tuple(distinct[key] for key in sorted(distinct))
@@ -77,6 +88,7 @@ def generate_news_events(
         product_request_id=product_request_id,
         synthetic=synthetic,
         now=clock(),
+        subjects=subjects,
     )
     if not visible["records"]:
         raise ValueError("No model-permitted news evidence supports event research.")
@@ -101,26 +113,31 @@ def generate_news_events(
         product_request_id=product_request_id,
         synthetic=synthetic,
         now=clock(),
+        subjects=subjects,
     )
     review_text = json.dumps(reviewed, ensure_ascii=False, separators=(",", ":"))
     if len(review_text.encode("utf-8")) > review_limit:
         raise ValueError("News review input exceeds its bounded byte limit.")
     current()
+    review_type = NewsSemanticReview if subjects else NewsEventReview
     review = _parse(
         client,
         model=model,
         instructions=_load_prompt(reviewer_prompt),
         input_text=review_text,
-        text_format=NewsEventReview,
-        expected_type=NewsEventReview,
+        text_format=review_type,
+        expected_type=review_type,
         stage="independent news evidence review",
     )
     current()
     ids = tuple(record.evidence_id for record in ordered if record.use.model_text)
     return NewsEventArtifact(
-        schema_version="news-event-artifact-v2"
+        schema_version="news-event-artifact-v3"
+        if subjects
+        else "news-event-artifact-v2"
         if has_official_pages(records)
         else "news-event-artifact-v1",
+        subjects=subjects,
         analysis_id=f"news-{analysis_id.hex}",
         owner_user_id=owner_user_id,
         product_request_id=product_request_id,

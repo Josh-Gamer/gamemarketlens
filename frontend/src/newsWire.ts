@@ -18,6 +18,7 @@ export interface NewsEvent {
 export interface NewsEventRow {
   event: NewsEvent; evidence_ids: string[]; review_status: "supported" | "limited"; review_reason: Wording;
   interpretation: "source_reported_event"; independent_fact_confirmation: false;
+  subject_review?: "named_subject_and_relation"; relation_omitted?: true;
 }
 export interface NewsEvidence {
   evidence: StrategyEvidence; publication_id: string; source_title: string; source_author: string;
@@ -96,8 +97,13 @@ function event(v: unknown): v is NewsEvent {
     (v.relation === "none" ? v.related_event_id === null : key(v.related_event_id) && v.related_event_id !== v.event_id) &&
     v.semantic_review_required === true;
 }
-const eventRow = (v: unknown, limit = 20): v is NewsEventRow => keys(v, ["event", "evidence_ids", "review_status",
-  "review_reason", "interpretation", "independent_fact_confirmation"]) &&
+const eventRow = (v: unknown, limit = 20): v is NewsEventRow => record(v) &&
+  keys(v, ["event", "evidence_ids", "review_status", "review_reason", "interpretation", "independent_fact_confirmation",
+    ...(Object.hasOwn(v, "subject_review") ? ["subject_review"] : []),
+    ...(Object.hasOwn(v, "relation_omitted") ? ["relation_omitted"] : [])]) &&
+  (!Object.hasOwn(v, "subject_review") || v.subject_review === "named_subject_and_relation") &&
+  (!Object.hasOwn(v, "relation_omitted") || v.relation_omitted === true &&
+    v.subject_review === "named_subject_and_relation" && record(v.event) && v.event.relation === "none") &&
   event(v.event) && ids(v.evidence_ids, 1, limit) && one(v.review_status, ["supported", "limited"]) &&
   word(v.review_reason) && v.interpretation === "source_reported_event" && v.independent_fact_confirmation === false;
 function evidence(v: unknown, mixed = false): v is NewsEvidence | WebNewsEvidence {

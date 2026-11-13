@@ -330,6 +330,7 @@ class OwnedNewsPhase:
                     client=bounded,
                     model=reserved.binding.cost.model,
                     cost=reserved.binding.cost,
+                    subjects=reserved.binding.subjects,
                     clock=self._clock,
                     check=active,
                 )

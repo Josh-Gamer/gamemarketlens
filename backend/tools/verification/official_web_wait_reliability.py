@@ -1,10 +1,9 @@
 """Verify both finite workers around the accounting handoff, without new authority."""
 
-from datetime import datetime
-
 from sqlalchemy import text
 
 from tools.verification.commercial_product_pipeline import save
+from tools.verification.lease_receipt_interval import verify_interval
 
 
 def verify_handoff_lease(
@@ -92,43 +91,7 @@ def verify_handoff_lease(
     results = []
     for fence, end in ((1, pause), (3, job["closed_at"])):
         selected = [row for row in renewals if row["fence"] == fence]
-        assert len(selected) % 2 == 0
-        confirmed = datetime.fromisoformat(selected[0]["initial_expires_at"])
-        failed, recovered, accepted = [], 0, 0
-        for index in range(0, len(selected), 2):
-            begin, result = selected[index : index + 2]
-            assert begin["event"] == "begin"
-            assert begin["worker_id"] == result["worker_id"]
-            started = datetime.fromisoformat(begin["at"])
-            finished = datetime.fromisoformat(result["at"])
-            assert started <= finished
-            if result["event"] == "unavailable":
-                assert result["category"] == "PersistenceUnavailableError"
-                assert finished < confirmed
-                failed.append(finished)
-                continue
-            assert result["event"] == "returned"
-            if result["accepted"]:
-                expires = datetime.fromisoformat(result["expires_at"])
-                assert started < end and finished < confirmed <= expires
-                recovered += len(failed)
-                failed.clear()
-                confirmed = expires
-                accepted += 1
-            else:
-                # Pause/close can race an already started renewal. Neither null
-                # nor a failed response grants a replacement lease.
-                assert end <= finished and result["expires_at"] is None
-        assert accepted > 0 and end < confirmed
-        assert not failed, "Renewal failure lacks a later confirmed same-fence receipt."
-        results.append(
-            dict(
-                fence=fence,
-                accepted=accepted,
-                recovered_failures=recovered,
-                end_margin_seconds=(confirmed - end).total_seconds(),
-            )
-        )
+        results.append(dict(fence=fence, **verify_interval(selected, end)))
     save(
         output,
         "wait-lease-reliability.json",

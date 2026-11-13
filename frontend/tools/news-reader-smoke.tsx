@@ -8,6 +8,7 @@ import type { BffEnvelope, Guard } from "../src/bffWire";
 import { JointReportResult } from "../src/JointReportResult";
 import { jointDetail, jointFixture } from "../src/test/jointFixture";
 import { datedNewsFixture } from "../src/test/newsFixture";
+import { semanticReaderFixture } from "./event-semantic-fixture";
 import mixedEventFixture from "../src/test/event-reader.json";
 import { isNewsPresentation } from "../src/newsWire";
 import commercialFixture from "../src/test/commercialReportFixture.json";
@@ -26,7 +27,8 @@ import "./news-reader-smoke.css";
 import { savedSyntheticImage } from "./saved-image-fixture";
 import type { SavedImageView } from "../src/savedImageState";
 
-let mode = "saved";
+const semanticMode = new URLSearchParams(window.location.search).has("semantic");
+let mode = semanticMode ? "legacy" : "saved";
 const focusRecoveryMode = new URLSearchParams(window.location.search).has("focus");
 let strategyReadCount = 0;
 let completeCommercialRead: (() => void) | undefined;
@@ -99,7 +101,7 @@ class FixtureTransport extends BffTransport {
         data = { report_id: id, original_sha256: detail.artifacts.json.sha256,
           news: mode === "historical" ? null : news };
       } else {
-      const news = datedNewsFixture();
+      const news = semanticMode ? semanticReaderFixture(mode) : datedNewsFixture();
       if (mode === "source_timeout" || mode === "all_failed") {
         const missing = news.collection[0].subject_id;
         news.collection = news.collection.map(c => c.subject_id === missing || mode === "all_failed" ?
@@ -177,6 +179,12 @@ function Fixture() {
     </select></label>{" "}
     <label>Saved state <select value={mode} onChange={e => { mode = e.target.value; artworkRecovered = false; setRevision(n => n + 1); }}>
       <option value="saved">{commercialMode ? "Saved commercial material" : "Saved events"}</option><option value="source_timeout">One source timed out</option>
+      {semanticMode && <>
+        <option value="legacy">Earlier summary (unverified attribution and relation)</option>
+        <option value="reviewed">Named subject and supported relation</option>
+        <option value="relation_omitted">Unsupported link omitted; event retained</option>
+        <option value="subject_excluded">Wrong-subject event excluded</option>
+      </>}
       <option value="all_failed">No usable source evidence</option><option value="read_failure">Read unavailable</option>
       {artworkMode && <>
         <option value="artwork_missing">Unused artwork allowance</option>

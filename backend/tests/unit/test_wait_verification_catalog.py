@@ -6,6 +6,9 @@ import pytest
 from sqlalchemy.engine import Connection
 
 from game_market_intel.storage.postgresql import (
+    event_semantic_catalog as semantic,
+)
+from game_market_intel.storage.postgresql import (
     news_recovery_catalog as recovery,
 )
 from game_market_intel.storage.postgresql import (
@@ -18,7 +21,13 @@ from game_market_intel.storage.postgresql import wait_verification_catalog as su
 
 @pytest.mark.parametrize(
     "profile",
-    [predecessor.CONTRACT, successor.CONTRACT, recovery.CONTRACT, strategic.CONTRACT],
+    [
+        predecessor.CONTRACT,
+        successor.CONTRACT,
+        recovery.CONTRACT,
+        strategic.CONTRACT,
+        semantic.CONTRACT,
+    ],
 )
 def test_supported_wait_version_uses_only_its_own_catalog(
     monkeypatch: pytest.MonkeyPatch, profile: str
@@ -31,6 +40,7 @@ def test_supported_wait_version_uses_only_its_own_catalog(
             successor.CONTRACT,
             recovery.CONTRACT,
             strategic.CONTRACT,
+            semantic.CONTRACT,
         )
     }
     monkeypatch.setattr(security_contract, "latest_security_profile", lambda _: profile)
@@ -46,6 +56,9 @@ def test_supported_wait_version_uses_only_its_own_catalog(
     monkeypatch.setattr(
         strategic, "admit_strategic_wait_catalog", gates[strategic.CONTRACT]
     )
+    monkeypatch.setattr(
+        semantic, "admit_event_semantic_catalog", gates[semantic.CONTRACT]
+    )
     successor.admit_supported_web_wait_catalog(connection)
     for contract, gate in gates.items():
         if contract == profile:
@@ -55,7 +68,8 @@ def test_supported_wait_version_uses_only_its_own_catalog(
 
 
 @pytest.mark.parametrize(
-    "profile", [successor.CONTRACT, recovery.CONTRACT, strategic.CONTRACT]
+    "profile",
+    [successor.CONTRACT, recovery.CONTRACT, strategic.CONTRACT, semantic.CONTRACT],
 )
 def test_bad_successor_catalog_does_not_fall_back(
     monkeypatch: pytest.MonkeyPatch, profile: str
@@ -67,13 +81,16 @@ def test_bad_successor_catalog_does_not_fall_back(
         successor.CONTRACT: successor,
         recovery.CONTRACT: recovery,
         strategic.CONTRACT: strategic,
+        semantic.CONTRACT: semantic,
     }[profile]
     monkeypatch.setattr(chosen, "web_wait_snapshot", lambda *_a, **_k: {})
     previous = Mock()
-    if profile in {recovery.CONTRACT, strategic.CONTRACT}:
+    if profile in {recovery.CONTRACT, strategic.CONTRACT, semantic.CONTRACT}:
         monkeypatch.setattr(successor, "admit_wait_verification_catalog", previous)
-    if profile == strategic.CONTRACT:
+    if profile in {strategic.CONTRACT, semantic.CONTRACT}:
         monkeypatch.setattr(recovery, "admit_news_recovery_catalog", previous)
+    if profile == semantic.CONTRACT:
+        monkeypatch.setattr(strategic, "admit_strategic_wait_catalog", previous)
     with pytest.raises(ValueError, match="incompatible"):
         successor.admit_supported_web_wait_catalog(Mock(spec=Connection))
     old.assert_not_called()

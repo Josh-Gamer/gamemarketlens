@@ -306,6 +306,11 @@ class OwnedProductCompletionService:
                     news_artifact.review.coverage == "incomplete"
                     or news_artifact.excluded_candidate_count > 0
                     or bool(news_artifact.excluded_review_ids)
+                    or (
+                        news_artifact.schema_version == "news-event-artifact-v3"
+                        and news_artifact.publication_candidates
+                        != news_artifact.reviewable_events
+                    )
                 ):
                     raise PersistenceConflictError()
             if isinstance(saved, SavedSemanticResearch) and saved.artifact.partial:

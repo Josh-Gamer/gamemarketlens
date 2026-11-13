@@ -68,6 +68,7 @@ def verify(
     wait_verification=False,
     news_recovery=False,
     strategic_wait=False,
+    event_semantics=False,
 ):
     assert not accounting_wait or (assessed_web_budget and continuing_web)
     assert expected_subjects in (2, 4)
@@ -116,6 +117,7 @@ def verify(
                 wait_verification=wait_verification,
                 news_recovery=news_recovery,
                 strategic_wait=strategic_wait,
+                event_semantics=event_semantics,
                 wikidata_fixture=wiki,
             )
         )

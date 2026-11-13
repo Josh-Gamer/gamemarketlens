@@ -25,6 +25,7 @@ from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
 from game_market_intel.research_reports.event_model_input import _content_seal
+from game_market_intel.research_reports.event_subject_custody import with_event_subjects
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
@@ -222,7 +223,8 @@ class SavedEventOutcome(Closed):
         model, artifact, journal = self.model, self.artifact, self.collection
         scope = model.scope
         if (
-            model.version != "news-model-binding-v2"
+            model.version not in {"news-model-binding-v2", "news-model-binding-v3"}
+            or artifact.subjects != model.subjects
             or scope is None
             or journal.state != "known"
             or journal.closed_at is None
@@ -342,6 +344,8 @@ class SavedEventOutcome(Closed):
             now=saved.completed_at,
             accounting_wait=evidence.accounting_wait,
         )
+        if saved.model.version == "news-model-binding-v3":
+            prepared = with_event_subjects(prepared, before)
         prepared._current(saved.completed_at)
         if (
             prepared.records != captured.records
@@ -351,6 +355,7 @@ class SavedEventOutcome(Closed):
                 operation_id=saved.model.operation_id,
                 authorization_reference=prepared.authorization_reference,
                 cost=prepared.cost,
+                subjects=prepared.subjects,
                 now=saved.model.created_at,
             )
             != saved.model

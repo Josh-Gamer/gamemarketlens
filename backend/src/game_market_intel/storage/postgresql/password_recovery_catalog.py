@@ -167,6 +167,7 @@ def password_catalog_snapshot(
         "gml-security-v50-wait-verification",
         "gml-security-v51-news-recovery",
         "gml-security-v52-strategic-wait",
+        "gml-security-v53-event-semantics",
     }:
         from game_market_intel.storage.postgresql.official_web_wait_catalog import (
             web_wait_snapshot,
@@ -485,7 +486,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v52-strategic-wait":
+    if revision == "gml-security-v53-event-semantics":
+        from game_market_intel.storage.postgresql import event_semantic_catalog
+
+        event_semantic_catalog.admit_event_semantic_catalog(connection)
+        return
+    elif revision == "gml-security-v52-strategic-wait":
         from game_market_intel.storage.postgresql import strategic_wait_catalog
 
         strategic_wait_catalog.admit_strategic_wait_catalog(connection)

@@ -13,7 +13,10 @@ from game_market_intel.research_reports.event_evidence import (
     RetainedEventExcerpt,
     has_official_pages,
 )
-from game_market_intel.research_reports.event_wording import EventWording
+from game_market_intel.research_reports.event_subjects import EventSubject
+from game_market_intel.research_reports.event_wording import (
+    EventWording,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_events import (
     NewsEventCandidate,
@@ -58,10 +61,25 @@ class NewsEventReview(Closed):
     limitations: Wording
 
 
+class NewsSemanticDecision(NewsEventDecision):
+    """Separate semantic findings; a limited status never substitutes for these."""
+
+    subject_relevance: Literal["supported", "unsupported", "uncertain"]
+    relation_support: Literal["supported", "unsupported", "not_applicable"]
+    standalone_supported: bool
+
+
+class NewsSemanticReview(NewsEventReview):
+    version: Literal["news-semantic-review-v1"]
+    decisions: tuple[NewsSemanticDecision, ...] = Field(max_length=NEWS_ITEMS)
+
+
 class NewsRoleReceipt(Closed):
     """Composition receipts; durable dispatched/settled ledger proof is separate."""
 
-    version: Literal["news-agents-v1", "news-agents-v2"] = "news-agents-v1"
+    version: Literal["news-agents-v1", "news-agents-v2", "news-agents-v3"] = (
+        "news-agents-v1"
+    )
     role: Literal["events_researcher", "evidence_reviewer"]
     input_sha256: Hash
     output_sha256: Hash
@@ -98,6 +116,7 @@ def event_review_input(
     product_request_id: str,
     synthetic: bool,
     now: datetime,
+    subjects: tuple[EventSubject, ...] = (),
 ) -> dict[str, object]:
     selected = reviewable_event_candidates(
         records,
@@ -113,6 +132,7 @@ def event_review_input(
         product_request_id=product_request_id,
         synthetic=synthetic,
         now=now,
+        subjects=subjects,
     )
     if not visible["records"]:
         raise ValueError("No model-permitted news evidence is available for review.")
@@ -127,8 +147,11 @@ def event_review_input(
 
 
 class NewsEventArtifact(Closed):
-    schema_version: Literal["news-event-artifact-v1", "news-event-artifact-v2"] = (
-        "news-event-artifact-v1"
+    schema_version: Literal[
+        "news-event-artifact-v1", "news-event-artifact-v2", "news-event-artifact-v3"
+    ] = "news-event-artifact-v1"
+    subjects: tuple[EventSubject, ...] = Field(
+        default=(), max_length=6, exclude_if=lambda value: not value
     )
     analysis_id: Key
     owner_user_id: Identity
@@ -139,7 +162,7 @@ class NewsEventArtifact(Closed):
         min_length=1, max_length=MAX_EVENT_RECORDS
     )
     draft: NewsEventDraft
-    review: NewsEventReview
+    review: NewsSemanticReview | NewsEventReview
     roles: tuple[NewsRoleReceipt, NewsRoleReceipt]
     _utc = field_validator("generated_at")(utc)
 
@@ -180,7 +203,21 @@ class NewsEventArtifact(Closed):
             excluded = propagated
 
     @property
+    def publication_candidates(self) -> tuple[NewsEventCandidate, ...]:
+        if not isinstance(self.review, NewsSemanticReview):
+            return self.reviewable_events
+        from game_market_intel.research_reports.event_semantic_selection import (
+            semantic_events,
+        )
+
+        return semantic_events(
+            self.reviewable_events, self.review.decisions, self.excluded_review_ids
+        )
+
+    @property
     def excluded_event_count(self) -> int:
+        if isinstance(self.review, NewsSemanticReview):
+            return len(self.draft.events) - len(self.publication_candidates)
         excluded = self.excluded_review_ids
         return (
             self.excluded_candidate_count
@@ -194,11 +231,23 @@ class NewsEventArtifact(Closed):
     @model_validator(mode="after")
     def complete_review(self) -> Self:
         web = has_official_pages(self.records)
-        if self.schema_version != (
-            "news-event-artifact-v2" if web else "news-event-artifact-v1"
-        ) or any(
-            role.version != ("news-agents-v2" if web else "news-agents-v1")
-            for role in self.roles
+        semantic = self.schema_version == "news-event-artifact-v3"
+        expected_role = (
+            "news-agents-v3"
+            if semantic
+            else "news-agents-v2"
+            if web
+            else "news-agents-v1"
+        )
+        if (
+            semantic != bool(self.subjects)
+            or semantic != isinstance(self.review, NewsSemanticReview)
+            or (
+                not semantic
+                and self.schema_version
+                != ("news-event-artifact-v2" if web else "news-event-artifact-v1")
+            )
+            or any(role.version != expected_role for role in self.roles)
         ):
             raise ValueError("Event artifact and role versions differ from sources.")
         if len(self.records) != len({record.sha256 for record in self.records}):
@@ -210,6 +259,7 @@ class NewsEventArtifact(Closed):
             product_request_id=self.product_request_id,
             synthetic=self.synthetic,
             now=self.generated_at,
+            subjects=self.subjects,
         )
         indexed = {event.event_id: event for event in self.reviewable_events}
         decisions = {decision.event_id: decision for decision in self.review.decisions}
@@ -244,6 +294,7 @@ class NewsEventArtifact(Closed):
             product_request_id=self.product_request_id,
             synthetic=self.synthetic,
             now=self.generated_at,
+            subjects=self.subjects,
         )
         if (
             tuple(role.role for role in self.roles)
@@ -301,15 +352,18 @@ def publishable_events(
     records = {record.sha256: record for record in artifact.records}
     for record in artifact.records:
         record.require_retained(owner_user_id, now)
-    selected = artifact.reviewable_events
+    selected = artifact.publication_candidates
     indexed = {event.event_id: event for event in selected}
+    original = {event.event_id: event for event in artifact.reviewable_events}
     decisions = {decision.event_id: decision for decision in artifact.review.decisions}
     visible: set[str] = set()
     excluded = artifact.excluded_review_ids
     for event in selected:
         if event.event_id in excluded:
             continue
-        support = event_support(event, indexed)
+        # Review reasons may discuss the original relationship. Its original
+        # source permissions remain required even if the visible link is removed.
+        support = event_support(original[event.event_id], original)
         if decisions[event.event_id].status != "reject" and all(
             (
                 records[key].use.model_text
@@ -339,6 +393,6 @@ def publishable_events(
             review=decisions[event.event_id],
             review_coverage=artifact.review.coverage,
         )
-        for event in artifact.draft.events
+        for event in selected
         if event.event_id in visible
     )

@@ -4,10 +4,11 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current C recovery state — November12,15:34 UTC:** production remains
-CI934-tested `8d702637c8458b6ff65d160565985bceb5964d28`, Live deployment
-`dep-dbqjshgn74is73cdsul0`. SC52/r6sd0083 is adopted; its catalog and retained-data
-checks are recorded at the [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
+**Current code — November12,16:37 UTC:** complete CI935 passed for
+`cdc375cdc8275258b4d4d447d760d2b32557e0a6`; automatic deployment
+`dep-dbquko5g1s2s739vn07g` is Live and readiness returned204.
+SC52/r6sd0083 remains adopted. Its catalog, retained-data checks and subsequent
+saved-content diagnostic are recorded at the [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
 Do not repeat that migration. Its earlier timeout/connection failures remain
 preserved without an asserted network or lock root cause.
 
@@ -35,7 +36,11 @@ releases only unused reservations under the existing SQL journal guard; it does
 not rewrite this historical partial outcome. A separate proven C-reader defect
 mapped final authorization503 to401/cookie clearing. Its local repair preserves
 the authoritative status; the initiating branch of the two actual401s remains
-unproved. New material CI/deployment and normal C acceptance are still pending.
+unproved. CI935 and deployment passed. B's normal saved reopen then passed for
+commercial, audience, play modes, images and events, but exposed an incorrectly
+attributed event and an unsupported event relation in the stored C artifact.
+C renewal has not started; full content and normal C acceptance remain open.
+The dated restored controls and fees below are not refreshed by this UI check.
 
 Earlier B saved-report/image/Evidence and the actual47-page Original PDF receipt
 remain valid within their original scope. No new PDF was exported in this trial.

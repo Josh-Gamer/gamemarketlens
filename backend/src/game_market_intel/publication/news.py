@@ -69,6 +69,8 @@ def _words(layout: _Layout, value: Wording) -> str:
 
 
 def _subject(layout: _Layout, subject_id: str) -> str:
+    if subject_id == "subject-0":
+        return layout.p.title
     if layout.p.strategy:
         for subject in layout.p.strategy.scope.subjects:
             if subject.subject_id == subject_id:
@@ -123,6 +125,18 @@ def section(layout: _Layout, section_id: str) -> None:
         size=9,
         color="#536A79",
     )
+    if any(row.subject_review is None for row in value.events):
+        layout.paragraph(
+            _text(
+                layout,
+                "These earlier summaries did not separately verify game attribution "
+                "or links between events. Read them alongside the source excerpts.",
+                "这些旧事件摘要未单独核对游戏归属和事件之间的关系，请结合来源摘录阅读。",
+                "這些舊事件摘要未單獨核對遊戲歸屬和事件之間的關係，請結合來源摘錄閱讀。",
+            ),
+            size=9,
+            color="#536A79",
+        )
     web_gap = isinstance(value, EventPresentation) and any(
         row.failure is not None
         or row.state == "released"
@@ -171,7 +185,13 @@ def section(layout: _Layout, section_id: str) -> None:
             ),
         }[event.state]
         layout.paragraph(
-            _subject(layout, event.subject_id) + " / " + status,
+            (
+                _subject(layout, event.subject_id)
+                if row.subject_review is not None
+                else _text(layout, "Earlier event summary", "旧事件摘要", "舊事件摘要")
+            )
+            + " / "
+            + status,
             size=9,
             color=layout.accent,
             keep_after=40,
@@ -214,6 +234,13 @@ def section(layout: _Layout, section_id: str) -> None:
             label = (
                 _text(
                     layout,
+                    "Earlier suggested link (unverified): ",
+                    "此前建议的关联（未核实）：",
+                    "先前建議的關聯（未核實）：",
+                )
+                if row.subject_review is None
+                else _text(
+                    layout,
                     "Another report of: ",
                     "同一事件的另一报道：",
                     "同一事件的另一報導：",
@@ -232,6 +259,18 @@ def section(layout: _Layout, section_id: str) -> None:
                 ),
                 size=10,
                 destination="news-event-" + related.event_id,
+            )
+        if row.relation_omitted:
+            layout.paragraph(
+                _text(
+                    layout,
+                    "Shown as a separate event: the proposed link to another event "
+                    "was not supported and is omitted.",
+                    "按独立事件展示：与另一事件的关联缺少依据，因此未收录该关联。",
+                    "按獨立事件展示：與另一事件的關聯缺少依據，因此未收錄該關聯。",
+                ),
+                size=9,
+                color="#536A79",
             )
         if row.review_status == "limited":
             layout.paragraph(

@@ -206,6 +206,12 @@ def present_events(
                 ),
                 review_status=row.review.status,
                 review_reason=row.review.reason,
+                subject_review="named_subject_and_relation"
+                if artifact.schema_version == "news-event-artifact-v3"
+                else None,
+                relation_omitted=(
+                    indexed[row.event.event_id].relation != row.event.relation
+                ),
             )
             for row in published
             if row.review.status != "reject"

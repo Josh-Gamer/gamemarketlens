@@ -72,9 +72,9 @@ def event_truncated(record: RetainedEventExcerpt) -> bool:
 
 
 def event_prompt_names(
-    records: tuple[RetainedEventExcerpt, ...],
+    records: tuple[RetainedEventExcerpt, ...], *, semantic: bool = False
 ) -> tuple[str, str]:
-    suffix = "v2" if has_official_pages(records) else "v1"
+    suffix = "v3" if semantic else "v2" if has_official_pages(records) else "v1"
     return f"news_events_{suffix}.txt", f"news_review_{suffix}.txt"
 
 

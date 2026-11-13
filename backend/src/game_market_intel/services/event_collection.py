@@ -32,7 +32,10 @@ from game_market_intel.research_reports.event_model_input import (
     PreparedEventInput,
     prepare_event_model_input,
 )
-from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
+from game_market_intel.research_reports.event_subject_custody import with_event_subjects
+from game_market_intel.research_reports.news_collection_run import (
+    NewsCollectionRun,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
@@ -172,6 +175,7 @@ async def collect_event_input(
             collected.extraction,
             now=clock(),
         )
+        result = with_event_subjects(result, captured)
         active()
         return result
 

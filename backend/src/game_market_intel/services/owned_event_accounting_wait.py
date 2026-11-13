@@ -27,6 +27,7 @@ from game_market_intel.research_reports.event_accounting_wait import (
     prepare_event_accounting_wait,
 )
 from game_market_intel.research_reports.event_model_input import PreparedEventInput
+from game_market_intel.research_reports.event_subject_custody import with_event_subjects
 from game_market_intel.research_reports.official_web_accounting_wait import (
     WEB_ACCOUNTING_WAIT_SECONDS,
     OfficialWebAccountingWait,
@@ -135,6 +136,7 @@ class OwnedEventAccountingWait:
                 now=self._clock(),
                 accounting_wait=retained.waiting,
             )
+            prepared = with_event_subjects(prepared, before)
             return ResumedEventInput(prepared, retained.waiting)
 
         return await self._executor.run(capture)

@@ -235,4 +235,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v50-wait-verification",
         "gml-security-v51-news-recovery",
         "gml-security-v52-strategic-wait",
+        "gml-security-v53-event-semantics",
     }

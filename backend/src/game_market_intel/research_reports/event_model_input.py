@@ -24,6 +24,7 @@ from game_market_intel.research_reports.automatic_official_web_search import (
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.event_evidence import RetainedEventExcerpt
 from game_market_intel.research_reports.event_model_scope import EventModelScope
+from game_market_intel.research_reports.event_subjects import EventSubject
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_collection_run import NewsCollectionRun
 from game_market_intel.research_reports.news_model_input import known_news_records
@@ -102,6 +103,7 @@ class PreparedEventInput:
     cost: ResearchCostPolicy
     authorization_reference: str
     prepared_at: datetime
+    subjects: tuple[EventSubject, ...] = ()
 
     def require_source_custody(self, now: datetime) -> None:
         """Validate saved material only; this does not permit model work."""
@@ -153,6 +155,7 @@ class PreparedEventInput:
             authorization_reference=self.authorization_reference,
             cost=self.cost,
             now=now,
+            subjects=self.subjects,
         )
 
 

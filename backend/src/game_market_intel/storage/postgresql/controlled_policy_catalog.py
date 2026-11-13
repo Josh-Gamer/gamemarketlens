@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v52-strategic-wait":
+    if profile == "gml-security-v53-event-semantics":
+        from game_market_intel.storage.postgresql import event_semantic_catalog
+
+        event_semantic_catalog.admit_event_semantic_catalog(connection)
+    elif profile == "gml-security-v52-strategic-wait":
         from game_market_intel.storage.postgresql import strategic_wait_catalog
 
         strategic_wait_catalog.admit_strategic_wait_catalog(connection)

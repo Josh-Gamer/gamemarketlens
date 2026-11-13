@@ -616,9 +616,27 @@ only unused work, retaining registered/unknown-fee protection; focused tests,
 exact saved replay and isolated SQL custody checks pass. A second proven repair
 preserves final authorization503 in C readers rather than converting it to401
 and clearing Cookie. The exact initiating branch of the two historical401s
-remains unknown. Finish this coherent batch through actual CI/Live and bounded
-saved reading before continuing formal C acceptance; do not regenerate to
-diagnose the saved result or rewrite its historical partial/success count.
+remains unknown. Complete CI935/automatic Live and B's normal saved reopen now
+pass. The reading exposed a retained C event about another game labelled Celeste
+and an unsupported duplicate-report relationship. Exact saved-artifact readback
+confirms both; the evidence owner records the failed diagnostic parser and its
+corrected JSON-mode result. C renewal has not started. Local SC53 restricted
+migration, rollback/readback and existing consumer-principal checks pass without
+persistent grants or retained-row changes. The normal worker's accounting wait,
+two named subjects, publication/save/reopen, fees and isolation pass corrected
+read-only verification against the same batch. One renewal lock timeout ended
+within its independently confirmed lease; no expiry/takeover/duplicate occurred,
+but the blocking transaction remains UNKNOWN. Preserve the original gate failure.
+Paired valid/subject/relation cases protect full-success counts and settled fees;
+focused tests/static checks, build and three-language affected/adjacent PDF reading
+pass. Legacy summaries are explicitly unverified under the new semantic checks.
+The source owner retains exact receipts, failures and synthetic/live distinctions.
+SC53 migration-window conservation and the formal-C successor guard checks pass
+offline; the execution version stays unfrozen until delivery. November13 user
+confirmed100% and agent three-language/keyboard/light-dark/320/390/640 reading
+now pass. Git/material CI and production SC53/C adoption remain open. Complete
+those gates before formal C generation.
+Do not regenerate to diagnose or rewrite historical partial/success counts.
 The runtime baseline owns the15:34UTC safe restoration: C off, continuing A/B,
 all active work released, actual and historical unknown fees preserved. The
 linked source capability owner retains all failures and transport diagnostics.

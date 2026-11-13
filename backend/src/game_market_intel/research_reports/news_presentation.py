@@ -87,11 +87,19 @@ class NewsEventPresentation(Closed):
     review_reason: EventWording
     interpretation: Literal["source_reported_event"] = "source_reported_event"
     independent_fact_confirmation: Literal[False] = False
+    subject_review: Literal["named_subject_and_relation"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    relation_omitted: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def verified_event_wording(self) -> Self:
         require_event_wording(self.event)
         self.review_reason.require_bound_numbers(event_calendar_tokens(self.event))
+        if self.relation_omitted and (
+            self.subject_review is None or self.event.relation != "none"
+        ):
+            raise ValueError("An omitted relation requires explicit semantic review.")
         return self
 
 

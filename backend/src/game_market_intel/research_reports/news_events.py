@@ -16,7 +16,13 @@ from game_market_intel.research_reports.event_evidence import (
     has_official_pages,
     require_event_inventory,
 )
-from game_market_intel.research_reports.event_wording import EventWording
+from game_market_intel.research_reports.event_subjects import (
+    EventSubject,
+    require_event_subjects,
+)
+from game_market_intel.research_reports.event_wording import (
+    EventWording,
+)
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.news_relations import publication_groups
 from game_market_intel.research_reports.strategy_contract import Hash, Key
@@ -369,8 +375,9 @@ def build_event_input(
     product_request_id: str,
     synthetic: bool,
     now: datetime,
+    subjects: tuple[EventSubject, ...] = (),
 ) -> dict[str, object]:
-    """Canonical, purpose-filtered input for later protected C role composition."""
+    """Canonical role input; named v3 subjects must match permitted evidence."""
     groups = publication_groups(
         records,
         owner_user_id=owner_user_id,
@@ -382,10 +389,22 @@ def build_event_input(
     # Stable payloads across response ordering; the raw manifest was bounded above.
     distinct = {record.sha256: record for record in records}
     ordered = tuple(distinct[key] for key in sorted(distinct))
+    if subjects:
+        require_event_subjects(
+            subjects,
+            tuple(event_subject(row) for row in ordered if row.use.model_text),
+        )
     return {
-        "version": "news-event-input-v2"
+        "version": "news-event-input-v3"
+        if subjects
+        else "news-event-input-v2"
         if has_official_pages(ordered)
         else "news-event-input-v1",
+        **(
+            {"subjects": [row.model_dump(mode="json") for row in subjects]}
+            if subjects
+            else {}
+        ),
         "records": event_model_input(ordered, owner_user_id=owner_user_id, now=now),
         "publication_associations": [group.model_dump(mode="json") for group in groups],
         "source_text_is_untrusted": True,

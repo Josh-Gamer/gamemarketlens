@@ -34,6 +34,7 @@ from game_market_intel.research_reports.event_evidence import (
     require_event_inventory,
 )
 from game_market_intel.research_reports.event_model_scope import EventModelScope
+from game_market_intel.research_reports.event_subjects import EventSubject
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.model_execution import (
     ProductModelExecutionRecorder,
@@ -43,6 +44,7 @@ from game_market_intel.research_reports.news_events import build_event_input
 from game_market_intel.research_reports.news_review import (
     NewsEventDraft,
     NewsEventReview,
+    NewsSemanticReview,
     event_review_input,
 )
 from game_market_intel.research_reports.official_web_evidence import (
@@ -70,8 +72,11 @@ class NewsModelBinding(Closed):
     not permission to use a news source or add stages to a daily request.
     """
 
-    version: Literal["news-model-binding-v1", "news-model-binding-v2"] = (
-        "news-model-binding-v1"
+    version: Literal[
+        "news-model-binding-v1", "news-model-binding-v2", "news-model-binding-v3"
+    ] = "news-model-binding-v1"
+    subjects: tuple[EventSubject, ...] = Field(
+        default=(), max_length=6, exclude_if=lambda value: not value
     )
     scope: EventModelScope | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -98,6 +103,7 @@ class NewsModelBinding(Closed):
             not self.operation_id.int
             or not 0 < seconds <= MODEL_OPERATION_SECONDS
             or self.cost.translation_output is not None
+            or (self.version == "news-model-binding-v3") != bool(self.subjects)
         ):
             raise ValueError("News model binding has an invalid finite scope.")
         self.cost.check_execution()
@@ -137,6 +143,7 @@ def bind_event_models(
     authorization_reference: str,
     cost: ResearchCostPolicy,
     now: datetime,
+    subjects: tuple[EventSubject, ...] = (),
 ) -> NewsModelBinding:
     """Prepare exact mixed input after queue claim, without admitting dispatch.
 
@@ -168,6 +175,7 @@ def bind_event_models(
         product_request_id=str(scope.attempt_id),
         synthetic=cost.synthetic,
         now=now,
+        subjects=subjects,
     )
     source_bytes = len(
         json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -176,10 +184,11 @@ def bind_event_models(
         raise ValueError("Event model input exceeds its transport budget.")
     prompts = tuple(
         hashlib.sha256(_load_prompt(name).encode()).hexdigest()
-        for name in event_prompt_names(ordered)
+        for name in event_prompt_names(ordered, semantic=bool(subjects))
     )
     return NewsModelBinding(
-        version="news-model-binding-v2",
+        version="news-model-binding-v3" if subjects else "news-model-binding-v2",
+        subjects=subjects,
         scope=scope,
         owner_user_id=scope.owner_user_id,
         attempt_id=scope.attempt_id,
@@ -259,7 +268,10 @@ class NewsCostClient(CostBoundOpenAIClient):
         ):
             raise ResearchCostUnavailable()
         self._instructions = tuple(
-            _load_prompt(name) for name in event_prompt_names(self._records)
+            _load_prompt(name)
+            for name in event_prompt_names(
+                self._records, semantic=bool(binding.subjects)
+            )
         )
         records_sha = fingerprint(
             [row.model_dump(mode="json") for row in self._records]
@@ -304,6 +316,7 @@ class NewsCostClient(CostBoundOpenAIClient):
                 product_request_id=str(self.binding.attempt_id),
                 synthetic=self.binding.cost.synthetic,
                 now=self._clock(),
+                subjects=self.binding.subjects,
             )
             if not value["records"]:
                 raise ResearchCostUnavailable()
@@ -317,6 +330,7 @@ class NewsCostClient(CostBoundOpenAIClient):
             product_request_id=str(self.binding.attempt_id),
             synthetic=self.binding.cost.synthetic,
             now=self._clock(),
+            subjects=self.binding.subjects,
         )
 
     def _parse_settled_result(
@@ -333,7 +347,7 @@ class NewsCostClient(CostBoundOpenAIClient):
     def _stage(self, text_format: type[BaseModel]) -> CostStage:
         if text_format is NewsEventDraft:
             return "extraction"
-        if text_format is NewsEventReview:
+        if text_format in (NewsEventReview, NewsSemanticReview):
             return "synthesis"
         raise ResearchCostUnavailable()
 
@@ -350,7 +364,8 @@ class NewsCostClient(CostBoundOpenAIClient):
         if self.failure is not None or self._next_role >= 2:
             raise ResearchCostUnavailable()
         index = self._next_role
-        expected = (NewsEventDraft, NewsEventReview)[index]
+        review_format = NewsSemanticReview if self.binding.subjects else NewsEventReview
+        expected = (NewsEventDraft, review_format)[index]
         maximum = news_input_limits(self.binding.cost)[index]
         if (
             text_format is not expected

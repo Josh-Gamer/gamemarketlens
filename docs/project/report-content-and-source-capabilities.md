@@ -3011,10 +3011,94 @@ integration cases,84 completion/fee/partial-result cases, focused lint/format/
 typing, exact stored pre/post-fix replay and the isolated networkless PostgreSQL
 custody guard pass. PostgreSQL is stopped; logs/container are retained and no
 network was created. Whole backend/typing/CLI are NOT RERUN locally, CI-owned.
-No UI layout changed; existing applicable reading evidence is reused. New CI,
-Live and normal C acceptance remain pending. The runtime baseline owns exact
-restored controls/fees: C disabled, A/B continuing, no active execution. No new
-PDF was exported; no old partial result was relabeled complete.
+Complete CI935 and automatic Live now pass; the runtime baseline owns the exact
+commit/deployment. B reopened the saved report normally through Chrome after the
+connection recovered. Commercial, audience, play modes, saved images and events
+loaded without a login reset. No new PDF or paid/provider sample was requested.
+This is saved-read acceptance, not full C content or generation acceptance.
+
+The same reading exposed a saved event-subject defect: an event about Big Walk
+was labelled subject-0/Celeste. A second candidate retained duplicate_report even
+though its reviewer said the relationship was not established. Independent
+read-only extraction of the exact saved artifact confirms6 draft/visible events,
+no exclusions, and limited decisions. Both names occur in the first retained
+quote; keyword matching would not repair this. Two-role inputs lack a verified
+subject-ID/name manifest, and review has no structured subject/relation verdict.
+Exact hashes and matching opaque IDs therefore did not establish semantic support.
+The first diagnostic used strict Python validation on stored JSON dates and
+failed; its failure is retained. Correct JSON-mode readback passes, without
+changing product validation, saved bytes, counters or fees. Evidence lives in
+`strategy-wait-20261112/saved-reader-authorization/event-subject-diagnostic`.
+
+Bounded successor repair: derive names from the already sealed root and selected
+IGDB identity records; bind the same manifest into both roles and independent SQL
+admission. Use new prompt/input/artifact versions and explicit subject/relation
+verdicts. Withhold unsupported subject events; an unsupported relationship must
+not survive as a published relationship. Preserve original candidates/reviews
+and old bytes, isolate usable results, and verify old-format reading separately.
+No title-to-body concatenation, keyword acceptance, free-text verdict parsing,
+extra model role, source call, timeout or budget increase is proposed. Prepare
+compatible migration/readback/recovery before adoption. The previous renewal
+manifest bound to CI935 is not authorization to deploy an unverified successor.
+C remains disabled and A/B continuing; no new production window has started.
+
+Local SC53/r6es0084 now has a frozen isolated PostgreSQL18.6 receipt: seven event
+functions, four version-bound password/session helpers and the security marker
+change; no new objects, persistent grants or retained-row edits. Restricted
+Alembic commit, independent full/compact readback, exact rollback, active-admission
+refusal and all existing consumer principals pass. Fingerprints are full
+7310d6229c0b3bbb77419a8de13b131e2fc673d83f1f89356ada9cd2d620b871 and compact
+b709c45b9a89c5fd08547b1adf504400c64c4f9f2193fb4ae3ae086a5267a891.
+The internal-network startup failure and the verifier's unauthorized direct
+version-function call are retained; the latter was corrected to catalog metadata
+readback, without granting privileges. Every finished task container was removed
+after log capture; its sole dedicated empty network was ownership-checked and
+removed. The shared Docker bridge and unrelated resources were untouched.
+The normal SC53 HTTP/worker path now reaches deferred web-accounting recovery,
+two named subjects, semantic review, publication, save/reopen, fees and isolation.
+A corrected read-only verifier passed against the same existing database before
+shutdown: one complete success, no held units and unchanged stored bytes/counts.
+The original gate failure remains: one renewal hit a250ms lock timeout, followed
+by owned completion with23.829666s left on its last confirmed lease. Independent
+fences/events show no expiry, takeover or duplicate dispatch. This is a failed
+renewal followed by proven owned completion, not a successful renewal or a
+zero-error run; the blocking transaction remains UNKNOWN. The verifier now
+separates renewed intervals from independently proven owned terminal/pause events;
+failed/null receipts cannot extend a lease. No timeout or retry was increased.
+
+Paired completion tests retain valid content but exclude unsupported subjects or
+relations from full-success credit; valid/subject/relation cases preserve the
+same attempt and settled fees.108 focused reader/count cases,28 frontend cases,
+55-file typing, scoped Ruff and the frontend build pass. Six three-language PDF
+cases pass; the three reviewed cases were repeated after correcting the PDF's
+target-game label to use its saved name. Affected and adjacent pages were read.
+Legacy Web/PDF summaries now say that attribution/relations were not separately
+verified; saved originals and historic counts are unchanged. Synthetic reading
+and simulated providers do not establish real model quality.
+
+Evidence remains under event-subject-diagnostic/repair: frozen installation,
+workflow-normal-first, workflow-readonly-corrected, reader-and-count-tests,
+local-feedback-closure and pdf-visual-review. The sc53-adoption bundle adds23
+migration-window guards and a restricted rollback/commit rehearsal:106 readable
+table digests and nonzero held/assessed counters are conserved;29 unreadable
+tables remain explicitly omitted from that restricted read, with the earlier
+isolated administrative snapshot retained separately. Its task container was
+removed after log capture; the interrupted creation observation is preserved.
+The formal-C successor passes48 offline boundary checks, including unfrozen-head
+refusal before credentials, unchanged limits and distinct unknown-commit/readback
+failures. Its production SHA remains deliberately unfrozen. Synthetic fixtures
+do not prove production configuration or supplier behavior. Original routing,
+typing, fixture, observation-timeout and workflow failures remain alongside
+corrected receipts. On November13 the user confirmed100% in the same Chrome
+semantic fixture; agent reading then passed English/Simplified/Traditional,
+legacy/reviewed/filtered states, keyboard Evidence return, light/dark and
+320/390/640 reflow. Reopening produced no external network requests; console
+warnings/errors were absent. browser-reading retains actual JPEG captures and
+the separate unsuccessful native-PNG attempts, without a PNG acceptance claim.
+This local text slice does not require a new200% check. Normal Git/material CI
+and production adoption remain open. Complete backend/typing/CLI are NOT RERUN
+locally, CI-owned.
+C stays disabled; no live call or production change occurred in this repair.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

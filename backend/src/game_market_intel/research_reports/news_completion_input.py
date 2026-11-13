@@ -52,7 +52,7 @@ class NewsCompletionInput(Closed):
         binding, attempt = self.binding, self.attempt
         require_event_inventory(self.records)
         if (self.version == "news-completion-input-v2") != (
-            binding.version == "news-model-binding-v2"
+            binding.version in {"news-model-binding-v2", "news-model-binding-v3"}
         ) or (
             self.version == "news-completion-input-v1"
             and any(not isinstance(row, RetainedNewsExcerpt) for row in self.records)
@@ -134,6 +134,7 @@ class NewsCompletionInput(Closed):
             or artifact.product_request_id != str(binding.attempt_id)
             or artifact.synthetic != binding.cost.synthetic
             or artifact.records != captured.records
+            or artifact.subjects != binding.subjects
             or not binding.created_at <= artifact.generated_at <= captured.closed_at
         ):
             raise ValueError("News artifact differs from the captured completion.")

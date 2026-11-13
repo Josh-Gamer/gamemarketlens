@@ -66,6 +66,10 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
         "Plans are not completed events. Dates retain source precision and are not replaced by publication or retrieval time. These excerpts do not independently verify the events or publisher.",
         "计划不等于已经发生。日期保留来源精度，不以文章发布时间或采集时间替代。所留摘录不能独立证实事件或发布者身份。",
         "計畫不等於已經發生。日期保留來源精度，不以文章發布時間或擷取時間替代。所留摘錄不能獨立證實事件或發布者身分。")}</p>
+      {value.events.some(row => !row.subject_review) && <p className="gml-report-note">{t(
+        "These earlier summaries did not separately verify game attribution or links between events. Read them alongside the source excerpts.",
+        "这些旧事件摘要未单独核对游戏归属和事件之间的关系，请结合来源摘录阅读。",
+        "這些舊事件摘要未單獨核對遊戲歸屬和事件之間的關係，請結合來源摘錄閱讀。")}</p>}
       {(failed > 0 || value.identity_gaps.length > 0) && <p>{t(
         "Coverage is limited: some sources were unavailable or lacked verified identity. Available evidence is retained.",
         "覆盖有限：部分来源不可用或缺少已确认身份。可用证据仍予以保留。",
@@ -77,7 +81,8 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
       <ol className={styles.events}>{value.events.map(row => {
         const e = row.event, related = value.events.find(r => r.event.event_id === e.related_event_id);
         return <li key={e.event_id} className={frame.card} id={prefix + "-news-event-" + e.event_id} tabIndex={-1}>
-          <p className="gml-report-note">{subject(e.subject_id)} · {e.state === "reported_plan" ?
+          <p className="gml-report-note">{row.subject_review ? subject(e.subject_id) :
+            t("Earlier event summary", "旧事件摘要", "舊事件摘要")} · {e.state === "reported_plan" ?
             t("Reported plan", "来源所述计划", "來源所述計畫") : e.state === "reported_occurrence" ?
               t("Reported occurrence", "来源称已发生", "來源稱已發生") : t("Status undetermined", "状态未确定", "狀態未確定")}</p>
           <h4>{strategyWord(e.title, language)}</h4><p>{strategyWord(e.summary, language)}</p>
@@ -88,13 +93,18 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
           </dl>
           {!e.occurred && !e.planned && !e.updated && <p className="gml-report-note">{t(
             "The source does not establish an event date.", "来源未确定事件日期。", "來源未確定事件日期。")}</p>}
-          {related && <p>{e.relation === "duplicate_report" ? t("Another report of: ", "同一事件的另一报道：", "同一事件的另一報導：") :
+          {related && <p>{!row.subject_review ? t("Earlier suggested link (unverified): ", "此前建议的关联（未核实）：", "先前建議的關聯（未核實）：") :
+            e.relation === "duplicate_report" ? t("Another report of: ", "同一事件的另一报道：", "同一事件的另一報導：") :
             t("Revision of: ", "修订此前事件：", "修訂先前事件：")}
             <a href={"#" + prefix + "-news-event-" + related.event.event_id} onClick={event => {
               event.preventDefault(); const target = document.getElementById(prefix + "-news-event-" + related.event.event_id);
               target?.focus(); target?.scrollIntoView({ block: "start" });
             }}>{strategyWord(related.event.title, language)}</a>
             {t(" (not independent corroboration)", "（不算独立佐证）", "（不算獨立佐證）")}</p>}
+          {row.relation_omitted && <p className="gml-report-note">{t(
+            "Shown as a separate event: the proposed link to another event was not supported and is omitted.",
+            "按独立事件展示：与另一事件的关联缺少依据，因此未收录该关联。",
+            "按獨立事件展示：與另一事件的關聯缺少依據，因此未收錄該關聯。")}</p>}
           {row.review_status === "limited" && <p className="gml-report-note">{t("Evidence limitations: ",
             "证据限制：", "證據限制：")}{strategyWord(row.review_reason, language)}</p>}
           <div className={styles.references}>{t("Source excerpts: ", "来源摘录：", "來源摘錄：")}
