@@ -3165,10 +3165,20 @@ standalone exports remain unchanged. Six additional combined-path regressions
 pass, bringing new coverage to30 cases. Existing affected publication/PDF checks,
 focused Ruff/mypy and three-language affected/adjacent-page inspection pass.
 CI939 for the incomplete first reader commit was explicitly cancelled; it is not
-an accepted material gate. Earlier fixture/type/tool preparation failures remain
-preserved; no assertions or product protections were weakened. Complete corrected
-material CI, Live and actual v34 export remain pending.
-No new browser layout changed, so prior Web zoom/reflow evidence is reused.
+an accepted material gate. Corrected CI940 passed21091 tests with4 retained skips,
+both complete typing targets, CLI and required-step validation at9cb32ec4.
+Automatic deployment dep-dbrjibgjo6nc73f96ttg reached Live; startup/worker and
+readiness204 were read back. An earlier readiness502 remains unexplained.
+The actual v34 file (1602592 bytes,69 pages, SHA256
+`25ed829f89aa96aa779d7e0de42f90c60521232cea3f7a68e4f50104764cf4e6`)
+retains identical images and valid links, with readable news excerpts. Its
+page14 contains only the original-note link, so reader acceptance still failed.
+The v35 correction joins that link to the limits heading, keeping the opening
+qualification attached; full saved notes and bidirectional anchors remain.
+Twelve new three-language/page-edge/navigation cases, existing affected checks,
+focused typing/lint and affected/adjacent synthetic reading pass. Tool/typing
+preparation failures are preserved. Corrected material CI, Live and actual v35
+export remain pending. No Web layout changed; prior zoom/reflow proof is reused.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
 b-request-terminal/post-reading, b-event-semantics, b-source-artwork-readback,

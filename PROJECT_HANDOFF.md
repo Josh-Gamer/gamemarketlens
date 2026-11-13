@@ -644,10 +644,13 @@ commercial context and background-prepared Web/PDF pictures. Independent readbac
 confirms1 attempt/1 full success,7 calls/USD0.03028535, no new hold and no active
 execution. Historical held/assessed amounts remain unchanged. The live sample
 window is closed at this safe checkpoint; no paid retry is scheduled.
-Actual downloaded PDF v33 is retained and structurally sound, but a screenshot
-stands alone on page14 and event evidence exposes literal HTML. The current
-bounded PDF v34 follow-up repairs presentation only; complete CI, deployment and
-actual saved-report PDF acceptance are still required. Do not claim C complete.
+PDF v34 passed complete CI940 and automatic Live9cb32ec4; the actual downloaded
+file fixes isolated pictures and literal news HTML, but exposes a link-only
+page14. Preserve that failed reader acceptance. The bounded v35 correction moves
+the original-note link into the limits heading without changing saved evidence.
+Focused regressions and three-language affected/adjacent PDF inspection pass;
+corrected complete CI, deployment and actual export acceptance remain required.
+Do not claim C complete or repeat generation for this presentation repair.
 Wikidata was rate-limited and Tavily was consequently not dispatched: this sample
 does not pass the official-web path. One saved strategy read took11.213s server-
 side with HTTP200 while the browser timed out; an artwork status503 also recovered

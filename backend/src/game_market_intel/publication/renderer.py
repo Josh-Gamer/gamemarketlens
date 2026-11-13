@@ -47,6 +47,7 @@ from game_market_intel.publication.model import (
     Metric,
     Publication,
     PublicationLimit,
+    PublicationSection,
     TextBlock,
 )
 from game_market_intel.publication.news import evidence as news_evidence
@@ -934,7 +935,44 @@ class _Layout:
             after=7,
         )
 
+    def section_notes(self, section: PublicationSection) -> None:
+        if not section.limitation:
+            return
+        notes = section.reader_notes or (section.limitation,)
+        title = self.copy("Evidence limits and checks")
+        if section.reader_notes:
+            title += " / " + reading_label(
+                self.p.report_language,
+                "Original note (appendix)",
+                "原始说明（附录）",
+                "原始說明（附錄）",
+            )
+        # The original-note link belongs to the heading, not a trailing line
+        # that can occupy an otherwise empty page before the next chapter.
+        self.paragraph(
+            title,
+            size=9,
+            color=self.accent if section.reader_notes else "#865519",
+            display=True,
+            after=4,
+            keep_after=min(2, len(_lines(notes[0], WIDTH, 10))) * 14.6 + 16,
+            destination=(
+                "note-original-" + section.key if section.reader_notes else None
+            ),
+            destinations=(
+                ("note-reading-" + section.key,) if section.reader_notes else ()
+            ),
+        )
+        for index, note in enumerate(notes):
+            self.paragraph(
+                note,
+                size=10,
+                color="#536A79",
+                after=16 if index == len(notes) - 1 else 7,
+            )
+
     def body(self) -> None:
+        """Draw chapters followed by their retained evidence appendices."""
         self.new_page()
         if self.p.report_language is not None:
             self.paragraph(
@@ -1091,30 +1129,7 @@ class _Layout:
                     color=self.accent,
                     destination="critic-details",
                 )
-            if section.limitation:
-                self.ensure(55)
-                self.paragraph(
-                    self.copy("Evidence limits and checks"),
-                    size=9,
-                    color="#865519",
-                    display=True,
-                    after=4,
-                )
-                if section.reader_notes:
-                    self.anchor("note-reading-" + section.key)
-                    for note in section.reader_notes:
-                        self.paragraph(note, size=10, color="#536A79", after=7)
-                    self.paragraph(
-                        self.copy("Original saved note: see Sources & evidence."),
-                        size=9,
-                        color=self.accent,
-                        destination="note-original-" + section.key,
-                        after=16,
-                    )
-                else:
-                    self.paragraph(
-                        section.limitation, size=10, color="#536A79", after=16
-                    )
+            self.section_notes(section)
         # Reuse a sparse final body page instead of leaving only a few lines
         # before an otherwise forced appendix page. The heading keeps its space.
         if self.y < TOP - 180:
@@ -1132,19 +1147,7 @@ class _Layout:
             )
             for block in summary.blocks:
                 self.block(block, section=summary.key)
-            if summary.limitation:
-                if summary.reader_notes:
-                    self.anchor("note-reading-" + summary.key)
-                    for note in summary.reader_notes:
-                        self.paragraph(note, size=10, color="#536A79")
-                    self.paragraph(
-                        self.copy("Original saved note: see Sources & evidence."),
-                        size=9,
-                        color=self.accent,
-                        destination="note-original-" + summary.key,
-                    )
-                else:
-                    self.paragraph(summary.limitation, size=10, color="#536A79")
+            self.section_notes(summary)
         details = [
             (section.key, block)
             for section in self.p.sections
