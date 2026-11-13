@@ -3158,10 +3158,16 @@ The v34 follow-up places screenshots before the chapter's original evidence,
 reserving its opening, and simplifies supported news markup only when complete
 saved Evidence is linked. Truncated/unknown markup and standalone exports retain
 original text. Source bytes, validation, fees and success rules are unchanged.
-Its24 new regression cases, existing affected publication/PDF checks, focused
-Ruff/mypy and three-language affected/adjacent-page inspection pass. Earlier
-fixture/type/tool preparation failures remain preserved; no assertions or product
-protections were weakened. Full material CI, Live and actual v34 export are pending.
+The actual-file negative control also found wrapped anchor markup in strategic
+evidence on page43. The follow-up applies the same formatting only when the
+complete strategic evidence row matches a saved news row; unrelated evidence and
+standalone exports remain unchanged. Six additional combined-path regressions
+pass, bringing new coverage to30 cases. Existing affected publication/PDF checks,
+focused Ruff/mypy and three-language affected/adjacent-page inspection pass.
+CI939 for the incomplete first reader commit was explicitly cancelled; it is not
+an accepted material gate. Earlier fixture/type/tool preparation failures remain
+preserved; no assertions or product protections were weakened. Complete corrected
+material CI, Live and actual v34 export remain pending.
 No new browser layout changed, so prior Web zoom/reflow evidence is reused.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,

@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from game_market_intel.publication.appendix import excerpt
+from game_market_intel.publication.appendix import (
+    evidence_link,
+    excerpt,
+    retained_excerpt,
+)
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
+from game_market_intel.publication.news_excerpt import readable_excerpt
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.research_reports.strategy_figures import (
     StrategyFigure,
@@ -614,20 +619,39 @@ def evidence(layout: _Layout) -> None:
             + row.reading_extent,
             size=8,
         )
-        excerpt(
-            layout,
-            row.statement,
-            size=9,
-            preserve=any(
-                row.evidence_id in item.finding.counterevidence
-                for item in value.findings
-            )
-            or any(
-                fact.key == row.original_fact_id
-                and (fact.translation_claims or fact.translation_reading)
-                for fact in layout.p.facts
-            ),
+        preserve = any(
+            row.evidence_id in item.finding.counterevidence for item in value.findings
+        ) or any(
+            fact.key == row.original_fact_id
+            and (fact.translation_claims or fact.translation_reading)
+            for fact in layout.p.facts
         )
+        statement = row.statement
+        if (
+            layout.p.saved_evidence_url
+            and layout.p.news is not None
+            and any(
+                item.evidence == row for item in layout.p.news.presentation.evidence
+            )
+        ):
+            statement = readable_excerpt(statement)
+        reformatted = statement != row.statement
+        if reformatted:
+            layout.paragraph(
+                _text(
+                    layout,
+                    "Link formatting simplified; "
+                    "complete saved Evidence is linked below.",
+                    "链接格式已简化；下方可查看完整保存记录。",
+                    "連結格式已簡化；下方可查看完整儲存紀錄。",
+                ),
+                size=9,
+                color="#536A79",
+                keep_after=25,
+            )
+        excerpt(layout, statement, size=9, preserve=preserve)
+        if reformatted and retained_excerpt(statement, preserve=preserve) == statement:
+            evidence_link(layout)
         if not layout.p.saved_evidence_url:
             layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
             layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)

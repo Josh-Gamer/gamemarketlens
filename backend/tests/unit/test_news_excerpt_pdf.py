@@ -15,13 +15,16 @@ from game_market_intel.publication.model import Publication
 from game_market_intel.publication.news_excerpt import readable_excerpt
 from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.strategy_presentation import present_strategy
 
 if TYPE_CHECKING:
     from test_news_pdf import publication
     from test_saved_news import fixture
+    from test_strategy_news_generation import generate
 else:
     from tests.unit.test_news_pdf import publication
     from tests.unit.test_saved_news import fixture
+    from tests.unit.test_strategy_news_generation import generate
 
 
 @pytest.mark.parametrize(
@@ -55,12 +58,18 @@ def test_markup_reader_keeps_words_numbers_and_unknown_literals(
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
 @pytest.mark.parametrize("protected", [False, True])
+@pytest.mark.parametrize("with_strategy", [False, True])
 def test_saved_pdf_simplifies_links_without_changing_evidence(
-    language: ReportLanguage, protected: bool, tmp_path: Path
+    language: ReportLanguage, protected: bool, with_strategy: bool, tmp_path: Path
 ) -> None:
     case = fixture(source_failure=True)
     value = publication(case, language)
     data = value.model_dump()
+    if with_strategy:
+        saved, _ = generate(case)
+        data["strategy"] = present_strategy(
+            saved, now=case.value.completed_at
+        ).model_dump()
     original = data["news"]["presentation"]["evidence"][0]["evidence"]["statement"]
     markup = (
         ' <a href="https://example.test/long-link">Sale remains unverified: 70%.</a>'
@@ -71,6 +80,16 @@ def test_saved_pdf_simplifies_links_without_changing_evidence(
     data["news"]["presentation"]["evidence"][0]["evidence"]["content_sha256"] = (
         hashlib.sha256((original + markup).encode()).hexdigest()
     )
+    if with_strategy:
+        news_row = data["news"]["presentation"]["evidence"][0]["evidence"]
+        rows = [
+            row
+            for row in data["strategy"]["evidence"]
+            if row["evidence_id"] == news_row["evidence_id"]
+        ]
+        assert len(rows) == 1
+        rows[0]["statement"] = news_row["statement"]
+        rows[0]["content_sha256"] = news_row["content_sha256"]
     if protected:
         data["saved_evidence_url"] = (
             f"https://reports.example.test/reports/{value.report_id}?language={language}#evidence"
