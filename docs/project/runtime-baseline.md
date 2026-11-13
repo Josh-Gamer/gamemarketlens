@@ -4,10 +4,30 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current code — November12,16:37 UTC:** complete CI935 passed for
+**Current adoption — November13,15:09 UTC:** complete CI938 and automatic Live
+`00ddb81e14c1c4ff4843816c20a8c11d25ffbf00` remain the accepted runtime.
+Post-migration resume `dep-dbr8vr6i0phs73f5j0kg` is Live; independent readiness
+returned204 again at14:37UTC. SC53/r6es0084 catalog and106 readable-table digests
+passed;29 restricted tables remain explicitly outside that conservation check.
+No persistent grants or retained rows changed during migration.
+Continuing all-admitted C was independently adopted at14:44:56UTC: uniform33/
+event44, Gamalytic21 and Tavily21, with no policy expiry or individual enrollment.
+Original queue admission is restored at revision74:20 nonterminal/6 progressing,
+1800s wait,20 accepted/minute,3 per owner/minute. Model/risk3/3/USD2 and PDF16
+remain unchanged. One ordinary B Celeste zh-CN request completed and saved;
+independent readback confirms1 attempt/1 full success,7 settled model calls and
+USD0.03028535. At15:09UTC all active counts and new holds are zero. Global spent
+876456355, historical held8000000 and assessed16000000 nanoUSD remain recorded.
+The live sample window is closed at its safe checkpoint; formal C stays enabled.
+The [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
+retains exact receipts and remaining reader/source gaps. C's actual PDF reading
+and unexercised official-web path are not fully accepted. Do not repeat SC53 or
+interpret adopted configuration as complete C acceptance.
+
+**Historical code — November12,16:37 UTC:** complete CI935 passed for
 `cdc375cdc8275258b4d4d447d760d2b32557e0a6`; automatic deployment
-`dep-dbquko5g1s2s739vn07g` is Live and readiness returned204.
-SC52/r6sd0083 remains adopted. Its catalog, retained-data checks and subsequent
+`dep-dbquko5g1s2s739vn07g` was Live and readiness returned204.
+SC52/r6sd0083 was then adopted. Its catalog, retained-data checks and subsequent
 saved-content diagnostic are recorded at the [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
 Do not repeat that migration. Its earlier timeout/connection failures remain
 preserved without an asserted network or lock root cause.

@@ -6,7 +6,9 @@ from typing import TYPE_CHECKING, Self
 
 from pydantic import model_validator
 
+from game_market_intel.publication.appendix import evidence_link
 from game_market_intel.publication.dates import reader_timestamp
+from game_market_intel.publication.news_excerpt import readable_excerpt
 from game_market_intel.research_reports.event_presentation import EventPresentation
 from game_market_intel.research_reports.news_events import NewsEventTime
 from game_market_intel.research_reports.news_presentation import NewsPresentation
@@ -553,15 +555,31 @@ def evidence(layout: _Layout) -> None:
             if entry.locally_truncated
             else ""
         )
+        statement = (
+            readable_excerpt(item.statement)
+            if layout.p.saved_evidence_url
+            else item.statement
+        )
+        reformatted = statement != item.statement
+        if reformatted:
+            note += _text(
+                layout,
+                " Link formatting simplified; "
+                "the complete saved record is linked below.",
+                " 链接格式已简化；下方可查看完整保存记录。",
+                " 連結格式已簡化；下方可查看完整儲存紀錄。",
+            )
         back = _text(layout, "Return to recent events", "返回近期事件", "返回近期事件")
+        # Reserve the saved Evidence link with the last excerpt lines as well.
         tail = (
             sum(
                 len(_lines(text, WIDTH, 9)) * 9 * 1.46 + 9
                 for text in (note, item.source_url, back)
             )
             + 9
+            + (24 if reformatted else 0)
         )
-        rows = len(_lines(item.statement, WIDTH, 11))
+        rows = len(_lines(statement, WIDTH, 11))
         opening = min(rows, 2) * 11 * 1.46 + 9 + (tail if rows <= 2 else 0)
         # Short entries move as a unit. Long excerpts retain all text and can
         # split, keeping their final lines, source and return link together.
@@ -581,8 +599,10 @@ def evidence(layout: _Layout) -> None:
                 if position == 0
                 else (),
             )
-        layout.paragraph(item.statement, keep_after=tail)
+        layout.paragraph(statement, keep_after=tail)
         layout.paragraph(note, size=9, color="#536A79")
+        if reformatted:
+            evidence_link(layout)
         layout.paragraph(
             item.source_url, size=9, color=layout.accent, url=item.source_url
         )

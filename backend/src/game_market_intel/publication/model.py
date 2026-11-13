@@ -68,7 +68,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v33"] = "gamemarketlens-joint-a4-v33"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v34"] = "gamemarketlens-joint-a4-v34"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 # Selected audience tables add bounded shared text; retained multilingual text
@@ -151,6 +151,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v31",
         "gamemarketlens-joint-a4-v32",
         "gamemarketlens-joint-a4-v33",
+        "gamemarketlens-joint-a4-v34",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None

@@ -633,17 +633,27 @@ pass. Legacy summaries are explicitly unverified under the new semantic checks.
 The source owner retains exact receipts, failures and synthetic/live distinctions.
 SC53 migration-window conservation and formal-C successor guards pass offline.
 November13 user-confirmed100% and agent three-language/keyboard/light-dark/
-320/390/640 reading pass. The material push reached main, but CI936 failed11
-stale migration-head/prompt-inventory assertions; later CLI/frontend/extension
-gates did not run. Exact test inventories are corrected, focused feedback and
-Ruff pass, and original failures are preserved at the source owner. Complete
-corrected material CI plus the unrun frontend/extension gates, exact Live and
-production SC53/C adoption before formal C generation; no production window
-started. Runtime, SQL, prompt and accepted reading bytes did not change.
-Do not regenerate to diagnose or rewrite historical partial/success counts.
-The runtime baseline owns the15:34UTC safe restoration: C off, continuing A/B,
-all active work released, actual and historical unknown fees preserved. The
-linked source capability owner retains all failures and transport diagnostics.
+320/390/640 reading pass. The corrected complete CI938 now passes backend, CLI,
+frontend and extension gates; CI936 and focused failures remain preserved.
+Exact automatic Live, SC53 migration/independent catalog and106-table conservation,
+service resume/readiness and original admission restoration pass. The
+[runtime baseline](docs/project/runtime-baseline.md) owns the15:09UTC adopted
+state. Continuing all-admitted C and supplier policies are enabled; ordinary B's
+single Celeste zh-CN request completed, saved and reopened with reviewed events,
+commercial context and background-prepared Web/PDF pictures. Independent readback
+confirms1 attempt/1 full success,7 calls/USD0.03028535, no new hold and no active
+execution. Historical held/assessed amounts remain unchanged. The live sample
+window is closed at this safe checkpoint; no paid retry is scheduled.
+Actual downloaded PDF v33 is retained and structurally sound, but a screenshot
+stands alone on page14 and event evidence exposes literal HTML. The current
+bounded PDF v34 follow-up repairs presentation only; complete CI, deployment and
+actual saved-report PDF acceptance are still required. Do not claim C complete.
+Wikidata was rate-limited and Tavily was consequently not dispatched: this sample
+does not pass the official-web path. One saved strategy read took11.213s server-
+side with HTTP200 while the browser timed out; an artwork status503 also recovered
+on explicit read-only retry. Causes remain unproved. Do not infer lock, proxy,
+login or lost generation from these symptoms. The source owner retains exact
+receipts and failures. Do not repeat SC53, paid research or unaffected checks.
 Retain the unexplained password-safety SQL timeout; do not repeat provider work
 to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.

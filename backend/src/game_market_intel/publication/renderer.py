@@ -1018,6 +1018,22 @@ class _Layout:
                     destination="summary-observations",
                 )
                 continue
+            if shot is not None:
+                # Keep the picture with the following evidence opening, rather
+                # than leaving it alone after a chapter's final limitations.
+                self.ensure(455)
+                self.picture(shot, M, self.y - 198, WIDTH, 198)
+                self.y -= 207
+                self.paragraph(
+                    self.copy(
+                        "Screenshot {index} / presentation asset; "
+                        "not additional market evidence.",
+                        index="1" if image_slot == "positioning" else "2",
+                    ),
+                    size=8.5,
+                    color="#536A79",
+                    after=16,
+                )
             original_label = (
                 {
                     "en": "Original evidence: ",
@@ -1099,20 +1115,6 @@ class _Layout:
                     self.paragraph(
                         section.limitation, size=10, color="#536A79", after=16
                     )
-            if shot is not None:
-                self.ensure(242)
-                self.picture(shot, M, self.y - 198, WIDTH, 198)
-                self.y -= 207
-                self.paragraph(
-                    self.copy(
-                        "Screenshot {index} / presentation asset; "
-                        "not additional market evidence.",
-                        index="1" if image_slot == "positioning" else "2",
-                    ),
-                    size=8.5,
-                    color="#536A79",
-                    after=16,
-                )
         # Reuse a sparse final body page instead of leaving only a few lines
         # before an otherwise forced appendix page. The heading keeps its space.
         if self.y < TOP - 180:

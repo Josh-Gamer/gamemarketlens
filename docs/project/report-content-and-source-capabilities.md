@@ -3105,10 +3105,69 @@ updates its count and lists both v3 prompt hashes; historical hashes, runtime,
 SQL and prompt bytes stay unchanged. Focused feedback passed10 cases, exposed one
 remaining83-count assertion, then passed that corrected case; scoped Ruff passes.
 Original CI and focused failures remain under delivery/ci936-failure. Corrected
-material CI and the unrun complete frontend/extension gates are still required;
-no previous reading or database proof is repeated for these test-only changes.
-Complete backend/typing/CLI are NOT RERUN locally, CI-owned. C stays disabled;
-no live call or production change occurred in this repair.
+push CI937 passes its backend/CLI scope. Complete dispatch CI938/run43357487367
+then passes all23 required steps on00ddb81e14c1c4ff4843816c20a8c11d25ffbf00:
+backend21061 passed/4 existing skips, frontend2099, extension162, typing, CLI and
+builds. No previous reading or database proof is repeated for test-only changes.
+Complete backend/typing/CLI were NOT RERUN locally; those gates remain CI-owned.
+Automatic deploy dep-dbr8one8bjmc73bgtfhg reached Live with readiness204.
+
+The November13 SC52-to-SC53 maintenance window then passed read-only preflight,
+restricted admission closure, confirmed suspension, atomic migration, independent
+full catalog and106 readable-table digest conservation. The29 unreadable tables
+remain explicitly omitted, not assumed unchanged by this restricted comparison.
+Migration committed after74.312s; complete independent verification finished in
+128.112s. No persistent privilege or retained-row edit was introduced. Resume
+dep-dbr8vr6i0phs73f5j0kg runs the same tested commit, reports durable submission/
+worker startup and readiness204. Original admission restored independently at
+04:23:22.865525UTC; the runtime baseline owns exact controls and conserved fees.
+Evidence stays together in repair/sc53-adoption: ci-summary, window-close/
+migrate/restore, migration-sql-trace, service-resumed and MIGRATION-OUTCOME.
+The migration window closed safely without provider/model dispatch. A subsequent
+formal-C window began14:39:51UTC after fresh account/source/fee prerequisites.
+Its frozen scope was one ordinary B Celeste zh-CN report, at most7 model calls,
+USD1.698620 risk,61 content and19 image requests,3 PDFs/12 saved reads, with no
+automatic retry. Continuing all-admitted activation and supplier readback passed;
+the runtime baseline owns exact adopted controls. The sample request
+`07cfb9c2-8a1c-4177-a15e-db256863c438` was accepted14:46:33UTC and completed
+14:50:49UTC as `report-a00132076e11`. Independent terminal and post-reading
+readbacks agree:1 attempt/1 complete success,7 settled calls/USD0.03028535,
+no new hold/assessment, no active execution or recovery. Historical USD0.008 held
+and USD0.016 assessed remain. Formal C continues; the live sample window closed
+at its safe checkpoint, with no follow-up paid retry scheduled.
+
+Four reviewed events have accurate subject/date/state and matching Web/PDF IDs;
+4 Gamalytic snapshots saved. Wikidata was rate-limited, leaving no approved host
+projection, so Tavily correctly did not dispatch and its unused reservations were
+released. This sample does not accept actual official-web search/extraction.
+Web/PDF artwork became ready14:48:44/14:48:47, before report reopen14:52, proving
+background saving did not depend on keeping the result page open. B reopened,
+read commercial/event content and followed Evidence back to the event section.
+One strategy read returned server HTTP200 in11.213s while the UI timed out;
+one artwork status503 also recovered on one explicit read-only retry. These
+recoveries prove neither zero-error reliability nor a lock/network root cause.
+
+The user-saved v33 PDF was read from the default download directory:1595623 bytes,
+68 pages, SHA256
+`1cb75bccf46a1b224831855c94eb5f3d4c41a65b1fb9396a2d546e034c4c50ba`.
+Protected Evidence links and local targets pass; selected actual pages confirm
+correct event subjects, appendix heading attachment and three image provenances.
+Reader acceptance remains incomplete: a screenshot alone on page14 and literal
+HTML links in event evidence on pages45–46 require local presentation repair.
+The v34 follow-up places screenshots before the chapter's original evidence,
+reserving its opening, and simplifies supported news markup only when complete
+saved Evidence is linked. Truncated/unknown markup and standalone exports retain
+original text. Source bytes, validation, fees and success rules are unchanged.
+Its24 new regression cases, existing affected publication/PDF checks, focused
+Ruff/mypy and three-language affected/adjacent-page inspection pass. Earlier
+fixture/type/tool preparation failures remain preserved; no assertions or product
+protections were weakened. Full material CI, Live and actual v34 export are pending.
+No new browser layout changed, so prior Web zoom/reflow evidence is reused.
+
+All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
+b-request-terminal/post-reading, b-event-semantics, b-source-artwork-readback,
+actual-pdf and pdf-reader-follow-up. CURRENT-ADOPTION-STATE records the safe
+checkpoint and remaining gaps; it does not declare complete C acceptance.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record
