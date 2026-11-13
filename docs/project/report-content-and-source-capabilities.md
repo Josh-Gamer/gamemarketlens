@@ -3086,8 +3086,9 @@ isolated administrative snapshot retained separately. Its task container was
 removed after log capture; the interrupted creation observation is preserved.
 The formal-C successor passes48 offline boundary checks, including unfrozen-head
 refusal before credentials, unchanged limits and distinct unknown-commit/readback
-failures. Its production SHA remains deliberately unfrozen. Synthetic fixtures
-do not prove production configuration or supplier behavior. Original routing,
+failures. Execution remains blocked until the corrected delivered version passes
+actual CI and Live checks. Synthetic fixtures do not prove production configuration
+or supplier behavior. Original routing,
 typing, fixture, observation-timeout and workflow failures remain alongside
 corrected receipts. On November13 the user confirmed100% in the same Chrome
 semantic fixture; agent reading then passed English/Simplified/Traditional,
@@ -3095,10 +3096,19 @@ legacy/reviewed/filtered states, keyboard Evidence return, light/dark and
 320/390/640 reflow. Reopening produced no external network requests; console
 warnings/errors were absent. browser-reading retains actual JPEG captures and
 the separate unsuccessful native-PNG attempts, without a PNG acceptance claim.
-This local text slice does not require a new200% check. Normal Git/material CI
-and production adoption remain open. Complete backend/typing/CLI are NOT RERUN
-locally, CI-owned.
-C stays disabled; no live call or production change occurred in this repair.
+This local text slice does not require a new200% check. The material push reached
+main, but CI936 failed11 backend inventory assertions: ten historical migration
+tests still named SC52 as the latest head, and one prompt inventory omitted the
+two v3 assets. It recorded21050 passes and4 skips; later CLI/frontend/extension
+gates did not run. The scoped correction adds SC53 to the exact linear graph,
+updates its count and lists both v3 prompt hashes; historical hashes, runtime,
+SQL and prompt bytes stay unchanged. Focused feedback passed10 cases, exposed one
+remaining83-count assertion, then passed that corrected case; scoped Ruff passes.
+Original CI and focused failures remain under delivery/ci936-failure. Corrected
+material CI and the unrun complete frontend/extension gates are still required;
+no previous reading or database proof is repeated for these test-only changes.
+Complete backend/typing/CLI are NOT RERUN locally, CI-owned. C stays disabled;
+no live call or production change occurred in this repair.
 
 The user independently confirmed earlier successful Alt+Tab switching during
 actual report generation and explicitly accepted that gap onNovember5. Record

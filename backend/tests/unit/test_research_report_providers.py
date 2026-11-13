@@ -2414,6 +2414,12 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "news_review_v2.txt": (
             "2997f7f80b22ec6300c9694c7ccbe4048dca0c90d2b0eb65b4968792546e3892"
         ),
+        "news_events_v3.txt": (
+            "242d1e030572ddeac0e7c715a04bc0eeefd0151083c4cf7dd2dea1dcd5bf56ee"
+        ),
+        "news_review_v3.txt": (
+            "3f9aa49a77caaeefcf0476c3d8b292bdeae2cb2040a188f4f32e4ee3c0e279bb"
+        ),
         "strategy_review_v1.txt": (
             "32018fe18995e5336c513c7c4f633dd49e5fbbb9d7b03d9113562510a892d8cb"
         ),

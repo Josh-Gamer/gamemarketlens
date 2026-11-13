@@ -631,11 +631,15 @@ Paired valid/subject/relation cases protect full-success counts and settled fees
 focused tests/static checks, build and three-language affected/adjacent PDF reading
 pass. Legacy summaries are explicitly unverified under the new semantic checks.
 The source owner retains exact receipts, failures and synthetic/live distinctions.
-SC53 migration-window conservation and the formal-C successor guard checks pass
-offline; the execution version stays unfrozen until delivery. November13 user
-confirmed100% and agent three-language/keyboard/light-dark/320/390/640 reading
-now pass. Git/material CI and production SC53/C adoption remain open. Complete
-those gates before formal C generation.
+SC53 migration-window conservation and formal-C successor guards pass offline.
+November13 user-confirmed100% and agent three-language/keyboard/light-dark/
+320/390/640 reading pass. The material push reached main, but CI936 failed11
+stale migration-head/prompt-inventory assertions; later CLI/frontend/extension
+gates did not run. Exact test inventories are corrected, focused feedback and
+Ruff pass, and original failures are preserved at the source owner. Complete
+corrected material CI plus the unrun frontend/extension gates, exact Live and
+production SC53/C adoption before formal C generation; no production window
+started. Runtime, SQL, prompt and accepted reading bytes did not change.
 Do not regenerate to diagnose or rewrite historical partial/success counts.
 The runtime baseline owns the15:34UTC safe restoration: C off, continuing A/B,
 all active work released, actual and historical unknown fees preserved. The
