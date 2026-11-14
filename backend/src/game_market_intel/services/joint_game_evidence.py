@@ -57,6 +57,8 @@ from game_market_intel.research_reports.joint_synthesis import (
     synthesize_joint,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.root_provider import RootCostClient
+from game_market_intel.research_reports.root_wait_budget import RootExecutionWindow
 from game_market_intel.research_reports.steam_catalog_binding import (
     inherited_price_aliases,
 )
@@ -442,13 +444,21 @@ class JointGameEvidenceService:
         self._one_root = one_root
         self._admission, self._resources, self._clock = admission, resources, clock
 
-    def require_session_budget(self, owner: UUID) -> datetime:
+    def require_session_budget(
+        self, owner: UUID, *, deadline: datetime | None = None
+    ) -> datetime:
         now = self._clock()
+        required = (
+            deadline
+            if deadline is not None
+            else now + timedelta(seconds=EXECUTION_SECONDS)
+        )
         proof = current_authorization()
         if (
-            proof is None
+            required <= now
+            or proof is None
             or proof.owner != owner
-            or proof.admission_deadline - now < timedelta(seconds=EXECUTION_SECONDS)
+            or proof.admission_deadline < required
         ):
             raise SessionAuthorizationRequired()
         return now
@@ -463,8 +473,23 @@ class JointGameEvidenceService:
         supplement: PreparedSteamSupplement | None = None,
         *,
         require_steam_access_choice: bool = False,
+        root_window: RootExecutionWindow | None = None,
     ) -> JointReportExport | JointInsufficientResult | JointSteamAccessRequired:
-        now = self.require_session_budget(run.owner)
+        if root_window is not None:
+            if (
+                root_window.owner_user_id != run.owner
+                or root_window.operation_id != run.run_id
+                or not isinstance(client, RootCostClient)
+                or client.window != root_window
+                or self._clock() < root_window.started_at
+            ):
+                raise JointStop("identity_admission")
+        elif isinstance(client, RootCostClient):
+            raise JointStop("identity_admission")
+        now = self.require_session_budget(
+            run.owner,
+            deadline=root_window.deadline_at if root_window is not None else None,
+        )
         if self._one_root is not None:
             self._one_root.require_run(
                 manifest.scope, run.manifest_id, run.run_id, grants.get("opencritic")
@@ -481,14 +506,17 @@ class JointGameEvidenceService:
             or run.scope_sha256 != manifest.scope.sha256
         ):
             raise JointStop("identity_admission")
-        execution = JointExecution(
-            now + timedelta(seconds=EXECUTION_SECONDS),
-            self._clock,
-            self._executor,
+        deadline = (
+            root_window.deadline_at
+            if root_window is not None
+            else now + timedelta(seconds=EXECUTION_SECONDS)
         )
+        execution = JointExecution(deadline, self._clock, self._executor)
+        if root_window is not None and isinstance(client, RootCostClient):
+            client.bind_execution(root_window, execution.check)
         source_lease: SourceAcquisitionLease | None = None
         try:
-            async with asyncio.timeout(EXECUTION_SECONDS):
+            async with asyncio.timeout((deadline - self._clock()).total_seconds()):
                 if self._source_gate is not None and not self._source_gate.scheduled:
                     source_lease = await self._source_gate.acquire()
                 admitted = await execution.run(

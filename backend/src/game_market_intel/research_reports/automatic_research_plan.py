@@ -160,6 +160,7 @@ class AutomaticResearchPlan(Closed):
             if self.policy.official_web
             else None,
             strategic_wait=self.policy.strategic_wait,
+            root_wait=self.policy.root_wait,
         )
 
     @property

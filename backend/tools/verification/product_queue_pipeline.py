@@ -95,6 +95,7 @@ def prepare_queue(
     strategic_wait=False,
     event_semantics=False,
     commercial_regeneration=False,
+    root_wait=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
@@ -112,6 +113,7 @@ def prepare_queue(
     assert type(commercial_regeneration) is bool and (
         not commercial_regeneration or event_semantics
     )
+    assert type(root_wait) is bool and (not root_wait or commercial_regeneration)
     assert not ((news_product or commercial_product) and model_capacity)
     install(resources, output)
     admin, runtime, url, roles, *_, owners = resources
@@ -195,8 +197,13 @@ def prepare_queue(
                     commercial_regeneration_catalog as regeneration,
                 )
 
+            if root_wait:
+                from game_market_intel.storage.postgresql import root_wait_catalog
+
             revision = (
-                regeneration.REVISION
+                root_wait_catalog.REVISION
+                if root_wait
+                else regeneration.REVISION
                 if commercial_regeneration
                 else semantic.REVISION
                 if event_semantics
@@ -221,7 +228,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if commercial_regeneration:
+            if root_wait:
+                root_wait_catalog.admit_root_wait_catalog(connection)
+            elif commercial_regeneration:
                 regeneration.admit_commercial_regeneration_catalog(connection)
             elif event_semantics:
                 semantic.admit_event_semantic_catalog(connection)

@@ -653,34 +653,25 @@ time, scope, qualifications and full translated originals. Local affected tests,
 automatic Live d672c3cc and the actual67-page v36 PDF now pass:40 changed appendix
 pages were inspected, with unchanged opening pages/images reused. Source/link
 custody remains. Do not regenerate for this presentation change.
-A separate November14 B request9447fb08 ended without a new report after its
-first extraction response stayed provider-queued for240 seconds. Independent
-readback confirms1 attempt/0 successes, six uncalled stages cancelled, no active
-execution and USD0.233572 held with actual fee unknown. Historical USD0.008 held
-and USD0.016 assessed remain. OpenAI still returned queued/no usage/no error at
-08:21UTC; supplier-internal cause remains unknown. An authorized same-scope child
-retry ebc9c561 failed during commercial preparation before supplier dispatch.
-SC54 repairs the reproduced parent-custody mismatch. Migration/consumer/expiry
-and final parent-to-child worker checks pass; an earlier translation failure
-and intermittent renewal lock warnings remain unexplained, not repaired by this
-change. Complete CI944 and automatic Live passed; SC54 is adopted and original
-controls restored. The one subsequent B child passed commercial preparation but
-ended its extraction observation without a new report. A direct provider read
-later confirmed completion after373 seconds. Automatic fee recovery exposed a
-separate receipt-format defect: validated cache-lifetime detail exceeded SQL's
-fixed evidence shape. The minimal projection repair passes68 focused cases,
-static checks and current-SC54 once-only settlement/replay verification. Complete
-CI945 and automatic Live470b0fa3 now pass; independent production fee settlement
-still awaits the unchanged12:27:53UTC fourth scheduled lookup. A minimal poll
-diagnostic repair passes60 cases and four installed-SDK mocks. Complete CI946
-exposed three legacy observation-count assertions; exact state/transport/poll
-sequence checks now pass16 affected regressions and focused static checks. Keep
-that failed CI receipt and finish corrected CI/deployment plus scheduled fee
-readback. Root source/model/phase clocks
-require a coordinated successor proposal; none is adopted yet. Do not
-regenerate to settle an old fee or conflate this repair with the unknown supplier
-queue cause. The earlier response remains queued at the last observation; both
-failed sample windows stay closed. Exact failures/evidence belong to the
+Supplier-wait repair is the current priority. SC54 and the CI947-tested polling
+and fee-receipt repairs are Live. Independent readback confirms the newer failed
+B request's scheduled USD0.0018898 settlement, unchanged failed task/counts and
+released reservation; the older queued response and source uncertainty remain
+held. The runtime baseline owns exact production controls and dates.
+SC55/r6rw0086 is a local candidate, not adopted: explicit new-plan root600/300s
+observations share a fixed1110s operation,1140s permit and1470s research phase.
+Calls, prices, risk, source rights, old plans and session limits are unchanged.
+Final isolated Alembic/catalog/ACL/conservation/rollback/consumer checks and48
+SQL/Python budget cases pass. Normal and saved-parent worker paths pass expiry,
+fees, counts, save/reopen/replay and isolation. A preceding later-stage
+cancellation remains UNKNOWN with safe terminal readback; the instrumented run
+has12 successful renewals/no warnings. Keep both records. Local focused checks,
+61-file Ruff and60-file strict typing pass. Finish coherent Git/actual CI/automatic
+deployment, then SC55 adoption and a fresh bounded B retry under standing authority.
+Do not reuse
+closed failed requests or regenerate to settle an old fee. Supplier-internal
+queue causation and complete C acceptance remain unproved. Exact evidence and
+draft failures belong to the
 [C recovery owner](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5).
 Do not conflate identity matching,
 correct source skip, the earlier strategic in-progress timeout or safe closure

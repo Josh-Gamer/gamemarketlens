@@ -96,6 +96,7 @@ from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.root_provider import RootCostClient
 from game_market_intel.research_reports.trial_policy import TrialSelection
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
@@ -656,7 +657,12 @@ class _PaidResearchExecution:
         try:
             await await_worker(reserve, on_cancel=cancelled.set)
             assert self.operation is not None
-            client = CostBoundOpenAIClient(
+            client_type = (
+                RootCostClient
+                if self.operation.root_window is not None
+                else CostBoundOpenAIClient
+            )
+            client = client_type(
                 runtime._client,
                 admission,
                 self.operation,

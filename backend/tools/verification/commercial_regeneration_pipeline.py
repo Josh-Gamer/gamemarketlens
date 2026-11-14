@@ -75,7 +75,7 @@ class RegenerationSources(AccountedEventSources):
         return httpx.MockTransport(response)
 
 
-def workflow(resources, output):
+def workflow(resources, output, *, root_wait=False):
     admin, _runtime, *_rest, owners = resources
 
     def parent_artifacts(report):
@@ -256,6 +256,7 @@ def workflow(resources, output):
             strategic_wait=True,
             event_semantics=True,
             commercial_regeneration=True,
+            root_wait=root_wait,
             saved_report_check=child,
         )
     assert [r["role"] for r in SemanticWire.named_requests] == [

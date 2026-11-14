@@ -4,10 +4,10 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current observation — November14,11:26 UTC:** complete CI945-tested
-`470b0fa36ce1b8f09d36779be4bcf0c951c890f8` is automatically Live as
-`dep-dbs48vuq1p3s73echlo0`. Readiness204/no-store passed at11:25UTC; startup
-boot21f0da1c348d4ba3811edfbffe5dbc74 confirms the actual durable queue worker.
+**Current observation — November14,12:42 UTC:** complete CI947-tested
+`9ee4e594e83eff36b27813c0d1f3c2d7f8fb6f06` is automatically Live as
+`dep-dbs59atckfvc73d7af3g` since12:33:16UTC. Readiness204/no-store passed at12:42UTC;
+boot1f4f9d1a343c460e94228f2dff970aeb confirms the actual durable queue worker.
 SC54/r6cr0085 is adopted. Frozen catalog and106 readable-table conservation
 passed;29 RLS-restricted tables remain explicitly outside that digest proof.
 Original admission was restored at10:15UTC: queue78 accepts/claims20 nonterminal/
@@ -18,20 +18,21 @@ policy expiry or individual enrollment. Model/risk3/3/USD2, PDF16 and ordinary
 
 The November13 B sample and actual v35/v36 PDF reading receipts remain valid.
 Two separate November14 B model observations ended without new reports or full
-successes; all active execution counts are zero. At10:34UTC B has2 paid attempts,
-0 full successes and2 retained reports. Global spent876456355 and assessed16000000
-nanoUSD are unchanged; held475144000 comprises two extraction uncertainties of
-233572000 each plus historical source8000000. Uncalled stages/reservations were
-released; actual unknown fees were not cleared. The acceptance window is closed.
+successes; all active execution counts are zero. At12:34UTC B has2 paid attempts,
+0 full successes and2 retained reports. Global spent878346155, held241572000 and
+assessed16000000 nanoUSD include the newer settled extraction, the older unknown
+extraction233572000 and historical source8000000. Uncalled stages/reservations
+were released; unknown fees were not cleared. The failed sample windows are closed.
 
 Independent provider reads at10:41UTC show the earlier response still queued,
 while the newer response completed at10:30:07UTC,373 seconds after creation.
 Its local observer had ended at239060ms with status in_progress. A subsequent
-automatic fee recovery failed to commit. Canonical receipt repair is now Live;
-11:26UTC independent readback confirms the original controls, reports, holds
-and counters remain. The newer recovery has3 issued checks, next12:27:53UTC,
-no active lease and no settled amount; the earlier response remains unknown.
-Independent production settlement is still pending. This is not a completed C acceptance or
+automatic fee recovery initially failed to commit. After the canonical receipt
+repair, its fourth scheduled lookup settled USD0.0018898 at12:27:56UTC and
+released only its USD0.233572 hold. Independent12:34UTC readback confirms the
+original failed task, reports, success counters and controls are unchanged.
+The earlier extraction remains unknown; its historical hold is retained.
+No root-wait successor is adopted yet. This is not complete C acceptance or
 proof of a supplier-internal queue cause. The
 [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
 owns exact response, fee, repair and PDF receipts. Do not repeat migration or a

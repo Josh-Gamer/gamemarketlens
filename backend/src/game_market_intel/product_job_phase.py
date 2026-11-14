@@ -107,7 +107,7 @@ class ProductJobPhaseInventory(JobRecord):
             )
         phases.append(
             ProductPhaseTiming(
-                phase="research", seconds=overhead + OPERATION_SECONDS["research"]
+                phase="research", seconds=overhead + budget.root_operation_seconds
             )
         )
         if budget.collection_seconds:

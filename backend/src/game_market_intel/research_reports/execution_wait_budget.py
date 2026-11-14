@@ -1,7 +1,8 @@
 """Budget admission for the current finite product plan, not a lease extension.
 
-The root's 270 seconds include its bounded source acquisition. Strategy uses its
-versioned120/270/960-second plan; news and translation use a270-second operation cap.
+The legacy root uses270 seconds; the explicit root-role-wait-v1 plan uses1110.
+Both include bounded source acquisition. Strategy uses its versioned120/270/960
+seconds; news and translation retain their270-second operation cap.
 Every remaining operation reserves 30 seconds for transaction/publication/close work.
 Only later operations need another queue wait; the current one is rechecked at
 binding, every queue claim and immediately before its fee reservation.
@@ -56,6 +57,7 @@ def remaining_execution_seconds(attempt: ProductAttempt, kind: ExecutionKind) ->
     remaining = operations[operations.index(kind) :]
     operation_seconds = dict(OPERATION_SECONDS)
     if isinstance(attempt.execution_budget, AutomaticProductBudget):
+        operation_seconds["research"] = attempt.execution_budget.root_operation_seconds
         operation_seconds["strategy"] = attempt.execution_budget.strategy_model_seconds
     return (
         sum(operation_seconds[item] + COMPLETION_SECONDS for item in remaining)
@@ -130,7 +132,12 @@ def _phase_coverage_until(
     expected = []
     if commercial:
         expected.append(("commercial_target", budget.gamalytic_target_seconds))
-    expected.append(("research", 630))
+    expected.append(
+        (
+            "research",
+            QUEUE_WAIT_SECONDS + budget.root_operation_seconds + COMPLETION_SECONDS,
+        )
+    )
     if budget.collection_seconds:
         expected.append(("competition_collection", budget.collection_seconds))
     if commercial and budget.gamalytic_comparison_seconds:
@@ -176,6 +183,8 @@ def _phase_coverage_until(
             seconds=(
                 budget.strategy_model_seconds
                 if kind == "strategy"
+                else budget.root_operation_seconds
+                if kind == "research"
                 else OPERATION_SECONDS[kind]
             )
             + COMPLETION_SECONDS

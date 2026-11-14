@@ -87,6 +87,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v52-strategic-wait'::text",
         "SELECT 'gml-security-v53-event-semantics'::text",
         "SELECT 'gml-security-v54-commercial-regeneration'::text",
+        "SELECT 'gml-security-v55-root-wait'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),

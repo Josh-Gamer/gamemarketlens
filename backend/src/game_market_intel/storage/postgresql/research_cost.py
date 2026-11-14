@@ -17,6 +17,9 @@ from game_market_intel.authentication.business_session import (
     authorization_scope,
     current_authorization,
 )
+from game_market_intel.research_reports.automatic_product_budget import (
+    AutomaticProductBudget,
+)
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
     ControlledResearchExecution,
@@ -37,6 +40,7 @@ from game_market_intel.research_reports.product_execution import (
     ProductExecutionContext,
     current_product_execution,
 )
+from game_market_intel.research_reports.root_wait_budget import RootExecutionWindow
 from game_market_intel.storage.postgresql.daily_product import (
     PostgresqlDailyProductRepository,
 )
@@ -145,6 +149,7 @@ class ResearchCostOperation:
     authorization: BusinessSessionAuthorization | None = None
     execution: ModelExecutionRecorder | None = None
     product: ProductExecutionContext | None = field(default=None, kw_only=True)
+    root_window: RootExecutionWindow | None = field(default=None, kw_only=True)
 
     def __post_init__(self) -> None:
         current = current_product_execution(self.owner)
@@ -153,6 +158,14 @@ class ResearchCostOperation:
             product.owner_user_id != self.owner
             or self.execution is None
             or (current is not None and current != product)
+        ):
+            raise ResearchCostUnavailable()
+        if self.root_window is not None and (
+            product is None
+            or self.root_window.owner_user_id != self.owner
+            or self.root_window.operation_id != self.operation_id
+            or self.root_window.request_id != product.attempt_id
+            or self.root_window.request_sha256 != product.request_sha256
         ):
             raise ResearchCostUnavailable()
         object.__setattr__(self, "product", product)
@@ -271,13 +284,39 @@ class ResearchCostAdmission:
                     else None
                 )
                 result = uow.research_cost.command(operation, "reserve", policy=policy)
-                if result != {
+                budget = (
+                    uow.daily_products.operation(product, "research", operation)
+                    if product is not None
+                    else None
+                )
+                expected: dict[str, Any] = {
                     "outcome": "reserved",
                     "policy": policy.model_dump(mode="json"),
-                }:
+                }
+                root_window = None
+                if isinstance(budget, AutomaticProductBudget) and budget.root_wait:
+                    raw_window = result.get("root_window")
+                    root_window = RootExecutionWindow.model_validate_json(
+                        json.dumps(raw_window)
+                    )
+                    if (
+                        root_window.profile != budget.root_wait
+                        or root_window.plan_sha256 != budget.plan_sha256
+                    ):
+                        raise ResearchCostUnavailable()
+                    expected["root_window"] = raw_window
+                if result != expected:
                     raise ResearchCostUnavailable()
-                if product is not None:
-                    uow.daily_products.operation(product, "research", operation)
+                reserved = ResearchCostOperation(
+                    operation,
+                    owner,
+                    policy,
+                    self._context,
+                    proof,
+                    recorder,
+                    product=product,
+                    root_window=root_window,
+                )
                 uow.commit()
         except (SessionAuthorizationRequired, ResearchCostUnavailable):
             if self._queue is not None:
@@ -292,9 +331,7 @@ class ResearchCostAdmission:
 
             # A failed reservation never yields an executable provider permit.
             raise model_risk_rejection(error) or ResearchCostUnavailable() from None
-        return ResearchCostOperation(
-            operation, owner, policy, self._context, proof, recorder
-        )
+        return reserved
 
     def _command(
         self,

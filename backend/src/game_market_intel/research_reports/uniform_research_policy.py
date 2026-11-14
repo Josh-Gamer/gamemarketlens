@@ -20,6 +20,7 @@ from game_market_intel.research_reports.automatic_product_budget import (
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
+from game_market_intel.research_reports.root_wait_budget import RootWaitProfile
 from game_market_intel.research_reports.standing_source_permission import (
     StandingSourcePermission,
 )
@@ -287,6 +288,9 @@ class UniformResearchPolicy(Closed):
     strategic_wait: StrategyWaitProfile | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    root_wait: RootWaitProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("starts_at")(utc)
 
     @field_validator("expires_at")
@@ -311,6 +315,8 @@ class UniformResearchPolicy(Closed):
 
     @model_validator(mode="after")
     def consistent_authority(self) -> Self:
+        if self.root_wait is not None and self.version != "uniform-research-policy-v9":
+            raise ValueError("Root role wait requires the complete product policy.")
         if self.strategic_wait is not None and (
             self.version != "uniform-research-policy-v9" or not self.expanded_strategy
         ):
@@ -493,6 +499,7 @@ class UniformResearchPolicy(Closed):
                 if self.official_web
                 else None,
                 strategic_wait=self.strategic_wait,
+                root_wait=self.root_wait,
             )
             deadline = now + timedelta(seconds=budget.lease_seconds("report"))
         revised_timing = self.version in {

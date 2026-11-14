@@ -47,7 +47,7 @@ from tools.verification.offline_isolation import (
 from tools.verification.r6_browser_database import database
 
 
-def verify(resources, output, *, capture):
+def verify(resources, output, *, capture, constraint_change=None):
     admin, _runtime, url, roles, *_rest = resources
     migration = create_postgresql_engine(
         pg._role_specific_url(url, pg._principal(roles, "migration"))
@@ -114,8 +114,22 @@ def verify(resources, output, *, capture):
                     }, key
                 for key in ("relations", "schema", "extra_types", "triggers"):
                     assert current[key] == full[key], key
-                for key in ("tables", "columns", "constraints", "indexes", "policies"):
+                for key in ("tables", "columns", "indexes", "policies"):
                     assert current["catalog"][key] == full["catalog"][key], key
+                expected_constraints = full["catalog"]["constraints"]
+                if constraint_change is not None:
+                    table, name, before, after = constraint_change
+                    selected = [
+                        row
+                        for row in expected_constraints
+                        if (row["name"], row["conname"]) == (table, name)
+                    ]
+                    assert len(selected) == 1 and selected[0]["definition"] == before
+                    expected_constraints = [
+                        {**row, "definition": after} if row == selected[0] else row
+                        for row in expected_constraints
+                    ]
+                assert current["catalog"]["constraints"] == expected_constraints
                 assert (
                     connection.scalar(
                         text(
@@ -180,6 +194,7 @@ def verify(resources, output, *, capture):
             if capture
             else "independent readback passed",
             runtime_semantics="separate workflow proof required",
+            exact_constraint_change=constraint_change,
         )
         save(output, "result.json", result)
         print(json.dumps(result), flush=True)

@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v54-commercial-regeneration":
+    if profile == "gml-security-v55-root-wait":
+        from game_market_intel.storage.postgresql import root_wait_catalog
+
+        root_wait_catalog.admit_root_wait_catalog(connection)
+    elif profile == "gml-security-v54-commercial-regeneration":
         from game_market_intel.storage.postgresql import commercial_regeneration_catalog
 
         commercial_regeneration_catalog.admit_commercial_regeneration_catalog(

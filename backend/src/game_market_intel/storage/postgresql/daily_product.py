@@ -343,6 +343,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v52-strategic-wait",
                     "gml-security-v53-event-semantics",
                     "gml-security-v54-commercial-regeneration",
+                    "gml-security-v55-root-wait",
                 }
             ):
                 raise PersistenceValidationError()
@@ -468,6 +469,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v52-strategic-wait",
             "gml-security-v53-event-semantics",
             "gml-security-v54-commercial-regeneration",
+            "gml-security-v55-root-wait",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -639,6 +641,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v52-strategic-wait",
                         "gml-security-v53-event-semantics",
                         "gml-security-v54-commercial-regeneration",
+                        "gml-security-v55-root-wait",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -653,8 +656,8 @@ class PostgresqlDailyProductRepository:
         operation_id: UUID,
         *,
         bind: bool = False,
-    ) -> None:
-        """Internal scheduling gate, with shared fee then owner lock ordering."""
+    ) -> AutomaticProductBudget | None:
+        """Validate the bound phase and return its immutable automatic budget."""
         self._assert_active()
         if context.owner_user_id != self._owner or type(operation_id) is not UUID:
             raise PersistenceValidationError()
@@ -713,6 +716,7 @@ class PostgresqlDailyProductRepository:
                     current_authorization(),
                     checkpoint=checkpoint,
                 )
+                return budget if isinstance(budget, AutomaticProductBudget) else None
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
@@ -835,6 +839,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v52-strategic-wait",
                     "gml-security-v53-event-semantics",
                     "gml-security-v54-commercial-regeneration",
+                    "gml-security-v55-root-wait",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -971,6 +976,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v52-strategic-wait",
             "gml-security-v53-event-semantics",
             "gml-security-v54-commercial-regeneration",
+            "gml-security-v55-root-wait",
         }:
             return None
         return self._product_change(

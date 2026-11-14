@@ -70,6 +70,7 @@ def verify(
     strategic_wait=False,
     event_semantics=False,
     commercial_regeneration=False,
+    root_wait=False,
     saved_report_check=None,
 ):
     assert not accounting_wait or (assessed_web_budget and continuing_web)
@@ -121,6 +122,7 @@ def verify(
                 strategic_wait=strategic_wait,
                 event_semantics=event_semantics,
                 commercial_regeneration=commercial_regeneration,
+                root_wait=root_wait,
                 wikidata_fixture=wiki,
             )
         )
@@ -132,6 +134,7 @@ def verify(
             accounting_wait=accounting_wait,
             expanded_input=strategic_wait,
             strategic_wait=strategic_wait,
+            root_wait=root_wait,
         )
     else:
         activate_commercial(resources, countries=countries)

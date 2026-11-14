@@ -156,6 +156,7 @@ class BffJointResearch:
             # The normal product request can finish from independent evidence.
             # Optional supplements never become a prerequisite for a saved report.
             require_steam_access_choice=False,
+            root_window=operation.root_window,
         )
         if isinstance(value, JointSteamAccessRequired):
             return value

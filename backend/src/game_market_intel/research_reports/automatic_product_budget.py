@@ -13,6 +13,11 @@ from game_market_intel.research_reports.competition_budget import (
 from game_market_intel.research_reports.official_web_accounting_wait import (
     WEB_ACCOUNTING_WAIT_SECONDS,
 )
+from game_market_intel.research_reports.root_wait_budget import (
+    ROOT_OPERATION_SECONDS,
+    ROOT_PRODUCT_EXTRA_SECONDS,
+    RootWaitProfile,
+)
 from game_market_intel.research_reports.strategy_wait_budget import (
     STRATEGY_OPERATION_SECONDS,
     StrategyWaitProfile,
@@ -52,9 +57,14 @@ class AutomaticProductBudget(BaseModel):
     strategic_wait: StrategyWaitProfile | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    root_wait: RootWaitProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_version(self) -> Self:
+        if self.root_wait is not None and self.version != "automatic-product-v6":
+            raise ValueError("Root role wait requires the complete product budget.")
         if self.strategic_wait is not None and self.version != "automatic-product-v6":
             raise ValueError("Strategic role wait requires the complete C budget.")
         if (
@@ -93,9 +103,13 @@ class AutomaticProductBudget(BaseModel):
         return self
 
     @property
+    def root_operation_seconds(self) -> Literal[270, 1110]:
+        return ROOT_OPERATION_SECONDS if self.root_wait is not None else 270
+
+    @property
     def strategy_model_seconds(self) -> Literal[120, 270, 960]:
-        # Omission retains old plans exactly; only an explicit hash-bound profile
-        # changes strategy. News, research and translation stay at their old caps.
+        # Each explicit profile owns only its own operation. Omission retains
+        # the historical plan; news and translation remain unchanged.
         if self.strategic_wait is not None:
             return STRATEGY_OPERATION_SECONDS
         return (
@@ -163,6 +177,7 @@ class AutomaticProductBudget(BaseModel):
             + self.gamalytic_comparison_seconds
             + self.official_web_seconds
             + self.official_web_accounting_seconds
+            + (ROOT_PRODUCT_EXTRA_SECONDS if self.root_wait is not None else 0)
         )
         if self.profiles + self.histories == 0:
             seconds = 1800 + self.strategy_model_seconds - 120

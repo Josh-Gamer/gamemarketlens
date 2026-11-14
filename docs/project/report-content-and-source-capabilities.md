@@ -3304,10 +3304,15 @@ using a fresh-cluster check on a populated fixture), the missing-ID unit fixture
 wrong preflight distribution name and incomplete typing paths remain evidence,
 not product failures or passed runs. Corrected checks resolve their exact scopes.
 Complete CI945 passes21129 tests/4 skips, both typing targets and the CLI. The
-470b0fa3 repair deployed automatically; the runtime baseline owns Live/startup
-and11:26UTC readback. The newer automatic recovery still has3 issued checks and
-its unchanged fourth check due12:27:53UTC; no settlement is claimed yet. The
-earlier queued response, original task failures and counters are preserved.
+470b0fa3 repair deployed automatically. The fourth scheduled lookup then settled
+1889800 nanoUSD at12:27:56UTC, releasing only its233572000 hold. Independent
+12:34UTC readback confirms the failed task,0 full successes,2 saved reports and
+other accounts are unchanged. The first comparison wrongly assumed reservation
+rates were settlement rates; that failure remains. The corrected comparison
+verifies the exact original policy/hash,250/20/750 reservation rates and
+100/10/125/500 short-input settlement rates against retained usage. Twelve
+synthetic comparison cases and the production readback pass. The earlier queued
+response and historical source uncertainty remain held; no old model call repeats.
 
 A bounded follow-up repairs two diagnostic gaps: successful GETs formerly
 retained the POST request ID and had no HTTP status, and the first queued-to-
@@ -3325,13 +3330,47 @@ paths now require the exact queued/first-progress/final sequence, including each
 transport outcome and poll count. Existing one-POST, GET-limit, binding and fee
 assertions remain. Sixteen affected regressions, one-file Ruff and four-file
 focused typing pass; initial format and incomplete typing-command failures remain
-recorded. Corrected material CI/deployment is pending. Receipts are in the same
-set under poll-observation-follow-up. Root deadline analysis remains separate: acquisition
-and both root roles share240s, while the cost client starts its270s clock before
-source work, the model permit is300s and the root phase reserves630s including
-330s queue/30s completion. A safe successor must coordinate these clocks, session
-coverage and later-phase reserves; raising only the poll timeout cannot resolve
-the demonstrated373s response. No successor values are adopted by this diagnosis.
+recorded. Complete CI947 passes21139 tests/4 skips, both strict typing targets
+and the canonical CLI; exact automatic Live/readiness is in the runtime baseline.
+Receipts remain under poll-observation-follow-up. Supplier queue/compute intervals
+are still unknown; a single373-second completion is not a latency percentile.
+
+The SC55/r6rw0086 candidate adds explicit root-role-wait-v1 only to new v9/v6
+policy/budget bindings. Source120s/handoff30s, extraction600s, between-role30s,
+synthesis300s and close30s share an1110-second fixed operation clock. Its running
+model permit is1140s; the research phase is1470s including330s queue/30s close.
+The full product budget increases840s. Existing owner/request/plan/fee bindings,
+old omitted-profile bytes, session limits, source/image rights, calls, SDK retries,
+tokens, prices, concurrency and risk ceilings are unchanged. Reopening or
+recreating an adapter cannot restart the fixed clock.
+
+The exact migration changes12 existing runtime functions,4 version-bound password
+helpers, the version function and joint_runs_check from240 to1110 seconds. No
+new table/column/role/persistent privilege is introduced. A mistaken draft
+created_at assumption was caught by catalog review: the cost row has no such
+field. The corrected clock derives from the original running queue deadline.
+An initial native run then exposed the old240-second joint CHECK; both failed
+draft proofs remain, with runtime semantics explicitly unpassed. The corrected
+final Alembic install, independent full/compact catalog/ACL/data checks, rollback,
+active-work rejection and existing principal consumers pass. Forty-eight SQL/
+Python budget comparisons and12 invalid-profile rejections pass.
+
+The corrected normal HTTP/worker and saved-parent child flows pass fixed clock,
+expiry fault injection, once-only fees/counts, save/reopen, replay and cross-owner
+isolation. A preceding run cancelled in the later news stage after root settlement:
+its saved original,3 settled calls, released uncalled work and0 active/held risk
+were independently retained. The cancellation cause remains UNKNOWN. The bounded
+instrumented run records12 successful renewals/no worker warnings; it does not
+prove that earlier intermittent cancellation repaired. Virtual-clock cases cover
+374/250 and590/290-second role completions, timeout, cancellation, revoked execution,
+malformed receipts and preserved returned usage without live calls. Local199-case
+coverage found2 stale version-count assertions; all13 cases in those two files
+pass after exact70-profile/86-revision correction. Sixty-one-file Ruff and60-file
+strict typing pass; the first typing command omitted3 existing integration
+fixture dependencies, and a nonfatal Ruff cache-write warning is retained. Complete
+local suites are NOT RERUN — actual material CI owns them. Production
+SC55/configuration adoption and normal B retry remain pending. All evidence is in
+root-role-wait beneath the same poll-observation-follow-up; failed runs are retained.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,

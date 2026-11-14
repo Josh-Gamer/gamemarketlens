@@ -33,6 +33,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         commercial_regeneration_catalog,
         event_semantic_catalog,
         news_recovery_catalog,
+        root_wait_catalog,
         strategic_wait_catalog,
     )
     from game_market_intel.storage.postgresql.official_web_wait_catalog import (
@@ -46,7 +47,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == commercial_regeneration_catalog.CONTRACT:
+    if profile == root_wait_catalog.CONTRACT:
+        root_wait_catalog.admit_root_wait_catalog(connection)
+    elif profile == commercial_regeneration_catalog.CONTRACT:
         commercial_regeneration_catalog.admit_commercial_regeneration_catalog(
             connection
         )
