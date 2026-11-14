@@ -3493,9 +3493,14 @@ are fenced; invalid credentials/foreign owners are denied. Independent saved-row
 and fee digests are unchanged. Populated C source snapshots have separate focused
 regressions; these synthetic timings are not production latency measurements.
 Fourteen affected reader/API test files complete through scoped corrected runs;
-61-file focused typing and Ruff/format pass. Full backend, cross-platform typing
-and CLI are CI-owned. Earlier invocation/bootstrap/catalog-bound failures and
-test-fixture signature failures remain preserved; none is relabeled as a pass.
+61-file focused typing and Ruff/format pass. CI956 then completed with 21,241 passed,
+6 skipped and 4 failed: two commercial capture mocks omitted the explicit read-mode
+argument, and two exact lineage regressions omitted the SC56 predecessor node.
+Those three test files are corrected; 20 focused cases pass, including both shared
+and exclusive capture modes. Runtime/migration bytes are unchanged. The failed CI
+and local tests-only typing invocation (missing source discovery) are retained.
+Complete corrected CI, cross-platform typing and CLI remain required. Earlier
+invocation/bootstrap/catalog-bound failures and fixture failures are not relabeled.
 
 Production remains SC56. After exact SC57 CI/Live, freeze current controls, close
 admission/claiming, drain and suspend, then atomically migrate within30 minutes.

@@ -692,8 +692,10 @@ separates shared saved reads from exclusive mutations, including the three runti
 RLS policies missed by the first component proof. Frozen restricted migration,
 consumer admissions, eight simultaneous service readers, mutation/revocation
 fences and unchanged saved-row/fee digests pass offline. Earlier failed workflow
-and fixture checks remain preserved at the source owner. Complete material CI,
-SC57 production adoption and normal same-report acceptance remain pending.
+and fixture checks remain preserved at the source owner. CI956 completed with
+21,241 passed, 6 skipped and 4 stale mock/lineage assertions failed. Three test files
+are corrected and 20 affected cases pass; runtime/migration bytes are unchanged.
+Corrected complete CI, SC57 adoption and normal same-report acceptance remain pending.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse

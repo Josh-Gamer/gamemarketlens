@@ -65,8 +65,9 @@ def test_generation_captures_inside_and_parses_after_transaction(
 
 
 @pytest.mark.parametrize("competition", [False, True])
+@pytest.mark.parametrize("shared_read", [False, True])
 def test_read_routes_owned_journals_to_batched_capture_without_parsing(
-    monkeypatch: pytest.MonkeyPatch, competition: bool
+    monkeypatch: pytest.MonkeyPatch, competition: bool, shared_read: bool
 ) -> None:
     _, snapshot, receipt, _ = commercial_case(monkeypatch, competition=competition)
     session, active = MagicMock(), MagicMock()
@@ -86,12 +87,16 @@ def test_read_routes_owned_journals_to_batched_capture_without_parsing(
         patch.object(repository, "read_automatic_plan_bytes") as plan,
         patch.object(repository, "capture_commercial_sources") as commercial,
     ):
-        assert repository.read_product_snapshot(receipt.report_id) == (
-            snapshot,
-            receipt,
-        )
+        assert repository.read_product_snapshot(
+            receipt.report_id, shared_read=shared_read
+        ) == (snapshot, receipt)
         capture.assert_called_once_with(
-            session, receipt.owner_user_id, active, receipt.report_id, snapshot.artifact
+            session,
+            receipt.owner_user_id,
+            active,
+            receipt.report_id,
+            snapshot.artifact,
+            shared_read=shared_read,
         )
         comparison.assert_not_called()
         plan.assert_not_called()
