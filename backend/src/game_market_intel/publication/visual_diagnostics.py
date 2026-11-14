@@ -43,6 +43,7 @@ _sink: ContextVar[Callable[[dict[str, object]], None] | None] = ContextVar(
 _STAGES = frozenset(
     {
         "configuration",
+        "artwork_status",
         "acquisition",
         "preparation",
         "cache_load",

@@ -664,10 +664,15 @@ catalog/ACL/conservation, policy readback and original admission restoration pas
 the runtime baseline owns exact current controls. Historical fees, calls, source
 rights, old plans and session limits are unchanged. Failed CI948 and the earlier
 unexplained isolated cancellation remain at the evidence owner, alongside their
-scoped corrections and valid checks. The bounded B retry has NOT started: its
-Chrome page still requires normal password login. Preserve the pending login
-handoff and in-memory connections; refresh account/source/risk checks before one
-normal retry under the frozen scope. Do not repeat migration or reopen old tasks.
+scoped corrections and valid checks. The bounded B retry has NOT started. User
+priority is now the recurring saved-analysis timeout/artwork-status503. Live
+read-only sampling confirms account-row contention; the first lock-order fix
+failed real PostgreSQL because the session guard already held the same lock.
+The corrected code admits schema before that guard, preserving live authorization
+and policy/count/page locks. Focused tests and the four-case SC55 lock comparison
+pass; complete material CI, deployment and hosted saved-report readback remain.
+Keep production controls unchanged; no report/model/source/image retry ran. After
+this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse
 closed failed requests or regenerate to settle an old fee. Supplier-internal
 queue causation and complete C acceptance remain unproved. Exact evidence and

@@ -51,6 +51,7 @@ from game_market_intel.authentication.mutation_guard import (
     http_origin_matches,
 )
 from game_market_intel.publication.image_layout import BodyImageSlot
+from game_market_intel.publication.visual_diagnostics import visual_event
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
@@ -466,7 +467,9 @@ def _operation(
         return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:
         return safe_report_error(404, "report_not_found")
-    except Exception:
+    except Exception as error:
+        if operation == "artwork_read":
+            visual_event("artwork_status", "failed", error=error)
         return safe_report_error(
             503,
             "report_delete_response_unavailable"

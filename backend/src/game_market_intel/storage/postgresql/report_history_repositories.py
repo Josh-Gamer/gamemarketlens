@@ -202,8 +202,12 @@ class PostgresqlAutomaticReportRepository:
             raise AutomaticReportIntegrityError()
         return tuple(self._detail(bundle) for bundle in bundles)
 
-    def _product_policy(self) -> AccountProductPolicy:
-        return read_account_product_policy(self._session, self._owner_user_id)
+    def _product_policy(self, *, lock_owner: bool = False) -> AccountProductPolicy:
+        return read_account_product_policy(
+            self._session,
+            self._owner_user_id,
+            before_read=self._lock_owner if lock_owner else None,
+        )
 
     def _active_count(self, policy: AccountProductPolicy) -> int:
         if not policy.may_have_exempt_reports:
@@ -232,8 +236,11 @@ class PostgresqlAutomaticReportRepository:
             maximum=maximum,
         )
 
-    def _capacity_snapshot_locked(self) -> StoredReportCapacitySnapshot:
-        policy = self._product_policy()
+    def _capacity_snapshot_locked(
+        self, policy: AccountProductPolicy | None = None
+    ) -> StoredReportCapacitySnapshot:
+        if policy is None:
+            policy = self._product_policy()
         if policy.may_have_exempt_reports:
             return StoredReportCapacitySnapshot(
                 policy, self._active_count(policy), None
@@ -246,8 +253,8 @@ class PostgresqlAutomaticReportRepository:
     def read_capacity_snapshot(self) -> StoredReportCapacitySnapshot:
         self._assert_active()
         try:
-            self._lock_owner()
-            return self._capacity_snapshot_locked()
+            policy = self._product_policy(lock_owner=True)
+            return self._capacity_snapshot_locked(policy)
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
@@ -261,10 +268,11 @@ class PostgresqlAutomaticReportRepository:
         if after is not None and type(after) is not ReportHistoryCursor:
             raise PersistenceValidationError()
         try:
-            # Capture count, policy and page under the same owner mutation lock.
+            # Admit schema before locking; live policy, count and page still
+            # share the original owner mutation lock and transaction.
             # Canonical validation belongs after the service closes this read.
-            self._lock_owner()
-            capacity = self._capacity_snapshot_locked()
+            policy = self._product_policy(lock_owner=True)
+            capacity = self._capacity_snapshot_locked(policy)
             page = self._list_snapshot(
                 self._snapshots(active_only=True, after=after), maximum=6
             )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from uuid import UUID
 
 from sqlalchemy import text
@@ -26,17 +27,28 @@ _PRESENT = text("SELECT to_regprocedure('gmi.read_public_product_policy(uuid)')"
 _READ = text("SELECT gmi.read_public_product_policy(:owner)")
 
 
-def read_account_product_policy(session: Session, owner: UUID) -> AccountProductPolicy:
+def read_account_product_policy(
+    session: Session,
+    owner: UUID,
+    *,
+    before_read: Callable[[], None] | None = None,
+) -> AccountProductPolicy:
     if type(owner) is not UUID or owner.int == 0:
         raise PersistenceValidationError()
-    require_transaction_authorization(session, owner)
     if session.scalar(_PRESENT) is None:
-        # Older schemas have no designated accounts. They keep all product limits.
+        require_transaction_authorization(session, owner)
+        # Older schemas still acquire the caller's original consistency lock.
+        if before_read is not None:
+            before_read()
         return AccountProductPolicy(owner, False)
-    # Product publication already admitted the complete frozen SC21 catalog.
-    # Reuse only that transaction's schema proof; always reread owner policy.
+    # Inspect only schema before the live authorization guard: that guard itself
+    # locks the account/session. Keep those locks for policy/count/page reads,
+    # never for the preceding full catalog scan. No permission/data is cached.
     if not product_transaction_admitted(session):
         admit_test_account_catalog(session.connection())
+    require_transaction_authorization(session, owner)
+    if before_read is not None:
+        before_read()
     raw = session.scalar(_READ, {"owner": owner})
     return validated_product_policy(raw, owner)
 

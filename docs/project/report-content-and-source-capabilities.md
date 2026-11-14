@@ -3393,6 +3393,27 @@ internal cause and complete C acceptance remain unproved. All evidence stays in
 root-role-wait beneath poll-observation-follow-up, including archived CI948
 preparation and its exact runtime-identical CI949 rebinding. Failures are retained.
 
+The November15 saved-reader follow-up reproduces artwork503 twice and slow
+strategy/commercial reads on the existing B report. One503 completed on-server
+in4553ms without observed disconnect/cancellation; its exact database error was
+not logged. Corrected47-sample read-only lock inspection shows account-row waits
+between authenticated reads and password revalidation. The first36-sample probe
+filtered hidden activity columns and is unusable, not an absence-of-lock result.
+Catalog admission was inside the live session guard's account/session FOR UPDATE
+locks. Moving only the explicit report lock was insufficient and failed task-PG.
+The corrected reader inspects only schema before authorization, then checks live
+session/owner policy and retains the original locks for capacity/list capture.
+No schema, timeout, permission, fee, cache or concurrency value changes.
+Four real SC55 cases confirm old-order contention, new-order unlocked catalog,
+protected policy reads and release after rollback. Focused regression/Ruff/typing
+pass; complete material CI and hosted readback are pending. Finite artwork-status
+error classification now preserves SQLSTATE category/request correlation without
+SQL, parameters or private content. The original503 cause remains unproved.
+Failure receipts include an over-capacity synthetic fixture, mismatched SQL
+observer, incomplete first candidate and corrected checks; all are retained under
+root-role-wait/normal-b-retry/saved-reader-diagnostic. Task containers are removed,
+logs retained, no network created. No live generation/acquisition ran.
+
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,
 logs retained, and no Docker network was created.
