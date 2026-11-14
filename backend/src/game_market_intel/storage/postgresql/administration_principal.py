@@ -108,6 +108,7 @@ def admit_administration_principal(
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
         "gml-security-v56-password-probe",
+        "gml-security-v57-saved-read-locks",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -140,6 +141,7 @@ def admit_administration_principal(
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
         "gml-security-v56-password-probe",
+        "gml-security-v57-saved-read-locks",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

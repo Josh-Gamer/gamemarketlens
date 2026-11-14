@@ -303,7 +303,9 @@ class ReportUow(AuthUow):
         )
         return OwnedReportPage(page, capacity, cursor)
 
-    def read_active_snapshot(self, report_id: str) -> AutomaticReportReadSnapshot:
+    def read_active_snapshot(
+        self, report_id: str, *, shared_read: bool = False
+    ) -> AutomaticReportReadSnapshot:
         detail = self.read_active(report_id)
 
         class Snapshot:

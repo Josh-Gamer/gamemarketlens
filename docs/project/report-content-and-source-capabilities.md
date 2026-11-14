@@ -3464,19 +3464,50 @@ unit cases,43-file Ruff/format and25-file focused typing pass. A lost tool-outpu
 result is not counted; its bounded rerun retained the complete result. Full CI is
 CI-owned. These are scoped offline proofs, not hosted reader acceptance.
 
-Before production: wait for exact material CI/Live, freeze SC55 predecessor and
-current controls, stop new admission/claiming, drain work, suspend the existing
-service, then run the atomic restricted migration in a30-minute window. Independently
-read back the frozen catalog/ACL and readable-table conservation before resume;
-restore exactly the original admission/settings. Precommit failure rolls back;
-postcommit recovery retains compatible SC56 and all sessions/results/fees, closes
-admission/claiming as needed and safely restores service. After health passes,
-reopen the same saved B report at most twice plus one explicit status check within
-15 minutes; stop on failure. No model/source/image acquisition or paid retry.
-Existing migration authority applies; actual production adoption remains pending.
-Evidence is kept under root-role-wait/normal-b-retry/saved-reader-diagnostic,
-with this repair in verification/password-probe-read. Task databases are stopped,
-logs retained; no network was created. Original failures are not erased.
+SC56 complete CI955, atomic migration, independent readback and original-service/
+admission restoration passed. The runtime baseline owns exact adoption facts.
+Its next normal B reopen still failed artwork status with database/lock_unavailable;
+the actual hosted holder is unknown. That read-only window stopped without another
+reopen, acquisition or paid retry. The component probe proof remains valid within
+its narrower scope; it did not establish whole-reader acceptance.
+
+SC57/r6sr0088 addresses independently reproduced business-reader contention. Four
+private shared-lock helpers preserve the live session/password predicates. Fourteen
+pure readers use them; three mixed commands use them only for inspect, and the
+artwork original guard only for non-execution reads. Four adoption/version helpers
+and the version function change compatibly. Existing mutation guards stay intact.
+Three runtime RLS ALL policies are split into SELECT/shared and INSERT/UPDATE/DELETE
+with their exact original exclusive predicates: nine added policy rows, no new
+table privilege, role, data or fee/control change. Only the new shared guard gets
+EXECUTE for the existing authenticated runtime and auth function owner; three
+internal helpers remain owner-only. Finite catalog bounds increase by four function
+signatures and nine policies, with independently frozen full/compact hashes.
+
+The first frozen workflow failed because those RLS policies still acquired the
+exclusive guard; its logs are retained. After the policy correction, restricted
+migration, exact policy/ACL differences, rollback, all consumer admissions and eight
+concurrent real service readers pass. The readers complete in206–422ms locally
+while shared owner/session/original locks remain held. Runtime deletion, exclusive
+business authorization, session/report writers and in-flight/committed revocation
+are fenced; invalid credentials/foreign owners are denied. Independent saved-row
+and fee digests are unchanged. Populated C source snapshots have separate focused
+regressions; these synthetic timings are not production latency measurements.
+Fourteen affected reader/API test files complete through scoped corrected runs;
+61-file focused typing and Ruff/format pass. Full backend, cross-platform typing
+and CLI are CI-owned. Earlier invocation/bootstrap/catalog-bound failures and
+test-fixture signature failures remain preserved; none is relabeled as a pass.
+
+Production remains SC56. After exact SC57 CI/Live, freeze current controls, close
+admission/claiming, drain and suspend, then atomically migrate within30 minutes.
+Independently verify frozen catalog/ACL/policies and readable-table conservation;
+resume and restore original controls. Precommit failure rolls back; postcommit
+recovery retains compatible SC57 and all sessions/results/fees while safely
+restoring service. Then allow at most two normal same-report reopens and one status
+read within15 minutes, stopping on failure. No model/source/image acquisition.
+Existing migration authority applies. Evidence is under root-role-wait/normal-b-retry/
+saved-reader-diagnostic/verification/password-probe-read, with SC57 in
+saved-read-lock-repair. Task databases are stopped, logs retained, no custom
+network created. Normal hosted acceptance and the new paid B retry remain pending.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,

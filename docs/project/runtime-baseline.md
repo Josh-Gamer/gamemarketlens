@@ -4,19 +4,28 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current code observation — November14,19:25 UTC:** complete CI954-tested
-`1656efb0fe75fadaabbc5e80d79c5b51878764ba` is automatically deployed Live as
-`dep-dbsb8sdbedkc73c0qhng`; readiness204 passed at19:24:47UTC. Saved-reader schema
-admission precedes business row locks under the shared migration barrier.
-The diagnostic distinguishes wrapped password failures without loading optional
-database resources into PDF processes. No schema or control change ran.
-B's normal reopen still returned artwork503: request37d20c14-41b5-47cb-8bde-b93946bb628d,
-4956ms server-side/5313ms browser-side, classified password_revalidation and
-lock_unavailable. Web state completed; PDF state failed. Other saved-content
-reads returned200; no disconnect or cancellation was observed. This proves the
-password preflight lock failure, not the exact blocking transaction or image loss.
-The read-only window closed after that one reopen. Normal reader acceptance
-remains FAILED; SC56 is an offline-verified candidate, not production adoption.
+**Current adoption observation — November14,20:25 UTC:** complete CI955-tested
+`9ed51852466947c025c8563d0a75a6dc3fa25e4c` resumed Live as
+`dep-dbsc5j0n74is739f1e30` after SC56/r6pr0087 migration. Frozen catalog/ACL,
+retained-data conservation and service restoration passed. Readiness204/no-store
+passed at20:23:42UTC; boot01fca4f4f92f41a2a4ba927da016e8ff confirms the worker.
+Independent20:25:02UTC readback restores queue82 accepting/claiming,20 nonterminal,
+6 progressing,1800s wait,20 accepted/minute,3 per owner/minute,30s lease and10-item
+recovery. Cost policy, null global limit, spent878346155, held241572000 and
+assessed16000000 nanoUSD are unchanged; active0/max3. Continuing C and source
+policies, account/session limits, model3/USD2 and PDF16 remain unchanged.
+
+**Reader observation — November14,20:27 UTC:** normal B reopen of the same saved
+Celeste report still returned artwork503, request e17e3efc-ad85-4e47-9945-558b39fcf138.
+Operation451ms/response640ms was classified database/lock_unavailable. Base,
+strategy, news, commercial and presentation reads returned200/no-store; no cancel,
+disconnect or acquisition occurred. The base request separately spent5862ms in TLS.
+The exact hosted blocking transaction remains unknown. The15-minute read-only
+window stopped after this one reopen; no second reopen/status retry ran. SC56's
+freshness-probe repair is adopted, but normal reader acceptance remains FAILED.
+SC57 shared business reads are a separate offline candidate at the
+[C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
+No new paid B retry has started.
 
 **Configuration observation — November14,15:00 UTC:** complete CI949-tested
 `c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as

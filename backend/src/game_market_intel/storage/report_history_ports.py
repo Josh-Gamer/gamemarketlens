@@ -62,7 +62,9 @@ class AuthenticatedAutomaticReportRepository(Protocol):
 
     def read_active(self, report_id: str) -> OwnedAutomaticReportDetail: ...
 
-    def read_active_snapshot(self, report_id: str) -> AutomaticReportReadSnapshot: ...
+    def read_active_snapshot(
+        self, report_id: str, *, shared_read: bool = False
+    ) -> AutomaticReportReadSnapshot: ...
 
     def read_reconciliation_state(
         self,

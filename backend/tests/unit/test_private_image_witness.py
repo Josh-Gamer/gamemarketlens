@@ -153,7 +153,9 @@ def test_recheck_uses_exact_witness_but_new_authorized_transaction(
             unit.commit.assert_not_called()
         for unit, check in zip(units, (False, True), strict=True):
             unit.bound_saved_visual_queries.assert_called_once()
-            unit.automatic_reports.read_active_snapshot.assert_called_once_with(args[1])
+            unit.automatic_reports.read_active_snapshot.assert_called_once_with(
+                args[1], shared_read=True
+            )
             unit.read_saved_image.assert_called_once_with(
                 admission.trial, *args[1:], check
             )

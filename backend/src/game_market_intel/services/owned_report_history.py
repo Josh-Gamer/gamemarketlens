@@ -184,7 +184,9 @@ class OwnedAutomaticReportHistoryService:
         require_report_id(report_id)
         snapshot = self._execute(
             owner_user_id,
-            lambda repository: repository.read_active_snapshot(report_id),
+            lambda repository: repository.read_active_snapshot(
+                report_id, shared_read=True
+            ),
             write=False,
         )
         # Authenticated byte capture and clean rollback/close precede expensive

@@ -439,7 +439,10 @@ def test_original_binding_and_candidate_boundary_remain_distinct(
         )
 
 
-def test_repository_captures_news_once_without_parsing_or_writing() -> None:
+@pytest.mark.parametrize("shared_read", [False, True])
+def test_repository_captures_news_once_without_parsing_or_writing(
+    shared_read: bool,
+) -> None:
     _, snapshot, receipt, _ = saved_case()
     session = MagicMock()
     repository = PostgresqlStrategyRepository(
@@ -457,16 +460,16 @@ def test_repository_captures_news_once_without_parsing_or_writing() -> None:
             StoredNewsStrategySnapshot, "validate", side_effect=AssertionError
         ),
     ):
-        assert repository.read_product_snapshot(receipt.report_id) == (
-            snapshot,
-            receipt,
-        )
+        assert repository.read_product_snapshot(
+            receipt.report_id, shared_read=shared_read
+        ) == (snapshot, receipt)
         sources.assert_called_once_with(
             session,
             receipt.owner_user_id,
             repository._assert_active,
             receipt.report_id,
             snapshot.artifact,
+            shared_read=shared_read,
         )
     session.commit.assert_not_called()
     session.execute.assert_not_called()

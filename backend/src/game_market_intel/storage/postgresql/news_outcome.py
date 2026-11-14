@@ -229,10 +229,14 @@ class PostgresqlNewsOutcomeRepository:
         raw: object,
         seal_value: object,
         completion_value: object,
+        *,
+        shared_read: bool = False,
     ) -> StoredEventSnapshot:
-        attempt = PostgresqlDailyProductRepository(
+        products = PostgresqlDailyProductRepository(
             self._session, self._owner, self._active
-        ).read(context.attempt_id)
+        )
+        read_attempt = products.read_saved if shared_read else products.read
+        attempt = read_attempt(context.attempt_id)
         if not isinstance(raw, (bytes, memoryview)) or attempt is None:
             raise ResearchCostUnavailable()
         if not isinstance(seal_value, dict):
@@ -382,8 +386,8 @@ class PostgresqlNewsOutcomeRepository:
         if context.owner_user_id != self._owner:
             raise ResearchCostUnavailable()
         if version == "news-journal-seal-v1":
-            return self._snapshot(report, context, *row)
-        return self._event_snapshot(report, context, *row)
+            return self._snapshot(report, context, *row, shared_read=True)
+        return self._event_snapshot(report, context, *row, shared_read=True)
 
     def _snapshot(
         self,
@@ -392,10 +396,14 @@ class PostgresqlNewsOutcomeRepository:
         raw: object,
         seal_value: object,
         completion_value: object,
+        *,
+        shared_read: bool = False,
     ) -> StoredNewsSnapshot:
-        attempt = PostgresqlDailyProductRepository(
+        products = PostgresqlDailyProductRepository(
             self._session, self._owner, self._active
-        ).read(context.attempt_id)
+        )
+        read_attempt = products.read_saved if shared_read else products.read
+        attempt = read_attempt(context.attempt_id)
         if not isinstance(raw, (bytes, memoryview)) or attempt is None:
             raise ResearchCostUnavailable()
         seal = NewsJournalSeal.model_validate_json(json.dumps(seal_value))

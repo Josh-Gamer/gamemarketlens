@@ -39,6 +39,9 @@ from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.saved_read_authorization import (
+    require_saved_read_authorization,
+)
 from game_market_intel.storage.report_extension_snapshot import (
     StoredTranslationSnapshot,
 )
@@ -218,6 +221,7 @@ class PostgresqlReportTranslationRepository:
         *,
         language: ReportLanguage | None = None,
         revision: UUID | None = None,
+        shared_read: bool = False,
     ) -> StoredTranslationSnapshot | None:
         """Capture authorized immutable bytes without canonical/reader validation."""
         require_report_id(report_id)
@@ -226,7 +230,12 @@ class PostgresqlReportTranslationRepository:
         ):
             raise ResearchCostUnavailable()
         self._bound()
-        require_transaction_authorization(self._session, self._owner)
+        authorize = (
+            require_saved_read_authorization
+            if shared_read
+            else require_transaction_authorization
+        )
+        authorize(self._session, self._owner)
         statement = (
             "SELECT gmi.read_report_translation(:owner,:report)"
             if language is None
@@ -254,12 +263,18 @@ class PostgresqlReportTranslationRepository:
         language: ReportLanguage,
         *,
         before: UUID | None = None,
+        shared_read: bool = False,
     ) -> tuple[TranslationRevision, ...]:
         require_report_id(report_id)
         if language not in {"en", "zh-CN", "zh-TW"}:
             raise ResearchCostUnavailable()
         self._bound()
-        require_transaction_authorization(self._session, self._owner)
+        authorize = (
+            require_saved_read_authorization
+            if shared_read
+            else require_transaction_authorization
+        )
+        authorize(self._session, self._owner)
         rows = self._session.execute(
             text(
                 "SELECT gmi.list_report_translation_revisions("

@@ -52,7 +52,9 @@ def unit(saved: ModelOwner) -> MagicMock:
     uow.strategy.command.return_value = saved.model
     uow.strategy.read_product_snapshot.return_value = (snapshot(saved), saved.model)
 
-    def capture(report: str) -> Mock:
+    def capture(report: str, *, shared_read: bool) -> Mock:
+        assert shared_read is True
+
         def validate() -> SimpleNamespace:
             uow.rollback.assert_called_once()
             uow.__exit__.assert_called_once()
@@ -80,7 +82,7 @@ def test_service_reads_complete_b_after_execution_expires_without_mutation(
     )
     factory.assert_called_once_with(saved.operation.owner)
     uow.strategy.read_product_snapshot.assert_called_once_with(
-        saved.current.report_id, saved.model.run_id
+        saved.current.report_id, saved.model.run_id, shared_read=True
     )
     assert tuple(
         call.args[0]

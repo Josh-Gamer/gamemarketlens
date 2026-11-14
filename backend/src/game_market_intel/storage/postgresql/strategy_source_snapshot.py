@@ -70,6 +70,8 @@ def capture(
     active: Callable[[], None],
     report: str,
     payload: StoredStrategyPayload,
+    *,
+    shared_read: bool = False,
 ) -> StoredNewsStrategySnapshot:
     lookup = payload.news
     if lookup is None or lookup.context.owner_user_id != owner:
@@ -127,9 +129,9 @@ def capture(
     raw, seal_value, completion_value, comp_raw, comp_value, plan, phases, contents = (
         row
     )
-    attempt = PostgresqlDailyProductRepository(session, owner, active).read(
-        lookup.context.attempt_id
-    )
+    products = PostgresqlDailyProductRepository(session, owner, active)
+    read_attempt = products.read_saved if shared_read else products.read
+    attempt = read_attempt(lookup.context.attempt_id)
     if not isinstance(raw, (bytes, memoryview)) or attempt is None:
         raise ResearchCostUnavailable()
     completion = (

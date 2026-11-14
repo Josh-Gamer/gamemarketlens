@@ -45,7 +45,9 @@ class OwnedNewsService:
 
     def read(self, owner: UUID, report_id: str) -> NewsView:
         with self._factory(owner) as uow:
-            original = uow.automatic_reports.read_active_snapshot(report_id)
+            original = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             stored = uow.news_outcomes.read_report(report_id)
             uow.rollback()
         canonical = original.validate().report_json_bytes

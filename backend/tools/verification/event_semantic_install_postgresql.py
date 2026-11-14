@@ -47,7 +47,15 @@ from tools.verification.offline_isolation import (
 from tools.verification.r6_browser_database import database
 
 
-def verify(resources, output, *, capture, constraint_change=None, added_functions=None):
+def verify(
+    resources,
+    output,
+    *,
+    capture,
+    constraint_change=None,
+    added_functions=None,
+    policy_change=None,
+):
     added_functions = {} if added_functions is None else added_functions
     admin, _runtime, url, roles, *_rest = resources
     migration = create_postgresql_engine(
@@ -122,8 +130,14 @@ def verify(resources, output, *, capture, constraint_change=None, added_function
                     }, key
                 for key in ("relations", "schema", "extra_types", "triggers"):
                     assert current[key] == full[key], key
-                for key in ("tables", "columns", "indexes", "policies"):
+                for key in ("tables", "columns", "indexes"):
                     assert current["catalog"][key] == full["catalog"][key], key
+                if policy_change is None:
+                    assert current["catalog"]["policies"] == full["catalog"]["policies"]
+                else:
+                    policy_change(
+                        full["catalog"]["policies"], current["catalog"]["policies"]
+                    )
                 expected_constraints = full["catalog"]["constraints"]
                 if constraint_change is not None:
                     table, name, before, after = constraint_change

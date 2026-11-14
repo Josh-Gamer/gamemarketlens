@@ -31,7 +31,9 @@ class SavedVisualAdmission:
     ) -> tuple[StoredAutomaticReportSnapshot, OwnedAutomaticReportDetail]:
         with self._factory(owner) as transaction:
             transaction.bound_saved_visual_queries()
-            snapshot = transaction.automatic_reports.read_active_snapshot(report)
+            snapshot = transaction.automatic_reports.read_active_snapshot(
+                report, shared_read=True
+            )
             transaction.rollback()
         return snapshot, snapshot.validate()
 

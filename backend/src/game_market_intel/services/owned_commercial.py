@@ -50,7 +50,9 @@ class OwnedCommercialService:
         self, owner: UUID, report: str
     ) -> tuple[bytes, StoredCommercialReportSnapshot | None]:
         with self._factory(owner) as uow:
-            original = uow.automatic_reports.read_active_snapshot(report)
+            original = uow.automatic_reports.read_active_snapshot(
+                report, shared_read=True
+            )
             stored = uow.commercial_reports.read_report(report)
             uow.rollback()
         canonical = original.validate().report_json_bytes

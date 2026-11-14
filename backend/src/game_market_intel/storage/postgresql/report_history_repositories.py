@@ -55,6 +55,9 @@ from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
 )
+from game_market_intel.storage.postgresql.saved_read_authorization import (
+    require_saved_read_authorization,
+)
 from game_market_intel.storage.report_history_collection_snapshot import (
     StoredReportCapacitySnapshot,
     StoredReportListSnapshot,
@@ -123,8 +126,14 @@ class PostgresqlAutomaticReportRepository:
         report_id: str | None = None,
         active_only: bool = False,
         after: ReportHistoryCursor | None = None,
+        shared_read: bool = False,
     ) -> tuple[_Bundle, ...]:
-        require_transaction_authorization(self._session, self._owner_user_id)
+        authorize = (
+            require_saved_read_authorization
+            if shared_read
+            else require_transaction_authorization
+        )
+        authorize(self._session, self._owner_user_id)
         # LIMIT applies before the LEFT JOIN; missing artifacts remain visible.
         # Metadata and BYTEA use this authorized transaction's snapshot.
         reports = select(_REPORTS).where(
@@ -294,11 +303,15 @@ class PostgresqlAutomaticReportRepository:
         # Compatibility entry for callers that require a complete five-item set.
         return self.list_active_snapshot().validate()
 
-    def read_active_snapshot(self, report_id: str) -> StoredAutomaticReportSnapshot:
+    def read_active_snapshot(
+        self, report_id: str, *, shared_read: bool = False
+    ) -> StoredAutomaticReportSnapshot:
         self._assert_active()
         require_report_id(report_id)
         try:
-            bundles = self._snapshots(report_id=report_id, active_only=True)
+            bundles = self._snapshots(
+                report_id=report_id, active_only=True, shared_read=shared_read
+            )
             if not bundles:
                 raise PersistenceNotFoundError()
             return StoredAutomaticReportSnapshot(*bundles[0], self._owner_user_id)

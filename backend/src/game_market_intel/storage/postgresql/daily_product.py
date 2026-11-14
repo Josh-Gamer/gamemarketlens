@@ -92,8 +92,9 @@ from game_market_intel.storage.postgresql.password_authorization import (
 from game_market_intel.storage.postgresql.product_job_repository import (
     PostgresqlProductJobRepository,
 )
-from game_market_intel.storage.postgresql.product_policy import (
-    validated_product_policy,
+from game_market_intel.storage.postgresql.product_policy import validated_product_policy
+from game_market_intel.storage.postgresql.saved_read_authorization import (
+    require_saved_read_authorization,
 )
 
 _COUNTERS = (
@@ -297,9 +298,21 @@ class PostgresqlDailyProductRepository:
             )
 
     def read(self, attempt_id: UUID) -> ProductAttempt | None:
+        """Existing mutation callers retain exclusive consistency locks."""
         with self._locked():
             existing = self._read(attempt_id)
             return existing[0] if existing is not None else None
+
+    def read_saved(self, attempt_id: UUID) -> ProductAttempt | None:
+        """Capture one journal under shared authorization; no maintenance/write."""
+        self._assert_active()
+        try:
+            admit_product_transaction(self._session)
+            require_saved_read_authorization(self._session, self._owner)
+            existing = self._read(attempt_id)
+            return existing[0] if existing is not None else None
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
 
     def reserve(
         self,
@@ -345,6 +358,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v54-commercial-regeneration",
                     "gml-security-v55-root-wait",
                     "gml-security-v56-password-probe",
+                    "gml-security-v57-saved-read-locks",
                 }
             ):
                 raise PersistenceValidationError()
@@ -472,6 +486,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v54-commercial-regeneration",
             "gml-security-v55-root-wait",
             "gml-security-v56-password-probe",
+            "gml-security-v57-saved-read-locks",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -645,6 +660,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v54-commercial-regeneration",
                         "gml-security-v55-root-wait",
                         "gml-security-v56-password-probe",
+                        "gml-security-v57-saved-read-locks",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -844,6 +860,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v54-commercial-regeneration",
                     "gml-security-v55-root-wait",
                     "gml-security-v56-password-probe",
+                    "gml-security-v57-saved-read-locks",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -982,6 +999,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v54-commercial-regeneration",
             "gml-security-v55-root-wait",
             "gml-security-v56-password-probe",
+            "gml-security-v57-saved-read-locks",
         }:
             return None
         return self._product_change(

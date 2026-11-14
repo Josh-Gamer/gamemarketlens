@@ -73,7 +73,9 @@ class PrivateVisualAdmission(SavedVisualAdmission):
             return ArtworkStatus(state="unavailable", can_prepare=False)
         with self._factory(owner) as transaction:
             transaction.bound_saved_visual_queries()
-            current = transaction.automatic_reports.read_active_snapshot(report)
+            current = transaction.automatic_reports.read_active_snapshot(
+                report, shared_read=True
+            )
             if not snapshot.unchanged(current):
                 return ArtworkStatus(state="unavailable", can_prepare=False)
             result = transaction.read_artwork_status(
@@ -106,7 +108,9 @@ class PrivateVisualAdmission(SavedVisualAdmission):
             try:
                 with self._factory(owner) as transaction:
                     transaction.bound_saved_visual_queries()
-                    current = transaction.automatic_reports.read_active_snapshot(report)
+                    current = transaction.automatic_reports.read_active_snapshot(
+                        report, shared_read=True
+                    )
                     if snapshot is not None and not snapshot.unchanged(current):
                         clear()
                         return SavedImageSnapshot("changed")

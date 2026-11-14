@@ -684,12 +684,16 @@ Windows tests and4 isolated Linux import/PDF checks pass with unchanged resource
 limits. Corrected complete CI954 and automatic Live1656efb0/readiness204 pass.
 B's normal reopen still failed artwork status with an allowlisted
 password_revalidation/lock_unavailable cause; the exact blocker was not captured.
-SC56/r6pr0087 now separates the non-authorizing freshness probe from business row
-locks. Isolated migration/ACL/conservation/rollback, restricted consumer admission
-and revocation-race checks pass, as do248 focused tests and static/typing checks.
-Business guards, observation expiry, fees and controls remain unchanged. Material
-CI, production migration and normal same-report readback remain pending; the
-source owner retains the exact six-function/one-internal-helper scope and failures.
+SC56/r6pr0087 freshness-probe repair passed complete CI955, production migration,
+independent readback and original service/admission restoration. The next normal
+B reopen still failed artwork status with database/lock_unavailable; its actual
+hosted holder remains unknown. That reader window stopped. SC57/r6sr0088 now
+separates shared saved reads from exclusive mutations, including the three runtime
+RLS policies missed by the first component proof. Frozen restricted migration,
+consumer admissions, eight simultaneous service readers, mutation/revocation
+fences and unchanged saved-row/fee digests pass offline. Earlier failed workflow
+and fixture checks remain preserved at the source owner. Complete material CI,
+SC57 production adoption and normal same-report acceptance remain pending.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse

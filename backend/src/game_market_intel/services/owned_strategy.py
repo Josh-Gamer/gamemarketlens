@@ -251,14 +251,16 @@ class OwnedStrategyService:
         self, owner: UUID, report_id: str, *, run_id: UUID | None = None
     ) -> StrategyView:
         with self._factory(owner) as uow:
-            original = uow.automatic_reports.read_active_snapshot(report_id)
+            original = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             latest = uow.strategy.command(report_id, None, "inspect")
             # read_strategy joins the same owner/report's attempts. With no
             # attempt, no saved payload can be selected. The current authorized
             # transaction fences that owner until rollback; avoid extra queries
             # holding this lock on historical reports with no strategic work.
             stored = (
-                uow.strategy.read_product_snapshot(report_id, run_id)
+                uow.strategy.read_product_snapshot(report_id, run_id, shared_read=True)
                 if latest is not None
                 else None
             )
@@ -267,7 +269,9 @@ class OwnedStrategyService:
                 for selected in stored[0].reports:
                     if selected not in originals:
                         originals[selected] = (
-                            uow.automatic_reports.read_active_snapshot(selected)
+                            uow.automatic_reports.read_active_snapshot(
+                                selected, shared_read=True
+                            )
                         )
             uow.rollback()
         canonical = original.validate().report_json_bytes

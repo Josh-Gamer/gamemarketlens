@@ -80,6 +80,9 @@ from game_market_intel.storage.postgresql.model_risk_errors import (
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.saved_read_authorization import (
+    require_saved_read_authorization,
+)
 from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 from game_market_intel.storage.postgresql.strategy_source_snapshot import (
     capture as capture_news_sources,
@@ -513,13 +516,20 @@ class PostgresqlStrategyRepository:
             raise ResearchCostUnavailable()
         return receipt
 
-    def read_collection_bytes(self, report_id: str, run_id: UUID) -> bytes | None:
+    def read_collection_bytes(
+        self, report_id: str, run_id: UUID, *, shared_read: bool = False
+    ) -> bytes | None:
         """Capture bounded bytes; validate their model after closing the transaction."""
         require_report_id(report_id)
         if type(run_id) is not UUID or not run_id.int:
             raise ResearchCostUnavailable()
         self._bound()
-        require_transaction_authorization(self._session, self._owner)
+        authorize = (
+            require_saved_read_authorization
+            if shared_read
+            else require_transaction_authorization
+        )
+        authorize(self._session, self._owner)
         value = self._session.execute(
             text("SELECT gmi.read_competition_collection(:owner,:report,:run)"),
             {"owner": self._owner, "report": report_id, "run": run_id},
@@ -559,7 +569,7 @@ class PostgresqlStrategyRepository:
         )
 
     def read_product_snapshot(
-        self, report_id: str, run_id: UUID | None = None
+        self, report_id: str, run_id: UUID | None = None, *, shared_read: bool = False
     ) -> (
         tuple[
             StoredStrategyPayload
@@ -570,7 +580,7 @@ class PostgresqlStrategyRepository:
         | None
     ):
         """Capture only applicable journals; historical A/B needs no C tables."""
-        selected = self.read_snapshot(report_id, run_id)
+        selected = self.read_snapshot(report_id, run_id, shared_read=shared_read)
         if selected is None:
             return None
         payload, model = selected
@@ -585,20 +595,23 @@ class PostgresqlStrategyRepository:
                     self._assert_active,
                     report_id,
                     payload,
+                    shared_read=shared_read,
                 ),
                 model,
             )
         collection = (
-            self._read_competition_snapshot(report_id, payload)
+            self._read_competition_snapshot(report_id, payload, shared_read=shared_read)
             if payload.competition
             else None
         )
         return (collection if collection is not None else payload), model
 
     def _read_competition_snapshot(
-        self, report_id: str, payload: StoredStrategyPayload
+        self, report_id: str, payload: StoredStrategyPayload, *, shared_read: bool
     ) -> StoredCompetitionSnapshot:
-        raw = self.read_collection_bytes(report_id, payload.selected)
+        raw = self.read_collection_bytes(
+            report_id, payload.selected, shared_read=shared_read
+        )
         value = self._session.execute(
             text("SELECT gmi.read_competition_publication(:owner,:report,:run)"),
             {"owner": self._owner, "report": report_id, "run": payload.selected},
@@ -616,11 +629,16 @@ class PostgresqlStrategyRepository:
         return payload.validate(report_id, receipt), receipt
 
     def read_snapshot(
-        self, report_id: str, run_id: UUID | None = None
+        self, report_id: str, run_id: UUID | None = None, *, shared_read: bool = False
     ) -> tuple[StoredStrategyPayload, StrategyReceipt] | None:
         require_report_id(report_id)
         self._bound()
-        require_transaction_authorization(self._session, self._owner)
+        authorize = (
+            require_saved_read_authorization
+            if shared_read
+            else require_transaction_authorization
+        )
+        authorize(self._session, self._owner)
         payload = self._session.execute(
             text("SELECT gmi.read_strategy(:owner,:report,:run)"),
             {"owner": self._owner, "report": report_id, "run": run_id},

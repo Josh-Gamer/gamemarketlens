@@ -56,12 +56,13 @@ def test_repository_and_owned_service_read_exact_version_after_transaction(
     with patch(
         "game_market_intel.storage.postgresql.news_outcome.PostgresqlDailyProductRepository"
     ) as ledger:
-        ledger.return_value.read.return_value = snapshot.attempt
+        ledger.return_value.read_saved.return_value = snapshot.attempt
         detached = PostgresqlNewsOutcomeRepository(
             session, snapshot.owner, Mock()
         ).read_report(snapshot.report_id)
     assert detached == snapshot
-    ledger.return_value.read.assert_called_once_with(snapshot.context.attempt_id)
+    ledger.return_value.read_saved.assert_called_once_with(snapshot.context.attempt_id)
+    ledger.return_value.read.assert_not_called()
     query = session.execute.call_args
     assert query.args[1] == {"owner": snapshot.owner, "report": snapshot.report_id}
     uow = MagicMock()
@@ -129,7 +130,7 @@ def test_legacy_repository_and_projection_remain_exact() -> None:
     with patch(
         "game_market_intel.storage.postgresql.news_outcome.PostgresqlDailyProductRepository"
     ) as ledger:
-        ledger.return_value.read.return_value = snapshot.attempt
+        ledger.return_value.read_saved.return_value = snapshot.attempt
         assert (
             PostgresqlNewsOutcomeRepository(
                 session, snapshot.owner, Mock()

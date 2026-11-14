@@ -45,6 +45,9 @@ ARTWORK_AUTHENTICATED_FUNCTIONS = VISUAL_AUTHENTICATED_FUNCTIONS | {
 ARTWORK_CATALOG_SHA256 = (
     "36f361807dfe5ddbea28e53cd01ff688ff2643d715deb6c2a3fb6609d441b4b3"
 )
+SAVED_READ_ARTWORK_SHA256 = (
+    "46712eb8aff36bffa9c2a866bb6d5b1ece00dc293ef34b83384bfca82102e706"
+)
 ARTWORK_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 14, 22, 3, 2, 9)._asdict())
 
 
@@ -89,12 +92,18 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v54-commercial-regeneration'::text",
         "SELECT 'gml-security-v55-root-wait'::text",
         "SELECT 'gml-security-v56-password-probe'::text",
+        "SELECT 'gml-security-v57-saved-read-locks'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
             {"tables": [VISUAL_TABLE], "functions": sorted(ARTWORK_FUNCTIONS)},
         ).scalar_one()
-        if catalog_fingerprint(snapshot) != ARTWORK_CATALOG_SHA256:
+        expected = (
+            SAVED_READ_ARTWORK_SHA256
+            if marker.strip() == "SELECT 'gml-security-v57-saved-read-locks'::text"
+            else ARTWORK_CATALOG_SHA256
+        )
+        if catalog_fingerprint(snapshot) != expected:
             raise ValueError("Saved visual catalog unavailable.")
         return
     digest = catalog_fingerprint(visual_catalog_snapshot(connection))

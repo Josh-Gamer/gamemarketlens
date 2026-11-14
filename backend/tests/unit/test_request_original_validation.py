@@ -66,7 +66,9 @@ def test_identical_original_reuses_validation_after_each_fresh_closed_read() -> 
             unit.rollback.assert_called_once()
             unit.__exit__.assert_called_once()
             unit.commit.assert_not_called()
-            unit.automatic_reports.read_active_snapshot.assert_called_once_with(REPORT)
+            unit.automatic_reports.read_active_snapshot.assert_called_once_with(
+                REPORT, shared_read=True
+            )
 
 
 @pytest.mark.parametrize("failure", ["authorization", "rollback", "close"])

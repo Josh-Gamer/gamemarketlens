@@ -180,7 +180,9 @@ def test_existing_strategy_attempt_never_skips_saved_payload(original: bytes) ->
     value.strategy.command.return_value = latest
     value.strategy.read_product_snapshot.return_value = (payload, receipt)
     view = OwnedStrategyService(MagicMock(return_value=value)).read(OWNER, report)
-    value.strategy.read_product_snapshot.assert_called_once_with(report, None)
+    value.strategy.read_product_snapshot.assert_called_once_with(
+        report, None, shared_read=True
+    )
     assert view.saved is saved and view.saved_receipt is receipt
     assert view.latest_attempt is latest
 

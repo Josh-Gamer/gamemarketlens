@@ -22,11 +22,13 @@ else:
 @pytest.mark.parametrize("commercial", [False, True])
 @pytest.mark.parametrize("competition", [False, True])
 @pytest.mark.parametrize("fault", [None, "seal", "owner", "missing_phase"])
+@pytest.mark.parametrize("shared_read", [False, True])
 def test_owned_capture_matches_independent_snapshot_or_refuses(
     monkeypatch: pytest.MonkeyPatch,
     commercial: bool,
     competition: bool,
     fault: str | None,
+    shared_read: bool,
 ) -> None:
     if fault == "missing_phase" and not commercial:
         pytest.skip("C-only custody has no commercial phase inventory.")
@@ -67,15 +69,37 @@ def test_owned_capture_matches_independent_snapshot_or_refuses(
         "game_market_intel.storage.postgresql.strategy_source_snapshot."
         "PostgresqlDailyProductRepository"
     ) as daily:
-        daily.return_value.read.return_value = news.attempt
+        selected = (
+            daily.return_value.read_saved if shared_read else daily.return_value.read
+        )
+        unselected = (
+            daily.return_value.read if shared_read else daily.return_value.read_saved
+        )
+        selected.return_value = news.attempt
         if fault is not None:
             with pytest.raises((ValueError, ResearchCostUnavailable)):
-                capture(session, owner, active, receipt.report_id, expected.artifact)
+                capture(
+                    session,
+                    owner,
+                    active,
+                    receipt.report_id,
+                    expected.artifact,
+                    shared_read=shared_read,
+                )
         else:
             assert (
-                capture(session, owner, active, receipt.report_id, expected.artifact)
+                capture(
+                    session,
+                    owner,
+                    active,
+                    receipt.report_id,
+                    expected.artifact,
+                    shared_read=shared_read,
+                )
                 == expected
             )
+            selected.assert_called_once_with(news.context.attempt_id)
+            unselected.assert_not_called()
             statement = str(session.execute.call_args.args[0])
             assert ("read_saved_gamalytic_phases" in statement) is commercial
             assert ("read_competition_collection" in statement) is competition

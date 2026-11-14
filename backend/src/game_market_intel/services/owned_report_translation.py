@@ -227,9 +227,11 @@ class OwnedReportTranslationService:
     def read(self, owner: UUID, report_id: str) -> TranslationView:
         """Read-only reconciliation; never reserve, dispatch or retry."""
         with self._factory(owner) as uow:
-            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            captured = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             stored = uow.report_translation.command(report_id, None, "inspect")
-            payload = uow.report_translation.read_snapshot(report_id)
+            payload = uow.report_translation.read_snapshot(report_id, shared_read=True)
             uow.rollback()
         canonical = captured.validate().report_json_bytes
         original = JointReportExport.model_validate_json(canonical)
@@ -254,7 +256,9 @@ class OwnedReportTranslationService:
 
     def read_initial(self, owner: UUID, report_id: str) -> TranslationView:
         with self._factory(owner) as uow:
-            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            captured = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             uow.rollback()
         canonical = captured.validate().report_json_bytes
         original = JointReportExport.model_validate_json(canonical)
@@ -272,12 +276,14 @@ class OwnedReportTranslationService:
     ) -> TranslationView:
         """Capture one consistent read, then validate after rollback and close."""
         with self._factory(owner) as uow:
-            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            captured = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             latest = uow.report_translation.command(
                 report_id, None, "inspect", language=language
             )
             payload = uow.report_translation.read_snapshot(
-                report_id, language=language, revision=revision
+                report_id, language=language, revision=revision, shared_read=True
             )
             attempt = latest.receipt if latest is not None else None
             recorded = (
@@ -293,7 +299,10 @@ class OwnedReportTranslationService:
                     payload
                     if payload is not None and payload.attempt_id == attempt.attempt_id
                     else uow.report_translation.read_snapshot(
-                        report_id, language=language, revision=attempt.attempt_id
+                        report_id,
+                        language=language,
+                        revision=attempt.attempt_id,
+                        shared_read=True,
                     )
                 )
             active = uow.report_translation.command(report_id, None, "inspect")
@@ -361,9 +370,11 @@ class OwnedReportTranslationService:
         before: UUID | None = None,
     ) -> tuple[TranslationRevision, ...]:
         with self._factory(owner) as uow:
-            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            captured = uow.automatic_reports.read_active_snapshot(
+                report_id, shared_read=True
+            )
             revisions = uow.report_translation.revisions(
-                report_id, language, before=before
+                report_id, language, before=before, shared_read=True
             )
             uow.rollback()
         captured.validate()
