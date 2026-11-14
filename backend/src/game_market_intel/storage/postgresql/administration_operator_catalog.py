@@ -24,6 +24,7 @@ from game_market_intel.storage.postgresql import (
     news_recovery_catalog,
     official_web_wait_catalog,
     ordinary_research_catalog,
+    password_probe_catalog,
     product_expiry_recovery_catalog,
     product_outcome_catalog,
     product_queue_catalog,
@@ -72,6 +73,7 @@ def admit_operator_administration_catalog(
     event_semantics: bool = False,
     commercial_regeneration: bool = False,
     root_wait: bool = False,
+    password_probe: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -106,12 +108,16 @@ def admit_operator_administration_catalog(
                 event_semantics,
                 commercial_regeneration,
                 root_wait,
+                password_probe,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if root_wait:
+    if password_probe:
+        catalog = official_web_wait_catalog
+        expected = password_probe_catalog.PASSWORD_PROBE_SHA256
+    elif root_wait:
         catalog = official_web_wait_catalog
         expected = root_wait_catalog.ROOT_WAIT_SHA256
     elif commercial_regeneration:

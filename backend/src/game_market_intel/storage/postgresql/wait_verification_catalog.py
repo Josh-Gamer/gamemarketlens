@@ -33,6 +33,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         commercial_regeneration_catalog,
         event_semantic_catalog,
         news_recovery_catalog,
+        password_probe_catalog,
         root_wait_catalog,
         strategic_wait_catalog,
     )
@@ -47,7 +48,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == root_wait_catalog.CONTRACT:
+    if profile == password_probe_catalog.CONTRACT:
+        password_probe_catalog.admit_password_probe_catalog(connection)
+    elif profile == root_wait_catalog.CONTRACT:
         root_wait_catalog.admit_root_wait_catalog(connection)
     elif profile == commercial_regeneration_catalog.CONTRACT:
         commercial_regeneration_catalog.admit_commercial_regeneration_catalog(

@@ -4,16 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current code observation — November14,18:08 UTC:** complete CI952-tested
-`595662fd5bb517696f7d290cda4e099c3182474e` is automatically deployed Live as
-`dep-dbsa0majnfac73c28ac0`; readiness204 passed. Saved-reader schema admission
-now precedes account/session row locking while retaining the shared migration
-barrier and live authorization. The cancelled CI951 candidate was not deployed.
-No migration or control change ran. B reauthenticated; the18:12UTC normal reopen
-still returned artwork503 (5547ms server-side,21252ms browser-side). Strategy and
-commercial reads returned200 in7598/11707ms server-side. An isolated explicit
-status check recovered both saved image states. Reader acceptance remains FAILED;
-code/health acceptance and that isolated recovery do not close the concurrency gap.
+**Current code observation — November14,19:25 UTC:** complete CI954-tested
+`1656efb0fe75fadaabbc5e80d79c5b51878764ba` is automatically deployed Live as
+`dep-dbsb8sdbedkc73c0qhng`; readiness204 passed at19:24:47UTC. Saved-reader schema
+admission precedes business row locks under the shared migration barrier.
+The diagnostic distinguishes wrapped password failures without loading optional
+database resources into PDF processes. No schema or control change ran.
+B's normal reopen still returned artwork503: request37d20c14-41b5-47cb-8bde-b93946bb628d,
+4956ms server-side/5313ms browser-side, classified password_revalidation and
+lock_unavailable. Web state completed; PDF state failed. Other saved-content
+reads returned200; no disconnect or cancellation was observed. This proves the
+password preflight lock failure, not the exact blocking transaction or image loss.
+The read-only window closed after that one reopen. Normal reader acceptance
+remains FAILED; SC56 is an offline-verified candidate, not production adoption.
 
 **Configuration observation — November14,15:00 UTC:** complete CI949-tested
 `c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as

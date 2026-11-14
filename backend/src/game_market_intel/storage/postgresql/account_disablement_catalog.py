@@ -96,6 +96,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v53-event-semantics",
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
+        "gml-security-v56-password-probe",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

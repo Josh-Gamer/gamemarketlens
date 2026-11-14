@@ -109,6 +109,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v53-event-semantics", ()),
     ("gml-security-v54-commercial-regeneration", ()),
     ("gml-security-v55-root-wait", ()),
+    ("gml-security-v56-password-probe", ()),
 )
 
 

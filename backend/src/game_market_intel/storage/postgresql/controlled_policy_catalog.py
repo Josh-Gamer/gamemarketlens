@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v55-root-wait":
+    if profile == "gml-security-v56-password-probe":
+        from game_market_intel.storage.postgresql import password_probe_catalog
+
+        password_probe_catalog.admit_password_probe_catalog(connection)
+    elif profile == "gml-security-v55-root-wait":
         from game_market_intel.storage.postgresql import root_wait_catalog
 
         root_wait_catalog.admit_root_wait_catalog(connection)

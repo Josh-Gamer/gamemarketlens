@@ -681,8 +681,15 @@ response, authorization or time limits. CI953 failed because the diagnostic
 import loaded database resources; two PDF resource cases also failed. It was not
 deployed. The correction recognizes already-loaded error types;35 affected
 Windows tests and4 isolated Linux import/PDF checks pass with unchanged resource
-limits. Corrected complete CI and normal hosted readback remain pending; the
-original failures remain preserved. Do not repeat migration.
+limits. Corrected complete CI954 and automatic Live1656efb0/readiness204 pass.
+B's normal reopen still failed artwork status with an allowlisted
+password_revalidation/lock_unavailable cause; the exact blocker was not captured.
+SC56/r6pr0087 now separates the non-authorizing freshness probe from business row
+locks. Isolated migration/ACL/conservation/rollback, restricted consumer admission
+and revocation-race checks pass, as do248 focused tests and static/typing checks.
+Business guards, observation expiry, fees and controls remain unchanged. Material
+CI, production migration and normal same-report readback remain pending; the
+source owner retains the exact six-function/one-internal-helper scope and failures.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse

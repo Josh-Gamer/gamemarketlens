@@ -107,6 +107,7 @@ def admit_administration_principal(
         "gml-security-v53-event-semantics",
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
+        "gml-security-v56-password-probe",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -138,6 +139,7 @@ def admit_administration_principal(
         "gml-security-v53-event-semantics",
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
+        "gml-security-v56-password-probe",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     identity = connection.execute(

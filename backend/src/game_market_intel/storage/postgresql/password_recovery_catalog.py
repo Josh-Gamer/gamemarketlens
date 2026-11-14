@@ -170,6 +170,7 @@ def password_catalog_snapshot(
         "gml-security-v53-event-semantics",
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
+        "gml-security-v56-password-probe",
     }:
         from game_market_intel.storage.postgresql.official_web_wait_catalog import (
             web_wait_snapshot,
@@ -488,7 +489,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v55-root-wait":
+    if revision == "gml-security-v56-password-probe":
+        from game_market_intel.storage.postgresql import password_probe_catalog
+
+        password_probe_catalog.admit_password_probe_catalog(connection)
+        return
+    elif revision == "gml-security-v55-root-wait":
         from game_market_intel.storage.postgresql import root_wait_catalog
 
         root_wait_catalog.admit_root_wait_catalog(connection)

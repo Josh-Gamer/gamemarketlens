@@ -344,6 +344,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v53-event-semantics",
                     "gml-security-v54-commercial-regeneration",
                     "gml-security-v55-root-wait",
+                    "gml-security-v56-password-probe",
                 }
             ):
                 raise PersistenceValidationError()
@@ -470,6 +471,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v53-event-semantics",
             "gml-security-v54-commercial-regeneration",
             "gml-security-v55-root-wait",
+            "gml-security-v56-password-probe",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -642,6 +644,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v53-event-semantics",
                         "gml-security-v54-commercial-regeneration",
                         "gml-security-v55-root-wait",
+                        "gml-security-v56-password-probe",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -840,6 +843,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v53-event-semantics",
                     "gml-security-v54-commercial-regeneration",
                     "gml-security-v55-root-wait",
+                    "gml-security-v56-password-probe",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -977,6 +981,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v53-event-semantics",
             "gml-security-v54-commercial-regeneration",
             "gml-security-v55-root-wait",
+            "gml-security-v56-password-probe",
         }:
             return None
         return self._product_change(

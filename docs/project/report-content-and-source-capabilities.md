@@ -3435,13 +3435,48 @@ new import-isolation check pass. PDF limits remain unchanged; the exact cause of
 the earlier worker exit is not separately attributed. Focused typing and Ruff
 pass after correcting an optional-exception annotation. The Linux orchestration
 timed out, but the same container was observed through4 passes/exit0 without a
-test restart. Complete corrected CI and hosted diagnosis remain pending. Original
-CI, local invocation/type/format and orchestration failures remain preserved. The
-original503 cause remains unproved.
-Failure receipts include an over-capacity synthetic fixture, mismatched SQL
-observer, incomplete first candidate and corrected checks; all are retained under
-root-role-wait/normal-b-retry/saved-reader-diagnostic. Task containers are removed,
-logs retained, no network created. No live generation/acquisition ran.
+test restart. Corrected complete CI954 passed21,213 tests/4 existing skips,
+full Linux/win32 typing and canonical CLI; automatic Live1656efb0 and readiness204
+passed. Its normal B reopen still failed artwork status. Finite diagnostics
+identified password_revalidation/lock_unavailable in the PDF state read, after the
+Web state completed. The exact blocker remains unknown. The runtime baseline owns
+request/timing/deployment facts; the bounded reader window stopped on this failure.
+All prior CI, invocation, fixture, type/format and orchestration failures remain.
+
+The SC56/r6pr0087 repair removes row locks only from the non-authorizing freshness
+probe. Its internal clone retains the admitted account/session/cutoff predicates;
+the original business/session guards remain byte-identical and lock again before
+protected data access. Shared migration/tenant barriers, stale-observation claim,
+provider checks, timeouts, quotas and fees are unchanged. Exact migration scope is
+six existing functions (three adoption helpers, transition_research_session_policy,
+check_password_revalidation and security_contract_version) and one new internal
+password_session_probe_basis helper. No login role or business grant is added.
+Frozen full/compact hashes and every ACL are independently checked. The catalog
+reader's finite function bounds increase by one solely for that internal helper.
+
+The isolated baseline reproduces55P03 at1007ms for held account and session rows;
+the probe-only repair returns fresh in6/5ms. The separately frozen restricted
+migration repeats these cases in13/5ms. Business reads still refuse held locks,
+invalid credentials, cross-owner sessions, expired independent observation and a
+revocation in flight/after commit. All consumer profiles, full/compact parity,
+retained data, active-work refusal and exact precommit rollback pass.248 affected
+unit cases,43-file Ruff/format and25-file focused typing pass. A lost tool-output
+result is not counted; its bounded rerun retained the complete result. Full CI is
+CI-owned. These are scoped offline proofs, not hosted reader acceptance.
+
+Before production: wait for exact material CI/Live, freeze SC55 predecessor and
+current controls, stop new admission/claiming, drain work, suspend the existing
+service, then run the atomic restricted migration in a30-minute window. Independently
+read back the frozen catalog/ACL and readable-table conservation before resume;
+restore exactly the original admission/settings. Precommit failure rolls back;
+postcommit recovery retains compatible SC56 and all sessions/results/fees, closes
+admission/claiming as needed and safely restores service. After health passes,
+reopen the same saved B report at most twice plus one explicit status check within
+15 minutes; stop on failure. No model/source/image acquisition or paid retry.
+Existing migration authority applies; actual production adoption remains pending.
+Evidence is kept under root-role-wait/normal-b-retry/saved-reader-diagnostic,
+with this repair in verification/password-probe-read. Task databases are stopped,
+logs retained; no network was created. Original failures are not erased.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,

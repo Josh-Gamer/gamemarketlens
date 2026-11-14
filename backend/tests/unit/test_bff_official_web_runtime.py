@@ -238,4 +238,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v53-event-semantics",
         "gml-security-v54-commercial-regeneration",
         "gml-security-v55-root-wait",
+        "gml-security-v56-password-probe",
     }

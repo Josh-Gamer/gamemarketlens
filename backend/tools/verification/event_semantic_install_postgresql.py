@@ -47,7 +47,8 @@ from tools.verification.offline_isolation import (
 from tools.verification.r6_browser_database import database
 
 
-def verify(resources, output, *, capture, constraint_change=None):
+def verify(resources, output, *, capture, constraint_change=None, added_functions=None):
+    added_functions = {} if added_functions is None else added_functions
     admin, _runtime, url, roles, *_rest = resources
     migration = create_postgresql_engine(
         pg._role_specific_url(url, pg._principal(roles, "migration"))
@@ -91,7 +92,14 @@ def verify(resources, output, *, capture, constraint_change=None):
                 current = web_wait_snapshot(connection)
                 compact = web_wait_snapshot(connection, compact=True)
                 verify_parity(connection, current, compact)
-                assert functions.keys() == observed.keys()
+                assert observed.keys() == functions.keys() | added_functions.keys()
+                assert not functions.keys() & added_functions.keys()
+                for key, expected in added_functions.items():
+                    assert {
+                        field: value
+                        for field, value in observed[key].items()
+                        if field != "definition"
+                    } == expected, key
                 changed = {
                     key
                     for key in functions
@@ -184,6 +192,7 @@ def verify(resources, output, *, capture, constraint_change=None):
             full=catalog_fingerprint(current),
             compact=catalog_fingerprint(compact),
             changed_functions=sorted(changed),
+            added_functions=sorted(added_functions),
             active_migration_refused=True,
             rollback_exact=True,
             raw_compact_parity=True,
