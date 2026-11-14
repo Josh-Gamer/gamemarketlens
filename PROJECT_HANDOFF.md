@@ -663,8 +663,11 @@ retry ebc9c561 failed during commercial preparation before supplier dispatch.
 SC54 repairs the reproduced parent-custody mismatch. Migration/consumer/expiry
 and final parent-to-child worker checks pass; an earlier translation failure
 and intermittent renewal lock warnings remain unexplained, not repaired by this
-change. Production migration and further paid retry have not started. Finish
-delivery before a new scoped retry; preserve the closed failed windows.
+change. Material d5d66e4c is pushed; CI943 is not yet accepted. A follow-up
+corrects ten legacy migration-head tests while retaining every historical edge;
+63 affected cases, typing and the exact maintenance-window rehearsal pass.
+Production migration and further paid retry have not started. Finish delivery
+before a new scoped retry; preserve the closed failed windows.
 Do not conflate identity matching,
 correct source skip, the earlier strategic in-progress timeout or safe closure
 with full C acceptance. Keep account/request/execution and fee recovery guards.

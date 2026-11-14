@@ -3251,8 +3251,16 @@ status; a separate run stopped at translation after settlement. Its root cause
 was not retained. The final run still logged one users-row renewal lock timeout,
 but no worker failure or duplicate dispatch. Preserve both as unexplained
 reliability evidence, not a zero-error/reliability claim or a consequence of the
-parent repair. No CI/deployment/production SC54 pass is claimed.
-Receipts are under pdf-reader-follow-up/provider-queue-retry. Production remains
+parent repair. The initial material commit d5d66e4c reached CI943. A follow-up
+found ten predecessor tests still naming SC53 as the graph head; exact SC54/85-
+revision assertions now pass63 affected cases, retaining every historical edge
+and immutable hash. The original focused count failure and an accidentally
+unscoped local command (terminated, no acceptance claimed) remain recorded.
+Ten-file lint/format and corrected source-path typing pass. The exact maintenance
+window also passes23 guard cases and isolated rollback/commit/106-table
+conservation with nonzero held/assessed sentinels; those are artificial counters,
+not a supplier accounting workflow. No CI/deployment/production SC54 pass is
+claimed. Receipts are under pdf-reader-follow-up/provider-queue-retry. Production remains
 SC53 with the original controls; no additional paid request has been sent.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
