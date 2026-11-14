@@ -3303,7 +3303,31 @@ Fixture failures (wrong stage policy, advancing time before initial enqueue and
 using a fresh-cluster check on a populated fixture), the missing-ID unit fixture,
 wrong preflight distribution name and incomplete typing paths remain evidence,
 not product failures or passed runs. Corrected checks resolve their exact scopes.
-New material CI/deployment and independent production settlement remain pending.
+Complete CI945 passes21129 tests/4 skips, both typing targets and the CLI. The
+470b0fa3 repair deployed automatically; the runtime baseline owns Live/startup
+and11:26UTC readback. The newer automatic recovery still has3 issued checks and
+its unchanged fourth check due12:27:53UTC; no settlement is claimed yet. The
+earlier queued response, original task failures and counters are preserved.
+
+A bounded follow-up repairs two diagnostic gaps: successful GETs formerly
+retained the POST request ID and had no HTTP status, and the first queued-to-
+in_progress observation was omitted. The adapter now emits that first progress
+observation once, records each observed transport's own bounded HTTP references,
+and clears them before a failed GET. Observation time is not a provider-internal
+start time. No poll/POST limit, timeout, model, schema, fee or publication change.
+Sixty focused cases and four installed-SDK mock cases pass, including repeated
+progress, observation-write/sink failure, foreign response and GET timeout;
+five-file Ruff and seven-file focused typing pass. The old fake HTTP response
+lacked status_code; it and the verifier's mixed type-import paths were corrected,
+with failures retained. No live call was made. Material CI/deployment for this
+follow-up remain pending. Its receipts are in the same set under
+poll-observation-follow-up. Root deadline analysis remains separate: acquisition
+and both root roles share240s, while the cost client starts its270s clock before
+source work, the model permit is300s and the root phase reserves630s including
+330s queue/30s completion. A safe successor must coordinate these clocks, session
+coverage and later-phase reserves; raising only the poll timeout cannot resolve
+the demonstrated373s response. No successor values are adopted by this diagnosis.
+
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,
 logs retained, and no Docker network was created.

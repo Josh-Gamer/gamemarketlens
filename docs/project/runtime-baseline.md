@@ -4,9 +4,10 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current observation — November14,10:34 UTC:** complete CI944-tested
-`f19e0c21f19b7afea9f40fd57676c04d99c0e6d2` is Live after service resume as
-`dep-dbs36ou7bikc73efmplg`; readiness204/no-store was read at10:12UTC.
+**Current observation — November14,11:26 UTC:** complete CI945-tested
+`470b0fa36ce1b8f09d36779be4bcf0c951c890f8` is automatically Live as
+`dep-dbs48vuq1p3s73echlo0`. Readiness204/no-store passed at11:25UTC; startup
+boot21f0da1c348d4ba3811edfbffe5dbc74 confirms the actual durable queue worker.
 SC54/r6cr0085 is adopted. Frozen catalog and106 readable-table conservation
 passed;29 RLS-restricted tables remain explicitly outside that digest proof.
 Original admission was restored at10:15UTC: queue78 accepts/claims20 nonterminal/
@@ -26,8 +27,11 @@ released; actual unknown fees were not cleared. The acceptance window is closed.
 Independent provider reads at10:41UTC show the earlier response still queued,
 while the newer response completed at10:30:07UTC,373 seconds after creation.
 Its local observer had ended at239060ms with status in_progress. A subsequent
-automatic fee recovery failed to commit; canonical receipt repair and independent
-settlement verification are pending. This is not a completed C acceptance or
+automatic fee recovery failed to commit. Canonical receipt repair is now Live;
+11:26UTC independent readback confirms the original controls, reports, holds
+and counters remain. The newer recovery has3 issued checks, next12:27:53UTC,
+no active lease and no settled amount; the earlier response remains unknown.
+Independent production settlement is still pending. This is not a completed C acceptance or
 proof of a supplier-internal queue cause. The
 [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
 owns exact response, fee, repair and PDF receipts. Do not repeat migration or a

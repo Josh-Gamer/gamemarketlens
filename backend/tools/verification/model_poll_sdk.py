@@ -10,7 +10,7 @@ import sys
 from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 import httpx
@@ -21,13 +21,21 @@ from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
     ResearchCostUncertain,
 )
-from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
-from tests.unit.test_model_execution_transport import Recorder
-from tests.unit.test_research_cost_luna import OWNER, invoke_luna, luna_model
+from game_market_intel.research_reports.cost_provider import (
+    CostBoundOpenAIClient,
+    ProviderResponseMetadata,
+)
 from tools.verification.offline_isolation import (
     assert_canonical_offline_child_environment,
     build_offline_child_environment,
 )
+
+if TYPE_CHECKING:
+    from test_model_execution_transport import Recorder
+    from test_research_cost_luna import OWNER, invoke_luna, luna_model
+else:
+    from tests.unit.test_model_execution_transport import Recorder
+    from tests.unit.test_research_cost_luna import OWNER, invoke_luna, luna_model
 
 
 def verify_case(fault: str) -> None:
@@ -41,6 +49,7 @@ def verify_case(fault: str) -> None:
     methods: list[str] = []
     completed: dict[str, Any] = {}
     polls = 0
+    observations: list[ProviderResponseMetadata] = []
 
     def transport(request: httpx.Request) -> httpx.Response:
         nonlocal completed, polls
@@ -54,18 +63,25 @@ def verify_case(fault: str) -> None:
             completed = model.create(**body)
             completed["metadata"] = body["metadata"]
             return httpx.Response(
-                200, json=completed | {"status": "queued", "output": [], "usage": None}
+                200,
+                headers={"x-request-id": "req_mock_create"},
+                json=completed | {"status": "queued", "output": [], "usage": None},
             )
         assert request.method == "GET"
         assert request.url.path == "/v1/responses/" + completed["id"]
         assert request.content == b""
         polls += 1
-        if fault == "poll_timeout":
+        if fault == "poll_timeout" or (fault == "late_poll_timeout" and polls == 2):
             raise httpx.ReadTimeout("synthetic only", request=request)
         if fault == "poll_http_error":
-            return httpx.Response(503, json={"error": {"message": "synthetic only"}})
+            return httpx.Response(
+                503,
+                headers={"x-request-id": "req_mock_failure"},
+                json={"error": {"message": "synthetic only"}},
+            )
         return httpx.Response(
             200,
+            headers={"x-request-id": f"req_mock_poll_{polls}"},
             json=completed
             if polls == 2
             else completed | {"status": "in_progress", "output": [], "usage": None},
@@ -87,7 +103,9 @@ def verify_case(fault: str) -> None:
             event_hooks={"request": [observer.model_request]},
         ),
     ) as sdk:
-        client = CostBoundOpenAIClient(cast(Any, sdk), model.costs, operation)
+        client = CostBoundOpenAIClient(
+            cast(Any, sdk), model.costs, operation, on_response=observations.append
+        )
         if fault == "none":
             assert invoke_luna(client) is not None
         else:
@@ -98,19 +116,43 @@ def verify_case(fault: str) -> None:
             else:
                 raise AssertionError("Failed poll was silently accepted")
     model.costs.close(operation)
-    assert methods == (["POST", "GET", "GET"] if fault == "none" else ["POST", "GET"])
+    two_polls = fault in {"none", "late_poll_timeout"}
+    assert methods == (["POST", "GET", "GET"] if two_polls else ["POST", "GET"])
     assert len(model.requests) == 1
     assert model.costs.spent == (19_850 if fault == "none" else 0)
     assert model.costs.held == (
         0 if fault == "none" else operation.policy.reserve("extraction")
     )
     assert [item.status for item in recorder.observations] == (
-        ["queued", "completed"] if fault == "none" else ["queued"]
+        ["queued", "in_progress", "completed"]
+        if fault == "none"
+        else ["queued", "in_progress"]
+        if two_polls
+        else ["queued"]
     )
+    assert observations[0].provider_request_id == "req_mock_create"
+    assert observations[0].http_status == 200
+    final = observations[-1]
+    assert final.transport_operation == "retrieve"
+    if fault == "none":
+        assert [item.provider_request_id for item in observations] == [
+            "req_mock_create",
+            "req_mock_poll_1",
+            "req_mock_poll_2",
+        ]
+        assert all(item.http_status == 200 for item in observations)
+    elif fault == "poll_http_error":
+        assert final.provider_request_id == "req_mock_failure"
+        assert final.http_status == 503 and final.transport_outcome == "http_error"
+    else:
+        assert final.provider_request_id is None and final.http_status is None
+        assert final.transport_outcome == "timeout"
+        if two_polls:
+            assert observations[-2].provider_request_id == "req_mock_poll_1"
     rows = [json.loads(item) for item in receipts]
     assert [row["event"] for row in rows] == (
         ["http_attempt", "http_poll", "http_poll"]
-        if fault == "none"
+        if two_polls
         else ["http_attempt", "http_poll"]
     )
     assert all(row["category"] == "openai.responses" for row in rows)
@@ -144,10 +186,10 @@ def verify() -> dict[str, object]:
         stack.enter_context(
             patch("game_market_intel.research_reports.cost_provider.time.sleep")
         )
-        for fault in ("none", "poll_timeout", "poll_http_error"):
+        for fault in ("none", "poll_timeout", "late_poll_timeout", "poll_http_error"):
             verify_case(fault)
     return {
-        "cases": 3,
+        "cases": 4,
         "one_post_per_case": True,
         "terminal_settlement": True,
         "failed_poll_retains_hold": True,

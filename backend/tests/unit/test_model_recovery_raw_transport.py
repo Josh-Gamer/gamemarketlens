@@ -31,7 +31,9 @@ def test_raw_background_transport_headers_and_uncoerced_usage(
     def wire(raw: dict[str, Any]) -> SimpleNamespace:
         return SimpleNamespace(
             http_response=SimpleNamespace(
-                headers={"x-request-id": "req_synthetic"}, json=lambda: raw
+                headers={"x-request-id": "req_synthetic"},
+                status_code=200,
+                json=lambda: raw,
             )
         )
 

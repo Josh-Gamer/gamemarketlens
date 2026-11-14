@@ -199,6 +199,7 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
         return SimpleNamespace(
             http_response=SimpleNamespace(
                 headers={"x-request-id": "req_synthetic"},
+                status_code=200,
                 json=lambda: raw,
             )
         )
@@ -223,6 +224,7 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
         ProviderResponseMetadata(
             "extraction", "resp_synthetic", "req_synthetic", True, True
         ),
+        http_status=200,
         remote_status="completed",
         client_request_id=f"gml.{operation.operation_id}.extraction",
         request_sha256=model.requests[0]["metadata"]["gml_request_sha256"],

@@ -346,6 +346,7 @@ class CostBoundOpenAIClient:
         execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
         transport_operation: Literal["create", "retrieve"] = "create"
         polls = 0
+        reported_in_progress = False
         error_code: str | None = None
         error_type: str | None = None
         timing = ProviderTiming()
@@ -447,6 +448,7 @@ class CostBoundOpenAIClient:
                         provider_request_id = wire.http_response.headers.get(
                             "x-request-id"
                         )
+                        http_status = wire.http_response.status_code
                         raw = wire.http_response.json()
                     else:
                         response = cast(
@@ -474,6 +476,7 @@ class CostBoundOpenAIClient:
                 raw.get("id") if isinstance(raw, dict) else None, "resp"
             )
             if isinstance(raw, dict) and raw.get("status") in {"queued", "in_progress"}:
+                reported_in_progress = raw.get("status") == "in_progress"
                 observe(raw, "response")
             while isinstance(raw, dict) and raw.get("status") in {
                 "queued",
@@ -491,6 +494,10 @@ class CostBoundOpenAIClient:
                     raise ModelResponseWaitExpired()
                 polls += 1
                 transport_operation = "retrieve"
+                # A failed GET has no successful HTTP receipt. Do not attribute
+                # the creation (or previous poll) headers to that attempt.
+                provider_request_id = None
+                http_status = None
                 with timing.transport():
                     if isinstance(self._client, SyncAPIClient):
                         wire = cast(
@@ -504,6 +511,10 @@ class CostBoundOpenAIClient:
                                 )
                             },
                         )
+                        provider_request_id = wire.http_response.headers.get(
+                            "x-request-id"
+                        )
+                        http_status = wire.http_response.status_code
                         next_raw = wire.http_response.json()
                     else:
                         result = cast(
@@ -520,6 +531,11 @@ class CostBoundOpenAIClient:
                     ):
                         raise ResearchCostUncertain()
                     raw = next_raw
+                if raw.get("status") == "in_progress" and not reported_in_progress:
+                    # Preserve the first observed transition, not every poll.
+                    # This is an observation time, not the provider's start time.
+                    reported_in_progress = True
+                    observe(raw, "response")
         except ModelResponseWaitExpired:
             observe(raw, "wait_expired")
             raise
