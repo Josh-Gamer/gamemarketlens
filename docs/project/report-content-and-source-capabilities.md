@@ -3425,10 +3425,18 @@ The bounded follow-up adds Web/PDF status stages and recognizes wrapped password
 safety failures, including underlying allowlisted psycopg SQLSTATE/deadline
 causes. It logs no exception text, SQL, parameters, session proof or provider
 content and changes no response/guard/timeout behavior.31 affected tests, the
-strengthened HTTP stage checks, full2063-file typing and Ruff pass; delivery and
-hosted diagnosis remain pending. The initial metadata probe used the wrong
-distribution name, focused mypy lacked test-module discovery, and one formatting
-check failed; corrected invocations/bytes pass, original receipts remain. The
+strengthened HTTP stage checks, full2063-file typing and Ruff passed locally.
+Complete CI953 for6c414fb2 then failed three tests: importing psycopg performed
+forbidden metadata IO, and two real PDF-worker/resource checks failed. The
+candidate was not deployed. The correction recognizes already-loaded exception
+types without importing database/password resource graphs.35 affected Windows
+tests and a network-disabled1CPU/2GiB Linux run of all three failed cases plus the
+new import-isolation check pass. PDF limits remain unchanged; the exact cause of
+the earlier worker exit is not separately attributed. Focused typing and Ruff
+pass after correcting an optional-exception annotation. The Linux orchestration
+timed out, but the same container was observed through4 passes/exit0 without a
+test restart. Complete corrected CI and hosted diagnosis remain pending. Original
+CI, local invocation/type/format and orchestration failures remain preserved. The
 original503 cause remains unproved.
 Failure receipts include an over-capacity synthetic fixture, mismatched SQL
 observer, incomplete first candidate and corrected checks; all are retained under

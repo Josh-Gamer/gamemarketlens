@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 
 import httpx
-from psycopg import Error as PsycopgError
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 
-from game_market_intel.authentication.password_revalidation import (
-    PasswordRevalidationUnavailable,
-)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceError,
@@ -113,8 +110,14 @@ def reset_visual_observer(
     _sink.reset(token)
 
 
+def _loaded_error(error: BaseException | None, module: str, name: str) -> bool:
+    """Recognize existing exception types without loading optional resources."""
+    error_type = getattr(sys.modules.get(module), name, None)
+    return isinstance(error_type, type) and isinstance(error, error_type)
+
+
 def _database_reason(error: Exception) -> str:
-    """Inspect bounded exception types/codes, never messages, SQL or parameters."""
+    """Inspect bounded existing types/codes, never messages, SQL or parameters."""
     fallback = _DATABASE_REASONS.get(type(error), "unknown")
     current: BaseException | None = error
     seen: set[int] = set()
@@ -124,7 +127,9 @@ def _database_reason(error: Exception) -> str:
                 break
             seen.add(id(current))
             database = current.orig if isinstance(current, DBAPIError) else current
-            if isinstance(current, DBAPIError) or isinstance(database, PsycopgError):
+            if isinstance(current, DBAPIError) or _loaded_error(
+                database, "psycopg", "Error"
+            ):
                 state = getattr(database, "sqlstate", None)
                 if state is None:
                     state = getattr(database, "pgcode", None)
@@ -154,6 +159,14 @@ def visual_event(
         return
     fields: dict[str, object] = {"visual_stage": stage, "visual_outcome": outcome}
     if error is not None:
+        password_failure = _loaded_error(
+            error,
+            "game_market_intel.authentication.password_revalidation",
+            "PasswordRevalidationUnavailable",
+        )
+        database_failure = isinstance(
+            error, (SQLAlchemyError, PersistenceError)
+        ) or _loaded_error(error, "psycopg", "Error")
         fields["failure_kind"] = (
             "timeout"
             if isinstance(error, httpx.TimeoutException)
@@ -162,22 +175,14 @@ def visual_event(
             else "invalid_json"
             if isinstance(error, json.JSONDecodeError)
             else "password_revalidation"
-            if isinstance(error, PasswordRevalidationUnavailable)
+            if password_failure
             else "database"
-            if isinstance(error, (SQLAlchemyError, PersistenceError, PsycopgError))
+            if database_failure
             else "validation"
             if isinstance(error, ValueError)
             else "internal"
         )
-        if isinstance(
-            error,
-            (
-                SQLAlchemyError,
-                PersistenceError,
-                PsycopgError,
-                PasswordRevalidationUnavailable,
-            ),
-        ):
+        if database_failure or password_failure:
             fields["database_reason"] = _database_reason(error)
     for name, value, limit in (
         ("http_status", http_status, 599),

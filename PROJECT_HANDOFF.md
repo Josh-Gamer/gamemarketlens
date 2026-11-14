@@ -677,8 +677,12 @@ B's normal reopen still returned artwork503 with an internal error classificatio
 The subsequent isolated status check recovered saved Web/PDF images; this does
 not pass normal reader acceptance. A bounded diagnostic follow-up distinguishes
 wrapped password-safety/driver causes and Web/PDF status stages without changing
-response, authorization or time limits.31 affected tests, full2063-file typing and
-Ruff pass; actual delivery/CI/readback are pending. Do not repeat migration.
+response, authorization or time limits. CI953 failed because the diagnostic
+import loaded database resources; two PDF resource cases also failed. It was not
+deployed. The correction recognizes already-loaded error types;35 affected
+Windows tests and4 isolated Linux import/PDF checks pass with unchanged resource
+limits. Corrected complete CI and normal hosted readback remain pending; the
+original failures remain preserved. Do not repeat migration.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse
