@@ -9,8 +9,12 @@ from contextlib import contextmanager
 from contextvars import ContextVar, Token
 
 import httpx
+from psycopg import Error as PsycopgError
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 
+from game_market_intel.authentication.password_revalidation import (
+    PasswordRevalidationUnavailable,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceError,
@@ -44,6 +48,8 @@ _STAGES = frozenset(
     {
         "configuration",
         "artwork_status",
+        "artwork_web_status",
+        "artwork_pdf_status",
         "acquisition",
         "preparation",
         "cache_load",
@@ -117,12 +123,15 @@ def _database_reason(error: Exception) -> str:
             if current is None or id(current) in seen:
                 break
             seen.add(id(current))
-            if isinstance(current, DBAPIError):
-                state = getattr(current.orig, "sqlstate", None)
+            database = current.orig if isinstance(current, DBAPIError) else current
+            if isinstance(current, DBAPIError) or isinstance(database, PsycopgError):
+                state = getattr(database, "sqlstate", None)
                 if state is None:
-                    state = getattr(current.orig, "pgcode", None)
+                    state = getattr(database, "pgcode", None)
                 if type(state) is str and state in _DATABASE_STATES:
                     return _DATABASE_STATES[state]
+            if isinstance(current, TimeoutError):
+                return "deadline"
             current = current.__cause__ or current.__context__
     except Exception:
         # Diagnosis is observational even if an exception has hostile attributes.
@@ -152,13 +161,23 @@ def visual_event(
             if isinstance(error, httpx.TransportError)
             else "invalid_json"
             if isinstance(error, json.JSONDecodeError)
+            else "password_revalidation"
+            if isinstance(error, PasswordRevalidationUnavailable)
             else "database"
-            if isinstance(error, (SQLAlchemyError, PersistenceError))
+            if isinstance(error, (SQLAlchemyError, PersistenceError, PsycopgError))
             else "validation"
             if isinstance(error, ValueError)
             else "internal"
         )
-        if isinstance(error, (SQLAlchemyError, PersistenceError)):
+        if isinstance(
+            error,
+            (
+                SQLAlchemyError,
+                PersistenceError,
+                PsycopgError,
+                PasswordRevalidationUnavailable,
+            ),
+        ):
             fields["database_reason"] = _database_reason(error)
     for name, value, limit in (
         ("http_status", http_status, 599),

@@ -95,4 +95,9 @@ def test_artwork_read_failure_is_correlated_without_private_sql(
     assert events[0]["request_id"] == reference
     assert events[0]["failure_kind"] == "database"
     assert events[0]["database_reason"] == reason
+    web = [row for row in rows if row.get("visual_stage") == "artwork_web_status"]
+    assert [row["visual_outcome"] for row in web] == ["started", "failed"]
+    assert web[-1]["database_reason"] == reason
+    assert web[-1]["request_id"] == reference
+    assert not any(row.get("visual_stage") == "artwork_pdf_status" for row in rows)
     assert secret not in output

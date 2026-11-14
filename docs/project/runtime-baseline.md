@@ -9,8 +9,11 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 `dep-dbsa0majnfac73c28ac0`; readiness204 passed. Saved-reader schema admission
 now precedes account/session row locking while retaining the shared migration
 barrier and live authorization. The cancelled CI951 candidate was not deployed.
-No migration or control change ran. Normal saved-report readback remains pending
-B reauthentication; code/health acceptance is not that reader acceptance.
+No migration or control change ran. B reauthenticated; the18:12UTC normal reopen
+still returned artwork503 (5547ms server-side,21252ms browser-side). Strategy and
+commercial reads returned200 in7598/11707ms server-side. An isolated explicit
+status check recovered both saved image states. Reader acceptance remains FAILED;
+code/health acceptance and that isolated recovery do not close the concurrency gap.
 
 **Configuration observation — November14,15:00 UTC:** complete CI949-tested
 `c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as

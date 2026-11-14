@@ -672,9 +672,13 @@ The corrected code admits schema under the existing shared migration barrier
 before the account guard, preserving live authorization and policy/count/page
 locks. CI951 was cancelled before acceptance to add that barrier; the candidate
 was not deployed. Four real SC55 lock/barrier cases and217 affected regressions
-pass. Corrected complete CI952 and automatic Live595662fd/readiness204 now pass;
-normal saved-report readback remains pending B login. The original password page
-is open, with no automatic password fill. Do not repeat the migration or CI.
+pass. Corrected complete CI952 and automatic Live595662fd/readiness204 pass, but
+B's normal reopen still returned artwork503 with an internal error classification.
+The subsequent isolated status check recovered saved Web/PDF images; this does
+not pass normal reader acceptance. A bounded diagnostic follow-up distinguishes
+wrapped password-safety/driver causes and Web/PDF status stages without changing
+response, authorization or time limits.31 affected tests, full2063-file typing and
+Ruff pass; actual delivery/CI/readback are pending. Do not repeat migration.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse

@@ -3413,10 +3413,23 @@ release after rollback. The217 affected regressions plus Ruff/typing pass; the
 unchanged26 artwork diagnostic checks are reused. Complete CI952 for595662fd
 passes21,207 tests/4 existing skips, full typing and canonical CLI; automatic
 deployment dep-dbsa0majnfac73c28ac0 is Live at18:07:38UTC, readiness204 follows.
-The13m5s deployment included a long cloning wait; no cause is asserted. B
-reauthentication and normal hosted saved-report readback remain pending. Finite artwork-status
-error classification now preserves SQLSTATE category/request correlation without
-SQL, parameters or private content. The original503 cause remains unproved.
+The13m5s deployment included a long cloning wait; no cause is asserted. After B
+reauthentication, the18:12UTC normal library reopen still returned artwork503:
+5547ms server-side versus21252ms in the browser, no observed cancellation or
+disconnect. Strategy/commercial returned200 in7598/11707ms server-side; browser
+times were21691/21989ms. The finite diagnostic classified this as internal, so it
+does not prove a database cause. An isolated status check then returned200 and
+showed both saved image states; no image acquisition ran. Normal reader acceptance
+remains FAILED, and the next paid retry remains NOT STARTED.
+The bounded follow-up adds Web/PDF status stages and recognizes wrapped password
+safety failures, including underlying allowlisted psycopg SQLSTATE/deadline
+causes. It logs no exception text, SQL, parameters, session proof or provider
+content and changes no response/guard/timeout behavior.31 affected tests, the
+strengthened HTTP stage checks, full2063-file typing and Ruff pass; delivery and
+hosted diagnosis remain pending. The initial metadata probe used the wrong
+distribution name, focused mypy lacked test-module discovery, and one formatting
+check failed; corrected invocations/bytes pass, original receipts remain. The
+original503 cause remains unproved.
 Failure receipts include an over-capacity synthetic fixture, mismatched SQL
 observer, incomplete first candidate and corrected checks; all are retained under
 root-role-wait/normal-b-retry/saved-reader-diagnostic. Task containers are removed,

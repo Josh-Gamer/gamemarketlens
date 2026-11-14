@@ -24,7 +24,7 @@ from game_market_intel.publication.private_saved_visual import (
     PrivateSavedVisualDelivery,
 )
 from game_market_intel.publication.visual_configuration import VisualUse
-from game_market_intel.publication.visual_diagnostics import visual_event
+from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
@@ -72,15 +72,15 @@ def artwork_response(
             unavailable = ArtworkStatus(state="unavailable", can_prepare=False)
             return ArtworkData(enabled=enabled, web=unavailable, pdf=unavailable)
         assert isinstance(delivery, PrivateSavedVisualDelivery)
-        return ArtworkData(
-            enabled=True,
-            web=delivery.admission.artwork_status(
+        with visual_step("artwork_web_status"):
+            web = delivery.admission.artwork_status(
                 context.user_id, report_id, digest, game, "web"
-            ),
-            pdf=delivery.admission.artwork_status(
+            )
+        with visual_step("artwork_pdf_status"):
+            pdf = delivery.admission.artwork_status(
                 context.user_id, report_id, digest, game, "pdf"
-            ),
-        )
+            )
+        return ArtworkData(enabled=True, web=web, pdf=pdf)
 
     state = read()
     if prepare is not None:
