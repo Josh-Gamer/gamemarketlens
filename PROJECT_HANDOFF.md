@@ -649,17 +649,23 @@ Complete CI941/automatic Live8d6cf241 and the actual v35 download now pass the
 The v36 appendix follow-up links exact repeated retained passages once and moves
 repeated technical fingerprints behind protected Evidence, preserving source,
 time, scope, qualifications and full translated originals. Local affected tests,
-13-file static checks and33 final synthetic appendix pages pass; material CI,
-Live and actual existing-report PDF acceptance remain pending. Do not regenerate
-for this presentation change or label synthetic size as production reduction.
+13-file static checks and33 final synthetic appendix pages pass. Complete CI942,
+automatic Live d672c3cc and the actual67-page v36 PDF now pass:40 changed appendix
+pages were inspected, with unchanged opening pages/images reused. Source/link
+custody remains. Do not regenerate for this presentation change.
 A separate November14 B request9447fb08 ended without a new report after its
 first extraction response stayed provider-queued for240 seconds. Independent
 readback confirms1 attempt/0 successes, six uncalled stages cancelled, no active
 execution and USD0.233572 held with actual fee unknown. Historical USD0.008 held
-and USD0.016 assessed remain. The window is closed; no paid retry is scheduled.
-After this reader delivery, prioritize the exact queued-response timeline and
-normal retained official-domain preparation, then a bounded official-web full-
-path supplement under standing authority. Do not conflate identity matching,
+and USD0.016 assessed remain. OpenAI still returned queued/no usage/no error at
+08:21UTC; supplier-internal cause remains unknown. An authorized same-scope child
+retry ebc9c561 failed during commercial preparation before supplier dispatch.
+SC54 repairs the reproduced parent-custody mismatch. Migration/consumer/expiry
+and final parent-to-child worker checks pass; an earlier translation failure
+and intermittent renewal lock warnings remain unexplained, not repaired by this
+change. Production migration and further paid retry have not started. Finish
+delivery before a new scoped retry; preserve the closed failed windows.
+Do not conflate identity matching,
 correct source skip, the earlier strategic in-progress timeout or safe closure
 with full C acceptance. Keep account/request/execution and fee recovery guards.
 One November13 strategy read took11.213s server-side with HTTP200 while the UI

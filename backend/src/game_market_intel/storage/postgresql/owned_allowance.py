@@ -49,6 +49,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v51-news-recovery",
         "gml-security-v52-strategic-wait",
         "gml-security-v53-event-semantics",
+        "gml-security-v54-commercial-regeneration",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

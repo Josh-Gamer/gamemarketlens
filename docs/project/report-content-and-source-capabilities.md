@@ -3210,8 +3210,50 @@ change. The167-case affected regression passed; final26 reuse/competition cases,
 13-file typing/lint/format and33 final synthetic appendix pages across en/zh-CN/
 zh-TW pass after the last edit. Preparation/fixture/outer-timeout failures remain
 preserved. Full backend, both complete typing targets and CLI are CI-owned, NOT
-RERUN locally. Actual v36 CI, Live and existing-report export/readback remain
-pending; synthetic page counts do not establish production size reduction.
+RERUN locally. Complete CI942 passed21115 tests/4 skips and all material gates on
+d672c3cc; automatic Live dep-dbrv1b95efls73e5pto0 and readiness204 were read back.
+The user-saved v36 PDF is1588970 bytes/67 pages, SHA256
+8f9c1aeb4c8210b0ed0e6a2dad31590b2315264063be8f00d0074dd856a5402f.
+All40 changed appendix pages28–67 were inspected; opening text/image identity
+reuses the valid v35 scope.138 external/647 internal/10 protected links and images
+remain; no note-only/empty/clipped page was observed. Synthetic page counts are
+not production size evidence.
+
+November14 provider diagnosis: the exact first response was still queued at
+08:21:05UTC with completed_at/usage/error null and no output.111 polls at the
+local240013ms deadline spent17779ms in HTTP/JSON and222000ms sleeping; this is
+not evidence of local database waiting or a provider quota error. The earlier
+successful comparator and current project limits do not explain this response.
+Retain USD0.233572 unknown; no old model call is repeated for reconciliation.
+
+The authorized same-scope retry ebc9c561-e647-492c-ac9e-6537a69bbe7d ended
+07:36:00UTC in preparation/commercial_target before any supplier dispatch or
+new report. All seven uncalled model stages and the new reserve were released;
+old reports and unknown fees remain. Production retained only ProgrammingError,
+not its exact SQLSTATE/message. Offline Python and SQL reproduce the narrower
+defect: commercial preparation rejected every command with a saved parent,
+although normal report regeneration admits such children.
+
+Candidate SC54/r6cr0085 accepts only exact owned active same-scope parents and
+independently checks original/Markdown hashes and byte counts. It replaces
+three commercial functions, four version-bound password helpers and the version
+function; no new table, role, signature or final privilege is introduced.
+SC53 remains admitted. Fresh isolated migration rollback/commit, eight-function
+diff, ACL/data conservation and actual consumer admissions pass. Live and expired
+capture reject foreign/deleted/changed parents and stale execution;142 focused
+regressions and six-file typing pass. Another79 capability cases pass after
+adding the exact SC54 profile to existing allowlists; the three obsolete-profile
+assertions remain in final-focused.xml. The final whole-worker run passed two
+complete reports/14 simulated calls, independent fees/full-success accounting,
+protected reopen, replay with no new dispatch and unchanged parent bytes.
+Earlier fixtures lacked background Logs or expected the wrong foreign-intent
+status; a separate run stopped at translation after settlement. Its root cause
+was not retained. The final run still logged one users-row renewal lock timeout,
+but no worker failure or duplicate dispatch. Preserve both as unexplained
+reliability evidence, not a zero-error/reliability claim or a consequence of the
+parent repair. No CI/deployment/production SC54 pass is claimed.
+Receipts are under pdf-reader-follow-up/provider-queue-retry. Production remains
+SC53 with the original controls; no additional paid request has been sent.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
 b-request-terminal/post-reading, b-event-semantics, b-source-artwork-readback,

@@ -69,6 +69,8 @@ def verify(
     news_recovery=False,
     strategic_wait=False,
     event_semantics=False,
+    commercial_regeneration=False,
+    saved_report_check=None,
 ):
     assert not accounting_wait or (assessed_web_budget and continuing_web)
     assert expected_subjects in (2, 4)
@@ -118,6 +120,7 @@ def verify(
                 news_recovery=news_recovery,
                 strategic_wait=strategic_wait,
                 event_semantics=event_semantics,
+                commercial_regeneration=commercial_regeneration,
                 wikidata_fixture=wiki,
             )
         )
@@ -153,6 +156,25 @@ def verify(
                     for f in traceback.extract_tb(error.__traceback__)
                 ],
             )
+            if commercial_regeneration:
+                chain = []
+                nested = error.__context__
+                for _ in range(8):
+                    if nested is None:
+                        break
+                    chain.append(
+                        dict(
+                            error=type(nested).__name__,
+                            message=str(nested)[:500],
+                            frames=[
+                                (Path(f.filename).name, f.lineno, f.name)
+                                for f in traceback.extract_tb(nested.__traceback__)
+                            ],
+                        )
+                    )
+                    nested = nested.__context__
+                # This verifier only contains synthetic identities and responses.
+                receipt["synthetic_causes"] = chain
             if official_web and verified_web_receipts:
                 # Only fictional local binding metadata; never source payloads,
                 # connection credentials or parameters from other statements.
@@ -514,6 +536,10 @@ def verify(
                     and tuple(fixtures.commercial_calls) == calls
                 )
                 results.append(receipt)
+                if saved_report_check is not None:
+                    await saved_report_check(
+                        browser, headers, fixtures, job, counts, observations
+                    )
 
     with (
         mock_source_sockets(fixtures),

@@ -202,7 +202,8 @@ def bind_gamalytic_target(
         }
         or commercial is None
         or not isinstance(command, ReportJobCommand)
-        or command.parent is not None
+        # Parent custody is checked by the SQL capture before any source claim.
+        # A child still owns a new attempt, fixed phase clock and fresh allowance.
         or phase is None
         or phase.phase != "commercial_target"
         or checkpoint.completed

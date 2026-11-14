@@ -47,6 +47,9 @@ from tools.verification.native_identity_pg import snapshot_data
 
 
 def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]:
+    from game_market_intel.storage.postgresql import (
+        commercial_regeneration_catalog as regeneration,
+    )
     from game_market_intel.storage.postgresql import event_semantic_catalog as semantic
     from game_market_intel.storage.postgresql import news_recovery_catalog as recovery
     from game_market_intel.storage.postgresql import official_web_wait_catalog as wait
@@ -75,6 +78,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         recovery.CONTRACT,
         strategic.CONTRACT,
         semantic.CONTRACT,
+        regeneration.CONTRACT,
     }
     continuing = contract == CONTINUING
     waiting = contract in {
@@ -83,6 +87,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         recovery.CONTRACT,
         strategic.CONTRACT,
         semantic.CONTRACT,
+        regeneration.CONTRACT,
     }
     admit_catalog = {
         CONTRACT: admit_event_catalog,
@@ -92,6 +97,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         recovery.CONTRACT: recovery.admit_news_recovery_catalog,
         strategic.CONTRACT: strategic.admit_strategic_wait_catalog,
         semantic.CONTRACT: semantic.admit_event_semantic_catalog,
+        regeneration.CONTRACT: regeneration.admit_commercial_regeneration_catalog,
     }[contract]
     functions = FUNCTIONS + (definitions.FUNCTIONS if waiting else ())
     tables = TABLES + (WAIT_TABLES if waiting else ())
@@ -106,6 +112,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         news_recovery=contract == recovery.CONTRACT,
         strategic_wait=contract == strategic.CONTRACT,
         event_semantics=contract == semantic.CONTRACT,
+        commercial_regeneration=contract == regeneration.CONTRACT,
     )
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)

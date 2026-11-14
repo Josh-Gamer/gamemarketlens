@@ -246,21 +246,10 @@ def test_valid_foreign_records_cannot_be_rebound_to_the_original_request(
         )
 
 
-@pytest.mark.parametrize("saved", ["command_parent", "attempt_original"])
-def test_existing_parent_or_saved_root_cannot_restart_the_pre_report_phase(
-    saved: str,
-) -> None:
+def test_saved_root_cannot_restart_the_pre_report_phase() -> None:
     case = inputs()
     value = snapshot(case)
-    if saved == "command_parent":
-        command = case.stored.model_dump(mode="json")
-        command["command"]["parent"] = {
-            "report_id": "report-000000000001",
-            "original_sha256": "b" * 64,
-        }
-        replace_bytes(value, "command", canonical_json(command))
-    else:
-        value["attempt"] = root_finished(case.attempt).model_dump(mode="json")
+    value["attempt"] = root_finished(case.attempt).model_dump(mode="json")
     captured = AutomaticGamalyticTargetInput.capture(value)
     with pytest.raises(ValueError, match="untouched owned first phase"):
         captured.prepare(
