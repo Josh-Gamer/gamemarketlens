@@ -3499,20 +3499,35 @@ argument, and two exact lineage regressions omitted the SC56 predecessor node.
 Those three test files are corrected; 20 focused cases pass, including both shared
 and exclusive capture modes. Runtime/migration bytes are unchanged. The failed CI
 and local tests-only typing invocation (missing source discovery) are retained.
-Complete corrected CI, cross-platform typing and CLI remain required. Earlier
+Corrected complete CI957 passes:21,247 backend cases,6 explicit skips, both strict
+typing platforms and the canonical offline CLI. The six skips are two native
+Windows-only tests and four commercial-fixture exclusions in the C-only custody
+snapshot cases; no authorization or concurrency proof is skipped. Earlier
 invocation/bootstrap/catalog-bound failures and fixture failures are not relabeled.
 
-Production remains SC56. After exact SC57 CI/Live, freeze current controls, close
-admission/claiming, drain and suspend, then atomically migrate within30 minutes.
-Independently verify frozen catalog/ACL/policies and readable-table conservation;
-resume and restore original controls. Precommit failure rolls back; postcommit
-recovery retains compatible SC57 and all sessions/results/fees while safely
-restoring service. Then allow at most two normal same-report reopens and one status
-read within15 minutes, stopping on failure. No model/source/image acquisition.
-Existing migration authority applies. Evidence is under root-role-wait/normal-b-retry/
-saved-reader-diagnostic/verification/password-probe-read, with SC57 in
-saved-read-lock-repair. Task databases are stopped, logs retained, no custom
-network created. Normal hosted acceptance and the new paid B retry remain pending.
+SC57 production migration, exact catalog/ACL/policy readback and original service/
+admission restoration passed within the30-minute window. The runtime baseline owns
+exact adoption values and times. The first restoration precheck rejected a local
+readiness field shape before connecting; its receipt remains, and the unchanged
+executor succeeded after the observation format was corrected. No timeout, retry,
+concurrency, fee or supplier limit increased.
+
+The bounded normal B same-report check passes with explicit limits: first-reopen
+analysis, news, commercial, translation and artwork status all returned200/no-store;
+saved hero and positioning images decoded and displayed. The second reopen was
+visually successful but its CDP buffer was empty, so it supplies no second transport
+proof. One explicit artwork status read returned200. Optional experience artwork
+returned404/image_not_saved, matching the existing one-screenshot omission rule;
+its historical absence remains separate from the fixed read contention. No new
+model/source/image acquisition ran. The reader window is closed; complete C
+acceptance and the frozen paid B retry remain pending.
+
+Evidence is under root-role-wait/normal-b-retry/saved-reader-diagnostic/verification/
+password-probe-read/saved-read-lock-repair; production-adoption-ci957 holds the
+exact maintenance and restoration receipts. Sanitized browser receipts and actual
+screenshots are attachment-root sc57-reader-*-20261115 files. Task databases are
+stopped, logs retained, no custom network created. Historical hosted lock-holder
+attribution remains unknown; successful scoped reads do not prove all latency fixed.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,

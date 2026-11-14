@@ -4,28 +4,39 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current adoption observation — November14,20:25 UTC:** complete CI955-tested
-`9ed51852466947c025c8563d0a75a6dc3fa25e4c` resumed Live as
-`dep-dbsc5j0n74is739f1e30` after SC56/r6pr0087 migration. Frozen catalog/ACL,
-retained-data conservation and service restoration passed. Readiness204/no-store
-passed at20:23:42UTC; boot01fca4f4f92f41a2a4ba927da016e8ff confirms the worker.
-Independent20:25:02UTC readback restores queue82 accepting/claiming,20 nonterminal,
+**Current adoption observation — November14,22:59 UTC:** complete CI957-tested
+`03f37dffd52229f6cf9393007a7c43e64a47a9c2` resumed Live as
+`dep-dbsednbbc2fs73bbc8vg` after SC57/r6sr0088 migration. Exact catalog, ACL,
+policy and106 readable-table conservation checks passed;29 RLS-restricted tables
+remain explicitly outside that digest proof. Readiness204/no-store passed at
+22:57:12UTC; boot3643796295584388860a741a32683216 confirms the queue worker.
+Independent22:59:53UTC readback restores queue84 accepting/claiming,20 nonterminal,
 6 progressing,1800s wait,20 accepted/minute,3 per owner/minute,30s lease and10-item
-recovery. Cost policy, null global limit, spent878346155, held241572000 and
-assessed16000000 nanoUSD are unchanged; active0/max3. Continuing C and source
+recovery. Cost policy, existing null global limit, spent878346155, held241572000
+and assessed16000000 nanoUSD are unchanged; active0/max3. Continuing C/source
 policies, account/session limits, model3/USD2 and PDF16 remain unchanged.
+The first local restore attempt rejected a malformed readiness observation before
+any database connection; its failed receipt remains. Corrected evidence used the
+same unchanged executor and restored the original controls inside the window.
 
-**Reader observation — November14,20:27 UTC:** normal B reopen of the same saved
-Celeste report still returned artwork503, request e17e3efc-ad85-4e47-9945-558b39fcf138.
-Operation451ms/response640ms was classified database/lock_unavailable. Base,
-strategy, news, commercial and presentation reads returned200/no-store; no cancel,
-disconnect or acquisition occurred. The base request separately spent5862ms in TLS.
-The exact hosted blocking transaction remains unknown. The15-minute read-only
-window stopped after this one reopen; no second reopen/status retry ran. SC56's
-freshness-probe repair is adopted, but normal reader acceptance remains FAILED.
-SC57 shared business reads are a separate offline candidate at the
+**Reader observation — November14,23:01–23:09 UTC:** normal B reopened the same
+November13 Celeste report twice. First-reopen base, strategy, news, commercial,
+translation and artwork status reads returned200/no-store; analysis and saved hero/
+positioning images displayed, and PDF became available. Browser totals were6.625s
+base,9.527s strategy,13.491s commercial and3.708s artwork; these include client/network
+cost and do not establish server-only latency. The second reopen passed visible
+reading checks, but its CDP buffer was empty: no second transport pass is claimed.
+One explicit artwork status read returned200. The optional experience image returned
+404/image_not_saved and was omitted under the existing one-screenshot rule; its
+historical absence is not resolved by this repair. No model/source/image acquisition
+ran, and the bounded reader window is closed. No new paid B retry has started.
+
+The earlier SC56 reader failure is preserved:20:27UTC artwork request
+`e17e3efc-ad85-4e47-9945-558b39fcf138` returned503/database/lock_unavailable
+(operation451ms/response640ms). Its exact hosted blocking transaction remains
+unknown. SC57 repairs independently reproduced contention, not that missing
+historical attribution. Scoped proof and failures belong to the
 [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5).
-No new paid B retry has started.
 
 **Configuration observation — November14,15:00 UTC:** complete CI949-tested
 `c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as

@@ -684,20 +684,25 @@ Windows tests and4 isolated Linux import/PDF checks pass with unchanged resource
 limits. Corrected complete CI954 and automatic Live1656efb0/readiness204 pass.
 B's normal reopen still failed artwork status with an allowlisted
 password_revalidation/lock_unavailable cause; the exact blocker was not captured.
-SC56/r6pr0087 freshness-probe repair passed complete CI955, production migration,
-independent readback and original service/admission restoration. The next normal
-B reopen still failed artwork status with database/lock_unavailable; its actual
-hosted holder remains unknown. That reader window stopped. SC57/r6sr0088 now
-separates shared saved reads from exclusive mutations, including the three runtime
-RLS policies missed by the first component proof. Frozen restricted migration,
-consumer admissions, eight simultaneous service readers, mutation/revocation
-fences and unchanged saved-row/fee digests pass offline. Earlier failed workflow
-and fixture checks remain preserved at the source owner. CI956 completed with
-21,241 passed, 6 skipped and 4 stale mock/lineage assertions failed. Three test files
-are corrected and 20 affected cases pass; runtime/migration bytes are unchanged.
-Corrected complete CI, SC57 adoption and normal same-report acceptance remain pending.
-Keep production controls unchanged; no report/model/source/image retry ran. After
-this repair, refresh login/account/source/risk checks before the frozen B retry.
+SC57/r6sr0088 shared saved-reader repair is adopted after complete CI957,
+exact migration/readback and restoration. Original admission and fee controls
+are restored; the runtime baseline owns exact values. Normal B reopened the same
+report successfully: first transport/UI proof and one explicit status read pass;
+second UI proof passes but its network buffer was empty. Optional experience
+artwork remains absent under the existing one-screenshot rule. No new acquisition
+ran. Earlier CI956/RLS failures and the local restore-observation format failure
+remain preserved; the historical hosted lock-holder is still unknown.
+Reader repair is at a safe checkpoint, not complete C acceptance. Next refresh
+normal account/source/risk checks and run the smallest approved generation sample;
+verify saved results, reopening, imagery/Evidence/PDF and exact fee/success counts.
+Then reconcile the earliest still-unresolved OpenAI response separately from the
+newer USD0.0018898 settlement; prepare bounded cancellation, terminal confirmation
+and independent accounting if needed. Cover deadline/user-cancel versus ordinary
+browser disconnection, completion races, lost cancel responses, restart, late
+results and duplicate settlement offline. Reuse historical translation/renewal/
+offline-cancel evidence for per-request execution, duplicate-call/fee and saved-result
+safety judgments; unknown causes and successful later samples are not substitutes.
+No extra optimization or consecutive paid retries; keep controls unchanged.
 Do not reuse
 closed failed requests or regenerate to settle an old fee. Supplier-internal
 queue causation and complete C acceptance remain unproved. Exact evidence and
