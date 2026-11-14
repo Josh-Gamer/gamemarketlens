@@ -4,7 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current observation — November14,15:00 UTC:** complete CI949-tested
+**Current code observation — November14,18:08 UTC:** complete CI952-tested
+`595662fd5bb517696f7d290cda4e099c3182474e` is automatically deployed Live as
+`dep-dbsa0majnfac73c28ac0`; readiness204 passed. Saved-reader schema admission
+now precedes account/session row locking while retaining the shared migration
+barrier and live authorization. The cancelled CI951 candidate was not deployed.
+No migration or control change ran. Normal saved-report readback remains pending
+B reauthentication; code/health acceptance is not that reader acceptance.
+
+**Configuration observation — November14,15:00 UTC:** complete CI949-tested
 `c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as
 `dep-dbs74k6417fc73f674cg`; after SC55 adoption it resumed Live as
 `dep-dbs7cc3bc2fs73apg1o0` at14:56:10UTC. Readiness204/no-store passed at14:57:06UTC;

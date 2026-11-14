@@ -3410,8 +3410,11 @@ The follow-up uses the existing restricted password_policy_lock function. Four
 real SC55 cases now prove unlocked account rows during catalog inspection, shared
 reader admission, exclusive migration rejection, protected policy reads and
 release after rollback. The217 affected regressions plus Ruff/typing pass; the
-unchanged26 artwork diagnostic checks are reused. Corrected complete material CI
-and hosted readback remain pending. Finite artwork-status
+unchanged26 artwork diagnostic checks are reused. Complete CI952 for595662fd
+passes21,207 tests/4 existing skips, full typing and canonical CLI; automatic
+deployment dep-dbsa0majnfac73c28ac0 is Live at18:07:38UTC, readiness204 follows.
+The13m5s deployment included a long cloning wait; no cause is asserted. B
+reauthentication and normal hosted saved-report readback remain pending. Finite artwork-status
 error classification now preserves SQLSTATE category/request correlation without
 SQL, parameters or private content. The original503 cause remains unproved.
 Failure receipts include an over-capacity synthetic fixture, mismatched SQL
