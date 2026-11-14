@@ -3368,8 +3368,14 @@ coverage found2 stale version-count assertions; all13 cases in those two files
 pass after exact70-profile/86-revision correction. Sixty-one-file Ruff and60-file
 strict typing pass; the first typing command omitted3 existing integration
 fixture dependencies, and a nonfatal Ruff cache-write warning is retained. Complete
-local suites are NOT RERUN — actual material CI owns them. Production
-SC55/configuration adoption and normal B retry remain pending. All evidence is in
+local suites are NOT RERUN — actual material CI owns them. Complete CI948 passed
+both typing targets but failed12 tests whose two structural fixtures omitted
+ResearchCostOperation.root_window;21185 passed/4 skipped. Explicit None matches
+the real dataclass default without weakening runtime binding or test assertions.
+All22 affected cases and two-file Ruff/focused typing pass after correction.
+An interrupted local tool wait and a typing invocation missing source/fixture
+paths remain failed preparation evidence. Production SC55/configuration adoption
+and normal B retry await corrected complete CI and deployment. All evidence is in
 root-role-wait beneath the same poll-observation-follow-up; failed runs are retained.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/

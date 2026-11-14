@@ -666,8 +666,12 @@ SQL/Python budget cases pass. Normal and saved-parent worker paths pass expiry,
 fees, counts, save/reopen/replay and isolation. A preceding later-stage
 cancellation remains UNKNOWN with safe terminal readback; the instrumented run
 has12 successful renewals/no warnings. Keep both records. Local focused checks,
-61-file Ruff and60-file strict typing pass. Finish coherent Git/actual CI/automatic
-deployment, then SC55 adoption and a fresh bounded B retry under standing authority.
+61-file Ruff and60-file strict typing pass. CI948 failed12 cases because two
+structural test fixtures omitted the new optional root_window field;21185 cases
+passed. The fixtures are corrected with all original assertions retained;22
+affected cases and two-file static/typing checks pass. Await corrected complete
+CI/automatic deployment, then SC55 adoption and a fresh bounded B retry under
+standing authority.
 Do not reuse
 closed failed requests or regenerate to settle an old fee. Supplier-internal
 queue causation and complete C acceptance remain unproved. Exact evidence and

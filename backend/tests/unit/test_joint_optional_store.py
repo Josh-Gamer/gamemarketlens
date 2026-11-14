@@ -152,7 +152,8 @@ def prepare(
         service,
     )
     operation = cast(
-        ResearchCostOperation, SimpleNamespace(owner=OWNER, operation_id=RUN)
+        ResearchCostOperation,
+        SimpleNamespace(owner=OWNER, operation_id=RUN, root_window=None),
     )
 
     async def run() -> object:

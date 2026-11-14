@@ -75,7 +75,9 @@ def test_requested_language_is_saved_with_original_before_translation(
     adapter, generate = runtime(original)
     operation = cast(
         ResearchCostOperation,
-        SimpleNamespace(owner=UUID(int=800), operation_id=UUID(int=173)),
+        SimpleNamespace(
+            owner=UUID(int=800), operation_id=UUID(int=173), root_window=None
+        ),
     )
     prepared = asyncio.run(
         adapter.prepare(
@@ -109,7 +111,9 @@ def test_historical_execution_rejects_language_before_research() -> None:
     adapter, generate = runtime(original, private=False)
     operation = cast(
         ResearchCostOperation,
-        SimpleNamespace(owner=UUID(int=800), operation_id=UUID(int=173)),
+        SimpleNamespace(
+            owner=UUID(int=800), operation_id=UUID(int=173), root_window=None
+        ),
     )
     with pytest.raises(JointStop, match="identity_admission"):
         asyncio.run(
