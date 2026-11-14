@@ -94,7 +94,24 @@ def test_bounded_background_result_keeps_one_creation(
             {key: value for key, value in sent.items() if key != "metadata"}
         ),
     }
-    assert len(observations) == 2
+    expected = [("queued", "response", "create", 0)]
+    if fault in {"none", "never", "deadline"}:
+        expected.append(("in_progress", "response", "retrieve", 1))
+    if fault == "none":
+        expected.append(("completed", "response", "retrieve", 2))
+    elif fault in {"never", "deadline"}:
+        expected.append(("in_progress", "wait_expired", "retrieve", len(gets)))
+    else:
+        expected.append(("queued", "unknown", "retrieve", 1))
+    assert [
+        (
+            row.remote_status,
+            row.transport_outcome,
+            row.transport_operation,
+            row.poll_count,
+        )
+        for row in observations
+    ] == expected
     assert all(row.response_id == "resp_synthetic" for row in observations)
     assert all(
         row.client_request_id == f"gml.{operation.operation_id}.extraction"

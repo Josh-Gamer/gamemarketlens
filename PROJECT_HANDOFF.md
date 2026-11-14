@@ -672,8 +672,11 @@ fixed evidence shape. The minimal projection repair passes68 focused cases,
 static checks and current-SC54 once-only settlement/replay verification. Complete
 CI945 and automatic Live470b0fa3 now pass; independent production fee settlement
 still awaits the unchanged12:27:53UTC fourth scheduled lookup. A minimal poll
-diagnostic repair passes60 cases and four installed-SDK mocks; finish its material
-CI/deployment and the scheduled fee readback. Root source/model/phase clocks
+diagnostic repair passes60 cases and four installed-SDK mocks. Complete CI946
+exposed three legacy observation-count assertions; exact state/transport/poll
+sequence checks now pass16 affected regressions and focused static checks. Keep
+that failed CI receipt and finish corrected CI/deployment plus scheduled fee
+readback. Root source/model/phase clocks
 require a coordinated successor proposal; none is adopted yet. Do not
 regenerate to settle an old fee or conflate this repair with the unknown supplier
 queue cause. The earlier response remains queued at the last observation; both

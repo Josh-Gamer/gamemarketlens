@@ -3319,9 +3319,14 @@ Sixty focused cases and four installed-SDK mock cases pass, including repeated
 progress, observation-write/sink failure, foreign response and GET timeout;
 five-file Ruff and seven-file focused typing pass. The old fake HTTP response
 lacked status_code; it and the verifier's mixed type-import paths were corrected,
-with failures retained. No live call was made. Material CI/deployment for this
-follow-up remain pending. Its receipts are in the same set under
-poll-observation-follow-up. Root deadline analysis remains separate: acquisition
+with failures retained. No live call was made. Complete CI946 failed three legacy
+two-observation assertions (21136 passed/4 skipped); those none/never/deadline
+paths now require the exact queued/first-progress/final sequence, including each
+transport outcome and poll count. Existing one-POST, GET-limit, binding and fee
+assertions remain. Sixteen affected regressions, one-file Ruff and four-file
+focused typing pass; initial format and incomplete typing-command failures remain
+recorded. Corrected material CI/deployment is pending. Receipts are in the same
+set under poll-observation-follow-up. Root deadline analysis remains separate: acquisition
 and both root roles share240s, while the cost client starts its270s clock before
 source work, the model permit is300s and the root phase reserves630s including
 330s queue/30s completion. A safe successor must coordinate these clocks, session
