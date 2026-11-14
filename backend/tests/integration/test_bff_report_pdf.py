@@ -147,7 +147,7 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             pdf = PdfReader(io.BytesIO(response.content))
             assert len(pdf.pages) > 10
             assert pdf.metadata is not None
-            assert "gamemarketlens-joint-a4-v35" in (pdf.metadata.creator or "")
+            assert "gamemarketlens-joint-a4-v36" in (pdf.metadata.creator or "")
             finding_rows: list[float] = []
 
             def finding_position(

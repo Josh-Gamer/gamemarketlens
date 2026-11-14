@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Self
 from pydantic import model_validator
 
 from game_market_intel.publication.appendix import evidence_link
+from game_market_intel.publication.appendix_reuse import return_links
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.news_excerpt import readable_excerpt
 from game_market_intel.research_reports.event_presentation import EventPresentation
@@ -570,11 +571,17 @@ def evidence(layout: _Layout) -> None:
                 " 連結格式已簡化；下方可查看完整儲存紀錄。",
             )
         back = _text(layout, "Return to recent events", "返回近期事件", "返回近期事件")
-        # Reserve the saved Evidence link with the last excerpt lines as well.
+        shared_returns = return_links(layout, "news-evidence-" + item.evidence_id)
+        # Reserve all return links with the last excerpt lines as well.
         tail = (
             sum(
                 len(_lines(text, WIDTH, 9)) * 9 * 1.46 + 9
-                for text in (note, item.source_url, back)
+                for text in (
+                    note,
+                    item.source_url,
+                    back,
+                    *(s for s, _ in shared_returns),
+                )
             )
             + 9
             + (24 if reformatted else 0)
@@ -606,6 +613,10 @@ def evidence(layout: _Layout) -> None:
         layout.paragraph(
             item.source_url, size=9, color=layout.accent, url=item.source_url
         )
+        for label, destination in shared_returns:
+            layout.paragraph(
+                label, size=9, destination=destination, color=layout.accent
+            )
         layout.paragraph(
             back,
             size=9,

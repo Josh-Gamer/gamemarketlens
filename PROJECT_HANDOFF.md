@@ -637,26 +637,35 @@ November13 user-confirmed100% and agent three-language/keyboard/light-dark/
 frontend and extension gates; CI936 and focused failures remain preserved.
 Exact automatic Live, SC53 migration/independent catalog and106-table conservation,
 service resume/readiness and original admission restoration pass. The
-[runtime baseline](docs/project/runtime-baseline.md) owns the15:09UTC adopted
-state. Continuing all-admitted C and supplier policies are enabled; ordinary B's
-single Celeste zh-CN request completed, saved and reopened with reviewed events,
-commercial context and background-prepared Web/PDF pictures. Independent readback
-confirms1 attempt/1 full success,7 calls/USD0.03028535, no new hold and no active
-execution. Historical held/assessed amounts remain unchanged. The live sample
-window is closed at this safe checkpoint; no paid retry is scheduled.
-PDF v34 passed complete CI940 and automatic Live9cb32ec4; the actual downloaded
-file fixes isolated pictures and literal news HTML, but exposes a link-only
-page14. Preserve that failed reader acceptance. The bounded v35 correction moves
-the original-note link into the limits heading without changing saved evidence.
-Focused regressions and three-language affected/adjacent PDF inspection pass;
-corrected complete CI, deployment and actual export acceptance remain required.
-Do not claim C complete or repeat generation for this presentation repair.
-Wikidata was rate-limited and Tavily was consequently not dispatched: this sample
-does not pass the official-web path. One saved strategy read took11.213s server-
-side with HTTP200 while the browser timed out; an artwork status503 also recovered
-on explicit read-only retry. Causes remain unproved. Do not infer lock, proxy,
-login or lost generation from these symptoms. The source owner retains exact
-receipts and failures. Do not repeat SC53, paid research or unaffected checks.
+[runtime baseline](docs/project/runtime-baseline.md) owns the current controls,
+unknown fees and dated independent readback. Continuing all-admitted C remains
+enabled. The November13 B Celeste request saved/reopened reviewed events,
+commercial context and background-prepared Web/PDF pictures;1 attempt/1 full
+success and7 settled calls/USD0.03028535 remain valid. Wikidata was rate-limited,
+so no approved host projection existed and Tavily did not dispatch. That sample
+accepts usable output with a source gap, not the official-web path.
+Complete CI941/automatic Live8d6cf241 and the actual v35 download now pass the
+28-page affected/adjacent reader scope, links and images. V33/v34 failures remain.
+The v36 appendix follow-up links exact repeated retained passages once and moves
+repeated technical fingerprints behind protected Evidence, preserving source,
+time, scope, qualifications and full translated originals. Local affected tests,
+13-file static checks and33 final synthetic appendix pages pass; material CI,
+Live and actual existing-report PDF acceptance remain pending. Do not regenerate
+for this presentation change or label synthetic size as production reduction.
+A separate November14 B request9447fb08 ended without a new report after its
+first extraction response stayed provider-queued for240 seconds. Independent
+readback confirms1 attempt/0 successes, six uncalled stages cancelled, no active
+execution and USD0.233572 held with actual fee unknown. Historical USD0.008 held
+and USD0.016 assessed remain. The window is closed; no paid retry is scheduled.
+After this reader delivery, prioritize the exact queued-response timeline and
+normal retained official-domain preparation, then a bounded official-web full-
+path supplement under standing authority. Do not conflate identity matching,
+correct source skip, the earlier strategic in-progress timeout or safe closure
+with full C acceptance. Keep account/request/execution and fee recovery guards.
+One November13 strategy read took11.213s server-side with HTTP200 while the UI
+timed out; an artwork status503 recovered on explicit read-only retry. Causes
+remain unproved. The source owner retains receipts and failures. Reuse SC53 and
+valid checks; do not repeat migration or paid generation to reconcile old fees.
 Retain the unexplained password-safety SQL timeout; do not repeat provider work
 to resolve an old fee.
 Reuse the original source-wait/status503 and unaffected reading evidence.

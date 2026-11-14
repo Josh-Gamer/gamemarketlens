@@ -3177,8 +3177,41 @@ The v35 correction joins that link to the limits heading, keeping the opening
 qualification attached; full saved notes and bidirectional anchors remain.
 Twelve new three-language/page-edge/navigation cases, existing affected checks,
 focused typing/lint and affected/adjacent synthetic reading pass. Tool/typing
-preparation failures are preserved. Corrected material CI, Live and actual v35
-export remain pending. No Web layout changed; prior zoom/reflow proof is reused.
+preparation failures are preserved. Complete CI941 passed21103 tests/4 skips,
+both typing targets, CLI and required gates on8d6cf241. Automatic Live
+`dep-dbrlf0tg1s2s73cmo49g` and readiness204/no-store were independently read.
+The user-saved v35 file (1595843 bytes,68 pages, SHA256
+`5a01f07519917f58118aed659cf80e2cc61b2ceb598b7251b753d30732fb05b8`)
+passes28 affected/adjacent actual-page inspections, identical image fingerprints,
+protected Evidence and local links. The former link-only page is gone; this is
+scoped reader acceptance, not a new full68-page inspection. V33/v34 failures stay.
+No Web layout changed; prior zoom/reflow proof is reused.
+
+A separately bounded November14 B sample ended without saving a new report:
+`9447fb08-97ea-4242-a240-edcab4f24137` invoked only the first extraction model.
+Its same response remained provider-queued at the240013ms observation deadline
+(111 polls); this is not the earlier strategic in-progress timeout or an official
+web extraction failure. Independent terminal readback confirms1 attempt/0 full
+successes, six uncalled stages cancelled, USD1.465048 unused risk released and
+USD0.233572 retained with actual cost unknown. All active execution/recovery
+counts are zero and original controls remain. The window closed safely; no paid
+retry is scheduled. Official-web acceptance remains NOT_EXERCISED. After the
+reader batch, diagnose this exact response and normal retained official-domain
+preparation before any minimal authorized full-path supplement; search identity
+matching alone does not establish the background host projection.
+
+The v36 reader repair reuses a complete identical news row, or an exact root
+fact/source/locator/dataset match, through bidirectional local appendix links.
+Hosted PDFs keep original text once, qualifications, source/time/role and return
+links, with full technical fingerprints available through protected saved
+Evidence; standalone PDFs keep their full inline form. Distinct source identities
+are never merged. Saved bytes, font sizes, validation, fees and counts do not
+change. The167-case affected regression passed; final26 reuse/competition cases,
+13-file typing/lint/format and33 final synthetic appendix pages across en/zh-CN/
+zh-TW pass after the last edit. Preparation/fixture/outer-timeout failures remain
+preserved. Full backend, both complete typing targets and CLI are CI-owned, NOT
+RERUN locally. Actual v36 CI, Live and existing-report export/readback remain
+pending; synthetic page counts do not establish production size reduction.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
 b-request-terminal/post-reading, b-event-semantics, b-source-artwork-readback,

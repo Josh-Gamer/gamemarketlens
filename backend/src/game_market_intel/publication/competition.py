@@ -392,8 +392,11 @@ def history_data(layout: _Layout, figure: HistoryFigure) -> None:
         )
         layout.line(point.locator, M + WIDTH * 0.8, layout.y - 8, 8)
         layout.y -= 18
-    layout.paragraph("Dataset SHA-256: " + figure.dataset_sha256, size=7)
-    layout.paragraph("Specification SHA-256: " + figure.specification_sha256, size=7)
+    if layout.p.saved_evidence_url is None:
+        layout.paragraph("Dataset SHA-256: " + figure.dataset_sha256, size=7)
+        layout.paragraph(
+            "Specification SHA-256: " + figure.specification_sha256, size=7
+        )
     layout.paragraph(
         _text(layout, "Return to price history", "返回价格历史", "返回價格歷史"),
         size=9,
@@ -443,7 +446,8 @@ def evidence(
             + str(discovery.omitted_count),
             size=9,
         )
-        layout.paragraph("Discovery SHA-256: " + discovery.source_sha256, size=7)
+        if layout.p.saved_evidence_url is None:
+            layout.paragraph("Discovery SHA-256: " + discovery.source_sha256, size=7)
         if discovery.state == "not_returned":
             layout.paragraph(
                 _text(
@@ -486,7 +490,10 @@ def evidence(
                 )
                 layout.paragraph(profile.source_url, size=8, url=profile.source_url)
                 layout.paragraph(reader_timestamp(profile.retrieved_at), size=8)
-                layout.paragraph("Profile SHA-256: " + profile.source_sha256, size=7)
+                if layout.p.saved_evidence_url is None:
+                    layout.paragraph(
+                        "Profile SHA-256: " + profile.source_sha256, size=7
+                    )
             else:
                 layout.paragraph(
                     _text(

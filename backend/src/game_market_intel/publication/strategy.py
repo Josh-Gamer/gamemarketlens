@@ -4,13 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from game_market_intel.publication.appendix import (
-    evidence_link,
-    excerpt,
-    retained_excerpt,
-)
+from game_market_intel.publication.appendix import excerpt
+from game_market_intel.publication.appendix_reuse import existing_evidence
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
-from game_market_intel.publication.news_excerpt import readable_excerpt
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.research_reports.strategy_figures import (
     StrategyFigure,
@@ -460,8 +456,11 @@ def _figure(layout: _Layout, figure: StrategyFigure) -> None:
             ),
             size=8,
         )
-    layout.paragraph("Dataset SHA-256: " + figure.dataset_sha256, size=7)
-    layout.paragraph("Specification SHA-256: " + figure.specification_sha256, size=7)
+    if layout.p.saved_evidence_url is None:
+        layout.paragraph("Dataset SHA-256: " + figure.dataset_sha256, size=7)
+        layout.paragraph(
+            "Specification SHA-256: " + figure.specification_sha256, size=7
+        )
 
 
 def evidence(layout: _Layout) -> None:
@@ -476,7 +475,8 @@ def evidence(layout: _Layout) -> None:
     )
     for figure in matrices:
         _figure(layout, figure)
-    layout.paragraph("Analysis SHA-256: " + value.analysis_sha256, size=8)
+    if layout.p.saved_evidence_url is None:
+        layout.paragraph("Analysis SHA-256: " + value.analysis_sha256, size=8)
     layout.paragraph(
         _text(
             layout,
@@ -626,32 +626,14 @@ def evidence(layout: _Layout) -> None:
             and (fact.translation_claims or fact.translation_reading)
             for fact in layout.p.facts
         )
-        statement = row.statement
-        if (
-            layout.p.saved_evidence_url
-            and layout.p.news is not None
-            and any(
-                item.evidence == row for item in layout.p.news.presentation.evidence
-            )
-        ):
-            statement = readable_excerpt(statement)
-        reformatted = statement != row.statement
-        if reformatted:
+        shared = existing_evidence(layout, row)
+        if shared is not None:
+            destination, label = shared
             layout.paragraph(
-                _text(
-                    layout,
-                    "Link formatting simplified; "
-                    "complete saved Evidence is linked below.",
-                    "链接格式已简化；下方可查看完整保存记录。",
-                    "連結格式已簡化；下方可查看完整儲存紀錄。",
-                ),
-                size=9,
-                color="#536A79",
-                keep_after=25,
+                label, size=9, destination=destination, color=layout.accent
             )
-        excerpt(layout, statement, size=9, preserve=preserve)
-        if reformatted and retained_excerpt(statement, preserve=preserve) == statement:
-            evidence_link(layout)
+        else:
+            excerpt(layout, row.statement, size=9, preserve=preserve)
         if not layout.p.saved_evidence_url:
             layout.paragraph(row.original_fact_id + " / " + row.locator, size=8)
             layout.paragraph("Original SHA-256: " + row.original_sha256, size=7)

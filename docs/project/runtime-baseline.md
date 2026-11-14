@@ -4,25 +4,35 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current adoption — November13,15:09 UTC:** complete CI938 and automatic Live
-`00ddb81e14c1c4ff4843816c20a8c11d25ffbf00` remain the accepted runtime.
-Post-migration resume `dep-dbr8vr6i0phs73f5j0kg` is Live; independent readiness
-returned204 again at14:37UTC. SC53/r6es0084 catalog and106 readable-table digests
-passed;29 restricted tables remain explicitly outside that conservation check.
-No persistent grants or retained rows changed during migration.
-Continuing all-admitted C was independently adopted at14:44:56UTC: uniform33/
-event44, Gamalytic21 and Tavily21, with no policy expiry or individual enrollment.
-Original queue admission is restored at revision74:20 nonterminal/6 progressing,
-1800s wait,20 accepted/minute,3 per owner/minute. Model/risk3/3/USD2 and PDF16
-remain unchanged. One ordinary B Celeste zh-CN request completed and saved;
-independent readback confirms1 attempt/1 full success,7 settled model calls and
-USD0.03028535. At15:09UTC all active counts and new holds are zero. Global spent
-876456355, historical held8000000 and assessed16000000 nanoUSD remain recorded.
-The live sample window is closed at its safe checkpoint; formal C stays enabled.
+**Current observation — November14,04:31 UTC:** complete CI941-tested
+`8d6cf241a925b9c29b6597a2d1d8086eaadafaf2` is automatically Live as
+`dep-dbrlf0tg1s2s73cmo49g`; readiness204/no-store was read again at04:22UTC.
+SC53/r6es0084, continuing all-admitted C uniform33/event44, Gamalytic21 and
+Tavily21 remain enabled without policy expiry or individual enrollment. Queue74
+accepts/claims20 nonterminal/6 progressing,1800s wait,20 accepted/minute and3 per
+owner/minute. Model/risk3/3/USD2 and PDF16 are unchanged.
+
+The November13 B Celeste zh-CN sample remains1 attempt/1 full success,7 settled
+calls/USD0.03028535. Its actual downloaded v35 PDF now passes affected/adjacent
+reading and link/image checks; the original v33/v34 failures remain recorded.
+A separate November14 B request ended after its first model remained queued at
+the240-second observation deadline:1 attempt/0 full successes, no new report,
+six later calls not dispatched. Independent terminal readback releases only
+unused risk; actual fee remains unknown with USD0.233572 retained. Global spent
+876456355 and assessed16000000 nanoUSD are unchanged; held241572000 comprises
+that new uncertainty plus historical8000000. All active execution/recovery
+counts are zero, original controls remain and this sample window is closed.
 The [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
-retains exact receipts and remaining reader/source gaps. C's actual PDF reading
-and unexercised official-web path are not fully accepted. Do not repeat SC53 or
-interpret adopted configuration as complete C acceptance.
+owns exact response/fee/readback and PDF receipts. Official-web end-to-end
+acceptance remains unexercised; adopted configuration and safe closure do not
+complete C acceptance. Do not repeat SC53 or use another report to settle a fee.
+
+**Migration evidence — November13:** SC53 catalog and106 readable-table digests
+passed;29 restricted tables remain explicitly outside that conservation check.
+No persistent grants or retained rows changed during migration. Resume
+`dep-dbr8vr6i0phs73f5j0kg` ran CI938-tested00ddb81e; the formal all-admitted
+and supplier configuration was independently adopted at14:44:56UTC. Those
+migration/configuration receipts are reused, not rerun for PDF presentation.
 
 **Historical code — November12,16:37 UTC:** complete CI935 passed for
 `cdc375cdc8275258b4d4d447d760d2b32557e0a6`; automatic deployment

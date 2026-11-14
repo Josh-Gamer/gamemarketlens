@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_market_intel.publication.appendix import evidence_link, excerpt
+from game_market_intel.publication.appendix_reuse import return_links
 from game_market_intel.publication.commercial_layout import words
 
 if TYPE_CHECKING:
@@ -92,13 +93,16 @@ def introduction(layout: _Layout) -> None:
             "This concise appendix keeps citation targets, source details, "
             "important limitations and contrasting evidence. Long passages may be "
             "marked as opening excerpts. Translation originals remain in this PDF. "
+            "Repeated source passages link to one retained entry in this appendix. "
             "Full retained records and technical details are available in "
             "the saved report's Evidence view and original export.",
             "本附录保留引用编号、来源信息、重要限制和相反证据；长段原文可能标为开头摘录。"
-            "译文对应原文仍保留在 PDF 中。完整记录与技术明细可在已保存报告的 Evidence "
+            "译文对应原文仍保留在 PDF 中；重复来源段落链接到本附录中的同一条记录。"
+            "完整记录与技术明细可在已保存报告的 Evidence "
             "和原始导出中核对。",
             "本附錄保留引用編號、來源資訊、重要限制和相反證據；長段原文可能標為開頭摘錄。"
-            "譯文對應原文仍保留在 PDF 中。完整紀錄與技術明細可在已儲存報告的 Evidence "
+            "譯文對應原文仍保留在 PDF 中；重複來源段落連結到本附錄中的同一筆紀錄。"
+            "完整紀錄與技術明細可在已儲存報告的 Evidence "
             "和原始匯出中核對。",
         ),
         size=10,
@@ -161,7 +165,13 @@ def references(layout: _Layout, keys: tuple[str, ...]) -> None:
 
 
 def fact_entry(layout: _Layout, fact: PublicationFact) -> None:
+    from game_market_intel.publication.renderer import WIDTH, _lines
+
     source = next(row for row in layout.p.sources if row.key == fact.source)
+    shared_returns = return_links(layout, fact.key)
+    return_height = sum(
+        len(_lines(label, WIDTH, 9)) * 9 * 1.46 + 9 for label, _ in shared_returns
+    )
     counter_ids = {
         evidence_id
         for item in (layout.p.strategy.findings if layout.p.strategy else ())
@@ -186,9 +196,12 @@ def fact_entry(layout: _Layout, fact: PublicationFact) -> None:
         preserve=is_counter
         or bool(fact.translation_claims)
         or fact.translation_reading,
-        keep_after=reference_height(layout, (fact.source, *fact.claims)),
+        keep_after=reference_height(layout, (fact.source, *fact.claims))
+        + return_height,
     )
     references(layout, (fact.source, *fact.claims))
+    for label, destination in shared_returns:
+        layout.paragraph(label, size=9, destination=destination, color=layout.accent)
     if not fact.claims:
         layout.paragraph(layout.copy("Evidence only; not selected as a claim"), size=9)
     for key in fact.translation_claims:

@@ -71,6 +71,12 @@ downloads; their PDF response is explicitly unsupported. Full claims and saved
 limitations remain. Highlights are selected complete saved findings with links;
 no clipped half-claim is substituted for a qualification. Source/fact/claim
 markers link to the appendix, including facts not selected into claims.
+Hosted PDFs with a validated protected Evidence link show an exactly shared
+retained source passage once, with local links in both directions. Source,
+time, scope and qualifications remain visible; differing evidence stays separate.
+Repeated technical fingerprints remain available in saved Evidence and original
+exports. Standalone PDFs retain the full inline form. This presentation does not
+alter saved bytes or reduce the reading font size.
 
 Embedded fonts are renamed GMLText and GMLDisplay derivatives of official
 Noto Sans SC 2.004 under OFL-1.1. The checked-in license/manifest records source
