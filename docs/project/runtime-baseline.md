@@ -4,28 +4,34 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current observation — November14,04:31 UTC:** complete CI941-tested
-`8d6cf241a925b9c29b6597a2d1d8086eaadafaf2` is automatically Live as
-`dep-dbrlf0tg1s2s73cmo49g`; readiness204/no-store was read again at04:22UTC.
-SC53/r6es0084, continuing all-admitted C uniform33/event44, Gamalytic21 and
-Tavily21 remain enabled without policy expiry or individual enrollment. Queue74
-accepts/claims20 nonterminal/6 progressing,1800s wait,20 accepted/minute and3 per
-owner/minute. Model/risk3/3/USD2 and PDF16 are unchanged.
+**Current observation — November14,10:34 UTC:** complete CI944-tested
+`f19e0c21f19b7afea9f40fd57676c04d99c0e6d2` is Live after service resume as
+`dep-dbs36ou7bikc73efmplg`; readiness204/no-store was read at10:12UTC.
+SC54/r6cr0085 is adopted. Frozen catalog and106 readable-table conservation
+passed;29 RLS-restricted tables remain explicitly outside that digest proof.
+Original admission was restored at10:15UTC: queue78 accepts/claims20 nonterminal/
+6 progressing,1800s wait,20 accepted/minute and3 per owner/minute. Continuing
+all-admitted C uniform33/event44, Gamalytic21 and Tavily21 remain enabled without
+policy expiry or individual enrollment. Model/risk3/3/USD2, PDF16 and ordinary
+5 full successes/8 paid attempts/USD10 remain unchanged.
 
-The November13 B Celeste zh-CN sample remains1 attempt/1 full success,7 settled
-calls/USD0.03028535. Its actual downloaded v35 PDF now passes affected/adjacent
-reading and link/image checks; the original v33/v34 failures remain recorded.
-A separate November14 B request ended after its first model remained queued at
-the240-second observation deadline:1 attempt/0 full successes, no new report,
-six later calls not dispatched. Independent terminal readback releases only
-unused risk; actual fee remains unknown with USD0.233572 retained. Global spent
-876456355 and assessed16000000 nanoUSD are unchanged; held241572000 comprises
-that new uncertainty plus historical8000000. All active execution/recovery
-counts are zero, original controls remain and this sample window is closed.
-The [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
-owns exact response/fee/readback and PDF receipts. Official-web end-to-end
-acceptance remains unexercised; adopted configuration and safe closure do not
-complete C acceptance. Do not repeat SC53 or use another report to settle a fee.
+The November13 B sample and actual v35/v36 PDF reading receipts remain valid.
+Two separate November14 B model observations ended without new reports or full
+successes; all active execution counts are zero. At10:34UTC B has2 paid attempts,
+0 full successes and2 retained reports. Global spent876456355 and assessed16000000
+nanoUSD are unchanged; held475144000 comprises two extraction uncertainties of
+233572000 each plus historical source8000000. Uncalled stages/reservations were
+released; actual unknown fees were not cleared. The acceptance window is closed.
+
+Independent provider reads at10:41UTC show the earlier response still queued,
+while the newer response completed at10:30:07UTC,373 seconds after creation.
+Its local observer had ended at239060ms with status in_progress. A subsequent
+automatic fee recovery failed to commit; canonical receipt repair and independent
+settlement verification are pending. This is not a completed C acceptance or
+proof of a supplier-internal queue cause. The
+[C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
+owns exact response, fee, repair and PDF receipts. Do not repeat migration or a
+model call to reconcile an existing fee.
 
 **Migration evidence — November13:** SC53 catalog and106 readable-table digests
 passed;29 restricted tables remain explicitly outside that conservation check.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -11,9 +12,14 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
+    ResearchCostUnavailable,
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
+from game_market_intel.research_reports.model_recovery import (
+    canonical_sha256,
+    reviewed_usage,
+)
 
 if TYPE_CHECKING:
     from test_research_cost_luna import OWNER, invoke_luna, luna_model, luna_response
@@ -47,6 +53,36 @@ def test_default_lifetime_keeps_exact_existing_cost(
     assert policy.model_dump_json() == frozen
 
 
+@pytest.mark.parametrize("status", ["completed", "incomplete", "failed", "cancelled"])
+@pytest.mark.parametrize("incoming", [100, 272000, 272001])
+def test_recovery_projects_validated_lifetime_without_losing_raw_identity(
+    status: str, incoming: int
+) -> None:
+    policy = calibrated_cost_policy()
+    raw = luna_response(incoming=incoming, written=30)
+    raw["id"] = "resp_synthetic_cache_lifetime"
+    raw["status"] = status
+    expected_usage = copy.deepcopy(raw["usage"])
+    expected_amount = policy.usage_cost("extraction", raw)
+    with_lifetime(raw, {"ttl_30m_tokens": 30, "ttl_12h_tokens": 0})
+    before = copy.deepcopy(raw)
+    evidence = reviewed_usage(
+        policy,
+        "extraction",
+        raw,
+        request_sha256="a" * 64,
+        binding_review_sha256="b" * 64,
+    )
+    assert evidence.usage == expected_usage
+    assert evidence.amount_usd_nano == expected_amount
+    assert evidence.response_sha256 == canonical_sha256(before)
+    assert evidence.request_sha256 == "a" * 64
+    assert evidence.binding_review_sha256 == "b" * 64
+    assert evidence.policy_sha256 == canonical_sha256(policy.model_dump(mode="json"))
+    assert evidence.status == status
+    assert raw == before
+
+
 @pytest.mark.parametrize(
     "split",
     [
@@ -68,6 +104,16 @@ def test_default_lifetime_keeps_exact_existing_cost(
 def test_unproven_lifetime_is_not_zero_or_discounted(split: object) -> None:
     raw = with_lifetime(luna_response(), split)
     assert calibrated_cost_policy().usage_cost("extraction", raw) is None
+    before = copy.deepcopy(raw)
+    with pytest.raises(ResearchCostUnavailable):
+        reviewed_usage(
+            calibrated_cost_policy(),
+            "extraction",
+            raw,
+            request_sha256="a" * 64,
+            binding_review_sha256="b" * 64,
+        )
+    assert raw == before
 
 
 def test_lifetime_does_not_replace_missing_total_write_count() -> None:

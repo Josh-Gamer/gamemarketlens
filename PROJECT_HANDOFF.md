@@ -663,11 +663,18 @@ retry ebc9c561 failed during commercial preparation before supplier dispatch.
 SC54 repairs the reproduced parent-custody mismatch. Migration/consumer/expiry
 and final parent-to-child worker checks pass; an earlier translation failure
 and intermittent renewal lock warnings remain unexplained, not repaired by this
-change. Material d5d66e4c is pushed; CI943 is not yet accepted. A follow-up
-corrects ten legacy migration-head tests while retaining every historical edge;
-63 affected cases, typing and the exact maintenance-window rehearsal pass.
-Production migration and further paid retry have not started. Finish delivery
-before a new scoped retry; preserve the closed failed windows.
+change. Complete CI944 and automatic Live passed; SC54 is adopted and original
+controls restored. The one subsequent B child passed commercial preparation but
+ended its extraction observation without a new report. A direct provider read
+later confirmed completion after373 seconds. Automatic fee recovery exposed a
+separate receipt-format defect: validated cache-lifetime detail exceeded SQL's
+fixed evidence shape. The minimal projection repair passes68 focused cases,
+static checks and current-SC54 once-only settlement/replay verification. Finish
+its material CI/deployment and independent production fee readback next. Do not
+regenerate to settle an old fee or conflate this repair with the unknown supplier
+queue cause. The earlier response remains queued at the last observation; both
+failed sample windows stay closed. Exact failures/evidence belong to the
+[C recovery owner](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5).
 Do not conflate identity matching,
 correct source skip, the earlier strategic in-progress timeout or safe closure
 with full C acceptance. Keep account/request/execution and fee recovery guards.

@@ -3259,9 +3259,54 @@ unscoped local command (terminated, no acceptance claimed) remain recorded.
 Ten-file lint/format and corrected source-path typing pass. The exact maintenance
 window also passes23 guard cases and isolated rollback/commit/106-table
 conservation with nonzero held/assessed sentinels; those are artificial counters,
-not a supplier accounting workflow. No CI/deployment/production SC54 pass is
-claimed. Receipts are under pdf-reader-follow-up/provider-queue-retry. Production remains
-SC53 with the original controls; no additional paid request has been sent.
+not a supplier accounting workflow. Complete CI944 passed21117 tests/4 skips,
+both full typing targets and the CLI; CI943's obsolete-head failures remain.
+SC54 migration, independent catalog/ACL and106 permitted-table conservation,
+service resume/readiness and original controls restoration passed.29 restricted
+tables remain outside production conservation. The
+[runtime baseline](runtime-baseline.md) owns exact adopted values and timestamps.
+
+The one authorized child request7a7baf0b-ffef-4860-8c01-c43976b7c144 passed
+commercial_target and dispatched only extraction. It closed without a report at
+10:27:53UTC after239060ms/111 polls; the last provider status was in_progress,
+not queued throughout. Six unused model stages and two unused web reservations
+were cancelled. Independent terminal/recovery readback confirms0 active
+execution and no full-success increment. Its233572000 nanoUSD remains held.
+The sample window is closed; no additional model call has been issued.
+
+Two bounded direct response reads at10:41UTC confirm the earlier9447fb08 response
+still queued, but7a7baf0b completed at10:30:07UTC,373 seconds after creation.
+Its exact usage is8791 input/8788 cache-write/0 cached/1582 output tokens with
+975 reasoning tokens; the optional lifetime split is8788 at30min/0 at12h.
+Intermediate state-change times were not recorded:373 seconds cannot be divided
+into supplier queue and execution time. No supplier-internal cause is established.
+The fixed240-second observer/270-second operation budget remains unchanged;
+these provider findings alone do not validate a new wait or product budget.
+
+Automatic recovery at10:32:53 logged an unconfirmed storage outcome. Its second
+check remained unfinished and no fee was committed. The defect is reproduced:
+Python already validates the default lifetime split and computes the correct
+amount, but forwarded the extra nested field to SQL's deliberately minimal
+receipt. SC54 rejects that old shape with P0001/Model recovery usage unavailable.
+The repair projects only the already-validated optional split onto the existing
+receipt; original response/request/review/policy hashes and exact counters stay.
+Unsupported lifetime, missing, coerced, contradictory and new billing categories
+still fail. No database migration, rate, budget, deadline or report-count change.
+
+The68-case focused regression, formatting/lint and four-file focused typing pass.
+A current-SC54 isolated database reproduces the old rejection without changing
+counters, then settles1889800 nanoUSD once, releases only233572000 held units,
+rejects conflicting replay and preserves9 fixture reports. One synthetic lookup,
+no live calls. The continuation used the existing restricted runtime principal
+through SET SESSION AUTHORIZATION; the initial real-login claim is retained.
+Fixture failures (wrong stage policy, advancing time before initial enqueue and
+using a fresh-cluster check on a populated fixture), the missing-ID unit fixture,
+wrong preflight distribution name and incomplete typing paths remain evidence,
+not product failures or passed runs. Corrected checks resolve their exact scopes.
+New material CI/deployment and independent production settlement remain pending.
+Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
+normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,
+logs retained, and no Docker network was created.
 
 All current receipts stay in repair/sc53-adoption/formal-c: adoption/readback,
 b-request-terminal/post-reading, b-event-semantics, b-source-artwork-readback,

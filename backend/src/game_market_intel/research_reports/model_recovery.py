@@ -72,6 +72,13 @@ def reviewed_usage(
     amount = policy.usage_cost(stage, response)
     if amount is None:
         raise ResearchCostUnavailable()
+    # Only after validation, project the optional default-cache lifetime split
+    # onto the existing SQL receipt. Unknown lifetimes must never be stripped
+    # before pricing. The original response digest still covers every raw field.
+    usage = dict(response["usage"])
+    details = dict(usage["input_tokens_details"])
+    details.pop("cache_write_tokens_details", None)
+    usage["input_tokens_details"] = details
     return ModelUsageEvidence.model_validate(
         {
             "response_id": response.get("id"),
@@ -83,7 +90,7 @@ def reviewed_usage(
             "status": response.get("status"),
             "model": response.get("model"),
             "service_tier": response.get("service_tier"),
-            "usage": response["usage"],
+            "usage": usage,
             "amount_usd_nano": amount,
         }
     )
