@@ -3335,7 +3335,7 @@ and the canonical CLI; exact automatic Live/readiness is in the runtime baseline
 Receipts remain under poll-observation-follow-up. Supplier queue/compute intervals
 are still unknown; a single373-second completion is not a latency percentile.
 
-The SC55/r6rw0086 candidate adds explicit root-role-wait-v1 only to new v9/v6
+SC55/r6rw0086 adds explicit root-role-wait-v1 only to new v9/v6
 policy/budget bindings. Source120s/handoff30s, extraction600s, between-role30s,
 synthesis300s and close30s share an1110-second fixed operation clock. Its running
 model permit is1140s; the research phase is1470s including330s queue/30s close.
@@ -3374,9 +3374,24 @@ ResearchCostOperation.root_window;21185 passed/4 skipped. Explicit None matches
 the real dataclass default without weakening runtime binding or test assertions.
 All22 affected cases and two-file Ruff/focused typing pass after correction.
 An interrupted local tool wait and a typing invocation missing source/fixture
-paths remain failed preparation evidence. Production SC55/configuration adoption
-and normal B retry await corrected complete CI and deployment. All evidence is in
-root-role-wait beneath the same poll-observation-follow-up; failed runs are retained.
+paths remain failed preparation evidence. Corrected complete CI949 passes:
+21197 backend tests/4 existing skips, both2060-file typing targets, Ruff, canonical
+CLI and the required-step gate. Unaffected frontend/extension steps are omitted
+by the verified complete-push classifier, not newly passed by this run.
+
+The November14 SC55 maintenance/adoption window passes atomic upgrade, independent
+full catalog/ACL,106-table conservation and exact policy readback, followed by
+Live/readiness and restoration of the original admission/cost controls. The29
+restricted tables are outside that production digest proof. Independent15:00UTC
+account/source/control readback preserves reports, success counts, actual fees,
+unknown holds and quotas, with all execution counts zero. The runtime baseline
+owns exact adopted values; production-adoption holds CI, window, migration,
+policy, restoration and after-adoption receipts. The interim startup502 remains
+separate from the later204. No new model/source call ran. B's one bounded normal
+retry is still NOT STARTED pending fresh login and renewed preflight; supplier
+internal cause and complete C acceptance remain unproved. All evidence stays in
+root-role-wait beneath poll-observation-follow-up, including archived CI948
+preparation and its exact runtime-identical CI949 rebinding. Failures are retained.
 
 Receipts are under pdf-reader-follow-up/provider-queue-retry/sc54-adoption/
 normal-b-acceptance/recovery-receipt-repair; both task databases are stopped,

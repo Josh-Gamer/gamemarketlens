@@ -4,17 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current observation — November14,12:42 UTC:** complete CI947-tested
-`9ee4e594e83eff36b27813c0d1f3c2d7f8fb6f06` is automatically Live as
-`dep-dbs59atckfvc73d7af3g` since12:33:16UTC. Readiness204/no-store passed at12:42UTC;
-boot1f4f9d1a343c460e94228f2dff970aeb confirms the actual durable queue worker.
-SC54/r6cr0085 is adopted. Frozen catalog and106 readable-table conservation
+**Current observation — November14,15:00 UTC:** complete CI949-tested
+`c153c7dcda0a371484fb1651cbf668ec49eb7abe` deployed automatically as
+`dep-dbs74k6417fc73f674cg`; after SC55 adoption it resumed Live as
+`dep-dbs7cc3bc2fs73apg1o0` at14:56:10UTC. Readiness204/no-store passed at14:57:06UTC;
+boot4b3b558f94314cd68d109240dd0d432a confirms the actual durable queue worker.
+SC55/r6rw0086 is adopted. Frozen catalog/ACL and106 readable-table conservation
 passed;29 RLS-restricted tables remain explicitly outside that digest proof.
-Original admission was restored at10:15UTC: queue78 accepts/claims20 nonterminal/
-6 progressing,1800s wait,20 accepted/minute and3 per owner/minute. Continuing
-all-admitted C uniform33/event44, Gamalytic21 and Tavily21 remain enabled without
-policy expiry or individual enrollment. Model/risk3/3/USD2, PDF16 and ordinary
-5 full successes/8 paid attempts/USD10 remain unchanged.
+The14:47–14:58UTC maintenance window restored original admission as queue80:
+20 nonterminal/6 progressing,1800s wait,20 accepted/minute and3 per owner/minute.
+Independent15:00UTC readback confirms continuing all-admitted C uniform34/event45,
+Gamalytic21 and Tavily21. New requests use root-role-wait-v1: extraction600s and
+synthesis300s within a fixed1110s operation/1140s permit/1470s research phase;
+product execution budget7712s replaces6872s. Old plan bytes/deadlines and session
+limits are unchanged. There is no policy expiry or individual enrollment.
+Model/risk3/3/USD2, PDF16 and ordinary5 full successes/8 paid attempts/USD10 remain.
+The startup-time502 is retained separately from the later successful readiness.
+No new paid request ran in this window; normal B retry awaits fresh login.
 
 The November13 B sample and actual v35/v36 PDF reading receipts remain valid.
 Two separate November14 B model observations ended without new reports or full
@@ -32,8 +38,9 @@ repair, its fourth scheduled lookup settled USD0.0018898 at12:27:56UTC and
 released only its USD0.233572 hold. Independent12:34UTC readback confirms the
 original failed task, reports, success counters and controls are unchanged.
 The earlier extraction remains unknown; its historical hold is retained.
-No root-wait successor is adopted yet. This is not complete C acceptance or
-proof of a supplier-internal queue cause. The
+The15:00UTC post-adoption readback preserves these counts and fees, with no
+active execution. SC55 adoption is not complete C acceptance or proof of a
+supplier-internal queue cause. The
 [C recovery owner](report-content-and-source-capabilities.md#source-wait-recovery--november5)
 owns exact response, fee, repair and PDF receipts. Do not repeat migration or a
 model call to reconcile an existing fee.

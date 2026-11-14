@@ -658,20 +658,16 @@ and fee-receipt repairs are Live. Independent readback confirms the newer failed
 B request's scheduled USD0.0018898 settlement, unchanged failed task/counts and
 released reservation; the older queued response and source uncertainty remain
 held. The runtime baseline owns exact production controls and dates.
-SC55/r6rw0086 is a local candidate, not adopted: explicit new-plan root600/300s
-observations share a fixed1110s operation,1140s permit and1470s research phase.
-Calls, prices, risk, source rights, old plans and session limits are unchanged.
-Final isolated Alembic/catalog/ACL/conservation/rollback/consumer checks and48
-SQL/Python budget cases pass. Normal and saved-parent worker paths pass expiry,
-fees, counts, save/reopen/replay and isolation. A preceding later-stage
-cancellation remains UNKNOWN with safe terminal readback; the instrumented run
-has12 successful renewals/no warnings. Keep both records. Local focused checks,
-61-file Ruff and60-file strict typing pass. CI948 failed12 cases because two
-structural test fixtures omitted the new optional root_window field;21185 cases
-passed. The fixtures are corrected with all original assertions retained;22
-affected cases and two-file static/typing checks pass. Await corrected complete
-CI/automatic deployment, then SC55 adoption and a fresh bounded B retry under
-standing authority.
+SC55/r6rw0086 and the new-request root observation profile are now adopted.
+Corrected complete CI949, automatic deployment, atomic migration, independent
+catalog/ACL/conservation, policy readback and original admission restoration pass;
+the runtime baseline owns exact current controls. Historical fees, calls, source
+rights, old plans and session limits are unchanged. Failed CI948 and the earlier
+unexplained isolated cancellation remain at the evidence owner, alongside their
+scoped corrections and valid checks. The bounded B retry has NOT started: its
+Chrome page still requires normal password login. Preserve the pending login
+handoff and in-memory connections; refresh account/source/risk checks before one
+normal retry under the frozen scope. Do not repeat migration or reopen old tasks.
 Do not reuse
 closed failed requests or regenerate to settle an old fee. Supplier-internal
 queue causation and complete C acceptance remain unproved. Exact evidence and
