@@ -3401,12 +3401,17 @@ between authenticated reads and password revalidation. The first36-sample probe
 filtered hidden activity columns and is unusable, not an absence-of-lock result.
 Catalog admission was inside the live session guard's account/session FOR UPDATE
 locks. Moving only the explicit report lock was insufficient and failed task-PG.
-The corrected reader inspects only schema before authorization, then checks live
-session/owner policy and retains the original locks for capacity/list capture.
-No schema, timeout, permission, fee, cache or concurrency value changes.
-Four real SC55 cases confirm old-order contention, new-order unlocked catalog,
-protected policy reads and release after rollback. Focused regression/Ruff/typing
-pass; complete material CI and hosted readback are pending. Finite artwork-status
+The corrected reader retains the existing shared migration barrier while
+inspecting schema before live authorization, then locks and rereads owner policy
+and capacity/list data. No schema, timeout, permission, fee, cache or concurrency
+value changes. CI951 for6b447451 was cancelled before completion when review found
+the missing migration barrier; Render still independently showed Livec153c7dc.
+The follow-up uses the existing restricted password_policy_lock function. Four
+real SC55 cases now prove unlocked account rows during catalog inspection, shared
+reader admission, exclusive migration rejection, protected policy reads and
+release after rollback. The217 affected regressions plus Ruff/typing pass; the
+unchanged26 artwork diagnostic checks are reused. Corrected complete material CI
+and hosted readback remain pending. Finite artwork-status
 error classification now preserves SQLSTATE category/request correlation without
 SQL, parameters or private content. The original503 cause remains unproved.
 Failure receipts include an over-capacity synthetic fixture, mismatched SQL

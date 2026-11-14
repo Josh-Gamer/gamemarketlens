@@ -41,9 +41,10 @@ def read_account_product_policy(
         if before_read is not None:
             before_read()
         return AccountProductPolicy(owner, False)
-    # Inspect only schema before the live authorization guard: that guard itself
-    # locks the account/session. Keep those locks for policy/count/page reads,
-    # never for the preceding full catalog scan. No permission/data is cached.
+    # Preserve the existing shared migration barrier without taking account or
+    # session row locks. The subsequent live guard still owns those row locks
+    # for policy/count/page capture. No permission or report data is cached.
+    session.execute(text("SELECT gmi.password_policy_lock()")).scalar_one()
     if not product_transaction_admitted(session):
         admit_test_account_catalog(session.connection())
     require_transaction_authorization(session, owner)

@@ -36,6 +36,7 @@ def test_publication_reuses_schema_proof_but_rereads_owner_policy() -> None:
             Session(engine) as session,
             patch(CATALOG, return_value="gml-security-v25-session-idle60") as full,
             patch(MODULE + "admit_test_account_catalog") as fallback,
+            patch.object(session, "execute"),  # Synthetic SQLite has no SQL barrier.
             patch(MODULE + "require_transaction_authorization") as authorize,
         ):
             admit_product_transaction(session)
@@ -67,6 +68,7 @@ def test_absent_or_expired_proof_still_requires_catalog(end: str) -> None:
                 MODULE + "admit_test_account_catalog",
                 side_effect=ValueError("Fresh catalog rejected"),
             ) as fallback,
+            patch.object(session, "execute"),  # Synthetic SQLite has no SQL barrier.
             patch(MODULE + "require_transaction_authorization"),
         ):
             if end != "new":

@@ -43,8 +43,13 @@ def test_reader_admits_before_lock_then_reads_live_policy_and_reports(
         events.append("policy")
         return policy
 
+    def barrier(statement: object) -> MagicMock:
+        assert str(statement) == "SELECT gmi.password_policy_lock()"
+        events.append("barrier")
+        return MagicMock()
+
     def admit(_connection: object) -> None:
-        assert "lock" not in events
+        assert events[-1] == "barrier"
         events.append("catalog")
 
     def authorize(_session: Session, _owner: UUID) -> None:
@@ -63,7 +68,9 @@ def test_reader_admits_before_lock_then_reads_live_policy_and_reports(
         events.append("reports")
         return ()
 
+    session.execute.side_effect = barrier
     session.scalar.side_effect = scalar
+    # A real PostgreSQL companion probe independently inspects the locks.
     repository = PostgresqlAutomaticReportRepository(
         session,
         owner_user_id=OWNER,
@@ -85,7 +92,7 @@ def test_reader_admits_before_lock_then_reads_live_policy_and_reports(
     assert events == (
         ["presence", "authorization", "lock"]
         if legacy
-        else ["presence", "catalog", "authorization", "lock", "policy"]
+        else ["presence", "barrier", "catalog", "authorization", "lock", "policy"]
     ) + ["reports"] * (2 if page else 1)
     session.commit.assert_not_called()
     session.rollback.assert_not_called()

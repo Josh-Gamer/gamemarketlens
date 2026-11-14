@@ -668,9 +668,11 @@ scoped corrections and valid checks. The bounded B retry has NOT started. User
 priority is now the recurring saved-analysis timeout/artwork-status503. Live
 read-only sampling confirms account-row contention; the first lock-order fix
 failed real PostgreSQL because the session guard already held the same lock.
-The corrected code admits schema before that guard, preserving live authorization
-and policy/count/page locks. Focused tests and the four-case SC55 lock comparison
-pass; complete material CI, deployment and hosted saved-report readback remain.
+The corrected code admits schema under the existing shared migration barrier
+before the account guard, preserving live authorization and policy/count/page
+locks. CI951 was cancelled before acceptance to add that barrier; the candidate
+was not deployed. Four real SC55 lock/barrier cases and217 affected regressions
+pass. Corrected complete CI, deployment and hosted saved-report readback remain.
 Keep production controls unchanged; no report/model/source/image retry ran. After
 this repair, refresh login/account/source/risk checks before the frozen B retry.
 Do not reuse
