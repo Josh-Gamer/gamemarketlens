@@ -3519,10 +3519,20 @@ visually successful but its CDP buffer was empty, so it supplies no second trans
 proof. One explicit artwork status read returned200. Optional experience artwork
 returned404/image_not_saved, matching the existing one-screenshot omission rule;
 its historical absence remains separate from the fixed read contention. No new
-model/source/image acquisition ran. The reader window is closed; complete C
-acceptance and the frozen paid B retry remain pending.
+model/source/image acquisition ran. The reader window closed with complete C
+acceptance and the frozen paid B retry still pending.
 
-Evidence is under root-role-wait/normal-b-retry/saved-reader-diagnostic/verification/
+A later PDF export of the same B Celeste revision returned 503 after the saved
+publication decoded. The original HTTP trace did not include a child exception.
+A read-only replay of the bound original and translation independently reproduced
+the failure at U+1F44D in retained feedback. The previous reader font lacked its
+outline. With the extended font and corrected supplementary Unicode mappings,
+the same inputs rendered in the isolated worker. The 27-page text replay yielded
+three selectable thumbs-up symbols and 390 resolved internal links, with zero
+model/source calls and zero writes. The replay excluded supplemental chapters
+and images. The full hosted export remains a separate acceptance step.
+
+Saved-reader evidence is under root-role-wait/normal-b-retry/saved-reader-diagnostic/verification/
 password-probe-read/saved-read-lock-repair; production-adoption-ci957 holds the
 exact maintenance and restoration receipts. Sanitized browser receipts and actual
 screenshots are attachment-root sc57-reader-*-20261115 files. Task databases are

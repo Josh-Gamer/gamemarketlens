@@ -39,6 +39,21 @@ from game_market_intel.research_reports.joint_report import (
 from tools.verification.publication_fixtures import BASIS, NOW, canonical, prepared
 
 
+def test_isolated_pdf_preserves_feedback_pictographs_in_text_and_links() -> None:
+    publication, assets = prepared("rich-artwork")
+    feedback = "玩家反馈 👍 / Player feedback 👎"
+    fact = publication.facts[0].model_copy(update={"text": feedback})
+    publication = publication.model_copy(
+        update={"facts": (fact, *publication.facts[1:])}
+    )
+    pdf = isolated_render(publication, assets, threading.Event(), timeout=16)
+    reader = PdfReader(io.BytesIO(pdf))
+    matching = [page for page in reader.pages if feedback in page.extract_text()]
+    assert len(matching) == 1
+    assert matching[0]["/Annots"]
+    assert publication.facts[0].text == feedback
+
+
 @pytest.mark.parametrize(
     "case",
     [

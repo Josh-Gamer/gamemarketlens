@@ -692,9 +692,10 @@ second UI proof passes but its network buffer was empty. Optional experience
 artwork remains absent under the existing one-screenshot rule. No new acquisition
 ran. Earlier CI956/RLS failures and the local restore-observation format failure
 remain preserved; the historical hosted lock-holder is still unknown.
-Reader repair is at a safe checkpoint, not complete C acceptance. Next refresh
-normal account/source/risk checks and run the smallest approved generation sample;
-verify saved results, reopening, imagery/Evidence/PDF and exact fee/success counts.
+The saved-reader repair reached a safe checkpoint. The next PDF gate reuses B's
+saved Celeste revision. A reader-font fix reproduced and resolved a missing
+feedback pictograph locally. Verify the deployed full export with all saved
+chapters and artwork before resuming supplier follow-up and C acceptance.
 Then reconcile the earliest still-unresolved OpenAI response separately from the
 newer USD0.0018898 settlement; prepare bounded cancellation, terminal confirmation
 and independent accounting if needed. Cover deadline/user-cancel versus ordinary

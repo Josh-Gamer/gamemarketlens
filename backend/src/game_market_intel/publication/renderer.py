@@ -13,7 +13,6 @@ from PIL import Image
 from reportlab.lib.colors import HexColor  # type: ignore[import-untyped]
 from reportlab.lib.utils import ImageReader  # type: ignore[import-untyped]
 from reportlab.pdfbase import pdfmetrics  # type: ignore[import-untyped]
-from reportlab.pdfbase.ttfonts import TTFont  # type: ignore[import-untyped]
 from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 
 from game_market_intel.publication import appendix_facts, coverage_groups
@@ -58,6 +57,7 @@ from game_market_intel.publication.reading_notes import label as reading_label
 from game_market_intel.publication.strategy import evidence as strategy_evidence
 from game_market_intel.publication.strategy import section as strategy_section
 from game_market_intel.publication.translation import translation_label
+from game_market_intel.publication.unicode_font import PublicationFont
 from game_market_intel.publication.wordmark import draw_wordmark
 from game_market_intel.publication.world_pattern import page_margins, world_map
 
@@ -75,7 +75,7 @@ def _fonts() -> str:
         if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
             raise ValueError("Controlled PDF font integrity failed.")
         if name not in pdfmetrics.getRegisteredFontNames():
-            font = TTFont(name, str(path))
+            font = PublicationFont(name, str(path))
             bound_glyph_table(font)
             pdfmetrics.registerFont(font)
     return str(manifest["font_version"])
