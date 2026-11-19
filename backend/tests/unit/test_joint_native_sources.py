@@ -178,14 +178,40 @@ def test_store_failure_does_not_block_verified_reviews_critic_or_prices(
     )
 
 
-def test_fresh_verified_wiki_identity_survives_wiki_outage() -> None:
+@pytest.mark.parametrize(
+    ("status", "payload", "expected_reason"),
+    [
+        (503, {}, "upstream_unavailable"),
+        (200, {"error": {"code": "maxlag"}}, "upstream_unavailable"),
+        (429, {}, "transient_rate_limit"),
+    ],
+)
+def test_fresh_verified_wiki_identity_survives_wiki_outage(
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    payload: dict[str, Any],
+    expected_reason: str,
+) -> None:
     fixture = base.JointFixtures()
-    fixture.failures["wikidata"] = 503
+    native_transport = fixture.transport
+    wiki_requests: list[httpx.Request] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        wiki_requests.append(request)
+        return httpx.Response(status, json=payload, headers={"Retry-After": "5"})
+
+    def transport(stream: Stream) -> httpx.MockTransport:
+        if stream == "wikidata":
+            return httpx.MockTransport(reply)
+        return native_transport(stream)
+
+    monkeypatch.setattr(fixture, "transport", transport)
     fixture.itad.info.pop("appid")
     fixture.critic.detail.pop("steamId", None)
     result = run(selected(steam=False), fixture)
     assert result.critic_evidence is not None and result.pricing is not None
-    assert result.outcomes[1].reason == "upstream_unavailable"
+    assert result.outcomes[1].reason == expected_reason
+    assert len(wiki_requests) == 1
 
 
 @pytest.mark.parametrize("change", ["id", "name", "steamId"])

@@ -783,16 +783,18 @@ def test_service_uses_one_request_and_maps_rate_limit_without_retry() -> None:
         (("Q999", "Q100", "Q101", "Q102", "Q103", "Q104", "Q105"), "en", 5.0)
     ]
 
-    rate_limited = _SingleResponseClient(
+    lagging = _SingleResponseClient(
         WikidataGameProfileHttpResponse(
             200, "application/json", None, False, b'{"error":{"code":"maxlag"}}'
         )
     )
     with pytest.raises(WikidataGameProfileSourceError) as error:
-        asyncio.run(WikidataGameProfileSourceService(rate_limited).acquire("Q42", "en"))
-    assert error.value.category == "source_rate_limited"
-    assert len(rate_limited.calls) == 1
-    assert rate_limited.label_calls == []
+        asyncio.run(WikidataGameProfileSourceService(lagging).acquire("Q42", "en"))
+    assert error.value.category == "source_upstream"
+    assert error.value.status_code == 503
+    assert "replica" in error.value.message
+    assert len(lagging.calls) == 1
+    assert lagging.label_calls == []
 
 
 def test_transport_uses_exact_ordered_get_and_isolated_client(

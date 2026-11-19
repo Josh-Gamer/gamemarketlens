@@ -1131,8 +1131,8 @@ def test_empty_search_stops_after_one_call() -> None:
         (_response({}, 429), "identity_rate_limited", 429, "search_response"),
         (
             _response({}, 503, retry_after_present=True),
-            "identity_rate_limited",
-            429,
+            "identity_upstream",
+            503,
             "search_response",
         ),
         (_response({}, 500), "identity_upstream", 503, "search_response"),
@@ -1144,8 +1144,8 @@ def test_empty_search_stops_after_one_call() -> None:
         ),
         (
             _response({"error": {"code": "maxlag"}}),
-            "identity_rate_limited",
-            429,
+            "identity_upstream",
+            503,
             "search_response",
         ),
     ],

@@ -16,6 +16,10 @@ import httpx
 from pydantic import Field
 
 from game_market_intel.identity.models import normalize_bounded_text
+from game_market_intel.sources.wikidata_response import (
+    WikidataReplyError,
+    decode_wikidata_reply,
+)
 
 WIKIDATA_GAME_PROFILE_API_URL = "https://www.wikidata.org/w/api.php"
 WIKIDATA_GAME_PROFILE_USER_AGENT = (
@@ -1526,60 +1530,23 @@ def _json_payload(response: WikidataGameProfileHttpResponse) -> dict[str, Any]:
             "Wikidata returned an invalid bounded response.",
             502,
         )
-    if response.status_code == 429 or (
-        response.status_code != 200 and response.retry_after_present
-    ):
-        raise WikidataGameProfileSourceError(
-            "source_rate_limited",
-            "Wikidata asked this bounded exact-QID request to slow down. "
-            "No retry was attempted.",
-            429,
-        )
-    if response.status_code != 200:
-        raise WikidataGameProfileSourceError(
-            "source_upstream",
-            "Wikidata could not complete the bounded exact-QID request. "
-            "No retry was attempted.",
-            503,
-        )
-    media_type = (response.content_type or "").split(";", 1)[0].strip().lower()
-    if media_type != "application/json":
-        raise WikidataGameProfileSourceError(
-            "source_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
-        )
     try:
-        payload = json.loads(response.body.decode("utf-8", "strict"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise WikidataGameProfileSourceError(
-            "source_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
-        ) from exc
-    if type(payload) is not dict:
-        raise WikidataGameProfileSourceError(
-            "source_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
+        return decode_wikidata_reply(
+            response.status_code,
+            response.content_type,
+            response.body,
+            response.retry_after_present,
+            allow_null_error=True,
         )
-    error = payload.get("error")
-    if error is not None:
-        code = error.get("code") if type(error) is dict else None
-        if code in {"maxlag", "ratelimited"}:
-            raise WikidataGameProfileSourceError(
-                "source_rate_limited",
-                "Wikidata asked this bounded exact-QID request to slow down. "
-                "No retry was attempted.",
-                429,
-            )
-        raise WikidataGameProfileSourceError(
-            "source_upstream",
-            "Wikidata could not complete the bounded exact-QID request. "
-            "No retry was attempted.",
-            503,
-        )
-    return cast(dict[str, Any], payload)
+    except WikidataReplyError as exc:
+        category: WikidataGameProfileErrorCategory
+        if exc.status == 429:
+            category = "source_rate_limited"
+        elif exc.status == 502:
+            category = "source_response_invalid"
+        else:
+            category = "source_upstream"
+        raise WikidataGameProfileSourceError(category, str(exc), exc.status) from exc
 
 
 def _clock() -> datetime:

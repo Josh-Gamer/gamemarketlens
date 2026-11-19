@@ -692,15 +692,21 @@ second UI proof passes but its network buffer was empty. Optional experience
 artwork remains absent under the existing one-screenshot rule. No new acquisition
 ran. Earlier CI956/RLS failures and the local restore-observation format failure
 remain preserved; the historical hosted lock-holder is still unknown.
-The saved-reader repair reached a safe checkpoint. The next PDF gate reuses B's
-saved Celeste revision. A reader-font fix reproduced and resolved a missing
-feedback pictograph locally. Verify the deployed full export with all saved
-chapters and artwork before resuming supplier follow-up and C acceptance.
-Then reconcile the earliest still-unresolved OpenAI response separately from the
-newer USD0.0018898 settlement; prepare bounded cancellation, terminal confirmation
-and independent accounting if needed. Cover deadline/user-cancel versus ordinary
-browser disconnection, completion races, lost cancel responses, restart, late
-results and duplicate settlement offline. Reuse historical translation/renewal/
+B's saved Celeste PDF export passed on production after CI959. The earliest
+OpenAI background response was cancelled and independently settled at USD 0
+using complete provider usage. Its USD 0.233572 reserve was released and its
+failed product outcome preserved. The later USD 0.0018898 settlement is separate.
+The current source repair distinguishes an explicit Wikidata rate limit from
+replica lag and upstream wait hints. Historical wire causes remain unknown where
+only the old classification was retained. Regression coverage includes a joint
+report retaining critic and price evidence through Wikidata replica lag.
+Next, implement bounded recovery after automatic checks are exhausted. Recheck
+the ended product job and matching queued background response before a single
+durably fenced cancellation, then read back its terminal status and usage.
+Unresolved cases need a responsible operator, due time, reminder and administrator
+escalation. Overdue status alone cannot change a fee or release a reserve.
+Cover ordinary browser disconnection, completion races, lost cancel responses,
+restart, late results and duplicate settlement offline. Reuse historical translation/renewal/
 offline-cancel evidence for per-request execution, duplicate-call/fee and saved-result
 safety judgments; unknown causes and successful later samples are not substitutes.
 No extra optimization or consecutive paid retries; keep controls unchanged.

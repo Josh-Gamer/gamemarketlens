@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import re
 import threading
 import time
@@ -48,6 +47,10 @@ from game_market_intel.sources.wikidata_game_profile import (
     project_wikidata_game_profile,
 )
 from game_market_intel.sources.wikidata_igdb_links import IgdbPair, primary_igdb_pair
+from game_market_intel.sources.wikidata_response import (
+    WikidataReplyError,
+    decode_wikidata_reply,
+)
 
 SEARCH_TIMEOUT_SECONDS = 5.0
 OVERALL_TIMEOUT_SECONDS = 6.0
@@ -313,75 +316,25 @@ def _json_payload(
     failure_stage: Literal["search_response", "match_enrichment_response"],
 ) -> dict[str, Any]:
     _validate_response_bytes(response, cap, failure_stage=failure_stage)
-    if response.status_code == 429 or (
-        response.status_code != 200 and response.retry_after_present
-    ):
-        raise WikidataIdentityServiceError(
-            "identity_rate_limited",
-            (
-                "Wikidata asked this bounded lookup to slow down. No retry was "
-                "attempted; try the explicit lookup again later."
-            ),
-            429,
-            failure_stage=failure_stage,
-        )
-    if response.status_code != 200:
-        raise WikidataIdentityServiceError(
-            "identity_upstream",
-            (
-                "Wikidata could not complete the bounded identity lookup. "
-                "No retry was attempted."
-            ),
-            503,
-            failure_stage=failure_stage,
-        )
-    media_type = (response.content_type or "").split(";", maxsplit=1)[0].strip().lower()
-    if media_type != "application/json":
-        raise WikidataIdentityServiceError(
-            "identity_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
-            failure_stage=failure_stage,
-        )
     try:
-        payload = json.loads(response.body.decode("utf-8", "strict"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return decode_wikidata_reply(
+            response.status_code,
+            response.content_type,
+            response.body,
+            response.retry_after_present,
+            allow_null_error=False,
+        )
+    except WikidataReplyError as exc:
+        category: WikidataIdentityErrorCategory
+        if exc.status == 429:
+            category = "identity_rate_limited"
+        elif exc.status == 502:
+            category = "identity_response_invalid"
+        else:
+            category = "identity_upstream"
         raise WikidataIdentityServiceError(
-            "identity_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
-            failure_stage=failure_stage,
+            category, str(exc), exc.status, failure_stage=failure_stage
         ) from exc
-    if type(payload) is not dict:
-        raise WikidataIdentityServiceError(
-            "identity_response_invalid",
-            "Wikidata returned an invalid bounded response.",
-            502,
-            failure_stage=failure_stage,
-        )
-    if "error" in payload:
-        error = payload["error"]
-        code = error.get("code") if type(error) is dict else None
-        if code in {"ratelimited", "maxlag"}:
-            raise WikidataIdentityServiceError(
-                "identity_rate_limited",
-                (
-                    "Wikidata asked this bounded lookup to slow down. No retry was "
-                    "attempted; try the explicit lookup again later."
-                ),
-                429,
-                failure_stage=failure_stage,
-            )
-        raise WikidataIdentityServiceError(
-            "identity_upstream",
-            (
-                "Wikidata could not complete the bounded identity lookup. "
-                "No retry was attempted."
-            ),
-            503,
-            failure_stage=failure_stage,
-        )
-    return payload
 
 
 def _search_projections(

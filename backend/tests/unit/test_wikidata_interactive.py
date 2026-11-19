@@ -59,15 +59,28 @@ def test_interactive_wire_keeps_bounded_search_and_exact_enrichment(
 
 
 @pytest.mark.parametrize(
-    ("status", "payload"),
+    ("status", "payload", "category", "reason"),
     [
-        (429, {}),
-        (200, {"error": {"code": "maxlag"}}),
-        (200, {"error": {"code": "ratelimited"}}),
+        (429, {}, "identity_rate_limited", "http_429"),
+        (200, {"error": {"code": "maxlag"}}, "identity_upstream", "api_maxlag"),
+        (503, {"error": {"code": "maxlag"}}, "identity_upstream", "api_maxlag"),
+        (503, {}, "identity_upstream", "retry_after"),
+        (
+            200,
+            {"error": {"code": "ratelimited"}},
+            "identity_rate_limited",
+            "api_ratelimited",
+        ),
+        (200, {"error": {"code": ["PRIVATE_TEST"]}}, "identity_upstream", "upstream"),
     ],
 )
 def test_interactive_lookup_respects_provider_stop_without_retry(
-    monkeypatch: pytest.MonkeyPatch, status: int, payload: dict[str, Any]
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    status: int,
+    payload: dict[str, Any],
+    category: str,
+    reason: str,
 ) -> None:
     original = httpx.AsyncClient
     calls: list[httpx.Request] = []
@@ -86,6 +99,8 @@ def test_interactive_lookup_respects_provider_stop_without_retry(
                 HttpxWikidataIdentityClient(interactive=True)
             ).resolve(WikidataIdentityResolveRequest(game_name="Synthetic Orchard"))
         )
-    assert caught.value.category == "identity_rate_limited"
+    assert caught.value.category == category
+    assert f"reason={reason} " in caplog.text
+    assert "PRIVATE_TEST" not in caplog.text
     assert len(calls) == 1
     assert "maxlag" not in calls[0].url.params

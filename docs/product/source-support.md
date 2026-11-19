@@ -140,7 +140,12 @@ The [bounded selection-source amendment](../project/report-content-and-source-ca
 adds interactive Wikidata lag handling and permits absent OpenCritic type only
 with an independently verified base-game/Steam identity chain; supplier type
 remains unknown and explicit conflicts still reject. Its focused implementation
-evidence is separate from pending fresh normal-source/C acceptance.
+evidence is separate from pending fresh normal-source/C acceptance. Wikidata search,
+identity enrichment and primary report collection classify HTTP 429 and the API
+code `ratelimited` as rate limits. API `maxlag` denotes database replication lag.
+An upstream error with only `Retry-After` carries a wait hint. Both conditions
+surface as upstream unavailability. Diagnostics record only a finite reason,
+HTTP status and presence of the header. Collection does not retry automatically.
 ITAD info/prices use its game UUID; a Steam AppID is optional. An exact missing
 source record can be inspected and explicitly confirmed for the selected base
 game. This includes a missing Steam identity: the exact English public product

@@ -2046,7 +2046,12 @@ Do not turn this into unlimited retries, quota increases or deletion of saved da
 Fresh search request3ee43c66-9e8d-4ba5-9937-249fada4cdfd at17:11:59UTC records
 Wikidata identity_rate_limited while IGDB completed. The classification can cover
 429, Retry-After or provider rate/maxlag responses; the exact wire variant is not
-retained and remains unknown. Prepare requestaffe1cd2-f176-4ba1-865d-60fbeb320db3
+retained and remains unknown. A November 19 readback of the existing receipts
+confirmed that the search returned five IGDB records and the legacy Wikidata
+label. HTTP 200 on the aggregate search does not identify the supplier response.
+The separate 17:42 probe below has its own provider status, code and response
+digest. These checks used no new supplier requests.
+Prepare requestaffe1cd2-f176-4ba1-865d-60fbeb320db3
 at17:12:11UTC records OpenCritic rejection field type/value_kind null, followed by
 binding_unverified. The chosen Celeste/IGDB26226/Steam504230 binding retained four
 other sources. Missing type does not prove the wrong game or establish that every
@@ -2596,8 +2601,9 @@ terminal partial at17:44:17UTC: seven settled calls/USD0.031046350, one attempt,
 no complete-success count and no request-held/assessed amount or active slot.
 Four Gamalytic subjects and four news events are saved; two news candidates and
 one strategic finding remain excluded. Chinese translation and Web/PDF images
-are stored. Wikidata returned rate_limited, so official-web discovery did not
-run; both unused web reservations were cancelled. This is not live proof of
+are stored. The historical classifier recorded a Wikidata rate-limit label
+without a wire subtype. Official-web discovery did not run, and both unused
+web reservations were cancelled. This is not live proof of
 delayed Logs or its recovery worker. Independent restoration17:48:09UTC preserved
 all results, fees and historical unknown risk; C formal activation remains open.
 
@@ -3137,9 +3143,9 @@ and USD0.016 assessed remain. Formal C continues; the live sample window closed
 at its safe checkpoint, with no follow-up paid retry scheduled.
 
 Four reviewed events have accurate subject/date/state and matching Web/PDF IDs;
-4 Gamalytic snapshots saved. Wikidata was rate-limited, leaving no approved host
-projection, so Tavily correctly did not dispatch and its unused reservations were
-released. This sample does not accept actual official-web search/extraction.
+4 Gamalytic snapshots saved. The recorded Wikidata gap left no approved host
+projection. Its legacy rate-limit label does not identify the wire cause. Tavily
+correctly did not dispatch and its unused reservations were released. This sample does not accept actual official-web search/extraction.
 Web/PDF artwork became ready14:48:44/14:48:47, before report reopen14:52, proving
 background saving did not depend on keeping the result page open. B reopened,
 read commercial/event content and followed Evidence back to the event section.
@@ -3280,6 +3286,17 @@ Its exact usage is8791 input/8788 cache-write/0 cached/1582 output tokens with
 975 reasoning tokens; the optional lifetime split is8788 at30min/0 at12h.
 Intermediate state-change times were not recorded:373 seconds cannot be divided
 into supplier queue and execution time. No supplier-internal cause is established.
+
+On November 19, the original response for `9447fb08` was still queued with no
+usage. An authorized cancellation targeted this response after checking its
+operation, stage, model and request digest. The cancellation returned a terminal
+state without usage. A separate GET confirmed cancellation and zero input, output
+and total tokens. A then requested one normal management lookup for the full
+billing evidence. Independent readback found one audited settlement under the
+original policy, with zero cached, cache-written and reasoning tokens as well.
+Actual cost was USD 0, and all USD 0.233572 of the reserve was released. The
+attempt remains failed with no saved report or full success. No model was created.
+
 The fixed240-second observer/270-second operation budget remains unchanged;
 these provider findings alone do not validate a new wait or product budget.
 
@@ -3530,7 +3547,14 @@ outline. With the extended font and corrected supplementary Unicode mappings,
 the same inputs rendered in the isolated worker. The 27-page text replay yielded
 three selectable thumbs-up symbols and 390 resolved internal links, with zero
 model/source calls and zero writes. The replay excluded supplemental chapters
-and images. The full hosted export remains a separate acceptance step.
+and images. Complete CI959 and automatic Live `45bdca01` passed, with readiness
+204. The ordinary B download from the saved simplified edition produced 67 pages
+and 1,573,271 bytes (SHA-256
+`e97a0bbc1c118680285bc6e0b70e86f27da7943d7a117b439f5ba8be2aa5afd0`).
+The file contains the matching original digest, 613 resolved internal links,
+138 external links and images on pages 1, 13 and 15. Three selectable thumbs-up
+symbols were visually verified on page 63. The browser event listener timed out.
+The newly saved file in the default download folder supplies download proof.
 
 Saved-reader evidence is under root-role-wait/normal-b-retry/saved-reader-diagnostic/verification/
 password-probe-read/saved-read-lock-repair; production-adoption-ci957 holds the
