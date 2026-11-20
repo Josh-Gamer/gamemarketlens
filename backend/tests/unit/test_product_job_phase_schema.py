@@ -11,7 +11,6 @@ import ast
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from game_market_intel.daily_product_usage import StageCharge
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.storage.postgresql import product_job_phase_schema as sql
 
@@ -121,7 +120,7 @@ def test_sql_closed_receipt_and_quote_shapes_follow_the_pure_serialization() -> 
         "selected_object_sha256",
         "collection_budget",
     }
-    assert set(StageCharge.model_fields) == {
+    planned_stage_keys = {
         "native_language",
         "cost_policy",
         "execution",
@@ -136,6 +135,10 @@ def test_sql_closed_receipt_and_quote_shapes_follow_the_pure_serialization() -> 
         "late_invocation_observed_at",
         "abandonment",
     }
+    # The checkpoint compares the frozen quote, before any recovery assessment.
+    assert quote.stages
+    for stage in quote.stages:
+        assert set(stage.model_dump(mode="json")) == planned_stage_keys
     assert "quote->'stages' IS DISTINCT FROM expected_quote_stages" in sql.VALIDATE
     assert "j.reserved_units IS DISTINCT FROM total_risk" in sql.VALIDATE
     assert "jsonb_typeof(quote->'quoted_at') IS DISTINCT FROM 'string'" in sql.VALIDATE
