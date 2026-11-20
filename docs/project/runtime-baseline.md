@@ -4,7 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**Current adoption observation — November14,22:59 UTC:** complete CI957-tested
+**November 19, 22:55 UTC.** On SC57, one audited operator transaction raised the
+shared outstanding-risk ceiling from USD 2 to USD 4. An independent read at
+22:55:36 UTC matched the configuration receipt and its prior fingerprint.
+Outstanding reservations were USD 0.008, leaving USD 3.992 of that ceiling
+available. The separate assessed amount was USD 0.016. Model concurrency and
+active-plus-recent-unknown limits were both three. The original admission,
+account balances and pricing-policy fingerprint were preserved; readiness
+returned 204. The application was Live on CI960-tested `231a0047`. Earlier
+monetary figures below describe their observation dates.
+
+**Schema adoption observation — November14,22:59 UTC:** complete CI957-tested
 `03f37dffd52229f6cf9393007a7c43e64a47a9c2` resumed Live as
 `dep-dbsednbbc2fs73bbc8vg` after SC57/r6sr0088 migration. Exact catalog, ACL,
 policy and106 readable-table conservation checks passed;29 RLS-restricted tables

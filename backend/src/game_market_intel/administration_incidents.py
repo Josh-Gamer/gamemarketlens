@@ -12,7 +12,7 @@ from game_market_intel.administration_access import AdministrationRecord
 from game_market_intel.daily_product_usage import require_utc
 
 PAGE_SIZE = 10
-type OperationKind = Literal["research", "translation", "strategy"]
+type OperationKind = Literal["research", "translation", "strategy", "news"]
 type IncidentScope = Literal["product", "research", "translation", "strategy"]
 type IncidentEventName = Literal[
     "product_stopped",
@@ -26,6 +26,11 @@ type IncidentEventName = Literal[
     "verification_finished",
     "cost_settled",
     "recovery_snapshot",
+    "followup_manual",
+    "followup_overdue",
+    "followup_assessed",
+    "followup_settled",
+    "followup_financial_exception",
 ]
 
 
@@ -281,13 +286,49 @@ class SettlementEvent(EventBase):
     facts: SettlementFacts
 
 
+type FollowupReason = Literal[
+    "missing_response_id",
+    "identity_conflict",
+    "unknown_risk_bound",
+    "check_interrupted",
+    "usage_missing",
+    "response_pending",
+    "lookup_unavailable",
+    "awaiting_receipt",
+]
+
+
+class FollowupFacts(AdministrationRecord):
+    case_id: NonzeroId
+    stage: Literal["extraction", "synthesis", "translation"]
+    reason: FollowupReason | None
+    assignee: NonzeroId | None
+    due_at: datetime | None
+    escalated_at: datetime | None
+    review_due_at: datetime | None
+    final_due_at: datetime | None
+    original_units: Units
+
+
+class FollowupEvent(EventBase):
+    event: Literal[
+        "followup_manual",
+        "followup_overdue",
+        "followup_assessed",
+        "followup_settled",
+        "followup_financial_exception",
+    ]
+    facts: FollowupFacts
+
+
 type IncidentEvent = Annotated[
     ProductEvent
     | IsolationEvent
     | RecoveryEvent
     | RecoverySnapshotEvent
     | VerificationEvent
-    | SettlementEvent,
+    | SettlementEvent
+    | FollowupEvent,
     Field(discriminator="event"),
 ]
 

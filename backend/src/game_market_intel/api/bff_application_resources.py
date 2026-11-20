@@ -130,11 +130,16 @@ from game_market_intel.storage.postgresql.automatic_recovery import (
     AutomaticModelRecovery,
     PostgresqlRecoveryStore,
 )
-from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.configuration import (
+    parse_postgresql_url,
+)
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.model_execution_admission import (
     BoundModelExecution,
+)
+from game_market_intel.storage.postgresql.model_followup_store import (
+    PostgresqlFollowupStore,
 )
 from game_market_intel.storage.postgresql.official_web_wait_store import (
     PostgresqlOfficialWebWaitStore,
@@ -377,6 +382,7 @@ class BffApplicationResources:
         self._competition_product_schema = self._automatic_research_schema = False
         self._model_queue_schema = self._model_execution_schema = False
         self._automatic_recovery_schema = False
+        self._model_followup_schema = False
         self._daily_product_schema = False
         self._product_queue_schema = self._durable_artwork_schema = False
         self._news_product_schema = self._commercial_product_schema = False
@@ -505,6 +511,7 @@ class BffApplicationResources:
                         "automatic_recovery" in capabilities
                     )
                     self._daily_product_schema = "daily_product" in capabilities
+                    self._model_followup_schema = "model_followup" in capabilities
                     self._source_schedule_schema = "source_schedule" in capabilities
                     self._joint_schema = "joint" in capabilities
                 if "password_policy" in capabilities:
@@ -620,6 +627,7 @@ class BffApplicationResources:
                     ),
                     notifications="notifications" in capabilities,
                     web_accounting="official_web_product" in capabilities,
+                    risk_inventory="model_followup" in capabilities,
                 )
 
                 def manual_response_lookup() -> tuple[
@@ -1069,6 +1077,11 @@ class BffApplicationResources:
                     PostgresqlRecoveryStore(engines[0]),
                     lambda: self._factories.recovery_lookup(config.research),
                     clock=self._factories.utc_clock,
+                    followups=(
+                        PostgresqlFollowupStore(engines[0])
+                        if self._model_followup_schema
+                        else None
+                    ),
                 )
                 owned.own_client(automatic_recovery, required=True)
             stage = "application lifespan"
@@ -1091,6 +1104,7 @@ class BffApplicationResources:
             self._competition_product_schema = self._automatic_research_schema = False
             self._model_queue_schema = self._model_execution_schema = False
             self._automatic_recovery_schema = False
+            self._model_followup_schema = False
             self._daily_product_schema = False
             self._product_queue_schema = self._durable_artwork_schema = False
             self._news_product_schema = self._commercial_product_schema = False

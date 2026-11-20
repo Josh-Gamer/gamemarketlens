@@ -11,18 +11,21 @@ export type AdministrationOperation = Extract<BffOperation,
   "administrationNotificationStatus" | "administrationNotificationApply" |
   "administrationAccounts" | "administrationAllowanceRead" | "administrationAllowancePreview" | "administrationAllowanceChange" |
   "administrationRecoveryPreview" | "administrationRecoveryStatus" | "administrationRecoveryCheck" |
-  "administrationWebAccounting" | "administrationWebMoneyRecover" | "administrationWebMoneyStatus" |
+  "administrationRiskInventory" | "administrationRiskReview" | "administrationRiskReviewStatus" |
+  "administrationWebAccounting" |
+  "administrationWebMoneyRecover" | "administrationWebMoneyStatus" |
   "administrationWebQuotePrepare" | "administrationWebQuoteApply" | "administrationWebQuoteStatus">;
 export type AdministrationReadOperation = Exclude<AdministrationOperation,
   "administrationAcknowledge" | "administrationReauthenticate" | "administrationAllowanceChange" | "administrationRecoveryCheck" |
-  "administrationNotificationPrepare" | "administrationNotificationApply" | "administrationWebMoneyRecover" | "administrationWebQuoteApply">;
+  "administrationNotificationPrepare" | "administrationNotificationApply" | "administrationWebMoneyRecover" | "administrationWebQuoteApply" |
+  "administrationRiskReview">;
 const READ_OPERATIONS = new Set<AdministrationOperation>([
   "administrationAccess", "administrationSummary", "administrationIncidents",
   "administrationNotifications", "administrationNotificationState", "administrationNotificationStatus",
   "administrationTimeline", "administrationOperation", "administrationAdmission", "administrationAttention",
   "administrationAccounts", "administrationAllowanceRead", "administrationAllowancePreview",
   "administrationRecoveryPreview", "administrationRecoveryStatus",
-  "administrationWebAccounting", "administrationWebMoneyStatus",
+  "administrationRiskInventory", "administrationRiskReviewStatus", "administrationWebAccounting", "administrationWebMoneyStatus",
   "administrationWebQuotePrepare", "administrationWebQuoteStatus"
 ]);
 

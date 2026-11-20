@@ -96,6 +96,7 @@ def prepare_queue(
     event_semantics=False,
     commercial_regeneration=False,
     root_wait=False,
+    model_followup=False,
     wikidata_fixture=None,
 ):
     assert type(news_product) is bool and type(commercial_product) is bool
@@ -200,8 +201,13 @@ def prepare_queue(
             if root_wait:
                 from game_market_intel.storage.postgresql import root_wait_catalog
 
+            if model_followup:
+                from game_market_intel.storage.postgresql import model_followup_catalog
+
             revision = (
-                root_wait_catalog.REVISION
+                model_followup_catalog.REVISION
+                if model_followup
+                else root_wait_catalog.REVISION
                 if root_wait
                 else regeneration.REVISION
                 if commercial_regeneration
@@ -228,7 +234,9 @@ def prepare_queue(
                 else REVISION
             )
             pg._run_alembic(connection, "upgrade", revision)
-            if root_wait:
+            if model_followup:
+                model_followup_catalog.admit_followup_catalog(connection)
+            elif root_wait:
                 root_wait_catalog.admit_root_wait_catalog(connection)
             elif commercial_regeneration:
                 regeneration.admit_commercial_regeneration_catalog(connection)

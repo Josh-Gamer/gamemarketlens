@@ -7,7 +7,7 @@ import { arrayOf, bool, bounded, checked, count, nullable, objectOf, oneOf, type
 const stage: Guard<string> = (value): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 64 && !/[\u0000-\u001f\u007f]/.test(value);
 const base = { revision: bounded(1, Number.MAX_SAFE_INTEGER), occurred_at: utc, recorded_at: utc };
-const operation = { operation_kind: oneOf("research", "translation", "strategy"), operation_id: nonzeroId };
+const operation = { operation_kind: oneOf("research", "translation", "strategy", "news"), operation_id: nonzeroId };
 const productFields = {
   product_kind: oneOf("report", "translation", "strategy"),
   action: oneOf("reserve", "claim", "dispatch", "settle", "fence", "complete", "reconcile",
@@ -51,10 +51,20 @@ const settlementEvent = objectOf({
   ...base, event: oneOf("cost_settled"),
   facts: objectOf({ ...operation, stage, actual_units: count, released_units: count })
 });
+const followupEvent = objectOf({
+  ...base, event: oneOf("followup_manual", "followup_overdue", "followup_assessed", "followup_settled", "followup_financial_exception"),
+  facts: objectOf({
+    case_id: nonzeroId, stage, assignee: nullable(nonzeroId),
+    reason: nullable(oneOf("missing_response_id", "identity_conflict", "unknown_risk_bound", "check_interrupted",
+      "usage_missing", "response_pending", "lookup_unavailable", "awaiting_receipt")),
+    due_at: nullable(utc), escalated_at: nullable(utc), review_due_at: nullable(utc), final_due_at: nullable(utc),
+    original_units: bounded(1, Number.MAX_SAFE_INTEGER)
+  })
+});
 export type IncidentEvent = Decoded<typeof productEvent> | Decoded<typeof isolationEvent> |
-  Decoded<typeof recoveryEvent> | Decoded<typeof verificationEvent> | Decoded<typeof settlementEvent>;
+  Decoded<typeof recoveryEvent> | Decoded<typeof verificationEvent> | Decoded<typeof settlementEvent> | Decoded<typeof followupEvent>;
 const event: Guard<IncidentEvent> = (value): value is IncidentEvent =>
-  productEvent(value) || isolationEvent(value) || recoveryEvent(value) || verificationEvent(value) || settlementEvent(value);
+  productEvent(value) || isolationEvent(value) || recoveryEvent(value) || verificationEvent(value) || settlementEvent(value) || followupEvent(value);
 export const isTimeline = checked(objectOf({
   observed_at: utc, incident: isIncidentSummary, after_revision: count,
   through_revision: bounded(1, Number.MAX_SAFE_INTEGER), events: arrayOf(event, 10, 1),

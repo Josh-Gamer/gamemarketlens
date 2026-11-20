@@ -59,6 +59,12 @@ from game_market_intel.administration_recovery_execution import (
     ManualRecoveryStatus,
     execute_manual_review,
 )
+from game_market_intel.administration_risk import RiskInventory, RiskInventoryQuery
+from game_market_intel.administration_risk_review import (
+    RiskReviewPage,
+    RiskReviewQuery,
+    RiskReviewReceipt,
+)
 from game_market_intel.administration_web_accounting import (
     WebAccountingPage,
     WebAccountingQuery,
@@ -231,6 +237,31 @@ class BffAdministrationIdentity:
     @property
     def web_accounting_enabled(self) -> bool:
         return self._store.web_accounting_enabled
+
+    @property
+    def risk_inventory_enabled(self) -> bool:
+        return self._store.risk_inventory_enabled
+
+    def read_risk_inventory(
+        self, metadata: SessionMutationRequestMetadata, query: RiskInventoryQuery
+    ) -> RiskInventory:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.read_risk_inventory(query)
+
+    def review_risk_page(
+        self, metadata: SessionMutationRequestMetadata, query: RiskReviewPage
+    ) -> RiskReviewReceipt:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.review_risk_page(query)
+
+    def risk_review_status(
+        self, metadata: SessionMutationRequestMetadata, query: RiskReviewQuery
+    ) -> RiskReviewReceipt | None:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.risk_review_status(query)
 
     def read_web_accounting(
         self, metadata: SessionMutationRequestMetadata, query: WebAccountingQuery

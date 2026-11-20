@@ -43,7 +43,7 @@ const isolation = checked(objectOf({
   held_at_isolation: count, isolated_at: utc, remote_status_known_at: nullable(utc)
 }), value => value.remote_status_known_at === null || instant(value.remote_status_known_at)! >= instant(value.isolated_at)!);
 const operation = checked(objectOf({
-  operation_kind: oneOf("research", "translation", "strategy"), operation_id: nonzeroId,
+  operation_kind: oneOf("research", "translation", "strategy", "news"), operation_id: nonzeroId,
   ledger: nullable(objectOf({ slot_released: bool, stages: arrayOf(feeStage, 2, 1) })),
   queue: nullable(queue), remote: arrayOf(remote, 2), isolation: nullable(isolation)
 }), value => {

@@ -40,9 +40,19 @@ class OpenAIResponseLookup:
         self._client = client
 
     def retrieve(self, response_id: str, request_id: str, timeout: float) -> object:
+        return self._request(response_id, request_id, timeout, cancel=False)
+
+    def cancel_once(self, response_id: str, request_id: str, timeout: float) -> object:
+        """Send a single POST for the matching committed follow-up intent."""
+        return self._request(response_id, request_id, timeout, cancel=True)
+
+    def _request(
+        self, response_id: str, request_id: str, timeout: float, *, cancel: bool
+    ) -> object:
+        prefix = "gml-cancel-" if cancel else "gml-recovery-"
         if (
             re.fullmatch(r"resp_[A-Za-z0-9_-]{1,160}", response_id) is None
-            or re.fullmatch(r"gml-recovery-[0-9a-f-]{36}", request_id) is None
+            or re.fullmatch(prefix + r"[0-9a-f-]{36}", request_id) is None
             or not 0 < timeout <= RECOVERY_HTTP_SECONDS
         ):
             raise ResponseLookupInvalid()
@@ -51,12 +61,21 @@ class OpenAIResponseLookup:
             # This wrapper streams the HTTP body without requesting SSE generation.
             # Per-phase timeout bounds a stalled read; elapsed time is also checked
             # between chunks. The durable lease independently fences late storage.
-            with self._client.responses.with_streaming_response.retrieve(
-                response_id,
-                stream=False,
-                timeout=min(5.0, timeout),
-                extra_headers={"X-Client-Request-Id": request_id},
-            ) as response:
+            api = self._client.responses.with_streaming_response
+            headers = {"X-Client-Request-Id": request_id}
+            bounded_timeout = min(5.0, timeout)
+            if cancel:
+                wire = api.cancel(
+                    response_id, timeout=bounded_timeout, extra_headers=headers
+                )
+            else:
+                wire = api.retrieve(
+                    response_id,
+                    stream=False,
+                    timeout=bounded_timeout,
+                    extra_headers=headers,
+                )
+            with wire as response:
                 content = bytearray()
                 for chunk in response.iter_bytes(chunk_size=16384):
                     if (

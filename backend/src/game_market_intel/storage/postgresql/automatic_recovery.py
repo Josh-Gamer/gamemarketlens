@@ -19,8 +19,12 @@ from game_market_intel.research_reports.automatic_model_recovery import (
     ResponseLookup,
     check_response,
 )
+from game_market_intel.storage.postgresql.model_followup_store import (
+    PostgresqlFollowupStore,
+)
 
 _LOG = logging.getLogger(__name__)
+
 _RECONCILE_SECONDS = 6 * 60 * 60
 _FAILURE_SECONDS = (60.0, 300.0, 1800.0, 3600.0)
 
@@ -84,7 +88,10 @@ class AutomaticModelRecovery:
         lookup_factory: Callable[[], tuple[ResponseLookup, Callable[[], None]]],
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        followups: PostgresqlFollowupStore | None = None,
     ) -> None:
+        self._followups = followups
+        self._followup_first = False
         self._store, self._lookup_factory, self._clock = store, lookup_factory, clock
         self._lookup: ResponseLookup | None = None
         self._close_lookup: Callable[[], None] | None = None
@@ -99,16 +106,43 @@ class AutomaticModelRecovery:
             self._generation += 1
             self._condition.notify_all()
 
+    def _get_lookup(self) -> ResponseLookup:
+        if self._lookup is None:
+            self._lookup, self._close_lookup = self._lookup_factory()
+        return self._lookup
+
+    def _try_followup(self) -> bool:
+        if self._followups is None:
+            return False
+        lease = self._followups.claim()
+        if lease is None:
+            return False
+        with self._condition:
+            if self._closed:
+                return True
+        self._followups.process(lease, self._get_lookup, self._clock)
+        return True
+
     def step(self) -> float:
+        with self._condition:
+            if self._closed:
+                return float(_RECONCILE_SECONDS)
+        # Alternate the first claim so neither class can indefinitely postpone
+        # the other. Each iteration processes at most one committed lease.
+        followup_first = self._followup_first
+        self._followup_first = self._followups is not None and not followup_first
+        if followup_first and self._try_followup():
+            return self._store.next_delay()
         lease = self._store.claim()
-        if lease is not None:
+        if lease is None:
+            if not followup_first:
+                self._try_followup()
+        else:
             with self._condition:
                 if self._closed:
                     return float(_RECONCILE_SECONDS)
             try:
-                if self._lookup is None:
-                    self._lookup, self._close_lookup = self._lookup_factory()
-                result = check_response(lease, self._lookup, clock=self._clock)
+                result = check_response(lease, self._get_lookup(), clock=self._clock)
             except Exception:
                 result = RecoveryCheck(result="transport_unavailable")
             if not self._store.finish(lease, result):

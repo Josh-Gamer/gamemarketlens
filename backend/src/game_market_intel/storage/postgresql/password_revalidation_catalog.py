@@ -258,6 +258,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v55-root-wait",
                 "gml-security-v56-password-probe",
                 "gml-security-v57-saved-read-locks",
+                "gml-security-v58-model-followup",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

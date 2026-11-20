@@ -16,8 +16,34 @@ from game_market_intel.storage.postgresql import (
 )
 
 
+def test_followup_contract_preserves_product_and_source_wait_admission(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.storage.postgresql import (
+        model_followup_catalog,
+        wait_verification_catalog,
+    )
+
+    profile = model_followup_catalog.CONTRACT
+    connection = Mock(spec=Connection)
+    gate = Mock()
+    monkeypatch.setattr(security_contract, "latest_security_profile", lambda _: profile)
+    monkeypatch.setattr(model_followup_catalog, "admit_followup_catalog", gate)
+    assert profile in catalog.PRODUCT_JOB_CONTRACTS
+    assert catalog.admit_product_job_catalog(connection) == profile
+    wait_verification_catalog.admit_supported_web_wait_catalog(connection)
+    assert gate.call_count == 2
+    gate.side_effect = ValueError("Changed follow-up catalog")
+    for admit in (
+        catalog.admit_product_job_catalog,
+        wait_verification_catalog.admit_supported_web_wait_catalog,
+    ):
+        with pytest.raises(ValueError, match="Changed follow-up catalog"):
+            admit(connection)
+
+
 @pytest.mark.parametrize(
-    "profile", ["gml-security-v39-product-queue", catalog.CONTRACT]
+    "profile", [catalog.CONTRACT, "gml-security-v39-product-queue"]
 )
 def test_product_job_admits_only_its_exact_profile(
     monkeypatch: pytest.MonkeyPatch, profile: str

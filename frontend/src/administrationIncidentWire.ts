@@ -5,7 +5,8 @@ import { envelopeGuard } from "./bffWire";
 export const INCIDENT_EVENTS = [
   "product_stopped", "product_updated", "execution_isolated", "remote_status_known",
   "recovery_waiting", "recovery_leased", "recovery_provisioned", "recovery_settled",
-  "verification_finished", "cost_settled", "recovery_snapshot"
+  "verification_finished", "cost_settled", "recovery_snapshot",
+  "followup_manual", "followup_overdue", "followup_assessed", "followup_settled", "followup_financial_exception"
 ] as const;
 export interface IncidentCursor { first_recorded_at: string; incident_id: string }
 export interface IncidentSummary extends IncidentCursor {

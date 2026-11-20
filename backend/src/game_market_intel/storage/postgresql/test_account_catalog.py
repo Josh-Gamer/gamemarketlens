@@ -70,6 +70,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v55-root-wait'::text",
         "SELECT 'gml-security-v56-password-probe'::text",
         "SELECT 'gml-security-v57-saved-read-locks'::text",
+        "SELECT 'gml-security-v58-model-followup'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

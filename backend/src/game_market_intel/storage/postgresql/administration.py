@@ -54,6 +54,12 @@ from game_market_intel.administration_recovery import (
     ManualRecoveryTarget,
 )
 from game_market_intel.administration_recovery_execution import ManualRecoveryStatus
+from game_market_intel.administration_risk import RiskInventory, RiskInventoryQuery
+from game_market_intel.administration_risk_review import (
+    RiskReviewPage,
+    RiskReviewQuery,
+    RiskReviewReceipt,
+)
 from game_market_intel.administration_web_accounting import (
     WebAccountingPage,
     WebAccountingQuery,
@@ -129,7 +135,7 @@ def _completed(value: object) -> bool:
 
 
 class PostgresqlAdministration:
-    __slots__ = ("_factory", "_notifications", "_web_accounting")
+    __slots__ = ("_factory", "_notifications", "_web_accounting", "_risk_inventory")
 
     def __init__(
         self,
@@ -137,15 +143,18 @@ class PostgresqlAdministration:
         *,
         notifications: bool = False,
         web_accounting: bool = False,
+        risk_inventory: bool = False,
     ) -> None:
         if (
             type(factory) is not OperatorPostgresqlSessionFactory
             or type(notifications) is not bool
             or type(web_accounting) is not bool
+            or type(risk_inventory) is not bool
         ):
             raise PersistenceValidationError()
         self._factory = factory
         self._web_accounting = web_accounting
+        self._risk_inventory = risk_inventory
         self._notifications = (
             PostgresqlAdministrationNotifications(self._execute)
             if notifications
@@ -166,6 +175,10 @@ class PostgresqlAdministration:
     def web_accounting_enabled(self) -> bool:
         return self._web_accounting
 
+    @property
+    def risk_inventory_enabled(self) -> bool:
+        return self._risk_inventory
+
     def __repr__(self) -> str:
         return "PostgresqlAdministration()"
 
@@ -178,6 +191,7 @@ class PostgresqlAdministration:
                 update={
                     "notifications_enabled": self.notifications_enabled,
                     "web_accounting_enabled": self.web_accounting_enabled,
+                    "risk_inventory_enabled": self.risk_inventory_enabled,
                 }
             ),
         )
@@ -582,6 +596,78 @@ class PostgresqlAdministration:
                 auth_time=handoff.identity.auth_time,
             ),
             _completed,
+        )
+
+    def review_risk_page(self, query: RiskReviewPage) -> RiskReviewReceipt:
+        if not self.risk_inventory_enabled or type(query) is not RiskReviewPage:
+            raise PersistenceValidationError()
+
+        def parse(value: object) -> RiskReviewReceipt:
+            receipt = RiskReviewReceipt.model_validate_json(json.dumps(value))
+            if receipt.request_id != query.request_id or receipt.page != query.page:
+                raise PersistenceOperationError()
+            return receipt
+
+        return self._execute(
+            "SELECT gmi.review_administration_risk(:owner,:request,:page)",
+            {"request": query.request_id, "page": query.page},
+            parse,
+        )
+
+    def risk_review_status(self, query: RiskReviewQuery) -> RiskReviewReceipt | None:
+        if not self.risk_inventory_enabled or type(query) is not RiskReviewQuery:
+            raise PersistenceValidationError()
+
+        def parse(value: object) -> RiskReviewReceipt | None:
+            if value is None:
+                return None
+            receipt = RiskReviewReceipt.model_validate_json(json.dumps(value))
+            if query.request_id and receipt.request_id != query.request_id:
+                raise PersistenceOperationError()
+            return receipt
+
+        return self._execute(
+            "SELECT gmi.read_administration_risk_review(:owner,:request)",
+            {"request": query.request_id},
+            parse,
+        )
+
+    def read_risk_inventory(self, query: RiskInventoryQuery) -> RiskInventory:
+        if not self._risk_inventory or type(query) is not RiskInventoryQuery:
+            raise PersistenceValidationError()
+        cursor = query.after
+
+        def parse(value: object) -> RiskInventory:
+            page = RiskInventory.model_validate_json(json.dumps(value))
+            if cursor is None and not page.has_more:
+                observed = [
+                    item.observed_from
+                    for item in page.items
+                    if item.observed_from is not None
+                ]
+                if (
+                    page.count != len(page.items)
+                    or page.item_total != sum(item.units for item in page.items)
+                    or page.undated != len(page.items) - len(observed)
+                    or page.proxy_dates
+                    != sum(item.date_basis == "product_binding" for item in page.items)
+                    or page.oldest_observed != min(observed, default=None)
+                ):
+                    raise PersistenceOperationError()
+            if cursor and any(
+                item.sort_key() <= cursor.sort_key() for item in page.items
+            ):
+                raise PersistenceOperationError()
+            return page
+
+        return self._execute(
+            "SELECT gmi.read_administration_risk_inventory(:owner,:kind,:op,:stage)",
+            dict(
+                kind=cursor.kind if cursor else None,
+                op=cursor.operation_id if cursor else None,
+                stage=cursor.stage if cursor else None,
+            ),
+            parse,
         )
 
     def read_web_accounting(self, query: WebAccountingQuery) -> WebAccountingPage:

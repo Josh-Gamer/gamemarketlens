@@ -6,7 +6,7 @@ import { ADMINISTRATION_ERRORS } from "./administrationWire";
 
 const digest: Guard<string> = (value): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 const targetGuard = checked(objectOf({
-  incident_id: nonzeroId, operation_kind: oneOf("research", "translation", "strategy"), operation_id: nonzeroId, stage: stageName
+  incident_id: nonzeroId, operation_kind: oneOf("research", "translation", "strategy", "news"), operation_id: nonzeroId, stage: stageName
 }), value => (value.operation_kind === "translation") === (value.stage === "translation"));
 export type ManualTarget = Decoded<typeof targetGuard>;
 const sameTarget = (a: ManualTarget, b: ManualTarget) => a.incident_id === b.incident_id && a.operation_id === b.operation_id &&

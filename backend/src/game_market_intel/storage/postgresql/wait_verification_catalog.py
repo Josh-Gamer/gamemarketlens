@@ -32,6 +32,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     from game_market_intel.storage.postgresql import (
         commercial_regeneration_catalog,
         event_semantic_catalog,
+        model_followup_catalog,
         news_recovery_catalog,
         password_probe_catalog,
         root_wait_catalog,
@@ -49,7 +50,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == saved_read_lock_catalog.CONTRACT:
+    if profile == model_followup_catalog.CONTRACT:
+        model_followup_catalog.admit_followup_catalog(connection)
+    elif profile == saved_read_lock_catalog.CONTRACT:
         saved_read_lock_catalog.admit_saved_read_catalog(connection)
     elif profile == password_probe_catalog.CONTRACT:
         password_probe_catalog.admit_password_probe_catalog(connection)

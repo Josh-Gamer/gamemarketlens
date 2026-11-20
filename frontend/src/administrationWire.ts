@@ -11,6 +11,7 @@ export interface AdministrationAccess {
   capabilities: AdministrationCapability[];
   reauthenticated: boolean;
   notifications_enabled?: boolean;
+  risk_inventory_enabled?: boolean;
   web_accounting_enabled?: boolean;
   observed_at?: string | null;
   sensitive_expires_at?: string | null;
@@ -20,6 +21,10 @@ export interface AdministrationAttentionSummary {
   has_unread: boolean;
 }
 export const isAdministrationAccess: Guard<AdministrationAccess> = (value): value is AdministrationAccess => {
+  if (record(value) && Object.hasOwn(value, "risk_inventory_enabled")) {
+    const { risk_inventory_enabled, ...previous } = value;
+    return typeof risk_inventory_enabled === "boolean" && isAdministrationAccess(previous);
+  }
   if (record(value) && Object.hasOwn(value, "web_accounting_enabled")) {
     const { web_accounting_enabled, ...base } = value;
     return typeof web_accounting_enabled === "boolean" && isAdministrationAccess(base);

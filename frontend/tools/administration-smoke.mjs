@@ -7,9 +7,10 @@ const server = await createServer({
   root: fileURLToPath(new URL("../", import.meta.url)), configFile: false, envDir: false,
   optimizeDeps: { entries: ["tools/administration-smoke.html"] },
   plugins: [react(), tailwindcss()],
-  server: { host: "127.0.0.1", port: 19785, strictPort: true, hmr: false }, clearScreen: false
+  server: { host: "127.0.0.1", port: process.argv.includes("--port=5173") ? 5173 : 19785,
+    strictPort: true, hmr: false }, clearScreen: false
 });
 await server.listen();
-console.log("MANAGEMENT_FIXTURE_URL=http://127.0.0.1:19785/tools/administration-smoke.html");
+console.log("MANAGEMENT_FIXTURE_URL=" + new URL("tools/administration-smoke.html", server.resolvedUrls.local[0]));
 process.on("SIGINT", async () => { await server.close(); process.exit(0); });
 process.on("SIGTERM", async () => { await server.close(); process.exit(0); });

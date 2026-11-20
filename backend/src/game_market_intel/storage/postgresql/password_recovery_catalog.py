@@ -172,6 +172,7 @@ def password_catalog_snapshot(
         "gml-security-v55-root-wait",
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
+        "gml-security-v58-model-followup",
     }:
         from game_market_intel.storage.postgresql.official_web_wait_catalog import (
             web_wait_snapshot,
@@ -490,7 +491,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v57-saved-read-locks":
+    if revision == "gml-security-v58-model-followup":
+        from game_market_intel.storage.postgresql import model_followup_catalog
+
+        model_followup_catalog.admit_followup_catalog(connection)
+        return
+    elif revision == "gml-security-v57-saved-read-locks":
         from game_market_intel.storage.postgresql import saved_read_lock_catalog
 
         saved_read_lock_catalog.admit_saved_read_catalog(connection)

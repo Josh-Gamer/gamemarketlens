@@ -168,15 +168,61 @@ def worker(monkeypatch: pytest.MonkeyPatch) -> WorkerFactory:
     )
 
     def make(
-        store: Mock, lookup: Lookup | None = None
+        store: Mock, lookup: Lookup | None = None, *, followups: Mock | None = None
     ) -> tuple[AutomaticModelRecovery, Mock, Lookup, Mock]:
         lookup = lookup or Lookup(response())
         close = Mock()
         factory = Mock(return_value=(lookup, close))
-        instance = AutomaticModelRecovery(store, factory, clock=lambda: NOW)
+        instance = AutomaticModelRecovery(
+            store, factory, clock=lambda: NOW, followups=followups
+        )
         return instance, factory, lookup, close
 
     return make
+
+
+def test_both_recovery_classes_make_progress_under_continuous_demand(
+    worker: WorkerFactory,
+) -> None:
+    ordinary, followups = Mock(), Mock()
+    ordinary.claim.return_value = lease()
+    followups.claim.return_value = Mock()
+    sequence: list[str] = []
+
+    def finish(*_: object) -> bool:
+        sequence.append("ordinary")
+        return True
+
+    ordinary.finish.side_effect = finish
+    followups.process.side_effect = lambda *_: sequence.append("followup")
+    instance, _, lookup, _ = worker(ordinary, followups=followups)
+    try:
+        for _ in range(6):
+            instance.step()
+        assert sequence == ["ordinary", "followup"] * 3
+        assert ordinary.claim.call_count == followups.claim.call_count == 3
+        assert len(lookup.calls) == 3
+    finally:
+        instance.close()
+
+
+def test_unknown_ordinary_claim_allows_a_separately_committed_followup_next_tick(
+    worker: WorkerFactory,
+) -> None:
+    ordinary, followups = Mock(), Mock()
+    ordinary.claim.side_effect = RuntimeError("Unknown commit")
+    followups.claim.return_value = Mock()
+    instance, factory, _, _ = worker(ordinary, followups=followups)
+    try:
+        with pytest.raises(RuntimeError, match="Unknown commit"):
+            instance.step()
+        followups.claim.assert_not_called()
+        instance.step()
+        ordinary.claim.assert_called_once()
+        followups.process.assert_called_once()
+        factory.assert_not_called()
+    finally:
+        instance.close()
 
 
 def test_idle_worker_never_constructs_provider_client(worker: WorkerFactory) -> None:

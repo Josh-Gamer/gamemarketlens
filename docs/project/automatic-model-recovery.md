@@ -481,5 +481,136 @@ Evidence stays together in the task temporary directory
 final checks, health response and suspension/restoration screenshots. Earlier
 CI868 failure and preparation-only marker/distribution-name lookup errors remain
 recorded; those lookup errors were corrected before the production window, with
-no dependency repair or production change. No failure occurred in the approved
-production window. No executable tag or Release contract was part of this slice.
+no dependency repair or production change. The approved October production
+window completed without failure.
+
+## Exhausted checks and seven-day accounting follow-up
+
+November 20 approved behavior for future isolated product stages. SC57 has four
+automatic stored-response checks, a 24-hour provision and an administrator risk
+indicator. The new workflow requires a durable action record before provider I/O.
+This section specifies the successor; it does not record production adoption.
+
+- After the last ordinary check, identify the original owner, closed product job,
+  operation, stage, response and frozen pricing policy. An active or recoverable
+  executor cannot authorize cancellation. Read the exact response afresh, verify
+  its binding and require a queued background response. Commit a single-use cancel
+  intent before sending it. A crash or an ambiguous acknowledgement consumes the
+  intent. Independently retrieve the response after the attempt, even when the
+  cancellation reply has no verifiable usage.
+- Independently verified terminal usage is settled once under the original
+  policy. Otherwise open a limited manual task. The financial recovery operator
+  receives the initial notice. At the manual deadline mark it overdue, remind
+  that operator and notify administrators. Use the existing 24-hour service
+  boundary for the initial manual deadline. The first administrator escalation
+  fixes the final review date seven UTC calendar days later. Reminders and
+  restarts cannot move it. Each phase has its own durable one-use receipt.
+- At the seven-day deadline issue at most one final read of the bound response.
+  No further cancellation is permitted. Exact terminal usage takes precedence.
+  With missing usage, a positively matched ended request, proven maximum cost
+  and an intact original reserve allow an atomic transfer of that full amount
+  from held to assessed budget. Record actual cost as unknown. Late usage
+  replaces the assessment with actual spending in the original owner, service
+  and UTC-day ledgers; retain both receipts. A conflicting identity, unsupported
+  price tier or insufficient risk bound requires a financial exception with the
+  original hold. An elapsed clock alone never authorizes a financial change.
+- The offline acceptance uses a second eligible account and no administrator
+  action across both deadlines. Verify browse/reopen, ordinary generation while
+  headroom exists, refusal only for protected paid work at a true shared limit,
+  and release of transaction locks and execution permits during waiting. Check
+  the same liability once per accounting scope before and after late settlement.
+  The offline scenario crosses UTC day boundaries. A late receipt replaces the
+  original assessment once in the original day and leaves the current day alone.
+  Keep recorded provider incidents intact throughout this simulation.
+
+The approved management action is **核验并释放可释放额度**. One action reviews
+eligible items against their own immutable records. Display the configured cap,
+the amount released by this action, the remaining holds and available shared
+risk from the current ledger. Concurrent administrators and repeated requests
+must share the same settlement and disposition receipts. Show each retained
+case's missing evidence, verification location, permitted resolution and next
+review date. Keep identity conflicts distinct from a missing pricing bound.
+The November 20 decision authorizes raising the shared held-money cap from
+USD 2 to USD 4. The number of model permissions, unresolved-risk count, account
+quotas and source budgets retain their existing settings. The historical USD 2
+records retain their original scope. The runtime baseline documents the adoption
+and independent readback.
+
+On November 19 at 22:09 UTC, normal management verification settled the cancelled
+OpenAI extraction request `9447fb08` at USD 0 under its original default-tier
+pricing policy. The response supplied explicit zero input, output, total, cached,
+cache-write and reasoning token counts. Independent 22:10 UTC database readback
+found one settlement releasing USD 0.233572. The task remained failed, with no
+saved report or full success. The provider's reason for the long queue is unknown.
+
+The 23:14 UTC read-only production inventory reconciled all four model
+operation families and the web source journals against the owner and
+shared ledgers. One closed Tavily search held USD 0.008, first reserved November
+4 at 01:17:02 UTC. Available shared risk was USD 3.992. The retained provider
+log verifies one credit under the original quote. Actual dollars remain unknown.
+
+In the isolated database, the closed-source posting recorded one assessment
+across two simultaneous administrator requests and a later replay. The owner,
+original day and shared totals reconciled. The first fixture run failed before
+posting because its synthetic close omitted the daily projection. The corrected
+fixture preserves that failure and checks the complete daily projection.
+
+A separate isolated management review scanned 27 synthetic holds in two pages.
+It released one verified source reservation and kept 26 unverified model holds.
+A duplicate page and a separate review produced no additional posting. A ledger
+mismatch stopped processing. HTTP and frontend checks covered owner binding,
+CSRF, expired management access, three languages, lost responses and reopening
+the saved verification. Ordinary and exhausted model checks share one worker.
+A scheduler test verified that both classes progress when continuously due.
+
+An isolated PostgreSQL copy retained the November 19 source assessment through
+UTC midnight. On November 20 two concurrent management submissions posted one
+attributable synthetic invoice. The original owner's November 19 budget, the
+owner total and the shared total each replaced 100 assessed nano-USD with 40
+spent nano-USD. The current-day row, the second account, paid attempts and
+full successes were unchanged. Independent readback found one invoice, one
+posting and the original credit-log audit. No provider call was made.
+
+The initial isolated model follow-up cancelled all six simulated responses,
+including jobs with no ordinary checks and one with a recorded identity conflict.
+The corrected worker checks the completed records for the original operation and
+stage and requires evidence that its execution was released. In eight cases on
+the full candidate schema, four incomplete histories went to manual review.
+An identity conflict and a missing release record went to financial review.
+Only the matched background response still queued after four completed checks
+received one cancellation and a confirmation read. The already cancelled
+response received one read. All eight holds and product counts reconciled.
+
+In a restored-clock PostgreSQL test, manual review escalated once after 24 hours.
+Seven days after that escalation, one final read still lacked usage. The original
+17,408 nano-USD moved from held to assessed with actual cost unknown. A later
+matched synthetic receipt replaced that assessment with 425 nano-USD spent in
+the original UTC day. Replaying it produced no second release or settlement.
+The second account, the current-day ledger and the eight product outcomes were
+unchanged. The first fixture lacked execution-release evidence and correctly
+failed late settlement. The corrected fixture and both readbacks are retained.
+
+An isolated SC58 submission initially returned 503. Startup had admitted the
+catalog, but the protected product transaction still excluded SC58. After the
+queue and source-wait checks selected the exact SC58 catalog, a second ordinary
+account submitted, completed and reopened a report while the first account's
+USD 0.233572 remained held. Independent readback found one newly completed
+job, one full success and no active execution. Cross-account reads returned
+404. At a shared cap equal to that hold, the queue acknowledged a new request,
+then the model reservation refused it with `risk_budget`. The failed request
+created no model charge or saved report. The existing report remained readable.
+All providers in this exercise were simulated.
+
+The protected management HTTP path admitted the restricted management login,
+rechecked recent authentication and refused an ordinary account. A separate
+network-isolated posting test used the management runtime to assess a verified
+source log once across concurrent requests and replay. Only the operator could
+deposit provider evidence. In the real Chrome interface with synthetic data,
+the first verification released USD 0.008 and the next released USD 0.
+Available risk went from USD 3.992 to USD 4. The user confirmed 100% zoom.
+English, Simplified Chinese and Traditional Chinese showed the budget and
+invoice distinction at 320, 390 and 640 CSS pixels.
+
+The production Tavily hold still needs its restricted posting and independent
+readback after compatible delivery and migration. Periodic discovery of older
+holds and hosted acceptance of the management action remain open.

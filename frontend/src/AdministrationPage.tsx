@@ -5,6 +5,7 @@ import { AdministrationIncidents } from "./AdministrationIncidents";
 import { AdministrationAccounts } from "./AdministrationAccounts";
 import { AdministrationReauthentication } from "./AdministrationReauthentication";
 import { AdministrationReadFailure } from "./AdministrationReadFailure";
+import { AdministrationRiskInventory } from "./AdministrationRiskInventory";
 import { UiText } from "./i18n/InterfaceLanguage";
 import styles from "./AdministrationPage.module.css";
 import Button from "./components/ui/button";
@@ -40,8 +41,11 @@ function AdministrationContent({ account }: { account: AccountSession }) {
                   {!administration!.sensitiveFresh && entry.access.capabilities.some(value => value !== "observe") &&
                     <AdministrationReauthentication account={account} denied={administration!.deny} sensitive />}
                   <AdministrationAccounts key={"accounts:" + session.epoch + ":" + session.observation} account={account} denied={administration!.deny} />
-                  <AdministrationIncidents key={session.epoch + ":" + session.observation} account={account} denied={administration!.deny}
-                    notifications={entry.access.notifications_enabled === true} />
+                  {entry.access.risk_inventory_enabled && entry.access.capabilities.includes("observe") &&
+                    <AdministrationRiskInventory key={"risk:" + session.epoch + ":" + session.observation}
+                      account={account} denied={administration!.deny} />}
+                  <AdministrationIncidents key={session.epoch + ":" + session.observation}
+                    account={account} denied={administration!.deny} notifications={entry.access.notifications_enabled === true} />
                 </>}
             </> : null}
   </section>;

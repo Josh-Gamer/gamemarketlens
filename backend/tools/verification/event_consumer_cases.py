@@ -51,6 +51,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         commercial_regeneration_catalog as regeneration,
     )
     from game_market_intel.storage.postgresql import event_semantic_catalog as semantic
+    from game_market_intel.storage.postgresql import model_followup_catalog as followup
     from game_market_intel.storage.postgresql import news_recovery_catalog as recovery
     from game_market_intel.storage.postgresql import official_web_wait_catalog as wait
     from game_market_intel.storage.postgresql import (
@@ -89,6 +90,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         root_wait.CONTRACT,
         probe.CONTRACT,
         saved_read.CONTRACT,
+        followup.CONTRACT,
     }
     continuing = contract == CONTINUING
     waiting = contract in {
@@ -101,6 +103,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         root_wait.CONTRACT,
         probe.CONTRACT,
         saved_read.CONTRACT,
+        followup.CONTRACT,
     }
     admit_catalog = {
         CONTRACT: admit_event_catalog,
@@ -114,6 +117,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         root_wait.CONTRACT: root_wait.admit_root_wait_catalog,
         probe.CONTRACT: probe.admit_password_probe_catalog,
         saved_read.CONTRACT: saved_read.admit_saved_read_catalog,
+        followup.CONTRACT: followup.admit_followup_catalog,
     }[contract]
     functions = FUNCTIONS + (definitions.FUNCTIONS if waiting else ())
     tables = TABLES + (WAIT_TABLES if waiting else ())
@@ -132,6 +136,7 @@ def verify(resources: tuple[Any, ...], *, contract: str = CONTRACT) -> list[str]
         root_wait=contract == root_wait.CONTRACT,
         password_probe=contract == probe.CONTRACT,
         saved_read_locks=contract == saved_read.CONTRACT,
+        model_followup=contract == followup.CONTRACT,
     )
     admin, runtime, url, _roles, receiver, checker, _owners = resources
     rows = cast(Callable[[Any], dict[str, Any]], snapshot_data)

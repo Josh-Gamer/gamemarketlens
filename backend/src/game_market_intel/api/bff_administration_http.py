@@ -75,8 +75,11 @@ def _response(
         if isinstance(data, AdministrationAccessState) and data.observed_at is None
         else set()
     )
-    if isinstance(data, AdministrationAccessState) and not data.web_accounting_enabled:
-        omitted |= {"web_accounting_enabled"}
+    if isinstance(data, AdministrationAccessState):
+        if not data.web_accounting_enabled:
+            omitted |= {"web_accounting_enabled"}
+        if not data.risk_inventory_enabled:
+            omitted |= {"risk_inventory_enabled"}
     body = json.dumps(
         {
             "data": (

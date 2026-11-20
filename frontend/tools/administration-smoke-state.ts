@@ -1,5 +1,6 @@
 // Synthetic local acceptance only. No database, provider, Auth0 or TLS claim.
 import { notificationFixture, notificationData } from "./administration-notifications-smoke";
+import { riskData, riskEnabled } from "./administration-risk-smoke";
 import { webAccountingFixture, webAccountingData } from "./administration-web-smoke";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
@@ -45,11 +46,12 @@ export class AdministrationFixtureTransport extends BffTransport {
     if (fixture.readFailure && ["administrationAccounts", "administrationAdmission", "allowanceNotices", "administrationNotifications", "administrationNotificationStatus"].includes(operation))
       return failure("service_unavailable", 503);
     if (["administrationAllowancePreview", "administrationAllowanceChange", "administrationRecoveryCheck",
-      "administrationWebMoneyRecover", "administrationWebQuoteApply"].includes(operation) &&
+      "administrationWebMoneyRecover", "administrationWebQuoteApply", "administrationRiskReview"].includes(operation) &&
       (fixture.legacyAccess || Date.now() >= fixture.sensitiveUntil)) return failure("access_denied", 403);
     let data: unknown = webAccountingFixture.enabled ? webAccountingData(operation, options.body) : undefined;
+    if (data === undefined && riskEnabled) data = riskData(operation, options.body);
     if (data === undefined && notificationFixture.enabled) data = notificationData(operation, options.body);
-    if (data !== undefined && ["administrationNotificationApply", "administrationWebMoneyRecover",
+    if (data !== undefined && ["administrationNotificationApply", "administrationRiskReview", "administrationWebMoneyRecover",
       "administrationWebQuoteApply"].includes(operation) && fixture.loseNextWrite) {
       fixture.loseNextWrite = false; return failure("network_unavailable", null, true);
     }
@@ -64,6 +66,7 @@ export class AdministrationFixtureTransport extends BffTransport {
         data = { capabilities: ["adjust_allowance", "manual_recovery", "observe"],
           reauthenticated: fixture.fresh, notifications_enabled: notificationFixture.enabled,
           web_accounting_enabled: webAccountingFixture.enabled,
+          ...(riskEnabled ? { risk_inventory_enabled: true } : {}),
           ...(!fixture.legacyAccess ? { observed_at: new Date(now).toISOString(),
             sensitive_expires_at: fixture.fresh && fixture.sensitiveUntil > now
               ? new Date(fixture.sensitiveUntil).toISOString() : null } : {}) };

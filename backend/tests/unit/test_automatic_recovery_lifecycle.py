@@ -29,6 +29,9 @@ from game_market_intel.storage.postgresql.model_execution_admission import (
     BoundModelExecution,
     ExecutionUnitOfWork,
 )
+from game_market_intel.storage.postgresql.model_followup_store import (
+    PostgresqlFollowupStore,
+)
 from game_market_intel.storage.postgresql.model_queue import (
     PostgresqlModelQueue,
     QueueUnitOfWork,
@@ -46,14 +49,17 @@ else:
     from tests.unit.test_model_queue import Harness
 
 
-@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize(
+    "features", [(), ("automatic_recovery",), ("automatic_recovery", "model_followup")]
+)
 def test_worker_is_owned_only_by_new_schema_and_closes_before_database(
-    monkeypatch: pytest.MonkeyPatch, enabled: bool
+    monkeypatch: pytest.MonkeyPatch, features: tuple[str, ...]
 ) -> None:
     probe = ResourceProbe(monkeypatch)
     config = load_bff_application_configuration(synthetic_configuration())
     assert config is not None
     factory = Mock()
+    enabled = "automatic_recovery" in features
     factories = probe.factories()
     created: list[object] = []
 
@@ -64,7 +70,11 @@ def test_worker_is_owned_only_by_new_schema_and_closes_before_database(
             lookup_factory: Callable[[], tuple[ResponseLookup, Callable[[], None]]],
             *,
             clock: Callable[[], datetime],
+            followups: PostgresqlFollowupStore | None,
         ) -> None:
+            assert (followups is not None) == ("model_followup" in features)
+            if followups is not None:
+                assert followups.engine is probe.engines[0]
             assert store._engine is probe.engines[0]
             self.lookup_factory = lookup_factory
             created.append(self)
@@ -82,9 +92,7 @@ def test_worker_is_owned_only_by_new_schema_and_closes_before_database(
     monkeypatch.setattr(
         application,
         "application_capabilities",
-        Mock(
-            return_value=frozenset({"automatic_recovery"}) if enabled else frozenset()
-        ),
+        Mock(return_value=frozenset(features)),
     )
 
     async def run() -> None:
@@ -97,6 +105,7 @@ def test_worker_is_owned_only_by_new_schema_and_closes_before_database(
     assert probe.events.count("close:recovery") == int(enabled)
     assert probe.events.count("close:db0") == 1
     assert not resources._automatic_recovery_schema
+    assert not resources._model_followup_schema
     factory.assert_not_called()
 
 

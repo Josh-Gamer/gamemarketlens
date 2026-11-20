@@ -109,6 +109,7 @@ def admit_administration_principal(
         "gml-security-v55-root-wait",
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
+        "gml-security-v58-model-followup",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -142,8 +143,15 @@ def admit_administration_principal(
         "gml-security-v55-root-wait",
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
+        "gml-security-v58-model-followup",
     }:
         signatures |= NOTIFICATION_SIGNATURES
+    if profile == "gml-security-v58-model-followup":
+        signatures |= {
+            "read_administration_risk_inventory(uuid,text,uuid,text)",
+            "read_administration_risk_review(uuid,uuid)",
+            "review_administration_risk(uuid,uuid,integer)",
+        }
     identity = connection.execute(
         text(
             "SELECT current_user=session_user,rolcanlogin,rolsuper,rolcreatedb,"

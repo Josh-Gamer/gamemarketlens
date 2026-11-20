@@ -42,6 +42,7 @@ class AdministrationAccessState(AdministrationRecord):
     reauthenticated: bool
     notifications_enabled: bool = False
     web_accounting_enabled: bool = False
+    risk_inventory_enabled: bool = False
     observed_at: datetime | None = None
     sensitive_expires_at: datetime | None = None
 

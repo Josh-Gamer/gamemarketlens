@@ -21,13 +21,11 @@ REVISION = "r6wr0080"
 # Freeze only from restricted SC48-to-SC49 installation and independent readback.
 WAIT_SHA256 = "418f83c6349cb8f9550c4dcbea6385b281ae1232bb7c3da0af2ada8183ee3f64"
 WAIT_COMPACT_SHA256 = "a3a3f44de131283f4d735a9cd21ef1e15bc818e718ca3fd1f723b5bcaf20a448"
-LIMITS = CatalogLimits(136, 1112, 2217, 269, 290, 437)
-# SC57 splits three policies into twelve: 289 rows plus one overflow sentinel.
-RELATION_LIMIT = 404
-# SC57 adds exactly four helpers: 436 signatures / 435 distinct names.
-# Keep one overflow sentinel in both independent complete/compact inventories.
-FUNCTION_LIMIT = 436
-TRIGGER_LIMIT = 44
+# SC58 on PostgreSQL 18. Each inventory includes one overflow sentinel.
+LIMITS = CatalogLimits(143, 1174, 2322, 283, 297, 454)
+RELATION_LIMIT = 425
+FUNCTION_LIMIT = 453
+TRIGGER_LIMIT = 51
 RELATIONS_SQL = f"""
 SELECT c.relname,c.relkind FROM pg_class c JOIN pg_namespace n
     ON n.oid=c.relnamespace WHERE n.nspname='gmi'

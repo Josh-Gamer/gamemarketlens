@@ -25,6 +25,13 @@ from game_market_intel.administration_recovery import (
     ManualRecoveryTarget,
 )
 from game_market_intel.administration_recovery_execution import ManualRecoveryQuery
+from game_market_intel.administration_risk import RiskInventoryQuery
+from game_market_intel.administration_risk_review import (
+    RiskReviewPage,
+    RiskReviewQuery,
+    RiskReviewReceipt,
+    RiskReviewStatus,
+)
 from game_market_intel.administration_web_accounting import WebAccountingQuery
 from game_market_intel.administration_web_money import (
     WebMoneyRecoveryRequest,
@@ -75,6 +82,9 @@ type IncidentOperation = Literal[
     "recovery-preview",
     "recovery-status",
     "recovery-check",
+    "risk-inventory",
+    "risk-review",
+    "risk-review-status",
     "web-accounting",
     "web-money-recover",
     "web-money-status",
@@ -147,6 +157,36 @@ def build_administration_incident_router(
                             )
                         )
                     )
+                if operation in {"risk-inventory", "risk-review", "risk-review-status"}:
+                    if not identity.risk_inventory_enabled:
+                        return _response(status=404, error="not_found")
+                    if operation == "risk-inventory":
+                        inventory = await common.await_worker(
+                            partial(
+                                identity.read_risk_inventory,
+                                metadata,
+                                RiskInventoryQuery.model_validate_json(raw),
+                            )
+                        )
+                        return _response(inventory)
+                    review: RiskReviewReceipt | None
+                    if operation == "risk-review":
+                        review = await common.await_worker(
+                            partial(
+                                identity.review_risk_page,
+                                metadata,
+                                RiskReviewPage.model_validate_json(raw),
+                            )
+                        )
+                    else:
+                        review = await common.await_worker(
+                            partial(
+                                identity.risk_review_status,
+                                metadata,
+                                RiskReviewQuery.model_validate_json(raw),
+                            )
+                        )
+                    return _response(RiskReviewStatus(receipt=review))
                 if operation.startswith("web-"):
                     if not identity.web_accounting_enabled:
                         return _response(status=404, error="not_found")
@@ -305,7 +345,7 @@ def build_administration_incident_router(
             return _response(
                 status=409,
                 error="recovery_conflict"
-                if operation.startswith(("recovery-", "web-"))
+                if operation.startswith(("recovery-", "web-", "risk-"))
                 else "incident_conflict",
             )
         except ClientDisconnect:
@@ -346,6 +386,15 @@ def build_administration_incident_router(
     async def recovery_check(request: Request) -> Response:
         return await execute(request, "recovery-check")
 
+    async def risk_inventory(request: Request) -> Response:
+        return await execute(request, "risk-inventory")
+
+    async def risk_review(request: Request) -> Response:
+        return await execute(request, "risk-review")
+
+    async def risk_review_status(request: Request) -> Response:
+        return await execute(request, "risk-review-status")
+
     async def web_accounting(request: Request) -> Response:
         return await execute(request, "web-accounting")
 
@@ -380,6 +429,9 @@ def build_administration_incident_router(
         return await execute(request, "notification-apply")
 
     for operation, handler in (
+        ("risk-inventory", risk_inventory),
+        ("risk-review", risk_review),
+        ("risk-review-status", risk_review_status),
         ("web-accounting", web_accounting),
         ("web-money-recover", web_money_recover),
         ("web-money-status", web_money_status),

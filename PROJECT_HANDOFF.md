@@ -700,11 +700,15 @@ The current source repair distinguishes an explicit Wikidata rate limit from
 replica lag and upstream wait hints. Historical wire causes remain unknown where
 only the old classification was retained. Regression coverage includes a joint
 report retaining critic and price evidence through Wikidata replica lag.
-Next, implement bounded recovery after automatic checks are exhausted. Recheck
-the ended product job and matching queued background response before a single
-durably fenced cancellation, then read back its terminal status and usage.
-Unresolved cases need a responsible operator, due time, reminder and administrator
-escalation. Overdue status alone cannot change a fee or release a reserve.
+SC58 recovery and management review have isolated database and protected HTTP
+coverage. The ordinary-account test caught a missing catalog in queue admission.
+After correction, a second account completed a report while another owner's
+reservation remained held. Chrome verification covered one simulated release,
+repeat verification, three languages and narrow layouts. See the
+[recovery evidence](docs/project/automatic-model-recovery.md#exhausted-checks-and-seven-day-accounting-follow-up).
+Next, deliver compatible code and verify the production migration and normal
+management path. Use the retained Tavily log to assess the USD 0.008 hold,
+preserve the unknown invoice amount and read back the release and balances.
 Cover ordinary browser disconnection, completion races, lost cancel responses,
 restart, late results and duplicate settlement offline. Reuse historical translation/renewal/
 offline-cancel evidence for per-request execution, duplicate-call/fee and saved-result

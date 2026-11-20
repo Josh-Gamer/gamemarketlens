@@ -217,8 +217,24 @@ class VerifiedEventAbsence(VerifiedNewsAbsence):
         return self
 
 
+class ModelBudgetAssessment(StrictRecord):
+    """Original assessment receipt retained when later usage replaces its charge."""
+
+    case_id: UUID
+    request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    assessed_at: datetime
+    units: int = Field(gt=0, le=MAX_MONEY)
+
+    @model_validator(mode="after")
+    def checked(self) -> Self:
+        require_utc(self.assessed_at)
+        if not self.case_id.int:
+            raise ValueError("Model budget assessment requires an audited case.")
+        return self
+
+
 class StageCharge(StrictRecord):
-    """One bound stage; omission never invents a dispatched cost."""
+    """A bound stage, including any separately assessed budget."""
 
     native_language: VerifiedOriginalLanguage | None = None
     cost_policy: ResearchCostPolicy | None = None
@@ -243,9 +259,36 @@ class StageCharge(StrictRecord):
     reconciled_at: datetime | None = None
     late_invocation_observed_at: datetime | None = None
     abandonment: ModelRequestAbandonment | None = None
+    budget_assessment: ModelBudgetAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def check_charge(self) -> Self:
+        assessment = self.budget_assessment
+        if assessment is not None and (
+            self.execution is None
+            or self.cost_policy is None
+            or self.state not in {"uncertain", "settled"}
+            or self.execution.request.request_sha256 != assessment.request_sha256
+            or self.reserved_units != assessment.units
+            or self.claimed_at is None
+            or (self.dispatched_at or self.late_invocation_observed_at) is None
+            or assessment.assessed_at
+            < max(
+                t
+                for t in (
+                    self.claimed_at,
+                    self.dispatched_at,
+                    self.late_invocation_observed_at,
+                )
+                if t is not None
+            )
+            or (
+                self.settled_at is not None and self.settled_at < assessment.assessed_at
+            )
+        ):
+            raise ValueError("Model budget assessment differs from its bound stage.")
         if self.state == "no_evidence" and (
             self.stage not in {"news_research", "news_review"}
             or self.execution is not None
@@ -342,7 +385,8 @@ class StageCharge(StrictRecord):
     def held_units(self) -> int:
         return (
             self.reserved_units
-            if self.state
+            if self.budget_assessment is None
+            and self.state
             in {"planned", "claimed", "dispatched", "uncertain", "unconfirmed"}
             else 0
         )
@@ -609,6 +653,11 @@ class ProductAttempt(StrictRecord):
                 self.closed_at is None or item.abandonment.abandoned_at > self.closed_at
             ):
                 raise ValueError("Abandonment requires a closed attempt.")
+            if item.budget_assessment is not None and (
+                self.closed_at is None
+                or item.budget_assessment.assessed_at < self.closed_at
+            ):
+                raise ValueError("A budget assessment requires a closed product.")
             if item.late_invocation_observed_at is not None and (
                 self.closed_at is None
                 or item.late_invocation_observed_at < self.closed_at
@@ -751,7 +800,11 @@ class ProductAttempt(StrictRecord):
 
     @property
     def assessed_units(self) -> int:
-        return sum(source.assessed_units for source in self.source_charges)
+        return sum(
+            stage.budget_assessment.units
+            for stage in self.stages
+            if stage.budget_assessment is not None and stage.actual_units is None
+        ) + sum(source.assessed_units for source in self.source_charges)
 
     def _index(self, stage: ProductStage) -> int:
         for index, item in enumerate(self.stages):

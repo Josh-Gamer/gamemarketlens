@@ -121,6 +121,16 @@ def check_response(
     clock: Callable[[], datetime],
 ) -> RecoveryCheck:
     """One GET for this committed lease; no provider retry or model creation."""
+    response = retrieve_stored_response(lease, lookup, clock=clock)
+    if isinstance(response, RecoveryCheck):
+        return response
+    return review_stored_response(lease, response)
+
+
+def retrieve_stored_response(
+    lease: RecoveryLease, lookup: ResponseLookup, *, clock: Callable[[], datetime]
+) -> object:
+    """Return the bounded response or a classified failure without persisting it."""
     remaining = (min(lease.expires_at, lease.deadline) - clock()).total_seconds()
     if remaining <= 0:
         return RecoveryCheck(result="local_deadline")
@@ -139,6 +149,11 @@ def check_response(
         return RecoveryCheck(result="transport_unavailable")
     if clock() >= min(lease.expires_at, lease.deadline):
         return RecoveryCheck(result="local_deadline")
+    return response
+
+
+def review_stored_response(lease: RecoveryLease, response: object) -> RecoveryCheck:
+    """Validate a single retrieved response against its original lease and policy."""
     observation = bound_observation(
         lease.binding, response, response_id=lease.response_id
     )

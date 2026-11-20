@@ -34,6 +34,7 @@ ApplicationCapability = Literal[
     # Not granted to any predecessor; the mixed-event catalog must admit it.
     "official_web_product",
     "official_web_accounting_wait",
+    "model_followup",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -111,6 +112,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v55-root-wait", ()),
     ("gml-security-v56-password-probe", ()),
     ("gml-security-v57-saved-read-locks", ()),
+    ("gml-security-v58-model-followup", ("model_followup",)),
 )
 
 

@@ -15,7 +15,7 @@ export function useAdministrationAction<T>(account: AccountSession, denied: () =
     if (pending.current || account.snapshot().status !== "authenticated" || account.snapshot().busy) return null;
     if ((operation === "administrationAllowancePreview" || operation === "administrationAllowanceChange" ||
         operation === "administrationRecoveryCheck" || operation === "administrationWebMoneyRecover" ||
-        operation === "administrationWebQuoteApply") && !administration?.canUseSensitiveAccess()) {
+        operation === "administrationWebQuoteApply" || operation === "administrationRiskReview") && !administration?.canUseSensitiveAccess()) {
       administration?.refreshSensitiveAccess();
       return null;
     }

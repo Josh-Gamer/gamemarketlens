@@ -93,6 +93,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v55-root-wait'::text",
         "SELECT 'gml-security-v56-password-probe'::text",
         "SELECT 'gml-security-v57-saved-read-locks'::text",
+        "SELECT 'gml-security-v58-model-followup'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -100,7 +101,11 @@ def admit_visual_catalog(
         ).scalar_one()
         expected = (
             SAVED_READ_ARTWORK_SHA256
-            if marker.strip() == "SELECT 'gml-security-v57-saved-read-locks'::text"
+            if marker.strip()
+            in {
+                "SELECT 'gml-security-v57-saved-read-locks'::text",
+                "SELECT 'gml-security-v58-model-followup'::text",
+            }
             else ARTWORK_CATALOG_SHA256
         )
         if catalog_fingerprint(snapshot) != expected:

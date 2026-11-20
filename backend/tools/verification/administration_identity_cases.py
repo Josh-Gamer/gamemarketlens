@@ -55,7 +55,7 @@ def refused(engine, proof, query, parameters):
     raise AssertionError("A prohibited administration operation succeeded.")
 
 
-def handoff(resources, prior, seed):
+def handoff(resources, prior, seed, *, digest=None):
     admin, runtime, _, _, _, _, _ = resources
     gateway = gateway_for(resources, NEW, absent_first=False)
     now = datetime.now(UTC)
@@ -63,6 +63,7 @@ def handoff(resources, prior, seed):
     attempt.update(provider_issuer=NEW, return_destination="administration")
     for key in ("handle_digest", "state_digest", "nonce_digest"):
         attempt[key] = uuid4().bytes + uuid4().bytes
+    attempt["sealed_pkce_verifier"] = b"\x01" + (uuid4().bytes * 4)[:60]
     with PostgresqlAuthPersistenceUnitOfWork(
         runtime.factories.auth, password_candidate=True, research_session_policy=V2
     ) as unit:
@@ -108,7 +109,9 @@ def handoff(resources, prior, seed):
             identity_id=identity,
         ),
         provider_subject="auth0|independent-" + str(seed),
-        session_token_hash=uuid4().bytes + uuid4().bytes,
+        session_token_hash=digest
+        if digest is not None
+        else uuid4().bytes + uuid4().bytes,
         verified_auth_time=int(now.timestamp()),
         verified_issued_at=int(now.timestamp()),
     )
