@@ -238,20 +238,28 @@ def verify_pytest_groups(jobs: Mapping[str, object], sha: str, plan: str) -> Non
     if not isinstance(reference, dict) or reference.get("sha") != sha:
         raise ValueError("Invalid serial reference for this commit.")
     groups = reference.get("groups")
-    if not isinstance(groups, list) or len(groups) != 2 or groups[0] == groups[1]:
+    if (
+        not isinstance(groups, list)
+        or len(groups) not in (2, 3)
+        or reference.get("parts", 2) != len(groups)
+        or not all(isinstance(item, str) for item in groups)
+        or len(set(groups)) != len(groups)
+    ):
         raise ValueError("Distinct serial group manifests are required.")
-    for expected, job_id in zip(groups, ("backend", "backend_peer"), strict=True):
-        job = jobs.get(job_id)
+    for index, expected in enumerate(groups):
+        job = peer if index else jobs.get("backend")
         if not isinstance(job, dict) or job.get("result") != "success":
-            raise ValueError("Both groups must complete the parallel trial.")
+            raise ValueError("All groups must complete the parallel trial.")
         outputs = job.get("outputs")
+        name = f"coverage{index}" if index else "coverage"
         if (
-            not isinstance(expected, str)
-            or not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", expected)
+            not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", expected)
             or not isinstance(outputs, dict)
-            or outputs.get("coverage") != expected
+            or outputs.get(name) != expected
         ):
             raise ValueError("Missing or mismatched executed-test manifest.")
+    if len(groups) == 2 and peer["outputs"].get("coverage2"):
+        raise ValueError("Unexpected third group receipt.")
 
 
 def main() -> None:

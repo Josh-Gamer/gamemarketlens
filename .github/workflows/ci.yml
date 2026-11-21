@@ -184,13 +184,20 @@
       ]
     },
     "backend_peer": {
-      "name": "Backend parallel trial group 2",
+      "name": "Backend parallel trial group ${{ matrix.group == 2 && '3' || '2' }}",
       "needs": "preflight",
       "if": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '' }}",
+      "strategy": {
+        "fail-fast": false,
+        "matrix": {
+          "group": "${{ fromJSON(fromJSON(inputs.pytest_partition || '{}').parts == 3 && '[1,2]' || '[1]') }}"
+        }
+      },
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
       "outputs": {
-        "coverage": "${{ steps.backend_tests.outputs.coverage }}"
+        "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
+        "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}"
       },
       "steps": [
         {
@@ -240,7 +247,7 @@
           "env": {
             "GMI_CI_SUITE_SHA": "${{ github.sha }}",
             "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
-            "GMI_CI_GROUP": "1"
+            "GMI_CI_GROUP": "${{ matrix.group }}"
           }
         }
       ]

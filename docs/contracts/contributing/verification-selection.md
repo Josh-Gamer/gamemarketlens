@@ -93,25 +93,24 @@ reported test-phase time. The frontend/extension job completed in 6 min 8 s
 while backend ran. CI962 and CI963 on the identical predecessor SHA reported
 18 min 16 s and 21 min 3 s of pytest time, illustrating runner variation.
 
-Two module-balanced backend groups warrant a bounded trial. An ideal even split
-of CI965's 1,474.62 s of phase time plus observed startup and collection gives
-about 13 minutes per group before installation, scheduling, imbalance and
-gating. This is an estimate. Compare a disjoint, exhaustive node-ID manifest
-with the serial collection, include root and integration tests, and preserve
-provider isolation, both type checks and the standalone CLI. No backend
-sharding is used on ordinary pushes.
+The same-SHA [serial CI968](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44903377984)
+and [two-group CI969](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44905806054)
+both passed 21,368 cases with six skips. The disjoint groups executed 10,198 and
+11,176 cases with exactly the serial per-case outcomes. GitHub trigger-to-green
+fell from 23:16 to 12:50; summed Linux runner use was 32:01 and 29:04.
+The separate frontend job accounted for 2:40 of the 2:57 runner reduction.
+The slower backend job took 12:19 and frontend took 6:13 in the two-group run.
 
-For the authorized two-group comparison, the successful serial run emits one
-compact plan bound to its commit. It balances whole modules by measured time.
-Dispatch the existing workflow once on that same main SHA with the plan in
-`pytest_partition`. Both groups collect the full suite, verify their membership
-against the serial reference and check the executed node IDs, their phase
-outcomes and collection skips. The final gate requires both distinct receipts.
-Type checks, CLI, frontend and extension run once per workflow. Compare actual
-trigger-to-final elapsed time and the sum of runner time including the extra
-setup. Record dispatch latency separately from the original push timestamp.
-A changed commit needs a new serial reference. The comparison uses standard
-Linux runners with the existing billing controls.
+The authorized follow-up compares three groups while preserving the product
+test workload. Ordinary pushes still run the complete applicable serial suite.
+A successful serial regression emits timing-balanced two- and three-group plans
+bound to its commit. Enter the selected plan in `pytest_partition` on the same
+main SHA. Each group independently collects the full suite, verifies its assigned
+node IDs and checks per-case phase outcomes and collection skips. The final
+check requires one distinct execution receipt for each group. Lint, both type
+checks, CLI, frontend and extension run once per workflow. Measure GitHub's
+trigger-to-green time separately from the sum on the Usage page. A new commit
+requires a new serial reference. Standard runners and billing controls apply.
 
 Once the coherent batch passes focused checks, commit/push through the approved
 delivery contract and await the real required CI. Failures still require diagnosis

@@ -40,13 +40,18 @@ def inventory(nodes: Sequence[str]) -> dict[str, list[str]]:
     return dict(sorted(modules.items()))
 
 
-def group_nodes(modules: Mapping[str, list[str]], bits: int, group: int) -> list[str]:
-    if bits <= 0 or bits.bit_length() > len(modules) or group not in (0, 1):
+def group_nodes(
+    modules: Mapping[str, list[str]], bits: int, group: int, parts: int = 2
+) -> list[str]:
+    if parts not in (2, 3) or group not in range(parts):
+        raise ValueError("Invalid group count or index.")
+    width = (parts - 1).bit_length()
+    if bits <= 0 or bits.bit_length() > width * len(modules):
         raise ValueError("Invalid module partition.")
     return [
         node
         for index, nodes in enumerate(modules.values())
-        if ((bits >> index) & 1) == group
+        if ((bits >> (index * width)) & ((1 << width) - 1)) == group
         for node in nodes
     ]
 
@@ -64,30 +69,32 @@ def measured_plan(
     durations: Mapping[str, float],
     outcomes: Mapping[str, list[str]],
     collection_skips: Iterable[str],
+    parts: int = 2,
 ) -> str:
     modules = inventory(nodes)
-    if len(modules) < 2 or set(durations) != set(modules):
+    if parts not in (2, 3) or len(modules) < parts or set(durations) != set(modules):
         raise ValueError("Missing per-module timing for serial comparison.")
     if any(value < 0 for value in durations.values()):
         raise ValueError("Invalid module timing.")
-    totals = [0.0, 0.0]
-    counts = [0, 0]
+    totals = [0.0] * parts
+    counts = [0] * parts
     bits = 0
     ranked = sorted(enumerate(modules), key=lambda pair: (-durations[pair[1]], pair[1]))
     for index, module in ranked:
-        group = min((0, 1), key=lambda i: (totals[i], counts[i], i))
+        group = min(range(parts), key=lambda i: (totals[i], counts[i], i))
         totals[group] += durations[module]
         counts[group] += 1
-        bits |= group << index
-    halves = [group_nodes(modules, bits, i) for i in (0, 1)]
+        bits |= group << (index * (parts - 1).bit_length())
+    selections = [group_nodes(modules, bits, i, parts) for i in range(parts)]
     return json.dumps(
         {
             "sha": sha,
+            "parts": parts,
             "suite": Manifest.measure(nodes).pack(),
             "modules": Manifest.measure(modules).pack(),
             "bits": format(bits, "x"),
-            "groups": [Manifest.measure(part).pack() for part in halves],
-            "outcomes": [outcome_manifest(part, outcomes) for part in halves],
+            "groups": [Manifest.measure(part).pack() for part in selections],
+            "outcomes": [outcome_manifest(part, outcomes) for part in selections],
             "collection_skips": Manifest.measure(collection_skips).pack(),
         },
         separators=(",", ":"),
@@ -101,11 +108,15 @@ def read_plan(text: str, sha: str) -> dict[str, object]:
     if not isinstance(value, dict) or value.get("sha") != sha:
         raise ValueError("A measured plan must belong to this exact commit.")
     groups = value.get("groups")
-    if not isinstance(groups, list) or len(groups) != 2:
-        raise ValueError("Two group manifests are required.")
+    if (
+        not isinstance(groups, list)
+        or len(groups) not in (2, 3)
+        or value.get("parts", 2) != len(groups)
+    ):
+        raise ValueError("Two or three matching group manifests are required.")
     expected = value.get("outcomes")
     skips = value.get("collection_skips")
-    if not isinstance(expected, list) or len(expected) != 2:
+    if not isinstance(expected, list) or len(expected) != len(groups):
         raise ValueError("Missing per-group outcomes.")
     if not isinstance(skips, str) or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", skips):
         raise ValueError("Invalid collection skips.")
@@ -127,7 +138,8 @@ class Coverage:
     def __init__(self, sha: str, plan: str, group: int) -> None:
         self.sha = sha
         self.plan = read_plan(plan, sha) if plan else {}
-        if group not in (0, 1):
+        parts = int(str(self.plan.get("parts", 2)))
+        if group not in range(parts):
             raise ValueError("Unknown pytest group.")
         self.group = group
         self.outcomes: dict[str, list[str]] = defaultdict(list)
@@ -151,7 +163,8 @@ class Coverage:
         ):
             raise ValueError("The collected suite differs from the serial run.")
         bits = int(str(self.plan["bits"]), 16)
-        groups = [group_nodes(modules, bits, i) for i in (0, 1)]
+        parts = int(str(self.plan.get("parts", 2)))
+        groups = [group_nodes(modules, bits, i, parts) for i in range(parts)]
         if [Manifest.measure(part).pack() for part in groups] != self.plan["groups"]:
             raise ValueError("The partition differs from the serial reference.")
         self.selected = groups[self.group]
@@ -180,6 +193,16 @@ class Coverage:
                 self.sha, self.started, durations, self.outcomes, self.collection_skips
             )
             print("GMI measured partition " + plan)
+            if len(durations) >= 3:
+                triple = measured_plan(
+                    self.sha,
+                    self.started,
+                    durations,
+                    self.outcomes,
+                    self.collection_skips,
+                    3,
+                )
+                print("GMI measured three-group partition " + triple)
         else:
             outcomes = self.plan["outcomes"]
             actual = outcome_manifest(self.started, self.outcomes)
@@ -191,4 +214,5 @@ class Coverage:
             print(f"GMI group {self.group} executed {executed}")
         if output := os.environ.get("GITHUB_OUTPUT"):
             with Path(output).open("a", encoding="utf-8", newline="\n") as stream:
-                stream.write(f"coverage={executed}\n")
+                output_name = f"coverage{self.group}" if self.group else "coverage"
+                stream.write(f"{output_name}={executed}\n")

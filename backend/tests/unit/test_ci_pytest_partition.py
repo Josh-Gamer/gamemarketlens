@@ -28,8 +28,8 @@ OUTCOMES = {
 OUTCOMES["d.py::skip"] = ["setup:skipped:False", "teardown:passed:False"]
 
 
-def plan() -> str:
-    return measured_plan(SHA, NODES, WEIGHTS, OUTCOMES, ["platform.py"])
+def plan(parts: int = 2) -> str:
+    return measured_plan(SHA, NODES, WEIGHTS, OUTCOMES, ["platform.py"], parts)
 
 
 def test_longest_first_module_partition_is_disjoint_and_order_independent() -> None:
@@ -46,6 +46,14 @@ def test_longest_first_module_partition_is_disjoint_and_order_independent() -> N
     assert (NODES[0] in groups[0]) == (NODES[1] in groups[0])
     loads = [sum(WEIGHTS[p] for p in inventory(group)) for group in groups]
     assert sorted(loads) == [8, 9]
+    triple = json.loads(plan(3))
+    parts = [group_nodes(modules, int(triple["bits"], 16), i, 3) for i in range(3)]
+    assert sorted(node for group in parts for node in group) == sorted(NODES)
+    assert sorted(sum(WEIGHTS[p] for p in inventory(group)) for group in parts) == [
+        4,
+        5,
+        8,
+    ]
     with pytest.raises(ValueError, match="Duplicated"):
         Manifest.measure(NODES + NODES[:1])
     with pytest.raises(ValueError, match="timing"):
@@ -59,8 +67,8 @@ def test_executed_node_and_outcome_manifest(
     fault: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
-    for group in (0, 1):
-        cover = Coverage(SHA, plan(), group)
+    for parts, group in ((2, 0), (2, 1), (3, 0), (3, 1), (3, 2)):
+        cover = Coverage(SHA, plan(parts), group)
         items: list[Any] = [Mock(nodeid=node) for node in NODES]
         config = Mock()
         cover.pytest_collection_modifyitems(config, items)
@@ -106,18 +114,30 @@ def test_final_requires_the_two_original_manifests() -> None:
     first, second = json.loads(reference)["groups"]
     jobs: dict[str, Any] = {
         "backend": {"result": "success", "outputs": {"coverage": first}},
-        "backend_peer": {"result": "success", "outputs": {"coverage": second}},
+        "backend_peer": {"result": "success", "outputs": {"coverage1": second}},
     }
     verify_pytest_groups(jobs, SHA, reference)
     with pytest.raises(ValueError):
         verify_pytest_groups(jobs, SHA, "")
     for peer in (
-        {"result": "success", "outputs": {"coverage": first}},
+        {"result": "success", "outputs": {"coverage1": first}},
         {"result": "success", "outputs": {}},
-        {"result": "failure", "outputs": {"coverage": second}},
+        {"result": "failure", "outputs": {"coverage1": second}},
         {"result": "skipped"},
     ):
         jobs["backend_peer"] = peer
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, reference)
+    reference = plan(3)
+    first, second, third = json.loads(reference)["groups"]
+    jobs["backend"]["outputs"]["coverage"] = first
+    jobs["backend_peer"] = {
+        "result": "success",
+        "outputs": {"coverage1": second, "coverage2": third},
+    }
+    verify_pytest_groups(jobs, SHA, reference)
+    for invalid in ("", second):
+        jobs["backend_peer"]["outputs"]["coverage2"] = invalid
         with pytest.raises(ValueError):
             verify_pytest_groups(jobs, SHA, reference)
     verify_pytest_groups({"backend_peer": {"result": "skipped"}}, SHA, "")

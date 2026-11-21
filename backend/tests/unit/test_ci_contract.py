@@ -637,10 +637,15 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
             assert step.get("with") == serial.get("with")
     assert peer["steps"][-1]["env"] == {
         **backend["backend_tests"]["env"],
-        "GMI_CI_GROUP": "1",
+        "GMI_CI_GROUP": "${{ matrix.group }}",
     }
     assert backend["backend_tests"]["env"]["GMI_CI_GROUP"] == "0"
-    assert jobs["backend"]["outputs"]["coverage"] == peer["outputs"]["coverage"]
+    assert peer["strategy"]["fail-fast"] is False
+    assert "'[1,2]' || '[1]'" in peer["strategy"]["matrix"]["group"]
+    assert peer["outputs"] == {
+        "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
+        "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}",
+    }
     frontend = {s["id"]: s for s in jobs["frontend"]["steps"]}
     assert "steps.web_python.outputs.python-path" in frontend["bundle"]["run"]
     assert "load_protected_bundle" in frontend["bundle"]["run"]
