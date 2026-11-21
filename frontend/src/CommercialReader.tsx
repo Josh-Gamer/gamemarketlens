@@ -48,7 +48,8 @@ export function CommercialSection({ state, language, names = {}, onInspect }: {
   const value = state.data?.commercial;
   if (!state.busy && !state.unconfirmed && !value) return null;
   const numbers = new Map(value ? commercialEvidence(value).map((r, i) => [r.id, i + 1]) : []);
-  const cite = (id: string) => <Button className={styles.citation} onClick={() => onInspect(id)}
+  const cite = (id: string) => <Button className={styles.citation} data-report-citation={id}
+    onClick={() => onInspect(id)}
     aria-label={t("Read commercial source ", "查看商业数据来源 ", "查看商業資料來源 ") + "[G" + numbers.get(id) + "]"}>
     {"[G" + numbers.get(id) + "]"}</Button>;
   return <div ref={focus} tabIndex={-1} className={styles.reader}>
@@ -61,9 +62,9 @@ export function CommercialSection({ state, language, names = {}, onInspect }: {
           {t("Read saved material again", "重新读取已保存资料", "重新讀取已儲存資料")}</Button></div>}
     </div>
     {value && <>
-      <p>{t("Gamalytic estimates describe Steam scope. Sales, players and owners are different measures; average played time is not completion time.",
-        "Gamalytic 估算反映 Steam 范围。销量、玩家数和拥有者数含义不同；平均游玩时长不是通关时间。",
-        "Gamalytic 估算反映 Steam 範圍。銷量、玩家數和擁有者數意義不同；平均遊玩時長不是通關時間。")}</p>
+      <p>{t("Gamalytic estimates cover Steam. Sales count direct store purchases. Owners include people who activated a key. Players are owners who played at least once. Average playtime measures hours played. Completion time requires separate evidence.",
+        "Gamalytic 估算 Steam 上的游戏表现。销量只计直接购买的份数。拥有者包括通过激活码取得游戏的人，玩家指至少玩过一次的拥有者。平均游玩时长按小时计，通关用时另需资料。",
+        "Gamalytic 估算 Steam 上的遊戲表現。銷量只計直接購買的份數。擁有者包括透過序號啟用遊戲的人，玩家指至少玩過一次的擁有者。平均遊玩時數以小時計，通關時間另需資料。")}</p>
       <p className="gml-report-note">{t(
         "The supplier did not provide a common as-of date or geographic coverage. These snapshots do not establish growth, profit or a contemporaneous ranking. Display values are rounded to at most two decimals; exact saved values are in Evidence.",
         "供应商未提供统一统计截止日期及地区范围。这些快照不能证明增长、利润或同期排名。显示值最多保留两位小数，确切保存值见证据。",
@@ -110,35 +111,39 @@ export function CommercialSection({ state, language, names = {}, onInspect }: {
     </>}
   </div>;
 }
-export function CommercialEvidenceSection({ value, language, names = {}, prefix, onReturn, returnLabel }: {
+export function CommercialEvidenceSection({ value, language, names = {}, prefix, onReturn }: {
   value: CommercialPresentation; language: ReportLanguage; names?: Record<string, string>; prefix: string;
-  onReturn: () => void; returnLabel?: string;
+  onReturn: (section: string, citation: string) => void;
 }) {
   const rows = commercialEvidence(value);
   if (!rows.length) return null;
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   return <section className={styles.reader} aria-label={commercialTitle(language)}>
     <h3>{t("Commercial source evidence", "商业数据来源证据", "商業資料來源證據")}</h3>
-    {rows.map((row, index) => <article className={frame.card} key={row.id}
-      id={prefix + "-commercial-evidence-" + row.id} tabIndex={-1}>
-      <h4>{"[G" + (index + 1) + "] " + subjectName(row.subject, names, language)}
-        {row.countries && " · " + countryTitle(language)}
-        {row.metric && " · " + commercialField(row.metric.estimate.field, language)}</h4>
-      {row.metric ? <p className={styles.exact}>{t("Exact saved estimate: ", "确切保存的估算值：", "確切儲存的估算值：")}
-        {row.metric.estimate.value} {commercialUnit(row.metric.estimate.field, language)}</p> :
-        row.countries ? <CommercialCountryReader value={row.countries} language={language} exact /> :
-          <blockquote>{row.description!.text}</blockquote>}
-      <dl className={styles.provenance}>
-        <dt>{t("Source", "来源", "來源")}</dt><dd>Gamalytic · Steam app {row.subject.source!.steam_app_id}</dd>
-        <dt>{t("Retrieved", "采集时间", "擷取時間")}</dt><dd><ReportTime value={row.subject.source!.retrieved_at} /></dd>
-        <dt>{t("Provider as-of date", "供应商统计截止日期", "供應商統計截止日期")}</dt>
-        <dd>{t("Not supplied", "未提供", "未提供")}</dd>
-      </dl>
-      <details><summary>{t("Saved source details", "保存的来源明细", "儲存的來源明細")}</summary>
-        <p>{row.metric?.locator ?? row.countries?.locator ?? row.description!.locator}</p>
-        <p>{t("Snapshot fingerprint: ", "快照指纹：", "快照指紋：")}{row.subject.source!.snapshot_sha256}</p>
-      </details>
-      <Button onClick={onReturn}>{returnLabel ?? t("Return to scale and play investment", "返回规模与游玩投入", "返回規模與遊玩投入")}</Button>
-    </article>)}
+    {rows.map((row, index) => {
+      const inAudience = !!row.countries && !!value.audience;
+      return <article className={frame.card} key={row.id} id={prefix + "-commercial-evidence-" + row.id} tabIndex={-1}>
+        <h4>{"[G" + (index + 1) + "] " + subjectName(row.subject, names, language)}
+          {row.countries && " · " + countryTitle(language)}
+          {row.metric && " · " + commercialField(row.metric.estimate.field, language)}</h4>
+        {row.metric ? <p className={styles.exact}>{t("Exact saved estimate: ", "确切保存的估算值：", "確切儲存的估算值：")}
+          {row.metric.estimate.value} {commercialUnit(row.metric.estimate.field, language)}</p> :
+          row.countries ? <CommercialCountryReader value={row.countries} language={language} exact /> :
+            <blockquote>{row.description!.text}</blockquote>}
+        <dl className={styles.provenance}>
+          <dt>{t("Source", "来源", "來源")}</dt><dd>Gamalytic · Steam app {row.subject.source!.steam_app_id}</dd>
+          <dt>{t("Retrieved", "采集时间", "擷取時間")}</dt><dd><ReportTime value={row.subject.source!.retrieved_at} /></dd>
+          <dt>{t("Provider as-of date", "供应商统计截止日期", "供應商統計截止日期")}</dt>
+          <dd>{t("Not supplied", "未提供", "未提供")}</dd>
+        </dl>
+        <details><summary>{t("Saved source details", "保存的来源明细", "儲存的來源明細")}</summary>
+          <p>{row.metric?.locator ?? row.countries?.locator ?? row.description!.locator}</p>
+          <p>{t("Snapshot fingerprint: ", "快照指纹：", "快照指紋：")}{row.subject.source!.snapshot_sha256}</p>
+        </details>
+        <Button onClick={() => onReturn(inAudience ? "audience_context" : "commercial_context", row.id)}>
+          {inAudience ? t("Return to audience and languages", "返回受众与语言", "返回受眾與語言") :
+            t("Return to scale and play investment", "返回规模与游玩投入", "返回規模與遊玩投入")}</Button>
+      </article>;
+    })}
   </section>;
 }

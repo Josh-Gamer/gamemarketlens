@@ -74,9 +74,30 @@ def test_commercial_pdf_keeps_exact_evidence_and_linked_reader_chapter(
     contents.extract_text(visitor_text=text_position)
     assert positions and all(0 <= x < float(contents.mediabox.width) for x in positions)
     assert "15" in texts[1]
-    assert "".join(title(language).split()) in text
+    definition = {
+        "en": "Players are owners who played at least once.",
+        "zh-CN": "玩家指至少玩过一次的拥有者。",
+        "zh-TW": "玩家指至少玩過一次的擁有者。",
+    }[language]
+    chapter_title = "".join(title(language).split())
+    assert any(
+        chapter_title in page and "".join(definition.split()) in page for page in texts
+    )
     for section in value.sections:
         assert "".join(section.title.split()) in text
+    coverage_link = {
+        "en": "Coveragenotes(appendix)",
+        "zh-CN": "覆盖说明（附录）",
+        "zh-TW": "涵蓋說明（附錄）",
+    }[language]
+    body_pages = [page for page in texts if coverage_link in page]
+    assert body_pages
+    assert all(
+        page.count("UTC·" + coverage_link) == page.count(coverage_link)
+        for page in body_pages
+    )
+    # The third game's four metrics and description used to span pages.
+    assert any(all(f"[G{i}]" in page for i in range(11, 16)) for page in body_pages)
     projection = value.commercial.presentation
     expected = []
     for slot in projection.phases:

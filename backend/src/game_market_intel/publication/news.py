@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import batched
 from typing import TYPE_CHECKING, Self
 
 from pydantic import model_validator
@@ -161,6 +162,30 @@ def section(layout: _Layout, section_id: str) -> None:
             ),
             size=10,
         )
+    if isinstance(value, EventPresentation) and value.events:
+        website_ids = {
+            row.evidence.evidence_id
+            for row in value.evidence
+            if row.capture_extent == "provider_extracted_excerpt"
+        }
+        if all(website_ids.isdisjoint(row.evidence_ids) for row in value.events):
+            notice = (
+                _text(
+                    layout,
+                    "The evidence appendix contains official website excerpts. "
+                    "None of the events listed here cites them.",
+                    "证据附录收录了官网摘录。本节所列动态均未引用这些摘录。",
+                    "證據附錄收錄了官網摘錄。本節所列動態均未引用這些摘錄。",
+                )
+                if website_ids
+                else _text(
+                    layout,
+                    "This timeline includes no excerpts from official game websites.",
+                    "本节时间线未收录游戏官网的网页摘录。",
+                    "本節時間線未收錄遊戲官網的網頁摘錄。",
+                )
+            )
+            layout.paragraph(notice, size=10, color="#536A79")
     if not value.events:
         layout.paragraph(
             _text(
@@ -200,9 +225,9 @@ def section(layout: _Layout, section_id: str) -> None:
             keep_after=40,
             destinations=("news-event-" + event.event_id,),
         )
-        layout.paragraph(
-            _words(layout, event.title), size=12, display=True, keep_after=32
-        )
+        title = _words(layout, event.title)
+        layout.paragraph(title, size=12, display=True, keep_after=32)
+        title_page = layout.page
         layout.paragraph(_words(layout, event.summary))
         for when, label in (
             (event.occurred, _text(layout, "Occurrence", "发生日期", "發生日期")),
@@ -267,10 +292,10 @@ def section(layout: _Layout, section_id: str) -> None:
             layout.paragraph(
                 _text(
                     layout,
-                    "Shown as a separate event: the proposed link to another event "
-                    "was not supported and is omitted.",
-                    "按独立事件展示：与另一事件的关联缺少依据，因此未收录该关联。",
-                    "按獨立事件展示：與另一事件的關聯缺少依據，因此未收錄該關聯。",
+                    "The saved evidence supports this entry. "
+                    "Its link to another entry is unconfirmed.",
+                    "现有证据支持这条动态。它与另一条动态的关系尚未证实。",
+                    "現有證據支持這條動態。它與另一條動態的關係尚未證實。",
                 ),
                 size=9,
                 color="#536A79",
@@ -282,32 +307,39 @@ def section(layout: _Layout, section_id: str) -> None:
                 size=10,
                 color="#536A79",
             )
-        # Compact, inline references point to full source/quote context.
-        from game_market_intel.publication.renderer import WIDTH, M
+        from game_market_intel.publication.renderer import WIDTH, M, _lines
 
-        x = M
-        for key in row.evidence_ids:
-            if x + 34 > M + WIDTH:
-                layout.y -= 20
-                x = M
-            layout.ensure(20)
-            layout.line(
-                f"[N{numbers[key]}]",
-                x,
-                layout.y - 9,
-                9,
-                layout.accent,
-                destination="news-evidence-" + key,
+        review_label = _text(
+            layout,
+            "AI review and quoted wording (appendix)",
+            "AI 审查与引用原文（附录）",
+            "AI 審查與引用原文（附錄）",
+        )
+        citation_rows = tuple(batched(row.evidence_ids, int(WIDTH // 34)))
+        review_height = len(_lines(review_label, WIDTH, 9)) * 9 * 1.46 + 9
+        block_height = len(citation_rows) * 20 + 4 + review_height
+        layout.ensure(block_height)
+        if layout.page != title_page:
+            layout.paragraph(
+                _text(layout, "Sources for: ", "对应动态：", "對應動態：") + title,
+                size=10,
+                keep_after=block_height,
+                destination="news-event-" + event.event_id,
             )
-            x += 34
-        layout.y -= 24
+        for keys in citation_rows:
+            for column, key in enumerate(keys):
+                layout.line(
+                    f"[N{numbers[key]}]",
+                    M + column * 34,
+                    layout.y - 9,
+                    9,
+                    layout.accent,
+                    destination="news-evidence-" + key,
+                )
+            layout.y -= 20
+        layout.y -= 4
         layout.paragraph(
-            _text(
-                layout,
-                "AI review and quoted wording (appendix)",
-                "AI 审查与引用原文（附录）",
-                "AI 審查與引用原文（附錄）",
-            ),
+            review_label,
             size=9,
             color=layout.accent,
             destination="news-review-" + event.event_id,
@@ -499,8 +531,19 @@ def evidence(layout: _Layout) -> None:
         )
     from game_market_intel.publication.renderer import WIDTH, _lines
 
+    first_web_excerpt: dict[tuple[str, str, str], tuple[int, str]] = {}
     for index, entry in enumerate(value.evidence, 1):
         item = entry.evidence
+        repeated = None
+        if (
+            layout.p.saved_evidence_url
+            and entry.capture_extent == "provider_extracted_excerpt"
+            and not entry.locally_truncated
+        ):
+            key = (item.subject_id, item.source_id, item.statement)
+            repeated = first_web_excerpt.get(key)
+            if repeated is None:
+                first_web_excerpt[key] = (index, "news-evidence-" + item.evidence_id)
         heading = [
             (f"[N{index}] " + entry.source_title, 12, "#172D3D"),
             (
@@ -561,7 +604,12 @@ def evidence(layout: _Layout) -> None:
             if layout.p.saved_evidence_url
             else item.statement
         )
-        reformatted = statement != item.statement
+        reformatted = repeated is None and statement != item.statement
+        if repeated is not None:
+            statement = (
+                _text(layout, "Read the same excerpt at", "相同摘录见", "相同摘錄見")
+                + f" [N{repeated[0]}]"
+            )
         if reformatted:
             note += _text(
                 layout,
@@ -606,7 +654,12 @@ def evidence(layout: _Layout) -> None:
                 if position == 0
                 else (),
             )
-        layout.paragraph(statement, keep_after=tail)
+        if repeated is None:
+            layout.paragraph(statement, keep_after=tail)
+        else:
+            layout.paragraph(
+                statement, keep_after=tail, destination=repeated[1], color=layout.accent
+            )
         layout.paragraph(note, size=9, color="#536A79")
         if reformatted:
             evidence_link(layout)

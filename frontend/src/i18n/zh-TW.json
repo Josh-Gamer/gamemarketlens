@@ -1394,6 +1394,8 @@
   "Source unavailable: provider or network error": "來源不可用：提供方或網路異常",
   "Source unavailable: invalid provider response": "來源不可用：提供方回應異常",
   "Source unavailable: provider rate limit": "來源不可用：提供方限流",
+  "The source deferred this request (exact response not retained)": "來源暫緩處理本次請求（未留存原始回應）",
+  "Steam required age verification, so the full store description could not be collected.": "Steam 商店需要驗證年齡，本次研究未能取得完整的商店介紹。",
   "binding absent": "缺少可驗證的遊戲關聯",
   "use not admitted": "用途未獲準",
   "not configured": "未設定",

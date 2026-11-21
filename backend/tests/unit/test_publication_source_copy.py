@@ -1,16 +1,21 @@
 """Application source codes are readable without changing source-owned values."""
 
+from datetime import UTC, datetime
 from typing import get_args
 
 import pytest
+from test_joint_native_sources import AgeGateFixture, run, selected
+from test_joint_neutral_identity import JointFixtures
 from test_publication_evidence_translation import localized
 
 from game_market_intel.publication.guidance import localized_guidance
+from game_market_intel.publication.model import from_joint
 from game_market_intel.publication.source_copy import (
     REASON_COPY,
     STREAM_COPY,
     reason_label,
     scope_label,
+    stream_label,
 )
 from game_market_intel.research_reports.joint_contract import OutcomeReason, Stream
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -36,6 +41,69 @@ def test_source_codes_cover_closed_contract_and_preserve_unknowns(
     )
     for source_value in ("US", "USD", "Windows", "Provider_Native", "unspecified"):
         assert scope_label(language, source_value) == source_value
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "The source deferred this request (exact response not retained)"),
+        ("zh-CN", "来源暂缓处理本次请求（未留存原始响应）"),
+        ("zh-TW", "來源暫緩處理本次請求（未留存原始回應）"),
+    ],
+)
+def test_saved_wikidata_deferral_does_not_guess_wire_reason(
+    language: ReportLanguage, expected: str
+) -> None:
+    fixture = JointFixtures()
+    fixture.failures["wikidata"] = 429
+    exported = run(selected(steam=False), fixture)
+    raw, translation = localized(exported.model_dump_json().encode(), language)
+    saved = JointReportExport.model_validate_json(raw)
+    original = saved.model_dump_json()
+    report = saved.model_copy(update={"presentation": translation})
+    section = next(
+        row
+        for row in report.report.sections
+        if row.section_id == "evidence_and_limitations"
+    )
+    notes = localized_guidance(report, section)
+    assert any("Wikidata" in note and expected in note for note in notes)
+    assert saved.outcomes[1].reason == "transient_rate_limit"
+    assert saved.model_dump_json() == original
+
+
+@pytest.mark.parametrize("language", [None, "en", "zh-CN", "zh-TW"])
+@pytest.mark.parametrize("status", [302, 503])
+def test_saved_store_access_notice_follows_only_recorded_age_gate(
+    language: ReportLanguage | None, status: int
+) -> None:
+    fixture = AgeGateFixture()
+    fixture.failures["steam_store"] = status
+    saved = run(selected(), fixture)
+    raw = saved.model_dump_json().encode()
+    bound_raw, presentation = localized(raw, language) if language else (raw, None)
+    publication = from_joint(
+        bound_raw, exported_at=datetime.now(UTC), presentation=presentation
+    )
+    chapter = next(s for s in publication.sections if s.key == "product_positioning")
+    notice = reason_label(language or "en", "age_gate", "steam_store")
+    assert sum(block.text == notice for block in chapter.blocks) == (status == 302)
+    if status == 302:
+        outcome = saved.outcomes[2]
+        appendix = next(
+            b
+            for b in publication.outcomes
+            if b.label == stream_label(language or "en", "steam_store")
+        )
+        assert appendix.text.startswith(notice)
+        assert "age_gate" not in appendix.text
+        assert all(
+            note in appendix.text
+            for note in outcome.limitations
+            if note != outcome.reason
+        )
+        assert (outcome.reason, outcome.disposition) == ("age_gate", "missing")
+    assert saved.model_dump_json().encode() == raw
 
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])

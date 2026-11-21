@@ -102,7 +102,6 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   const news = useSavedNews(originalValue.report.report_id, strategyEnabled, saved?.artifacts.json.sha256);
   const commercial = useSavedCommercial(originalValue.report.report_id, strategyEnabled, saved?.artifacts.json.sha256);
   const [commercialEvidenceId, setCommercialEvidenceId] = useState<string | null>(null);
-  const [commercialReturn, setCommercialReturn] = useState("commercial_context");
   const [audienceEvidenceId, setAudienceEvidenceId] = useState<string | null>(null);
   const [audienceReturn, setAudienceReturn] = useState("audience_context");
   useEffect(() => {
@@ -117,22 +116,40 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       target?.focus(); target?.scrollIntoView({ block: "start" }); setCommercialEvidenceId(null);
     }
   }, [tab, commercialEvidenceId, commercial.data, idPrefix]);
-  const [newsEvidenceId, setNewsEvidenceId] = useState<string | null>(null);
+  const newsRevision = news.data?.news?.saved_sha256;
+  const [newsVisit, setNewsVisit] = useState<{ excerptId: string; eventId: string; revision: string } | null>(null);
   useEffect(() => {
-    if (tab === "evidence" && newsEvidenceId && news.data?.news) {
-      const target = document.getElementById(idPrefix + "-news-evidence-" + newsEvidenceId);
-      target?.focus(); target?.scrollIntoView({ block: "start" }); setNewsEvidenceId(null);
+    if (!newsVisit) return;
+    if (tab !== "evidence" || newsVisit.revision !== newsRevision) {
+      setNewsVisit(null);
+      return;
     }
-  }, [tab, newsEvidenceId, news.data, idPrefix]);
+    const target = document.getElementById(idPrefix + "-news-evidence-" + newsVisit.excerptId);
+    const excerpt = target?.querySelector<HTMLDetailsElement>("details[data-repeated-excerpt]");
+    if (excerpt) excerpt.open = true;
+    target?.focus(); target?.scrollIntoView({ block: "start" });
+  }, [tab, newsVisit, newsRevision, idPrefix]);
   const strategyLanguage = value.reader_language ?? value.presentation?.language ?? value.descriptor.report_language ?? "en";
   const [strategyEvidenceId, setStrategyEvidenceId] = useState<string | null>(null);
-  const [strategyReturnSection, setStrategyReturnSection] = useState<string | null>(null);
+  const [reportReturn, setReportReturn] = useState<{ section: string; citation?: string } | null>(null);
+  function returnToReport(section: string, citation?: string) {
+    setReportReturn({ section, citation });
+    setTab("report");
+  }
   useEffect(() => {
-    if (tab === "report" && strategyReturnSection) {
-      const target = document.getElementById(idPrefix + "-" + strategyReturnSection);
-      target?.focus(); target?.scrollIntoView({ block: "start" }); setStrategyReturnSection(null);
-    }
-  }, [tab, strategyReturnSection, idPrefix]);
+    if (tab !== "report" || !reportReturn) return;
+    const section = document.getElementById(idPrefix + "-" + reportReturn.section);
+    const citation = reportReturn.citation && section
+      ? Array.from(section.querySelectorAll<HTMLButtonElement>("button[data-report-citation]"))
+        .find(button => button.dataset.reportCitation === reportReturn.citation)
+      : undefined;
+    const disclosure = citation?.closest("details");
+    if (disclosure) disclosure.open = true;
+    const target = citation ?? section ?? document.getElementById(idPrefix + "-tab-report");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: citation ? "center" : "start" });
+    setReportReturn(null);
+  }, [tab, reportReturn, idPrefix]);
   useEffect(() => {
     if (tab === "evidence" && strategyEvidenceId && strategy.data?.analysis) {
       const target = document.getElementById(idPrefix + "-strategy-" + strategyEvidenceId);
@@ -268,7 +285,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
             }}>{sectionTitle(s.title)}</a> <span>{s.section_id === "commercial_context" ?
               strategyText(strategyLanguage, "Supplier estimates and coverage", "供应商估算与覆盖说明", "供應商估算與涵蓋說明") : s.section_id === "audience_context" ?
               strategyText(strategyLanguage, "Geography and listed support", "地域与已列出的语言支持", "地域與已列出的語言支援") : s.section_id === "recent_developments" && news.data?.news ?
-              (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Saved events: ", "已保存事件：", "已儲存事件：") + news.data.news.events.length :
+              (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Timeline entries: ", "动态条目：", "動態條目：") + news.data.news.events.length :
                 strategyText(strategyLanguage, "Saved coverage notes", "已保存覆盖说明", "已儲存涵蓋說明")) :
               <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
@@ -281,11 +298,11 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
           {s.section_id === "commercial_context" ? <CommercialSection state={commercial} language={strategyLanguage}
-            names={subjectNames} onInspect={id => { setCommercialReturn("commercial_context"); setTab("evidence"); setCommercialEvidenceId(id); }} /> :
+            names={subjectNames} onInspect={id => { setTab("evidence"); setCommercialEvidenceId(id); }} /> :
             s.section_id === "audience_context" ? commercial.data?.commercial && <AudienceSection
               value={commercial.data.commercial} language={strategyLanguage} names={subjectNames}
               onInspect={id => { setAudienceReturn("audience_context"); setTab("evidence"); setAudienceEvidenceId(id); }}
-              onCountry={id => { setCommercialReturn("audience_context"); setTab("evidence"); setCommercialEvidenceId(id); }} /> : <>
+              onCountry={id => { setTab("evidence"); setCommercialEvidenceId(id); }} /> : <>
           {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
             prefix={idPrefix} section={s.section_id} criticMetrics={criticMetrics} showReadingNotes={false}
             onNavigate={section => jump(idPrefix + "-" + section)}
@@ -295,7 +312,10 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
             onInspect={id => { setAudienceReturn("core_experience_and_differentiation"); setTab("evidence"); setAudienceEvidenceId(id); }} />}
           {s.section_id === "recent_developments" && <NewsSection language={strategyLanguage} state={news}
             prefix={idPrefix} subjects={Object.fromEntries(strategy.data?.analysis?.scope.subjects.map(row => [row.subject_id, row.title]) ?? [])}
-            onInspect={id => { setTab("evidence"); setNewsEvidenceId(id); }} />}
+            onInspect={(excerptId, eventId) => {
+              if (newsRevision) setNewsVisit({ excerptId, eventId, revision: newsRevision });
+              setTab("evidence");
+            }} />}
           <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && !!news.data?.news} language={strategyLanguage}>
           <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
@@ -331,20 +351,23 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       {tab === "evidence" && <>
         {commercial.data?.commercial && <>
           <CommercialEvidenceSection value={commercial.data.commercial} language={strategyLanguage}
-            names={subjectNames} prefix={idPrefix}
-            returnLabel={commercialReturn === "audience_context" ? strategyText(strategyLanguage,
-              "Return to audience and languages", "返回受众与语言", "返回受眾與語言") : undefined}
-            onReturn={() => { setTab("report"); setStrategyReturnSection(commercialReturn); }} />
+            names={subjectNames} prefix={idPrefix} onReturn={returnToReport} />
           <AudienceEvidenceSection value={commercial.data.commercial} language={strategyLanguage}
             names={subjectNames} prefix={idPrefix}
             returnLabel={audienceReturn === "core_experience_and_differentiation" ?
               strategyText(strategyLanguage, "Return to ", "返回", "返回") + playTitle(strategyLanguage) : undefined}
-            onReturn={() => { setTab("report"); setStrategyReturnSection(audienceReturn); }} />
+            onReturn={() => returnToReport(audienceReturn)} />
         </>}
         {news.data?.news && <NewsEvidenceSection value={news.data.news} language={strategyLanguage} prefix={idPrefix}
-          onReturn={() => { setTab("report"); setStrategyReturnSection("recent_developments"); }} />}
+          onReturn={excerptId => {
+              if (newsVisit?.excerptId === excerptId && newsVisit.revision === newsRevision) {
+                returnToReport("news-event-" + newsVisit.eventId, excerptId);
+              } else {
+                returnToReport("recent_developments");
+              }
+            }} />}
         {strategy.data?.analysis && <StrategyEvidence value={strategy.data.analysis} language={strategyLanguage} prefix={idPrefix}
-          onNavigate={section => { setTab("report"); setStrategyReturnSection(section); }} />}
+          onNavigate={returnToReport} />}
         <details className="gml-report-originals">
         <summary><UiText text={"Saved limitations and next checks"} /></summary>
         <p><UiText text={"These notes are part of the saved report. They do not add game facts or change coverage."} /></p>

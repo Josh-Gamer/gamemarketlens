@@ -3,7 +3,7 @@ import type { StrategyPresentation } from "../strategyWire";
 import type { ReportLanguage } from "../reportLanguage";
 import { UiText } from "../i18n/InterfaceLanguage";
 import { strategyText } from "../StrategyReader";
-import { editionNote, sectionNotes, sectionStatus } from "./sectionNotes";
+import { chapterScopeNotes, sectionNotes, sectionStatus } from "./sectionNotes";
 import styles from "../JointReportResult.module.css";
 
 export type ReaderSection = JointSection |
@@ -31,7 +31,7 @@ export function coverageGroups(value: JointReportExport, sections: ReaderSection
     const eligible = "status" in section && leaves.has(section.section_id) &&
       section.status !== "available" && !!section.limitation && !section.summary &&
       !section.claim_ids.length && !section.fact_ids.length && !section.source_ids.length &&
-      !retained.has(section.section_id) && !editionNote(value, section) &&
+      !retained.has(section.section_id) && !chapterScopeNotes(value, section).length &&
       !sectionNotes(value, section).length;
     if (!eligible) { flush(); continue; }
     if (run.length && (run[0].status !== section.status || run[0].limitation !== section.limitation)) flush();

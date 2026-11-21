@@ -5128,9 +5128,36 @@ above retain their original dates and do not undo later A/B acceptance.
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
 | B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
-| C — events, web material and commercial adapters | Steam News readers, bounded commercial lifecycle/recovery, SC46 compatibility and normal/failure worker accounting have offline evidence. Commercial readers have focused tests, synthetic PDF inspection and real Chrome 100%/200% acceptance; earlier pending-browser checkpoints are superseded for this slice. Versioned aggregate storage and the language-enabled worker have the bounded offline evidence above; remaining whole-C reliability/capacity, web/enrichment scope, final plan/cost/rights, Git/CI and production/live acceptance remain open; audience UI acceptance is recorded above. |
-| D — explicit on-demand changes | Approved, not started; monitoring remains off |
+| C — events, official webpages and commercial data | The [runtime baseline](runtime-baseline.md) records continuing eligibility for all admitted accounts. [B’s completed Celeste report](report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content) verifies commercial estimates, regional shares, game-level language support and a saved event timeline. A normal report with a reviewed official-page citation that can be followed on the Web and in its downloaded PDF remains outstanding. |
+| D — explicit on-demand changes | Saved-baseline checks below cover two existing reports. A user-selected update scope and selective refresh have yet to ship. |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
+
+On November 22, two independently saved Celeste reports from November 13 and 14
+provided a comparison case for D. All 16 Gamalytic estimates across four games
+differed. Celeste's estimated copies rose from 4,068,947 to 4,072,460. The
+supplier gave no as-of date, so sales during the interval remain unknown.
+Both reports cite the same USD 19.99 US Steam offer observed on October 24.
+Their price-history summaries cover different windows despite matching extrema
+and counts. Revenue with unspecified currency remains incomparable. Exporting
+the November 13 baseline with two layouts changed pagination from 68 to 67
+pages without changing the retained estimates, offer or history summary.
+
+Across the four games, all 40 game-and-country pairs had identical exact
+player shares and the country order stayed the same. Each chart's two-decimal
+labels agreed with its appendix. D can reuse those plotted values while citing
+the newer observation. All 12 chart links across the three PDF exports reached
+the matching evidence heading in their own edition. Celeste's chart landed on
+page 49 or 48 depending on layout. Its observations were fetched at 14:46 UTC
+on November 13 and 23:24 UTC on November 14. Those times identify retrieval
+only. A missing distribution or an unlisted country leaves the share unknown.
+
+Paired offline checks on the Web and PDF saved readers held the original bytes
+constant and removed an independently stored comparison. The target metrics
+remained readable and the comparison was marked unavailable. Both readers
+rejected a foreign owner, changed original bytes, a missing artifact with a
+surviving seal and revoked access at release. A future scoped update must bind
+the selected evidence as well as the original. These checks used saved data
+and fixtures. The existing regeneration action still runs the whole saved scope.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an
@@ -5138,6 +5165,35 @@ initial compatibility boundary, superseded for formal A/B operation only by the
 linked later adoption. It is not the current production schema or activation
 state. E still needs separately authorized real inputs, rights, costs and users;
 synthetic two-role fixtures are not live multi-agent or strategic-quality proof.
+
+### Quality workflow comparison baseline
+
+At `f00348aa`, the translated joint core has five planned model roles. C adds
+event research and independent event review. The latter receives the permitted
+excerpts, the eligible draft and the required supporting records for each event.
+A search result alone cannot supply an official-page quotation for review. The
+final language role processes eligible original report units. It has no subsequent
+independent review of the finished reading edition.
+
+An offline readback of 12 archived C requests found 84 model-stage reservations.
+Of these, 53 had a dispatch timestamp, 52 had settled and 31 were cancelled
+before dispatch. The remaining dispatched charge was unresolved at the time of
+its receipt. Four requests settled all seven stages. Two counted as complete,
+one excluded two events and a strategic finding, and one encountered an accounting
+error at closure after its saved content validated. Only a review of the affected
+content could determine whether a further editorial pass would help the first
+partial report. The closure error required a separate accounting fix. This
+selected sample spans different versions and cannot estimate production rates.
+
+A controlled translation check supplied the same synthetic source to the normal
+translation path in English, Simplified Chinese and Traditional Chinese. It
+attributes a first-release date to IGDB. All six equivalent renderings passed,
+including reordered clauses. All three changed dates were excluded. Nine variants
+preserving the date but negating the statement, changing it to a listing update,
+or attributing it to Steam passed the deterministic checks. These labelled examples
+can test an independent final reviewer. They do not measure a model's error rate
+or show that the proposed reviewer would catch them. Compare the five and
+six-role core on matched evidence and account separately for C's two event calls.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

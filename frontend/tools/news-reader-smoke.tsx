@@ -7,7 +7,8 @@ import { BffTransport, requireCurrent, type BffOperation, type BffReply, type Re
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import { JointReportResult } from "../src/JointReportResult";
 import { jointDetail, jointFixture } from "../src/test/jointFixture";
-import { datedNewsFixture } from "../src/test/newsFixture";
+import savedChild from "../src/test/joint-child.json";
+import { datedNewsFixture, repeatedWebsiteFixture } from "../src/test/newsFixture";
 import { semanticReaderFixture } from "./event-semantic-fixture";
 import mixedEventFixture from "../src/test/event-reader.json";
 import { isNewsPresentation } from "../src/newsWire";
@@ -38,7 +39,11 @@ const webMode = new URLSearchParams(window.location.search).has("web");
 const playMode = new URLSearchParams(window.location.search).has("play");
 const audienceMode = playMode || new URLSearchParams(window.location.search).has("audience");
 const commercialMode = audienceMode || new URLSearchParams(window.location.search).has("commercial");
-const original = jointFixture(), detail = jointDetail(original), id = original.report.report_id;
+const savedReport = new URLSearchParams(window.location.search).has("wikiWait")
+  ? { ...savedChild, outcomes: savedChild.outcomes.map(row => row.stream === "wikidata"
+      ? { ...row, reason: "transient_rate_limit", limitations: ["transient_rate_limit"] } : row) }
+  : undefined;
+const original = jointFixture(savedReport), detail = jointDetail(original), id = original.report.report_id;
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
     options: { signal?: AbortSignal } = {}): Promise<BffReply<T>> {
@@ -94,12 +99,23 @@ class FixtureTransport extends BffTransport {
     } else if (operation === "reportNews") {
       if (!commercialMode && mode === "read_failure") return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
       if (webMode) {
-        const key = mode === "source_timeout" ? "gap" : mode === "all_failed" ? "absence" :
+        const noExtraction = mode === "no_web_record" || mode === "discovery_only";
+        const key = noExtraction || mode === "source_timeout" ? "gap" : mode === "all_failed" ? "absence" :
           mode === "web_only" ? "web" : "mixed";
-        const news: unknown = structuredClone(mixedEventFixture[key]);
-        if (!isNewsPresentation(news)) throw new Error("Invalid mixed event fixture");
+        const news = structuredClone(mixedEventFixture[key]);
+        if (noExtraction) {
+          news.web_collection = news.web_collection.filter(row => mode === "discovery_only" && row.kind === "search");
+        }
+        if (mode === "uncited_web") {
+          const official = news.evidence.find(row => row.capture_extent === "provider_extracted_excerpt");
+          if (!official) throw new Error("Expected a retained official excerpt");
+          const retained = news.events.filter(row => !row.evidence_ids.includes(official.evidence.evidence_id));
+          news.excluded_events = news.events.length - retained.length;
+          news.events = retained;
+        }
+        if (!isNewsPresentation(news)) throw new Error("Invalid event presentation for the selected scenario");
         data = { report_id: id, original_sha256: detail.artifacts.json.sha256,
-          news: mode === "historical" ? null : news };
+          news: mode === "historical" ? null : mode === "repeated_web" ? repeatedWebsiteFixture() : news };
       } else {
       const news = semanticMode ? semanticReaderFixture(mode) : datedNewsFixture();
       if (mode === "source_timeout" || mode === "all_failed") {
@@ -191,7 +207,13 @@ function Fixture() {
         <option value="artwork_one">Only one saved screenshot</option>
         <option value="artwork_revoked">Artwork permission revoked</option>
       </>}
-      {webMode && <option value="web_only">Only web evidence survives</option>}
+      {webMode && <>
+        <option value="web_only">Only web evidence survives</option>
+        <option value="no_web_record">Steam events without a web collection record</option>
+        <option value="discovery_only">Steam events with web discovery only</option>
+        <option value="uncited_web">Official excerpt retained in the appendix only</option>
+        <option value="repeated_web">Two official pages with the same excerpt</option>
+      </>}
       {commercialMode && <>
         <option value="missing">Later material not yet saved</option>
         <option value="countries">Country estimates (bounded ten-country sample)</option>

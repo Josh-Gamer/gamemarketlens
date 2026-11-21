@@ -48,7 +48,8 @@ export function AudienceSection({ value, language, names = {}, onInspect, onCoun
       const content = <>
         {row.commercial?.countries ? <>
           <CommercialCountryReader value={row.commercial.countries} language={language} />
-          <Button onClick={() => onCountry(row.commercial!.countries!.evidence_id)}
+          <Button data-report-citation={row.commercial.countries.evidence_id}
+            onClick={() => onCountry(row.commercial!.countries!.evidence_id)}
             aria-label={t("Read country evidence ", "查看国家分布证据 ", "查看國家分布證據 ") +
               "[G" + numbers.get(row.commercial.countries.evidence_id) + "]"}>
             {"[G" + numbers.get(row.commercial.countries.evidence_id) + "]"}</Button>

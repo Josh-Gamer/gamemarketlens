@@ -68,9 +68,8 @@ The [runtime baseline](runtime-baseline.md) records adopted production controls.
 
 IGDB completion-time collection and quantified audience overlap retain the
 specific deferral conditions below; neither is implemented or claimed complete.
-Commercial history/growth and unverified revenue currency still need a bounded
-evidence/rights decision: do not label current snapshots as growth or silently
-drop the question. Internal/personal ITAD operations, forced company portfolios,
+The source matrix below records the decision on dated sales estimates and
+the missing currency for revenue. Internal/personal ITAD operations, forced company portfolios,
 E monitoring, a new capacity search and a new report-generation architecture are
 outside this C batch. D and the quality-flow comparison remain later required
 Goal work, not optional substitutes for C.
@@ -115,7 +114,9 @@ as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 | Wikidata | Independent identity/alias and bounded profile evidence. | Retain necessary matching and supported background. | Identity alone is not substantive report evidence; deduplication must not remove independent verification. |
 | Steam News | The [November 14 B report](#november-14-completed-b-report-and-saved-content) contains reported and planned events identified by game. They can be reopened and read in the saved PDF. | Use the dated Steam announcements for the operating timeline. | Coverage depends on the games, publication window and excerpts retained. A gap in the timeline leaves activity unknown. |
 | Tavily | The November 4 search returned material the projection rejected. In the [November 5 B request](#source-wait-recovery--november5), search and extraction finished and three page excerpts were saved. | Reviewed, attributable official-page content still needs verification in a completed report, on the Web and in the PDF. Search snippets serve only to select pages. | The November 5 task stopped before event review. The completed November 14 B request had no Tavily collection. Host selection alone cannot establish authorship or relevance. |
-| Gamalytic Starter | Purchased Starter; the retained14-request probe had6 success/8 Pro-only403. Three details, bounded list/stats and one header-path history succeeded. Candidate SC46 retains four qualified detail estimates and short descriptions with independent Web/PDF reading, exact evidence and source-failure isolation; the commercial reader has offline tests, PDF inspection and Chrome 100%/200% acceptance. The [completed B request](#november-14-completed-b-report-and-saved-content) supplies matching production receipts and actual PDF content for the target and three comparison games. | Scale, playtime and country estimates are readable alongside the separate language listings. Eligible overlap metadata, qualified short-description fallback in the full workflow and static assets still need their applicable integration/acceptance. Evaluate upgrades against the final request demand and useful capability gaps; do not trim necessary evidence merely to fit Starter. | Unverified currency is withheld from monetary display. Preserve separate sales/players/owners/played-time semantics; refunds/netness, overlap denominator and historical intervals remain unknown. Description samples207–268characters are not full mechanics. playtimeData=true is Boolean;366history entries do not prove continuity/completeness. |
+| Gamalytic Starter, current estimates | The 14-request probe returned six successes and eight Pro-only 403s. Three game details, a bounded list and statistics, and one header-image path history succeeded. The [completed B report](#november-14-completed-b-report-and-saved-content) retained four scale and play estimates for the target and three comparison games. | The local Web and PDF revisions explain direct Steam sales, ownership including key activation, the count of owners who played, and average playtime in hours. The country estimates and language listings answer separate questions. | The 207–268-character descriptions do not establish complete mechanics. `playtimeData=true` is a flag. Candidate overlap metadata, description fallback and supplier assets retain their own acceptance gates. |
+| Gamalytic, sales history | `Game.history[].timeStamp` is a Unix millisecond timestamp and `sales` is the cumulative estimate at that time. The saved detail projection omits history. The older count of 366 entries cannot establish a usable series. | Select target-game cumulative sales as the growth candidate. Before adding it, verify dated pairs, response size, entitlement and rights to save, display and export. One separately bounded detail request for the target could isolate a failed or oversized history response from the four current detail reads. | Show the dates and changes between comparable estimates. Leave gaps visible and withhold changes for conflicting observations at the same timestamp. A downward revision does not establish returns. Historical `players` measures average daily concurrent users. [API definitions](https://api.gamalytic.com/reference/) · [Starter history coverage](https://gamalytic.com/pricing) |
+| Gamalytic, revenue | `revenue` estimates receipts before the Steam fee and accounts for regional prices, discounts, returns and chargebacks. It covers base-game sales for paid titles. Where supplied, `totalRevenue` also includes DLC and in-app purchases. | Withhold monetary figures until a supplier definition or attributable response establishes the currency of the specific revenue field and its display rights. | The documented USD unit belongs to `price`. Neither revenue field supplies a currency. Neither establishes profit. [API definitions](https://api.gamalytic.com/reference/) |
 | Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Place useful, nonrepetitive assets naturally in summary, experience and comparison. Generalize provider binding where justified. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
 
 ### October28 selected audience-field decision
@@ -145,9 +146,11 @@ production are unchanged, and no new country data has been collected.
 
 Defer **quantified** audience overlap: the October28 official GameAudienceOverlap
 schema and retained October24 probe both expose game metadata, without a
-direction, denominator or overlap value. The list cannot establish an overlap
-percentage, rank strength or commercial rivalry. Reconsider quantification only
-when an entitled response and authoritative definition supply those semantics.
+measured overlap percentage or counts for calculating it. The supplier's worked
+example uses the players shared by both games divided by everyone who played
+either game. Quantification still requires an entitled, attributable value for
+the game pair. The candidate list alone cannot establish rank strength or
+commercial rivalry. [Supplier glossary](https://gamalytic.com/about)
 A separately labelled candidate-list comparison remains eligible within C; it
 must not silently expand the approved comparison subjects or trigger more calls.
 No repeat live probe is needed for this decision. The API documentation is
@@ -195,7 +198,27 @@ authorship/relevance and page-content rights still requiring separate checks.
 
 Search/extract receive caps are256KiB/1MiB; per-page received text is bounded
 to65,536 characters and retained opening text to4,000, with exact hashes and
-truncation state. Whole malformed responses remain source failures. No redirect,
+truncation state. In a local replay, one 262,145-character page caused a
+262,403-byte extraction response to lose both its valid sibling and its usage
+receipt. The parser now discards the oversized page body. On November 22
+(Beijing time), CI978 passed and Render automatically deployed `f00348aa`.
+The production readiness endpoint returned 204. The exact backend archive
+passed 193 focused tests on isolated Linux. No new supplier request was made
+for this release. An offline worker replay retained the valid page through
+review, preserved the response
+digest and reported credit, and kept the monetary risk held. A second offline
+request included an oversized page, a usable page and a supplier-reported
+failure. After execution expired, the owner could reopen the saved result.
+Each PDF edition linked the usable page to its excerpt and review. A separate
+offline Linux export ran each edition through the normal PDF subprocess on one
+CPU with 2 GiB of container memory. The 12-page English and 13-page Chinese
+files were byte-identical to the three individually checked editions. Rendering
+and subprocess handling took 4.31–4.83 seconds for these text-only samples.
+The workers enforced the 192 MiB address-space and 15-second CPU limits.
+The simulated supplier logs accounted for the search and extraction credits.
+Both actual dollar amounts remained unknown. Neither replay identifies the
+cause of a missing page in an earlier production report.
+Whole malformed responses remain source failures. No redirect,
 retry or replay occurs; execution expiry, cancellation and failed durable
 acknowledgement cannot be swallowed as ordinary source omissions. The dedicated
 response observation also represents the final rejected8KiB chunk without
@@ -3553,15 +3576,95 @@ model calls totaling USD 0.029442350, with no reservation left on the request.
 Four Gamalytic responses each saved four metrics and ten estimated country
 shares. The saved PDF separates sales, players, owners and average playtime,
 labels unknown regional denominators, and shows game-level language support.
-Its play-mode table distinguishes an unspecified platform, an explicit
+In the local reader revision, all three languages define the four estimates
+once beside the first figures. In the synthetic PDFs the compact comparison
+for each game stays together across the page 4–5 break, including its dated
+link to the appendix. All 38 scoped PDF checks passed. At 390 CSS pixels in
+the built-in browser, returning from the comparison game's playtime evidence
+previously left its citation 1,543 pixels below the viewport top. The repaired
+reader returned keyboard focus to the same visible citation in English and
+both Chinese variants at 320, 390 and 640 CSS pixels. Returning to a cited
+excerpt also opened its disclosure. Reopening a historical report cleared the
+previous report's commercial evidence. All 74 tests in the five affected
+frontend test files passed, and the frontend built successfully. At the 100%
+zoom confirmed by the user in Chrome, the comparison game's playtime citation
+opened its own source card and returned keyboard focus to the same citation in
+English and both Chinese variants. Hosted verification remains open.
+The saved report's play-mode table distinguishes an unspecified platform, an explicit
 negative and an unreported limit. Reported and planned events identify their
 respective games. The saved original labels Wikidata missing with
 `transient_rate_limit`. This request recorded no Tavily acquisition. The
-original wire response for this report is unknown. On November 21 UTC, one
-later anonymous lookup of the same Wikidata QID returned HTTP 200 with
-`maxlag` and a retry hint. The current adapter classified it as an upstream
-failure. The [November 5 request](#source-wait-recovery--november5) supplies
-separate collection and accounting evidence.
+original wire response for this report is unknown. Page 28 of its downloaded
+v38 PDF described this as a frequency limit. The saved Wikidata code also
+covered replica lag and requests to wait. The corrected reader label describes
+the deferral and leaves the original technical code in Evidence. On November 21
+at 17:25 and 21:55 UTC, two separate anonymous checks of Celeste's exact background
+Wikidata profile returned HTTP 200 with `maxlag` and a retry hint. Both stopped
+after one request. The adapter classified the upstream deferral correctly. Neither
+check yielded an official host for a new report.
+
+A read-only check matched 12 archived production requests to their saved reports,
+terminal task states, success flags and original artifact digests. Ten had no
+registered Tavily operation, including both full successes. The November 4 request
+reached search only. The [November 5 request](#source-wait-recovery--november5)
+retained three extracted passages. Neither request dispatched event review.
+The archived sample has no reviewed official-site citation that can be followed
+through the saved Web report and its PDF. Current account libraries were outside
+this check.
+
+Two of the three November 5 excerpts had identical text at different page URLs.
+In the local reader, each page keeps its own title, URL, retrieval date and
+citation. On the Web, a repeated passage stays collapsed when browsing the
+appendix. Following its citation opens the passage on that page’s own source
+card. Returning restores keyboard focus to the same citation. In a PDF linked
+to saved Evidence, its reference leads to the first copy. A standalone
+PDF prints both copies. With synthetic pages, the link landed on the cited
+heading on the preceding page in English and on the same page in both Chinese
+editions. Distinct, changed and locally truncated passages retained their own text.
+A separate offline run reopened one sealed outcome with two reviewed URLs sharing
+a passage and a third page that failed. In all three languages, both event citations
+led to their own source cards. The second card linked to the first for the wording.
+Pointing that link back to itself or substituting the first page's URL invalidated
+only the second citation in the independent check.
+
+The local reader revision counts timeline entries. Several entries may describe
+the same event. A timeline with entries identifies when its reading edition
+contains no official-site excerpt, including when an extraction returned no
+readable text. If an excerpt is readable in the appendix but none of the
+listed entries cites it, the notice directs readers to the appendix and makes
+that citation limit explicit. An empty timeline already explains its own absence. A search alone supplies discovery metadata. When review removes an
+unsupported link between entries,
+a later revision cites only sources along the links that survived review.
+Access to the sources checked for the original chain is still required.
+A three-entry saved fixture reproduced the extra citation on both Web and PDF.
+The corrected English, simplified-Chinese and traditional-Chinese exports link
+the standalone entry and its revision to the matching Steam excerpt. The first
+entry retains its own official-page citation. An independent readback followed
+that entry from its saved quotation to the PDF source, source URL and review
+in all three languages. Redirecting only the PDF citation to the other retained
+source failed the check while both excerpts were still in the appendix.
+In a separate saved fixture, page 6 of the English PDF began with a citation
+whose event was on page 5. The continuation now names and links back to that
+event. The citation reaches its source on page 8 and the review link opens
+page 9. In both Chinese editions, the event and citation fit on the same page
+and the title appears once above the citation.
+In the local browser check, the source cards at 320 CSS pixels had
+only 89 pixels for the English Wikidata explanation. The revised grid gave it
+215 pixels and reduced the text height from 96 to 38 pixels. At 320, 390 and
+640 pixels the missing-excerpt and appendix-only notices fit in all three
+languages. An earlier keyboard check returned to the chapter heading. A new
+regression reproduced the loss of the reader's place when two entries cited
+the same excerpt. The reader now returns to the originating entry's citation.
+Opening Evidence directly still returns to the chapter. In the built-in
+browser, the official-site excerpt and the Steam excerpt both returned to a
+visible, focused citation at all three widths in all three languages (18
+round trips). The five relevant frontend files passed 55 tests and the build
+completed. At the user-confirmed 100% zoom, Chrome displayed the missing-web,
+discovery-only, appendix-only and cited cases in all three languages. In the
+two-page case the second citation opened the second URL and returned to that
+entry. The mixed-source case also returned to the correct Steam citation.
+Hosted acceptance still requires a reviewed official-page excerpt in one
+normal request, its reopened report and the corresponding PDF.
 
 In the downloaded v36 PDF, Jump King ends page 9 and its country table starts
 on page 10. Page 8 repeats the language columns without naming the game. The
@@ -3924,7 +4027,23 @@ Use the retained joint flow and preserve every independent hard safety stop.
 The existing SteamAccessChoice and bound continue_without_store path already
 provide an explicit continuation. Reuse test_joint_steam_access.py,
 jointProductRecovery.test.ts and the workspace/queued-regeneration coverage.
-Their presence is an implementation starting point, not new live acceptance.
+Two retained, isolated worker results each preserved two reviewed findings
+despite a Steam age gate. In one, a supplier's short description supports a
+limited positioning finding. Without that description, the other report still
+shows its independent profile observation. In the earlier English PDFs, both
+appendices displayed `age gate. age_gate`. The local Web and PDF change now
+explains the missing full store description in positioning and source coverage.
+Both 22-page original-language PDFs were re-exported from the same saved
+originals and analyses; separate edition-bound fixtures rendered the notice
+in English and both Chinese variants. Three-language browser checks covered
+both saved results and the changed components at 320, 390 and 640 CSS pixels.
+The archived v4 HTTP reply with supplementary evidence failed the current
+Web guard. The normal server projection of the same saved analysis supplied
+the v5 source bindings, and both reports passed the existing reader guards.
+Chrome at the user-confirmed 100% zoom displayed the saved age-gate explanation
+in positioning and source coverage for both cases in all three languages.
+These checks used simulated sources. Deployed Web/PDF acceptance and artwork
+in this workflow remain open.
 
 Before accepting the affected implementation, cover age-gate-without-supplement,
 alternative-source success/failure, one substantive survivor and no substantive

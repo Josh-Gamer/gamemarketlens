@@ -76,13 +76,24 @@ it("keeps the base readable during commercial wait, then navigates exact evidenc
   const header = within(view.container.querySelector(".gml-report-header") as HTMLElement);
   expect(toc.getByRole("heading", { name: "Contents · 15 sections" })).toBeVisible();
   expect(header.getByText("15 sections")).toBeVisible();
-  expect(section.getByText(/not completion time/)).toBeVisible();
+  const definitions = section.getByText(/Sales count direct store purchases/);
+  expect(definitions).toHaveTextContent("Owners include people who activated a key.");
+  expect(definitions).toHaveTextContent("Players are owners who played at least once.");
+  expect(definitions).toHaveTextContent("Completion time requires separate evidence.");
   expect(section.getAllByText(/18.93/).length).toBeGreaterThan(0);
   fireEvent.click(links[3]);
   await waitFor(() => expect(document.activeElement?.id).toContain("-commercial-evidence-"));
   expect(document.activeElement?.textContent).toContain("18.925 hours");
   fireEvent.click(within(document.activeElement as HTMLElement).getByRole("button", { name: "Return to scale and play investment" }));
-  await waitFor(() => expect(document.activeElement?.id).toBe("joint-commercial_context"));
+  expect(document.activeElement).toHaveAccessibleName("Read commercial source [G4]");
+  fireEvent.click(document.getElementById("joint-tab-evidence")!);
+  const descriptionId = view.data.commercial?.phases[0].material?.subjects[0].description?.evidence_id;
+  const description = document.getElementById("joint-commercial-evidence-" + descriptionId)!;
+  fireEvent.click(within(description).getByRole("button", { name: "Return to scale and play investment" }));
+  const restoredChapter = within(document.getElementById("joint-commercial_context")!);
+  const returned = restoredChapter.getByRole("button", { name: "Read commercial source [G5]" });
+  expect(returned).toHaveFocus();
+  expect(returned.closest("details")).toHaveAttribute("open");
   expect(view.fetcher.mock.calls.filter(([path]) => String(path).endsWith("/commercial"))).toHaveLength(1);
 });
 it("keeps an uncertain commercial read local and retries only the saved read with focus return", async () => {
@@ -132,7 +143,8 @@ it("reads paired audience evidence through the protected report with focus retur
   await waitFor(() => expect(document.activeElement?.id).toContain("-commercial-evidence-"));
   expect(within(document.activeElement as HTMLElement).getByText("20.125%")).toBeVisible();
   fireEvent.click(within(document.activeElement as HTMLElement).getByRole("button", { name: "Return to audience and languages" }));
-  await waitFor(() => expect(document.activeElement?.id).toBe("joint-audience_context"));
+  expect(document.activeElement).toHaveAccessibleName(/Read country evidence/);
+  expect(document.activeElement?.closest("section")).toHaveAttribute("id", "joint-audience_context");
   expect(view.fetcher.mock.calls.filter(([path]) => String(path).endsWith("/commercial"))).toHaveLength(1);
   expect(view.fetcher.mock.calls.every(([path, init]) => init?.method === "GET" ||
     String(path).endsWith("/presentation?read=saved") && init?.method === "POST")).toBe(true);

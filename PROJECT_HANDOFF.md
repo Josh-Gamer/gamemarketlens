@@ -719,8 +719,9 @@ No extra optimization or consecutive paid retries; keep controls unchanged.
 Reuse the [completed B Celeste request and matching saved PDF](docs/project/report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content)
 for normal generation, accounting and reader checks. That request had no
 official-web collection. An [earlier B request](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5)
-saved page excerpts and stopped before review. A completed report showing reviewed
-official-page content on the Web and in its PDF is still needed.
+saved page excerpts and stopped before review. Local Web and PDF checks now cover
+entries with no website excerpts and citation chains shortened by review. Hosted
+acceptance of reviewed website content still needs both outputs from one report.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,
 613 resolved internal links and images on three pages. On v37 the first open
 reached the strategy deadline, and reloading made the export available. The
@@ -729,8 +730,11 @@ removed a redundant validation. After CI975 and automatic deployment, the same
 report's first open retrieved strategy in 8.158s (6.735s server), showed both
 artwork states and enabled PDF export. The original browser timeout remains
 unexplained. The [source matrix](docs/project/report-content-and-source-capabilities.md)
-records the saved critic sample's publication dates and the aggregate-only
-boundary for Steam purchase disclosures.
+records the saved critic sample dates and aggregate Steam purchase disclosures.
+The local Web and PDF readers explain direct Steam sales, owners, players and
+average playtime. The matrix identifies dated cumulative estimates as the sales
+history candidate. The current data lacks those observations and a verified
+revenue currency.
 The earlier supplier queue's internal cause remains unknown.
 One November13 strategy read took11.213s server-side with HTTP200 while the UI
 timed out; an artwork status503 recovered on explicit read-only retry. Causes

@@ -150,6 +150,17 @@ def _subject(layout: _Layout, subject: GamalyticSubjectPresentation) -> str:
     return words(layout.p.report_language, "Saved subject", "已保存主体", "已儲存主體")
 
 
+def _subject_tail(subject: GamalyticSubjectPresentation) -> float:
+    # Reserve the short metric rows, description link and dated coverage note
+    # below the game name, using the renderer's line spacing and paragraph gap.
+    sizes = [11] * len(subject.metrics)
+    if subject.description:
+        sizes.append(10)
+    if subject.source or subject.field_gaps:
+        sizes.append(9)
+    return max(60.0, sum(size * 1.46 + 9 for size in sizes))
+
+
 def section(layout: _Layout, section_id: str) -> None:
     value = layout.p.commercial
     if value is None or section_id != COMMERCIAL_CHAPTER:
@@ -158,12 +169,16 @@ def section(layout: _Layout, section_id: str) -> None:
     layout.paragraph(
         words(
             language,
-            "Gamalytic estimates describe Steam scope. Sales, players and owners "
-            "are different measures; average played time is not completion time.",
-            "Gamalytic 估算反映 Steam 范围。销量、玩家数和拥有者数含义不同；"
-            "平均游玩时长不是通关时间。",
-            "Gamalytic 估算反映 Steam 範圍。銷量、玩家數和擁有者數意義不同；"
-            "平均遊玩時長不是通關時間。",
+            "Gamalytic estimates cover Steam. Sales count direct store purchases. "
+            "Owners include people who activated a key. Players are owners who played "
+            "at least once. Average playtime measures hours played. Completion time "
+            "requires separate evidence.",
+            "Gamalytic 估算 Steam 上的游戏表现。销量只计直接购买的份数。"
+            "拥有者包括通过激活码取得游戏的人，玩家指至少玩过一次的拥有者。"
+            "平均游玩时长按小时计，通关用时另需资料。",
+            "Gamalytic 估算 Steam 上的遊戲表現。銷量只計直接購買的份數。"
+            "擁有者包括透過序號啟用遊戲的人，玩家指至少玩過一次的擁有者。"
+            "平均遊玩時數以小時計，通關時間另需資料。",
         )
     )
     layout.paragraph(
@@ -203,7 +218,11 @@ def section(layout: _Layout, section_id: str) -> None:
             if slot.phase == "commercial_target"
             else words(language, "Comparison context", "比较参考", "比較參考"),
             size=13,
-            keep_after=60,
+            keep_after=(
+                12 * 1.46 + 9 + _subject_tail(slot.material.subjects[0])
+                if slot.material and slot.material.subjects
+                else 60
+            ),
         )
         if slot.material is None:
             layout.paragraph(
@@ -226,7 +245,9 @@ def section(layout: _Layout, section_id: str) -> None:
                 )
             )
         for subject in slot.material.subjects:
-            layout.paragraph(_subject(layout, subject), size=12, keep_after=60)
+            layout.paragraph(
+                _subject(layout, subject), size=12, keep_after=_subject_tail(subject)
+            )
             if subject.state != "available":
                 message = (
                     (
@@ -300,24 +321,27 @@ def section(layout: _Layout, section_id: str) -> None:
                         + f" [G{numbers[row.key]}]",
                         destination="commercial-evidence-" + row.key,
                     )
+            notes = []
             if subject.source:
-                layout.paragraph(
+                notes.append(
                     words(language, "Retrieved: ", "采集时间：", "擷取時間：")
-                    + reader_timestamp(subject.source.retrieved_at),
-                    size=9,
-                    color="#536A79",
+                    + reader_timestamp(subject.source.retrieved_at)
                 )
             if subject.field_gaps:
-                layout.paragraph(
+                notes.append(
                     words(
                         language,
                         "Coverage notes (appendix)",
                         "覆盖说明（附录）",
                         "涵蓋說明（附錄）",
-                    ),
+                    )
+                )
+            if notes:
+                layout.paragraph(
+                    " · ".join(notes),
                     size=9,
-                    color=layout.accent,
-                    destination="commercial-coverage",
+                    color=layout.accent if subject.field_gaps else "#536A79",
+                    destination="commercial-coverage" if subject.field_gaps else None,
                 )
 
 

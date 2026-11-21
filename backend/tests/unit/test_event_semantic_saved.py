@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from pydantic import ValidationError
 
+from game_market_intel.research_reports.event_presentation import present_events
 from game_market_intel.research_reports.event_subject_custody import with_event_subjects
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.news_agents import generate_news_events
@@ -51,11 +52,29 @@ def semantic_saved(source: str = "mixed", *, fault: str | None = None) -> Fixtur
     )
     legacy = old.value.artifact
     draft = legacy.draft
-    if fault == "relation":
+    decisions = legacy.review.decisions
+    relation_support: dict[str, str] = {}
+    if fault in {"relation", "relation_chain"}:
+        # The reviewer declines the first link, but can support a later revision.
         first, second, *rest = draft.events
         second = second.model_copy(
             update={"relation": "duplicate_report", "related_event_id": first.event_id}
         )
+        relation_support[second.event_id] = "unsupported"
+        if fault == "relation_chain":
+            revision = second.model_copy(
+                update={
+                    "event_id": "later-revision",
+                    "relation": "revision",
+                    "related_event_id": second.event_id,
+                }
+            )
+            rest.append(revision)
+            relation_support[revision.event_id] = "supported"
+            decisions = (
+                *decisions,
+                decisions[1].model_copy(update={"event_id": revision.event_id}),
+            )
         draft = type(draft).model_validate(
             {**draft.model_dump(), "events": (first, second, *rest)}
         )
@@ -73,12 +92,12 @@ def semantic_saved(source: str = "mixed", *, fault: str | None = None) -> Fixtur
                     "subject_relevance": "unsupported"
                     if fault == "subject" and index == 0
                     else "supported",
-                    "relation_support": "unsupported"
-                    if fault == "relation" and index == 1
-                    else "not_applicable",
+                    "relation_support": relation_support.get(
+                        row.event_id, "not_applicable"
+                    ),
                     "standalone_supported": True,
                 }
-                for index, row in enumerate(legacy.review.decisions)
+                for index, row in enumerate(decisions)
             ),
         }
     )
@@ -130,6 +149,31 @@ def test_named_creation_and_reopen_keep_exact_source_custody(source: str) -> Non
     assert saved.read().to_bytes() == saved.value.to_bytes()
     assert saved.evidence.completion.attempt.model_dump_json() == before
     assert not saved.evidence.completion.attempt.successful_report
+
+
+@pytest.mark.parametrize("channel", ["web", "pdf"])
+def test_revision_cites_only_the_reviewed_chain(channel: Literal["web", "pdf"]) -> None:
+    case = semantic_saved(fault="relation_chain")
+    saved = case.read()
+    before = saved.to_bytes()
+    reader = present_events(
+        saved,
+        owner_user_id=saved.context.owner_user_id,
+        channel=channel,
+        now=saved.completed_at,
+        check=lambda: None,
+    )
+    first, standalone, revision = reader.events
+    assert standalone.relation_omitted and standalone.event.related_event_id is None
+    assert revision.event.related_event_id == standalone.event.event_id
+    assert set(first.evidence_ids).isdisjoint(standalone.evidence_ids)
+    assert revision.evidence_ids == standalone.evidence_ids
+    decisions = {d.event_id: d for d in saved.artifact.review.decisions}
+    decision = decisions[revision.event.event_id]
+    assert set(decision.checked_record_sha256) == {
+        q.record_sha256 for row in (first, standalone) for q in row.event.quotes
+    }
+    assert saved.to_bytes() == before
 
 
 @pytest.mark.parametrize("field", ["name", "identity_sha256"])

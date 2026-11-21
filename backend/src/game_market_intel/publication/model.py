@@ -38,6 +38,7 @@ from game_market_intel.publication.reading_notes import (
     analysis_notes,
     translation_notes,
 )
+from game_market_intel.publication.source_copy import reason_label, stream_label
 from game_market_intel.publication.steam_purchase import (
     purchase_catalog_note,
     purchase_offer_text,
@@ -68,7 +69,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v38"] = "gamemarketlens-joint-a4-v38"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v39"] = "gamemarketlens-joint-a4-v39"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 # Selected audience tables add bounded shared text; retained multilingual text
@@ -156,6 +157,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v36",
         "gamemarketlens-joint-a4-v37",
         "gamemarketlens-joint-a4-v38",
+        "gamemarketlens-joint-a4-v39",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -658,11 +660,24 @@ def from_joint(
             references=(claim.claim_id, *claim.fact_ids),
             original_reference=unit if translated is not None else None,
         )
-    sections = []
+    store_age_gate = next(
+        (
+            row
+            for row in value.outcomes
+            if row.stream == "steam_store"
+            and row.disposition == "missing"
+            and row.reason == "age_gate"
+        ),
+        None,
+    )
+    store_note = reason_label(language or "en", "age_gate", "steam_store")
+    sections: list[PublicationSection] = []
     metadata_note_shown = False
     for section in r.sections:
         # Consolidate only an exact typed owner in its own reading chapter.
         content = []
+        if section.section_id == "product_positioning" and store_age_gate is not None:
+            content.append(TextBlock(text=store_note))
         for key in section.claim_ids:
             claim = claims[key]
             fact = facts[claim.fact_ids[0]]
@@ -979,12 +994,14 @@ def from_joint(
         ),
         outcomes=tuple(
             TextBlock(
-                label=o.stream
-                + " / "
-                + o.disposition
-                + " / "
-                + (o.coverage or "not applicable"),
-                text=o.reason.replace("_", " ") + ". " + " ".join(o.limitations),
+                label=stream_label(language or "en", o.stream)
+                if o is store_age_gate
+                else f"{o.stream} / {o.disposition} / {o.coverage or 'not applicable'}",
+                text=" ".join(
+                    (store_note, *(s for s in o.limitations if s != o.reason))
+                )
+                if o is store_age_gate
+                else o.reason.replace("_", " ") + ". " + " ".join(o.limitations),
             )
             for o in value.outcomes
         )

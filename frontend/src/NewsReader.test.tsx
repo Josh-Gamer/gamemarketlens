@@ -8,7 +8,7 @@ import { JointReportResult } from "./JointReportResult";
 import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { jointDetail, jointFixture } from "./test/jointFixture";
 import { historyPage, testRetention } from "./test/pagedHistoryFixture";
-import { newsFixture, datedNewsFixture } from "./test/newsFixture";
+import { newsFixture, datedNewsFixture, repeatedWebsiteFixture } from "./test/newsFixture";
 import { NewsSection } from "./NewsReader";
 import type { NewsPresentation } from "./newsWire";
 
@@ -60,20 +60,43 @@ async function mount(read?: () => Promise<Response>, news: NewsPresentation | nu
 it("keeps the root readable while C is pending; saved events survive strategy failure with evidence focus return", async () => {
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
-  const view = await mount(() => pending);
+  const news = newsFixture(), first = news.events[0];
+  news.events.push({ ...first, event: { ...first.event, event_id: "event-followup" } });
+  const view = await mount(() => pending, news);
   expect(view.container.querySelector("#joint-executive_summary")).toBeVisible();
   expect(screen.getByText(/Reading saved events/)).toBeVisible();
   await act(async () => { finish(json(view.data)); await pending; });
   const references = await within(view.container.querySelector("#joint-recent_developments") as HTMLElement)
     .findAllByRole("button", { name: /Read source excerpt/ });
   const toc = within(view.container.querySelector(".gml-report-toc") as HTMLElement);
-  expect(toc.getByText("Saved events: 2")).toBeVisible();
-  fireEvent.click(references[0]);
+  expect(toc.getByText("Timeline entries: 3")).toBeVisible();
+  const origin = references[references.length - 1];
+  expect(origin.textContent).toBe(references[0].textContent);
+  fireEvent.click(origin);
   await waitFor(() => expect(document.activeElement?.id).toContain("-news-evidence-"));
   expect(screen.getAllByText("A fictional update adds a practice area.").length).toBeGreaterThan(0);
-  fireEvent.click(screen.getAllByRole("button", { name: "Return to recent events" })[0]);
-  await waitFor(() => expect(document.activeElement?.id).toBe("joint-recent_developments"));
+  const excerptPanel = document.activeElement as HTMLElement;
+  fireEvent.click(within(excerptPanel).getByRole("button", { name: "Return to recent events" }));
+  const followup = view.container.querySelector("#joint-news-event-event-followup") as HTMLElement;
+  expect(within(followup).getByRole("button", { name: /Read source excerpt/ })).toHaveFocus();
+  fireEvent.click(view.container.querySelector("#joint-tab-evidence")!);
+  const direct = view.container.querySelector("#" + excerptPanel.id) as HTMLElement;
+  fireEvent.click(within(direct).getByRole("button", { name: "Return to recent events" }));
+  expect(view.container.querySelector("#joint-recent_developments")).toHaveFocus();
   expect(view.container.querySelector("#joint-executive_summary")).toBeVisible();
+  expect(view.fetcher.mock.calls.filter(([path]) => String(path).endsWith("/news"))).toHaveLength(1);
+});
+it("opens the repeated excerpt cited by an event and returns to that citation", async () => {
+  const news = repeatedWebsiteFixture();
+  const view = await mount(undefined, news);
+  const citation = await screen.findByRole("button", { name: "Read source excerpt 2" });
+  fireEvent.click(citation);
+  const cited = view.container.querySelector("#joint-news-evidence-e-web-second") as HTMLElement;
+  expect(cited).toHaveFocus();
+  expect(within(cited).getByText(news.evidence[1].evidence.statement, { selector: "blockquote" })).toBeVisible();
+  expect(within(cited).getByRole("link", { name: "Open source article" })).toHaveAttribute("href", news.evidence[1].evidence.source_url);
+  fireEvent.click(within(cited).getByRole("button", { name: "Return to recent events" }));
+  expect(screen.getByRole("button", { name: "Read source excerpt 2" })).toHaveFocus();
   expect(view.fetcher.mock.calls.filter(([path]) => String(path).endsWith("/news"))).toHaveLength(1);
 });
 it("read failure stays local and explicit retry reads once without generation", async () => {

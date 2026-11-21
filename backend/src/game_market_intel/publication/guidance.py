@@ -140,7 +140,7 @@ def localized_guidance(
                     retained=str(outcome.retained_count)
                     if outcome.retained_count is not None
                     else copy("unknown"),
-                    reason=reason_label(language, outcome.reason),
+                    reason=reason_label(language, outcome.reason, outcome.stream),
                 )
             )
         notes.extend(

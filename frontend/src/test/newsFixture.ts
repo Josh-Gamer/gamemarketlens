@@ -1,5 +1,29 @@
 import raw from "./news-reader.json";
-import { isNewsPresentation, type NewsPresentation } from "../newsWire";
+import mixed from "./event-reader.json";
+import { isNewsPresentation, type EventPresentation, type NewsPresentation } from "../newsWire";
+
+export function repeatedWebsiteFixture(): EventPresentation {
+  const value: unknown = structuredClone(mixed.web);
+  if (!isNewsPresentation(value) || value.version !== "news-reader-v2") throw Error("Missing saved website fixture");
+  const first = value.evidence[0], second = structuredClone(first);
+  second.evidence.evidence_id = "e-web-second";
+  second.evidence.source_url += "/second";
+  second.evidence.original_sha256 = "b".repeat(64);
+  second.evidence.original_fact_id = "web-page-2";
+  second.evidence.locator = "/pages/2/excerpt";
+  second.source_title = "Second official page";
+  second.publication_id = "web-second";
+  value.evidence.push(second);
+  const followup = structuredClone(value.events[0]);
+  followup.event.event_id = "followup-page";
+  followup.event.quotes = [{ record_sha256: second.evidence.original_sha256, text: second.evidence.statement }];
+  followup.evidence_ids = [second.evidence.evidence_id];
+  value.events.push(followup);
+  const pages = value.web_collection.find(collection => collection.kind === "extract")!.pages;
+  pages[2] = { ...pages[0], ordinal: 2, evidence_id: second.evidence.evidence_id };
+  if (!isNewsPresentation(value)) throw Error("Invalid repeated website fixture");
+  return value;
+}
 
 // Native SC43 queued-worker output using simulated providers, 2026-10-24.
 // The later strategy failed in this case; both independently saved C events survived.

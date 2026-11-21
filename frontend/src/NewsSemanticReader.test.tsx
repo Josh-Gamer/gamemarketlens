@@ -28,7 +28,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("distinguishes legacy suggestions, re
   next.event.relation = "none"; next.event.related_event_id = null; next.relation_omitted = true;
   expect(isNewsPresentation(news)).toBe(true);
   view.rerender(<NewsSection {...props} state={state} />);
-  expect(cards[1].textContent).toMatch(/Shown as a separate event|按独立事件展示|按獨立事件展示/);
+  expect(cards[1].textContent).toMatch(/link to another entry is unconfirmed|与另一条动态的关系尚未证实|與另一條動態的關係尚未證實/);
   expect(within(cards[1] as HTMLElement).queryByRole("link")).toBeNull();
   expect(state.refresh).not.toHaveBeenCalled();
 });

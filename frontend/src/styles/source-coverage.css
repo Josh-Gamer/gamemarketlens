@@ -9,5 +9,6 @@
 .gml-source-streams span, .gml-source-streams small { font-size: .75rem; color: var(--gml-muted); }
 .gml-source-coverage > details { font-size: .8rem; border-block: 1px solid var(--gml-line); }
 .gml-source-coverage > details > article { border-top: 1px solid var(--gml-line); }
-@media (max-width: 900px) { .gml-source-streams { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 390px) { .gml-source-streams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .gml-source-streams { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+}

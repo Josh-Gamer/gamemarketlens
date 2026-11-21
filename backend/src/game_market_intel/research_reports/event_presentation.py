@@ -196,13 +196,14 @@ def present_events(
             for record in artifact.records
             if (record.use.display if channel == "web" else record.use.export)
         )
-        indexed = {event.event_id: event for event in artifact.draft.events}
+        draft = {event.event_id: event for event in artifact.draft.events}
+        visible = {row.event.event_id: row.event for row in published}
         ids = {record.sha256: record.evidence_id for record in records}
         events = tuple(
             MixedEventPresentation(
                 event=row.event,
                 evidence_ids=tuple(
-                    ids[key] for key in sorted(event_support(row.event, indexed))
+                    ids[key] for key in sorted(event_support(row.event, visible))
                 ),
                 review_status=row.review.status,
                 review_reason=row.review.reason,
@@ -210,7 +211,7 @@ def present_events(
                 if artifact.schema_version == "news-event-artifact-v3"
                 else None,
                 relation_omitted=(
-                    indexed[row.event.event_id].relation != row.event.relation
+                    draft[row.event.event_id].relation != row.event.relation
                 ),
             )
             for row in published

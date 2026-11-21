@@ -10,7 +10,7 @@ export function ProductEvidenceRefusalNotes({ value }: { value: ProductEvidenceR
     <p><UiText text="Game identity alone is not enough to support a report. The source outcomes below were saved with this request." /></p>
     <ul>{value.sources.map(source => <li key={source.stream}>
       <strong><UiText text={sourceNames[source.stream]} /></strong>{" · "}
-      <UiText text={sourceFailureLabel(source.reason)} />
+      <UiText text={sourceFailureLabel(source.reason, source.stream)} />
     </li>)}</ul>
   </details>;
 }

@@ -1,12 +1,13 @@
 import type { JointReportExport, JointSection } from "../jointReport";
 import { UiText } from "../i18n/InterfaceLanguage";
-import { editionNote, sectionNotes } from "./sectionNotes";
+import { chapterScopeNotes, sectionNotes } from "./sectionNotes";
 
 export function SectionNotes({ value, section }: { value: JointReportExport; section: JointSection }) {
-  const notes = sectionNotes(value, section), edition = editionNote(value, section);
-  if (!section.limitation) return edition
-    ? <p className="gml-status-banner"><UiText text={edition.text} values={edition.values} /></p> : null;
-  return <>{edition && <p className="gml-status-banner"><UiText text={edition.text} values={edition.values} /></p>}
+  const scope = chapterScopeNotes(value, section).map(note =>
+    <p key={note.text} className="gml-status-banner"><UiText text={note.text} values={note.values} /></p>);
+  if (!section.limitation) return <>{scope}</>;
+  const notes = sectionNotes(value, section);
+  return <>{scope}
     <details className="gml-report-limitation">
     <summary><UiText text="Evidence limits and checks" /></summary>
     <p><UiText text="Evidence available means this chapter has supporting material. It does not mean every conclusion or source has been independently verified." /></p>

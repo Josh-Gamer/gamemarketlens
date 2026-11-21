@@ -100,9 +100,9 @@ def test_pdf_distinguishes_old_relation_and_new_standalone(
         }
         if legacy
         else {
-            "en": "Shown as a separate event",
-            "zh-CN": "按独立事件展示",
-            "zh-TW": "按獨立事件展示",
+            "en": "Its link to another entry is unconfirmed",
+            "zh-CN": "它与另一条动态的关系尚未证实",
+            "zh-TW": "它與另一條動態的關係尚未證實",
         }
     )[language]
     assert "".join(expected.split()) in text
@@ -113,6 +113,19 @@ def test_pdf_distinguishes_old_relation_and_new_standalone(
             if "".join(expected.split()) in "".join(page.extract_text().split())
         ]
         assert event_pages and value.title in event_pages[0]
+        # Even at a page boundary, the first source link identifies its event.
+        first = reader.events[0]
+        numbers = {
+            row.evidence.evidence_id: i for i, row in enumerate(reader.evidence, 1)
+        }
+        marker = f"[N{numbers[first.evidence_ids[0]]}]"
+        citation_page = next(
+            rows
+            for page in pdf.pages
+            if marker in (rows := page.extract_text().splitlines())
+        )
+        lead = "".join("".join(citation_page[: citation_page.index(marker)]).split())
+        assert "".join(first.event.title.read(language).split()) in lead
     assert value.news is not None
     for row in value.news.presentation.events:
         assert "".join(row.event.title.read(language).split()) in text

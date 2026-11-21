@@ -27,7 +27,7 @@ function EventDate({ value, label, language }: { value: NewsTime; label: string;
 }
 export function NewsSection({ state, language, prefix, onInspect, subjects = {} }: {
   state: ReturnType<typeof useSavedNews>; language: ReportLanguage; prefix: string;
-  onInspect: (id: string) => void; subjects?: Record<string, string>;
+  onInspect: (excerptId: string, eventId: string) => void; subjects?: Record<string, string>;
 }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const focus = useRef<HTMLDivElement>(null), retryFocus = useRef(false);
@@ -42,6 +42,8 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
   const failed = (value?.collection.filter(c => c.state !== "received").length ?? 0) +
     web.filter(c => c.failure !== null || c.state === "released" || c.pages.some(p => p.state !== "extracted")).length;
   const numbers = new Map(value?.evidence.map((e, i) => [e.evidence.evidence_id, i + 1]));
+  const websiteExcerpts = value?.evidence.filter(row => row.capture_extent === "provider_extracted_excerpt") ?? [];
+  const citedIds = new Set(value?.events.flatMap(row => row.evidence_ids));
   const subject = (id: string) => {
     const app = value?.collection.find(c => c.subject_id === id)?.steam_app_id;
     return subjects[id] ?? (app ? "Steam app " + app : t("Saved subject", "已保存主体", "已儲存主體"));
@@ -74,6 +76,12 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
         "Coverage is limited: some sources were unavailable or lacked verified identity. Available evidence is retained.",
         "覆盖有限：部分来源不可用或缺少已确认身份。可用证据仍予以保留。",
         "涵蓋有限：部分來源不可用或缺少已確認身分。可用證據仍予以保留。")}</p>}
+      {value.version === "news-reader-v2" && value.events.length > 0 &&
+        !websiteExcerpts.some(row => citedIds.has(row.evidence.evidence_id)) && <p>{websiteExcerpts.length ? t(
+        "The evidence appendix contains official website excerpts. None of the events listed here cites them.",
+        "证据附录收录了官网摘录。本节所列动态均未引用这些摘录。", "證據附錄收錄了官網摘錄。本節所列動態均未引用這些摘錄。") : t(
+        "This timeline includes no excerpts from official game websites.",
+        "本节时间线未收录游戏官网的网页摘录。", "本節時間線未收錄遊戲官網的網頁摘錄。")}</p>}
       {value.events.length === 0 && <p>{t(
         "No publishable event is available in this saved material. This does not establish that no event occurred.",
         "这批已保存资料中没有可展示的事件，不代表没有事件发生。",
@@ -102,13 +110,14 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
             }}>{strategyWord(related.event.title, language)}</a>
             {t(" (not independent corroboration)", "（不算独立佐证）", "（不算獨立佐證）")}</p>}
           {row.relation_omitted && <p className="gml-report-note">{t(
-            "Shown as a separate event: the proposed link to another event was not supported and is omitted.",
-            "按独立事件展示：与另一事件的关联缺少依据，因此未收录该关联。",
-            "按獨立事件展示：與另一事件的關聯缺少依據，因此未收錄該關聯。")}</p>}
+            "The saved evidence supports this entry. Its link to another entry is unconfirmed.",
+            "现有证据支持这条动态。它与另一条动态的关系尚未证实。",
+            "現有證據支持這條動態。它與另一條動態的關係尚未證實。")}</p>}
           {row.review_status === "limited" && <p className="gml-report-note">{t("Evidence limitations: ",
             "证据限制：", "證據限制：")}{strategyWord(row.review_reason, language)}</p>}
           <div className={styles.references}>{t("Source excerpts: ", "来源摘录：", "來源摘錄：")}
-            {row.evidence_ids.map(id => <button type="button" key={id} onClick={() => onInspect(id)}
+            {row.evidence_ids.map(id => <button type="button" key={id} data-report-citation={id}
+              onClick={() => onInspect(id, e.event_id)}
               aria-label={t("Read source excerpt ", "阅读来源摘录 ", "閱讀來源摘錄 ") + numbers.get(id)}>
               {"[N" + numbers.get(id) + "]"}</button>)}</div>
           <details><summary>{t("AI review and quoted wording", "AI 审查与引用原文", "AI 審查與引用原文")}</summary>
@@ -153,8 +162,25 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
     </>}
   </div>;
 }
+function NewsExcerptBody({ rows, index, language }: {
+  rows: NewsPresentation["evidence"]; index: number; language: ReportLanguage;
+}) {
+  const row = rows[index];
+  const passage = <blockquote>{row.evidence.statement}</blockquote>;
+  if (row.capture_extent !== "provider_extracted_excerpt" || row.locally_truncated) return passage;
+  const first = rows.findIndex(other => other.capture_extent === "provider_extracted_excerpt" &&
+    !other.locally_truncated && other.evidence.subject_id === row.evidence.subject_id &&
+    other.evidence.source_id === row.evidence.source_id && other.evidence.statement === row.evidence.statement);
+  if (first === index) return passage;
+  const ref = "[N" + (first + 1) + "]";
+  return <details data-repeated-excerpt><summary>{strategyText(language,
+    "Same excerpt as " + ref, "与 " + ref + " 相同的摘录", "與 " + ref + " 相同的摘錄")}</summary>
+    {passage}</details>;
+}
+
 export function NewsEvidenceSection({ value, language, prefix, onReturn }: {
-  value: NewsPresentation; language: ReportLanguage; prefix: string; onReturn: () => void;
+  value: NewsPresentation; language: ReportLanguage;
+  prefix: string; onReturn: (excerptId: string) => void;
 }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   if (!value.evidence.length) return null;
@@ -174,12 +200,12 @@ export function NewsEvidenceSection({ value, language, prefix, onReturn }: {
       {r.capture_extent === "provider_extracted_excerpt" && <p className="gml-report-note">{t(
         "The heading comes from search discovery; authorship and publication time have not been verified.",
         "标题来自搜索发现资料；作者与发布时间未经核实。", "標題來自搜尋發現資料；作者與發布時間未經核實。")}</p>}
-      <blockquote>{r.evidence.statement}</blockquote>
+      <NewsExcerptBody rows={value.evidence} index={i} language={language} />
       {r.locally_truncated && <p className="gml-report-note">{t("The retained excerpt was shortened locally.",
         "保存的摘录已在本地截短。", "儲存的摘錄已在本地截短。")}</p>}
       <p><a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer">{t("Open source article",
         "打开来源文章", "開啟來源文章")}</a></p>
-      <Button onClick={onReturn}>{t("Return to recent events", "返回近期事件", "返回近期事件")}</Button>
+      <Button onClick={() => onReturn(r.evidence.evidence_id)}>{t("Return to recent events", "返回近期事件", "返回近期事件")}</Button>
     </article>)}
   </section>;
 }

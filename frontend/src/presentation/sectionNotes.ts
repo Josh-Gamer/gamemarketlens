@@ -2,6 +2,7 @@ import type { JointReportExport, JointSection } from "../jointReport";
 import { baseFor } from "../editionBase";
 import { purchaseText } from "./steamPurchase";
 import { utcTimeLabel } from "./format";
+import { steamDescriptionGap } from "./sourceFailure";
 
 export type ReaderNote = { text: string; values?: Record<string, string | number> };
 export function sectionStatus(section: JointSection): string {
@@ -12,8 +13,18 @@ export function sectionStatus(section: JointSection): string {
     : section.status.replaceAll("_", " ");
 }
 
-/** Edition attribution remains visible even when detailed limits are collapsed. */
-export function editionNote(value: JointReportExport, section: JointSection): ReaderNote | null {
+/** Scope notices stay visible even when detailed evidence is collapsed. */
+export function chapterScopeNotes(value: JointReportExport, section: JointSection): ReaderNote[] {
+  const edition = editionNote(value, section);
+  const notes = edition ? [edition] : [];
+  if (section.section_id === "product_positioning") {
+    const gap = steamDescriptionGap(value.outcomes.find(o => o.stream === "steam_store"));
+    if (gap) notes.push({ text: gap });
+  }
+  return notes;
+}
+
+function editionNote(value: JointReportExport, section: JointSection): ReaderNote | null {
   const scope = value.descriptor.scope, base = scope.edition_base;
   if (base) {
     if (section.section_id === "pricing_and_promotions" && baseFor(scope, "itad") && value.pricing) return {

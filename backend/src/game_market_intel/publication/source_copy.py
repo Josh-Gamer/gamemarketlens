@@ -110,7 +110,23 @@ def stream_label(language: ReportLanguage, stream: Stream) -> str:
     return STREAM_COPY[stream][_index(language)]
 
 
-def reason_label(language: ReportLanguage, reason: OutcomeReason) -> str:
+def reason_label(
+    language: ReportLanguage, reason: OutcomeReason, stream: Stream | None = None
+) -> str:
+    if stream == "steam_store" and reason == "age_gate":
+        return (
+            "Steam required age verification, so the full store description "
+            "could not be collected.",
+            "Steam 商店需要验证年龄，本次研究未能取得完整的商店介绍。",
+            "Steam 商店需要驗證年齡，本次研究未能取得完整的商店介紹。",
+        )[_index(language)]
+    # Older Wikidata outcomes also used this code for replica lag and Retry-After.
+    if stream == "wikidata" and reason == "transient_rate_limit":
+        return (
+            "The source deferred this request (exact response not retained)",
+            "来源暂缓处理本次请求（未留存原始响应）",
+            "來源暫緩處理本次請求（未留存原始回應）",
+        )[_index(language)]
     return REASON_COPY[reason][_index(language)]
 
 
