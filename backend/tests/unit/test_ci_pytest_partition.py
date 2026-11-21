@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
 
@@ -109,8 +110,48 @@ def test_changed_serial_manifest_or_selection_fails(field: str) -> None:
         observer.pytest_collection_modifyitems(Mock(), [Mock(nodeid=n) for n in NODES])
 
 
+def test_current_push_covers_added_tests_and_rejects_stale_receipts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    nodes = [*NODES, "a.py::new", "new.py::case"]
+    jobs: dict[str, Any] = {}
+    selected: list[str] = []
+    for group, job in enumerate(("backend", "backend_peer")):
+        output = tmp_path / job
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        observer = Coverage(SHA, "", group, current=True)
+        items = [Mock(nodeid=node) for node in reversed(nodes)]
+        observer.pytest_collection_modifyitems(Mock(), list(items))
+        selected.extend(observer.selected)
+        for node in observer.selected:
+            observer.pytest_runtest_logstart(node)
+        observer.collection_skips = ["platform.py"]
+        observer.finish({})
+        lines = output.read_text(encoding="utf-8").splitlines()
+        jobs[job] = {
+            "result": "success",
+            "outputs": dict(line.split("=", 1) for line in lines),
+        }
+    assert sorted(selected) == sorted(nodes)
+    verify_pytest_groups(jobs, SHA, "", current=True)
+    with pytest.raises(ValueError):
+        verify_pytest_groups(jobs, "b" * 40, "", current=True)
+    peer = jobs["backend_peer"]["outputs"]
+    for key, value in (
+        ("inventory1", ""),
+        ("coverage1", jobs["backend"]["outputs"]["coverage"]),
+    ):
+        original = peer[key]
+        peer[key] = value
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, "", current=True)
+        peer[key] = original
+    with pytest.raises(ValueError):
+        Coverage(SHA, plan(), 0, current=True)
+
+
 def test_final_requires_the_two_original_manifests() -> None:
-    reference = plan()
+    reference = plan(2)
     first, second = json.loads(reference)["groups"]
     jobs: dict[str, Any] = {
         "backend": {"result": "success", "outputs": {"coverage": first}},

@@ -456,7 +456,10 @@ def test_frontend_supplement_receipt_matches_saved_backend(
     monkeypatch.setenv("GITHUB_SHA", sha)
     monkeypatch.setenv("CI_JOB_STATUS", "success")
     jobs: dict[str, object] = {
-        "preflight": {"result": "success", "outputs": {"verified": "true", "head": sha}}
+        "preflight": {
+            "result": "success",
+            "outputs": {"verified": "true", "head": sha, "mode": base["mode"]},
+        }
     }
     for domain, attempt in (("backend", 1), ("frontend", 2)):
         steps = results(["backend/tool.py"] if domain == "backend" else None)
@@ -480,7 +483,10 @@ def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
     sha = "a" * 40
     proof = sha + ":business:all:true"
     good = {"result": "success", "outputs": {"proof": proof}}
-    preflight = {"result": "success", "outputs": {"verified": "false", "head": sha}}
+    preflight = {
+        "result": "success",
+        "outputs": {"verified": "false", "head": sha, "mode": "business"},
+    }
     verify_jobs({"preflight": preflight, "backend": good, "frontend": good}, sha)
     scoped = {"result": "success", "outputs": {"proof": sha + ":business:none:false"}}
     with pytest.raises(ValueError, match="full regression"):
@@ -554,8 +560,14 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert set(jobs) == {"preflight", "backend", "backend_peer", "frontend", "verify"}
     guard = jobs["preflight"]
     assert guard["permissions"] == {"contents": "read", "actions": "read"}
-    assert guard["steps"][-1]["env"] == {"GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"}
-    assert guard["steps"][-1]["run"].endswith("ci_predecessor")
+    assert guard["steps"][1]["env"] == {"GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"}
+    assert guard["steps"][1]["run"].endswith("ci_predecessor")
+    assert guard["steps"][0]["with"]["fetch-depth"] == 0
+    assert guard["steps"][-1]["run"].endswith("ci_contract scope")
+    assert guard["outputs"]["mode"] == "${{ steps.scope.outputs.mode }}"
+    assert guard["steps"][-1]["env"] == {
+        "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}"
+    }
     assert all(
         "permissions" not in job for name, job in jobs.items() if name != "preflight"
     )
@@ -618,8 +630,9 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     )
     peer = jobs["backend_peer"]
     assert peer["if"] == (
-        "${{ github.event_name == 'workflow_dispatch' "
-        "&& inputs.pytest_partition != '' }}"
+        "${{ (github.event_name == 'push' && "
+        "needs.preflight.outputs.mode == 'business') || "
+        "(github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '') }}"
     )
     assert [s["id"] for s in peer["steps"]] == [
         "checkout",
@@ -642,7 +655,15 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert backend["backend_tests"]["env"]["GMI_CI_GROUP"] == "0"
     assert peer["strategy"]["fail-fast"] is False
     assert "'[1,2]' || '[1]'" in peer["strategy"]["matrix"]["group"]
+    assert backend["backend_tests"]["env"]["GMI_CI_CURRENT"] == (
+        "${{ github.event_name == 'push' }}"
+    )
+    assert (
+        jobs["backend"]["outputs"]["inventory"]
+        == "${{ steps.backend_tests.outputs.inventory }}"
+    )
     assert peer["outputs"] == {
+        "inventory1": "${{ steps.backend_tests.outputs.inventory1 }}",
         "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
         "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}",
     }

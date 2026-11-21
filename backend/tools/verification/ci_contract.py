@@ -185,7 +185,7 @@ def check_steps(
 
 def job_scope(base: Mapping[str, str], domain: str, attempt: int) -> dict[str, str]:
     """An explicitly rerun business frontend job covers previously excluded suites."""
-    if domain not in {"backend", "frontend"} or attempt < 1:
+    if domain not in {"backend", "frontend", "preflight"} or attempt < 1:
         raise ValueError("Invalid GitHub job or run attempt.")
     selected = dict(base)
     if domain == "frontend" and attempt > 1 and base["mode"] == "business":
@@ -218,16 +218,32 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
             raise ValueError(f"Missing or stale {name} check receipt.")
         proofs.append(proof)
     proof = proofs[0]
-    if proof != proofs[1]:
-        raise ValueError("Backend and frontend classified different scopes.")
+    if proof != proofs[1] or history.get("mode") != proof.split(":")[1]:
+        raise ValueError("CI jobs classified different scopes.")
     if history["verified"] == "false" and proof != f"{sha}:business:all:true":
         raise ValueError("An unverified predecessor requires full regression.")
 
 
-def verify_pytest_groups(jobs: Mapping[str, object], sha: str, plan: str) -> None:
+def verify_pytest_groups(
+    jobs: Mapping[str, object], sha: str, plan: str, *, current: bool = False
+) -> None:
     peer = jobs.get("backend_peer")
     if not isinstance(peer, dict):
-        raise ValueError("Missing parallel trial status.")
+        raise ValueError("Missing parallel job status.")
+    if current:
+        backend = jobs.get("backend")
+        if plan or not isinstance(backend, dict):
+            raise ValueError("Unexpected current partition inputs.")
+        main_outputs, peer_outputs = backend.get("outputs"), peer.get("outputs")
+        if not isinstance(main_outputs, dict) or not isinstance(peer_outputs, dict):
+            raise ValueError("Both current inventories are required.")
+        plan = main_outputs.get("inventory", "")
+        if (
+            not plan
+            or not isinstance(plan, str)
+            or plan != peer_outputs.get("inventory1")
+        ):
+            raise ValueError("The groups collected different current inventories.")
     if not plan:
         if peer.get("result") != "skipped":
             raise ValueError("Unexpected parallel trial on the normal workflow.")
@@ -246,8 +262,19 @@ def verify_pytest_groups(jobs: Mapping[str, object], sha: str, plan: str) -> Non
         or len(set(groups)) != len(groups)
     ):
         raise ValueError("Distinct serial group manifests are required.")
+    if current:
+        suite = reference.get("suite", "")
+        skipped = reference.get("collection_skips", "")
+        if (
+            len(groups) != 2
+            or not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", suite)
+            or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", skipped)
+            or sum(int(item.split(":")[0]) for item in groups)
+            != int(suite.split(":")[0])
+        ):
+            raise ValueError("Two groups must cover the complete current collection.")
     for index, expected in enumerate(groups):
-        job = peer if index else jobs.get("backend")
+        job = jobs.get("backend") if index == 0 else peer
         if not isinstance(job, dict) or job.get("result") != "success":
             raise ValueError("All groups must complete the parallel trial.")
         outputs = job.get("outputs")
@@ -271,7 +298,13 @@ def main() -> None:
         needs = json.loads(os.environ["CI_NEEDS_JSON"])
         sha = os.environ["GITHUB_SHA"]
         verify_jobs(needs, sha)
-        verify_pytest_groups(needs, sha, os.environ.get("CI_PYTEST_PARTITION", ""))
+        current = (
+            os.environ["GITHUB_EVENT_NAME"] == "push"
+            and needs["preflight"]["outputs"]["mode"] == "business"
+        )
+        verify_pytest_groups(
+            needs, sha, os.environ.get("CI_PYTEST_PARTITION", ""), current=current
+        )
         print("Backend and frontend verified the same event and scope.")
         return
     if command == "gate":

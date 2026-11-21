@@ -45,16 +45,17 @@
         "actions": "read"
       },
       "outputs": {
+        "head": "${{ github.sha }}",
         "verified": "${{ steps.history.outputs.verified }}",
-        "head": "${{ github.sha }}"
+        "mode": "${{ steps.scope.outputs.mode }}"
       },
       "steps": [
         {
-          "name": "Checkout the event preflight",
+          "name": "Checkout the full push for preflight",
           "id": "checkout",
           "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
           "with": {
-            "fetch-depth": 1,
+            "fetch-depth": 0,
             "persist-credentials": false
           }
         },
@@ -64,6 +65,14 @@
           "run": "/usr/bin/python3 -m tools.verification.ci_predecessor",
           "env": {
             "GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"
+          }
+        },
+        {
+          "name": "Classify the push before scheduling the second group",
+          "id": "scope",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract scope",
+          "env": {
+            "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}"
           }
         }
       ]
@@ -78,6 +87,7 @@
       "timeout-minutes": 45,
       "outputs": {
         "coverage": "${{ steps.backend_tests.outputs.coverage }}",
+        "inventory": "${{ steps.backend_tests.outputs.inventory }}",
         "proof": "${{ steps.gate.outputs.proof }}"
       },
       "steps": [
@@ -158,8 +168,9 @@
           "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
           "env": {
             "GMI_CI_SUITE_SHA": "${{ github.sha }}",
-            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
-            "GMI_CI_GROUP": "0"
+            "GMI_CI_GROUP": "0",
+            "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
+            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}"
           }
         },
         {
@@ -184,9 +195,9 @@
       ]
     },
     "backend_peer": {
-      "name": "Backend parallel trial group ${{ matrix.group == 2 && '3' || '2' }}",
+      "name": "Backend pytest group ${{ matrix.group == 2 && '3' || '2' }}",
       "needs": "preflight",
-      "if": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '' }}",
+      "if": "${{ (github.event_name == 'push' && needs.preflight.outputs.mode == 'business') || (github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '') }}",
       "strategy": {
         "fail-fast": false,
         "matrix": {
@@ -197,6 +208,7 @@
       "timeout-minutes": 45,
       "outputs": {
         "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
+        "inventory1": "${{ steps.backend_tests.outputs.inventory1 }}",
         "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}"
       },
       "steps": [
@@ -246,8 +258,9 @@
           "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
           "env": {
             "GMI_CI_SUITE_SHA": "${{ github.sha }}",
-            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
-            "GMI_CI_GROUP": "${{ matrix.group }}"
+            "GMI_CI_GROUP": "${{ matrix.group }}",
+            "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
+            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}"
           }
         }
       ]

@@ -67,6 +67,7 @@ def main() -> int:
             sha,
             os.environ.get("GMI_CI_PARTITION", ""),
             int(os.environ.get("GMI_CI_GROUP", "0")),
+            current=os.environ.get("GMI_CI_CURRENT") == "true",
         )
         plugins.append(coverage)
     result = pytest.main(sys.argv[1:], plugins=plugins)

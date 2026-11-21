@@ -112,7 +112,16 @@ Compared with two groups, three saved 2:08 elapsed and used 7:18 more runner
 time. Its last backend job took 10:17 and frontend took 8:58. Each configuration
 has one hosted sample. Two groups give the lower measured runner use.
 
-For a controlled comparison, a successful serial regression emits two- and
+Regular business pushes run backend pytest in two groups. Each collects all
+current test IDs and executes its share once. The CI968 timing layout assigns
+modules while the module list matches. Added or renamed modules trigger a
+deterministic rebalance by current case count. Both runners must agree on the
+current SHA, complete collection, collection skips and both group manifests.
+The final gate checks actual executions against that inventory. Documentation
+pushes with a verified green predecessor skip the peer. Manual dispatch with
+an empty partition runs a fresh serial reference.
+
+For a controlled comparison, the serial reference emits two- and
 three-group plans balanced by whole-module time and bound to its commit. Enter
 the selected plan in `pytest_partition` on that same main SHA. Each group
 collects the full suite and checks its assigned node IDs, actual phase outcomes

@@ -1,4 +1,4 @@
-"""A module partition from one measured, successful serial run of the same commit."""
+"""Partition the current pytest suite and verify both execution receipts."""
 
 from __future__ import annotations
 
@@ -63,6 +63,37 @@ def outcome_manifest(nodes: Iterable[str], outcomes: Mapping[str, list[str]]) ->
     ).pack()
 
 
+def balanced_bits(
+    names: Sequence[str], weights: Mapping[str, float], parts: int
+) -> int:
+    totals = [0.0] * parts
+    counts = [0] * parts
+    bits = 0
+    ranked = sorted(enumerate(names), key=lambda pair: (-weights[pair[1]], pair[1]))
+    for index, module in ranked:
+        group = min(range(parts), key=lambda i: (totals[i], counts[i], i))
+        totals[group] += weights[module]
+        counts[group] += 1
+        bits |= group << (index * (parts - 1).bit_length())
+    return bits
+
+
+def current_bits(modules: Mapping[str, list[str]]) -> int:
+    # CI968 measured this layout. Only module placement carries across commits.
+    if Manifest.measure(modules).pack() == (
+        "934:231f6d4ab37ba6a0cc8cd5de17a8816515d1b12f06c24016642dec949b201feb"
+    ):
+        return int(
+            "2dccceb9ba4b14701f6427250eeda90dffac1593af2b6dc709e850eacd1b8ba94da8"
+            "0fa18421e4bdd57cb3edc3cf30e065d274719530f7536275c11571073f1892eb7458"
+            "4c3da9b84d540d3ac4bad529bfa27edb779f826ae7d03f833cc45d28d4700a03c6de"
+            "632d528dd5193fccab5a0081418acb",
+            16,
+        )
+    counts = {name: float(len(nodes)) for name, nodes in modules.items()}
+    return balanced_bits(list(modules), counts, 2)
+
+
 def measured_plan(
     sha: str,
     nodes: list[str],
@@ -76,15 +107,7 @@ def measured_plan(
         raise ValueError("Missing per-module timing for serial comparison.")
     if any(value < 0 for value in durations.values()):
         raise ValueError("Invalid module timing.")
-    totals = [0.0] * parts
-    counts = [0] * parts
-    bits = 0
-    ranked = sorted(enumerate(modules), key=lambda pair: (-durations[pair[1]], pair[1]))
-    for index, module in ranked:
-        group = min(range(parts), key=lambda i: (totals[i], counts[i], i))
-        totals[group] += durations[module]
-        counts[group] += 1
-        bits |= group << (index * (parts - 1).bit_length())
+    bits = balanced_bits(list(modules), durations, parts)
     selections = [group_nodes(modules, bits, i, parts) for i in range(parts)]
     return json.dumps(
         {
@@ -135,7 +158,13 @@ def read_plan(text: str, sha: str) -> dict[str, object]:
 
 
 class Coverage:
-    def __init__(self, sha: str, plan: str, group: int) -> None:
+    def __init__(
+        self, sha: str, plan: str, group: int, *, current: bool = False
+    ) -> None:
+        if current and plan:
+            raise ValueError("Current and serial-reference partitions are exclusive.")
+        self.current = current
+        self.layout: dict[str, object] = {}
         self.sha = sha
         self.plan = read_plan(plan, sha) if plan else {}
         parts = int(str(self.plan.get("parts", 2)))
@@ -153,20 +182,33 @@ class Coverage:
     ) -> None:
         nodes = [item.nodeid for item in items]
         whole = Manifest.measure(nodes).pack()
-        if not self.plan:
+        modules = inventory(nodes)
+        if self.current:
+            bits = current_bits(modules)
+            groups = [group_nodes(modules, bits, i) for i in range(2)]
+            combined = Manifest.measure(groups[0] + groups[1]).pack()
+            if not all(groups) or combined != whole:
+                raise ValueError("Current groups must cover every collected test once.")
+            self.layout = {
+                "sha": self.sha,
+                "suite": whole,
+                "groups": [Manifest.measure(part).pack() for part in groups],
+            }
+        elif not self.plan:
             self.selected = nodes
             return
-        modules = inventory(nodes)
-        if (
+        elif (
             whole != self.plan["suite"]
             or Manifest.measure(modules).pack() != self.plan["modules"]
         ):
             raise ValueError("The collected suite differs from the serial run.")
-        bits = int(str(self.plan["bits"]), 16)
-        parts = int(str(self.plan.get("parts", 2)))
-        groups = [group_nodes(modules, bits, i, parts) for i in range(parts)]
-        if [Manifest.measure(part).pack() for part in groups] != self.plan["groups"]:
-            raise ValueError("The partition differs from the serial reference.")
+        else:
+            bits = int(str(self.plan["bits"]), 16)
+            parts = int(str(self.plan.get("parts", 2)))
+            groups = [group_nodes(modules, bits, i, parts) for i in range(parts)]
+            manifests = [Manifest.measure(part).pack() for part in groups]
+            if manifests != self.plan["groups"]:
+                raise ValueError("The partition differs from the serial reference.")
         self.selected = groups[self.group]
         wanted = set(self.selected)
         rejected = [item for item in items if item.nodeid not in wanted]
@@ -188,7 +230,12 @@ class Coverage:
         executed = Manifest.measure(self.started).pack()
         if executed != Manifest.measure(self.selected).pack():
             raise ValueError("Executed tests differ from the selected manifest.")
-        if not self.plan:
+        if self.current:
+            skipped = Manifest.measure(self.collection_skips).pack()
+            self.layout["collection_skips"] = skipped
+            whole = self.layout["suite"]
+            print(f"GMI current group {self.group} executed {executed} of {whole}")
+        elif not self.plan:
             plan = measured_plan(
                 self.sha, self.started, durations, self.outcomes, self.collection_skips
             )
@@ -215,4 +262,8 @@ class Coverage:
         if output := os.environ.get("GITHUB_OUTPUT"):
             with Path(output).open("a", encoding="utf-8", newline="\n") as stream:
                 output_name = f"coverage{self.group}" if self.group else "coverage"
+                if self.current:
+                    name = "inventory1" if self.group else "inventory"
+                    receipt = json.dumps(self.layout, separators=(",", ":"))
+                    stream.write(f"{name}={receipt}\n")
                 stream.write(f"{output_name}={executed}\n")
