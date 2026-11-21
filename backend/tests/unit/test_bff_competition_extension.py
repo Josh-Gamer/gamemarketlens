@@ -159,6 +159,7 @@ def test_exact_b_inputs_scope_and_one_completion(explicit: bool) -> None:
         args = f.competition.execute.call_args.args
         assert isinstance(args[2], CompetitionRequest)
         assert args[2] == f.db.request
+        f.runtime.reports.read.assert_not_called()
         f.legacy.execute.assert_not_called()
         f.completion.finish.assert_called_once_with(f.start.context, None)
         assert f.events == ["begin", "execute", "close"]

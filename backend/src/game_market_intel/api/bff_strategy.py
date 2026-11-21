@@ -212,14 +212,18 @@ def _strategy(
             canonical = runtime.reports.read(owner, report_id).report_json_bytes
             return StrategyView(canonical, None, None, None)
 
-        if execution is None:
-            # Pin the owner's original. Only the release read consumes the analysis.
+        # A completed product execution returns here with its pinned original.
+        # Only a standalone read can skip the first strategy snapshot.
+        standalone_read = execution is None and expected_original is None
+        if standalone_read:
+            # Pin the owner's original before rechecking its current release.
             diagnostic_stage("strategy_original_read")
             original = runtime.reports.read(
                 context.user_id, report_id
             ).report_json_bytes
         else:
-            read(context.user_id)
+            original = read(context.user_id).original
+        if execution is not None:
             if (
                 strategy is None
                 or isinstance(execution.request, CompetitionRequest)
@@ -241,7 +245,7 @@ def _strategy(
             original = view.original
         if cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
-        if execution is None:
+        if standalone_read:
             diagnostic_stage("strategy_session_recheck")
         current = authorize(False)
         if isinstance(current, Response):
@@ -253,10 +257,10 @@ def _strategy(
             or current.policy_version != context.policy_version
         ):
             return safe_report_error(401, "authentication_required", clear=True)
-        if execution is None:
+        if standalone_read:
             diagnostic_stage("strategy_validated_read")
         final = read(current.user_id)
-        if execution is None:
+        if standalone_read:
             diagnostic_stage("strategy_release")
         if (
             final.original != original
