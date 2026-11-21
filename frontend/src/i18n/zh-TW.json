@@ -622,6 +622,8 @@
   "Display values are rounded to one decimal. Numeric and recommendation denominators: unknown.": "顯示值四舍五入至一位小數。數字評分及推薦比例的分母未知。",
   "Display values are rounded to two decimals. Numeric and recommendation denominators: unknown.": "顯示值四捨五入至兩位小數。數字評分及推薦比例的分母未知。",
   "Exact stored metrics and source times": "確切儲存的指標與來源時間",
+  "Publication dates of saved reviews · {period} ({dated}/{total} dated).": "已儲存媒體評論的發表日期為 {period}（{total} 則中有 {dated} 則註明日期）。",
+  "The saved reviews have no recorded publication dates.": "已儲存的媒體評論均未註明發表日期。",
   "Critics recommend percent": "媒體推薦百分比",
   "Supplier update": "供應商更新時間",
   "score excerpts": "分數摘錄",

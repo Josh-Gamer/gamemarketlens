@@ -68,7 +68,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v37"] = "gamemarketlens-joint-a4-v37"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v38"] = "gamemarketlens-joint-a4-v38"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 # Selected audience tables add bounded shared text; retained multilingual text
@@ -155,6 +155,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v35",
         "gamemarketlens-joint-a4-v36",
         "gamemarketlens-joint-a4-v37",
+        "gamemarketlens-joint-a4-v38",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -311,6 +312,19 @@ def _critic_blocks(
     metric_ids = tuple(
         f.fact_id for f in value.report.structured_facts if f.kind == "critic_metric"
     )
+    dates = sorted(row.published_date for row in p.reviews if row.published_date)
+    sample_dates = ""
+    if dates:
+        period = str(dates[0]) if dates[0] == dates[-1] else f"{dates[0]} – {dates[-1]}"
+        sample_dates = evidence_text(
+            language,
+            "review_dates",
+            period=period,
+            dated=str(len(dates)),
+            total=str(len(p.reviews)),
+        )
+    elif p.reviews:
+        sample_dates = evidence_text(language, "review_dates_unknown")
     result = [
         TextBlock(
             label=evidence_text(language, "critic_heading"),
@@ -329,7 +343,8 @@ def _critic_blocks(
         ),
         TextBlock(
             label=evidence_text(language, "sample_heading"),
-            text=evidence_text(
+            text=(sample_dates + "\n" if sample_dates else "")
+            + evidence_text(
                 language,
                 "critic_sample",
                 retrieved=reader_timestamp(p.retrieved_at),

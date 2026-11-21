@@ -57,6 +57,9 @@ export function JointCritic({ value }: { value: JointReportExport }) {
   const e = value.critic_evidence;
   if (!e) return null;
   const p = e.projection;
+  const dates = p.reviews.flatMap(row => row.published_date ? [row.published_date] : []).sort();
+  const firstDate = dates[0], lastDate = dates.at(-1);
+  const period = firstDate === lastDate ? firstDate : `${firstDate} – ${lastDate}`;
   return <>
     <p><UiText text={"OpenCritic professional critics · mixed-platform aggregates. High/low are score order, not sentiment or player satisfaction."} /></p>
     <dl className={styles.metrics}>
@@ -66,6 +69,9 @@ export function JointCritic({ value }: { value: JointReportExport }) {
       <div><dt><UiText text={"All / Top Critic reviews"} /></dt><dd>{p.all_review_count ?? <UiText text={"Unknown"} />} / {p.top_critic_review_count ?? <UiText text={"Unknown"} />}</dd></div>
     </dl>
     <p><UiText text={"Display values are rounded to two decimals. Numeric and recommendation denominators: unknown."} /></p>
+    {p.reviews.length > 0 && <p>{period
+      ? t("Publication dates of saved reviews · {period} ({dated}/{total} dated).", { period, dated: dates.length, total: p.reviews.length })
+      : t("The saved reviews have no recorded publication dates.")}</p>}
     <details><summary><UiText text={"Exact stored metrics and source times"} /></summary><dl>
       <dt><UiText text={"Top Critic Average"} /></dt><dd>{p.top_critic_average ?? <UiText text={"Unknown"} />}</dd>
       <dt><UiText text={"All numeric review average"} /></dt><dd>{p.all_numeric_review_average ?? <UiText text={"Unknown"} />}</dd>

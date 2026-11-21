@@ -8,6 +8,34 @@ import { isOpenCriticRunData } from "./opencriticEvidence";
 import { jointFixture } from "./test/jointFixture";
 import legacyFixture from "./test/opencritic_root_synthetic.json";
 
+it.each(["en", "zh-CN", "zh-TW"] as const)("describes only dated saved reviews in %s", language => {
+  const value = jointFixture();
+  const evidence = value.critic_evidence!;
+  evidence.selection.high = [];
+  evidence.selection.low = [];
+  const row = evidence.projection.reviews[0];
+  const content = () => <InterfaceLanguageProvider initialLanguage={language}>
+    <JointCritic value={value} />
+  </InterfaceLanguageProvider>;
+  const { container, rerender } = render(content());
+  const datesIn = (dates: (string | null)[]) => {
+    evidence.projection.reviews = dates.map(published_date => ({ ...row, published_date }));
+    const before = JSON.stringify(evidence);
+    rerender(content());
+    expect(JSON.stringify(evidence)).toBe(before);
+    return container.textContent!;
+  };
+  const span = datesIn(["2024-01-02", null, "2021-05-06"]);
+  expect(span).toContain("2021-05-06 – 2024-01-02");
+  expect(span).toContain({ en: "2/3 dated", "zh-CN": "3 条中有 2 条", "zh-TW": "3 則中有 2 則" }[language]);
+  const sameDay = datesIn(["2024-01-02", "2024-01-02"]);
+  expect(sameDay).toContain("2024-01-02");
+  expect(sameDay).not.toContain("2024-01-02 –");
+  const undated = { en: "no recorded publication dates", "zh-CN": "均未注明发布日期", "zh-TW": "均未註明發表日期" }[language];
+  expect(datesIn([null])).toContain(undated);
+  expect(datesIn([])).not.toContain(undated);
+});
+
 it.each(["en", "zh-CN", "zh-TW"] as const)("renders supplier scores consistently in %s without changing saved evidence", language => {
   const value = jointFixture();
   const fact = value.report.structured_facts.find(row => row.kind === "critic_entry")!;

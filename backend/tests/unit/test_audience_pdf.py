@@ -198,7 +198,17 @@ def test_audience_chapter_exact_relations_and_both_evidence_routes(
     game_title = "".join(source.title.split())
     country_caption = "".join(field_label("countryData", language).split())
     assert game_title + country_caption in country_page
+    language_caption = {
+        "en": "Listedlanguagesupport",
+        "zh-CN": "已列出的语言支持",
+        "zh-TW": "已列出的語言支援",
+    }[language]
+    first_language_page = next(
+        page for page in texts if game_title + "·" + language_caption in page
+    )
+    assert "English" in first_language_page
     assert "Voice" in text and "INTERFACE" in text
+
     paired_label = {
         "en": "Name/nativename:English",
         "zh-CN": "名称／本地名称：English",

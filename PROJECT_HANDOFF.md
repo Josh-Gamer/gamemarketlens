@@ -722,7 +722,12 @@ acquisition was not exercised. The hosted v37 saved export passed the pagination
 check (67 pages, 613 resolved internal links, images on three pages). The first
 open reached the strategy deadline before PDF became available on reload. The
 [saved strategy read](docs/project/report-extension-read-contention.md#november-21-saved-strategy-first-read)
-removes a redundant validation and preserves the original timeout as unexplained.
+removed a redundant validation. After CI975 and automatic deployment, the same
+report's first open retrieved strategy in 8.158s (6.735s server), showed both
+artwork states and enabled PDF export. The original browser timeout remains
+unexplained. The [source matrix](docs/project/report-content-and-source-capabilities.md)
+records the saved critic sample's publication dates and the aggregate-only
+boundary for Steam purchase disclosures.
 The earlier supplier queue's internal cause remains unknown.
 One November13 strategy read took11.213s server-side with HTTP200 while the UI
 timed out; an artwork status503 recovered on explicit read-only retry. Causes

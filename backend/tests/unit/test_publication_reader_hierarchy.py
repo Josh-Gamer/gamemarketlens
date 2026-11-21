@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import io
+from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
 from pypdf import PdfReader
 
 from game_market_intel.publication.assets import AssetBundle
-from game_market_intel.publication.model import from_joint
+from game_market_intel.publication.model import _critic_blocks, from_joint
 from game_market_intel.publication.reader import critic_metric_text
 from game_market_intel.publication.renderer import (
     BOTTOM,
@@ -21,6 +23,7 @@ from game_market_intel.publication.renderer import (
     _lines,
     render_pdf,
 )
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.strategy_presentation import present_strategy
 from tools.verification.competition_reader_fixture import reader_fixture
@@ -30,6 +33,43 @@ if TYPE_CHECKING:
     from test_strategy_core import NOW
 else:
     from tests.unit.test_strategy_core import NOW
+
+
+@pytest.mark.parametrize(
+    ("dates", "expected"),
+    [
+        (
+            (date(2024, 1, 2), None, date(2021, 5, 6)),
+            "2021-05-06 – 2024-01-02 (2/3 dated)",
+        ),
+        ((date(2024, 1, 2), date(2024, 1, 2)), "2024-01-02 (2/2 dated)"),
+        ((None,), "The saved reviews have no recorded publication dates."),
+        ((), ""),
+    ],
+)
+def test_critic_sample_uses_only_recorded_publication_dates(
+    dates: tuple[date | None, ...], expected: str
+) -> None:
+    fixture = Path(__file__).resolve().parents[3] / "frontend/src/test/joint-root.json"
+    value = JointReportExport.model_validate_json(fixture.read_bytes(), strict=True)
+    evidence = value.critic_evidence
+    assert evidence is not None
+    row = evidence.projection.reviews[0]
+    reviews = tuple(row.model_copy(update={"published_date": day}) for day in dates)
+    projection = evidence.projection.model_copy(update={"reviews": reviews})
+    sample = value.model_copy(
+        update={
+            "critic_evidence": evidence.model_copy(update={"projection": projection})
+        }
+    )
+    before = sample.model_dump_json()
+    text = _critic_blocks(sample, {})[1].text
+    if expected:
+        assert expected in text.partition("\n")[0]
+    else:
+        assert text.startswith("Retrieved:")
+    assert "Retrieved:" in text and "supplier update:" in text
+    assert sample.model_dump_json() == before
 
 
 def test_only_retained_critic_metrics_are_rounded_in_prose() -> None:

@@ -137,7 +137,9 @@ def section(layout: _Layout, section_id: str) -> None:
                 size=10,
             )
         layout.paragraph(
-            words(
+            game_title
+            + " · "
+            + words(
                 language,
                 "Listed language support",
                 "已列出的语言支持",

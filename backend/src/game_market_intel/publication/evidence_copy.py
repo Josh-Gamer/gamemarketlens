@@ -170,6 +170,16 @@ COPY: dict[str, tuple[str, str, str]] = {
         "這些指標不衡量玩家情緒、銷量或商業成功。",
     ),
     "sample_heading": ("Sample and dates", "样本与日期", "樣本與日期"),
+    "review_dates": (
+        "Publication dates of saved reviews · {period} ({dated}/{total} dated).",
+        "已保存媒体评论的发布日期为 {period}（{total} 条中有 {dated} 条注明日期）。",
+        "已儲存媒體評論的發表日期為 {period}（{total} 則中有 {dated} 則註明日期）。",
+    ),
+    "review_dates_unknown": (
+        "The saved reviews have no recorded publication dates.",
+        "已保存的媒体评论均未注明发布日期。",
+        "已儲存的媒體評論均未註明發表日期。",
+    ),
     "critic_sample": (
         "Retrieved: {retrieved}; supplier update: {updated}. "
         "Returned / retained / excluded: "
