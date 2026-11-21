@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections import defaultdict
 from operator import itemgetter
@@ -57,7 +58,20 @@ def main() -> int:
     timing = SuiteTiming()
     import pytest
 
-    result = pytest.main(sys.argv[1:], plugins=[timing])
+    from tools.verification.ci_pytest_partition import Coverage
+
+    plugins: list[object] = [timing]
+    coverage = None
+    if sha := os.environ.get("GMI_CI_SUITE_SHA"):
+        coverage = Coverage(
+            sha,
+            os.environ.get("GMI_CI_PARTITION", ""),
+            int(os.environ.get("GMI_CI_GROUP", "0")),
+        )
+        plugins.append(coverage)
+    result = pytest.main(sys.argv[1:], plugins=plugins)
+    if result == pytest.ExitCode.OK and coverage is not None:
+        coverage.finish(timing.modules)
     print("GMI pytest timing " + json.dumps(timing.summary(), sort_keys=True))
     return int(result)
 

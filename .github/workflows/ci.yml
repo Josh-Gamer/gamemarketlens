@@ -6,7 +6,16 @@
         "main"
       ]
     },
-    "workflow_dispatch": {}
+    "workflow_dispatch": {
+      "inputs": {
+        "pytest_partition": {
+          "description": "Optional same-commit plan from a completed serial pytest run",
+          "required": false,
+          "type": "string",
+          "default": ""
+        }
+      }
+    }
   },
   "permissions": {
     "contents": "read"
@@ -68,6 +77,7 @@
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
       "outputs": {
+        "coverage": "${{ steps.backend_tests.outputs.coverage }}",
         "proof": "${{ steps.gate.outputs.proof }}"
       },
       "steps": [
@@ -145,7 +155,12 @@
           "id": "backend_tests",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+          "env": {
+            "GMI_CI_SUITE_SHA": "${{ github.sha }}",
+            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
+            "GMI_CI_GROUP": "0"
+          }
         },
         {
           "name": "Canonical formal-report offline CLI",
@@ -164,6 +179,68 @@
             "CI_STEPS_JSON": "${{ toJSON(steps) }}",
             "CI_JOB_STATUS": "${{ job.status }}",
             "CI_DOMAIN": "backend"
+          }
+        }
+      ]
+    },
+    "backend_peer": {
+      "name": "Backend parallel trial group 2",
+      "needs": "preflight",
+      "if": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '' }}",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 45,
+      "outputs": {
+        "coverage": "${{ steps.backend_tests.outputs.coverage }}"
+      },
+      "steps": [
+        {
+          "name": "Checkout exact event commit",
+          "id": "checkout",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "fetch-depth": 1,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up Python 3.13.11",
+          "id": "python",
+          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "with": {
+            "python-version": "3.13.11",
+            "architecture": "x64"
+          }
+        },
+        {
+          "name": "Set up Node 22.20.0 for backend Action parity",
+          "id": "node",
+          "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "with": {
+            "node-version": "22.20.0",
+            "package-manager-cache": false
+          }
+        },
+        {
+          "name": "Install backend and existing dev dependencies",
+          "id": "backend_install",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+        },
+        {
+          "name": "Record runner and dependency versions",
+          "id": "versions",
+          "working-directory": "backend",
+          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=json\ncommand -v node\nnode --version\nnpm --version"
+        },
+        {
+          "name": "Full offline backend pytest",
+          "id": "backend_tests",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+          "env": {
+            "GMI_CI_SUITE_SHA": "${{ github.sha }}",
+            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
+            "GMI_CI_GROUP": "1"
           }
         }
       ]
@@ -310,6 +387,7 @@
       "needs": [
         "preflight",
         "backend",
+        "backend_peer",
         "frontend"
       ],
       "if": "${{ always() }}",
@@ -330,7 +408,8 @@
           "id": "gate",
           "run": "/usr/bin/python3 -m tools.verification.ci_contract verify-jobs",
           "env": {
-            "CI_NEEDS_JSON": "${{ toJSON(needs) }}"
+            "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+            "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}"
           }
         }
       ]

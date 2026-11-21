@@ -51,6 +51,9 @@ EXTENSION_STEPS = (
 CI_CONTROL_PATHS = {
     "backend/tools/verification/ci_contract.py",
     "backend/tools/verification/ci_predecessor.py",
+    "backend/tools/verification/ci_pytest_partition.py",
+    "backend/tools/verification/ci_pytest_profile.py",
+    "backend/tests/unit/test_ci_pytest_partition.py",
     "backend/tests/unit/test_ci_predecessor.py",
 }
 BACKEND_FRONTEND_PATHS = {
@@ -221,12 +224,46 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
         raise ValueError("An unverified predecessor requires full regression.")
 
 
+def verify_pytest_groups(jobs: Mapping[str, object], sha: str, plan: str) -> None:
+    peer = jobs.get("backend_peer")
+    if not isinstance(peer, dict):
+        raise ValueError("Missing parallel trial status.")
+    if not plan:
+        if peer.get("result") != "skipped":
+            raise ValueError("Unexpected parallel trial on the normal workflow.")
+        return
+    if len(plan) > 4096:
+        raise ValueError("Oversized parallel trial plan.")
+    reference = json.loads(plan)
+    if not isinstance(reference, dict) or reference.get("sha") != sha:
+        raise ValueError("Invalid serial reference for this commit.")
+    groups = reference.get("groups")
+    if not isinstance(groups, list) or len(groups) != 2 or groups[0] == groups[1]:
+        raise ValueError("Distinct serial group manifests are required.")
+    for expected, job_id in zip(groups, ("backend", "backend_peer"), strict=True):
+        job = jobs.get(job_id)
+        if not isinstance(job, dict) or job.get("result") != "success":
+            raise ValueError("Both groups must complete the parallel trial.")
+        outputs = job.get("outputs")
+        if (
+            not isinstance(expected, str)
+            or not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", expected)
+            or not isinstance(outputs, dict)
+            or outputs.get("coverage") != expected
+        ):
+            raise ValueError("Missing or mismatched executed-test manifest.")
+
+
 def main() -> None:
+    """Run one of the isolated workflow checks."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("scope", "gate", "verify-jobs"))
     command = parser.parse_args().command
     if command == "verify-jobs":
-        verify_jobs(json.loads(os.environ["CI_NEEDS_JSON"]), os.environ["GITHUB_SHA"])
+        needs = json.loads(os.environ["CI_NEEDS_JSON"])
+        sha = os.environ["GITHUB_SHA"]
+        verify_jobs(needs, sha)
+        verify_pytest_groups(needs, sha, os.environ.get("CI_PYTEST_PARTITION", ""))
         print("Backend and frontend verified the same event and scope.")
         return
     if command == "gate":

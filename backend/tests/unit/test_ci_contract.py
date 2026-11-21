@@ -545,23 +545,29 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     )
     render = json.loads((ROOT / "render.yaml").read_text(encoding="utf-8"))
-    assert workflow["on"] == {"push": {"branches": ["main"]}, "workflow_dispatch": {}}
+    assert set(workflow["on"]) == {"push", "workflow_dispatch"}
+    assert workflow["on"]["push"] == {"branches": ["main"]}
+    trigger = workflow["on"]["workflow_dispatch"]["inputs"]["pytest_partition"]
+    assert trigger["type"] == "string" and trigger["default"] == ""
     assert workflow["permissions"] == {"contents": "read"}
     jobs = workflow["jobs"]
-    assert set(jobs) == {"preflight", "backend", "frontend", "verify"}
+    assert set(jobs) == {"preflight", "backend", "backend_peer", "frontend", "verify"}
     guard = jobs["preflight"]
     assert guard["permissions"] == {"contents": "read", "actions": "read"}
     assert guard["steps"][-1]["env"] == {"GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"}
     assert guard["steps"][-1]["run"].endswith("ci_predecessor")
     assert all(
-        "permissions" not in jobs[leg] for leg in ("backend", "frontend", "verify")
+        "permissions" not in job for name, job in jobs.items() if name != "preflight"
     )
     final = jobs["verify"]
     assert final["name"] == "Required offline checks"
-    assert final["needs"] == ["preflight", "backend", "frontend"]
+    assert final["needs"] == ["preflight", "backend", "backend_peer", "frontend"]
     assert final["if"] == "${{ always() }}"
     assert final["steps"][-1]["run"].endswith("ci_contract verify-jobs")
-    assert final["steps"][-1]["env"] == {"CI_NEEDS_JSON": "${{ toJSON(needs) }}"}
+    assert final["steps"][-1]["env"] == {
+        "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+        "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}",
+    }
     for domain, owned in (
         ("backend", BACKEND_STEPS),
         ("frontend", (*FRONTEND_STEPS, *EXTENSION_STEPS)),
@@ -573,7 +579,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
             "CI_PREDECESSOR_VERIFIED": "${{ needs.preflight.outputs.verified }}"
         }
         assert "continue-on-error" not in job
-        assert job["outputs"] == {"proof": "${{ steps.gate.outputs.proof }}"}
+        assert job["outputs"]["proof"] == "${{ steps.gate.outputs.proof }}"
         steps = job["steps"]
         assert [s["id"] for s in steps] == ["checkout", "scope", *owned, "gate"]
         assert steps[0]["with"] == {"fetch-depth": 0, "persist-credentials": False}
@@ -610,6 +616,31 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert (
         "ci_pytest_profile --durations=25 --basetemp" in backend["backend_tests"]["run"]
     )
+    peer = jobs["backend_peer"]
+    assert peer["if"] == (
+        "${{ github.event_name == 'workflow_dispatch' "
+        "&& inputs.pytest_partition != '' }}"
+    )
+    assert [s["id"] for s in peer["steps"]] == [
+        "checkout",
+        "python",
+        "node",
+        "backend_install",
+        "versions",
+        "backend_tests",
+    ]
+    for step in peer["steps"]:
+        if step["id"] != "checkout":
+            serial = backend[step["id"]]
+            assert step.get("run") == serial.get("run")
+            assert step.get("uses") == serial.get("uses")
+            assert step.get("with") == serial.get("with")
+    assert peer["steps"][-1]["env"] == {
+        **backend["backend_tests"]["env"],
+        "GMI_CI_GROUP": "1",
+    }
+    assert backend["backend_tests"]["env"]["GMI_CI_GROUP"] == "0"
+    assert jobs["backend"]["outputs"]["coverage"] == peer["outputs"]["coverage"]
     frontend = {s["id"]: s for s in jobs["frontend"]["steps"]}
     assert "steps.web_python.outputs.python-path" in frontend["bundle"]["run"]
     assert "load_protected_bundle" in frontend["bundle"]["run"]

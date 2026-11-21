@@ -99,7 +99,19 @@ about 13 minutes per group before installation, scheduling, imbalance and
 gating. This is an estimate. Compare a disjoint, exhaustive node-ID manifest
 with the serial collection, include root and integration tests, and preserve
 provider isolation, both type checks and the standalone CLI. No backend
-sharding or additional paid runner has been adopted.
+sharding is used on ordinary pushes.
+
+For the authorized two-group comparison, the successful serial run emits one
+compact plan bound to its commit. It balances whole modules by measured time.
+Dispatch the existing workflow once on that same main SHA with the plan in
+`pytest_partition`. Both groups collect the full suite, verify their membership
+against the serial reference and check the executed node IDs, their phase
+outcomes and collection skips. The final gate requires both distinct receipts.
+Type checks, CLI, frontend and extension run once per workflow. Compare actual
+trigger-to-final elapsed time and the sum of runner time including the extra
+setup. Record dispatch latency separately from the original push timestamp.
+A changed commit needs a new serial reference. The comparison uses standard
+Linux runners with the existing billing controls.
 
 Once the coherent batch passes focused checks, commit/push through the approved
 delivery contract and await the real required CI. Failures still require diagnosis
