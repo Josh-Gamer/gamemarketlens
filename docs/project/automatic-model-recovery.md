@@ -489,7 +489,8 @@ window completed without failure.
 November 20 approved behavior for future isolated product stages. SC57 has four
 automatic stored-response checks, a 24-hour provision and an administrator risk
 indicator. The new workflow requires a durable action record before provider I/O.
-This section specifies the successor; it does not record production adoption.
+The November 21 production observations below cover schema adoption and one
+administrator review. Prospective automatic follow-up remains disabled.
 
 - After the last ordinary check, identify the original owner, closed product job,
   operation, stage, response and frozen pricing policy. An active or recoverable
@@ -611,6 +612,40 @@ Available risk went from USD 3.992 to USD 4. The user confirmed 100% zoom.
 English, Simplified Chinese and Traditional Chinese showed the budget and
 invoice distinction at 320, 390 and 640 CSS pixels.
 
-The production Tavily hold still needs its restricted posting and independent
-readback after compatible delivery and migration. Periodic discovery of older
-holds and hosted acceptance of the management action remain open.
+A November 21 isolated PostgreSQL test interrupted the worker process immediately
+after the simulated provider received the cancellation. A new process could not
+claim the live lease. After its normal 60-second expiry, another process received
+one confirmation lease. The simulated provider reported completion with verified
+usage. Across the three processes there was one cancel, one confirmation read
+and one accounting posting, including after a replay of the result. The owner,
+original UTC day and shared ledger each released 17,408 reserved nano-USD
+and recorded 425 nano-USD of simulated cost. Eight dispatched attempts still
+had zero saved reports and zero full successes. No live provider was contacted.
+
+The first November 21 production migration stopped before commit. Adding the
+nullable `assessed_case_id` column changes the full-row JSON for each of the
+eight existing cost recovery receipts. The original empty-table fixture missed
+this. A fresh SC57 connection found all 106 readable table digests unchanged
+after rollback, and the original queue and cost controls were restored.
+
+An eight-row isolated fixture reproduced the old mismatch on that table alone.
+The corrected verifier derives the expected successor row by adding the new
+null field to the complete predecessor row. It hashes the complete successor
+row and checks that the new field is null. Changing a historical amount while
+preserving the row count failed the comparison. The separate production window
+passed precommit and independent conservation checks and restored the controls.
+See the [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate).
+
+At 10:29 UTC the operator deposited the previously matched one-credit Tavily
+log. The independent read still showed USD 0.008 held. At 10:44:06 UTC the
+recently authenticated administrator reviewed the single eligible item in the
+normal management interface. A fresh database connection confirmed one posting
+and no invoice. The original owner, UTC day, product and shared ledgers moved
+USD 0.008 from held to assessed. Recorded spending and the saved result digest
+were unchanged. The product remained partial, with the same attempt and
+success counts. No new supplier request was made.
+
+The administration inventory can show older model and source holds on demand.
+The automatic follow-up scheduler uses its first activation time as the cutoff
+for model work. Periodic discovery of holds predating activation, including
+source reservations, remains open.

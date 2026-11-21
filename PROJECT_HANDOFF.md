@@ -706,12 +706,14 @@ After correction, a second account completed a report while another owner's
 reservation remained held. Chrome verification covered one simulated release,
 repeat verification, three languages and narrow layouts. See the
 [recovery evidence](docs/project/automatic-model-recovery.md#exhausted-checks-and-seven-day-accounting-follow-up).
-Next, deliver compatible code and verify the production migration and normal
-management path. Use the retained Tavily log to assess the USD 0.008 hold,
-preserve the unknown invoice amount and read back the release and balances.
-Cover ordinary browser disconnection, completion races, lost cancel responses,
-restart, late results and duplicate settlement offline. Reuse historical translation/renewal/
-offline-cancel evidence for per-request execution, duplicate-call/fee and saved-result
+SC58 adoption, service restoration and the protected management review passed.
+The historical Tavily hold was assessed once with actual dollars still unknown.
+The independent readback preserved the saved product outcome. The
+[runtime baseline](docs/project/runtime-baseline.md) owns the observed balances.
+Periodic discovery of older holds remains open. Automatic follow-up is disabled.
+Offline recovery now covers process loss after a cancel send, a completion race,
+late results and duplicate settlement. Reuse the existing browser-disconnection,
+translation, renewal and cancellation evidence for per-request execution and saved-result
 safety judgments; unknown causes and successful later samples are not substitutes.
 No extra optimization or consecutive paid retries; keep controls unchanged.
 Do not reuse

@@ -4,7 +4,24 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 19, 22:55 UTC.** On SC57, one audited operator transaction raised the
+**November 21, 10:28 UTC.** Production runs SC58 (`r4mf0089`) on
+`deffb392e4f266fd907432e3e4cb809a1eca0d68`. Render reported deployment
+`dep-dc0n2pe7bikc73ba1drg` Live and the readiness endpoint returned 204.
+A fresh connection verified the full catalog and conservation across 106
+readable predecessor tables. Row-level permissions excluded another 29 tables
+from that comparison. Queue revision 88 restored admission and claiming with
+limits of 20 unfinished tasks, six progressing tasks and a 30-minute wait.
+The cost policy and three model permits were restored. Automatic follow-up
+remained disabled.
+
+**November 21, 10:44 UTC.** All USD 4.00 of the shared outstanding-risk ceiling
+was available after the management review. Held risk was zero. The assessment
+total was USD 0.024 and recorded spending remained USD 0.907788505. The
+historical Tavily request accounts for USD 0.008 of the assessment. Its actual
+dollar cost remains unknown. The [recovery record](automatic-model-recovery.md#exhausted-checks-and-seven-day-accounting-follow-up)
+covers both migration windows and the independent financial readback.
+
+**November 19, 22:55 UTC.** On SC57, the audited operator transaction raised the
 shared outstanding-risk ceiling from USD 2 to USD 4. An independent read at
 22:55:36 UTC matched the configuration receipt and its prior fingerprint.
 Outstanding reservations were USD 0.008, leaving USD 3.992 of that ceiling
