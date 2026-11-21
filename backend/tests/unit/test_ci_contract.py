@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from copy import deepcopy
 from itertools import combinations
 from pathlib import Path
@@ -21,6 +22,8 @@ from tools.verification.ci_contract import (
     changed_paths,
     check_steps,
     classify,
+    job_scope,
+    main,
     verify_jobs,
 )
 
@@ -421,7 +424,57 @@ def test_domain_gate_uses_only_its_own_real_steps(
         check_steps(steps, "success", domain)
 
 
+def test_green_backend_can_be_reused_for_full_frontend_after_scoped_push() -> None:
+    base = classify(["backend/tool.py"])
+    assert base == {"mode": "business", "frontend": "none", "extension": "false"}
+    assert job_scope(base, "backend", 2) == job_scope(base, "frontend", 1) == base
+    expanded = job_scope(base, "frontend", 2)
+    assert expanded == classify(None)
+    steps = results()
+    steps["scope"]["outputs"] = expanded
+    required = check_steps(steps, "success", "frontend")
+    assert "protected_build" in required and "extension_tests" in required
+    steps["bundle"] = {"outcome": "skipped", "conclusion": "skipped"}
+    with pytest.raises(ValueError, match="bundle"):
+        check_steps(steps, "success", "frontend")
+    docs = classify(["docs/note.md"])
+    assert job_scope(docs, "frontend", 2) == docs
+    assert (
+        job_scope(classify(["frontend/src/reportWorkflow.tsx"]), "frontend", 2)
+        == expanded
+    )
+    with pytest.raises(ValueError):
+        job_scope(base, "backend", 0)
+
+
+def test_frontend_supplement_receipt_matches_saved_backend(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    sha = "a" * 40
+    base = classify(["backend/tool.py"])
+    monkeypatch.setattr(sys, "argv", ["ci_contract", "gate"])
+    monkeypatch.setenv("GITHUB_SHA", sha)
+    monkeypatch.setenv("CI_JOB_STATUS", "success")
+    jobs = {}
+    for domain, attempt in (("backend", 1), ("frontend", 2)):
+        steps = results(["backend/tool.py"] if domain == "backend" else None)
+        selected = job_scope(base, domain, attempt)
+        selected.update(
+            base_frontend=base["frontend"], base_extension=base["extension"]
+        )
+        steps["scope"]["outputs"] = selected
+        destination = tmp_path / domain
+        monkeypatch.setenv("CI_DOMAIN", domain)
+        monkeypatch.setenv("CI_STEPS_JSON", json.dumps(steps))
+        monkeypatch.setenv("GITHUB_OUTPUT", str(destination))
+        main()
+        proof = destination.read_text(encoding="utf-8").strip().removeprefix("proof=")
+        jobs[domain] = {"result": "success", "outputs": {"proof": proof}}
+    verify_jobs(jobs, sha)
+
+
 def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
+    # A missing sibling check invalidates the whole run.
     sha = "a" * 40
     proof = sha + ":business:all:true"
     good = {"result": "success", "outputs": {"proof": proof}}

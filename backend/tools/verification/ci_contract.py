@@ -177,8 +177,18 @@ def check_steps(
     return required
 
 
+def job_scope(base: Mapping[str, str], domain: str, attempt: int) -> dict[str, str]:
+    """An explicitly rerun business frontend job covers previously excluded suites."""
+    if domain not in {"backend", "frontend"} or attempt < 1:
+        raise ValueError("Invalid GitHub job or run attempt.")
+    selected = dict(base)
+    if domain == "frontend" and attempt > 1 and base["mode"] == "business":
+        selected.update(frontend="all", extension="true")
+    return selected
+
+
 def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
-    """Both domains must attest to this event and the same complete-push scope."""
+    """Each leg must report the same original push scope and exact event SHA."""
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Invalid event SHA.")
     proofs = []
@@ -213,8 +223,8 @@ def main() -> None:
             (
                 os.environ["GITHUB_SHA"],
                 scope["mode"],
-                scope["frontend"],
-                scope["extension"],
+                scope["base_frontend"],
+                scope["base_extension"],
             )
         )
         with Path(os.environ["GITHUB_OUTPUT"]).open(
@@ -245,7 +255,11 @@ def main() -> None:
             paths = changed_paths(root, before, head)
     elif event_name != "workflow_dispatch":
         raise ValueError("Unsupported CI event.")
-    scope = classify(paths)
+    base = classify(paths)
+    scope = job_scope(
+        base, os.environ["GITHUB_JOB"], int(os.environ["GITHUB_RUN_ATTEMPT"])
+    )
+    scope.update(base_frontend=base["frontend"], base_extension=base["extension"])
     with Path(os.environ["GITHUB_OUTPUT"]).open(
         "a", encoding="utf-8", newline="\n"
     ) as stream:

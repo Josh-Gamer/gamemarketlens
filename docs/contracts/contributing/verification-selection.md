@@ -70,10 +70,31 @@ build could only start after the backend and CLI finished. Use independent backe
 and frontend/extension jobs on the existing standard Linux runners. Each classifies
 the complete push against its event SHA and checks the outcome and conclusion of
 each of its own steps. The final required check compares both results and their
-commit and scope. Use GitHub's failed-job rerun on that same run for a transient
-failure. A changed commit needs its own checks. For pytest, measure startup,
-collection and the slowest test phases and modules in the full run before deciding
-whether a second backend runner would justify its setup cost.
+commit and original push scope. For a transient failure use GitHub's failed-job
+rerun. If backend passed and frontend was scoped out, rerun **Frontend and
+extension checks** on that original business run. From attempt two, that job
+runs the full frontend and extension suites and both builds. Its dependent final
+check reuses the successful backend result on the identical SHA. A new commit
+needs its own checks. For pytest, measure startup,
+collection, test phases and module durations in the full run.
+
+[CI965](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44896723875)
+passed 21,325 backend cases with six skips. Startup to session took 4.47 s,
+collection 35.19 s, fixture setup 25.27 s, calls 1,446.50 s and teardown 2.85 s.
+The longest calls were the large mixed-report reopen (21.17 s), the real-clock
+source wait (21.05 s) and the large strategy evidence reopen (17.61 s).
+The slowest module took 64.38 s and the top twenty accounted for 33.7% of
+reported test-phase time. The frontend/extension job completed in 6 min 8 s
+while backend ran. CI962 and CI963 on the identical predecessor SHA reported
+18 min 16 s and 21 min 3 s of pytest time, illustrating runner variation.
+
+Two module-balanced backend groups warrant a bounded trial. An ideal even split
+of CI965's 1,474.62 s of phase time plus observed startup and collection gives
+about 13 minutes per group before installation, scheduling, imbalance and
+gating. This is an estimate. Compare a disjoint, exhaustive node-ID manifest
+with the serial collection, include root and integration tests, and preserve
+provider isolation, both type checks and the standalone CLI. No backend
+sharding or additional paid runner has been adopted.
 
 Once the coherent batch passes focused checks, commit/push through the approved
 delivery contract and await the real required CI. Failures still require diagnosis
