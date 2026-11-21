@@ -19,7 +19,10 @@ from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_product_extension import extension_request_id
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
-from game_market_intel.api.request_diagnostics import diagnostic_result_failure
+from game_market_intel.api.request_diagnostics import (
+    diagnostic_result_failure,
+    diagnostic_stage,
+)
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -209,8 +212,14 @@ def _strategy(
             canonical = runtime.reports.read(owner, report_id).report_json_bytes
             return StrategyView(canonical, None, None, None)
 
-        view = read(context.user_id)
-        if execution is not None:
+        if execution is None:
+            # Pin the owner's original. Only the release read consumes the analysis.
+            diagnostic_stage("strategy_original_read")
+            original = runtime.reports.read(
+                context.user_id, report_id
+            ).report_json_bytes
+        else:
+            read(context.user_id)
             if (
                 strategy is None
                 or isinstance(execution.request, CompetitionRequest)
@@ -229,8 +238,11 @@ def _strategy(
             except StrategyExecutionFailed as error:
                 diagnostic_result_failure(error)
                 view = read(context.user_id)  # Reconcile without repeating a call.
+            original = view.original
         if cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
+        if execution is None:
+            diagnostic_stage("strategy_session_recheck")
         current = authorize(False)
         if isinstance(current, Response):
             return current
@@ -241,9 +253,13 @@ def _strategy(
             or current.policy_version != context.policy_version
         ):
             return safe_report_error(401, "authentication_required", clear=True)
+        if execution is None:
+            diagnostic_stage("strategy_validated_read")
         final = read(current.user_id)
+        if execution is None:
+            diagnostic_stage("strategy_release")
         if (
-            final.original != view.original
+            final.original != original
             or (expected_original is not None and final.original != expected_original)
             or cancelled.is_set()
         ):

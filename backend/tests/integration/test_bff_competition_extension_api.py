@@ -162,7 +162,17 @@ def test_http_auth_csrf_idempotency_b_dispatch_and_cross_owner(
             assert memory.competition.execute.await_count == 1
             assert memory.completion.finish.call_count == 1
             assert memory.requests.close_unfinished.call_count == 1
+            owned_read = await client.get(path, headers=SAME_ORIGIN)
+            assert owned_read.status_code == 200
+            secure(owned_read)
+            assert (
+                owned_read.json()["data"]["original_sha256"]
+                == hashlib.sha256(detail.report_json_bytes).hexdigest()
+            )
             _, other_csrf = await signed_in(client, provider, "synthetic-b")
+            foreign_read = await client.get(path, headers=SAME_ORIGIN)
+            assert foreign_read.status_code == 404
+            secure(foreign_read)
             other = await client.post(
                 path, json=raw, headers={**headers, "X-GMI-CSRF": other_csrf}
             )

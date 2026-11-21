@@ -50,7 +50,16 @@ _ID = re.compile(
     rb"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 )
 _PHASES = frozenset(
-    {"request", "visual_configuration", "visual_preparation", "visual_release"}
+    {
+        "request",
+        "visual_configuration",
+        "visual_preparation",
+        "visual_release",
+        "strategy_original_read",
+        "strategy_session_recheck",
+        "strategy_validated_read",
+        "strategy_release",
+    }
 )
 _current: ContextVar[RequestTrace | None] = ContextVar(
     "gmi_request_trace", default=None

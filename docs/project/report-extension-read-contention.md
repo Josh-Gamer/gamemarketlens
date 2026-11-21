@@ -5,6 +5,33 @@ Baseline2651dd6a3fbd6b460b34a0c8c2cd7e94e696338a; branch
 codex/report-extension-read-snapshots. The [handoff](../../PROJECT_HANDOFF.md)
 owns delivery, actual CI and deployment status. This record grants no live window.
 
+## November 21 saved strategy first read
+
+On the hosted v37 build, B's first Library open of the saved Celeste report
+previously reached the browser's 30-second strategy deadline and left PDF
+unavailable. A read-only reload recovered the analysis and enabled the export.
+For the two original diagnostic IDs, Render logged HTTP 200 and completed the
+application sends at 10.276 seconds (strategy) and 2.788 seconds (image status).
+Neither request recorded application cancellation. Browser phase events for
+those IDs were unavailable. The point at which the browser lost its deadline
+remains unknown. On a later Library open and reload, Render completed strategy
+sends at 8.714 and 10.415 seconds. Chrome received their headers at 9.134 and
+15.055 seconds and finished their bodies another 0.172 and 0.293 seconds later.
+
+The GET read an entire saved strategy twice. Only the original report bytes
+from the first read were used. It now pins those bytes with the owner's active
+report read, reconfirms the session and validates the complete current strategy
+once before release. The final original, version binding, referenced reports,
+custody and no-store response checks still apply. Four content-free timing
+markers distinguish the original read, session recheck, validated read and
+release. Execution retains its pre-dispatch validation and reconciliation.
+
+Six alternating pairs on the same synthetic report returned byte-identical
+responses. Median handler time went from 29.46 to 19.63 ms with in-memory
+storage and synthetic authentication. The two original regression failures
+and paired timings are retained under `saved-strategy-reopen-20261121`.
+Production database and network latency require a separate hosted observation.
+
 ## Attempt10: saved results, unsuccessful browser acceptance
 
 The separately approved three-account attempt used the primary account, original

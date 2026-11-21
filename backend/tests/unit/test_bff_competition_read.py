@@ -145,6 +145,10 @@ def runtime(saved: ModelOwner) -> Mock:
         lambda _: unit(saved), clock=lambda: saved.clock
     )
     result.strategy.service.available_plan = Mock(return_value=None)
+    result.strategy.service.read = Mock(wraps=result.strategy.service.read)
+    result.reports.read.return_value = SimpleNamespace(
+        report_json_bytes=saved.originals[saved.current.report_id]
+    )
     result.strategy.news = None
     result.pdf_clock.return_value = saved.clock
     return result
@@ -166,10 +170,13 @@ def test_bff_returns_v2_with_current_custody_check_and_no_execution(
     assert data["execution_available"] is False
     calls = owner.authentication.session.current_session.resolve.call_args_list
     assert [call.kwargs["business_activity"] for call in calls] == [True, False]
+    expected = (saved.operation.owner, saved.current.report_id)
+    owner.reports.read.assert_called_once_with(*expected)
+    owner.strategy.service.read.assert_called_once_with(*expected)
     owner.strategy.execute.assert_not_called()
 
 
-@pytest.mark.parametrize("change", ["session", "denied", "retention"])
+@pytest.mark.parametrize("change", ["session", "denied", "retention", "original"])
 def test_bff_rechecks_authorization_and_retention_before_release(
     saved: ModelOwner, change: str
 ) -> None:
@@ -186,7 +193,12 @@ def test_bff_rechecks_authorization_and_retention_before_release(
         )
     )
     expected = 401
-    if change == "retention":
+    if change == "original":
+        owner.reports.read.return_value = SimpleNamespace(
+            report_json_bytes=b"earlier authorized original"
+        )
+        expected = 503
+    elif change == "retention":
         owner.pdf_clock.return_value = saved.current.plan.profiles[0].retention_until
         expected = 503
     else:
@@ -199,6 +211,8 @@ def test_bff_rechecks_authorization_and_retention_before_release(
             owner, Mock(), saved.current.report_id, None, threading.Event()
         )
     assert response.status_code == expected
+    if change in {"session", "denied"}:
+        owner.strategy.service.read.assert_not_called()
     assert b"strategy-reader-v2" not in bytes(response.body)
     owner.strategy.execute.assert_not_called()
 
