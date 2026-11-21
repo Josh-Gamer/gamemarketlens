@@ -101,6 +101,7 @@ as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 | Capability | Current requested / retained state | Report use and adoption decision | Incremental constraints / unknowns |
 | --- | --- | --- | --- |
 | IGDB profile and B | Existing summaries/storyline, genres/modes/themes/perspectives, platforms, companies/release details; B similar-games/update time are retained as permitted. | Reuse for positioning, experience, comparator rationale and portfolio context. | Marketing/product metadata is not observed player experience; preserve per-field permission and source binding. |
+| IGDB official website | A bounded lookup for Celeste (IGDB 26226) returned 14 website relations, including one with the current type `Official Website`. The readback did not establish the URL scheme or the relation's game binding. [IGDB website schema](https://api-docs.igdb.com/#website) | Candidate for new reports when the saved Wikidata record supplies no usable official host. No IGDB field currently authorizes a Tavily search. | Offline adoption requires an exact game match, a single eligible HTTPS host, source-use permission and matching application/database checks. |
 | IGDB multiplayer_modes | The explicit v2 query and protected worker have isolated coverage. Three-language Web/PDF fixtures cover platform tables. The [saved B report](#november-14-completed-b-report-and-saved-content) shows a real record with unspecified platform. | Adopt explicit game/platform, campaign/LAN/local/online co-op, drop-in, offline/online split-screen and separate player ceilings from the [official schema](https://api-docs.igdb.com/#multiplayer-mode). A platform table will answer how and with whom a game can be played; it cannot establish mechanics or content volume. | Bound to64 relations/64KiB; preserve source positions and unknown/false/zero separately and exclude contradictory rows without dropping independent evidence. Dense escaped input proved the old256KiB parser too small, so explicit v2 parsing now uses the already planned512KiB transport cap; old queries stay256KiB. Games-query expansion adds no request or model stage. That saved record does not verify a named-platform multiplayer comparison. |
 | IGDB game_time_to_beats | Documentation evaluated October30; no request, retained sample or runtime implementation. | Defer new collection in this C batch; the [bounded decision below](#october30-completion-time-decision) specifies a useful target-only table and its reconsideration conditions. | A separate endpoint is required; total submissions are not per-mode samples. Platform, edition, observation period and dispersion are unspecified. Do not substitute Gamalytic played time or infer content volume. |
 | IGDB language_supports | Explicit query/authority, shared scheduling, SQL custody, semantic generation, protected reopening and bounded full-worker recovery have offline evidence. | Three-language Web/PDF fixtures and 100%/200% browser checks cover the layout. The [saved B PDF](#november-14-completed-b-report-and-saved-content) shows geographic estimates beside the separately sourced language listings. | Explicit type names and game-level scope only; missing fields are unknown, not unsupported. Preserve old query/snapshot bytes and current-purpose checks. |
@@ -112,8 +113,8 @@ as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 | ITAD internal/personal operations | Independent hltb/players/reviews/wsgf routes marked Internal; personal collection/sync/OAuth writes are outside this expansion. | Defer; do not probe around permissions. Public info fields and Internal endpoints are separate questions. | Documentation listing is not key entitlement; no personal-account write scope. |
 | OpenCritic | The reader and PDF show the first and last recorded publication dates among all retained reviews and the dated count out of the saved sample. The supplier update and retrieval times are separate. Scores, platforms and linked excerpts retain their existing evidence. | Reuse this dated sample when reading high and low scores. A change in critical reception over time would require comparable samples across periods. | Score-ordered pages describe a bounded selection. Neither review publication dates nor page order establish population trends or market share. New sampling orders require compatibility checks before adoption. |
 | Wikidata | Independent identity/alias and bounded profile evidence. | Retain necessary matching and supported background. | Identity alone is not substantive report evidence; deduplication must not remove independent verification. |
-| Steam News | Candidate C retains permitted official events, exact dates and source outcomes; production C is inactive. | Reuse the implemented independent saved-event reader and source-failure isolation for the operating timeline. | Wire compatibility is distinct from C product adoption; unknown/missing events are not evidence of no activity. |
-| Tavily | Bounded target discovery/extraction, one-use transport and saved Wikidata host selection have offline boundary evidence; exact SC47 application admission also passes in isolation. The November 4 trial dispatched one search with an invalid-content projection. Its [historical reservation disposition](runtime-baseline.md) is separate from acceptance of usable official web material. | Discover attributable official updates and developer explanations. Search snippets/generated answers remain discovery only. | The completed November 14 B report contains no Tavily acquisition. Applicable rights, attributable content and saved reading still require evidence for this path. Host inclusion alone establishes neither authorship nor relevance. |
+| Steam News | The [November 14 B report](#november-14-completed-b-report-and-saved-content) contains reported and planned events identified by game. They can be reopened and read in the saved PDF. | Use the dated Steam announcements for the operating timeline. | Coverage depends on the games, publication window and excerpts retained. A gap in the timeline leaves activity unknown. |
+| Tavily | The November 4 search returned material the projection rejected. In the [November 5 B request](#source-wait-recovery--november5), search and extraction finished and three page excerpts were saved. | Reviewed, attributable official-page content still needs verification in a completed report, on the Web and in the PDF. Search snippets serve only to select pages. | The November 5 task stopped before event review. The completed November 14 B request had no Tavily collection. Host selection alone cannot establish authorship or relevance. |
 | Gamalytic Starter | Purchased Starter; the retained14-request probe had6 success/8 Pro-only403. Three details, bounded list/stats and one header-path history succeeded. Candidate SC46 retains four qualified detail estimates and short descriptions with independent Web/PDF reading, exact evidence and source-failure isolation; the commercial reader has offline tests, PDF inspection and Chrome 100%/200% acceptance. The [completed B request](#november-14-completed-b-report-and-saved-content) supplies matching production receipts and actual PDF content for the target and three comparison games. | Scale, playtime and country estimates are readable alongside the separate language listings. Eligible overlap metadata, qualified short-description fallback in the full workflow and static assets still need their applicable integration/acceptance. Evaluate upgrades against the final request demand and useful capability gaps; do not trim necessary evidence merely to fit Starter. | Unverified currency is withheld from monetary display. Preserve separate sales/players/owners/played-time semantics; refunds/netness, overlap denominator and historical intervals remain unknown. Description samples207–268characters are not full mechanics. playtimeData=true is Boolean;366history entries do not prove continuity/completeness. |
 | Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Place useful, nonrepetitive assets naturally in summary, experience and comparison. Generalize provider binding where justified. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
 
@@ -2693,10 +2694,14 @@ selected details, Korean text, chapter images and chart axes passed. This closes
 the saved-PDF follow-up, without assigning a cause to the two earlier503s or
 increasing renderer limits. Evidence: pdf-font-followup/hosted-1454-20261105.
 
-The bounded ordinary-B request e34cf58d-8142-40ad-9feb-bc28164518ec saved
-report-f52c0329f455 at00:03:09.810UTC. Its retained source records were completed
-at00:03:30–31. An accounting wait opened00:03:31.936, with its original
-00:33:31.936 deadline. At00:11:57 it entered awaiting_auth; the same valid B
+Ordinary B's request e34cf58d-8142-40ad-9feb-bc28164518ec saved
+report-f52c0329f455 at 00:03:09.810 UTC. Search retained four candidates and
+omitted one. Extraction saved three excerpts by 00:03:31 UTC. One retained
+4,000 of 36,543 characters. The other two each retained 797 characters and
+had the same digest. Both operations matched the final accounting records by
+operation ID. The records establish collection and storage. They leave the
+pages' attribution, relevance and publication in a reviewed report unverified.
+The accounting wait opened at 00:03:31.936 with a deadline of 00:33:31.936. At00:11:57 it entered awaiting_auth; the same valid B
 session resumed through the normal existing-request action at00:21:23.
 Independent Logs lookup3 matched search1/extract0 credits at00:21:34, and closed
 the wait ready without repeating collection. A fresh worker claimed00:21:35.333
@@ -3551,9 +3556,12 @@ labels unknown regional denominators, and shows game-level language support.
 Its play-mode table distinguishes an unspecified platform, an explicit
 negative and an unreported limit. Reported and planned events identify their
 respective games. The saved original labels Wikidata missing with
-`transient_rate_limit`. This request recorded no Tavily acquisition. Hosted
-official-web content still needs separate evidence. Retain the earlier failed
-requests and their independent accounting.
+`transient_rate_limit`. This request recorded no Tavily acquisition. The
+original wire response for this report is unknown. On November 21 UTC, one
+later anonymous lookup of the same Wikidata QID returned HTTP 200 with
+`maxlag` and a retry hint. The current adapter classified it as an upstream
+failure. The [November 5 request](#source-wait-recovery--november5) supplies
+separate collection and accounting evidence.
 
 In the downloaded v36 PDF, Jump King ends page 9 and its country table starts
 on page 10. Page 8 repeats the language columns without naming the game. The
@@ -3568,8 +3576,11 @@ Jump King and all ten country rows; pages 8 and 11 identify the games on the
 language continuations. All 613 internal links resolve, and the same three
 pages contain images. Page 9 starts a separate language table whose game
 (Momodora) is named only on the preceding page.
-The v38 template includes the game name in the first language table heading as
-well as its continuations. The original saved report remains available.
+After CI976 and automatic deployment of 4bb5abf0, B reopened this saved
+report and exported the v38 PDF. The first language table names its game as
+well as its continuations. The download retains all 613 internal links, 138
+external links and images on pages 1, 13 and 15 across 67 pages. The export
+used the existing report and translation.
 
 A later PDF export of the same B Celeste revision returned 503 after the saved
 publication decoded. The original HTTP trace did not include a child exception.

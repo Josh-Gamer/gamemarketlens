@@ -717,10 +717,13 @@ translation, renewal and cancellation evidence for per-request execution and sav
 safety judgments; unknown causes and successful later samples are not substitutes.
 No extra optimization or consecutive paid retries; keep controls unchanged.
 Reuse the [completed B Celeste request and matching saved PDF](docs/project/report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content)
-for normal-generation, accounting and actual-content evidence. Its official-web
-acquisition was not exercised. The hosted v37 saved export passed the pagination
-check (67 pages, 613 resolved internal links, images on three pages). The first
-open reached the strategy deadline before PDF became available on reload. The
+for normal generation, accounting and reader checks. That request had no
+official-web collection. An [earlier B request](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5)
+saved page excerpts and stopped before review. A completed report showing reviewed
+official-page content on the Web and in its PDF is still needed.
+The hosted v37 and v38 exports from the same saved report each have 67 pages,
+613 resolved internal links and images on three pages. On v37 the first open
+reached the strategy deadline, and reloading made the export available. The
 [saved strategy read](docs/project/report-extension-read-contention.md#november-21-saved-strategy-first-read)
 removed a redundant validation. After CI975 and automatic deployment, the same
 report's first open retrieved strategy in 8.158s (6.735s server), showed both
