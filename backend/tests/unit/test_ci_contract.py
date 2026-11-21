@@ -21,6 +21,7 @@ from tools.verification.ci_contract import (
     changed_paths,
     check_steps,
     classify,
+    verify_jobs,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -401,7 +402,47 @@ def test_complete_success_docs_exception_and_cancelled_job() -> None:
         check_steps(tampered, "success")
 
 
+@pytest.mark.parametrize("domain", ["backend", "frontend"])
+@pytest.mark.parametrize(
+    "paths",
+    [None, ["docs/note.md"], ["backend/tool.py"], ["frontend/src/reportWorkflow.tsx"]],
+)
+def test_domain_gate_uses_only_its_own_real_steps(
+    domain: str, paths: list[str] | None
+) -> None:
+    owned = (
+        BACKEND_STEPS if domain == "backend" else (*FRONTEND_STEPS, *EXTENSION_STEPS)
+    )
+    complete = results(paths)
+    steps = {name: complete[name] for name in ("checkout", "scope", *owned)}
+    check_steps(steps, "success", domain)
+    del steps[owned[-1]]
+    with pytest.raises(ValueError, match="missing result"):
+        check_steps(steps, "success", domain)
+
+
+def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
+    sha = "a" * 40
+    proof = sha + ":business:all:true"
+    good = {"result": "success", "outputs": {"proof": proof}}
+    verify_jobs({"backend": good, "frontend": good}, sha)
+    for invalid in (
+        {},
+        {"result": "skipped", "outputs": {"proof": proof}},
+        {"result": "cancelled", "outputs": {"proof": proof}},
+        {"result": "failure", "outputs": {"proof": proof}},
+        {"result": "success", "outputs": {}},
+        {"result": "success", "outputs": {"proof": "b" * 40 + ":business:all:true"}},
+        {"result": "success", "outputs": {"proof": sha + ":docs:none:false"}},
+    ):
+        with pytest.raises(ValueError):
+            verify_jobs({"backend": good, "frontend": invalid}, sha)
+        with pytest.raises(ValueError):
+            verify_jobs({"backend": invalid, "frontend": good}, sha)
+
+
 def test_workflow_and_render_have_one_matching_gate_contract() -> None:
+    # A separate final check is still the deployment contract.
     assert DOCUMENT_PATHS == (
         "AGENTS.md",
         "PROJECT_HANDOFF.md",
@@ -426,6 +467,8 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         "offline_cli",
     )
     assert FRONTEND_STEPS == (
+        "web_python",
+        "bundle_install",
         "build_node",
         "frontend_install",
         "frontend_typecheck",
@@ -439,40 +482,62 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     render = json.loads((ROOT / "render.yaml").read_text(encoding="utf-8"))
     assert workflow["on"] == {"push": {"branches": ["main"]}, "workflow_dispatch": {}}
     assert workflow["permissions"] == {"contents": "read"}
-    assert set(workflow["jobs"]) == {"verify"}
-    job = workflow["jobs"]["verify"]
-    assert job["runs-on"] == "ubuntu-24.04"
-    assert job["timeout-minutes"] == 45
-    assert "if" not in job and "continue-on-error" not in job
-    steps = job["steps"]
-    assert [s["id"] for s in steps] == [
-        "checkout",
-        "scope",
-        *BUSINESS_STEPS,
-        *EXTENSION_STEPS,
-        "gate",
-    ]
-    assert steps[0]["with"] == {"fetch-depth": 0, "persist-credentials": False}
-    assert steps[-1]["if"] == "${{ always() }}"
-    for step in steps:
-        assert "continue-on-error" not in step
-        assert "|| true" not in step.get("run", "")
-        if step["id"] in FRONTEND_STEPS:
-            assert step["if"] == (
-                "${{ steps.scope.outputs.mode == 'business' "
-                "&& steps.scope.outputs.frontend != 'none' }}"
-            )
-        elif step["id"] in BUSINESS_STEPS:
-            assert step["if"] == "${{ steps.scope.outputs.mode == 'business' }}"
-        elif step["id"] in EXTENSION_STEPS:
-            assert step["if"] == (
-                "${{ steps.scope.outputs.mode == 'business' "
-                "&& steps.scope.outputs.extension == 'true' }}"
-            )
-        if "uses" in step:
-            assert re.fullmatch(
-                r"actions/(checkout|setup-python|setup-node)@[0-9a-f]{40}", step["uses"]
-            )
+    jobs = workflow["jobs"]
+    assert set(jobs) == {"backend", "frontend", "verify"}
+    final = jobs["verify"]
+    assert final["name"] == "Required offline checks"
+    assert final["needs"] == ["backend", "frontend"]
+    assert final["if"] == "${{ always() }}"
+    assert final["steps"][-1]["run"].endswith("ci_contract verify-jobs")
+    assert final["steps"][-1]["env"] == {"CI_NEEDS_JSON": "${{ toJSON(needs) }}"}
+    for domain, owned in (
+        ("backend", BACKEND_STEPS),
+        ("frontend", (*FRONTEND_STEPS, *EXTENSION_STEPS)),
+    ):
+        job = jobs[domain]
+        assert job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == 45
+        assert "if" not in job and "needs" not in job
+        assert "continue-on-error" not in job
+        assert job["outputs"] == {"proof": "${{ steps.gate.outputs.proof }}"}
+        steps = job["steps"]
+        assert [s["id"] for s in steps] == ["checkout", "scope", *owned, "gate"]
+        assert steps[0]["with"] == {"fetch-depth": 0, "persist-credentials": False}
+        assert steps[1]["run"].endswith("ci_contract scope")
+        assert steps[-1]["if"] == "${{ always() }}"
+        assert steps[-1]["run"].endswith("ci_contract gate")
+        assert steps[-1]["env"]["CI_DOMAIN"] == domain
+        assert steps[-1]["env"]["CI_JOB_STATUS"] == "${{ job.status }}"
+        assert steps[-1]["env"]["CI_STEPS_JSON"] == "${{ toJSON(steps) }}"
+        for step in steps:
+            if step["id"] in FRONTEND_STEPS:
+                assert step["if"] == (
+                    "${{ steps.scope.outputs.mode == 'business' "
+                    "&& steps.scope.outputs.frontend != 'none' }}"
+                )
+            elif step["id"] in BACKEND_STEPS:
+                assert step["if"] == "${{ steps.scope.outputs.mode == 'business' }}"
+            elif step["id"] in EXTENSION_STEPS:
+                assert step["if"] == (
+                    "${{ steps.scope.outputs.mode == 'business' "
+                    "&& steps.scope.outputs.extension == 'true' }}"
+                )
+    for job in jobs.values():
+        assert "continue-on-error" not in job
+        for step in job["steps"]:
+            assert "continue-on-error" not in step
+            assert "|| true" not in step.get("run", "")
+            if "uses" in step:
+                assert re.fullmatch(
+                    r"actions/(checkout|setup-python|setup-node)@[0-9a-f]{40}",
+                    step["uses"],
+                )
+    backend = {s["id"]: s for s in jobs["backend"]["steps"]}
+    assert (
+        "ci_pytest_profile --durations=25 --basetemp" in backend["backend_tests"]["run"]
+    )
+    frontend = {s["id"]: s for s in jobs["frontend"]["steps"]}
+    assert "steps.web_python.outputs.python-path" in frontend["bundle"]["run"]
+    assert "load_protected_bundle" in frontend["bundle"]["run"]
     service = render["services"][0]
     assert len(render["services"]) == 1
     assert service["autoDeployTrigger"] in {"off", "checksPass"}

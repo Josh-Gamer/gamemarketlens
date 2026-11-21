@@ -15,21 +15,24 @@
     "group": "gmi-ci-${{ github.ref }}",
     "cancel-in-progress": false
   },
+  "defaults": {
+    "run": {
+      "shell": "bash",
+      "working-directory": "backend"
+    }
+  },
+  "env": {
+    "PYTHONNOUSERSITE": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUTF8": "1"
+  },
   "jobs": {
-    "verify": {
-      "name": "Required offline checks",
+    "backend": {
+      "name": "Backend offline checks",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
-      "defaults": {
-        "run": {
-          "shell": "bash",
-          "working-directory": "backend"
-        }
-      },
-      "env": {
-        "PYTHONNOUSERSITE": "1",
-        "PYTHONDONTWRITEBYTECODE": "1",
-        "PYTHONUTF8": "1"
+      "outputs": {
+        "proof": "${{ steps.gate.outputs.proof }}"
       },
       "steps": [
         {
@@ -106,7 +109,7 @@
           "id": "backend_tests",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m pytest --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
         },
         {
           "name": "Canonical formal-report offline CLI",
@@ -114,6 +117,59 @@
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
           "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.offline_cli_smoke --output-root \"$RUNNER_TEMP/gmi-test-$(cat /proc/sys/kernel/random/uuid)\""
+        },
+        {
+          "name": "Verify required backend steps",
+          "id": "gate",
+          "if": "${{ always() }}",
+          "working-directory": "backend",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract gate",
+          "env": {
+            "CI_STEPS_JSON": "${{ toJSON(steps) }}",
+            "CI_JOB_STATUS": "${{ job.status }}",
+            "CI_DOMAIN": "backend"
+          }
+        }
+      ]
+    },
+    "frontend": {
+      "name": "Frontend and extension checks",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 45,
+      "outputs": {
+        "proof": "${{ steps.gate.outputs.proof }}"
+      },
+      "steps": [
+        {
+          "name": "Checkout exact event commit",
+          "id": "checkout",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Classify complete push",
+          "id": "scope",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract scope"
+        },
+        {
+          "name": "Set up Python for the production bundle loader",
+          "id": "web_python",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
+          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "with": {
+            "python-version": "3.13.11",
+            "architecture": "x64"
+          }
+        },
+        {
+          "name": "Install production bundle loader dependencies",
+          "id": "bundle_install",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.web_python.outputs.python-path }}\" -m pip install -e .\n\"${{ steps.web_python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Set up Node 24.21.0 LTS for frontend and extension",
@@ -165,7 +221,7 @@
           "id": "bundle",
           "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" - <<'PY'\nimport json\nfrom pathlib import Path\nfrom game_market_intel.api.web_bundle import load_protected_bundle\nbundle = load_protected_bundle(Path(\"../frontend/dist\").resolve())\nprint(json.dumps({name: {\"bytes\": len(item.content), \"sha256\": item.sha256} for name, item in bundle.items()}, sort_keys=True))\nPY"
+          "run": "\"${{ steps.web_python.outputs.python-path }}\" - <<'PY'\nimport json\nfrom pathlib import Path\nfrom game_market_intel.api.web_bundle import load_protected_bundle\nbundle = load_protected_bundle(Path(\"../frontend/dist\").resolve())\nprint(json.dumps({name: {\"bytes\": len(item.content), \"sha256\": item.sha256} for name, item in bundle.items()}, sort_keys=True))\nPY"
         },
         {
           "name": "Install locked extension dependencies",
@@ -196,14 +252,44 @@
           "run": "npm run build"
         },
         {
-          "name": "Verify every required step actually succeeded",
+          "name": "Verify required frontend steps",
           "id": "gate",
           "if": "${{ always() }}",
           "working-directory": "backend",
           "run": "/usr/bin/python3 -m tools.verification.ci_contract gate",
           "env": {
             "CI_STEPS_JSON": "${{ toJSON(steps) }}",
-            "CI_JOB_STATUS": "${{ job.status }}"
+            "CI_JOB_STATUS": "${{ job.status }}",
+            "CI_DOMAIN": "frontend"
+          }
+        }
+      ]
+    },
+    "verify": {
+      "name": "Required offline checks",
+      "needs": [
+        "backend",
+        "frontend"
+      ],
+      "if": "${{ always() }}",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 5,
+      "steps": [
+        {
+          "name": "Checkout the event verifier",
+          "id": "checkout",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "fetch-depth": 1,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Require both domains on the exact commit and scope",
+          "id": "gate",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract verify-jobs",
+          "env": {
+            "CI_NEEDS_JSON": "${{ toJSON(needs) }}"
           }
         }
       ]

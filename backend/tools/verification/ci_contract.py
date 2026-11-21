@@ -29,6 +29,8 @@ BACKEND_STEPS = (
     "offline_cli",
 )
 FRONTEND_STEPS = (
+    "web_python",
+    "bundle_install",
     "build_node",
     "frontend_install",
     "frontend_typecheck",
@@ -117,7 +119,9 @@ def changed_paths(root: Path, before: str, head: str) -> list[str]:
     ]
 
 
-def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
+def check_steps(
+    steps: Mapping[str, object], job_status: str, domain: str = "all"
+) -> list[str]:
     """Reject failure, cancellation, neutral, skipped or missing required work."""
     if job_status != "success":
         raise ValueError("The job was not successful before the final gate.")
@@ -153,7 +157,17 @@ def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
             excluded.extend(EXTENSION_STEPS)
     else:
         raise ValueError("Invalid business scope.")
-    for name in required + excluded:
+    if domain == "backend":
+        owned = {"checkout", "scope", *BACKEND_STEPS}
+    elif domain == "frontend":
+        owned = {"checkout", "scope", *FRONTEND_STEPS, *EXTENSION_STEPS}
+    elif domain == "all":
+        owned = {"checkout", "scope", *BUSINESS_STEPS, *EXTENSION_STEPS}
+    else:
+        raise ValueError("Unknown CI job domain.")
+    required = [name for name in required if name in owned]
+    excluded = [name for name in excluded if name in owned]
+    for name in (*required, *excluded):
         result = steps.get(name)
         expected = "success" if name in required else "skipped"
         if not isinstance(result, dict) or any(
@@ -163,14 +177,51 @@ def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
     return required
 
 
+def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
+    """Both domains must attest to this event and the same complete-push scope."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid event SHA.")
+    proofs = []
+    for name in ("backend", "frontend"):
+        job = jobs.get(name)
+        if not isinstance(job, dict) or job.get("result") != "success":
+            raise ValueError(f"Missing or unsuccessful {name} checks.")
+        outputs = job.get("outputs")
+        proof = outputs.get("proof") if isinstance(outputs, dict) else None
+        if not isinstance(proof, str) or not proof.startswith(sha + ":"):
+            raise ValueError(f"Missing or stale {name} check receipt.")
+        proofs.append(proof)
+    if proofs[0] != proofs[1]:
+        raise ValueError("Backend and frontend classified different scopes.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("scope", "gate"))
+    parser.add_argument("command", choices=("scope", "gate", "verify-jobs"))
     command = parser.parse_args().command
+    if command == "verify-jobs":
+        verify_jobs(json.loads(os.environ["CI_NEEDS_JSON"]), os.environ["GITHUB_SHA"])
+        print("Backend and frontend verified the same event and scope.")
+        return
     if command == "gate":
         steps = json.loads(os.environ["CI_STEPS_JSON"])
-        required = check_steps(steps, os.environ["CI_JOB_STATUS"])
-        print("Required steps actually succeeded: " + ", ".join(required))
+        required = check_steps(
+            steps, os.environ["CI_JOB_STATUS"], os.environ["CI_DOMAIN"]
+        )
+        scope = steps["scope"]["outputs"]
+        proof = ":".join(
+            (
+                os.environ["GITHUB_SHA"],
+                scope["mode"],
+                scope["frontend"],
+                scope["extension"],
+            )
+        )
+        with Path(os.environ["GITHUB_OUTPUT"]).open(
+            "a", encoding="utf-8", newline="\n"
+        ) as stream:
+            stream.write(f"proof={proof}\n")
+        print("Verified on this commit: " + ", ".join(required))
         if steps["scope"]["outputs"]["mode"] == "docs":
             print("Documentation exclusion only; no new business acceptance.")
         return

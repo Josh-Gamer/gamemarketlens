@@ -63,7 +63,17 @@ reviewable, reversible batch before advancing and pushing main. A local checkpoi
 is not delivered or CI-accepted. Do not push each small verification/documentation
 increment merely to obtain another complete run. Reuse still-applicable evidence;
 keep actual material CI and checksPass deployment gates at batch delivery. Workflow
-changes require an evidence-backed scoped proposal; do not add paid budget.
+changes require an evidence-backed scoped proposal and the existing runner budget.
+
+CI963's full backend pytest took 1,263 seconds. Its frontend tests and protected
+build could only start after the backend and CLI finished. Use independent backend
+and frontend/extension jobs on the existing standard Linux runners. Each classifies
+the complete push against its event SHA and checks the outcome and conclusion of
+each of its own steps. The final required check compares both results and their
+commit and scope. Use GitHub's failed-job rerun on that same run for a transient
+failure. A changed commit needs its own checks. For pytest, measure startup,
+collection and the slowest test phases and modules in the full run before deciding
+whether a second backend runner would justify its setup cost.
 
 Once the coherent batch passes focused checks, commit/push through the approved
 delivery contract and await the real required CI. Failures still require diagnosis
