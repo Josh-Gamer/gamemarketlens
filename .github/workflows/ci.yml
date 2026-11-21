@@ -27,7 +27,43 @@
     "PYTHONUTF8": "1"
   },
   "jobs": {
+    "preflight": {
+      "name": "Verify predecessor CI",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 3,
+      "permissions": {
+        "contents": "read",
+        "actions": "read"
+      },
+      "outputs": {
+        "verified": "${{ steps.history.outputs.verified }}",
+        "head": "${{ github.sha }}"
+      },
+      "steps": [
+        {
+          "name": "Checkout the event preflight",
+          "id": "checkout",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "fetch-depth": 1,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Read prior run status for the exact push predecessor",
+          "id": "history",
+          "run": "/usr/bin/python3 -m tools.verification.ci_predecessor",
+          "env": {
+            "GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"
+          }
+        }
+      ]
+    },
     "backend": {
+      "needs": "preflight",
+      "env": {
+        "CI_PREDECESSOR_VERIFIED": "${{ needs.preflight.outputs.verified }}"
+      },
       "name": "Backend offline checks",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
@@ -133,6 +169,10 @@
       ]
     },
     "frontend": {
+      "needs": "preflight",
+      "env": {
+        "CI_PREDECESSOR_VERIFIED": "${{ needs.preflight.outputs.verified }}"
+      },
       "name": "Frontend and extension checks",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
@@ -268,6 +308,7 @@
     "verify": {
       "name": "Required offline checks",
       "needs": [
+        "preflight",
         "backend",
         "frontend"
       ],

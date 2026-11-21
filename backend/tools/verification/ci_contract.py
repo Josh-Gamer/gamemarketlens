@@ -48,11 +48,16 @@ EXTENSION_STEPS = (
 # Backend-owned changes retain full backend CI without frontend installation.
 # These finite owners directly validate/deliver browser assets or the CI rules;
 # they keep the frontend gate even when the complete push has no frontend path.
+CI_CONTROL_PATHS = {
+    "backend/tools/verification/ci_contract.py",
+    "backend/tools/verification/ci_predecessor.py",
+    "backend/tests/unit/test_ci_predecessor.py",
+}
 BACKEND_FRONTEND_PATHS = {
+    *CI_CONTROL_PATHS,
     "backend/src/game_market_intel/api/web_bundle.py",
     "backend/tests/unit/test_web_bundle.py",
     "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
-    "backend/tools/verification/ci_contract.py",
     "backend/tests/unit/test_ci_contract.py",
 }
 # Only these reviewed leaf families receive narrower frontend scheduling.
@@ -85,9 +90,7 @@ def classify(paths: Sequence[str] | None) -> dict[str, str]:
     elif business and all(path in REPORT_LEAVES for path in business):
         frontend = "reports"
     extension = not business or any(
-        not path.startswith("backend/")
-        or path.startswith("backend/tools/verification/ci_contract.py")
-        for path in business
+        not path.startswith("backend/") or path in CI_CONTROL_PATHS for path in business
     )
     return {
         "mode": "business",
@@ -189,8 +192,18 @@ def job_scope(base: Mapping[str, str], domain: str, attempt: int) -> dict[str, s
 
 def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
     """Each leg must report the same original push scope and exact event SHA."""
-    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+    if re.fullmatch(r"[0-9a-f]{40}", sha) is None:
         raise ValueError("Invalid event SHA.")
+    preflight = jobs.get("preflight")
+    if not isinstance(preflight, dict) or preflight.get("result") != "success":
+        raise ValueError("Preflight did not complete.")
+    history = preflight.get("outputs")
+    if (
+        not isinstance(history, dict)
+        or history.get("head") != sha
+        or history.get("verified") not in ("true", "false")
+    ):
+        raise ValueError("Missing predecessor decision for this event.")
     proofs = []
     for name in ("backend", "frontend"):
         job = jobs.get(name)
@@ -201,8 +214,11 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
         if not isinstance(proof, str) or not proof.startswith(sha + ":"):
             raise ValueError(f"Missing or stale {name} check receipt.")
         proofs.append(proof)
-    if proofs[0] != proofs[1]:
+    proof = proofs[0]
+    if proof != proofs[1]:
         raise ValueError("Backend and frontend classified different scopes.")
+    if history["verified"] == "false" and proof != f"{sha}:business:all:true":
+        raise ValueError("An unverified predecessor requires full regression.")
 
 
 def main() -> None:
@@ -247,12 +263,18 @@ def main() -> None:
     event_name = os.environ["GITHUB_EVENT_NAME"]
     paths = None
     if event_name == "push":
-        event = json.loads(
-            Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
-        )
-        before = event["before"]
-        if before != "0" * 40:
-            paths = changed_paths(root, before, head)
+        if os.environ.get("CI_PREDECESSOR_VERIFIED") == "true":
+            try:
+                event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+                paths = changed_paths(root, event["before"], head)
+            except (
+                KeyError,
+                TypeError,
+                ValueError,
+                OSError,
+                subprocess.SubprocessError,
+            ):
+                print("Push range unavailable. Running full regression.")
     elif event_name != "workflow_dispatch":
         raise ValueError("Unsupported CI event.")
     base = classify(paths)

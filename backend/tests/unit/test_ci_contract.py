@@ -455,7 +455,9 @@ def test_frontend_supplement_receipt_matches_saved_backend(
     monkeypatch.setattr(sys, "argv", ["ci_contract", "gate"])
     monkeypatch.setenv("GITHUB_SHA", sha)
     monkeypatch.setenv("CI_JOB_STATUS", "success")
-    jobs = {}
+    jobs: dict[str, object] = {
+        "preflight": {"result": "success", "outputs": {"verified": "true", "head": sha}}
+    }
     for domain, attempt in (("backend", 1), ("frontend", 2)):
         steps = results(["backend/tool.py"] if domain == "backend" else None)
         selected = job_scope(base, domain, attempt)
@@ -478,7 +480,13 @@ def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
     sha = "a" * 40
     proof = sha + ":business:all:true"
     good = {"result": "success", "outputs": {"proof": proof}}
-    verify_jobs({"backend": good, "frontend": good}, sha)
+    preflight = {"result": "success", "outputs": {"verified": "false", "head": sha}}
+    verify_jobs({"preflight": preflight, "backend": good, "frontend": good}, sha)
+    scoped = {"result": "success", "outputs": {"proof": sha + ":business:none:false"}}
+    with pytest.raises(ValueError, match="full regression"):
+        verify_jobs(
+            {"preflight": preflight, "backend": scoped, "frontend": scoped}, sha
+        )
     for invalid in (
         {},
         {"result": "skipped", "outputs": {"proof": proof}},
@@ -489,9 +497,13 @@ def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
         {"result": "success", "outputs": {"proof": sha + ":docs:none:false"}},
     ):
         with pytest.raises(ValueError):
-            verify_jobs({"backend": good, "frontend": invalid}, sha)
+            verify_jobs(
+                {"preflight": preflight, "backend": good, "frontend": invalid}, sha
+            )
         with pytest.raises(ValueError):
-            verify_jobs({"backend": invalid, "frontend": good}, sha)
+            verify_jobs(
+                {"preflight": preflight, "backend": invalid, "frontend": good}, sha
+            )
 
 
 def test_workflow_and_render_have_one_matching_gate_contract() -> None:
@@ -536,10 +548,17 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert workflow["on"] == {"push": {"branches": ["main"]}, "workflow_dispatch": {}}
     assert workflow["permissions"] == {"contents": "read"}
     jobs = workflow["jobs"]
-    assert set(jobs) == {"backend", "frontend", "verify"}
+    assert set(jobs) == {"preflight", "backend", "frontend", "verify"}
+    guard = jobs["preflight"]
+    assert guard["permissions"] == {"contents": "read", "actions": "read"}
+    assert guard["steps"][-1]["env"] == {"GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"}
+    assert guard["steps"][-1]["run"].endswith("ci_predecessor")
+    assert all(
+        "permissions" not in jobs[leg] for leg in ("backend", "frontend", "verify")
+    )
     final = jobs["verify"]
     assert final["name"] == "Required offline checks"
-    assert final["needs"] == ["backend", "frontend"]
+    assert final["needs"] == ["preflight", "backend", "frontend"]
     assert final["if"] == "${{ always() }}"
     assert final["steps"][-1]["run"].endswith("ci_contract verify-jobs")
     assert final["steps"][-1]["env"] == {"CI_NEEDS_JSON": "${{ toJSON(needs) }}"}
@@ -549,7 +568,10 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     ):
         job = jobs[domain]
         assert job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == 45
-        assert "if" not in job and "needs" not in job
+        assert "if" not in job and job["needs"] == "preflight"
+        assert job["env"] == {
+            "CI_PREDECESSOR_VERIFIED": "${{ needs.preflight.outputs.verified }}"
+        }
         assert "continue-on-error" not in job
         assert job["outputs"] == {"proof": "${{ steps.gate.outputs.proof }}"}
         steps = job["steps"]

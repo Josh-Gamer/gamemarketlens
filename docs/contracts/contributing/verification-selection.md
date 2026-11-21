@@ -67,8 +67,13 @@ changes require an evidence-backed scoped proposal and the existing runner budge
 
 CI963's full backend pytest took 1,263 seconds. Its frontend tests and protected
 build could only start after the backend and CLI finished. Use independent backend
-and frontend/extension jobs on the existing standard Linux runners. Each classifies
-the complete push against its event SHA and checks the outcome and conclusion of
+and frontend/extension jobs on the existing standard Linux runners. A separate
+preflight uses repository Actions read access for one status lookup of the exact
+push predecessor on main in this workflow. Failed, unfinished, ambiguous or
+unavailable history makes the current commit run full regression, including
+when the correction alone would be backend-only. The preflight reads no logs
+or artifacts. Other jobs have only contents read access. Both test jobs classify
+the complete push against its event SHA and check the outcome and conclusion of
 each of its own steps. The final required check compares both results and their
 commit and original push scope. For a transient failure use GitHub's failed-job
 rerun. If backend passed and frontend was scoped out, rerun **Frontend and
