@@ -29,9 +29,15 @@ from game_market_intel.storage.event_snapshot import StoredEventSnapshot
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 if TYPE_CHECKING:
-    from test_strategy_mixed_events import composed, execution_plan, saved_case
+    from test_strategy_mixed_events import (
+        commercial_snapshot,
+        composed,
+        execution_plan,
+        saved_case,
+    )
 else:
     from tests.unit.test_strategy_mixed_events import (
+        commercial_snapshot,
         composed,
         execution_plan,
         saved_case,
@@ -48,8 +54,11 @@ def test_owned_strategy_capture_uses_mixed_journal_without_recollection(
     fault: str | None,
 ) -> None:
     canonical, snapshot, bundle = composed(mode)
-    _, final, _, expected, _ = saved_case(mode)
     plan = execution_plan()
+    assert plan.sha256 == bundle.news_view.binding.execution_sha256
+    commercial = commercial_snapshot(snapshot, plan)
+    # Fault cases stop at journal validation, before a report can be produced.
+    expected = saved_case(mode)[3].artifact.bundle if fault is None else None
     context, binding = snapshot.context, bundle.news_view.binding
     now = bundle.news.completed_at
     quote = ProductJobQuote.automatic(plan)
@@ -149,7 +158,7 @@ def test_owned_strategy_capture_uses_mixed_journal_without_recollection(
     )
     work.news_outcomes.read_events.return_value = snapshot
     work.strategy.capture_commercial_sources.return_value = (
-        None if fault == "missing_commercial" else final.commercial
+        None if fault == "missing_commercial" else commercial
     )
     work.automatic_reports.read_active_snapshot.return_value.validate.side_effect = (
         original
@@ -179,7 +188,7 @@ def test_owned_strategy_capture_uses_mixed_journal_without_recollection(
         with pytest.raises((ValueError, ResearchCostUnavailable)):
             run()
     else:
-        assert run() == expected.artifact.bundle
+        assert expected is not None and run() == expected
         work.news_outcomes.read_events.assert_called_once_with(
             context, snapshot.report_id, UUID(int=907)
         )

@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import time
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
@@ -230,27 +231,24 @@ def assembled(
     return inputs[1], saved
 
 
-@pytest.mark.parametrize(
-    ("subjects", "mode"),
-    [(4, "brief"), (6, "brief"), (6, "reader"), (6, "schema"), (6, "numeric")],
-    ids=[
-        "automatic-four",
-        "contract-six",
-        "six-all-chapters",
-        "six-schema-envelope",
-        "six-numeric-proofs",
-    ],
-)
-def test_versioned_capacity_candidates_are_measured_without_dispatch(
-    monkeypatch: pytest.MonkeyPatch,
-    record_property: Any,
-    subjects: int,
-    mode: str,
-) -> None:
-    # Capture exact current SDK schema, prompts and request fields from a small
-    # accepted synthetic request. Large candidates below only serialize copies;
-    # they never bypass the current guards, dispatch, settle or publish.
-    small = commercial_bundle(monkeypatch, competition=True)
+type CapacityInput = tuple[int, NewsStrategyBundle, dict[str, object], float]
+
+
+@pytest.fixture(scope="module")
+def prepared_input(request: pytest.FixtureRequest) -> CapacityInput:
+    subjects: int = request.param
+    started = time.perf_counter()
+    with pytest.MonkeyPatch.context() as patch:
+        source = material(patch, subjects)
+    visible = semantic_input(source, now=source.scope.as_of)
+    return subjects, source, visible, time.perf_counter() - started
+
+
+@pytest.fixture(scope="module")
+def captured_templates() -> Iterator[tuple[dict[str, Any], ...]]:
+    # Capture the actual SDK envelopes once. Each draft changes only its copy.
+    with pytest.MonkeyPatch.context() as patch:
+        small = commercial_bundle(patch, competition=True)
     client, transport, ledger, policy = execute()
     transport.fake = CommercialResponses()
     generate_strategy(
@@ -264,14 +262,36 @@ def test_versioned_capacity_candidates_are_measured_without_dispatch(
     )
     assert len(transport.requests) == 2
     events = tuple(ledger.events)
+    yield tuple(transport.requests)
+    assert len(transport.requests) == 2 and tuple(ledger.events) == events
+
+
+@pytest.mark.parametrize(
+    ("prepared_input", "mode"),
+    [(4, "brief"), (6, "brief"), (6, "reader"), (6, "schema"), (6, "numeric")],
+    indirect=["prepared_input"],
+    scope="module",
+    ids=[
+        "automatic-four",
+        "contract-six",
+        "six-all-chapters",
+        "six-schema-envelope",
+        "six-numeric-proofs",
+    ],
+)
+def test_versioned_capacity_candidates_are_measured_without_dispatch(
+    prepared_input: CapacityInput,
+    captured_templates: tuple[dict[str, Any], ...],
+    record_property: Any,
+    mode: str,
+) -> None:
     started = time.perf_counter()
-    source = material(monkeypatch, subjects)
-    visible = semantic_input(source, now=source.scope.as_of)
+    subjects, source, visible, preparation_seconds = copy.deepcopy(prepared_input)
     draft = proposed_draft(visible, mode=mode)
     review_input, saved = assembled(source, visible, draft)
     inputs = (encoded(visible), encoded(review_input))
     complete_bytes: list[int] = []
-    for template, text in zip(transport.requests, inputs, strict=True):
+    for template, text in zip(captured_templates, inputs, strict=True):
         request = copy.deepcopy(template)
         request["input"] = text
         request["model"] = "gpt-6-luna"
@@ -307,11 +327,16 @@ def test_versioned_capacity_candidates_are_measured_without_dispatch(
         "distinct_finding_sections": len({r.section for r in draft.findings}),
         "input_512k_fits": len(inputs[0].encode()) <= 524288,
         "input_1m_fits": len(inputs[0].encode()) <= 1048576,
-        "offline_build_and_validate_seconds": time.perf_counter() - started,
         "tokens_cpu_rss_pdf_concurrency": "not_measured_by_this_test",
     }
+    draft_seconds = time.perf_counter() - started
+    # Keep the original combined phase cost comparable across draft shapes.
+    measurement.update(
+        shared_input_preparation_seconds=preparation_seconds,
+        draft_build_and_validate_seconds=draft_seconds,
+        offline_build_and_validate_seconds=preparation_seconds + draft_seconds,
+    )
     record_property("capacity_candidate", json.dumps(measurement, sort_keys=True))
-    assert len(transport.requests) == 2 and tuple(ledger.events) == events
     assert len(source.scope.subjects) == subjects
     assert len(inputs[0].encode()) <= 1048576
     if subjects == 6:

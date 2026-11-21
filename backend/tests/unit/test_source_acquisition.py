@@ -61,7 +61,9 @@ def test_identity_failure_keeps_uncertainty_and_releases_only_local_ownership() 
     asyncio.run(run())
 
 
-def test_identity_wait_deadline_never_dispatches() -> None:
+def test_identity_wait_deadline_never_dispatches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     async def run() -> None:
         gate = SourceAcquisitionGate()
         lease = await gate.acquire()
@@ -71,13 +73,30 @@ def test_identity_wait_deadline_never_dispatches() -> None:
             nonlocal dispatched
             dispatched = True
 
-        try:
-            with pytest.raises(JointStop) as error:
-                await gate.identity(identity)
-            assert error.value.reason == "deadline"
-            assert not dispatched
-        finally:
-            lease.close()
+        loop = asyncio.get_running_loop()
+        clock = loop.time
+        offset = 0.0
+        with monkeypatch.context() as local:
+            local.setattr(loop, "time", lambda: clock() + offset)
+            waiting = asyncio.create_task(gate.identity(identity))
+            try:
+                # Register the real wait on the occupied lock, then advance only
+                # this event loop's clock across its ten-second identity deadline.
+                await asyncio.sleep(0)
+                offset = 9.0
+                await asyncio.sleep(0.001)
+                assert not waiting.done() and not dispatched
+                offset = 10.0
+                done, _ = await asyncio.wait({waiting}, timeout=1)
+                assert waiting in done
+                with pytest.raises(JointStop) as error:
+                    await waiting
+                assert error.value.reason == "deadline"
+                assert not dispatched
+            finally:
+                waiting.cancel()
+                await asyncio.gather(waiting, return_exceptions=True)
+                lease.close()
         (await gate.acquire()).close()
 
     asyncio.run(run())

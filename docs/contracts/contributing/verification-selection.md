@@ -97,20 +97,41 @@ The same-SHA [serial CI968](https://github.com/Josh-Gamer/gamemarketlens/actions
 and [two-group CI969](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44905806054)
 both passed 21,368 cases with six skips. The disjoint groups executed 10,198 and
 11,176 cases with exactly the serial per-case outcomes. GitHub trigger-to-green
-fell from 23:16 to 12:50; summed Linux runner use was 32:01 and 29:04.
+fell from 23:16 to 12:50. Summed Linux runner use was 32:01 and 29:04.
 The separate frontend job accounted for 2:40 of the 2:57 runner reduction.
 The slower backend job took 12:19 and frontend took 6:13 in the two-group run.
 
-The authorized follow-up compares three groups while preserving the product
-test workload. Ordinary pushes still run the complete applicable serial suite.
-A successful serial regression emits timing-balanced two- and three-group plans
-bound to its commit. Enter the selected plan in `pytest_partition` on the same
-main SHA. Each group independently collects the full suite, verifies its assigned
-node IDs and checks per-case phase outcomes and collection skips. The final
-check requires one distinct execution receipt for each group. Lint, both type
-checks, CLI, frontend and extension run once per workflow. Measure GitHub's
-trigger-to-green time separately from the sum on the Usage page. A new commit
-requires a new serial reference. Standard runners and billing controls apply.
+The companion [serial CI970](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44907340115)
+took 22:34 end to end, with 30:31 summed Linux time.
+[Three-group CI971](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/44909356871)
+took 10:42 and 36:22 respectively. It verified 6,220, 7,188 and 7,966 case
+outcomes against its same-commit serial reference. All four runs collected the
+same 21,374 IDs, with 21,368 passes and six skips. The two- and three-group
+commits differed only in CI tooling, its own checks and this guidance.
+Compared with two groups, three saved 2:08 elapsed and used 7:18 more runner
+time. Its last backend job took 10:17 and frontend took 8:58. Each configuration
+has one hosted sample. Two groups give the lower measured runner use.
+
+For a controlled comparison, a successful serial regression emits two- and
+three-group plans balanced by whole-module time and bound to its commit. Enter
+the selected plan in `pytest_partition` on that same main SHA. Each group
+collects the full suite and checks its assigned node IDs, actual phase outcomes
+and collection skips. The final gate requires distinct execution receipts.
+Lint, both type checks, CLI, frontend and extension run once. Measure trigger
+to green in the GitHub summary and sum runner time from Usage. A changed commit
+requires a fresh serial reference for this comparison.
+
+The November 21 slow-test review retained real 10-second admission expiry and
+21-second search waiting. A separate unit test advances its own event loop
+while the actual acquisition lock is occupied. Mixed-report fault tests use
+fresh copies of saved inputs. All positive generation/reopen modes still run.
+The same 51 Windows cases passed in 47.15 s before and 22.85 s after. Seven
+process-local negative controls failed at the intended assertions, covering
+deadline, plan, owner, settlement, version, partial count and saved reopening.
+Five distinct capacity drafts retain their own serialization and saved readback.
+Sharing only the inputs and SDK envelopes preserved all 18 non-timing measures
+for each draft. These five cases took 66.98 s before, then 64.05 s and 50.31 s
+on the same Windows machine.
 
 Once the coherent batch passes focused checks, commit/push through the approved
 delivery contract and await the real required CI. Failures still require diagnosis

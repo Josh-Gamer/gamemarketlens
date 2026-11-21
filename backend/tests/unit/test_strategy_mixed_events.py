@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from copy import deepcopy
 from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
@@ -21,6 +22,9 @@ from game_market_intel.daily_product_usage import DailyUsage, ProductExecutionBi
 from game_market_intel.product_job_checkpoint import ProductPhaseClock
 from game_market_intel.research_reports.automatic_gamalytic_target import (
     AutomaticGamalyticTarget,
+)
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.gamalytic_phase_binding import (
@@ -250,11 +254,9 @@ class Responses:
         )
 
 
-def saved_case(mode: str = "mixed", *, invalid: bool = False) -> Any:
-    canonical, news, base = composed(mode)
-    plan = execution_plan()
-    # All modes use the same owned v7 plan except the no-web source fixture.
-    assert plan.sha256 == base.news_view.binding.execution_sha256
+def commercial_snapshot(
+    news: StoredEventSnapshot, plan: AutomaticResearchPlan
+) -> StoredCommercialStrategySnapshot:
     context = news.context
     start = plan.created_at
     operation = uuid5(context.attempt_id, "gamalytic:commercial_target:" + plan.sha256)
@@ -277,11 +279,20 @@ def saved_case(mode: str = "mixed", *, invalid: bool = False) -> Any:
         records=(),
         completed_at=start,
     )
-    commercial = StoredCommercialStrategySnapshot.capture(
+    return StoredCommercialStrategySnapshot.capture(
         context,
         plan.sha256,
         (("commercial_target", phase.model_dump_json().encode()),),
     )
+
+
+def saved_case(mode: str = "mixed", *, invalid: bool = False) -> Any:
+    canonical, news, base = composed(mode)
+    plan = execution_plan()
+    # All modes use the same owned v7 plan except the no-web source fixture.
+    assert plan.sha256 == base.news_view.binding.execution_sha256
+    context = news.context
+    commercial = commercial_snapshot(news, plan)
     value = commercial.compose(base, plan)
     responses = Responses(invalid)
     now, run = value.news.completed_at, UUID(int=43001)
@@ -388,13 +399,20 @@ def test_normal_saved_reopen_keeps_local_exclusions_and_accounting(
     assert snapshot.news.attempt.result is None
 
 
+@pytest.fixture(scope="module")
+def web_report_json() -> str:
+    _, _, _, report, _ = saved_case("web")
+    payload: str = report.model_dump_json()
+    return payload
+
+
 @pytest.mark.parametrize(
     "fault", ["bundle", "artifact", "saved", "language", "commercial"]
 )
 def test_mixed_saved_graph_cannot_hide_new_custody_in_legacy_versions(
-    fault: str,
+    fault: str, web_report_json: str
 ) -> None:
-    _, _, _, saved, _ = saved_case("web")
+    saved = SavedSemanticResearch.model_validate_json(web_report_json)
     before = saved.model_dump_json()
     data = json.loads(before)
     if fault == "bundle":
@@ -412,14 +430,27 @@ def test_mixed_saved_graph_cannot_hide_new_custody_in_legacy_versions(
     assert saved.model_dump_json() == before
 
 
-@pytest.mark.parametrize("mode", ["mixed", "absence"])
+type CaptureCase = tuple[
+    bytes, StoredNewsStrategySnapshot, StrategyReceipt, SavedSemanticResearch
+]
+
+
+@pytest.fixture(scope="module")
+def capture_case(request: pytest.FixtureRequest) -> CaptureCase:
+    canonical, snapshot, receipt, report, _ = saved_case(request.param)
+    return canonical, snapshot, receipt, report
+
+
+@pytest.mark.parametrize(
+    "capture_case", ["mixed", "absence"], indirect=True, scope="module"
+)
 @pytest.mark.parametrize(
     "fault", [None, "seal", "owner", "unknown_version", "commercial", "fee"]
 )
 def test_independent_capture_never_trusts_embedded_evidence_alone(
-    mode: str, fault: str | None
+    capture_case: CaptureCase, fault: str | None
 ) -> None:
-    canonical, expected, receipt, saved, _ = saved_case(mode)
+    canonical, expected, receipt, saved = deepcopy(capture_case)
     news = expected.news
     assert expected.commercial is not None
     phases = expected.commercial.phases
