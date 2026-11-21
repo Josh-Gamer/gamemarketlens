@@ -99,6 +99,7 @@ def bounded_json(
     maximum_items: int = 128,
     maximum_nodes: int = 4096,
     maximum_string_characters: int = 4096,
+    discard_oversized_row_text: tuple[str, str] | None = None,
 ) -> Any:
     # Explicit source projections opt in; old consumers retain their exact caps.
     if (
@@ -137,6 +138,18 @@ def bounded_json(
         parse_constant=_constant,
         object_pairs_hook=_unique,
     )
+    if discard_oversized_row_text is not None and isinstance(result, dict):
+        array_key, text_key = discard_oversized_row_text
+        rows = result.get(array_key)
+        if isinstance(rows, list) and len(rows) <= maximum_items:
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                value = row.get(text_key)
+                if isinstance(value, str) and len(value) > maximum_string_characters:
+                    # Validate Unicode. The missing text still counts as one node.
+                    value.encode("utf-8")
+                    row[text_key] = None
     pending = [result]
     nodes = 0
     while pending:

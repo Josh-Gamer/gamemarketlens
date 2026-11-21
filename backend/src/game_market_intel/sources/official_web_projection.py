@@ -176,8 +176,12 @@ def _payload(body: bytes, maximum: int) -> dict[str, object]:
             body,
             maximum_items=32,
             maximum_nodes=2048,
-            # Decode within the response bound, then isolate page-size failures.
-            maximum_string_characters=262144,
+            maximum_string_characters=262_144,
+            # Only oversized extracted bodies are page-local. Metadata and other
+            # fields still use the strict envelope decoder.
+            discard_oversized_row_text=("results", "raw_content")
+            if maximum == WEB_EXTRACT_BYTES
+            else None,
         )
         if type(value) is not dict:
             raise OfficialWebInvalid()

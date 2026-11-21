@@ -304,11 +304,12 @@ def test_long_text_is_bounded_with_exact_extent_and_hashes() -> None:
         WebExtractSnapshot.model_validate_json(json.dumps(saved))
 
 
-def test_one_oversized_page_does_not_discard_other_valid_text() -> None:
+@pytest.mark.parametrize("characters", [65_537, 262_144, 262_145, 1_000_000])
+def test_one_oversized_page_does_not_discard_other_valid_text(characters: int) -> None:
     request = discovery().extraction((0, 1))
     payload = {
         "results": [
-            {"url": request.pages[0].url, "raw_content": "x" * 65537},
+            {"url": request.pages[0].url, "raw_content": "x" * characters},
             {"url": request.pages[1].url, "raw_content": "Valid other page."},
         ],
         "failed_results": [],
@@ -316,6 +317,19 @@ def test_one_oversized_page_does_not_discard_other_valid_text() -> None:
     result = project_web_extract(wire(payload), request, NOW)
     assert [p.status for p in result.pages] == ["invalid_content", "extracted"]
     assert result.pages[1].excerpt == "Valid other page."
+
+
+def test_oversized_metadata_keeps_its_envelope_limit() -> None:
+    request = discovery().extraction((0,))
+    body = wire(
+        {
+            "results": [{"url": request.pages[0].url, "raw_content": "Small page."}],
+            "failed_results": [],
+            "metadata": {"raw_content": "x" * 262_145},
+        }
+    )
+    with pytest.raises(OfficialWebInvalid):
+        project_web_extract(body, request, NOW)
 
 
 @pytest.mark.parametrize(

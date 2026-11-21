@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
@@ -26,6 +27,7 @@ from game_market_intel.sources.official_web_source import (
     OfficialWebTransportError,
     WebObservation,
     WebRequest,
+    WebResponseObservation,
 )
 
 if TYPE_CHECKING:
@@ -142,6 +144,38 @@ def test_extract_partial_is_returned_without_retrying_failed_page() -> None:
     assert str(probe.calls[0].url) == "https://api.tavily.com/extract"
     assert json.loads(probe.calls[0].content) == request.parameters
     assert not result.usage.cost_settled
+
+
+def test_extract_one_large_page_keeps_sibling_and_original_usage_receipt() -> None:
+    request = discovery().extraction((0, 1))
+    probe = Probe(request)
+    probe.response = httpx.Response(
+        200,
+        json={
+            "results": [
+                {"url": request.pages[1].url, "raw_content": "Independent news."},
+                {"url": request.pages[0].url, "raw_content": "x" * 262_145},
+            ],
+            "failed_results": [],
+            "request_id": "extract-isolated-1",
+            "usage": {"credits": 1},
+        },
+    )
+    result = asyncio.run(probe.source().acquire())
+    assert isinstance(result, WebExtractSnapshot)
+    assert [row.status for row in result.pages] == ["invalid_content", "extracted"]
+    assert result.pages[0].excerpt is None
+    assert result.pages[1].excerpt == "Independent news."
+    assert len(probe.calls) == len(probe.observations) == 1
+    observation = probe.observations[0]
+    assert isinstance(observation, WebResponseObservation)
+    receipt = observation.receipt
+    assert receipt.request_id == "extract-isolated-1"
+    assert receipt.response_sha256 == hashlib.sha256(probe.response.content).hexdigest()
+    assert result.response_sha256 == receipt.response_sha256
+    assert receipt.response_bytes == len(probe.response.content)
+    assert result.usage == receipt.usage
+    assert receipt.usage.reported_credits == 1 and not receipt.usage.cost_settled
 
 
 @pytest.mark.parametrize(
