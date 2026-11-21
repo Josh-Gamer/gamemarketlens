@@ -12,10 +12,15 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from pypdf import PdfReader
 
+from game_market_intel.publication import audience_layout, renderer
 from game_market_intel.publication.assets import AssetBundle
 from game_market_intel.publication.audience_language_layout import language_groups
 from game_market_intel.publication.audience_layout import title
-from game_market_intel.publication.commercial import PublicationCommercial
+from game_market_intel.publication.commercial import (
+    AUDIENCE_CHAPTER,
+    PublicationCommercial,
+)
+from game_market_intel.publication.commercial_layout import field_label
 from game_market_intel.publication.model import (
     MAX_AUDIENCE_PUBLICATION_CHARACTERS,
     MAX_PUBLICATION_CHARACTERS,
@@ -166,6 +171,14 @@ def test_audience_chapter_exact_relations_and_both_evidence_routes(
 ) -> None:
     value = audience_publication(monkeypatch, language)
     before = value.model_dump_json()
+
+    # Leave enough room for the game title alone, but not its country table.
+    def near_page_end(layout: renderer._Layout, section_id: str) -> None:
+        if section_id == AUDIENCE_CHAPTER:
+            layout.y = min(layout.y, renderer.BOTTOM + 240)
+        audience_layout.section(layout, section_id)
+
+    monkeypatch.setattr(renderer, "audience_section", near_page_end)
     data = render_pdf(value, AssetBundle())
     (tmp_path / f"audience-{language}.pdf").write_bytes(data)
     (tmp_path / f"audience-{language}.json").write_text(before, encoding="utf-8")
@@ -175,7 +188,16 @@ def test_audience_chapter_exact_relations_and_both_evidence_routes(
     assert len(value.sections) == 16
     assert value.sections[3].key == "audience_context"
     assert "".join(title(language).split()) in texts[1]
-    assert "20.13%" in text and "20.125%" in text and "0.00%" in text
+    assert "20.125%" in text and "0.00%" in text
+    country_page = next(page for page in texts if "20.13%" in page)
+    assert value.commercial is not None
+    audience = value.commercial.presentation.audience
+    assert audience is not None and audience.material is not None
+    source = audience.material.subjects[0].source
+    assert source is not None
+    game_title = "".join(source.title.split())
+    country_caption = "".join(field_label("countryData", language).split())
+    assert game_title + country_caption in country_page
     assert "Voice" in text and "INTERFACE" in text
     paired_label = {
         "en": "Name/nativename:English",
@@ -256,6 +278,10 @@ def test_dense_language_table_repeats_header_and_keeps_every_exact_relation(
     ]
     assert len(table_pages) > 1
     assert all("InterfaceSubtitlesAudio" in page for page in table_pages)
+    source = audience.material.subjects[0].source
+    assert source is not None
+    continuation = "".join(source.title.split()) + "·Languagesupport"
+    assert all(continuation in page for page in table_pages[1:])
     assert all(
         page.count("Sourcesupporttype:")
         == page.count("Sourceentryupdated:")

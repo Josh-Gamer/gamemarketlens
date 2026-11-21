@@ -54,6 +54,8 @@ def _name(layout: _Layout, subject_id: str, fallback: str) -> str:
 
 
 def section(layout: _Layout, section_id: str) -> None:
+    from game_market_intel.publication.renderer import WIDTH, _lines
+
     value = layout.p.commercial
     if value is None or section_id != AUDIENCE_CHAPTER:
         return
@@ -106,13 +108,18 @@ def section(layout: _Layout, section_id: str) -> None:
             if commercial and commercial.source and commercial.source.name
             else words(language, "Saved game", "已保存游戏", "已儲存遊戲") + f" {index}"
         )
-        layout.paragraph(_name(layout, subject_id, fallback), size=13, keep_after=100)
+        game_title = _name(layout, subject_id, fallback)
         country = commercial.countries if commercial else None
+        caption = field_label("countryData", language)
+        if country:
+            caption += f" [G{numbers[country.evidence_id]}]"
+        country_keep = 160 + 25 * len(country.outcome.rows) if country else 28
+        caption_height = len(_lines(caption, WIDTH, 11)) * 11 * 1.46 + 9
+        layout.paragraph(game_title, size=13, keep_after=caption_height + country_keep)
         layout.paragraph(
-            field_label("countryData", language)
-            + (f" [G{numbers[country.evidence_id]}]" if country else ""),
+            caption,
             size=11,
-            keep_after=160 + 25 * len(country.outcome.rows) if country else 28,
+            keep_after=country_keep,
             destination="commercial-evidence-" + country.evidence_id
             if country
             else None,
@@ -143,6 +150,7 @@ def section(layout: _Layout, section_id: str) -> None:
             language_table(
                 layout,
                 source.coverage,
+                game_title=game_title,
                 evidence_destination="audience-evidence-" + subject_id,
             )
         else:

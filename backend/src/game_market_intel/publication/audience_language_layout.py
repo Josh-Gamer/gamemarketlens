@@ -57,7 +57,11 @@ def language_groups(
 
 
 def language_table(
-    layout: _Layout, coverage: IgdbLanguageSupports, *, evidence_destination: str
+    layout: _Layout,
+    coverage: IgdbLanguageSupports,
+    *,
+    game_title: str,
+    evidence_destination: str,
 ) -> None:
     from game_market_intel.publication.renderer import BOTTOM, WIDTH, M, _lines
 
@@ -137,6 +141,14 @@ def language_table(
             height = max(len(cell) for cell in lines) * 14 + 14
             if layout.y - height - (30 if need_header else 0) < BOTTOM:
                 layout.new_page()
+                layout.paragraph(
+                    game_title
+                    + " · "
+                    + words(language, "Language support", "语言支持", "語言支援"),
+                    size=10,
+                    after=5,
+                    keep_after=30 + height,
+                )
                 need_header = True
             if need_header:
                 layout.rect(M, layout.y - 25, WIDTH, 25, "#EEF1ED")

@@ -716,14 +716,10 @@ late results and duplicate settlement. Reuse the existing browser-disconnection,
 translation, renewal and cancellation evidence for per-request execution and saved-result
 safety judgments; unknown causes and successful later samples are not substitutes.
 No extra optimization or consecutive paid retries; keep controls unchanged.
-Do not reuse
-closed failed requests or regenerate to settle an old fee. Supplier-internal
-queue causation and complete C acceptance remain unproved. Exact evidence and
-draft failures belong to the
-[C recovery owner](docs/project/report-content-and-source-capabilities.md#source-wait-recovery--november5).
-Do not conflate identity matching,
-correct source skip, the earlier strategic in-progress timeout or safe closure
-with full C acceptance. Keep account/request/execution and fee recovery guards.
+Reuse the [completed B Celeste request and matching saved PDF](docs/project/report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content)
+for normal-generation, accounting and actual-content evidence. Its official-web
+acquisition was not exercised. Check the v37 pagination repair on a hosted
+saved export. The earlier supplier queue's internal cause remains unknown.
 One November13 strategy read took11.213s server-side with HTTP200 while the UI
 timed out; an artwork status503 recovered on explicit read-only retry. Causes
 remain unproved. The source owner retains receipts and failures. Reuse SC53 and

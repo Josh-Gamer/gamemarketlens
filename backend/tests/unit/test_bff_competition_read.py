@@ -280,7 +280,7 @@ def test_pdf_releases_complete_b_only_while_binding_and_custody_remain_current(
     assert len(captured) == 1
     publication = captured[0]
     assert isinstance(publication, Publication)
-    assert publication.template_version == "gamemarketlens-joint-a4-v36"
+    assert publication.template_version == "gamemarketlens-joint-a4-v37"
     assert original.descriptor.report_language is None
     assert publication.saved_evidence_url == (
         f"https://reports.example.test/reports/{saved.current.report_id}#evidence"
