@@ -18,9 +18,6 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from psycopg import errors as pg_errors
-from sqlalchemy.exc import DBAPIError
-
 
 def _stderr(line: str) -> None:
     print(line, file=sys.stderr, flush=True)
@@ -91,9 +88,15 @@ def observe_product_database(
         yield
     except Exception as error:
         trace = current_product_job_trace()
+        if trace is None:
+            raise
+        # Loading the disabled web app must not initialize database drivers.
+        from psycopg import errors as pg_errors
+        from sqlalchemy.exc import DBAPIError
+
         cause: BaseException | None = error
         for _ in range(8):
-            if cause is None or trace is None:
+            if cause is None:
                 break
             if isinstance(cause, DBAPIError):
                 statement = cause.statement

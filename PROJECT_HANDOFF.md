@@ -732,9 +732,10 @@ records B’s hosted compact v41 export and both budget postings. SC62 and polic
 revision 36 are adopted. The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
 records the original two failed requests and the separate C retry on CI992.
 That retry saved and exported the English original, but the event artifact did
-not commit after both event roles settled. The independent reviewer supported
-five of seven draft candidates. The original database operation and SQLSTATE
-remain unknown. The report's Web artwork was restored and reopened through
+not commit after both event roles settled. Five of seven candidates qualified
+for Web and PDF. A four-subject offline report retained five events after
+partial completion. The hosted operation and SQLSTATE remain unknown.
+The report's Web artwork was restored and reopened through
 the library. The hosted Web/PDF citation check and Factorio original-response
 recovery remain open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.

@@ -4157,14 +4157,28 @@ records and one omission, with coverage marked incomplete. Three records were
 official website excerpts. None of the seven draft entries quoted them and
 none of the five supported decisions included one in its evidence chain.
 This sample cannot establish linked official quotations in the timeline even
-if publication succeeds. No reviewed result was committed. Checking the original responses against the numeric wording
-and relationship rules retained all five decisions. One date moved in the
-sentence and matched its event's single bound full date. The historical
-publication operation, channel eligibility and SQLSTATE remain unverified.
-The saved acquisition
-metadata matched the typed records and the model's source binding. A separate
-four-subject synthetic diagnostic stopped before publication, on a Steam news
-dispatch with SQLSTATE `55P03`. It cannot identify the hosted exception.
+if publication succeeds. No reviewed result was committed. Entries 1, 3, 4
+and 5 passed their own evidence, wording and subject checks. Entry 2 also
+passed the supported duplicate relationship with entry 1, including both
+record bindings. One sentence moved its single bound full date. The original
+review input allowed model use, Web display and PDF export for all ten records.
+All five decisions qualified for both channels at the content boundary.
+Entry 6 supplied a date phrase absent from its cited passage. Entry 7 quoted
+“October 30th, 2026” and supplied a full calendar date. The deployed date
+normalizer accepted “October 30, 2026” and returned unknown for the ordinal
+form, so the declared date failed validation. Neither entry went to review.
+
+The hosted exception's database operation and SQLSTATE remain unknown. Two
+four-subject offline runs produced distinct outcomes. The first stopped before
+publication on Steam news dispatch with SQLSTATE `55P03`. The second committed
+five eligible events and a matching accounting wait. After the job closed,
+a fresh read of the original and sealed event bytes from that same report
+validated against both model receipts and the product attempt. The Web and PDF
+reader projections returned the same five event IDs, in the same order, with
+two exclusions. The full-success fixture failed at final completion because
+the draft contained excluded entries. The stored task was partial, counted
+zero complete successes and held no worker lease or fee units. Three lease
+renewal lock timeouts in that run remain separate from the hosted exception.
 
 The same report initially had no Web or PDF image claim. Its unused Web
 preparation saved a cover, landscape illustration and screenshot. Reopening
