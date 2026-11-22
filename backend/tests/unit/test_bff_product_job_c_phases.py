@@ -36,6 +36,12 @@ def test_bff_routes_c_and_preserves_acknowledged_pause(
         assert claim == h.claim and product == h.product and not cancelled.is_set()
         return await h.generate_root()
 
+    def check_artwork_fence(*_args: object) -> None:
+        assert h.state.attempt.original is not None
+        assert h.state.checkpoint.current is not None
+        assert h.state.checkpoint.current.phase == "research"
+        assert not h.state.awaiting_authentication and h.state.released_worker is None
+
     async def run() -> None:
         runtime = Mock(spec=BffDirectResearchRuntime)
         runtime.history.strategy.client_factory = h.client
@@ -62,7 +68,8 @@ def test_bff_routes_c_and_preserves_acknowledged_pause(
             ),
             patch(
                 "game_market_intel.api.bff_product_job_operation."
-                "prepare_product_artwork"
+                "prepare_product_artwork",
+                side_effect=check_artwork_fence,
             ) as artwork,
             patch(
                 "game_market_intel.api.bff_product_job_operation."
@@ -74,12 +81,10 @@ def test_bff_routes_c_and_preserves_acknowledged_pause(
         if pause:
             assert isinstance(outcome, ProductPhaseProgress)
             outcome.require_authentication_pause(h.claim, h.plan)
-            artwork.assert_not_called()
-            reopened.assert_not_called()
         else:
             assert outcome is None and h.success == 1
-            artwork.assert_called_once()
-            reopened.assert_called_once()
+        artwork.assert_called_once()
+        reopened.assert_called_once()
         runtime.history.products.completion.finish.assert_not_called()
         runtime.history.products.jobs.checkpoint.assert_not_called()
 
