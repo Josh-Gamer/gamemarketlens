@@ -112,6 +112,80 @@ def test_only_self_link_and_dependants_are_excluded(dependent: bool) -> None:
         artifact(records, draft, forged)
 
 
+def test_contradictory_self_reference_preserves_the_independent_review() -> None:
+    client, transport, ledger, recorder, records = prepare()
+    source = records[0]
+    independent = tuple(event(source, event_id=f"item-{i}") for i in range(15))
+    invalid = event(
+        source,
+        event_id="unbound",
+        related_event_id="unbound",
+        quotes=(NewsEventQuote(record_sha256="f" * 64, text="Unbound proposal"),),
+    )
+    dependent = event(
+        source,
+        event_id="dependent",
+        relation="duplicate_report",
+        related_event_id=invalid.event_id,
+    )
+    draft = NewsEventDraft(
+        events=(*independent[:14], invalid, dependent, independent[-1]),
+        limitations=words("Synthetic coverage."),
+    )
+    selected = draft.model_copy(update={"events": independent})
+    transport.outputs = draft, review_for(records, selected)
+    result = metered_run(client, records)
+    reopened = NewsEventArtifact.model_validate_json(result.model_dump_json())
+    assert reopened.draft.model_dump_json() == draft.model_dump_json()
+    assert reopened.roles[0].output_sha256 == fingerprint(draft.model_dump(mode="json"))
+    assert reopened.reviewable_events == independent
+    assert reopened.excluded_candidate_count == 2
+    assert [row.event_id for row in reopened.review.decisions] == [
+        row.event_id for row in independent
+    ]
+    for channel in ("web", "pdf"):
+        visible = publishable_events(
+            reopened, owner_user_id=OWNER, channel=channel, now=NOW, check=lambda: None
+        )
+        assert tuple(row.event for row in visible) == independent
+    assert len(transport.requests) == 2
+    assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
+    assert ledger.spent == 880
+    assert recorder.events.count("invoked:synthesis") == 1
+
+
+@pytest.mark.parametrize(
+    ("subject", "permitted", "unbound"),
+    [("other", False, False), ("target", True, False), ("absent", True, True)],
+    ids=["unpermitted-record", "wrong-record-subject", "unknown-draft-subject"],
+)
+def test_contradictory_self_reference_preserves_source_boundaries(
+    subject: str, permitted: bool, unbound: bool
+) -> None:
+    source = record()
+    other = record(gid="99002", subject="other", model_text=permitted)
+    quote = NewsEventQuote(
+        record_sha256="f" * 64 if unbound else other.sha256, text="Unbound proposal"
+    )
+    invalid = event(
+        source,
+        event_id="unbound",
+        related_event_id="unbound",
+        subject_id=subject,
+        quotes=(quote,),
+    )
+    draft = NewsEventDraft(events=(event(source), invalid), limitations=words("Scope."))
+    with pytest.raises(ValueError, match="owner, subject or purpose"):
+        event_review_input(
+            (source, other),
+            draft,
+            owner_user_id=OWNER,
+            product_request_id=REQUEST,
+            synthetic=True,
+            now=NOW,
+        )
+
+
 def test_self_link_keeps_two_metered_roles_and_exact_fees() -> None:
     client, transport, ledger, recorder, records = prepare()
     transport.outputs = self_linked(records)

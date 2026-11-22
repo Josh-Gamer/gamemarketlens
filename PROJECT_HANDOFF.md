@@ -736,8 +736,10 @@ not commit after both event roles settled. Five of seven candidates qualified
 for Web and PDF. A four-subject offline report retained five events after
 partial completion. The hosted operation and SQLSTATE remain unknown.
 The report's Web artwork was restored and reopened through
-the library. The hosted Web/PDF citation check and Factorio original-response
-recovery remain open. Ordinary status polling,
+the library. The subsequent OpenTTD report had three official pages and 17 draft
+events. Review was never dispatched. The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
+records the candidate-isolation regression and outstanding hosted citation
+check. Factorio original-response recovery remains open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.

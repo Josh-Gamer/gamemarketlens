@@ -156,10 +156,15 @@ class NewsEventCandidate(Closed):
     # Existence of citations/date tokens does not verify their meaning.
     semantic_review_required: Literal[True] = True
 
+    @property
+    def contradictory_self_reference(self) -> bool:
+        return self.relation == "none" and self.related_event_id == self.event_id
+
     @model_validator(mode="after")
     def coherent_claim(self) -> Self:
+        invalid_relation = (self.relation == "none") != (self.related_event_id is None)
         if (
-            (self.relation == "none") != (self.related_event_id is None)
+            (invalid_relation and not self.contradictory_self_reference)
             or (self.state != "reported_occurrence" and self.occurred is not None)
             or len({(q.record_sha256, q.text) for q in self.quotes}) != len(self.quotes)
         ):
@@ -244,8 +249,8 @@ def validate_event_candidates(
             or record.use.synthetic != synthetic
         ):
             raise ValueError("Event candidates cannot mix owned requests.")
-        if record.use.model_text:
-            sources[record.sha256] = record
+        sources[record.sha256] = record
+    permitted_subjects = {event_subject(r) for r in records if r.use.model_text}
     indexed = {event.event_id: event for event in events}
     if len(indexed) != len(events):
         raise ValueError("Duplicate event candidate identity.")
@@ -260,7 +265,20 @@ def validate_event_candidates(
         quotes = (*event.quotes, *(value.quote for value in dates))
         for quote in quotes:
             source = sources.get(quote.record_sha256)
-            if source is None or event_subject(source) != event.subject_id:
+            # A contradictory self-link is always excluded by the graph check.
+            # Its invented digest can be retained as draft data only. A digest
+            # that actually names a record still requires its original grant.
+            if (
+                source is None
+                and event.contradictory_self_reference
+                and event.subject_id in permitted_subjects
+            ):
+                continue
+            if (
+                source is None
+                or not source.use.model_text
+                or event_subject(source) != event.subject_id
+            ):
                 raise ValueError(
                     "Event quote, owner, subject or purpose is unavailable."
                 )
@@ -344,7 +362,9 @@ def reviewable_event_candidates(
         return events
     excluded = {row.event_id for row in events if row.related_event_id == row.event_id}
     for event in events:
-        # Relation closure is checked below against the surviving original graph.
+        if event.event_id in excluded:
+            continue
+        # Recheck local evidence for potential survivors without their neighbours.
         standalone = event.model_copy(
             update={"relation": "none", "related_event_id": None}
         )

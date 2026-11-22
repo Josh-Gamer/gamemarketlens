@@ -4168,7 +4168,26 @@ Entry 6 supplied a date phrase absent from its cited passage. Entry 7 quoted
 normalizer accepted “October 30, 2026” and returned unknown for the ordinal
 form, so the declared date failed validation. Neither entry went to review.
 
-The hosted exception's database operation and SQLSTATE remain unknown. Two
+**OpenTTD, November 22.** The saved English report retained three official
+pages. The event researcher returned 17 proposals. Proposal 15 declared no
+relation, named itself as its target and cited a digest absent from the 20
+input records. Proposal 16, the only proposal quoting the official website,
+depended on 15. Parsing the same shape with the deployed validator reproduced
+a failure at proposal 15. The hosted warning recorded no exception detail.
+The review reservation closed as cancelled without a claim or dispatch. The
+library and page 10 of the downloaded 18-page PDF both reported no saved
+review. The product attempt closed with zero complete successes. Three model
+calls settled for USD 0.007750525 combined. Two Tavily holds of USD 0.008
+each were still awaiting dollar reconciliation at readback.
+
+The targeted offline regression preserves the full proposed draft and its
+digest, excludes the contradictory self-reference and its dependent, and
+sends the 15 independent synthetic proposals to review. Each surviving row
+requires its original permitted evidence and an independent decision before
+publication. Both metered roles settled once. The existing OpenTTD report has
+no reviewed official quotation to verify in the Web and PDF body.
+
+The earlier Hollow Knight exception's database operation and SQLSTATE remain unknown. Two
 four-subject offline runs produced distinct outcomes. The first stopped before
 publication on Steam news dispatch with SQLSTATE `55P03`. The second committed
 five eligible events and a matching accounting wait. After the job closed,
@@ -4328,8 +4347,13 @@ Web guard. The normal server projection of the same saved analysis supplied
 the v5 source bindings, and both reports passed the existing reader guards.
 Chrome at the user-confirmed 100% zoom displayed the saved age-gate explanation
 in positioning and source coverage for both cases in all three languages.
-These checks used simulated sources. Deployed Web/PDF acceptance and artwork
-in this workflow remain open.
+These checks used simulated sources. On November 22 the primary account
+reopened its October 19 saved Simplified Chinese Jedi: Survivor report.
+The hosted reader and pages 5, 16 and 29 of its downloaded 40-page PDF
+explained that Steam's complete store description was unavailable. The
+report retained other sources for its positioning and player and critic
+sections. The cover and both screenshots decoded on the Web and appeared
+on PDF pages 1, 5 and 6. This verifies reopening that saved edition.
 
 Before accepting the affected implementation, cover age-gate-without-supplement,
 alternative-source success/failure, one substantive survivor and no substantive
