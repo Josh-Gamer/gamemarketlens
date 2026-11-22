@@ -38,6 +38,10 @@ class WebLogUnavailable(ValueError):
         super().__init__("Exact supplier request accounting is unavailable.")
 
 
+class WebLogMissing(WebLogUnavailable):
+    """The bounded, well-formed log page has no row for this request."""
+
+
 class WebRequestLogReceipt(Closed):
     """Only the matched accounting row; unrelated keys/logs are not retained."""
 
@@ -230,6 +234,13 @@ def verify_official_web_credit_log(
             if type(row) is dict
             and row.get("request_id") == observation.receipt.request_id
         ]
+        if not matches and all(
+            isinstance(item, dict)
+            and isinstance(item.get("request_id"), str)
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", item["request_id"])
+            for item in rows
+        ):
+            raise WebLogMissing()
         if len(matches) != 1:
             raise WebLogUnavailable()
         row = matches[0]
@@ -285,5 +296,7 @@ def verify_official_web_credit_log(
             hashlib.sha256(body).hexdigest(),
             None if reported is None else reported == receipt.charged_credits,
         )
+    except WebLogMissing:
+        raise
     except (ValueError, TypeError, OverflowError):
         raise WebLogUnavailable() from None

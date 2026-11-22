@@ -12,6 +12,7 @@ from game_market_intel.research_reports.official_web_accounting import (
     OfficialWebCollectionRecord,
 )
 from game_market_intel.research_reports.saved_events import SavedEventOutcome
+from game_market_intel.sources.official_web_source import WebResponseObservation
 
 
 def readback(admin, owner, attempt_id, fixtures, output):
@@ -78,7 +79,13 @@ def readback(admin, owner, attempt_id, fixtures, output):
             assert row.held_usd_nano == 0
         else:
             assert row.money is not None and row.money.actual_usd_nano == 0
-        assert row.credits is not None and row.credits.charged_credits == 1
+        expected_credits = 1
+        if isinstance(row.observation, WebResponseObservation):
+            invoice = fixtures.invoices[row.observation.receipt.request_id]
+            expected_credits = invoice["charged_credits"]
+        assert (
+            row.credits is not None and row.credits.charged_credits == expected_credits
+        )
     content, digest, seal, completion = saved[0]
     raw = bytes(content)
     assert hashlib.sha256(raw).hexdigest() == digest

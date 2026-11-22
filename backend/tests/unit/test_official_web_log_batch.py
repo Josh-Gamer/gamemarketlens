@@ -135,6 +135,26 @@ def test_one_unavailable_receipt_does_not_invalidate_the_other_or_release_fees(
 
 
 @pytest.mark.parametrize(
+    "response",
+    [
+        logs([log_row(), log_row()]),
+        logs([log_row(credits="invalid")]),
+        logs([], count=1),
+        logs([{"endpoint": "extract"}]),
+    ],
+    ids=("duplicate", "invalid-credit", "invalid-count", "unidentified-row"),
+)
+def test_unverifiable_response_cannot_report_every_receipt_absent(
+    response: bytes,
+) -> None:
+    rows = pair()
+    sent: list[httpx.Request] = []
+    with pytest.raises(WebLogUnavailable):
+        asyncio.run(batch_reader(rows, response, sent).read_many())
+    assert len(sent) == 1 and all(row.credits is None for row in rows)
+
+
+@pytest.mark.parametrize(
     "field",
     [
         "owner_user_id",

@@ -22,6 +22,7 @@ from game_market_intel.research_reports.official_web_accounting import (
 from game_market_intel.research_reports.official_web_reconciliation import (
     WEB_LOG_BYTES,
     WebCreditVerification,
+    WebLogMissing,
     WebLogUnavailable,
     official_web_log_batch_parameters,
     official_web_log_parameters,
@@ -108,11 +109,12 @@ class OfficialWebLogRead:
     async def read_many(self) -> tuple[WebCreditVerification | None, ...]:
         """One HTTP response, independent exact matching for each original call.
 
-        Missing or conflicting rows remain explicit None; a valid sibling does
-        not settle them. This method never posts evidence or admits a retry.
+        Keep independently valid siblings. Return an all-absent result only
+        when each request is missing from a readable log page.
         """
         body = await self._body()
         retrieved_at = self._utc()
+        invalid = False
         results: list[WebCreditVerification | None] = []
         for journal in self._journals:
             self._current()
@@ -123,11 +125,16 @@ class OfficialWebLogRead:
                     authenticated_account_sha256=self._account,
                     retrieved_at=retrieved_at,
                 )
+            except WebLogMissing:
+                results.append(None)
             except WebLogUnavailable:
+                invalid = True
                 results.append(None)
             else:
                 results.append(result)
         self._current()
+        if invalid and not any(results):
+            raise WebLogUnavailable()
         return tuple(results)
 
     async def _body(self) -> bytes:

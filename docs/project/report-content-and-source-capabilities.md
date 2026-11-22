@@ -4041,12 +4041,21 @@ zero remaining holds, unchanged complete-success count and unknown actual
 supplier dollars for both operations. Known model charges for the account
 totaled USD 0.002742725. The closed task remained terminal.
 
-Fault injection identified a separate diagnostic ambiguity. If a lookup reads
-valid receipts but fails to persist or verify every match, it now records
-accounting as unavailable. A completed read with no verified matches retains
-the missing outcome. Neither outcome releases funds. The earlier lookup
-records cannot distinguish these causes. A reviewed dated official-site excerpt
-with a working citation in both the hosted report and PDF remains open.
+The lookup records missing when it can identify the returned rows and none
+matches either original request. An unreadable page, conflicting matches or
+invalid credits leave accounting unavailable if no receipt can be verified.
+A verified sibling retains its own receipt. Failed posting also leaves the
+affected reservation in place. The four earlier lookup records cannot establish
+when the supplier first exposed either receipt.
+
+An isolated SC61 worker received independent search and extract receipts for
+one and zero credits. It resumed with a fresh execution fence (1 to 4),
+dispatched event drafting and review once each, and saved one complete report.
+The initial fixture readback incorrectly expected one credit for both endpoints.
+A corrected read-only check against that same database confirmed both amounts,
+USD 0.016 of conservative consumption, zero held and unknown actual dollars.
+The model and source transports were simulated. A reviewed dated official-site
+excerpt traceable from the same hosted report and downloaded PDF remains open.
 
 ### October30 main-reader reconciliation into C
 
