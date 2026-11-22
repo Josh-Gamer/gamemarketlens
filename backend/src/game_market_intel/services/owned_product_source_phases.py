@@ -63,6 +63,7 @@ class OwnedProductSourcePhases:
         client_factory: Callable[[], OpenAIClient],
         cancelled: Callable[[], bool],
         check: Callable[[], None],
+        prepare_saved: Callable[[ProductStart], Awaitable[None]] | None = None,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> ProductSourcesReady | ProductPhaseProgress | ProductAccountingPause:
         execution = product.automatic_plan
@@ -160,6 +161,14 @@ class OwnedProductSourcePhases:
             continued(progress, entered, entered=True)
             progress = entered
 
+        # Resumed source work may already have a verified original. Its image
+        # allowances are independent of the outcome of later collections.
+        if progress.attempt.original is not None and prepare_saved is not None:
+            await prepare_saved(
+                replace(product, attempt=progress.attempt, resumed=True)
+            )
+            active()
+
         run_id = product.collection_run_id
         # At most target, root, B, comparisons, news and strategy entry.
         # Each turn consumes one saved phase; never retry a provider or extend
@@ -219,6 +228,11 @@ class OwnedProductSourcePhases:
                     and generated != (saved.report_id, saved.content_sha256)
                 ):
                     raise PersistenceConflictError()
+                if original is None and prepare_saved is not None:
+                    await prepare_saved(
+                        replace(product, attempt=latest.attempt, resumed=True)
+                    )
+                    active()
                 after = await self._executor.run(
                     lambda: self._phases.advance(claim, latest, "research")
                 )

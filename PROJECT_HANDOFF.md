@@ -725,10 +725,13 @@ The v39 Web/PDF check reused a different saved Celeste report from the primary
 account after the ordinary account's report was deleted. All 615 internal PDF
 links resolved. Its comparison chapter exposed a misleading base-coverage note.
 The [v40 reader checks](docs/project/reader-facing-research-pdf.md#november-22-cited-analysis-in-a-chapter-with-no-base-observations)
-cover the correction in three languages. Neither report establishes that a reviewed website excerpt
-reached the reader. The [source matrix](docs/project/report-content-and-source-capabilities.md)
-tracks the outstanding Hollow Knight Web/PDF acceptance. The [runtime baseline](docs/project/runtime-baseline.md)
-records the adopted three-source policy and restored service. The historical financial-discovery draft remains independent.
+cover the correction in three languages. The primary saved Celeste v40 export and
+ordinary B's recovered Hollow Knight illustrations passed their hosted reader checks.
+The [Hollow Knight readback](docs/project/report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
+records the news accounting mismatch, retained fees and missing Chinese edition.
+Verify SC61 adoption before judging the repaired worker on a new request. The
+[runtime baseline](docs/project/runtime-baseline.md) owns the adopted policy and service state.
+The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,
 613 resolved internal links and images on three pages. On v37 the first open
 reached the strategy deadline, and reloading made the export available. The

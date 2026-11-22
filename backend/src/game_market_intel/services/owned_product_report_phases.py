@@ -151,17 +151,19 @@ class OwnedProductReportPhases:
         progress = await read()
         if progress.attempt != product.attempt:
             raise PersistenceConflictError()
-        if progress.checkpoint.next_phase in {
+        has_source_work = progress.checkpoint.next_phase in {
             "commercial_target",
             "research",
             "competition_collection",
             "commercial_comparisons",
             "news",
-        }:
+        }
+        if has_source_work:
             ready = await self._sources.execute(
                 claim,
                 product,
                 generate_original=generate_original,
+                prepare_saved=prepare_saved,
                 request_for=request_for,
                 client_factory=client_factory,
                 cancelled=cancelled,
@@ -193,11 +195,12 @@ class OwnedProductReportPhases:
         if original is None:
             raise PersistenceConflictError()
         product = replace(product, attempt=progress.attempt, resumed=True)
-        # Saved-artwork ownership bounds its own claims. Reopening must not
-        # require the browser to remain on the first result page.
+        # A worker resuming directly at analysis/publication missed the source
+        # callback. The saved claim prevents a second supplier preparation.
         active()
-        await prepare_saved(product)
-        active()
+        if not has_source_work:
+            await prepare_saved(product)
+            active()
 
         if progress.checkpoint.next_phase == "strategy":
             if product.collection_run_id is None:

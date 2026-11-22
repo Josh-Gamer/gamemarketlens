@@ -3974,6 +3974,36 @@ does not establish those rights. Before widening collection, measure the new
 asset against the existing request, decoded-pixel, byte and PDF limits. This
 decision uses the archived export and does not verify a new v40 download.
 
+**November 22 hosted readback.** The primary account's saved Celeste report
+reopened with seven evidence round trips. Its v40 Chinese PDF has 66 pages
+and 615 working internal links. Ordinary B's separate Hollow Knight request
+saved the English original. The root extraction and synthesis calls settled for
+USD 0.002907225 in total. The two website calls finished, with two candidate
+pages and two extraction entries. The database checkpoint remained at news.
+Neither event analysis nor its review, strategic synthesis/review or translation
+dispatched. The original remains readable. No Chinese edition or reviewed
+website excerpt was verified, and the job did not count as a complete success.
+
+The registered website came from the saved IGDB entry. Replaying the accounting
+reader against exactly that original and frozen policy produced zero expected
+searches under SC60, although one search was registered. The matching model
+reader reconstructed one. The worker logged a database programming error;
+its original SQLSTATE was not recorded. The two USD 0.008 website holds still
+carry unknown actual cost. The SC61 successor changes this one reader to
+reconstruct the same selection as registration and model input. Restricted
+PostgreSQL rehearsal covered the old policy, the new policy with and without
+an IGDB declaration, atomic rollback and independent catalog, permissions and
+data readback. All 142 application tables retained their previous content.
+
+Neither image allowance had been claimed when the job closed. The owner used
+the saved report's Web and PDF recovery controls once each. Both variants became
+ready, the Web illustration reopened from the library and a fresh 47-page PDF
+contains a cover on page 1 and distinct game scenes on pages 14 and 16. The
+44-page pre-recovery export and the unchanged original digest were retained.
+The worker now prepares artwork as soon as the original is verified. Offline
+regressions cover a later news failure both on initial execution and on resume.
+The hosted recovery above exercised the existing explicit controls.
+
 ### October30 main-reader reconciliation into C
 
 The protected C draft now carries the delivered reader's Evidence navigation,

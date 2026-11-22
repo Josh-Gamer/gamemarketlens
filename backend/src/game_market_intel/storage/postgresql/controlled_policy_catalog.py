@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v60-selected-sites":
+    if profile == "gml-security-v61-site-accounting":
+        from game_market_intel.storage.postgresql import site_accounting_catalog
+
+        site_accounting_catalog.admit_site_accounting_catalog(connection)
+    elif profile == "gml-security-v60-selected-sites":
         from game_market_intel.storage.postgresql import official_site_catalog
 
         official_site_catalog.admit_selected_sites_catalog(connection)

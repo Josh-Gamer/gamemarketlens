@@ -242,4 +242,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v57-saved-read-locks",
         "gml-security-v58-model-followup",
         "gml-security-v60-selected-sites",
+        "gml-security-v61-site-accounting",
     }

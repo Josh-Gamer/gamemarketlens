@@ -385,6 +385,19 @@ def test_unknown_dispatch_or_commit_is_not_retried(
     assert h.success == 0
 
 
+@pytest.mark.parametrize("start", ["research", "news"])
+def test_saved_artwork_runs_before_a_news_failure(start: str) -> None:
+    h = Harness(start=start)
+    h.news.execute.side_effect = PersistenceConflictError()
+    with pytest.raises(PersistenceConflictError):
+        asyncio.run(h.run_report())
+    h.artwork.assert_awaited_once()
+    assert h.artwork.await_args is not None
+    assert h.artwork.await_args.args[0].attempt.original == h.captured.attempt.original
+    h.translation.assert_not_awaited()
+    h.completion.finish.assert_not_called()
+
+
 def test_cancelled_or_unknown_model_stage_refuses_dispatch() -> None:
     h = Harness(start="strategy")
     h.stopped = True

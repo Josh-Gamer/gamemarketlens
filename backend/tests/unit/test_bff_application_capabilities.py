@@ -13,9 +13,13 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 74
+    assert len(profiles) == 75
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
+    accounting = "gml-security-v61-site-accounting"
+    assert application_capabilities(accounting) == application_capabilities(
+        latest_sites
+    )
     assert application_capabilities(latest_sites) == application_capabilities(
         latest_recovery
     )
@@ -24,7 +28,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     ) | {"model_followup"}
     for profile in profiles:
         assert ("model_followup" in application_capabilities(profile)) == (
-            profile in {latest_recovery, latest_sites}
+            profile in {latest_recovery, latest_sites, accounting}
         )
         selected = application_capabilities(profile)
         assert isinstance(selected, frozenset)
@@ -143,6 +147,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         "gml-security-v57-saved-read-locks",
         latest_recovery,
         latest_sites,
+        accounting,
     }:
         assert "official_web_accounting_wait" not in application_capabilities(profile)
     for profile in profiles - {
@@ -159,6 +164,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         "gml-security-v57-saved-read-locks",
         latest_recovery,
         latest_sites,
+        accounting,
     }:
         assert "official_web_product" not in application_capabilities(profile)
 

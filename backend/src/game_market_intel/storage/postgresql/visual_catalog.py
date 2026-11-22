@@ -95,6 +95,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v57-saved-read-locks'::text",
         "SELECT 'gml-security-v58-model-followup'::text",
         "SELECT 'gml-security-v60-selected-sites'::text",
+        "SELECT 'gml-security-v61-site-accounting'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -107,6 +108,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v57-saved-read-locks'::text",
                 "SELECT 'gml-security-v58-model-followup'::text",
                 "SELECT 'gml-security-v60-selected-sites'::text",
+                "SELECT 'gml-security-v61-site-accounting'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )
