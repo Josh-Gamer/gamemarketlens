@@ -4125,8 +4125,29 @@ settled extraction and live authorization. An isolated SQL readback found one
 completed execution and one settled charge for each root role, a released
 permit and a saved original. In a second observed run the normal report
 finished all seven simulated roles on the corrected clock. A later child in
-that run stopped in the separate Steam news path. Neither hosted sample reached review of the
-official website. The same-report Web/PDF citation check remains open.
+that run stopped in the separate Steam news path. Neither of the two initial
+hosted samples reached review of the official website.
+
+On CI992's deployed commit `2c73773e`, the long-standing account selected
+Hollow Knight in Edge and requested English. One request was accepted at
+11:14:30 UTC and ended at 11:18:08. The saved original `report-ee74df732a9e`
+reopened. The Web chapter “Recent developments” and page 21 of the downloaded
+40-page original PDF both said “insufficient evidence”. No reviewed official
+citation was published. Keep this reader acceptance open.
+
+The database recorded three search candidates, three extracted pages and four
+completed, settled model calls (original extraction and synthesis, event
+analysis and independent review). Both event response bindings and prices
+matched their original stages. The event operation closed with 117 seconds
+left on its own deadline. The two source journals each reached their fourth
+revision (projection). Render recorded a `ProgrammingError` for this request
+as it requested stored recovery at 11:18:08 UTC. The SQLSTATE and statement were
+unrecorded. There was no committed event artifact or accounting wait. The two
+strategy stages and language stage never dispatched. The original, released
+worker lease and four settled charges remained intact. Model spend was
+USD 0.010404075. Each of the two source operations still held USD 0.008 at
+readback, with actual USD unknown. One product attempt counted zero complete
+successes. The sample ended without another submission.
 
 **Separate offline status-read failure.** On the original fictional request
 `09b91961-484e-4aba-a68a-78c039f83d13`, renewal began at 10:25:23.103 UTC.
@@ -4157,6 +4178,28 @@ charge. Total product spend stayed at 79,700 units and the outstanding product
 hold fell to zero. Recovery issued no model calls and the product counted
 zero complete successes. The original status-availability check remains
 failed. The induced waits measure no hosted lock or provider behavior.
+
+A separate ordinary-load run used PostgreSQL's native statement and nested
+plan timing on an isolated copy with the original functions. Twelve pairs of
+concurrent owner status GETs returned 24 HTTP 202 responses while the worker
+renewed the same fence twice. Its renewals took 129 and 177 ms. From the
+first owner-row lock statement's completion to COMMIT, the 48 authorization
+transactions measured median 5 ms, P95 17 ms and maximum 84 ms. The initial
+LockRows node measured 0.025, 12.65 and 37.41 ms respectively, including
+execution overhead. At the longest hold, 63 ms elapsed up to the authorization
+function's return and 21 ms from there to completed COMMIT. The database log
+clock has millisecond resolution and instrumentation adds overhead.
+
+The pre-authentication lookup, external password revalidation, task read and
+response preparation run outside the owner-row hold. Inside are ordered
+session locks, current password/session evidence checks, validation of the
+returned identity and timestamps, and commit. A logout inserted *after* the
+response was prepared made its final authorization return 401. A later owner
+GET returned 401 and another owner received 404. No tested operation justified
+moving outside the protected transaction. The original holder and frequency
+of hosted 503s remain unknown. One earlier instrumented function failed catalog
+admission. A second harness matched all 48 transactions but mistakenly
+expected HTTP 200 for processing. Both verifier failures remain recorded.
 
 ### October30 main-reader reconciliation into C
 

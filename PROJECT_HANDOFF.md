@@ -730,10 +730,11 @@ ordinary B's recovered Hollow Knight illustrations passed their hosted reader ch
 The [Hollow Knight readback](docs/project/report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
 records B’s hosted compact v41 export and both budget postings. SC62 and policy
 revision 36 are adopted. The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
-records the Factorio observation timeout, the settled Hollow Knight extraction,
-and its separately reproduced timing defect. Neither hosted request saved a
-report. The offline status-read lock and same-task recovery are documented
-there. Original-response recovery and the hosted Web/PDF citation check are open.
+records the original two failed requests and the separate C retry on CI992.
+That retry saved and exported the English original, but the event artifact did
+not commit after both event roles settled. The hosted Web/PDF citation check
+and Factorio original-response recovery remain open. Ordinary status polling,
+concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,
