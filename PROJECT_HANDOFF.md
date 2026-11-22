@@ -723,7 +723,9 @@ saved page excerpts and stopped before review. Local Web and PDF checks now cove
 entries with no website excerpts and citation chains shortened by review.
 The v39 Web/PDF check reused a different saved Celeste report from the primary
 account after the ordinary account's report was deleted. All 615 internal PDF
-links resolved. Neither report establishes that a reviewed website excerpt
+links resolved. Its comparison chapter exposed a misleading base-coverage note.
+The [v40 reader checks](docs/project/reader-facing-research-pdf.md#november-22-cited-analysis-in-a-chapter-with-no-base-observations)
+cover the correction in three languages. Neither report establishes that a reviewed website excerpt
 reached the reader. The [source matrix](docs/project/report-content-and-source-capabilities.md)
 tracks the outstanding Hollow Knight Web/PDF acceptance. The [runtime baseline](docs/project/runtime-baseline.md)
 records the adopted three-source policy and restored service. The historical financial-discovery draft remains independent.

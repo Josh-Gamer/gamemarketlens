@@ -49,7 +49,10 @@ from game_market_intel.publication.text_budget import text_characters
 from game_market_intel.publication.translation import validate_translation_navigation
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.edition_subjects import edition_base_note
-from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
+from game_market_intel.research_reports.joint_contract import (
+    JOINT_SECTIONS,
+    NO_SECTION_CLAIMS,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
     matching_language_units,
@@ -69,7 +72,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v39"] = "gamemarketlens-joint-a4-v39"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v40"] = "gamemarketlens-joint-a4-v40"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 # Selected audience tables add bounded shared text; retained multilingual text
@@ -101,6 +104,7 @@ class PublicationSection(Closed):
     blocks: tuple[TextBlock, ...]
     limitation: str | None
     reader_notes: tuple[str, ...] = ()
+    cited_base_gap: bool = False
 
 
 class PublicationSource(Closed):
@@ -158,6 +162,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v37",
         "gamemarketlens-joint-a4-v38",
         "gamemarketlens-joint-a4-v39",
+        "gamemarketlens-joint-a4-v40",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -672,6 +677,11 @@ def from_joint(
     )
     store_note = reason_label(language or "en", "age_gate", "steam_store")
     sections: list[PublicationSection] = []
+    cited_sections = (
+        {row.finding.section for row in strategy.findings if row.finding.supports}
+        if strategy
+        else set()
+    )
     metadata_note_shown = False
     for section in r.sections:
         # Consolidate only an exact typed owner in its own reading chapter.
@@ -740,6 +750,12 @@ def from_joint(
             content.insert(
                 0, TextBlock(label=evidence_text(language, "scope_heading"), text=note)
             )
+        cited_base_gap = (
+            section.section_id in cited_sections
+            and section.status == "insufficient_evidence"
+            and not section.claim_ids
+            and section.limitation == NO_SECTION_CLAIMS
+        )
         sections.append(
             PublicationSection(
                 key=section.section_id,
@@ -747,7 +763,10 @@ def from_joint(
                 status=section.status,
                 blocks=tuple(content),
                 limitation=section.limitation,
-                reader_notes=reader_notes(value, section),
+                reader_notes=reader_notes(
+                    value, section, cited_base_gap=cited_base_gap
+                ),
+                cited_base_gap=cited_base_gap,
             )
         )
     assert tuple(s.key for s in sections) == JOINT_SECTIONS

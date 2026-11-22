@@ -101,6 +101,10 @@ COPY: dict[str, str] = {
         "evidence is available."
     ),
     "developments": "Which dated recent developments require independent evidence?",
+    "analysis_sources": (
+        "The findings above cite their sources. The original report recorded "
+        "no separate observations for this chapter."
+    ),
     "unsupported": (
         "No qualifying evidence supports this chapter; no outside facts or "
         "cross-source substitute was used."

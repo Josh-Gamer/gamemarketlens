@@ -5,11 +5,14 @@ from __future__ import annotations
 from game_market_intel.publication.copy import publication_text
 from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
 from game_market_intel.publication.guidance import localized_guidance
+from game_market_intel.publication.guidance_copy import guidance_text
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
 
 
-def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, ...]:
+def reader_notes(
+    value: JointReportExport, section: JointSection, *, cited_base_gap: bool = False
+) -> tuple[str, ...]:
     if not section.limitation:
         return ()
     report_language = value.reader_language or (
@@ -19,14 +22,13 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
     def copy(english: str, **values: str) -> str:
         return publication_text(report_language, english, **values)
 
-    if section.section_id == "player_feedback_themes":
-        facts = tuple(
+    if section.section_id == "player_feedback_themes" and (
+        facts := tuple(
             fact
             for fact in value.report.structured_facts
             if fact.stream == "steam_reviews" and fact.kind == "player_text"
         )
-        if not facts:
-            return localized_guidance(value, section)
+    ):
         cited = {key for claim in value.report.report_claims for key in claim.fact_ids}
         counts = []
         for language, label in (
@@ -111,6 +113,11 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
             ),
         )
     guidance = localized_guidance(value, section)
+    if cited_base_gap and (
+        not guidance
+        or guidance == (guidance_text(report_language or "en", "unsupported"),)
+    ):
+        return (guidance_text(report_language or "en", "analysis_sources"),)
     if guidance:
         return guidance
     readable = reader_note_timestamps(section.limitation)

@@ -15,17 +15,23 @@ import languages from "../src/test/competition-languages.json";
 import projection from "../src/test/competition-reader.json";
 import "../src/styles/game-market-lens.css";
 import "../src/styles/workspaces.css";
+import "../src/styles/report-reader.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
 if (!isStrategyPresentation(projection) || projection.version !== "strategy-reader-v2")
   throw new Error("Backend B projection rejected");
 const source = jointFixture(original), target = projection.scope.subjects[0];
+const analysis = structuredClone(projection);
+if (new URLSearchParams(location.search).has("citedGap")) {
+  analysis.findings[0].finding.section = "competitor_comparison";
+  if (!isStrategyPresentation(analysis)) throw new Error("Invalid cited comparison fixture");
+}
 const data: StrategyData = {
   report_id: source.report.report_id, original_sha256: target.original_sha256,
   state: "completed", attempt_id: "00000000-0000-0000-0000-000000000388",
   saved_attempt_id: "00000000-0000-0000-0000-000000000388", execution_available: false,
-  analysis: projection, cost: { unit: "usd_nano", synthetic: true, reserved: 1000,
+  analysis, cost: { unit: "usd_nano", synthetic: true, reserved: 1000,
     synthesis_spent: 100, review_spent: 100, synthesis_state: "settled", review_state: "settled", slot_released: true }
 };
 const calls: string[] = [];
@@ -43,7 +49,15 @@ class FixtureTransport extends BffTransport {
       session: { session_id: "00000000-0000-0000-0000-000000000001",
         created_at: new Date(now - 1000).toISOString(), last_seen_at: new Date(now).toISOString(),
         idle_expires_at: new Date(now + 3600000).toISOString(), absolute_expires_at: new Date(now + 14400000).toISOString() } };
-    else if (operation === "reports" || operation === "reportCapacity") value = {
+    else if (operation === "reportNews") value = {
+      report_id: source.report.report_id, original_sha256: target.original_sha256, news: null };
+    else if (operation === "reportCommercial") value = {
+      report_id: source.report.report_id, original_sha256: target.original_sha256, commercial: null };
+    else if (operation === "artworkStatus") value = { enabled: false,
+      web: { state: "unavailable", can_prepare: false }, pdf: { state: "unavailable", can_prepare: false } };
+    else if (operation === "reportCapacity") value = { active_count: 1,
+      retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
+    else if (operation === "reports") value = {
       reports: [jointDetail(source).summary], active_count: 1, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false }
     };

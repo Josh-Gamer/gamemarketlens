@@ -11,7 +11,10 @@ from game_market_intel.publication.source_copy import (
     scope_label,
     stream_label,
 )
-from game_market_intel.research_reports.joint_contract import JointSection
+from game_market_intel.research_reports.joint_contract import (
+    NO_SECTION_CLAIMS,
+    JointSection,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 
 
@@ -211,11 +214,11 @@ def localized_guidance(
     ):
         notes.append(copy("bundle"))
     if not notes:
-        unsupported = (
-            "No qualifying evidence supports this section. "
-            "No outside facts or cross-source substitution were used."
-        )
         notes.append(
-            copy("unsupported" if section.limitation == unsupported else "untranslated")
+            copy(
+                "unsupported"
+                if section.limitation == NO_SECTION_CLAIMS
+                else "untranslated"
+            )
         )
     return tuple(notes)

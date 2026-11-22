@@ -13,6 +13,12 @@ export function sectionStatus(section: JointSection): string {
     : section.status.replaceAll("_", " ");
 }
 
+/** Only the exact application-owned fallback describes an empty base section. */
+export function hasBaseObservationGap(section: JointSection): boolean {
+  return section.status === "insufficient_evidence" && !section.claim_ids.length && section.limitation ===
+    "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.";
+}
+
 /** Scope notices stay visible even when detailed evidence is collapsed. */
 export function chapterScopeNotes(value: JointReportExport, section: JointSection): ReaderNote[] {
   const edition = editionNote(value, section);

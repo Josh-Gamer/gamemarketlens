@@ -83,7 +83,10 @@ between chapters and citation controls to inspect **Evidence**, source records
 and original text. Adjacent empty topics with the same saved reason share one
 explanation; each topic keeps its contents link. Different reasons and retained
 findings remain separate. **Evidence available** means supporting material exists, not
-that every conclusion has been independently verified.
+that every conclusion has been independently verified. **Analysis with cited sources**
+means a saved finding cites supporting evidence in a chapter where the original
+report recorded no separate observations. Follow the numbered citation to inspect
+the source. The original coverage note remains in the chapter details and PDF appendix.
 
 Expand **Evidence limits and checks** when you need sample counts, missing
 sources or pending questions. Pending checks are not completed research. Facts,

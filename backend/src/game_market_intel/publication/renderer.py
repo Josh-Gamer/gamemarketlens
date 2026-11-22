@@ -885,6 +885,8 @@ class _Layout:
                     if section.key == COMMERCIAL_CHAPTER
                     else "Geography and language coverage"
                     if section.key == AUDIENCE_CHAPTER
+                    else "Analysis with cited sources"
+                    if section.cited_base_gap
                     else "Evidence available"
                     if section.status == "available"
                     else "See limitations"
@@ -1082,7 +1084,9 @@ class _Layout:
                 else ""
             )
             self.paragraph(
-                original_label
+                self.copy("Analysis with cited sources")
+                if section.cited_base_gap
+                else original_label
                 + (
                     self.copy("Evidence available")
                     if section.status == "available"

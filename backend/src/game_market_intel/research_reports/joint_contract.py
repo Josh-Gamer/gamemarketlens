@@ -61,6 +61,10 @@ JointSectionId = Literal[
     "evidence_and_limitations",
 ]
 JOINT_SECTIONS: tuple[JointSectionId, ...] = get_args(JointSectionId)
+NO_SECTION_CLAIMS = (
+    "No qualifying evidence supports this section. No outside facts or "
+    "cross-source substitution were used."
+)
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Reference = Annotated[
     str, Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9:_./-]+$")

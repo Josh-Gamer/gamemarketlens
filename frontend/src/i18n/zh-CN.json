@@ -1419,6 +1419,8 @@
   "analysis_inference": "分析推断",
   "available": "可用",
   "insufficient evidence": "证据不足",
+  "Analysis with cited sources": "本章分析附有依据",
+  "The findings above cite their sources. The original report recorded no separate observations for this chapter.": "本章分析的依据见结论旁的引用。原始报告没有为本章单列来源观察。",
   "not collected": "未采集",
   "source unavailable": "来源不可用",
   "conflicting sources": "来源冲突",

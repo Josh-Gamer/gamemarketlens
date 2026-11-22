@@ -4,6 +4,22 @@ Role: implementation and dated acceptance record for Web/PDF reading. The latest
 reader hierarchy is described below; September/October original-file evidence
 remains historical and does not substitute for current acceptance.
 
+## November 22 cited analysis in a chapter with no base observations
+
+The primary account's saved November 4 Celeste PDF (v39, pages 24–25) described
+three comparison games with seven supporting citations. Directly below those
+comparisons, the base report's stock note said the entire chapter lacked evidence.
+The Web reader and PDF v40 now qualify that note when a saved finding in the same
+chapter has supporting references and the base chapter has no claims. Other
+limitations keep their own wording. The original note remains available in Evidence.
+
+Offline English, Simplified Chinese and Traditional Chinese samples show the
+cited finding and its reference beside the qualified status. The Chrome reading
+check covered the contents, keyboard travel to the source and back, and notes at
+320, 390 and 640 CSS pixels in light and dark themes. All three rendered PDFs
+showed the chapter note above the footer on page 8. The saved production v39
+file supplied the reproduction. The three v40 files used fictional evidence.
+
 ## October 16 reader hierarchy and PDF v26
 
 Scope: a coordinated Web/PDF reading pass on the saved report, with no new

@@ -11,7 +11,7 @@ import { useReportDownload, useReportWorkflow, type ReportCapture } from "./repo
 import { RequestReference } from "./components/RequestReference";
 import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport } from "./jointReport";
-import { sectionStatus } from "./presentation/sectionNotes";
+import { hasBaseObservationGap, sectionStatus } from "./presentation/sectionNotes";
 import { SectionNotes } from "./presentation/JointSectionNotes";
 import { CoverageGroup, coverageGroups, type ReaderSection } from "./presentation/JointCoverageGroups";
 import { same } from "./jointSchema";
@@ -169,6 +169,10 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     return () => { cancel(); unregister(); };
   }, [value, enabled, workflow]);
   const r = value.report, facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
+  const citedSections = new Set(strategy.data?.analysis?.findings
+    .filter(row => row.finding.supports.length).map(row => row.finding.section));
+  const citedBaseGaps = new Set(r.sections.filter(s => citedSections.has(s.section_id) && hasBaseObservationGap(s))
+    .map(s => s.section_id));
   const readerSections: ReaderSection[] = [...r.sections];
   if (commercial.data?.commercial || commercial.busy || commercial.unconfirmed)
     readerSections.splice(2, 0, { section_id: "commercial_context", title: commercialTitle(strategyLanguage) });
@@ -287,6 +291,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               strategyText(strategyLanguage, "Geography and listed support", "地域与已列出的语言支持", "地域與已列出的語言支援") : s.section_id === "recent_developments" && news.data?.news ?
               (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Timeline entries: ", "动态条目：", "動態條目：") + news.data.news.events.length :
                 strategyText(strategyLanguage, "Saved coverage notes", "已保存覆盖说明", "已儲存涵蓋說明")) :
+              citedBaseGaps.has(s.section_id) ? <UiText text="Analysis with cited sources" /> :
               <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
         </UiElement>
@@ -317,8 +322,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               setTab("evidence");
             }} />}
           <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && !!news.data?.news} language={strategyLanguage}>
-          <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>
-          <SectionNotes value={value} section={s} />
+          <p className="gml-report-status">{citedBaseGaps.has(s.section_id) ? <UiText text="Analysis with cited sources" /> :
+            <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</p>
+          <SectionNotes value={value} section={s} citedBaseGap={citedBaseGaps.has(s.section_id)} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <><SteamPurchaseOptions value={value} onInspect={setFactId} /><JointPrices value={value} /></> :
             (() => {

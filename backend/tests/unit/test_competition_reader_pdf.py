@@ -15,7 +15,9 @@ from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 from game_market_intel.publication.assets import AssetBundle
 from game_market_intel.publication.competition import history, history_data
 from game_market_intel.publication.model import from_joint
+from game_market_intel.publication.notes import reader_notes
 from game_market_intel.publication.renderer import WIDTH, M, _Layout, render_pdf
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import (
     ReportLanguage,
 )
@@ -49,7 +51,7 @@ def test_complete_b_pdf_preserves_all_evidence_and_original(
     publication = from_joint(
         raw, exported_at=NOW, presentation=presentation(raw, language), strategy=reader
     )
-    assert publication.template_version == "gamemarketlens-joint-a4-v39"
+    assert publication.template_version == "gamemarketlens-joint-a4-v40"
     assert len(publication.sections) == 14
     data = render_pdf(publication, AssetBundle())
     (tmp_path / (language + ".pdf")).write_bytes(data)
@@ -93,6 +95,70 @@ def test_complete_b_pdf_preserves_all_evidence_and_original(
     wrong = reader.model_copy(update={"synthetic": False})
     with pytest.raises(ValueError, match="Strategic publication original mismatch"):
         from_joint(raw, exported_at=NOW, strategy=wrong)
+
+
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+def test_cited_finding_with_empty_base_chapter(
+    language: ReportLanguage, tmp_path: Path
+) -> None:
+    raw, saved = reader_fixture()
+    reader = present_strategy(saved, now=NOW)
+    row = reader.findings[0]
+    assert row.finding.supports
+    # Reproduce the saved reader shape: a cited comparison over an empty base chapter.
+    moved = row.finding.model_copy(update={"section": "competitor_comparison"})
+    reader = reader.model_copy(
+        update={"findings": (row.model_copy(update={"finding": moved}),)}
+    )
+    publication = from_joint(
+        raw, exported_at=NOW, presentation=presentation(raw, language), strategy=reader
+    )
+    mixed = next(s for s in publication.sections if s.key == "competitor_comparison")
+    assert mixed.cited_base_gap and mixed.status == "insufficient_evidence"
+    assert mixed.limitation and mixed.limitation.startswith("No qualifying evidence")
+    assert not any(s.cited_base_gap for s in publication.sections if s != mixed)
+    assert not any(s.cited_base_gap for s in from_joint(raw, exported_at=NOW).sections)
+
+    data = render_pdf(publication, AssetBundle())
+    (tmp_path / (language + ".pdf")).write_bytes(data)
+    text = "".join(
+        "".join(page.extract_text().split())
+        for page in PdfReader(io.BytesIO(data)).pages
+    )
+    label, note = {
+        "en": (
+            "Analysis with cited sources",
+            "no separate observations for this chapter.",
+        ),
+        "zh-CN": ("本章分析附有依据", "原始报告没有为本章单列来源观察。"),
+        "zh-TW": ("本章分析附有依據", "原始報告沒有為本章單列來源觀察。"),
+    }[language]
+    assert text.count("".join(label.split())) == 2  # Contents and reading chapter.
+    assert "".join(note.split()) in text
+    assert "".join(mixed.limitation.split()) in text
+
+
+def test_player_chapter_without_review_rows_keeps_cited_analysis_note() -> None:
+    raw, _ = reader_fixture()
+    value = JointReportExport.model_validate_json(raw)
+    section = next(
+        s for s in value.report.sections if s.section_id == "competitor_comparison"
+    ).model_copy(update={"section_id": "player_feedback_themes"})
+    without_reviews = value.report.model_copy(
+        update={
+            "structured_facts": tuple(
+                f for f in value.report.structured_facts if f.stream != "steam_reviews"
+            )
+        }
+    )
+    value = value.model_copy(update={"report": without_reviews})
+    assert any(
+        "no separate observations" in note
+        for note in reader_notes(value, section, cited_base_gap=True)
+    )
+    assert all(
+        "no separate observations" not in note for note in reader_notes(value, section)
+    )
 
 
 def test_browser_fixture_is_the_current_backend_projection() -> None:

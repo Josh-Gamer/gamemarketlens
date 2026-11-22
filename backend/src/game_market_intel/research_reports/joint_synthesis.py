@@ -14,6 +14,7 @@ from pydantic.fields import FieldInfo
 
 from game_market_intel.research_reports.joint_contract import (
     JOINT_SECTIONS,
+    NO_SECTION_CLAIMS,
     JointClaim,
     JointDescriptor,
     JointFact,
@@ -214,10 +215,7 @@ def _section(
                 if all(o.disposition == "excluded" for o in selected)
                 else "insufficient_evidence"
             )
-        limitation = (
-            "No qualifying evidence supports this section. No outside facts or "
-            "cross-source substitution were used."
-        )
+        limitation = NO_SECTION_CLAIMS
         if section == "agent_summary_and_next_checks":
             limitation = (
                 "Check the dated sources and missing stream reasons before a decision. "

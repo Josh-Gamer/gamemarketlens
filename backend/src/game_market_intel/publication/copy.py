@@ -265,6 +265,7 @@ COPY: dict[str, tuple[str, str]] = {
     "Supplier estimates and coverage": ("供应商估算与覆盖", "供應商估算與涵蓋"),
     "Geography and language coverage": ("地域与语言覆盖", "地域與語言涵蓋"),
     "Evidence available": ("有可用证据", "有可用證據"),
+    "Analysis with cited sources": ("本章分析附有依据", "本章分析附有依據"),
     "See limitations": ("请查看局限", "請查看局限"),
     "Sources & evidence appendix": ("来源与证据附录", "來源與證據附錄"),
     "Publication details & visual provenance": (

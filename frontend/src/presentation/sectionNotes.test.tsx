@@ -4,7 +4,7 @@ import { isJointReport, type JointReportExport } from "../jointReport";
 import root from "../test/joint-root.json";
 import { InterfaceLanguageProvider } from "../i18n/InterfaceLanguage";
 import { SectionNotes } from "./JointSectionNotes";
-import { sectionNotes, sectionStatus } from "./sectionNotes";
+import { hasBaseObservationGap, sectionNotes, sectionStatus } from "./sectionNotes";
 
 function fixture(): JointReportExport {
   const value: unknown = structuredClone(root);
@@ -37,6 +37,26 @@ it.each(["zh-CN", "zh-TW"] as const)("starts collapsed and keeps exact original 
   fireEvent.click(original);
   expect(screen.getByText(section.limitation)).toBeVisible();
   expect(within(outer).getByText(/百分制/)).toBeVisible();
+});
+it.each([
+  ["en", "The findings above cite their sources. The original report recorded no separate observations for this chapter."],
+  ["zh-CN", "本章分析的依据见结论旁的引用。原始报告没有为本章单列来源观察。"],
+  ["zh-TW", "本章分析的依據見結論旁的引用。原始報告沒有為本章單列來源觀察。"],
+] as const)("keeps a base coverage gap distinct from cited analysis in %s", (language, explanation) => {
+  const value = fixture(), section = value.report.sections.find(s => s.section_id === "competitor_comparison")!;
+  expect(hasBaseObservationGap(section)).toBe(true);
+  expect(hasBaseObservationGap({ ...section, status: "source_unavailable" })).toBe(false);
+  expect(hasBaseObservationGap({ ...section, limitation: "Other saved limit." })).toBe(false);
+  expect(hasBaseObservationGap({ ...section, claim_ids: ["claim-1"] })).toBe(false);
+  const view = (citedBaseGap: boolean) => <InterfaceLanguageProvider initialLanguage={language}>
+    <SectionNotes value={value} section={section} citedBaseGap={citedBaseGap} />
+  </InterfaceLanguageProvider>;
+  const { rerender } = render(view(true));
+  expect(screen.getByText(explanation)).toBeInTheDocument();
+  expect(screen.getByText(section.limitation!).closest("details")?.parentElement?.closest("details")).toBeTruthy();
+  rerender(view(false));
+  expect(screen.queryByText(explanation)).toBeNull();
+  expect(screen.getByText(section.limitation!)).toBeInTheDocument();
 });
 it("does not replace unavailable or unrecognized notes with invented sample details", () => {
   const value = fixture();
