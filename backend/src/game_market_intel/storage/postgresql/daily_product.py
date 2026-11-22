@@ -69,6 +69,7 @@ from game_market_intel.research_reports.model_execution import (
 )
 from game_market_intel.research_reports.models import ResearchObject
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.root_wait_budget import RootExecutionWindow
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
 )
@@ -687,10 +688,22 @@ class PostgresqlDailyProductRepository:
         operation_id: UUID,
         *,
         bind: bool = False,
+        synthesis_window: RootExecutionWindow | None = None,
     ) -> AutomaticProductBudget | None:
         """Validate the bound phase and return its immutable automatic budget."""
         self._assert_active()
-        if context.owner_user_id != self._owner or type(operation_id) is not UUID:
+        if (
+            context.owner_user_id != self._owner
+            or type(operation_id) is not UUID
+            or (
+                synthesis_window is not None
+                and (
+                    bind
+                    or kind != "research"
+                    or synthesis_window.operation_id != operation_id
+                )
+            )
+        ):
             raise PersistenceValidationError()
         try:
             with self._session.begin_nested():
@@ -746,6 +759,7 @@ class PostgresqlDailyProductRepository:
                     self._now(),
                     current_authorization(),
                     checkpoint=checkpoint,
+                    synthesis_window=synthesis_window,
                 )
                 return budget if isinstance(budget, AutomaticProductBudget) else None
         except SQLAlchemyError as error:

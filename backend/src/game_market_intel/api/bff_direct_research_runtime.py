@@ -56,6 +56,7 @@ from game_market_intel.api.igdb_steam_store_report import (
 from game_market_intel.api.igdb_wikidata_game_profile_report import (
     selected_igdb_wikidata_research_report_run_data,
 )
+from game_market_intel.api.product_job_diagnostics import current_product_job_trace
 from game_market_intel.api.report_history import automatic_report_history_save_request
 from game_market_intel.api.request_diagnostics import (
     diagnostic_capacity_read,
@@ -699,6 +700,17 @@ class _PaidResearchExecution:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> Literal[False]:
+        trace = current_product_job_trace()
+        if (
+            exc_value is not None
+            and trace is not None
+            and isinstance(self.client, RootCostClient)
+        ):
+            trace.emit(
+                "root_execution_stopped",
+                last_boundary=self.client.last_boundary,
+                cost_operation_id=str(self.client.window.operation_id),
+            )
         await self._close()
         if (
             exc_value is not None

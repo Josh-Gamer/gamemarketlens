@@ -87,7 +87,15 @@ def register_product_request(
         or binding.model != operation.policy.model
     ):
         raise ResearchCostUnavailable()
-    uow.daily_products.operation(product, kind, operation.operation_id)
+    if kind == "research" and binding.stage == "synthesis" and operation.root_window:
+        uow.daily_products.operation(
+            product,
+            kind,
+            operation.operation_id,
+            synthesis_window=operation.root_window,
+        )
+    else:
+        uow.daily_products.operation(product, kind, operation.operation_id)
     uow.model_executions.record(kind, binding, None)
     uow.daily_products.claim_bound(product, kind, binding, operation.policy)
 

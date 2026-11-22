@@ -4099,8 +4099,64 @@ faults rejected a short account hold, a short shared hold, lost eligibility
 and an unposted receipt. The maintenance rehearsal compared 113 retained
 tables through rollback and commit, then independently read back policy
 adoption, policy recovery and restored queue controls. These are isolated
-results. Hosted adoption and the same-report Web/PDF citation remain separate
-acceptance steps.
+results. The [runtime baseline](runtime-baseline.md) records formal SC62 adoption.
+
+The primary account's Factorio extraction still reported `in_progress` at its
+278th GET. The same response completed about a minute after foreground
+observation ended. Fee recovery recorded USD 0.0019118. The request ended
+without saving a report. Resuming the original task after a worker restart
+requires separate validation.
+
+The long-standing account's English Hollow Knight request on November 22 was
+accepted at 09:47:46 UTC. GET 221 returned HTTP 200 and `completed` at
+09:55:54, about 474 seconds after dispatch. Normal settlement recorded
+12,098 tokens and USD 0.002208925. The job closed a second later with no
+saved report, no outstanding reservation and no dispatch of the six remaining
+model stages. The provider displayed structured output. The application log
+did not record a parser verdict or the first exception. An anonymized replay
+of the 39 candidate choices and six critic excerpts passed the SDK parser.
+
+At that handoff the existing root had 628 seconds left for a 300-second
+synthesis and 30 seconds of protected completion time. Fresh registration
+incorrectly required 1,140 seconds inside the 987 seconds left in the phase.
+Offline replay reproduced that rejection. The corrected check uses the original
+reservation for synthesis only, with the same owner, request, operation, plan,
+settled extraction and live authorization. An isolated SQL readback found one
+completed execution and one settled charge for each root role, a released
+permit and a saved original. In a second observed run the normal report
+finished all seven simulated roles on the corrected clock. A later child in
+that run stopped in the separate Steam news path. Neither hosted sample reached review of the
+official website. The same-report Web/PDF citation check remains open.
+
+**Separate offline status-read failure.** On the original fictional request
+`09b91961-484e-4aba-a68a-78c039f83d13`, renewal began at 10:25:23.103 UTC.
+PostgreSQL timed out the renewal at 10:25:25.463 and the status GET's
+`research_session_state` at 10:25:26.014. Both were waiting to lock the
+owner's row in `users`. The GET stopped in its session check before returning
+task state. The same worker renewed fence 3 at 10:25:27.523, ahead of its
+10:25:48.056 expiry. The initial run recorded both waiters but did not sample
+the blocking PID. In a separately observed run, one renewal waited on a
+`password_business_guard` transaction. That sample cannot identify the
+holder in the initial run.
+
+A targeted reproduction paused an ordinary status transaction after its
+session check acquired the owner lock. PostgreSQL identified that transaction
+(PID 672) as the blocker for both the status GET (686) and a deliberately stale
+renewal (685). The GET returned 503 and the renewal returned SQLSTATE 55P03.
+After release the stale renewal was refused. Pausing the preceding catalog
+lookup instead caused neither timeout. The original uninterrupted renewal,
+the later verifier shutdown on its failed GET, and the recovery after that
+shutdown were separate events.
+
+The original task was reopened through its normal owner and reauthentication
+routes. HTTP 200 returned `partial` with the `interrupted` reading outcome;
+its saved report `report-e4a0c92026a0` reopened with HTTP 200. Independent SQL
+matched the task, report, four recorded model responses and their original
+bindings. Extraction and synthesis each kept a single settled 19,850-unit
+charge. Total product spend stayed at 79,700 units and the outstanding product
+hold fell to zero. Recovery issued no model calls and the product counted
+zero complete successes. The original status-availability check remains
+failed. The induced waits measure no hosted lock or provider behavior.
 
 ### October30 main-reader reconciliation into C
 

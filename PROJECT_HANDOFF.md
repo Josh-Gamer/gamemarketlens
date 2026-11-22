@@ -728,14 +728,13 @@ The [v40 reader checks](docs/project/reader-facing-research-pdf.md#november-22-c
 cover the correction in three languages. The primary saved Celeste v40 export and
 ordinary B's recovered Hollow Knight illustrations passed their hosted reader checks.
 The [Hollow Knight readback](docs/project/report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
-records B’s hosted compact v41 export and both budget postings. SC61 is
-adopted and service was restored. Follow-up requests identified an optional
-critic citation failure on the primary account and a closed source-accounting
-wait on the long-standing account. Its original and PDF remain readable.
-The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
-records both charges, the late supplier receipts, the reservation-backed event
-review tests and the remaining hosted event-review and official citation checks. The
-[runtime baseline](docs/project/runtime-baseline.md) owns the adopted policy and service state.
+records B’s hosted compact v41 export and both budget postings. SC62 and policy
+revision 36 are adopted. The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
+records the Factorio observation timeout, the settled Hollow Knight extraction,
+and its separately reproduced timing defect. Neither hosted request saved a
+report. The offline status-read lock and same-task recovery are documented
+there. Original-response recovery and the hosted Web/PDF citation check are open.
+The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,
 613 resolved internal links and images on three pages. On v37 the first open

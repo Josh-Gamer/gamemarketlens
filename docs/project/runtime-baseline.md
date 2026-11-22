@@ -4,6 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 22, 09:16 UTC.** CI991 passed for `a595b825`. The original service
+was Live on `dep-dc1b47ff3r2c73c76re0`, and readiness returned 204 with
+`no-store`. A separate database connection verified SC62 (`r6ef0093`) and
+continuing research policy revision 36. For new eligible requests, the two
+planned event roles may proceed while verified, finished Tavily operations
+retain their full original holds. Queue revision 96 restored acceptance and
+claiming with room for 20 unfinished jobs, six progressing and three model
+permits. The closing read showed zero active model permits and zero held risk.
+The [source and report evidence](report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
+records the subsequent samples and the remaining citation check.
+
 **November 22, 05:09 UTC.** CI986 passed for `92384f3f`. The original Render
 service resumed on that commit as `dep-dc17g7pksfps7383a1o0` and public
 readiness returned HTTP 204 with `no-store`. The SC61 migration (`r6oa0092`)

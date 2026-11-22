@@ -23,6 +23,11 @@ from game_market_intel.research_reports.automatic_product_budget import (
 )
 from game_market_intel.research_reports.model_execution import ExecutionKind
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
+from game_market_intel.research_reports.root_wait_budget import (
+    ROOT_AFTER_SYNTHESIS_SECONDS,
+    ROOT_SYNTHESIS_SECONDS,
+    RootExecutionWindow,
+)
 
 if TYPE_CHECKING:
     from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
@@ -72,6 +77,7 @@ def require_product_execution_budget(
     authorization: BusinessSessionAuthorization | None,
     *,
     checkpoint: ProductJobCheckpoint | None = None,
+    synthesis_window: RootExecutionWindow | None = None,
 ) -> None:
     """Check timing after current SQL authority, never authorize from a receipt.
 
@@ -86,8 +92,10 @@ def require_product_execution_budget(
         "automatic-product-v5",
         "automatic-product-v6",
     }:
-        required_until = _phase_coverage_until(attempt, budget, kind, now, checkpoint)
-    elif checkpoint is not None:
+        required_until = _phase_coverage_until(
+            attempt, budget, kind, now, checkpoint, synthesis_window
+        )
+    elif checkpoint is not None or synthesis_window is not None:
         raise ModelQueueUnavailable("queue_expired")
     if (
         attempt.closed_at is not None
@@ -109,6 +117,7 @@ def _phase_coverage_until(
     kind: ExecutionKind,
     now: datetime,
     checkpoint: ProductJobCheckpoint | None,
+    synthesis_window: RootExecutionWindow | None,
 ) -> datetime:
     """Cross-check the SQL-validated receipt; no clock, fee or history mutation."""
     if checkpoint is None or checkpoint.current is None:
@@ -165,6 +174,45 @@ def _phase_coverage_until(
         )
         + checkpoint.inventory.protected_headroom_seconds
     )
+    operation_seconds = (
+        budget.strategy_model_seconds
+        if kind == "strategy"
+        else budget.root_operation_seconds
+        if kind == "research"
+        else OPERATION_SECONDS[kind]
+    )
+    operation_end = now + timedelta(seconds=operation_seconds)
+    if synthesis_window is not None:
+        # The committed extraction and the original SQL reservation must belong
+        # to this operation. Only the unstarted synthesis may consume its tail.
+        if kind != "research" or len(attempt.stages) < 2:
+            raise ModelQueueUnavailable("queue_expired")
+        extraction, synthesis = attempt.stages[:2]
+        if (
+            budget.root_wait != synthesis_window.profile
+            or synthesis_window.plan_sha256 != budget.plan_sha256
+            or synthesis_window.owner_user_id != attempt.owner_user_id
+            or synthesis_window.request_id != attempt.attempt_id
+            or synthesis_window.request_sha256 != attempt.request_sha256
+            or extraction.stage != "extraction"
+            or extraction.state != "settled"
+            or extraction.execution is None
+            or extraction.execution.kind != "research"
+            or extraction.execution.request.operation_id
+            != synthesis_window.operation_id
+            or extraction.settled_at is None
+            or not current.started_at
+            <= synthesis_window.started_at
+            <= extraction.settled_at
+            <= now
+            or synthesis.stage != "synthesis"
+            or synthesis.state != "planned"
+            or now
+            + timedelta(seconds=ROOT_SYNTHESIS_SECONDS + ROOT_AFTER_SYNTHESIS_SECONDS)
+            > synthesis_window.deadline_at
+        ):
+            raise ModelQueueUnavailable("queue_expired")
+        operation_end = synthesis_window.deadline_at
     if (
         checkpoint.owner_user_id != attempt.owner_user_id
         or checkpoint.request_id != attempt.attempt_id
@@ -178,18 +226,7 @@ def _phase_coverage_until(
         or [(row.phase, row.seconds) for row in checkpoint.inventory.phases] != expected
         or current.phase != kind
         or now < current.started_at
-        or now
-        + timedelta(
-            seconds=(
-                budget.strategy_model_seconds
-                if kind == "strategy"
-                else budget.root_operation_seconds
-                if kind == "research"
-                else OPERATION_SECONDS[kind]
-            )
-            + COMPLETION_SECONDS
-        )
-        > current.deadline_at
+        or operation_end + timedelta(seconds=COMPLETION_SECONDS) > current.deadline_at
         or current.deadline_at + timedelta(seconds=future_seconds) > attempt.expires_at
     ):
         raise ModelQueueUnavailable("queue_expired")

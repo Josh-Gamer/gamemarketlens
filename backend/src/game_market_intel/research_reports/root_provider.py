@@ -61,6 +61,7 @@ class RootCostClient(CostBoundOpenAIClient):
         self.window = operation.root_window
         self._check: Callable[[], None] | None = None
         self._next_role = 0
+        self.last_boundary = "before_extraction"
         now = datetime.now(UTC)
         if now < self.window.started_at:
             raise ResearchCostUnavailable()
@@ -114,7 +115,11 @@ class RootCostClient(CostBoundOpenAIClient):
     ) -> OpenAIParsedResponse:
         # Cancellation must not erase usage already returned by the provider.
         self._check_observation()
-        return super()._parse_settled_result(raw, text_format)
+        role = self._stage(text_format)
+        self.last_boundary = f"{role}_schema_validation"
+        result = super()._parse_settled_result(raw, text_format)
+        self.last_boundary = f"{role}_schema_accepted"
+        return result
 
     def _parse(
         self,
@@ -132,6 +137,7 @@ class RootCostClient(CostBoundOpenAIClient):
         ):
             raise ResearchCostUnavailable()
         self._next_role += 1
+        self.last_boundary = f"{self._stage(text_format)}_requested"
         return super()._parse(
             model=model,
             instructions=instructions,
