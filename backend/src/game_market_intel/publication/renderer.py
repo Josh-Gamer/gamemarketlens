@@ -35,7 +35,6 @@ from game_market_intel.publication.commercial_layout import (
 )
 from game_market_intel.publication.copy import publication_text
 from game_market_intel.publication.dates import reader_timestamp
-from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.font_tables import bound_glyph_table
 from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.image_layout import BodyImageSlot, body_image
@@ -1205,7 +1204,17 @@ class _Layout:
         audience_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
-            self.copy(
+            reading_label(
+                self.p.report_language,
+                "Follow a citation to its chapter, evidence record or source. "
+                "Additional records are grouped by source in saved Evidence.",
+                "点击引用编号可查看所属章节、证据记录或来源。"
+                "其他记录按来源归组，全文见已保存的 Evidence。",
+                "點選引用編號可查看所屬章節、證據記錄或來源。"
+                "其他記錄按來源分組，全文見已儲存的 Evidence。",
+            )
+            if self.p.saved_evidence_url
+            else self.copy(
                 "All retained facts are listed below. Claim IDs identify cited facts; "
                 "evidence-only entries were retained without becoming "
                 "a selected claim. "
@@ -1243,13 +1252,10 @@ class _Layout:
         claim_intro = (
             reading_label(
                 self.p.report_language,
-                "Use these references to trace each observation to its chapter "
-                "and sources. Complete originals and exact technical fields "
-                "remain in saved Evidence.",
-                "通过下列引用核对各项观察所属章节和来源。"
-                "完整原文及确切技术字段保留在已保存的 Evidence。",
-                "透過下列引用核對各項觀察所屬章節和來源。"
-                "完整原文及確切技術欄位保留在已儲存的 Evidence。",
+                "C identifies a claim, F its evidence and S its source. "
+                "Select a chapter title or a reference to open it.",
+                "C 为结论，F 为证据记录，S 为来源。点击章节名或引用编号可跳转。",
+                "C 為結論，F 為證據記錄，S 為來源。點選章節名或引用編號可跳轉。",
             )
             if self.p.saved_evidence_url
             else self.copy(
@@ -1267,32 +1273,38 @@ class _Layout:
             keep_after=len(_lines(claim_intro, WIDTH, 10)) * 14.6 + 11 + first_claim,
         )
         self.paragraph(claim_intro, size=10, keep_after=first_claim)
-        for claim in self.p.claims:
-            self.ensure(100)
-            self.anchor(claim.key)
-            self.paragraph(
-                f"[{self.citations[claim.key]}] "
-                + (
-                    evidence_text(self.p.report_language, claim.classification)
-                    if self.p.saved_evidence_url
-                    else f"{claim.key} / {claim.classification}"
-                ),
-                size=9,
-                color=self.accent,
-                after=4,
-            )
-            self.paragraph(
-                self.copy("Owned chapter: ")
-                + next(
-                    section.title
-                    for section in self.p.sections
-                    if section.key == claim.section
-                ),
-                size=9,
-                color=self.accent,
-                destination=claim.section,
-                after=4,
-            )
+        chapters = {section.key: section.title for section in self.p.sections}
+        chapter_order = {key: index for index, key in enumerate(chapters)}
+        ordered_claims = (
+            sorted(self.p.claims, key=lambda claim: chapter_order[claim.section])
+            if self.p.saved_evidence_url
+            else self.p.claims
+        )
+        previous_chapter: str | None = None
+        for claim in ordered_claims:
+            chapter = chapters[claim.section]
+            if self.p.saved_evidence_url:
+                appendix_facts.claim_row(
+                    self, claim, chapter, show_chapter=claim.section != previous_chapter
+                )
+                previous_chapter = claim.section
+            else:
+                self.ensure(100)
+                self.anchor(claim.key)
+                self.paragraph(
+                    f"[{self.citations[claim.key]}] {claim.key} / "
+                    f"{claim.classification}",
+                    size=9,
+                    color=self.accent,
+                    after=4,
+                )
+                self.paragraph(
+                    self.copy("Owned chapter: ") + chapter,
+                    size=9,
+                    color=self.accent,
+                    destination=claim.section,
+                    after=4,
+                )
             if claim.original_text is not None:
                 self.paragraph(
                     translation_label(self.p.report_language, "appendix"),
@@ -1304,7 +1316,6 @@ class _Layout:
                 self.paragraph(claim.original_text, size=10, keep_after=25)
                 self.translation_return(claim.key)
             if self.p.saved_evidence_url:
-                appendix_facts.references(self, (*claim.facts, *claim.sources))
                 continue
             for key in (*claim.facts, *claim.sources):
                 self.paragraph(
@@ -1314,9 +1325,29 @@ class _Layout:
                     destination=key,
                     after=3,
                 )
+        reading_keys = (
+            appendix_facts.reading_fact_keys(self)
+            if self.p.saved_evidence_url
+            else set()
+        )
+        if self.p.saved_evidence_url and any(
+            f.key in reading_keys for f in self.p.facts
+        ):
+            self.paragraph(
+                reading_label(
+                    self.p.report_language, "Cited evidence", "引用的证据", "引用的證據"
+                ),
+                size=14,
+                display=True,
+                keep_after=100,
+            )
+        additional = []
         for fact in self.p.facts:
             if self.p.saved_evidence_url:
-                appendix_facts.fact_entry(self, fact)
+                if fact.key in reading_keys:
+                    appendix_facts.fact_entry(self, fact)
+                else:
+                    additional.append(fact)
                 continue
             claim_mapping = ", ".join(
                 f"[{self.citations[key]}] {key}" for key in fact.claims
@@ -1364,6 +1395,7 @@ class _Layout:
                 self.translation_return(key)
             if fact.translation_reading:
                 self.translation_return(fact.key)
+        appendix_facts.additional_records(self, additional)
         if not self.p.saved_evidence_url:
             self.new_page()
         self.heading(self.copy("Publication & provenance"), key="publication")
@@ -1388,13 +1420,23 @@ class _Layout:
             ),
             size=10,
         )
-        self.paragraph(self.image_status, size=10)
+        rights = self.copy(
+            "Image availability is separate from six-stream research coverage. "
+            "IGDB is the retrieval service; it is not asserted to own all image "
+            "copyrights. Image retention follows the report's applicable image "
+            "permission. Exporting does not extend that permission or guarantee "
+            "recovery of unsaved image bytes."
+        )
+        rights_height = len(_lines(rights, WIDTH, 9)) * 9 * 1.46 + 9
+        self.paragraph(self.image_status, size=10, keep_after=rights_height)
+        self.paragraph(rights, size=9, color="#536A79")
         for asset in self.assets.images:
             p = asset.provenance
             self.paragraph(
                 f"IGDB {p.game_id} / {p.kind} {p.asset_id} / {p.image_id}",
                 size=11,
                 display=True,
+                keep_after=40,
             )
             self.paragraph(
                 f"{p.width} x {p.height}px; requested {p.size}; "
@@ -1403,19 +1445,9 @@ class _Layout:
                 f"Embedded safe-image SHA-256: {p.safe_sha256}\n"
                 f"Use basis: {p.use_basis}",
                 size=9,
+                keep_after=len(_lines(p.source_url, WIDTH, 8.5)) * 8.5 * 1.46 + 9,
             )
             self.paragraph(p.source_url, size=8.5, color=self.accent, url=p.source_url)
-        self.paragraph(
-            self.copy(
-                "Image availability is separate from six-stream research coverage. "
-                "IGDB is the retrieval service; it is not asserted to own all image "
-                "copyrights. Image retention follows the report's applicable image "
-                "permission. Exporting does not extend that permission or guarantee "
-                "recovery of unsaved image bytes."
-            ),
-            size=9,
-            color="#536A79",
-        )
 
     def finish(self) -> bytes:
         self.cover()

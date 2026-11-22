@@ -9,7 +9,11 @@ from game_market_intel.publication.appendix_reuse import return_links
 from game_market_intel.publication.commercial_layout import words
 
 if TYPE_CHECKING:
-    from game_market_intel.publication.model import PublicationFact, PublicationSection
+    from game_market_intel.publication.model import (
+        PublicationClaim,
+        PublicationFact,
+        PublicationSection,
+    )
     from game_market_intel.publication.renderer import _Layout
 
 
@@ -125,7 +129,44 @@ def introduction(layout: _Layout) -> None:
     )
 
 
-def reference_height(layout: _Layout, keys: tuple[str, ...]) -> float:
+def claim_row(
+    layout: _Layout, claim: PublicationClaim, chapter: str, *, show_chapter: bool
+) -> None:
+    from game_market_intel.publication.evidence_copy import evidence_text
+    from game_market_intel.publication.renderer import BOTTOM, WIDTH, M, _lines
+
+    inset = WIDTH * 0.42
+    text = f"[{layout.citations[claim.key]}] " + evidence_text(
+        layout.p.report_language, claim.classification
+    )
+    lines = _lines(text, inset - 12, 9)
+    keys = (*claim.facts, *claim.sources)
+    height = max(len(lines) * 13.5 + 4, reference_height(layout, keys, inset=inset))
+    required = height + (42 if claim.original_text else 0)
+    if show_chapter or layout.y - required < BOTTOM:
+        layout.paragraph(
+            chapter,
+            size=10,
+            display=True,
+            color=layout.accent,
+            destination=claim.section,
+            after=5,
+            keep_after=required,
+        )
+    layout.ensure(required)
+    layout.anchor(claim.key)
+    start = layout.y
+    reading = "reading-" + claim.key
+    destination = reading if reading in layout.anchors else claim.section
+    for i, line in enumerate(lines):
+        layout.line(line, M, start - 10 - 13.5 * i, 9, destination=destination)
+    references(layout, keys, inset=inset)
+    layout.y = min(layout.y, start - height)
+
+
+def reference_height(
+    layout: _Layout, keys: tuple[str, ...], *, inset: float = 0
+) -> float:
     from reportlab.pdfbase import pdfmetrics  # type: ignore[import-untyped]
 
     from game_market_intel.publication.renderer import WIDTH
@@ -137,20 +178,20 @@ def reference_height(layout: _Layout, keys: tuple[str, ...]) -> float:
             float(pdfmetrics.stringWidth(f"[{layout.citations[key]}]", "GMLText", 9))
             + 10
         )
-        if used + width > WIDTH:
+        if used + width > WIDTH - inset:
             rows += 1
             used = 0.0
         used += width
     return rows * 18 + 4
 
 
-def references(layout: _Layout, keys: tuple[str, ...]) -> None:
+def references(layout: _Layout, keys: tuple[str, ...], *, inset: float = 0) -> None:
     """Wrap links using the same widths reserved after their source text."""
     from reportlab.pdfbase import pdfmetrics
 
     from game_market_intel.publication.renderer import M, W
 
-    x = M
+    x = M + inset
     layout.ensure(18)
     for key in keys:
         label = f"[{layout.citations[key]}]"
@@ -158,10 +199,65 @@ def references(layout: _Layout, keys: tuple[str, ...]) -> None:
         if x + width > W - M:
             layout.y -= 18
             layout.ensure(18)
-            x = M
+            x = M + inset
         layout.line(label, x, layout.y - 10, 9, layout.accent, destination=key)
         x += width
     layout.y -= 22
+
+
+def reading_fact_keys(layout: _Layout) -> set[str]:
+    """Keep every record used in a chapter, translation or reviewed finding."""
+    keys = {key for claim in layout.p.claims for key in claim.facts}
+    blocks = (
+        *layout.p.highlights,
+        *layout.p.outcomes,
+        *(block for section in layout.p.sections for block in section.blocks),
+    )
+    for block in blocks:
+        keys.update(block.references)
+        if block.original_reference:
+            keys.add(block.original_reference)
+    if layout.p.strategy:
+        keys.update(row.original_fact_id for row in layout.p.strategy.evidence)
+    keys.update(
+        fact.key
+        for fact in layout.p.facts
+        if fact.translation_claims or fact.translation_reading
+    )
+    return keys
+
+
+def additional_records(layout: _Layout, records: list[PublicationFact]) -> None:
+    """Keep citation targets and link to the full saved records."""
+    if not records:
+        return
+    language = layout.p.report_language
+    layout.paragraph(
+        words(
+            language, "Additional retained records", "其他已保存记录", "其他已儲存記錄"
+        ),
+        size=12,
+        display=True,
+        after=5,
+        keep_after=44,
+    )
+    by_source: dict[str, list[PublicationFact]] = {}
+    for record in records:
+        by_source.setdefault(record.source, []).append(record)
+    for source in layout.p.sources:
+        if source.key not in by_source:
+            continue
+        group = by_source[source.key]
+        labels = ", ".join(f"[{layout.citations[f.key]}]" for f in group)
+        layout.paragraph(
+            f"{source.attribution} · {labels}",
+            size=9,
+            color=layout.accent,
+            destinations=tuple(f.key for f in group),
+            destination=source.key,
+            after=5,
+        )
+    evidence_link(layout)
 
 
 def fact_entry(layout: _Layout, fact: PublicationFact) -> None:

@@ -4,6 +4,24 @@ Role: implementation and dated acceptance record for Web/PDF reading. The latest
 reader hierarchy is described below; September/October original-file evidence
 remains historical and does not substitute for current acceptance.
 
+## November 22 saved-report appendix
+
+In B’s 47-page Hollow Knight export, the claim index repeated the chapter for
+each row, supplier metadata followed the quoted text, and the last two lines
+of image rights occupied page 47. The linked v41 appendix groups claims by
+chapter and puts the claim, fact and source references on one row. A direct
+chapter citation, a translation original and evidence used by the analysis
+keep their own entries. Other records are listed by source with access to
+full saved Evidence. Exact provider fields remain in Evidence and the
+standalone edition. The licence appears with image status and each asset
+retains its source, use basis and hashes.
+
+The English synthetic edition had 23 pages and ended with a complete image
+attribution. Both Chinese synthetic editions had 19 pages. Their indexes and
+evidence transitions were checked visually, including clickable destinations.
+The real 47-page PDF supplied the reproduction. A fresh export of that same
+saved report is needed to verify its new pagination.
+
 ## November 22 cited analysis in a chapter with no base observations
 
 The primary account's saved November 4 Celeste PDF (v39, pages 24–25) described

@@ -4,6 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 22, 05:09 UTC.** CI986 passed for `92384f3f`. The original Render
+service resumed on that commit as `dep-dc17g7pksfps7383a1o0` and public
+readiness returned HTTP 204 with `no-store`. The SC61 migration (`r6oa0092`)
+aligns event cost verification with the selected game’s saved official-site
+binding. An independent connection checked the installed catalog and the
+pre/post digests for 113 tables. Row-level permissions excluded 29 tables.
+Queue revision 94 restored admission and claiming, up to 20 unfinished requests,
+six progressing at once and a 30-minute wait. The model limit read back as three,
+with zero active and zero held risk at restoration. The ledger still reported
+USD 0.040 in conservative budget consumption and USD 0.910695730 recorded spend.
+
 **November 22, 00:55 UTC.** The original Render service resumed on commit
 `8af955688aa2779ca4850c36b3f490d2ed51650f` after CI980 passed. Deployment
 `dep-dc13p38u01pc738m8s6g` was Live and `/health/ready` returned 204.

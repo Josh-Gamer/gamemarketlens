@@ -3988,12 +3988,24 @@ The registered website came from the saved IGDB entry. Replaying the accounting
 reader against exactly that original and frozen policy produced zero expected
 searches under SC60, although one search was registered. The matching model
 reader reconstructed one. The worker logged a database programming error;
-its original SQLSTATE was not recorded. The two USD 0.008 website holds still
-carry unknown actual cost. The SC61 successor changes this one reader to
+its original SQLSTATE was not recorded. A key-scoped supplier log read matched
+both original request IDs, endpoints and times at 04:31 UTC on November 22.
+Search and extraction each used one credit. The management review at 04:54 UTC
+posted each USD 0.008 reservation once as conservative budget consumption.
+Independent database readback found zero held on both, no invoice, unchanged
+model spending and the same saved result and success count. Actual supplier
+dollars remain unknown. The SC61 successor changes this one reader to
 reconstruct the same selection as registration and model input. Restricted
 PostgreSQL rehearsal covered the old policy, the new policy with and without
 an IGDB declaration, atomic rollback and independent catalog, permissions and
 data readback. All 142 application tables retained their previous content.
+After SC61 adoption, an independent read checked the same saved request: both
+event-input functions now use the recorded site selection, which matches the
+one registered host. B’s existing job is terminal. Its execution command and
+quote have been cleared, and the installed recovery predicate returned false.
+The two extraction records survive, but no event analysis or independent review
+exists for either one. This report therefore has no reviewed official excerpt
+to follow from the webpage and PDF. The original and its costs remain intact.
 
 Neither image allowance had been claimed when the job closed. The owner used
 the saved report's Web and PDF recovery controls once each. Both variants became

@@ -200,8 +200,13 @@ def offer_exact(offer: ItadOffer) -> str:
 
 
 def reader_text(
-    value: JointReportExport, fact: JointFact, *, exact: bool = False
+    value: JointReportExport,
+    fact: JointFact,
+    *,
+    exact: bool = False,
+    technical_fields: bool = True,
 ) -> str:
+    include_fields = exact and technical_fields
     language = (
         None
         if exact
@@ -227,20 +232,30 @@ def reader_text(
         return (
             f"{row.outlet_name}: "
             + critic_text(row, eligible=True, language=language)
-            + ("\nExact stored critic data: " + critic_exact(row) if exact else "")
+            + (
+                "\nExact stored critic data: " + critic_exact(row)
+                if include_fields
+                else ""
+            )
         )
     if fact.kind == "steam_offer" and value.steam_purchase is not None:
         for index, product in enumerate(value.steam_purchase.catalog.offers):
             if fact.locator == f"/purchase_options/offers/{index}":
                 return purchase_offer_text(product, language) + (
-                    "\nExact stored purchase data: " + fact.statement if exact else ""
+                    "\nExact stored purchase data: " + fact.statement
+                    if include_fields
+                    else ""
                 )
     if itad_offer := offer_owner(value, fact):
         return (
             f"{itad_offer.shop.name}: "
             + offer_text(itad_offer, language=language)
             + evidence_text(language, "offer_note")
-            + ("\nExact stored offer data: " + offer_exact(itad_offer) if exact else "")
+            + (
+                "\nExact stored offer data: " + offer_exact(itad_offer)
+                if include_fields
+                else ""
+            )
         )
     if (
         fact.kind == "critic_metric"

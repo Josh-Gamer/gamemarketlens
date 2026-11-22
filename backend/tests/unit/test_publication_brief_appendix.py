@@ -12,9 +12,10 @@ from pypdf import PageObject, PdfReader
 from pypdf.generic import DictionaryObject
 
 from game_market_intel.publication.appendix import retained_excerpt, saved_evidence_url
-from game_market_intel.publication.model import Publication
+from game_market_intel.publication.model import Publication, from_joint
 from game_market_intel.publication.renderer import BOTTOM, TOP, render_pdf
 from game_market_intel.research_reports.report_language import ReportLanguage
+from tools.verification.publication_fixtures import NOW, canonical, prepared
 
 if TYPE_CHECKING:
     from test_audience_pdf import audience_publication
@@ -87,6 +88,64 @@ def test_publication_rejects_wrong_owner_path_or_private_link_parameters(
     )
     with pytest.raises(ValueError):
         Publication.model_validate(data)
+
+
+def test_saved_appendix_groups_unused_records_and_keeps_the_image_licence() -> None:
+    raw = canonical("rich-artwork")
+    standalone, assets = prepared("rich-artwork", original=raw)
+    url = saved_evidence_url("https://reports.example.test", standalone.report_id, "en")
+    hosted = from_joint(raw, exported_at=NOW, saved_evidence_url=url)
+    assert standalone.canonical_sha256 == hosted.canonical_sha256
+    changed = [
+        (original.text, brief.text)
+        for original, brief in zip(standalone.facts, hosted.facts, strict=True)
+        if original.text != brief.text
+    ]
+    assert changed and all(
+        original.startswith(brief + "\nExact stored") for original, brief in changed
+    )
+    standalone_facts = (
+        ("uncited-record", "Unselected supporting record."),
+        ("direct-citation", "Directly linked retained observation."),
+    )
+    template = hosted.facts[0]
+    extra = tuple(
+        template.model_copy(
+            update={
+                "key": key,
+                "text": text,
+                "claims": (),
+                "translation_claims": (),
+                "translation_reading": False,
+            }
+        )
+        for key, text in standalone_facts
+    )
+    direct = hosted.outcomes[0].model_copy(update={"references": ("direct-citation",)})
+    view = Publication.model_validate(
+        {
+            **hosted.model_dump(),
+            "facts": (*hosted.facts, *extra),
+            "outcomes": (*hosted.outcomes, direct),
+        }
+    )
+    pdf = PdfReader(io.BytesIO(render_pdf(view, assets)))
+    pages = [" ".join(body_text(page).split()) for page in pdf.pages]
+    contents = " ".join(pages)
+    assert "Additional retained records" in contents
+    assert "Unselected supporting record." not in contents
+    assert "Directly linked retained observation." in contents
+    assert (
+        "Exact stored critic data:" not in contents and "Owned chapter:" not in contents
+    )
+    assert any(
+        "IGDB is the retrieval service" in page and "copyrights" in page
+        for page in pages
+    )
+    assert (
+        "Use basis:" in pages[-1]
+        and assets.images[-1].provenance.source_url in pages[-1]
+    )
 
 
 def test_excerpt_retains_whole_sentences_decimals_and_protected_originals() -> None:
@@ -170,7 +229,9 @@ def test_compact_pdf_reduces_dense_appendix_without_mutating_evidence(
     index_page = next(
         text for text in page_texts if "".join(index_title.split()) in text
     )
-    assert "[C01]" in index_page
+    chapter_order = {s.key: i for i, s in enumerate(full.sections)}
+    first_claim = min(full.claims, key=lambda c: chapter_order[c.section])
+    assert f"[C{full.claims.index(first_claim) + 1:02}]" in index_page
     for claim_id in last.claims:
         claim_index = next(
             index for index, claim in enumerate(full.claims, 1) if claim.key == claim_id

@@ -72,7 +72,7 @@ from game_market_intel.research_reports.strategy_semantic_presentation import (
 )
 from game_market_intel.sources.itad_projection import Closed
 
-TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v40"] = "gamemarketlens-joint-a4-v40"
+TEMPLATE_VERSION: Literal["gamemarketlens-joint-a4-v41"] = "gamemarketlens-joint-a4-v41"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 # Selected audience tables add bounded shared text; retained multilingual text
@@ -163,6 +163,7 @@ class Publication(Closed):
         "gamemarketlens-joint-a4-v38",
         "gamemarketlens-joint-a4-v39",
         "gamemarketlens-joint-a4-v40",
+        "gamemarketlens-joint-a4-v41",
     ] = TEMPLATE_VERSION
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
@@ -985,7 +986,9 @@ def from_joint(
                 key=f.fact_id,
                 source=f.source_id,
                 locator=f.locator,
-                text=reader_text(value, f, exact=True),
+                text=reader_text(
+                    value, f, exact=True, technical_fields=saved_evidence_url is None
+                ),
                 qualifications=" / ".join(
                     x for x in (f.kind, f.language, f.polarity) if x
                 ),
