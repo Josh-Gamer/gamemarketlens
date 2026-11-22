@@ -360,6 +360,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v56-password-probe",
                     "gml-security-v57-saved-read-locks",
                     "gml-security-v58-model-followup",
+                    "gml-security-v60-selected-sites",
                 }
             ):
                 raise PersistenceValidationError()
@@ -489,6 +490,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v56-password-probe",
             "gml-security-v57-saved-read-locks",
             "gml-security-v58-model-followup",
+            "gml-security-v60-selected-sites",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -664,6 +666,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v56-password-probe",
                         "gml-security-v57-saved-read-locks",
                         "gml-security-v58-model-followup",
+                        "gml-security-v60-selected-sites",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -865,6 +868,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v56-password-probe",
                     "gml-security-v57-saved-read-locks",
                     "gml-security-v58-model-followup",
+                    "gml-security-v60-selected-sites",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1005,6 +1009,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v56-password-probe",
             "gml-security-v57-saved-read-locks",
             "gml-security-v58-model-followup",
+            "gml-security-v60-selected-sites",
         }:
             return None
         return self._product_change(

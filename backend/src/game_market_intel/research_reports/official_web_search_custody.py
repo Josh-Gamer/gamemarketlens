@@ -23,6 +23,7 @@ from game_market_intel.research_reports.official_web_binding import (
 from game_market_intel.research_reports.official_web_identity import (
     OfficialHostSelection,
     select_official_web_hosts,
+    select_saved_official_sites,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.uniform_research_policy import (
@@ -75,16 +76,19 @@ def derive_official_web_search(
     # The parent checks the hash before this parse. Never accept a URL or a
     # projection supplied separately by the browser or reconstructed in memory.
     original = JointReportExport.model_validate_json(captured.original_bytes)
-    source = next(
-        (row for row in original.report.source_records if row.stream == "wikidata"),
-        None,
-    )
-    projection = original.wikidata_projection
-    if source is None or projection is None:
-        return PreparedOfficialWebSearch(None, None, "metadata_unavailable")
-    selection = select_official_web_hosts(
-        original.descriptor.scope, source, projection, now=now
-    )
+    if web.host_sources == "selected-game-official-sites-v2":
+        selection = select_saved_official_sites(original, now=now)
+    else:
+        source = next(
+            (row for row in original.report.source_records if row.stream == "wikidata"),
+            None,
+        )
+        projection = original.wikidata_projection
+        if source is None or projection is None:
+            return PreparedOfficialWebSearch(None, None, "metadata_unavailable")
+        selection = select_official_web_hosts(
+            original.descriptor.scope, source, projection, now=now
+        )
     if selection.request is None:
         assert selection.reason != "available"
         return PreparedOfficialWebSearch(None, selection, selection.reason)

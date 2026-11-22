@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -23,6 +23,7 @@ from game_market_intel.sources.igdb_game_profile import (
 @dataclass(frozen=True)
 class CriticBoundIgdbProfile(ProjectedIgdbGameProfile):
     steam_app_id: int | None
+    website_relations: tuple[tuple[int, str], ...] = field(default=(), kw_only=True)
 
 
 class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):

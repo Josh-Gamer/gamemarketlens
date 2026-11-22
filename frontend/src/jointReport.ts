@@ -94,6 +94,8 @@ export interface JointReportExport {
   critic_evidence: { projection: JointCritics; selection: CriticSelection } | null;
   pricing: JointPrices | null;
   steam_purchase?: SteamPurchaseEvidence | null;
+  official_site_records?: { stream: "igdb" | "steam_store"; provider_source_id: string;
+    source_id: string; values: { locator: string; url: string }[] }[];
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
   edition_base_projection?: Record<string, unknown> | null;
   presentation?: JointReportPresentation | null;

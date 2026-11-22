@@ -34,6 +34,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         event_semantic_catalog,
         model_followup_catalog,
         news_recovery_catalog,
+        official_site_catalog,
         password_probe_catalog,
         root_wait_catalog,
         saved_read_lock_catalog,
@@ -50,7 +51,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == model_followup_catalog.CONTRACT:
+    if profile == official_site_catalog.CONTRACT:
+        official_site_catalog.admit_selected_sites_catalog(connection)
+    elif profile == model_followup_catalog.CONTRACT:
         model_followup_catalog.admit_followup_catalog(connection)
     elif profile == saved_read_lock_catalog.CONTRACT:
         saved_read_lock_catalog.admit_saved_read_catalog(connection)

@@ -447,6 +447,11 @@ def synthesize_joint(
         coverage=coverage,
         critic_evidence=critic,
         pricing=next((s.prices for s in collected if s.prices is not None), None),
+        official_site_records=tuple(
+            s.official_site_record
+            for s in collected
+            if s.official_site_record is not None
+        ),
         steam_purchase=next(
             (s.steam_purchase for s in collected if s.steam_purchase is not None),
             None,
@@ -469,6 +474,7 @@ def synthesize_joint(
         coverage=coverage,
         critic_evidence=critic,
         pricing=draft.pricing,
+        official_site_records=draft.official_site_records,
         steam_purchase=draft.steam_purchase,
         igdb_projection=draft.igdb_projection,
         edition_base_projection=draft.edition_base_projection,

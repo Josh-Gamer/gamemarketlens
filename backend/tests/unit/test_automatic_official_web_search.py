@@ -43,6 +43,9 @@ from game_market_intel.research_reports.official_web_accounting import (
 from game_market_intel.research_reports.official_web_daily import (
     apply_official_web_journal,
 )
+from game_market_intel.research_reports.official_web_search_custody import (
+    derive_official_web_search,
+)
 from game_market_intel.research_reports.uniform_research_policy import (
     CollectionPermission,
     UniformResearchPolicy,
@@ -130,10 +133,14 @@ def case(
     page_permission: CollectionPermission | None = None,
     assessed_budget: bool = False,
     accounting_wait: bool = False,
+    selected_sites: bool = False,
+    saved_original: bytes | None = None,
 ) -> Case:
-    raw = original(urls)
+    raw = original(urls) if saved_original is None else saved_original
     root = JointReportExport.model_validate_json(raw)
     data = web_policy(comparisons=0).model_dump()
+    if selected_sites:
+        data["official_web"]["host_sources"] = "selected-game-official-sites-v2"
     if accounting_wait:
         data["official_web"]["accounting_wait"] = "official-web-accounting-wait-v1"
     if assessed_budget:
@@ -366,6 +373,49 @@ def test_frozen_custody_and_protection_failures_never_become_source_omissions(
         )
     with pytest.raises((ValueError, SessionAuthorizationRequired)):
         prepare(value, **changes)
+
+
+def test_selected_site_only_enters_new_frozen_search_and_replays_identically() -> None:
+    root = json.loads(original(None))
+    source = next(
+        row for row in root["report"]["source_records"] if row["stream"] == "igdb"
+    )
+    root["official_site_records"] = [
+        {
+            "stream": "igdb",
+            "provider_source_id": source["provider_source_id"],
+            "source_id": source["source_id"],
+            "values": [
+                {"url": "https://studio.example.org/game", "locator": "/websites/1/url"}
+            ],
+        }
+    ]
+    raw = json.dumps(root).encode()
+    legacy = case(saved_original=raw)
+    assert prepare(legacy).binding is None
+    value = case(saved_original=raw, selected_sites=True)
+    captured, quote, cp, worker = value
+    binding = prepare(value).binding
+    assert binding is not None and isinstance(binding.request, OfficialWebSearch)
+    assert binding.request.scope.official_hosts == ("studio.example.org",)
+    assert binding.page_permissions == ()
+    assert cp.current is not None
+    replay = derive_official_web_search(
+        captured,
+        worker.product,
+        captured.execution.policy,
+        quote,
+        cp,
+        session_id=binding.session_id,
+        worker_id=binding.worker_id,
+        fence=binding.fence,
+        now=cp.current.started_at,
+    )
+    assert replay.binding == binding
+    assert captured.original_bytes == raw
+    assert len(captured.attempt.source_charges) == len(legacy[0].attempt.source_charges)
+    with pytest.raises(ValueError):
+        prepare(value, captured=replace(captured, original_bytes=original(None)))
 
 
 def test_already_registered_search_requires_journal_recovery() -> None:

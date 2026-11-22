@@ -156,7 +156,9 @@ class JointCollectorResources:
                 HttpxIgdbIdentityTransport(transport=transport),
                 self.igdb_credentials(),
                 adapter=JointIgdbIdentityAdapter(
-                    scope, auxiliary_conflicts=auxiliary_conflicts
+                    scope,
+                    auxiliary_conflicts=auxiliary_conflicts,
+                    include_official_sites=transport.official_site_metadata,
                 ),
             ).acquire(int(identity))
         if stream == "wikidata":
@@ -167,6 +169,7 @@ class JointCollectorResources:
         if stream == "steam_store":
             return await SteamStoreProductPageService(
                 HttpxSteamStoreTransport(transport=transport),
+                include_official_site=transport.official_site_metadata,
                 include_purchase_options=(
                     scope.edition_base is not None
                     or scope.purchase_selection is not None
@@ -684,6 +687,14 @@ class JointGameEvidenceService:
                 )
                 if type(wiki_bytes) is not int or wiki_bytes not in (524288, 1572864):
                     raise JointStop("internal_contract")
+                sites = source_admission.get("official_site_metadata", False)
+                if type(sites) is not bool or (
+                    sites
+                    and (
+                        stream not in ("igdb", "steam_store") or scope.base_for(stream)
+                    )
+                ):
+                    raise JointStop("internal_contract")
                 started = self._clock()
                 underlying = (
                     self._resources.transport_factory(stream)
@@ -701,6 +712,7 @@ class JointGameEvidenceService:
                     source_gate=self._source_gate,
                     isolate_provider_failures=self._auxiliary_conflicts,
                     wikidata_entity_response_bytes=wiki_bytes,
+                    official_site_metadata=sites,
                     transport=underlying,
                     clock=self._clock,
                 )
@@ -808,6 +820,7 @@ class JointGameEvidenceService:
                                         ),
                                     }
                                 ),
+                                official_site_record=None,
                                 limitations=(
                                     *collected.limitations,
                                     "Explicit browser supplement; "

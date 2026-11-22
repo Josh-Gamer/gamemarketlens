@@ -13,14 +13,18 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 73
+    assert len(profiles) == 74
     latest_recovery = "gml-security-v58-model-followup"
+    latest_sites = "gml-security-v60-selected-sites"
+    assert application_capabilities(latest_sites) == application_capabilities(
+        latest_recovery
+    )
     assert application_capabilities(latest_recovery) == application_capabilities(
         "gml-security-v57-saved-read-locks"
     ) | {"model_followup"}
     for profile in profiles:
         assert ("model_followup" in application_capabilities(profile)) == (
-            profile == latest_recovery
+            profile in {latest_recovery, latest_sites}
         )
         selected = application_capabilities(profile)
         assert isinstance(selected, frozenset)
@@ -138,6 +142,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
         latest_recovery,
+        latest_sites,
     }:
         assert "official_web_accounting_wait" not in application_capabilities(profile)
     for profile in profiles - {
@@ -153,6 +158,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
         latest_recovery,
+        latest_sites,
     }:
         assert "official_web_product" not in application_capabilities(profile)
 

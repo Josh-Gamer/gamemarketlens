@@ -188,6 +188,9 @@ class UniformOfficialWebPolicy(Closed):
     )
     search_quote: WebSupplierQuote
     extract_quote: WebSupplierQuote
+    host_sources: Literal["selected-game-official-sites-v2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     accounting_wait: Literal["official-web-accounting-wait-v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

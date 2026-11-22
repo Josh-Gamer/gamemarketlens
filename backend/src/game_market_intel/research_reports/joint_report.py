@@ -37,6 +37,7 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchReportProviderMetadata,
 )
+from game_market_intel.research_reports.official_site_record import OfficialSiteRecord
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportLanguage,
@@ -171,6 +172,9 @@ class JointReportExport(Closed):
     critic_evidence: JointCriticEvidence | None
     pricing: ItadSnapshot | None
     steam_purchase: SteamPurchaseEvidence | None = None
+    official_site_records: tuple[OfficialSiteRecord, ...] = Field(
+        default=(), max_length=2
+    )
     igdb_projection: IgdbGameProfileProjectionV1 | None
     edition_base_projection: IgdbGameProfileProjectionV1 | None = None
     wikidata_projection: WikidataGameProfileProjectionV1 | None
@@ -184,6 +188,8 @@ class JointReportExport(Closed):
         self, handler: SerializerFunctionWrapHandler
     ) -> dict[str, object]:
         value: dict[str, object] = handler(self)
+        if not self.official_site_records:
+            value.pop("official_site_records", None)
         if self.steam_purchase is None:
             value.pop("steam_purchase", None)
         if self.edition_base_projection is None:
@@ -240,6 +246,14 @@ class JointReportExport(Closed):
                 or not (use.storage and use.display and use.export)
             ):
                 raise ValueError("Source is outside the admitted binding or use.")
+        if len({row.stream for row in self.official_site_records}) != len(
+            self.official_site_records
+        ):
+            raise ValueError("Duplicate official website source.")
+        for record in self.official_site_records:
+            record.require_source(
+                self.descriptor, self.report.source_records, self.outcomes
+            )
         for fact in self.report.structured_facts:
             use = uses[fact.stream]
             text = fact.kind in (

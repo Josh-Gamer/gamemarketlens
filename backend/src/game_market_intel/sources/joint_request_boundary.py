@@ -22,6 +22,7 @@ def request_boundary(
     request: httpx.Request,
     *,
     wikidata_entity_response_bytes: int = 524288,
+    official_site_metadata: bool = False,
 ) -> tuple[str, int]:
     if type(wikidata_entity_response_bytes) is not int or (
         wikidata_entity_response_bytes not in (524288, 1572864)
@@ -70,6 +71,12 @@ def request_boundary(
                         query = query.replace(
                             "fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1
                         )
+                if official_site_metadata:
+                    query = query.replace(
+                        "fields ",
+                        "fields websites.game,websites.type.type,websites.url,",
+                        1,
+                    )
                 if request.content != query.encode("utf-8"):
                     raise JointStop("identity_conflict")
             elif key == "validate":

@@ -31,6 +31,11 @@ from game_market_intel.research_reports.joint_native_identity import native_edge
 from game_market_intel.research_reports.joint_wikidata_context import (
     contextual_statement,
 )
+from game_market_intel.research_reports.official_site_record import (
+    STEAM_SITE_LOCATOR,
+    OfficialSiteRecord,
+    OfficialSiteValue,
+)
 from game_market_intel.research_reports.opencritic_evidence import safe_critic_text
 from game_market_intel.research_reports.selected_game_scope import (
     require_selected_profile,
@@ -51,6 +56,7 @@ from game_market_intel.services.selected_igdb_research_report import (
 from game_market_intel.services.selected_wikidata_research_report import (
     build_wikidata_validated_material,
 )
+from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
 from game_market_intel.sources.igdb_edition_profile import (
     EditionBoundIgdbProfile,
     validate_base_profile,
@@ -92,6 +98,7 @@ class JointCollected:
     edition_base: IgdbGameProfileProjectionV1 | None = None
     wikidata: WikidataGameProfileProjectionV1 | None = None
     steam_purchase: SteamPurchaseEvidence | None = None
+    official_site_record: OfficialSiteRecord | None = None
 
     @property
     def has_substantive_evidence(self) -> bool:
@@ -376,6 +383,21 @@ def project_joint_source(
             limitations[:12],
             igdb=projection,
             edition_base=parent.structured_projection if parent is not None else None,
+            official_site_record=(
+                OfficialSiteRecord(
+                    stream="igdb",
+                    provider_source_id=source.provider_source_id,
+                    source_id=source.source_id,
+                    values=tuple(
+                        OfficialSiteValue(locator=f"/websites/{index}/url", url=url)
+                        for index, url in value.website_relations
+                    ),
+                )
+                if isinstance(value, CriticBoundIgdbProfile)
+                and value.website_relations
+                and scope.base_for("igdb") is None
+                else None
+            ),
         )
     if stream == "wikidata" and isinstance(value, ProjectedWikidataGameProfile):
         wd = value.structured_projection
@@ -545,7 +567,28 @@ def project_joint_source(
                 "quotes. Package, bundle and application IDs are distinct; "
                 "unknown contents and country remain unverified.",
             )
-        return JointCollected(source, facts, truncated, notes, steam_purchase=purchase)
+        return JointCollected(
+            source,
+            facts,
+            truncated,
+            notes,
+            steam_purchase=purchase,
+            official_site_record=(
+                OfficialSiteRecord(
+                    stream="steam_store",
+                    source_id=source.source_id,
+                    provider_source_id=source.provider_source_id,
+                    values=(
+                        OfficialSiteValue(
+                            locator=STEAM_SITE_LOCATOR, url=value.website_url
+                        ),
+                    ),
+                )
+                if value.website_url is not None
+                and scope.base_for("steam_store") is None
+                else None
+            ),
+        )
     if stream == "steam_reviews" and isinstance(value, SteamUserReviewsCollection):
         strata = value.collected_strata
         if not strata:

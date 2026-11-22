@@ -34,6 +34,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v56-password-probe",
         "gml-security-v57-saved-read-locks",
         "gml-security-v58-model-followup",
+        "gml-security-v60-selected-sites",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -52,7 +53,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v58-model-followup":
+    if profile == "gml-security-v60-selected-sites":
+        from game_market_intel.storage.postgresql import official_site_catalog
+
+        official_site_catalog.admit_selected_sites_catalog(connection)
+    elif profile == "gml-security-v58-model-followup":
         from game_market_intel.storage.postgresql import model_followup_catalog
 
         model_followup_catalog.admit_followup_catalog(connection)

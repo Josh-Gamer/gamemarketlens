@@ -82,7 +82,7 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
         const properties = Object.entries(schema.properties).filter(([key]) =>
           !(!Object.hasOwn(value, key) && (schema === definitions.JointDescriptor && ["steam_supplement", "report_language"].includes(key) ||
             schema === definitions.JointScope && ["binding_exclusions", "steam_edition", "edition_base", "purchase_selection"].includes(key) ||
-            schema === contract && ["edition_base_projection", "presentation", "reader_language", "steam_purchase"].includes(key) ||
+            schema === contract && ["edition_base_projection", "presentation", "reader_language", "steam_purchase", "official_site_records"].includes(key) ||
             schema === definitions.JointBinding && ["selected_title", "verified_title_aliases"].includes(key) ||
             schema === definitions.EditionBase && key === "bundle_members" ||
             schema === definitions.WikidataGameProfileProjectionV1 && key === "statement_contexts")));

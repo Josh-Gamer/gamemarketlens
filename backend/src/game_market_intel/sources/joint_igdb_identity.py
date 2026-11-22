@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -23,6 +24,7 @@ from game_market_intel.sources.igdb_edition_profile import (
     split_edition_profile,
 )
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
+from game_market_intel.sources.official_site_metadata import igdb_official_sites
 
 
 class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
@@ -30,16 +32,30 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
     # entries so a late conflicting Steam ID can never be hidden by truncation.
     external_games_receive_cap = 64
 
-    def __init__(self, scope: JointScope, *, auxiliary_conflicts: bool = False) -> None:
+    def __init__(
+        self,
+        scope: JointScope,
+        *,
+        auxiliary_conflicts: bool = False,
+        include_official_sites: bool = False,
+    ) -> None:
         self.scope = scope
         self.auxiliary_conflicts = auxiliary_conflicts
+        self.include_official_sites = include_official_sites
 
     def build_query(self, igdb_id: int) -> str:
         query = super().build_query(igdb_id)
         if self.scope.edition_base is not None:
             if self.scope.edition_base.bundle_members:
-                return bundle_profile_query(igdb_id)
-            query = query.replace("fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1)
+                query = bundle_profile_query(igdb_id)
+            else:
+                query = query.replace(
+                    "fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1
+                )
+        if self.include_official_sites:
+            query = query.replace(
+                "fields ", "fields websites.game,websites.type.type,websites.url,", 1
+            )
         return query
 
     def validate_profile(self, profile: ProjectedIgdbGameProfile) -> None:
@@ -59,6 +75,19 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
         canonical = next(b for b in self.scope.bindings if b.stream == "igdb")
         legacy = canonical.game_type in {"base_game", "unknown"}
         base_profile = None
+        websites: tuple[tuple[int, str], ...] = ()
+        if self.include_official_sites and isinstance(payload, list):
+            records = []
+            for item in payload:
+                if isinstance(item, dict) and "websites" in item:
+                    row = item.copy()
+                    relations = row.pop("websites")
+                    if type(row.get("id")) is int and row["id"] == requested_id:
+                        websites = igdb_official_sites(relations, requested_id)
+                    records.append(row)
+                else:
+                    records.append(item)
+            payload = records
         if self.scope.edition_base is not None:
             split = (
                 split_bundle_profile
@@ -131,5 +160,6 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
                 limitation_events=projected.limitation_events,
                 steam_app_id=projected.steam_app_id,
                 base_profile=base_profile,
+                website_relations=websites,
             )
-        return projected
+        return replace(projected, website_relations=websites) if websites else projected

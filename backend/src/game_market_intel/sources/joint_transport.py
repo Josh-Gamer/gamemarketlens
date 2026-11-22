@@ -59,10 +59,12 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         source_gate: SourceAcquisitionGate | None = None,
         isolate_provider_failures: bool = False,
         wikidata_entity_response_bytes: int = 524288,
+        official_site_metadata: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._isolate_provider_failures = isolate_provider_failures
+        self._official_site_metadata = official_site_metadata
         self._wikidata_entity_response_bytes = wikidata_entity_response_bytes
         self._execution = execution
         self._source_gate = source_gate
@@ -76,6 +78,10 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         self._inner = transport or httpx.AsyncHTTPTransport(retries=0)
         self.receipt = JointTransportReceipt()
         self._closed = False
+
+    @property
+    def official_site_metadata(self) -> bool:
+        return self._official_site_metadata
 
     async def aclose(self) -> None:
         # Each existing collector opens several clients. This run owns transport.
@@ -99,12 +105,14 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                 raise JointStop("internal_contract") from error
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        key: str | None = None
         try:
             key, maximum = request_boundary(
                 self._stream,
                 self._scope,
                 request,
                 wikidata_entity_response_bytes=self._wikidata_entity_response_bytes,
+                official_site_metadata=self.official_site_metadata,
             )
             request.headers["Accept-Encoding"] = "identity"
             if self._closed:
@@ -209,7 +217,8 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                 self._isolate_provider_failures
                 and isinstance(error, JointStop)
                 and error.reason in {"source_permission", "quota_exhausted"}
-                and request_boundary(self._stream, self._scope, request)[0] != "revoke"
+                and key is not None
+                and key != "revoke"
             ):
                 missing = JointMissing(
                     "provider_permission"

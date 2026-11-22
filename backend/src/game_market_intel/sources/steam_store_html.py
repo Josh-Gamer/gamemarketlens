@@ -131,6 +131,8 @@ class SteamStoreProductPageProjectionV1:
     projection_limitation_events: tuple[SteamStoreProjectionLimitationEvent, ...]
     retrieved_at: datetime
     purchase_options: SteamPurchaseCatalog | None = None
+    # Optional server-read identity metadata, separate from Store text evidence.
+    website_url: str | None = None
 
     def canonical_dict(self) -> dict[str, object]:
         """Return stable content fields, intentionally excluding retrieval time."""
@@ -186,10 +188,11 @@ class SteamStoreHtmlProjectionError(ValueError):
 
 @dataclass
 class _Capture:
-    kind: Literal["title", "short", "about", "heading"]
+    kind: Literal["title", "short", "about", "heading", "website"]
     depth: int
     parts: list[str]
     heading_index: int | None = None
+    href: str | None = None
 
 
 @dataclass(frozen=True)
@@ -199,8 +202,14 @@ class _HeadingRecord:
 
 
 class _SteamStoreParser(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, include_official_site: bool) -> None:
         super().__init__(convert_charrefs=True)
+        self.include_official_site = include_official_site
+        self.site_panel: int | None = None
+        self.site_details: int | None = None
+        self.site_panel_count = 0
+        self.site_link_count = 0
+        self.site_url: str | None = None
         self.stack: list[str] = []
         self.captures: list[_Capture] = []
         self.html_count = 0
@@ -232,6 +241,35 @@ class _SteamStoreParser(HTMLParser):
             if token
         }
         ids = _attribute_values(normalized_attrs, "id")
+        if (
+            self.include_official_site
+            and not self._inside_about()
+            and not any(tag in _IGNORED_TAGS for tag in self.stack)
+        ):
+            if (
+                normalized_tag == "div"
+                and ids == ["appDetailsUnderlinedLinks"]
+                and "game_details" in classes
+            ):
+                self.site_panel_count += 1
+                self.site_panel = depth if self.site_panel_count == 1 else None
+            elif (
+                self.site_panel is not None
+                and normalized_tag == "div"
+                and "details_block" in classes
+            ):
+                self.site_details = depth
+            elif (
+                self.site_details is not None
+                and normalized_tag == "a"
+                and "linkbar" in classes
+            ):
+                urls = _attribute_values(normalized_attrs, "href", include_empty=True)
+                self.captures.append(
+                    _Capture(
+                        "website", depth, [], href=urls[0] if len(urls) == 1 else None
+                    )
+                )
         if "apphub_AppName" in classes:
             self.title_count += 1
             self.captures.append(_Capture("title", depth, []))
@@ -263,8 +301,15 @@ class _SteamStoreParser(HTMLParser):
         depth = len(self.stack) - reverse_index - 1
         closing = [capture for capture in self.captures if capture.depth >= depth]
         for capture in sorted(closing, key=lambda item: item.depth, reverse=True):
-            self._finalize(capture)
+            if capture.kind != "website" or (
+                normalized_tag == "a" and capture.depth == depth
+            ):
+                self._finalize(capture)
             self.captures.remove(capture)
+        if self.site_details is not None and self.site_details >= depth:
+            self.site_details = None
+        if self.site_panel is not None and self.site_panel >= depth:
+            self.site_panel = None
         self.stack = self.stack[:depth]
         if normalized_tag in _BLOCK_TAGS and not self._inside_heading():
             self._append_about_boundary()
@@ -281,7 +326,8 @@ class _SteamStoreParser(HTMLParser):
     def close(self) -> None:
         super().close()
         for capture in sorted(self.captures, key=lambda item: item.depth, reverse=True):
-            self._finalize(capture)
+            if capture.kind != "website":
+                self._finalize(capture)
         self.captures.clear()
         self.stack.clear()
 
@@ -330,7 +376,17 @@ class _SteamStoreParser(HTMLParser):
         value = (
             _normalize_block(raw) if capture.kind == "about" else _normalize_inline(raw)
         )
-        if capture.kind == "title":
+        if capture.kind == "website":
+            if value.casefold() == "visit the website":
+                from game_market_intel.sources.official_site_metadata import (
+                    steam_website_target,
+                )
+
+                self.site_link_count += 1
+                self.site_url = (
+                    steam_website_target(capture.href) if capture.href else None
+                )
+        elif capture.kind == "title":
             self.title_values.append(value)
         elif capture.kind == "short":
             self.short_values.append(value)
@@ -500,6 +556,7 @@ def project_steam_store_html(
     allow_title_case_variants: bool = False,
     verified_title_aliases: tuple[str, ...] = (),
     include_purchase_options: bool = False,
+    include_official_site: bool = False,
 ) -> SteamStoreProductPageProjectionV1:
     """Parse and strictly project one already-bounded UTF-8 HTML document."""
 
@@ -516,7 +573,7 @@ def project_steam_store_html(
             "source_parser_contract", "The retrieval timestamp must be aware UTC."
         )
     try:
-        parser = _SteamStoreParser()
+        parser = _SteamStoreParser(include_official_site)
         parser.feed(source_text)
         parser.close()
     except (UnicodeError, ValueError):
@@ -641,6 +698,11 @@ def project_steam_store_html(
         )
         if include_purchase_options
         else None,
+        website_url=(
+            parser.site_url
+            if parser.site_panel_count == 1 and parser.site_link_count == 1
+            else None
+        ),
     )
     projection.canonical_content_text()
     return projection

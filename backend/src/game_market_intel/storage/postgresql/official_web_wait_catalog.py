@@ -21,10 +21,11 @@ REVISION = "r6wr0080"
 # Freeze only from restricted SC48-to-SC49 installation and independent readback.
 WAIT_SHA256 = "418f83c6349cb8f9550c4dcbea6385b281ae1232bb7c3da0af2ada8183ee3f64"
 WAIT_COMPACT_SHA256 = "a3a3f44de131283f4d735a9cd21ef1e15bc818e718ca3fd1f723b5bcaf20a448"
-# SC58 on PostgreSQL 18. Each inventory includes one overflow sentinel.
-LIMITS = CatalogLimits(143, 1174, 2322, 283, 297, 454)
+# The selected-site successor adds one private function to SC58's 452 names
+# and 453 signatures. Keep one overflow sentinel for each inventory.
+LIMITS = CatalogLimits(143, 1174, 2322, 283, 297, 455)
 RELATION_LIMIT = 425
-FUNCTION_LIMIT = 453
+FUNCTION_LIMIT = 454
 TRIGGER_LIMIT = 51
 RELATIONS_SQL = f"""
 SELECT c.relname,c.relkind FROM pg_class c JOIN pg_namespace n

@@ -155,6 +155,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v56-password-probe",
             "gml-security-v57-saved-read-locks",
             "gml-security-v58-model-followup",
+            "gml-security-v60-selected-sites",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:
