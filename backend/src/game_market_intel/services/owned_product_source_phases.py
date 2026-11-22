@@ -161,9 +161,13 @@ class OwnedProductSourcePhases:
             continued(progress, entered, entered=True)
             progress = entered
 
-        # Resumed source work may already have a verified original. Its image
-        # allowances are independent of the outcome of later collections.
-        if progress.attempt.original is not None and prepare_saved is not None:
+        # The research handoff binds the saved report ID to the worker's job.
+        # A crash can leave an original saved before that handoff commits.
+        if (
+            prepare_saved is not None
+            and progress.attempt.original is not None
+            and any(row.phase == "research" for row in progress.checkpoint.completed)
+        ):
             await prepare_saved(
                 replace(product, attempt=progress.attempt, resumed=True)
             )
@@ -228,17 +232,17 @@ class OwnedProductSourcePhases:
                     and generated != (saved.report_id, saved.content_sha256)
                 ):
                     raise PersistenceConflictError()
-                if original is None and prepare_saved is not None:
-                    await prepare_saved(
-                        replace(product, attempt=latest.attempt, resumed=True)
-                    )
-                    active()
                 after = await self._executor.run(
                     lambda: self._phases.advance(claim, latest, "research")
                 )
                 continued(latest, after)
                 if after.awaiting_authentication:
                     return after
+                if prepare_saved is not None:
+                    await prepare_saved(
+                        replace(product, attempt=after.attempt, resumed=True)
+                    )
+                    active()
                 progress = after
                 continue
 

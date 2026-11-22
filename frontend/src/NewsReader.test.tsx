@@ -89,14 +89,15 @@ it("keeps the root readable while C is pending; saved events survive strategy fa
 it("opens the repeated excerpt cited by an event and returns to that citation", async () => {
   const news = repeatedWebsiteFixture();
   const view = await mount(undefined, news);
-  const citation = await screen.findByRole("button", { name: "Read source excerpt 2" });
+  const chapter = () => within(view.container.querySelector("#joint-recent_developments") as HTMLElement);
+  const citation = await chapter().findByRole("button", { name: "Read source excerpt 2" });
   fireEvent.click(citation);
   const cited = view.container.querySelector("#joint-news-evidence-e-web-second") as HTMLElement;
   expect(cited).toHaveFocus();
   expect(within(cited).getByText(news.evidence[1].evidence.statement, { selector: "blockquote" })).toBeVisible();
   expect(within(cited).getByRole("link", { name: "Open source article" })).toHaveAttribute("href", news.evidence[1].evidence.source_url);
   fireEvent.click(within(cited).getByRole("button", { name: "Return to recent events" }));
-  expect(screen.getByRole("button", { name: "Read source excerpt 2" })).toHaveFocus();
+  expect(chapter().getByRole("button", { name: "Read source excerpt 2" })).toHaveFocus();
   expect(view.fetcher.mock.calls.filter(([path]) => String(path).endsWith("/news"))).toHaveLength(1);
 });
 it("read failure stays local and explicit retry reads once without generation", async () => {
@@ -113,10 +114,11 @@ it("read failure stays local and explicit retry reads once without generation", 
   expect(view.fetcher.mock.calls.every(([path, init]) => init?.method === "GET" ||
     String(path).endsWith("/presentation?read=saved") && init?.method === "POST")).toBe(true);
 });
-it("null historical C is quiet and late C cannot restore content after session invalidation", async () => {
+it("distinguishes missing saved review and rejects late content after session invalidation", async () => {
   const historical = await mount(undefined, null);
   await waitFor(() => expect(screen.queryByText(/Reading saved events/)).not.toBeInTheDocument());
   expect(screen.queryByText(/No publishable event/)).not.toBeInTheDocument();
+  expect(await screen.findByText("No event review result was saved with this report.")).toBeVisible();
   historical.unmount();
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
@@ -125,6 +127,22 @@ it("null historical C is quiet and late C cannot restore content after session i
   await act(async () => { finish(json(view.data)); await pending; });
   expect(screen.queryByText("Retained update.")).not.toBeInTheDocument();
   expect(view.container.querySelector("#joint-executive_summary")).toBeNull();
+});
+it.each([
+  ["en", "no events eligible for inclusion", "unavailable under this reading permission"],
+  ["zh-CN", "没有符合收录条件的动态", "当前阅读权限下无法展示"],
+  ["zh-TW", "沒有符合收錄條件的動態", "目前閱讀權限下無法顯示"],
+] as const)("separates review exclusions from reading permissions in %s", (language, rejected, restricted) => {
+  const news = datedNewsFixture();
+  const saved = { ...news, events: [], excluded_events: news.events.length, withheld_events: 0 };
+  const state = { data: { report_id: "report-0123456789ab", original_sha256: "a".repeat(64), news: saved },
+    busy: false, unconfirmed: false, refresh: vi.fn(), canRead: true };
+  const view = render(<NewsSection state={state} language={language} prefix="test" onInspect={vi.fn()} />);
+  expect(view.container).toHaveTextContent(rejected);
+  view.rerender(<NewsSection state={{ ...state, data: { ...state.data, news: { ...saved, withheld_events: 1 } } }}
+    language={language} prefix="test" onInspect={vi.fn()} />);
+  expect(view.container).toHaveTextContent(restricted);
+  expect(view.container).not.toHaveTextContent(rejected);
 });
 it.each(["en", "zh-CN", "zh-TW"] as const)("renders precise planned dates and scoped source gaps in %s", language => {
   const news = datedNewsFixture();

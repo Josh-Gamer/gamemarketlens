@@ -225,6 +225,14 @@ class Harness(Sources):
         self.calls.append("artwork")
         assert product.context == self.claim.context
         assert product.attempt.original == self.state.attempt.original
+        original = product.attempt.original
+        assert original is not None
+        assert any(
+            row.phase == "research"
+            and isinstance(row.reference, ProductPhaseReference)
+            and row.reference.report_id == original.report_id
+            for row in self.state.checkpoint.completed
+        )
 
     def native_receipt(
         self, context: ProductExecutionContext, language: str
@@ -341,6 +349,8 @@ def test_acknowledged_pause_returns_before_any_post_fence_work(boundary: str) ->
     assert isinstance(result, ProductPhaseProgress)
     result.require_authentication_pause(h.claim, h.plan)
     assert h.fenced and h.success == 0
+    if boundary == "research":
+        h.artwork.assert_not_awaited()
     h.translation.assert_not_awaited()
     h.completion.finish.assert_not_called()
 
@@ -383,6 +393,16 @@ def test_unknown_dispatch_or_commit_is_not_retried(
     assert target.call_count == 1
     h.completion.finish.assert_not_called()
     assert h.success == 0
+
+
+def test_resumed_saved_original_binds_job_before_preparing_artwork_once() -> None:
+    h = Harness(start="research")
+    asyncio.run(h.generate_root())
+    h.product = replace(h.product, attempt=h.state.attempt, resumed=True)
+    assert asyncio.run(h.run_report()) is None
+    h.generate.assert_not_awaited()
+    h.artwork.assert_awaited_once()
+    assert h.success == 1
 
 
 @pytest.mark.parametrize("start", ["research", "news"])

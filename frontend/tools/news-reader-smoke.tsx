@@ -106,6 +106,10 @@ class FixtureTransport extends BffTransport {
         if (noExtraction) {
           news.web_collection = news.web_collection.filter(row => mode === "discovery_only" && row.kind === "search");
         }
+        if (mode === "reviewed_empty") {
+          news.excluded_events += news.events.length;
+          news.events = [];
+        }
         if (mode === "uncited_web") {
           const official = news.evidence.find(row => row.capture_extent === "provider_extracted_excerpt");
           if (!official) throw new Error("Expected a retained official excerpt");
@@ -201,6 +205,7 @@ function Fixture() {
         <option value="relation_omitted">Unsupported link omitted; event retained</option>
         <option value="subject_excluded">Wrong-subject event excluded</option>
       </>}
+      {webMode && <option value="reviewed_empty">Review found no eligible events</option>}
       <option value="all_failed">No usable source evidence</option><option value="read_failure">Read unavailable</option>
       {artworkMode && <>
         <option value="artwork_missing">Unused artwork allowance</option>

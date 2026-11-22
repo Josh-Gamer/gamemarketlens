@@ -4149,6 +4149,32 @@ USD 0.010404075. Each of the two source operations still held USD 0.008 at
 readback, with actual USD unknown. One product attempt counted zero complete
 successes. The sample ended without another submission.
 
+An independent read of the two original provider responses found seven draft
+candidates. The actual review input required decisions on five; all five
+returned, each with its exact required evidence hashes, and each marked the
+material and subject as supported. The review listed ten distinct checked
+records and one omission, with coverage marked incomplete. Three records were
+official website excerpts. None of the seven draft entries quoted them and
+none of the five supported decisions included one in its evidence chain.
+This sample cannot establish linked official quotations in the timeline even
+if publication succeeds. No reviewed result was committed. Checking the original responses against the numeric wording
+and relationship rules retained all five decisions. One date moved in the
+sentence and matched its event's single bound full date. The historical
+publication operation, channel eligibility and SQLSTATE remain unverified.
+The saved acquisition
+metadata matched the typed records and the model's source binding. A separate
+four-subject synthetic diagnostic stopped before publication, on a Steam news
+dispatch with SQLSTATE `55P03`. It cannot identify the hosted exception.
+
+The same report initially had no Web or PDF image claim. Its unused Web
+preparation saved a cover, landscape illustration and screenshot. Reopening
+through the library decoded the 1920 × 942 landscape image at the top. PDF
+preparation was still unused. The worker invoked artwork before the research
+handoff bound the report to its task. A regression test reproduced that
+ordering and checks the committed binding and live execution fence before
+image preparation. Web and PDF reader checks distinguish a missing saved event
+review from a saved review with no eligible entries.
+
 **Separate offline status-read failure.** On the original fictional request
 `09b91961-484e-4aba-a68a-78c039f83d13`, renewal began at 10:25:23.103 UTC.
 PostgreSQL timed out the renewal at 10:25:25.463 and the status GET's

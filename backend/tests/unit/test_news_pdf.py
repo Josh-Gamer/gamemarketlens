@@ -85,6 +85,41 @@ def test_source_failure_keeps_independent_events_in_pdf(
     assert before == (case.canonical, case.value.to_bytes())
 
 
+@pytest.mark.parametrize(
+    ("language", "unpublished", "reviewed"),
+    [
+        (
+            "en",
+            "This edition contains no saved event review result.",
+            "no events eligible for inclusion",
+        ),
+        ("zh-CN", "此版报告未收录近期动态的审查结果。", "没有符合收录条件的动态"),
+        ("zh-TW", "此版報告未收錄近期動態的審查結果。", "沒有符合收錄條件的動態"),
+    ],
+)
+def test_event_chapter_distinguishes_missing_result_from_reviewed_empty(
+    language: ReportLanguage, unpublished: str, reviewed: str
+) -> None:
+    value = publication(fixture(source_failure=True), language)
+    assert value.news is not None
+    review = value.news.presentation
+    empty = review.model_copy(
+        update={
+            "events": (),
+            "excluded_events": review.excluded_events + len(review.events),
+        }
+    )
+    for news, expected, absent in (
+        (None, unpublished, reviewed),
+        (value.news.model_copy(update={"presentation": empty}), reviewed, unpublished),
+    ):
+        pdf = render_pdf(value.model_copy(update={"news": news}), AssetBundle())
+        pages = PdfReader(io.BytesIO(pdf)).pages
+        text = "".join("".join(page.extract_text().split()) for page in pages)
+        assert "".join(expected.split()) in text
+        assert "".join(absent.split()) not in text
+
+
 @pytest.mark.parametrize("kind", ["empty", "identity"])
 def test_no_saved_events_keeps_root_with_explicit_limited_scope(
     kind: Literal["empty", "identity"],

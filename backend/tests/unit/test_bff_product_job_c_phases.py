@@ -11,6 +11,7 @@ import pytest
 
 from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
 from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
+from game_market_intel.product_job_checkpoint import ProductPhaseReference
 from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
@@ -39,7 +40,10 @@ def test_bff_routes_c_and_preserves_acknowledged_pause(
     def check_artwork_fence(*_args: object) -> None:
         assert h.state.attempt.original is not None
         assert h.state.checkpoint.current is not None
-        assert h.state.checkpoint.current.phase == "research"
+        handoff = h.state.checkpoint.completed[-1]
+        assert handoff.phase == "research"
+        assert isinstance(handoff.reference, ProductPhaseReference)
+        assert handoff.reference.report_id == h.state.attempt.original.report_id
         assert not h.state.awaiting_authentication and h.state.released_worker is None
 
     async def run() -> None:

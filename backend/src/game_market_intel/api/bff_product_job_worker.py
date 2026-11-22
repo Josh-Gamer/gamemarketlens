@@ -21,7 +21,10 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from game_market_intel.api.bff_http_common import await_owned, await_worker
-from game_market_intel.api.product_job_diagnostics import product_job_diagnostics
+from game_market_intel.api.product_job_diagnostics import (
+    observe_product_database,
+    product_job_diagnostics,
+)
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     SessionAuthorizationRequired,
@@ -303,7 +306,8 @@ class BffProductJobWorker:
                         return
                     if cancelled.is_set():
                         raise asyncio.CancelledError()
-                    outcome = await self._operation(claim, start, cancelled)
+                    with observe_product_database("execute"):
+                        outcome = await self._operation(claim, start, cancelled)
                     if outcome is not None:
                         if start.automatic_plan is None:
                             raise PersistenceValidationError()
@@ -355,12 +359,15 @@ class BffProductJobWorker:
                         # Shutdown leaves the finite lease/checkpoint to recovery.
                         # Operation has drained its workers; SQL independently
                         # refuses closure while any owned paid work is unfenced.
-                        await await_owned(
-                            lambda: await_worker(
-                                partial(self._requests.close_unfinished, claim.context)
-                            ),
-                            check_cancelled=False,
-                        )
+                        with observe_product_database("close_unfinished"):
+                            await await_owned(
+                                lambda: await_worker(
+                                    partial(
+                                        self._requests.close_unfinished, claim.context
+                                    )
+                                ),
+                                check_cancelled=False,
+                            )
         except asyncio.CancelledError:
             cancelled.set()
             if not self._stopping:

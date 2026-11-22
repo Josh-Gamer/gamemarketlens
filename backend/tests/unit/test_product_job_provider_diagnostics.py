@@ -14,6 +14,7 @@ from uuid import UUID
 import httpx
 import pytest
 from openai import APITimeoutError
+from sqlalchemy.exc import ProgrammingError
 
 from game_market_intel.api import product_job_diagnostics as diagnostics
 from game_market_intel.api import request_diagnostics as http_diagnostics
@@ -37,6 +38,53 @@ else:
     from tests.unit.test_research_cost_provider import OWNER, invoke
 
 PRIVATE = "PRIVATE_INPUT_COOKIE_OR_ERROR"
+
+
+@pytest.mark.parametrize(
+    ("statement", "state", "name", "code"),
+    [
+        (
+            "SELECT gmi.publish_reviewed_news(:private)",
+            "42703",
+            "publish_reviewed_news",
+            "42703",
+        ),
+        (
+            "SELECT * FROM gmi.read_saved_news_outcome(:private)",
+            "P0001",
+            "read_saved_news_outcome",
+            "P0001",
+        ),
+        ("SELECT gmi.private_name(:private)", "TOKEN", "unclassified", None),
+    ],
+)
+def test_product_database_receipt_is_finite_and_preserves_error(
+    statement: str,
+    state: str,
+    name: str,
+    code: str | None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Original(Exception):
+        sqlstate = state
+
+    rows: list[str] = []
+    monkeypatch.setattr(diagnostics, "_stderr", rows.append)
+    error = ProgrammingError(statement, {"private": PRIVATE}, Original(PRIVATE))
+    with diagnostics.product_job_diagnostics(UUID(int=1), UUID(int=2), 1):
+        with (
+            pytest.raises(ProgrammingError) as caught,
+            diagnostics.observe_product_database("execute"),
+        ):
+            raise error
+    assert caught.value is error
+    assert len(rows) == 1 and PRIVATE not in rows[0] and "private" not in rows[0]
+    record = json.loads(rows[0])
+    assert (record["phase"], record["operation"], record["sqlstate"]) == (
+        "execute",
+        name,
+        code,
+    )
 
 
 def test_three_concurrent_calls_keep_separate_job_and_fee_bindings(

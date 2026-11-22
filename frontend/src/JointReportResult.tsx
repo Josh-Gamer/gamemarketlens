@@ -291,6 +291,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               strategyText(strategyLanguage, "Geography and listed support", "地域与已列出的语言支持", "地域與已列出的語言支援") : s.section_id === "recent_developments" && news.data?.news ?
               (news.data.news.events.length > 0 ? strategyText(strategyLanguage, "Timeline entries: ", "动态条目：", "動態條目：") + news.data.news.events.length :
                 strategyText(strategyLanguage, "Saved coverage notes", "已保存覆盖说明", "已儲存涵蓋說明")) :
+              s.section_id === "recent_developments" && hasBaseObservationGap(s) && !citedBaseGaps.has(s.section_id) &&
+                !news.unconfirmed && !news.busy && news.data?.news === null ?
+                strategyText(strategyLanguage, "No saved event review", "未保存动态审查结果", "未儲存動態審查結果") :
               citedBaseGaps.has(s.section_id) ? <UiText text="Analysis with cited sources" /> :
               <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</span>
           </li>)}</ol>
@@ -321,7 +324,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
               if (newsRevision) setNewsVisit({ excerptId, eventId, revision: newsRevision });
               setTab("evidence");
             }} />}
-          <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && !!news.data?.news} language={strategyLanguage}>
+          <NewsOriginalNotes hasNews={s.section_id === "recent_developments" && (!!news.data?.news ||
+            (hasBaseObservationGap(s) && news.data?.news === null && !news.unconfirmed))} language={strategyLanguage}>
           <p className="gml-report-status">{citedBaseGaps.has(s.section_id) ? <UiText text="Analysis with cited sources" /> :
             <>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></>}</p>
           <SectionNotes value={value} section={s} citedBaseGap={citedBaseGaps.has(s.section_id)} />

@@ -37,7 +37,10 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
     if (document.activeElement === document.body || focus.current?.contains(document.activeElement)) focus.current?.focus();
   }, [state.busy, state.unconfirmed, state.data]);
   const value = state.data?.news;
-  if (!state.busy && !state.unconfirmed && !value) return null;
+  if (!state.busy && !state.unconfirmed && !value) {
+    return state.data?.news === null ? <p>{t("No event review result was saved with this report.",
+      "这份报告未保存近期动态的审查结果。", "這份報告未儲存近期動態的審查結果。")}</p> : null;
+  }
   const web = value?.version === "news-reader-v2" ? value.web_collection : [];
   const failed = (value?.collection.filter(c => c.state !== "received").length ?? 0) +
     web.filter(c => c.failure !== null || c.state === "released" || c.pages.some(p => p.state !== "extracted")).length;
@@ -82,7 +85,12 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
         "证据附录收录了官网摘录。本节所列动态均未引用这些摘录。", "證據附錄收錄了官網摘錄。本節所列動態均未引用這些摘錄。") : t(
         "This timeline includes no excerpts from official game websites.",
         "本节时间线未收录游戏官网的网页摘录。", "本節時間線未收錄遊戲官網的網頁摘錄。")}</p>}
-      {value.events.length === 0 && <p>{t(
+      {value.events.length === 0 && <p>{value.withheld_events > 0 ? t(
+        "The saved events are unavailable under this reading permission.",
+        "当前阅读权限下无法展示已保存的动态。", "目前閱讀權限下無法顯示已儲存的動態。") : value.state === "reviewed" ? t(
+        "The saved review identified no events eligible for inclusion from the material it examined.",
+        "在本次审查所核对的资料中，没有符合收录条件的动态。",
+        "在本次審查所核對的資料中，沒有符合收錄條件的動態。") : t(
         "No publishable event is available in this saved material. This does not establish that no event occurred.",
         "这批已保存资料中没有可展示的事件，不代表没有事件发生。",
         "這批已儲存資料中沒有可展示的事件，不代表沒有事件發生。")}</p>}

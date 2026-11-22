@@ -59,6 +59,7 @@ from game_market_intel.publication.translation import translation_label
 from game_market_intel.publication.unicode_font import PublicationFont
 from game_market_intel.publication.wordmark import draw_wordmark
 from game_market_intel.publication.world_pattern import page_margins, world_map
+from game_market_intel.research_reports.joint_contract import NO_SECTION_CLAIMS
 
 ROOT = Path(__file__).parent
 TOKENS = json.loads((ROOT / "brand-tokens.json").read_text(encoding="utf-8"))
@@ -1039,8 +1040,29 @@ class _Layout:
             if section.key in {COMMERCIAL_CHAPTER, AUDIENCE_CHAPTER}:
                 continue
             news_section(self, section.key)
-            if self.p.news is not None and section.key == "recent_developments":
-                continue
+            if section.key == "recent_developments":
+                if self.p.news is not None:
+                    continue
+                if (
+                    not section.blocks
+                    and not section.cited_base_gap
+                    and section.limitation == NO_SECTION_CLAIMS
+                    and section.status == "insufficient_evidence"
+                ):
+                    if section.reader_notes:
+                        self.paragraph(
+                            reading_label(
+                                self.p.report_language,
+                                "Original report note (appendix)",
+                                "原始报告说明（附录）",
+                                "原始報告說明（附錄）",
+                            ),
+                            size=9,
+                            color=self.accent,
+                            destination="note-original-" + section.key,
+                            destinations=("note-reading-" + section.key,),
+                        )
+                    continue
             if (
                 self.p.strategy is not None
                 and self.p.strategy.executive_finding_ids
@@ -1079,7 +1101,7 @@ class _Layout:
                     "zh-CN": "原始证据：",
                     "zh-TW": "原始證據：",
                 }[self.p.report_language or "en"]
-                if self.p.strategy is not None
+                if self.p.strategy is not None or section.key == "recent_developments"
                 else ""
             )
             self.paragraph(

@@ -7,6 +7,7 @@ The dispatcher still starts from an empty context and validates its own claim.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from collections.abc import Iterator
@@ -14,7 +15,11 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID
+
+from psycopg import errors as pg_errors
+from sqlalchemy.exc import DBAPIError
 
 
 def _stderr(line: str) -> None:
@@ -59,6 +64,61 @@ _current: ContextVar[ProductJobTrace | None] = ContextVar(
 
 def current_product_job_trace() -> ProductJobTrace | None:
     return _current.get()
+
+
+_PRODUCT_SQL = frozenset(
+    {
+        "read_news_collection",
+        "read_news_projection",
+        "capture_event_publication",
+        "capture_news_model_completion",
+        "publish_reviewed_news",
+        "publish_news_absence",
+        "read_saved_news_outcome",
+        "news_collection_command",
+        "lock_daily_product_execution",
+        "synchronize_closed_daily_product",
+        "daily_product_operation",
+    }
+)
+
+
+@contextmanager
+def observe_product_database(
+    phase: Literal["execute", "close_unfinished"],
+) -> Iterator[None]:
+    try:
+        yield
+    except Exception as error:
+        trace = current_product_job_trace()
+        cause: BaseException | None = error
+        for _ in range(8):
+            if cause is None or trace is None:
+                break
+            if isinstance(cause, DBAPIError):
+                statement = cause.statement
+                match = re.match(
+                    r"SELECT\s+(?:\* FROM\s+)?gmi\.([a-z_]+)\(", statement or ""
+                )
+                operation = (
+                    match[1] if match and match[1] in _PRODUCT_SQL else "unclassified"
+                )
+                state = getattr(cause.orig, "sqlstate", None)
+                try:
+                    if type(state) is str and re.fullmatch(r"[0-9A-Z]{5}", state):
+                        pg_errors.lookup(state)
+                    else:
+                        state = None
+                except KeyError:
+                    state = None
+                trace.emit(
+                    "database_failure", phase=phase, operation=operation, sqlstate=state
+                )
+                break
+            cause = cause.__cause__ or (
+                None if cause.__suppress_context__ else cause.__context__
+            )
+        raise
 
 
 @contextmanager

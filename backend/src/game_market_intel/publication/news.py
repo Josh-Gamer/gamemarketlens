@@ -102,7 +102,17 @@ def date_label(value: NewsEventTime) -> str:
 
 
 def section(layout: _Layout, section_id: str) -> None:
-    if layout.p.news is None or section_id != "recent_developments":
+    if section_id != "recent_developments":
+        return
+    if layout.p.news is None:
+        layout.paragraph(
+            _text(
+                layout,
+                "This edition contains no saved event review result.",
+                "此版报告未收录近期动态的审查结果。",
+                "此版報告未收錄近期動態的審查結果。",
+            )
+        )
         return
     value = layout.p.news.presentation
     layout.paragraph(
@@ -187,15 +197,30 @@ def section(layout: _Layout, section_id: str) -> None:
             )
             layout.paragraph(notice, size=10, color="#536A79")
     if not value.events:
-        layout.paragraph(
-            _text(
+        if value.withheld_events:
+            empty = _text(
+                layout,
+                "The saved events are unavailable under this export permission.",
+                "当前导出权限下无法展示已保存的动态。",
+                "目前匯出權限下無法顯示已儲存的動態。",
+            )
+        elif value.state == "reviewed":
+            empty = _text(
+                layout,
+                "The saved review identified no events eligible for inclusion "
+                "from the material it examined.",
+                "在本次审查所核对的资料中，没有符合收录条件的动态。",
+                "在本次審查所核對的資料中，沒有符合收錄條件的動態。",
+            )
+        else:
+            empty = _text(
                 layout,
                 "No publishable event is available in this saved material. "
                 "This does not establish that no event occurred.",
                 "这批已保存资料中没有可展示的事件，不代表没有事件发生。",
                 "這批已儲存資料中沒有可展示的事件，不代表沒有事件發生。",
             )
-        )
+        layout.paragraph(empty)
     numbers = {row.evidence.evidence_id: i for i, row in enumerate(value.evidence, 1)}
     events = {row.event.event_id: row.event for row in value.events}
     for row in value.events:
