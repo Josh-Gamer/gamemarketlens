@@ -28,10 +28,9 @@ def extraction() -> dict[str, Any]:
     return {
         "selected_fact_ids": {FACT: True, HIGH: True, LOW: True},
         "critic_selection": {
-            "high": {HIGH: True},
-            "low": {LOW: True},
+            "high": {"excerpt_1": {"fact_id": HIGH, "cite_in_opinion": True}},
+            "low": {"excerpt_1": {"fact_id": LOW, "cite_in_opinion": False}},
             "opinion": "Synthetic narrow observation.",
-            "opinion_fact_ids": {HIGH: True, LOW: True},
         },
     }
 
@@ -51,15 +50,26 @@ def test_actual_sdk_schema_binds_facts_and_critic_bands() -> None:
     assert wire["name"] == "JointExtractionContent" and wire["strict"] is True
     schema = cast(dict[str, Any], wire["schema"])
     assert allowed(schema["properties"]["selected_fact_ids"]) == {FACT, HIGH, LOW}
-    critic = schema["$defs"]["CriticSelection"]["properties"]
-    assert allowed(critic["high"]) == {HIGH}
-    assert allowed(critic["low"]) == {LOW}
-    assert allowed(critic["opinion_fact_ids"]) == {HIGH, LOW}
-    assert content.model_validate_json(json.dumps(extraction())).selected_fact_ids == (
-        FACT,
-        HIGH,
-        LOW,
-    )
+    defs = schema["$defs"]
+    assert set(defs["JointCriticChoices"]["required"]) == {"high", "low", "opinion"}
+    for band, fact in (("high", HIGH), ("low", LOW)):
+        slots = defs[f"JointCriticSlots_{band}"]
+        assert slots["additionalProperties"] is False
+        assert slots["required"] == ["excerpt_1"]
+        assert slots["properties"]["excerpt_1"]["anyOf"] == [
+            {"$ref": f"#/$defs/JointCriticExcerpt_{band}"},
+            {"type": "null"},
+        ]
+        entry = defs[f"JointCriticExcerpt_{band}"]
+        assert entry["additionalProperties"] is False
+        assert set(entry["required"]) == {"fact_id", "cite_in_opinion"}
+        assert entry["properties"]["fact_id"]["const"] == fact
+        assert entry["properties"]["cite_in_opinion"]["type"] == "boolean"
+    parsed = content.model_validate_json(json.dumps(extraction()))
+    assert parsed.selected_fact_ids == (FACT, HIGH, LOW)
+    assert parsed.critic_selection.high == (HIGH,)
+    assert parsed.critic_selection.low == (LOW,)
+    assert parsed.critic_selection.opinion_fact_ids == (HIGH,)
 
 
 @pytest.mark.parametrize("fault", ["foreign", "wrong_band", "opinion_metadata"])
@@ -69,14 +79,49 @@ def test_invalid_reference_is_rejected_at_structured_boundary(fault: str) -> Non
     if fault == "foreign":
         value["selected_fact_ids"][FOREIGN] = False
     elif fault == "wrong_band":
-        value["critic_selection"]["high"][LOW] = True
+        value["critic_selection"]["high"]["excerpt_1"]["fact_id"] = LOW
     else:
-        value["critic_selection"]["opinion_fact_ids"][FACT] = True
+        value["critic_selection"]["opinion_fact_ids"] = {FACT: True}
     with pytest.raises(ValidationError):
         content.model_validate_json(json.dumps(value))
 
 
-def test_no_eligible_facts_or_critics_allow_only_empty_choices() -> None:
+@pytest.mark.parametrize("fault", ["none", "no_citation", "no_opinion", "duplicate"])
+def test_optional_opinion_shares_the_six_actual_excerpt_choices(fault: str) -> None:
+    facts = tuple(f"fact-{i:012x}" for i in range(39))
+    bands = {"high": facts[:5], "low": facts[5:9]}
+    model = _bound_extraction(facts, bands)
+    selected = {key: i < 26 for i, key in enumerate(facts)}
+    choices = {
+        band: {
+            f"excerpt_{i + 1}": {"fact_id": key, "cite_in_opinion": True}
+            for i, key in enumerate(reversed(ids[:3]))
+        }
+        for band, ids in bands.items()
+    }
+    opinion = None if fault == "no_opinion" else "Synthetic bounded observation."
+    if fault == "no_citation":
+        for group in choices.values():
+            for item in group.values():
+                item["cite_in_opinion"] = False
+    if fault == "duplicate":
+        choices["high"]["excerpt_1"] = choices["high"]["excerpt_2"]
+    result = json.dumps(
+        {
+            "selected_fact_ids": selected,
+            "critic_selection": {**choices, "opinion": opinion},
+        }
+    )
+    if fault != "none":
+        with pytest.raises(ValidationError):
+            model.model_validate_json(result)
+        return
+    parsed = model.model_validate_json(result)
+    assert parsed.selected_fact_ids == facts[:26]
+    assert parsed.critic_selection.opinion_fact_ids == facts[:3] + facts[5:8]
+
+
+def test_empty_critic_bands_accept_only_empty_objects() -> None:
     content = _bound_extraction((), {"high": (), "low": ()})
     empty: dict[str, Any] = {
         "selected_fact_ids": {},
@@ -84,7 +129,6 @@ def test_no_eligible_facts_or_critics_allow_only_empty_choices() -> None:
             "high": {},
             "low": {},
             "opinion": None,
-            "opinion_fact_ids": {},
         },
     }
     assert content.model_validate_json(json.dumps(empty)).selected_fact_ids == ()

@@ -255,6 +255,25 @@ def test_http_failure_remains_unavailable_not_zero_and_has_no_retry() -> None:
     assert service.finished.lookups[-1].outcome == "unavailable"
 
 
+def test_observed_receipts_with_refused_writes_are_unavailable() -> None:
+    fees = Store()
+    fees.fault = "write"
+    service = Lookup(fees)
+    before = fees.attempt
+    with pytest.raises(ExceptionGroup, match="unconfirmed"):
+        asyncio.run(service.run())
+    assert len(service.sent) == 1
+    assert fees.actions == ["credits", "credits"]
+    assert fees.attempt == before
+    assert all(
+        row.credits is None and row.held_usd_nano > 0 for row in fees.rows.values()
+    )
+    assert service.finished is not None
+    lookup = service.finished.lookups[-1]
+    assert lookup.outcome == "unavailable" and not lookup.matched_operations
+    assert lookup.log_response_sha256 is None
+
+
 def test_pending_money_keeps_holds_but_records_both_known_credits() -> None:
     fees = Store()
     service = Lookup(fees)

@@ -153,41 +153,27 @@ class JointSdkMock:
         if schema == "JointExtractionContent":
             assert body["max_output_tokens"] == 4096
             facts = evidence["facts"]
-            high: list[str] = []
-            low: list[str] = []
-            for fact in facts:
-                if fact["kind"] != "critic_entry":
-                    continue
-                entry = json.loads(fact["statement"])
-                if entry["snippet"] and entry["normalized_score"] is not None:
-                    (high if entry["band"] == "high" else low).append(fact["fact_id"])
-            high, low = high[:3], low[:3]
-            references = high + low
+
+            def excerpts(band: str) -> dict[str, Any]:
+                return {
+                    f"excerpt_{i + 1}": {"fact_id": key, "cite_in_opinion": True}
+                    for i, key in enumerate(evidence["critic_candidates"][band][:3])
+                }
+
+            high, low = excerpts("high"), excerpts("low")
             content = {
                 "selected_fact_ids": {
                     fact["fact_id"]: index < 48 for index, fact in enumerate(facts)
                 },
                 "critic_selection": {
-                    "high": {
-                        key: key in high
-                        for key in evidence["critic_candidates"]["high"]
-                    },
-                    "low": {
-                        key: key in low for key in evidence["critic_candidates"]["low"]
-                    },
+                    "high": high,
+                    "low": low,
                     "opinion": (
                         "The selected critics suggest appealing exploration "
                         "with pacing concerns."
                     )
-                    if references
+                    if high or low
                     else None,
-                    "opinion_fact_ids": {
-                        key: key in references
-                        for key in (
-                            *evidence["critic_candidates"]["high"],
-                            *evidence["critic_candidates"]["low"],
-                        )
-                    },
                 },
             }
         else:

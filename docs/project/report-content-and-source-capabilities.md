@@ -4014,7 +4014,37 @@ contains a cover on page 1 and distinct game scenes on pages 14 and 16. The
 44-page pre-recovery export and the unchanged original digest were retained.
 The worker now prepares artwork as soon as the original is verified. Offline
 regressions cover a later news failure both on initial execution and on resume.
-The hosted recovery above exercised the existing explicit controls.
+B’s compact v41 export from the same original has 42 pages and 398 resolved
+internal links.
+
+**Primary and long-standing accounts, November 22.** Two normal Hollow Knight
+requests produced one saved original and zero complete successes. The primary
+account’s extraction selected 26 of 39 facts and three higher- and three
+lower-scored critic excerpts. Its optional opinion independently cited seven
+of the nine eligible excerpts. Validation rejected the result before synthesis
+or saving. The one model call settled at USD 0.002357675. Extraction v4 gives
+each selected excerpt its own citation flag. The opinion can cite at most six
+distinct selected excerpts. Ordinary fact selection and the saved report
+format keep their existing meaning.
+
+The long-standing account saved its original. Three URLs on the official site
+returned identical extract text. During four accounting lookups, the worker
+recorded no verified matches. It closed the task at 06:20 UTC without
+dispatching event analysis or independent review. The reopened report and
+page 20 of its 39-page v41 PDF both showed insufficient event evidence. At
+06:27 UTC a separate key-scoped read matched the exact search and extraction
+at one and zero credits respectively. The first time either row was available
+is unknown. Both USD 0.008 reservations were still held in the database. The
+known model charge for this account was USD 0.002742725. The late credit
+evidence alone establishes neither actual supplier dollars nor authority to
+resume the closed task.
+
+Fault injection identified a separate diagnostic ambiguity. If a lookup reads
+valid receipts but fails to persist or verify every match, it now records
+accounting as unavailable. A completed read with no verified matches retains
+the missing outcome. Neither outcome releases funds. The earlier lookup
+records cannot distinguish these causes. A reviewed dated official-site excerpt
+with a working citation in both the hosted report and PDF remains open.
 
 ### October30 main-reader reconciliation into C
 

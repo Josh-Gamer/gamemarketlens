@@ -728,10 +728,12 @@ The [v40 reader checks](docs/project/reader-facing-research-pdf.md#november-22-c
 cover the correction in three languages. The primary saved Celeste v40 export and
 ordinary B's recovered Hollow Knight illustrations passed their hosted reader checks.
 The [Hollow Knight readback](docs/project/report-content-and-source-capabilities.md#distributed-saved-artwork-reading--november2)
-records the event accounting repair, both Tavily budget postings, and the
-original’s missing event review and Chinese edition. SC61 is adopted and the
-service is restored. The closed job has no resumable execution input. The
-compact appendix still needs the same report’s hosted v41 export. The
+records B’s hosted compact v41 export and both budget postings. SC61 is
+adopted and service was restored. Follow-up requests identified an optional
+critic citation failure on the primary account and a closed source-accounting
+wait on the long-standing account. Its original and PDF remain readable.
+The source owner records both charges, the late supplier receipts, and the
+remaining hosted event-review and official citation checks. The
 [runtime baseline](docs/project/runtime-baseline.md) owns the adopted policy and service state.
 The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,

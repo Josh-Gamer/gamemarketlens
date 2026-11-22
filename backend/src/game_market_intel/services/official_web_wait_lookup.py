@@ -144,13 +144,11 @@ async def run_official_web_wait_lookup(
                     if response not in (None, verification.log_response_sha256):
                         raise ValueError("Lookup response identity differs.")
                     response = verification.log_response_sha256
-        outcome: Literal["missing", "matched", "unavailable"] = (
-            "matched"
-            if matched
-            else "missing"
-            if receipts is not None
-            else "unavailable"
-        )
+        outcome: Literal["missing", "matched", "unavailable"] = "unavailable"
+        if matched:
+            outcome = "matched"
+        elif receipts is not None and not any(receipts):
+            outcome = "missing"
         try:
             result = await executor.run(
                 lambda: store.finish(

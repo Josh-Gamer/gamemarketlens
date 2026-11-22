@@ -54,7 +54,6 @@ class WireModel(Model):
                     "high": {},
                     "low": {},
                     "opinion": None,
-                    "opinion_fact_ids": {},
                 },
             }
             if extraction

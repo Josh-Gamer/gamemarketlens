@@ -65,7 +65,6 @@ class OriginalModel:
                     "high": {},
                     "low": {},
                     "opinion": None,
-                    "opinion_fact_ids": {},
                 },
             }
         else:

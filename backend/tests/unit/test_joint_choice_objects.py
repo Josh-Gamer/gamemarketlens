@@ -29,7 +29,6 @@ def payload(choices: object) -> dict[str, Any]:
             "high": {},
             "low": {},
             "opinion": None,
-            "opinion_fact_ids": {},
         },
     }
 
@@ -97,14 +96,16 @@ def test_critic_band_limit_still_rejects_four_selected_choices() -> None:
     ids = tuple(f"fact-{index:012x}" for index in range(4))
     model = _bound_extraction(ids, {"high": ids, "low": ()})
     value = payload({key: True for key in ids})
-    value["critic_selection"]["high"] = {key: True for key in ids}
-    value["critic_selection"]["opinion_fact_ids"] = {key: False for key in ids}
+    value["critic_selection"]["high"] = {
+        f"excerpt_{i + 1}": {"fact_id": key, "cite_in_opinion": False}
+        for i, key in enumerate(ids)
+    }
     with pytest.raises(ValidationError):
         model.model_validate_json(json.dumps(value))
 
 
 def test_versioned_prompts_explain_choices_and_keep_original_selection_limits() -> None:
-    assert EXTRACTION_VERSION.endswith("-v3") and SYNTHESIS_VERSION.endswith("-v3")
+    assert EXTRACTION_VERSION.endswith("-v4") and SYNTHESIS_VERSION.endswith("-v3")
     assert "at most 48" in EXTRACTION_INSTRUCTIONS
     assert "one to five" in SYNTHESIS_INSTRUCTIONS
     assert "true" in EXTRACTION_INSTRUCTIONS and "false" in EXTRACTION_INSTRUCTIONS
