@@ -114,8 +114,19 @@ def observe_product_database(
                         state = None
                 except KeyError:
                     state = None
+                detail = {}
+                if operation == "capture_event_publication" and state == "P0001":
+                    from game_market_intel.sources.event_capture_diagnostics import (
+                        event_capture_reason,
+                    )
+
+                    detail["reason"] = event_capture_reason(cause.orig)
                 trace.emit(
-                    "database_failure", phase=phase, operation=operation, sqlstate=state
+                    "database_failure",
+                    phase=phase,
+                    operation=operation,
+                    sqlstate=state,
+                    **detail,
                 )
                 break
             cause = cause.__cause__ or (

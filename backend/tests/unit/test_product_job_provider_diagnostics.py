@@ -85,6 +85,53 @@ def test_product_database_receipt_is_finite_and_preserves_error(
         name,
         code,
     )
+    assert "reason" not in record
+
+
+def test_capture_guard_reasons_distinguish_failures_for_one_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    rows: list[str] = []
+    monkeypatch.setattr(diagnostics, "_stderr", rows.append)
+    request = UUID(int=27)
+    cases = {
+        "Event publication capture changed.": "event_publication_capture_changed",
+        "News binding time unavailable.": "news_binding_time_unavailable",
+        PRIVATE: "unclassified_event_guard",
+    }
+
+    class GuardRejection(Exception):
+        sqlstate = "P0001"
+
+        def __init__(self, message: str) -> None:
+            super().__init__(PRIVATE)
+            self.diag = SimpleNamespace(
+                message_primary=message, message_detail=PRIVATE, context=PRIVATE
+            )
+
+    with diagnostics.product_job_diagnostics(request, UUID(int=28), 1):
+        for message in cases:
+            error = ProgrammingError(
+                "SELECT gmi.capture_event_publication(:private)",
+                {"x": PRIVATE},
+                GuardRejection(message),
+            )
+            with (
+                pytest.raises(ProgrammingError) as caught,
+                diagnostics.observe_product_database("execute"),
+            ):
+                raise error
+            assert caught.value is error
+    records = [json.loads(line) for line in rows]
+    assert [row["reason"] for row in records] == list(cases.values())
+    assert all(
+        (row["product_request_id"], row["operation"], row["sqlstate"])
+        == (str(request), "capture_event_publication", "P0001")
+        for row in records
+    )
+    assert PRIVATE not in "".join(rows)
 
 
 def test_three_concurrent_calls_keep_separate_job_and_fee_bindings(

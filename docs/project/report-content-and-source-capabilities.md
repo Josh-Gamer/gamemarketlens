@@ -4187,8 +4187,29 @@ requires its original permitted evidence and an independent decision before
 publication. Both metered roles settled once. The existing OpenTTD report has
 no reviewed official quotation to verify in the Web and PDF body.
 
-The earlier Hollow Knight exception's database operation and SQLSTATE remain unknown. Two
-four-subject offline runs produced distinct outcomes. The first stopped before
+**Factorio, November 22.** On CI996 the English original was saved. Independent
+review supported four of five Steam event candidates for the same comparison
+game. Each had a permitted verbatim source. Two distinct conclusions used the
+same announcement. The fifth candidate lacked independent support. Publication
+failed before the event artifact committed. The owner reopened the report with
+zero events. The search retained zero official pages.
+
+The hosted worker recorded `capture_event_publication` and SQLSTATE `P0001`.
+Its trace omitted the database guard. The immutable pre-failure attempt and
+both settled role receipts agree. Rebuilding the five record hashes, collection
+and web seals, budget and comparison reference from the stored request passed.
+The specific historical guard remains unknown.
+
+On PostgreSQL 18.7 the isolated worker used the same 14 catalog function
+bodies and the existing reader fixture. Two deliberately invalid captures on
+one request logged distinct reasons for missing and stale revisions. Normal
+publication then committed all four eligible IDs. The owner listed and reopened
+the same saved report via the library API. All four IDs and their order matched
+the independent database read. Another account received 404. The run used
+simulated sources and models. The hosted Web/PDF official quotation remains open.
+
+Two four-subject offline runs for the earlier Hollow Knight exception, whose
+database operation and SQLSTATE remain unknown, produced distinct outcomes. The first stopped before
 publication on Steam news dispatch with SQLSTATE `55P03`. The second committed
 five eligible events and a matching accounting wait. After the job closed,
 a fresh read of the original and sealed event bytes from that same report
