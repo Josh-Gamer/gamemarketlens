@@ -62,7 +62,7 @@ The [runtime baseline](runtime-baseline.md) records adopted production controls.
 | --- | --- | --- |
 | Commercial scale, audience and play | Bounded commercial/country projections, IGDB language/multiplayer, semantic integration, restricted SQL/worker recovery and synthetic reading receipts below. | Final combined plan, useful comparative interpretation, current rights, normal generation/saved reading, real content and production adoption. A cross-sectional scale estimate is not growth. |
 | Official events and web material | Steam News workflow/reader and exact-host Tavily discovery/extraction/identity boundary checks. | Durable web dispatch, supplier credits and money, current permissions/lease, per-page attribution/relevance/date review, valid evidence, saved reopening and three-language Web/PDF. This is required C work, not deferred because integration is difficult. |
-| Images distributed through the report | Adopted background preparation, finite claims, stored Web/PDF bytes and recovery; [saved-only chapter placement](#distributed-saved-artwork-reading--november2) has focused and three-language Web/PDF evidence. | Complete coherent delivery and actual saved-report reading on the adopted version. Assess other supplier assets and extra counts only against rights, relevance and measured budgets; this placement proof neither increases collection nor proves those rights. |
+| Images distributed through the report | Adopted background preparation, finite claims, stored Web/PDF bytes and recovery; [saved-only chapter placement](#distributed-saved-artwork-reading--november2) has focused and three-language Web/PDF evidence. | The November22 review at the same link supports keeping the current image count for Celeste. Verify the current renderer on a hosted export. |
 | Comparison, purchases and review context | Adopted B references/prices and saved player/media evidence; C commercial/audience material. | Integrate meaningful comparable scale/context without inventing competition or overlap. Make bounded decisions on the already listed purchase/review candidates; reuse saved dates/disclosures first. No full endpoint census or unrelated account writes. |
 | Final adoption | Existing account classes, automatic policy, queue, fees, image recovery and report compatibility proofs. | Recalculate the final calls/tokens/bytes/fees/deadlines, complete affected workflow/readability gates, coherent Git/full CI/deployment, precise migration/configuration readback and minimal authorized normal-user acceptance. |
 
@@ -117,7 +117,7 @@ as a prerequisite for C; maintain one matrix and the relevant batch evidence.
 | Gamalytic Starter, current estimates | The 14-request probe returned six successes and eight Pro-only 403s. Three game details, a bounded list and statistics, and one header-image path history succeeded. The [completed B report](#november-14-completed-b-report-and-saved-content) retained four scale and play estimates for the target and three comparison games. | The local Web and PDF revisions explain direct Steam sales, ownership including key activation, the count of owners who played, and average playtime in hours. The country estimates and language listings answer separate questions. | The 207–268-character descriptions do not establish complete mechanics. `playtimeData=true` is a flag. Candidate overlap metadata, description fallback and supplier assets retain their own acceptance gates. |
 | Gamalytic, sales history | `Game.history[].timeStamp` is a Unix millisecond timestamp and `sales` is the cumulative estimate at that time. The saved detail projection omits history. The older count of 366 entries cannot establish a usable series. | Select target-game cumulative sales as the growth candidate. Before adding it, verify dated pairs, response size, entitlement and rights to save, display and export. One separately bounded detail request for the target could isolate a failed or oversized history response from the four current detail reads. | Show the dates and changes between comparable estimates. Leave gaps visible and withhold changes for conflicting observations at the same timestamp. A downward revision does not establish returns. Historical `players` measures average daily concurrent users. [API definitions](https://api.gamalytic.com/reference/) · [Starter history coverage](https://gamalytic.com/pricing) |
 | Gamalytic, revenue | `revenue` estimates receipts before the Steam fee and accounts for regional prices, discounts, returns and chargebacks. It covers base-game sales for paid titles. Where supplied, `totalRevenue` also includes DLC and in-app purchases. | Withhold monetary figures until a supplier definition or attributable response establishes the currency of the specific revenue field and its display rights. | The documented USD unit belongs to `price`. Neither revenue field supplies a currency. Neither establishes profit. [API definitions](https://api.gamalytic.com/reference/) |
-| Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Place useful, nonrepetitive assets naturally in summary, experience and comparison. Generalize provider binding where justified. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
+| Supplier imagery | Existing IGDB-owned background preparation, finite claims, Web/PDF outcomes and recovery are adopted separately. Other supplier paths are not image-byte acceptance. | Keep the current selection for the target game. A comparison image needs a distinct reader purpose and a verified asset for the game it depicts. | Confirm byte quality and display/export/manual-delete retention rights; bind provider/game/asset/version/date, deduplicate, caption and budget bytes/pixels/storage/PDF. Missing artwork must not block a useful report; old deadlines stay unchanged. |
 
 ### October28 selected audience-field decision
 
@@ -3953,7 +3953,26 @@ clipping. The initial caption-verifier mismatch, failed language fixtures and
 before/after PDFs are retained in the durable distributed-artwork-20261102 receipt.
 This is synthetic reading/compatibility evidence, not actual content quality,
 hosted image acceptance or whole-C delivery. Wider supplier imagery and extra
-counts still need a bounded rights/value/budget decision; do not imply adoption.
+counts were open at that checkpoint.
+
+**November22 saved-report decision.** The 66-page Simplified Chinese Celeste
+v39 export places the cover on page 1, a mountain landscape under product
+positioning on page 13, and a cabin dialogue scene alongside core-experience
+observations on page 15. Each appears once. The two captions describe their
+display purpose. Each embedded JPEG matches the corresponding IGDB game,
+asset, dimensions, URL and safe-image digest on pages 65–66. The three JPEGs
+total 570,888 bytes. Their encoded image streams occupy 713,605 of the
+1,575,106 PDF bytes (45.31%). These are file sizes for one export, not peak
+memory or a rendering-time measurement.
+
+Retain one lead image and up to two distinct target screenshots where available.
+This sample shows two different aspects of the game. It supplies no distinct
+comparison purpose for a fourth target image. Reconsider an additional asset
+when it answers a specific chapter question, depicts the correct game and has
+verified display, export and retention rights. A supplier's image URL alone
+does not establish those rights. Before widening collection, measure the new
+asset against the existing request, decoded-pixel, byte and PDF limits. This
+decision uses the archived export and does not verify a new v40 download.
 
 ### October30 main-reader reconciliation into C
 
