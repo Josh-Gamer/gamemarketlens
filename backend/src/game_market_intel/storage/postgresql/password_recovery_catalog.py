@@ -175,6 +175,7 @@ def password_catalog_snapshot(
         "gml-security-v58-model-followup",
         "gml-security-v60-selected-sites",
         "gml-security-v61-site-accounting",
+        "gml-security-v62-event-funding",
     }:
         from game_market_intel.storage.postgresql.official_web_wait_catalog import (
             web_wait_snapshot,
@@ -493,7 +494,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v61-site-accounting":
+    if revision == "gml-security-v62-event-funding":
+        from game_market_intel.storage.postgresql import event_funding_catalog
+
+        event_funding_catalog.admit_event_funding_catalog(connection)
+        return
+    elif revision == "gml-security-v61-site-accounting":
         from game_market_intel.storage.postgresql import site_accounting_catalog
 
         site_accounting_catalog.admit_site_accounting_catalog(connection)

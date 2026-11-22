@@ -81,9 +81,9 @@ class WebAccountingLookup(Closed):
 
 
 class OfficialWebAccountingWait(Closed):
-    version: Literal["official-web-accounting-wait-v1"] = (
-        "official-web-accounting-wait-v1"
-    )
+    version: Literal[
+        "official-web-accounting-wait-v1", "reviewed-event-accounting-wait-v1"
+    ] = "official-web-accounting-wait-v1"
     owner_user_id: UUID
     request_id: UUID
     request_sha256: Hash

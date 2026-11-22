@@ -36,6 +36,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v58-model-followup",
         "gml-security-v60-selected-sites",
         "gml-security-v61-site-accounting",
+        "gml-security-v62-event-funding",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -54,7 +55,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v61-site-accounting":
+    if profile == "gml-security-v62-event-funding":
+        from game_market_intel.storage.postgresql import event_funding_catalog
+
+        event_funding_catalog.admit_event_funding_catalog(connection)
+    elif profile == "gml-security-v61-site-accounting":
         from game_market_intel.storage.postgresql import site_accounting_catalog
 
         site_accounting_catalog.admit_site_accounting_catalog(connection)

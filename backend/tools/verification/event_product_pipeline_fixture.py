@@ -136,6 +136,7 @@ def activate_events(
     full_scope=False,
     continuing_web=False,
     accounting_wait=False,
+    funded_events=False,
     strategic_wait=False,
     root_wait=False,
 ):
@@ -208,6 +209,9 @@ def activate_events(
     )
     if accounting_wait:
         data["official_web"]["accounting_wait"] = "official-web-accounting-wait-v1"
+    if funded_events:
+        assert accounting_wait and assessed_budget
+        data["official_web"]["event_model_funding"] = "full-source-reservation-v1"
     if expanded_input:
         from game_market_intel.research_reports.strategy_capacity import (
             C_COST_VERSION,

@@ -9,7 +9,7 @@ of the durable owner. Legacy saved-news-v1 is unchanged and still rejects web da
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
@@ -99,6 +99,15 @@ class SavedEventPage(Closed):
     locally_truncated: bool
 
 
+class SavedEventReservation(Closed):
+    """Original risk held when the review was saved, independent of later posting."""
+
+    version: Literal["full-source-reservation-v1"] = "full-source-reservation-v1"
+    quote_sha256: Hash
+    journal_sha256: Hash
+    reserved_usd_nano: int = Field(gt=0, le=8_000_000)
+
+
 class SavedEventWeb(Closed):
     operation_id: UUID
     kind: Literal["search", "extract"]
@@ -114,8 +123,21 @@ class SavedEventWeb(Closed):
         default=None, exclude_if=lambda value: value is None
     )
 
+    reservation_at_review: SavedEventReservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def assessment_binding(self) -> Self:
+        if self.reservation_at_review is not None and (
+            self.state != "finished"
+            or self.failure is not None
+            or self.money is not None
+            or self.budget_assessment is not None
+        ):
+            raise ValueError(
+                "A held source must have a terminal response and pending accounting."
+            )
         if self.budget_assessment is not None and (
             self.state != "finished"
             or self.budget_assessment.binding_sha256 != self.binding_sha256
@@ -124,7 +146,9 @@ class SavedEventWeb(Closed):
         return self
 
     @classmethod
-    def capture(cls, value: OfficialWebCollectionRecord) -> Self:
+    def capture(
+        cls, value: OfficialWebCollectionRecord, *, funding: bool = False
+    ) -> Self:
         journal = OfficialWebCollectionRecord.model_validate_json(
             value.model_dump_json()
         )
@@ -158,6 +182,18 @@ class SavedEventWeb(Closed):
             else (),
             money=journal.money,
             budget_assessment=journal.budget_assessment,
+            reservation_at_review=SavedEventReservation(
+                quote_sha256=fingerprint(
+                    journal.binding.supplier_quote.model_dump(mode="json")
+                ),
+                journal_sha256=fingerprint(journal.model_dump(mode="json")),
+                reserved_usd_nano=journal.held_usd_nano,
+            )
+            if funding
+            and state == "finished"
+            and journal.money is None
+            and journal.budget_assessment is None
+            else None,
         )
 
 
@@ -261,7 +297,11 @@ class SavedEventOutcome(Closed):
             or any(
                 row.state == "finished"
                 and (
-                    (row.money is None and row.budget_assessment is None)
+                    (
+                        row.money is None
+                        and row.budget_assessment is None
+                        and row.reservation_at_review is None
+                    )
                     or (
                         row.budget_assessment is not None
                         and row.budget_assessment.assessed_at > self.completed_at
@@ -298,7 +338,15 @@ class SavedEventOutcome(Closed):
             or captured.binding != saved.model
             or captured.captured_at != saved.completed_at
             or evidence.journal != saved.collection
-            or saved.web != tuple(SavedEventWeb.capture(row) for row in evidence.web)
+            or saved.web
+            != tuple(
+                SavedEventWeb.capture(
+                    row,
+                    funding=evidence.policy.official_web is not None
+                    and evidence.policy.official_web.event_model_funding is not None,
+                )
+                for row in evidence.web
+            )
             or len(evidence.web) > 2
             or before.attempt.original != saved.original
             or hashlib.sha256(before.original_bytes).hexdigest()
@@ -346,6 +394,10 @@ class SavedEventOutcome(Closed):
         )
         if saved.model.version == "news-model-binding-v3":
             prepared = with_event_subjects(prepared, before)
+        if any(source.reservation_at_review is not None for source in saved.web):
+            prepared = prepared.with_source_reservations(
+                replace(before, attempt=after), evidence.policy, saved.completed_at
+            )
         prepared._current(saved.completed_at)
         if (
             prepared.records != captured.records
@@ -456,6 +508,27 @@ def require_saved_web_receipts(
             or receipt.operation_id != source.operation_id
             or receipt.binding_sha256 != source.binding_sha256
             or receipt.state != source.state
+            or (
+                source.reservation_at_review is not None
+                and (
+                    selected is None
+                    or selected.reservation.quote_sha256
+                    != source.reservation_at_review.quote_sha256
+                    or selected.reservation.reserved_units
+                    != source.reservation_at_review.reserved_usd_nano
+                    or (
+                        receipt.revision == 4
+                        and receipt.journal_sha256
+                        != source.reservation_at_review.journal_sha256
+                    )
+                    or (
+                        receipt.money is None
+                        and receipt.budget_assessment is None
+                        and selected.held_units
+                        != source.reservation_at_review.reserved_usd_nano
+                    )
+                )
+            )
             or (
                 source.budget_assessment is not None
                 and receipt.budget_assessment != source.budget_assessment

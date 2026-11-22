@@ -35,6 +35,23 @@ class ProductAccountingPause:
         self, claim: ProductJobClaim, started: AutomaticResearchPlan
     ) -> None:
         phase = self.checkpoint.current
+        if self.waiting.version == "reviewed-event-accounting-wait-v1":
+            completed = self.checkpoint.completed
+            if (
+                phase is not None
+                or self.checkpoint.next_phase != "strategy"
+                or not completed
+                or completed[-1].phase != "news"
+                or completed[-1].reference.kind != "news"
+                or completed[-1].reference.operation_id != self.waiting.news_run_id
+                or completed[-1].completed_at != self.waiting.opened_at
+                or started.policy.official_web is None
+                or started.policy.official_web.event_model_funding is None
+            ):
+                raise PersistenceConflictError()
+            phase = completed[-1]
+        elif phase is not None and self.waiting.deadline_at >= phase.deadline_at:
+            raise PersistenceConflictError()
         if (
             self.execution != started
             or self.waiting.context != claim.context
@@ -63,7 +80,7 @@ class ProductAccountingPause:
             or not phase.started_at
             <= self.waiting.opened_at
             < self.waiting.deadline_at
-            < phase.deadline_at
+            <= phase.deadline_at
             <= started.deadline_at
         ):
             raise PersistenceConflictError()

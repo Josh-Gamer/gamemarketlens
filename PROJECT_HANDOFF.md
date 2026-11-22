@@ -732,8 +732,9 @@ records B’s hosted compact v41 export and both budget postings. SC61 is
 adopted and service was restored. Follow-up requests identified an optional
 critic citation failure on the primary account and a closed source-accounting
 wait on the long-standing account. Its original and PDF remain readable.
-The source owner records both charges, the late supplier receipts, and the
-remaining hosted event-review and official citation checks. The
+The [source owner](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
+records both charges, the late supplier receipts, the reservation-backed event
+review tests and the remaining hosted event-review and official citation checks. The
 [runtime baseline](docs/project/runtime-baseline.md) owns the adopted policy and service state.
 The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,

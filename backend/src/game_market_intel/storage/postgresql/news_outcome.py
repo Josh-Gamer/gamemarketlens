@@ -25,6 +25,9 @@ from game_market_intel.research_reports.news_projection_custody import (
 from game_market_intel.research_reports.official_web_accounting import (
     OfficialWebCollectionRecord,
 )
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    OfficialWebAccountingWait,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.saved_events import EventJournalSeal
 from game_market_intel.research_reports.saved_news import (
@@ -49,6 +52,13 @@ class NewsPublicationCapture:
     projections: tuple[RetainedNewsProjection, ...]
     completion: NewsCompletionInput | None
     captured_at: datetime
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ReviewedEventHandoff:
+    checkpoint: ProductJobCheckpoint
+    waiting: OfficialWebAccountingWait
+    snapshot: StoredEventSnapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,7 +178,7 @@ class PostgresqlNewsOutcomeRepository:
         seal: EventJournalSeal | EventAbsenceSeal,
         *,
         kind: Literal["reviewed", "no_evidence"],
-    ) -> ProductJobCheckpoint:
+    ) -> ProductJobCheckpoint | ReviewedEventHandoff:
         context = ProductExecutionContext(
             journal.owner_user_id, journal.attempt_id, journal.request_sha256
         )
@@ -205,12 +215,50 @@ class PostgresqlNewsOutcomeRepository:
                 payload=payload,
             ),
         )
-        if not isinstance(raw, dict) or set(raw) != {"seal", "checkpoint"}:
+        if not isinstance(raw, dict) or set(raw) not in (
+            {"seal", "checkpoint"},
+            {
+                "seal",
+                "checkpoint",
+                "waiting",
+                "attempt",
+                "report_id",
+                "model_completion",
+            },
+        ):
             raise ResearchCostUnavailable()
         selected = EventJournalSeal if kind == "reviewed" else EventAbsenceSeal
         if selected.model_validate_json(json.dumps(raw["seal"])) != seal:
             raise ResearchCostUnavailable()
-        return ProductJobCheckpoint.model_validate_json(json.dumps(raw["checkpoint"]))
+        checkpoint = ProductJobCheckpoint.model_validate_json(
+            json.dumps(raw["checkpoint"])
+        )
+        if "waiting" in raw:
+            wait = OfficialWebAccountingWait.model_validate_json(
+                json.dumps(raw["waiting"])
+            )
+            if (
+                kind != "reviewed"
+                or wait.version != "reviewed-event-accounting-wait-v1"
+                or wait.context != context
+                or wait.news_run_id != journal.run_id
+                or wait.closed_at is not None
+                or wait.lookups
+            ):
+                raise ResearchCostUnavailable()
+            stored = StoredEventSnapshot.capture(
+                payload,
+                owner=self._owner,
+                report_id=raw["report_id"],
+                context=context,
+                seal=seal,
+                attempt=ProductAttempt.model_validate_json(json.dumps(raw["attempt"])),
+                model_completion=NewsModelCompletion.model_validate_json(
+                    json.dumps(raw["model_completion"])
+                ),
+            )
+            return ReviewedEventHandoff(checkpoint, wait, stored)
+        return checkpoint
 
     def read_events(
         self, context: ProductExecutionContext, report: str, run: UUID

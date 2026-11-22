@@ -13,6 +13,7 @@ import asyncio
 import json
 import os
 import subprocess
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +26,7 @@ from sqlalchemy import URL, text
 from game_market_intel.api.protected_app import create_protected_app
 from game_market_intel.storage.postgresql import create_postgresql_engine
 from tools.verification import commercial_product_pipeline as pipeline
+from tools.verification import event_funding_fixture
 from tools.verification.c_product_pipeline_fixture import NewsWire
 from tools.verification.event_budget_pipeline_readback import balances
 from tools.verification.event_budget_pipeline_readback import verify as budget_verify
@@ -125,7 +127,7 @@ def snapshot(admin, owner):
     )
 
 
-def crash(resources, output):
+def crash(resources, output, *, funded=False):
     values, captured = [], {}
     original = pipeline.prepare_queue
 
@@ -139,19 +141,36 @@ def crash(resources, output):
         before = snapshot(admin, owners[1])
         assert before["job"]["state"] == "recovering"
         assert before["job"]["worker_id"] is None
-        assert before["balances"]["shared"] == [39700, 16000000, 0, 0]
+        if funded:
+            digest = event_funding_fixture.reviewed_boundary(
+                admin, owners[1], before_accounting=True
+            )
+            assert before["balances"]["shared"] == before["balances"]["account"]
+            assert before["balances"]["shared"][1:] == [16000000, 0, 0]
+            assert before["balances"]["shared"][0] == 79_700
+            event_funding_fixture.check_pending_guards(
+                admin, owners[1], before["job"]["request_id"]
+            )
+            for row in invoices.values():
+                row["charged_credits"] = int(row["endpoint"] == "search")
+        else:
+            digest = None
+            assert before["balances"]["shared"] == [39700, 16000000, 0, 0]
         assert len(before["lookups"]) == 1
         assert before["lookups"][0]["finished_at"] is None
         assert captured["observations"] == [
             "JointExtractionContent",
             "JointSynthesisContent",
-        ]
+        ] + (["NewsEventDraft", "NewsSemanticReview"] if funded else [])
         pipeline.save(output, "before-process-loss.json", before)
         pipeline.save(
             output,
             "synthetic-restart-context.json",
             dict(
-                version="synthetic-sc49-restart-v1",
+                version="synthetic-sc62-restart-v1"
+                if funded
+                else "synthetic-sc49-restart-v1",
+                reviewed_sha256=digest,
                 container=container_name,
                 values=values[0],
                 headers=captured["headers"],
@@ -166,13 +185,32 @@ def crash(resources, output):
         )
         os._exit(88)
 
-    with patch.object(pipeline, "prepare_queue", prepare):
-        workflow(resources, output, before_log_reply=terminate)
+    with (
+        event_funding_fixture.funded_event_fixture() if funded else nullcontext(),
+        patch.object(pipeline, "prepare_queue", prepare),
+    ):
+        workflow(
+            resources,
+            output,
+            before_log_reply=terminate,
+            wait_verification=funded,
+            news_recovery=funded,
+            strategic_wait=funded,
+            event_semantics=funded,
+        )
     raise AssertionError("Expected whole-process loss was not reached.")
 
 
 async def resume(admin, context, output):
     owner = UUID(context["owner"])
+    funded = context["version"] == "synthetic-sc62-restart-v1"
+    if funded:
+        assert (
+            event_funding_fixture.reviewed_boundary(
+                admin, owner, before_accounting=True
+            )
+            == context["reviewed_sha256"]
+        )
     before = snapshot(admin, owner)
     pipeline.save(output, "restart-independent-before.json", before)
     assert before["job"]["state"] == "recovering"
@@ -257,15 +295,23 @@ async def resume(admin, context, output):
         ):
             # Real120s abandoned-claim lease + >=300s spacing + normal processing.
             # Only the verifier observation budget changes; runtime clocks do not.
+            # Keep the functional restart on the normal browser cadence. A
+            # transient status read is recorded and still fails its own gate,
+            # after independent execution/readback has had a chance to finish.
+            unavailable_reads = []
             async with asyncio.timeout(540):
                 while True:
                     response = await browser.get(path, headers=headers[1])
+                    if funded and response.status_code == 503:
+                        unavailable_reads.append(datetime.now(UTC).isoformat())
+                        await asyncio.sleep(30)
+                        continue
                     assert response.status_code in (200, 202), response.status_code
                     job = response.json()["data"]
                     if response.status_code == 200:
                         assert job["state"] == "completed", job
                         break
-                    await asyncio.sleep(2)
+                    await asyncio.sleep(30 if funded else 2)
             report = before["job"]["report_id"]
             for suffix in ("", "/news", "/strategy", "/commercial"):
                 target = "/api/v1/reports/" + report + suffix
@@ -279,9 +325,15 @@ async def resume(admin, context, output):
     assert after["job"]["report_id"] == before["job"]["report_id"]
     assert after["wait"]["close_reason"] == "ready"
     assert len(after["lookups"]) == 2 and after["lookups"][1]["outcome"] == "matched"
-    assert observed == [
-        "NewsEventDraft",
-        "NewsEventReview",
+    event_roles = [] if funded else ["NewsEventDraft", "NewsEventReview"]
+    if funded:
+        assert (
+            event_funding_fixture.reviewed_boundary(
+                admin, owner, before_accounting=False
+            )
+            == context["reviewed_sha256"]
+        )
+    assert observed == event_roles + [
         "DraftSynthesis",
         "DraftReview",
         "JointTranslationContent",
@@ -295,6 +347,9 @@ async def resume(admin, context, output):
         output,
         partial=False,
     )
+    if funded:
+        pipeline.save(output, "restart-status-unavailable.json", unavailable_reads)
+        assert not unavailable_reads, "Status reads failed during the observed recovery"
     pipeline.save(
         output,
         "restart-result.json",
@@ -320,6 +375,7 @@ def main():
     parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("phase", choices=("crash", "resume"))
     parser.add_argument("--container", required=True)
+    parser.add_argument("--funded-events", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--context", type=Path)
     args = parser.parse_args()
@@ -332,11 +388,15 @@ def main():
         if args.phase == "crash":
             assert args.context is None
             with database(args.container, owner_seeds=(931, 932, 933)) as resources:
-                crash(resources, args.output)
+                crash(resources, args.output, funded=args.funded_events)
         else:
             assert args.context is not None
             context = json.loads(args.context.read_text(encoding="utf-8"))
-            assert context["version"] == "synthetic-sc49-restart-v1"
+            assert context["version"] == (
+                "synthetic-sc62-restart-v1"
+                if args.funded_events
+                else "synthetic-sc49-restart-v1"
+            )
             assert context["container"] == args.container
             args.output.mkdir()
             admin = owned_engine(args.container)

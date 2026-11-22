@@ -115,6 +115,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v58-model-followup", ("model_followup",)),
     ("gml-security-v60-selected-sites", ()),
     ("gml-security-v61-site-accounting", ()),
+    ("gml-security-v62-event-funding", ()),
 )
 
 

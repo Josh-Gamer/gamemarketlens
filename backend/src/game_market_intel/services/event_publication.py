@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 
 from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
@@ -28,13 +29,18 @@ from game_market_intel.research_reports.saved_events import (
     SavedEventOutcome,
     SavedEventWeb,
 )
+from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
 )
 from game_market_intel.services.news_publication import DurableNewsPublication
 from game_market_intel.services.owned_product_phase import ProductPhaseProgress
+from game_market_intel.services.product_accounting_pause import ProductAccountingPause
 from game_market_intel.storage.event_snapshot import StoredEventSnapshot
-from game_market_intel.storage.postgresql.news_outcome import EventPublicationCapture
+from game_market_intel.storage.postgresql.news_outcome import (
+    EventPublicationCapture,
+    ReviewedEventHandoff,
+)
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -74,7 +80,14 @@ def prepare_event_publication(
         )
         reviewed = SavedEventOutcome(
             collection=captured.collection,
-            web=tuple(SavedEventWeb.capture(row) for row in captured.web),
+            web=tuple(
+                SavedEventWeb.capture(
+                    row,
+                    funding=policy.official_web is not None
+                    and policy.official_web.event_model_funding is not None,
+                )
+                for row in captured.web
+            ),
             model=completion.binding,
             artifact=artifact,
             completed_at=ledger.captured_at,
@@ -137,7 +150,7 @@ class DurableEventPublication(DurableNewsPublication):
         before: AutomaticNewsInput,
         quote: ProductJobQuote,
         previous: ProductJobCheckpoint,
-    ) -> PublishedEventPhase:
+    ) -> PublishedEventPhase | ProductAccountingPause:
         self._active()
         worker = self._worker
         if worker is None or expected.context != self._context:
@@ -145,7 +158,7 @@ class DurableEventPublication(DurableNewsPublication):
         committing = False
         try:
             with self._factory(self._context.owner_user_id) as uow:
-                checkpoint = uow.news_outcomes.publish_events(
+                handoff = uow.news_outcomes.publish_events(
                     journal,
                     expected.payload,
                     expected.seal,
@@ -153,9 +166,17 @@ class DurableEventPublication(DurableNewsPublication):
                     if expected.model_completion is not None
                     else "no_evidence",
                 )
-                actual = uow.news_outcomes.read_events(
-                    self._context, expected.report_id, journal.run_id
-                )
+                if isinstance(handoff, ReviewedEventHandoff):
+                    checkpoint, wait, actual = (
+                        handoff.checkpoint,
+                        handoff.waiting,
+                        handoff.snapshot,
+                    )
+                else:
+                    checkpoint, wait = handoff, None
+                    actual = uow.news_outcomes.read_events(
+                        self._context, expected.report_id, journal.run_id
+                    )
                 if actual != expected:
                     raise ResearchCostUnavailable()
                 checkpoint.require_bound(
@@ -171,6 +192,23 @@ class DurableEventPublication(DurableNewsPublication):
                     or actual.attempt.result is not None
                 ):
                     raise ResearchCostUnavailable()
+                funded = any(
+                    item.get("reservation_at_review") is not None
+                    for item in json.loads(expected.payload)["web"]
+                )
+                if funded != (wait is not None):
+                    raise ResearchCostUnavailable()
+                if wait is not None and (
+                    wait.checkpoint_sha256
+                    != fingerprint(checkpoint.model_dump(mode="json"))
+                    or not checkpoint.completed
+                    or checkpoint.current is not None
+                    or checkpoint.next_phase != "strategy"
+                    or checkpoint.completed[-1].completed_at != wait.opened_at
+                    or checkpoint.completed[-1].reference.operation_id
+                    != wait.news_run_id
+                ):
+                    raise ResearchCostUnavailable()
                 progress = ProductPhaseProgress(
                     before.execution, actual.attempt, checkpoint
                 )
@@ -179,6 +217,10 @@ class DurableEventPublication(DurableNewsPublication):
                 committing = True
                 uow.commit()
             self._published = True
+            if wait is not None:
+                return ProductAccountingPause(
+                    before.execution, checkpoint, wait, (worker.worker_id, worker.fence)
+                )
             if progress.awaiting_authentication:
                 progress = replace(
                     progress, released_worker=(worker.worker_id, worker.fence)
@@ -200,7 +242,7 @@ class DurableEventPublication(DurableNewsPublication):
         quote: ProductJobQuote,
         checkpoint: ProductJobCheckpoint,
         accounting_wait: OfficialWebAccountingWait | None = None,
-    ) -> PublishedEventPhase:
+    ) -> PublishedEventPhase | ProductAccountingPause:
         async with self._lock:
             self._active()
             worker = self._worker

@@ -73,6 +73,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v58-model-followup'::text",
         "SELECT 'gml-security-v60-selected-sites'::text",
         "SELECT 'gml-security-v61-site-accounting'::text",
+        "SELECT 'gml-security-v62-event-funding'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

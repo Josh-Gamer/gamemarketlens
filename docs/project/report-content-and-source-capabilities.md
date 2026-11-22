@@ -4057,6 +4057,51 @@ USD 0.016 of conservative consumption, zero held and unknown actual dollars.
 The model and source transports were simulated. A reviewed dated official-site
 excerpt traceable from the same hosted report and downloaded PDF remains open.
 
+### Event analysis while source receipts are pending
+
+The approved policy applies to newly frozen research requests that explicitly
+set `official_web.event_model_funding` to `full-source-reservation-v1`.
+It permits the planned event draft and independent review to use finished,
+identifiable sources while each original Tavily reservation is fully held.
+There are at most two such operations, USD 0.008 each. Both the account and
+shared model budgets include those holds when reserving the model stages.
+An ambiguous dispatch, an overrun, a receipt awaiting posting, or a loss of
+model authority stops fresh dispatch. Existing requests keep their frozen
+policy. No new provider call, fee settlement, or success is implied by a hold.
+
+The review, source seals and next-phase checkpoint commit together. The
+worker releases its lease before accounting waits. A fresh worker can resume
+strategy after independent accounting. The original model charges, source
+credits, conservative budget consumption and actual dollars are distinct.
+Completion still requires every applicable stage and the posted source
+evidence. Disabling the flag for future requests preserves any existing
+review, wait, reserves and accounting history.
+
+On November 22 the isolated SC61 job waited for the provider logs before both
+event roles. An opted-in SC62 job ran each role once with both USD 0.008 holds
+intact. After independent logs identified 1 search credit and 0 extraction
+credits, both original reservations posted at face value. Actual dollars stayed
+unknown. The saved report reopened for its owner, the foreign read was denied,
+and the completed-report count increased by one. The rollback rehearsal kept
+the full SC61 catalog. The first publication test exposed late lease-renewal
+contention. Reading the newly stored review within the original transaction
+removed a redundant owner read. The repeated normal test passed the existing
+lease check. A separate stress run hit a Steam dispatch lock timeout before
+the event roles. A transient status-read 503 in an earlier restart probe also
+remains in the test record.
+
+A fresh-process recovery test terminated the worker after its first committed
+log lookup. The next worker retained the original review hash, collected no
+new sources, made no new event-model calls and resumed the three downstream
+roles once. The original lookup was recorded as abandoned and the next one
+matched. Normal status polling stayed available. Separate rollback-only
+faults rejected a short account hold, a short shared hold, lost eligibility
+and an unposted receipt. The maintenance rehearsal compared 113 retained
+tables through rollback and commit, then independently read back policy
+adoption, policy recovery and restored queue controls. These are isolated
+results. Hosted adoption and the same-report Web/PDF citation remain separate
+acceptance steps.
+
 ### October30 main-reader reconciliation into C
 
 The protected C draft now carries the delivered reader's Evidence navigation,

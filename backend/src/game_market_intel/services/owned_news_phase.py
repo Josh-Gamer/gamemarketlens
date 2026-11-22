@@ -279,6 +279,39 @@ class OwnedNewsPhase:
             transport=self._transport,
             clock=self._clock,
         )
+        web_policy = policy.official_web
+        if (
+            opted
+            and web_policy is not None
+            and web_policy.event_model_funding is not None
+            and collected.records
+            and any(
+                row.state == "finished"
+                and row.money is None
+                and row.budget_assessment is None
+                for row in collected.web
+            )
+        ):
+            # Read back the committed source ledger after both collectors finish.
+            # The pre-collection attempt cannot demonstrate a persisted hold.
+            def fund() -> PreparedEventInput:
+                check()
+                with self._factory(before.execution.owner_user_id) as work:
+                    raw, policy_bytes, checkpoint_bytes, stamp = (
+                        work.strategy.capture_automatic_news_phase(before.execution)
+                    )
+                if (
+                    UniformResearchPolicy.model_validate_json(policy_bytes) != policy
+                    or ProductJobCheckpoint.model_validate_json(checkpoint_bytes)
+                    != checkpoint
+                ):
+                    raise ResearchCostUnavailable()
+                current = AutomaticNewsInput.capture(raw)
+                funded = collected.with_source_reservations(current, policy, stamp)
+                check()
+                return funded
+
+            return await self._executor.run(fund), None
         if opted:
             assert waiting is not None
             paused = await waiting.pause(

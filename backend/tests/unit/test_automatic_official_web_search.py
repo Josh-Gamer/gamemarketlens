@@ -134,6 +134,7 @@ def case(
     assessed_budget: bool = False,
     accounting_wait: bool = False,
     selected_sites: bool = False,
+    fund_events: bool = False,
     saved_original: bytes | None = None,
 ) -> Case:
     raw = original(urls) if saved_original is None else saved_original
@@ -141,6 +142,8 @@ def case(
     data = web_policy(comparisons=0).model_dump()
     if selected_sites:
         data["official_web"]["host_sources"] = "selected-game-official-sites-v2"
+    if fund_events:
+        data["official_web"]["event_model_funding"] = "full-source-reservation-v1"
     if accounting_wait:
         data["official_web"]["accounting_wait"] = "official-web-accounting-wait-v1"
     if assessed_budget:

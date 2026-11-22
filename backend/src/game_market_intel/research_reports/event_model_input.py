@@ -7,7 +7,7 @@ In particular, an empty Steam inventory cannot prove absence of webpage evidence
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from uuid import UUID, uuid5
 
@@ -42,8 +42,14 @@ from game_market_intel.research_reports.official_web_binding import (
     OfficialWebCollectionBinding,
     WebPagePermission,
 )
+from game_market_intel.research_reports.official_web_daily import (
+    apply_official_web_journal,
+)
 from game_market_intel.research_reports.official_web_evidence import (
     retained_official_web_excerpts,
+)
+from game_market_intel.research_reports.official_web_reconciliation import (
+    official_web_log_batch_parameters,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.strategy_contract import fingerprint
@@ -54,6 +60,7 @@ from game_market_intel.sources.official_web_projection import (
     WebExtractSnapshot,
     WebSearchSnapshot,
 )
+from game_market_intel.sources.official_web_source import WebResponseObservation
 
 
 def _content_seal(journal: OfficialWebCollectionRecord) -> str:
@@ -70,6 +77,16 @@ def _content_seal(journal: OfficialWebCollectionRecord) -> str:
             journal.release_reason,
         ]
     )
+
+
+def _awaiting_money(row: OfficialWebCollectionRecord) -> bool:
+    return (
+        row.state == "finished" and row.money is None and row.budget_assessment is None
+    )
+
+
+def _journal_hashes(rows: tuple[OfficialWebCollectionRecord, ...]) -> tuple[str, ...]:
+    return tuple(fingerprint(row.model_dump(mode="json")) for row in rows)
 
 
 def _records(
@@ -104,6 +121,90 @@ class PreparedEventInput:
     authorization_reference: str
     prepared_at: datetime
     subjects: tuple[EventSubject, ...] = ()
+    funded_journal_hashes: tuple[str, ...] = ()
+
+    def with_source_reservations(
+        self, current: AutomaticNewsInput, policy: UniformResearchPolicy, now: datetime
+    ) -> PreparedEventInput:
+        """Check the independently captured product against each original reservation.
+
+        This permits constructing the event model input only. The database must
+        still check current execution, unposted receipts and both spending limits
+        at paid admission. No date or ledger entry changes here.
+        """
+        self.require_source_custody(now)
+        execution, attempt = current.execution, current.attempt
+        execution.require_bound(self.scope.context, policy, now)
+        attempt.require_live(now)
+        web_policy = policy.official_web
+        if (
+            not self.records
+            or attempt.closed_at is not None
+            or web_policy is None
+            or web_policy.event_model_funding != "full-source-reservation-v1"
+            or self.scope.parent_execution_sha256 != execution.sha256
+            or self.journal.execution_sha256 != execution.sha256
+            or tuple(item.reservation for item in attempt.source_charges)
+            != web_policy.reservations
+        ):
+            raise ValueError("Event funding differs from the admitted product.")
+        pending = tuple(row for row in self.web if _awaiting_money(row))
+        if not pending:
+            return self
+        official_web_log_batch_parameters(pending)
+        identities = [
+            row.observation.receipt.request_id
+            for row in self.web
+            if isinstance(row.observation, WebResponseObservation)
+            and row.observation.receipt.request_id is not None
+        ]
+        if len(identities) != len(set(identities)):
+            raise ValueError("Duplicate supplier response identity.")
+        for row in self.web:
+            snapshot = row.snapshot
+            if (
+                row.exceeded_quote
+                or (
+                    snapshot is not None
+                    and (
+                        snapshot.usage.status == "invalid"
+                        or (
+                            snapshot.usage.reported_credits is not None
+                            and snapshot.usage.reported_credits
+                            > row.binding.supplier_quote.maximum_credits
+                        )
+                    )
+                )
+                or apply_official_web_journal(
+                    attempt, row, policy_sha256=policy.sha256, now=now
+                )
+                != attempt
+            ):
+                raise ValueError(
+                    "Event funding differs from the posted source journal."
+                )
+        for row in pending:
+            snapshot = row.snapshot
+            quote = row.binding.supplier_quote
+            if (
+                snapshot is None
+                or row.failure is not None
+                or row.credits is not None
+                or row.held_usd_nano != quote.reserve_usd_nano
+                or row.held_credits != quote.maximum_credits
+            ):
+                raise ValueError(
+                    "Event funding requires a known response and its full hold."
+                )
+        if {row.binding.operation_id for row in self.web} != {
+            charge.receipt.operation_id
+            for charge in attempt.source_charges
+            if charge.receipt is not None
+        }:
+            raise ValueError(
+                "Event funding requires the whole registered source inventory."
+            )
+        return replace(self, funded_journal_hashes=_journal_hashes(pending))
 
     def require_source_custody(self, now: datetime) -> None:
         """Validate saved material only; this does not permit model work."""
@@ -134,11 +235,9 @@ class PreparedEventInput:
 
     def _current(self, now: datetime, *, require_records: bool = True) -> None:
         self.require_source_custody(now)
-        if (require_records and not self.records) or any(
-            row.state == "finished"
-            and row.money is None
-            and row.budget_assessment is None
-            for row in self.web
+        pending = tuple(row for row in self.web if _awaiting_money(row))
+        if (require_records and not self.records) or (
+            _journal_hashes(pending) != self.funded_journal_hashes
         ):
             raise ValueError("Event input is absent, changed or requires fee recovery.")
 

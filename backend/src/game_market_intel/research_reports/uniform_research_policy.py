@@ -195,9 +195,24 @@ class UniformOfficialWebPolicy(Closed):
         default=None, exclude_if=lambda value: value is None
     )
 
+    event_model_funding: Literal["full-source-reservation-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def same_supplier_account(self) -> Self:
         search, extract = self.search_quote, self.extract_quote
+        if self.event_model_funding is not None and (
+            self.accounting_wait is None
+            or any(
+                quote.budget_accounting != "matched-log-full-reservation-v1"
+                or not 0 < quote.reserve_usd_nano <= 8_000_000
+                for quote in (search, extract)
+            )
+        ):
+            raise ValueError(
+                "Event model funding requires bounded, reconcilable web quotes."
+            )
         if (
             search.account_sha256 != extract.account_sha256
             or search.allowance_sha256 != extract.allowance_sha256
