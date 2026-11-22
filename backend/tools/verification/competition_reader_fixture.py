@@ -26,8 +26,9 @@ else:
     from tests.unit.test_strategy_inputs import grants
 
 
-def reader_fixture() -> tuple[bytes, SavedCompetition]:
-    original = originals(NOW)[0]
+def reader_fixture(original: bytes | None = None) -> tuple[bytes, SavedCompetition]:
+    if original is None:
+        original = originals(NOW)[0]
     request = request_for((original,), NOW)
     base = build_bundle(
         request, {request.selections[0].report_id: original}, grants(), now=NOW

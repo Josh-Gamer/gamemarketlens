@@ -30,6 +30,7 @@ from game_market_intel.research_reports.strategy_presentation import (
     present_strategy,
 )
 from tools.verification.competition_reader_fixture import reader_fixture
+from tools.verification.strategy_fixtures import originals
 from tools.verification.strategy_language_fixture import presentation
 
 if TYPE_CHECKING:
@@ -161,10 +162,15 @@ def test_player_chapter_without_review_rows_keeps_cited_analysis_note() -> None:
     )
 
 
-def test_browser_fixture_is_the_current_backend_projection() -> None:
-    raw, saved = reader_fixture()
+def test_saved_browser_fixture_uses_the_current_reader_projection() -> None:
     root = Path(__file__).resolve().parents[3] / "frontend/src/test"
-    assert (root / "competition-original.json").read_bytes() == raw
+    archived = (root / "competition-original.json").read_bytes()
+    raw, saved = reader_fixture(archived)
+    # The reader still binds to the v3 bytes, including their historical digest.
+    prior = b'"extractor_prompt_version":"joint-game-evidence-extraction-v3"'
+    current = b'"extractor_prompt_version":"joint-game-evidence-extraction-v4"'
+    assert archived.count(prior) == 1
+    assert originals(NOW)[0] == archived.replace(prior, current, 1)
     assert json.loads(
         (root / "competition-reader.json").read_text(encoding="utf-8")
     ) == (present_strategy(saved, now=NOW).model_dump(mode="json"))

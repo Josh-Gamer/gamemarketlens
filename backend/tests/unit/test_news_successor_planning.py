@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -83,7 +84,9 @@ def test_existing_serialized_plans_keep_exact_bytes_and_bounds(version: int) -> 
     else:
         previous = legacy_policy(version)
     plan = compile(previous, translate=True)
-    collection = target(plan)
+    # Use the saved original that these six plans bound by its content digest.
+    fixtures = Path(__file__).resolve().parents[3] / "frontend/src/test"
+    collection = target(plan, (fixtures / "competition-original.json").read_bytes())
     encoded = "\n".join(
         (
             previous.model_dump_json(),

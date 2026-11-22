@@ -4034,10 +4034,12 @@ dispatching event analysis or independent review. The reopened report and
 page 20 of its 39-page v41 PDF both showed insufficient event evidence. At
 06:27 UTC a separate key-scoped read matched the exact search and extraction
 at one and zero credits respectively. The first time either row was available
-is unknown. Both USD 0.008 reservations were still held in the database. The
-known model charge for this account was USD 0.002742725. The late credit
-evidence alone establishes neither actual supplier dollars nor authority to
-resume the closed task.
+is unknown. Both USD 0.008 reservations were still held at that read. At
+06:59 UTC the normal management action posted each receipt once. Independent
+database readback confirmed USD 0.016 in conservative budget consumption,
+zero remaining holds, unchanged complete-success count and unknown actual
+supplier dollars for both operations. Known model charges for the account
+totaled USD 0.002742725. The closed task remained terminal.
 
 Fault injection identified a separate diagnostic ambiguity. If a lookup reads
 valid receipts but fails to persist or verify every match, it now records
