@@ -262,7 +262,7 @@ class JointCollectorResources:
                 ),
             )
         if stream == "itad" and self.itad_key is not None:
-            return await ItadPriceSource(
+            snapshot = await ItadPriceSource(
                 self.itad_key(),
                 transport=transport,
             ).acquire(
@@ -284,6 +284,10 @@ class JointCollectorResources:
                 and igdb.game_type
                 in {"dlc", "expansion", "standalone_expansion", "episode"},
             )
+            # The supplier can return a valid quote outside the report's currency.
+            if any(offer.price.currency != scope.currency for offer in snapshot.offers):
+                raise ItadSourceError("itad_response_invalid")
+            return snapshot
         raise JointStop("internal_contract")
 
 

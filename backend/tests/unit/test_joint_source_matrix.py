@@ -115,6 +115,32 @@ def test_each_substantive_stream_alone_is_limited(stream: Stream) -> None:
     assert JointReportExport.model_validate_json(value.model_dump_json()) == value
 
 
+@pytest.mark.parametrize("requested", [STREAMS, ("itad",)])
+def test_out_of_scope_quote_currency_only_excludes_itad(
+    requested: tuple[Stream, ...],
+) -> None:
+    fixtures = JointFixtures()
+    for deal in fixtures.itad.prices[0]["deals"]:
+        deal["price"]["currency"] = deal["regular"]["currency"] = "EUR"
+
+    result, admission, model = run_fixture(fixtures, requested)
+    outcome = next(row for row in result.outcomes if row.stream == "itad")
+    assert outcome.reason == "invalid_upstream_response"
+    assert outcome.disposition == "missing"
+    assert admission.actions[-1] == "close"
+    if requested == ("itad",):
+        assert isinstance(result, JointInsufficientResult)
+        assert not model.calls and "model" not in admission.actions
+    else:
+        assert isinstance(result, JointReportExport)
+        assert result.coverage == "partial" and result.pricing is None
+        assert {s.stream for s in result.report.source_records} == set(requested) - {
+            "itad"
+        }
+        assert len(model.calls) == 2
+        assert JointReportExport.model_validate_json(result.model_dump_json()) == result
+
+
 @pytest.mark.parametrize("failed", STREAMS)
 def test_each_ordinary_failure_retains_other_sources(failed: Stream) -> None:
     fixtures = JointFixtures()

@@ -821,7 +821,7 @@ def project_joint_source(
             value.model_dump(mode="json"),
             synthetic,
         )
-        if any(offer.price.currency != "USD" for offer in value.offers):
+        if any(offer.price.currency != scope.currency for offer in value.offers):
             raise JointStop("internal_contract")
         facts = tuple(
             _fact(
