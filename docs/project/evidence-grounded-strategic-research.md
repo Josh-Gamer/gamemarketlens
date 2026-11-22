@@ -5192,8 +5192,43 @@ including reordered clauses. All three changed dates were excluded. Nine variant
 preserving the date but negating the statement, changing it to a listing update,
 or attributing it to Steam passed the deterministic checks. These labelled examples
 can test an independent final reviewer. They do not measure a model's error rate
-or show that the proposed reviewer would catch them. Compare the five and
-six-role core on matched evidence and account separately for C's two event calls.
+or show that the proposed reviewer would catch them. A separate offline trial
+injected verdicts for these cases and exercised ten handoff checks, including a
+stale review of a corrected edition and a numeric error introduced during repair.
+After an unsuccessful correction the affected translation and dependent summary
+were withheld while an independent reading unit survived. The reviewer’s actual
+ability to identify errors remains unmeasured.
+
+The November 4 Celeste Simplified Chinese edition supplies a natural control.
+In its v39 PDF, the game profile links to IGDB’s original first-release date
+on page 59 and retains the date, attribution and UTC qualifier. The two
+OpenCritic summary measures link to page 63 and preserve their distinct units,
+cross-platform scope, unknown denominators and declared rounding. Five critic
+translations on pages 20–21 link to their own originals on pages 63–64.
+Their outlet, score scale, publication date and platform match. The Destructoid
+translation preserves the reviewer's refusal to call it an all-time best, and
+Polygon’s speculative closing remains qualified. These eight observations come
+from one saved edition.
+
+The branch calculation against the CI980 commit reuses the original five role
+output limits. The candidate allows 8,192 output tokens per review, 22,528 for a
+combined report and strategy revision, and 32,768 for a language revision.
+All seven existing prompt digests still match the frozen baseline. The published
+comparison will also need the candidate prompts and real, paired outcomes.
+
+| Standard single-language branch | Core model calls | Core reserve (USD) | With C event calls and both web reservations (USD) |
+| --- | ---: | ---: | ---: |
+| Current workflow | 5 | 1.203188 | 1.698620 |
+| Both reviews accept the first draft | 6 | 1.439832 | 1.935264 |
+| Content revised and reviewed again | 8 | 1.923872 | 2.419304 |
+| Language revised and reviewed again | 8 | 1.931552 | 2.426984 |
+| Both revised and reviewed again | 10 | 2.415592 | 2.911024 |
+
+C adds two model calls in each row. The amounts are conservative reservation
+bounds under the stored pricing policy. At the last bound, a USD 10 account-day
+could cover three requests if each consumed its full C envelope. Settled costs
+and other holds determine actual admission. The comparison has yet to measure
+output sufficiency, quality, latency or the frequency of revisions.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

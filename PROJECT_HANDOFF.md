@@ -725,8 +725,8 @@ The v39 Web/PDF check reused a different saved Celeste report from the primary
 account after the ordinary account's report was deleted. All 615 internal PDF
 links resolved. Neither report establishes that a reviewed website excerpt
 reached the reader. The [source matrix](docs/project/report-content-and-source-capabilities.md)
-records the isolated three-source selection and the outstanding Hollow Knight
-Web/PDF acceptance. The historical financial-discovery draft remains independent.
+tracks the outstanding Hollow Knight Web/PDF acceptance. The [runtime baseline](docs/project/runtime-baseline.md)
+records the adopted three-source policy and restored service. The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,
 613 resolved internal links and images on three pages. On v37 the first open
 reached the strategy deadline, and reloading made the export available. The

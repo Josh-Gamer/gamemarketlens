@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 21, 10:28 UTC.** Production runs SC58 (`r4mf0089`) on
+**November 22, 00:55 UTC.** The original Render service resumed on commit
+`8af955688aa2779ca4850c36b3f490d2ed51650f` after CI980 passed. Deployment
+`dep-dc13p38u01pc738m8s6g` was Live and `/health/ready` returned 204.
+An independent read verified SC60 (`r6os0091`) and matched the row digests of
+113 tables. Row-level permissions excluded 29 other tables from that comparison.
+Formal policy revision 35 allows the selected game’s saved Steam, IGDB or
+Wikidata metadata to identify an eligible official site. Existing page and
+supplier permissions govern collection and use. Queue revision 90 restored
+admission and claiming with the previous limits. Cost controls, held risk,
+assessments and recorded spending matched the pre-maintenance readback.
+The [official-site verification record](report-content-and-source-capabilities.md)
+tracks the normal report and its Web/PDF evidence.
+
+**November 21, 10:28 UTC.** Production ran SC58 (`r4mf0089`) on
 `deffb392e4f266fd907432e3e4cb809a1eca0d68`. Render reported deployment
 `dep-dc0n2pe7bikc73ba1drg` Live and the readiness endpoint returned 204.
 A fresh connection verified the full catalog and conservation across 106
