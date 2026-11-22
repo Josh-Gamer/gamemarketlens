@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 from unittest.mock import patch
@@ -26,7 +27,7 @@ from game_market_intel.research_reports.strategy_contract import fingerprint
 
 if TYPE_CHECKING:
     from test_news_agents import Client, run
-    from test_news_events import event, words
+    from test_news_events import date_claim, event, words
     from test_news_evidence import NOW, OTHER, OWNER, REQUEST
     from test_news_presentation import read
     from test_news_provider import prepare
@@ -36,7 +37,7 @@ if TYPE_CHECKING:
     from test_saved_news import fixture
 else:
     from tests.unit.test_news_agents import Client, run
-    from tests.unit.test_news_events import event, words
+    from tests.unit.test_news_events import date_claim, event, words
     from tests.unit.test_news_evidence import NOW, OTHER, OWNER, REQUEST
     from tests.unit.test_news_presentation import read
     from tests.unit.test_news_provider import prepare
@@ -150,65 +151,114 @@ def test_local_isolation_does_not_swallow_shared_authority_failure(kind: str) ->
         )
 
 
-def test_all_candidates_rejected_do_not_dispatch_reviewer() -> None:
+@pytest.mark.parametrize("missing_date_source", [False, True])
+def test_all_candidates_rejected_do_not_dispatch_reviewer(
+    missing_date_source: bool,
+) -> None:
     source = record()
     draft, _ = partly_invalid((source,))
-    draft = draft.model_copy(update={"events": (draft.events[1],)})
+    invalid = draft.events[1]
+    if missing_date_source:
+        date = date_claim(source, "next month")
+        missing = date.quote.model_copy(update={"record_sha256": "f" * 64})
+        invalid = event(source, planned=date.model_copy(update={"quote": missing}))
+    draft = draft.model_copy(update={"events": (invalid,)})
     client = Client((draft,))
     with pytest.raises(ValueError, match="unavailable"):
         run((source,), client)
     assert len(client.calls) == 1
 
 
-@pytest.mark.parametrize("kind", ["subject", "purpose", "unknown_source"])
-def test_local_isolation_keeps_source_authority_hard_stops(kind: str) -> None:
-    source = record(model_text=kind != "purpose")
-    good = event(source)
-    changed = good.model_copy(
-        update={"event_id": "authority-failure", "subject_id": "other-subject"}
-        if kind == "subject"
-        else {
-            "event_id": "authority-failure",
-            "quotes": (NewsEventQuote(record_sha256="f" * 64, text="Saved text"),),
-        }
-        if kind == "unknown_source"
-        else {"event_id": "authority-failure"}
+@pytest.mark.parametrize("dependants", [False, True])
+def test_missing_source_excludes_only_its_proposal_and_dependants(
+    dependants: bool,
+) -> None:
+    client, transport, ledger, recorder, records = prepare()
+    source = records[0]
+    proposals = [event(source, event_id=f"item-{i}") for i in range(10)]
+    # A real date quote must not substitute for the missing declared source.
+    proposals[7] = event(
+        source,
+        event_id="item-7",
+        state="reported_plan",
+        planned=date_claim(source, "next month"),
+        quotes=(NewsEventQuote(record_sha256="f" * 64, text=source.item.excerpt),),
     )
-    with pytest.raises(ValueError, match="owner, subject or purpose"):
-        reviewable_event_candidates(
-            (source,),
-            (good, changed),
-            owner_user_id=OWNER,
-            product_request_id=REQUEST,
-            synthetic=True,
-            now=NOW,
-        )
-
-
-@pytest.mark.parametrize("kind", ["unknown_source", "relation_target"])
-def test_bad_quote_cannot_mask_a_later_hard_failure(kind: str) -> None:
-    source = record()
-    draft, _ = partly_invalid((source,))
-    bad = draft.events[1]
-    bad = bad.model_copy(
-        update={
-            "quotes": (
-                *bad.quotes,
-                NewsEventQuote(record_sha256="f" * 64, text="Unknown"),
+    if dependants:
+        for index in (8, 9):
+            proposals[index] = event(
+                source,
+                event_id=f"item-{index}",
+                relation="revision",
+                related_event_id=proposals[index - 1].event_id,
             )
-        }
-        if kind == "unknown_source"
-        else {"relation": "duplicate_report", "related_event_id": "missing-target"}
+    expected = tuple(proposals[:7] if dependants else proposals[:7] + proposals[8:])
+    draft = NewsEventDraft(events=tuple(proposals), limitations=words("Coverage."))
+    selected = draft.model_copy(update={"events": expected})
+    transport.outputs = draft, review_for(records, selected)
+    reopened = NewsEventArtifact.model_validate_json(
+        metered_run(client, records).model_dump_json()
     )
-    with pytest.raises(ValueError, match="owner, subject or purpose|same-subject"):
-        reviewable_event_candidates(
-            (source,),
-            (draft.events[0], bad),
-            owner_user_id=OWNER,
-            product_request_id=REQUEST,
-            synthetic=True,
-            now=NOW,
+    assert reopened.draft == draft
+    assert reopened.roles[0].output_sha256 == fingerprint(draft.model_dump(mode="json"))
+    assert reopened.reviewable_events == expected
+    assert reopened.excluded_candidate_count == (3 if dependants else 1)
+    assert tuple(row.event_id for row in reopened.review.decisions) == tuple(
+        row.event_id for row in expected
+    )
+    for channel in ("web", "pdf"):
+        visible = publishable_events(
+            reopened, owner_user_id=OWNER, channel=channel, now=NOW, check=lambda: None
         )
+        assert tuple(row.event for row in visible) == expected
+    research_call, review_call = transport.requests
+    assert "draft" not in json.loads(research_call["input"])
+    reviewed_input = json.loads(review_call["input"])
+    assert reviewed_input["draft"] == selected.model_dump(mode="json")
+    assert reviewed_input["required_event_records"] == {
+        row.event_id: [source.sha256] for row in expected
+    }
+    assert recorder.events.count("invoked:synthesis") == 1
+    assert ledger.states == {"extraction": "settled", "synthesis": "settled"}
+    assert ledger.spent == 880
+
+
+@pytest.mark.parametrize("kind", ["subject", "purpose", "unknown_subject", "target"])
+@pytest.mark.parametrize("separate", [False, True])
+def test_missing_source_cannot_mask_a_hard_failure(kind: str, separate: bool) -> None:
+    source = record()
+    other = record(
+        gid="99002",
+        subject="reference" if kind == "subject" else "target",
+        model_text=kind != "purpose",
+    )
+    missing = NewsEventQuote(record_sha256="f" * 64, text=source.item.excerpt)
+    invalid = event(source, event_id="missing-source", quotes=(missing,))
+    quotes = () if separate else (missing,)
+    if kind == "unknown_subject":
+        violation = event(
+            source, event_id="bad", subject_id="unknown", quotes=(missing,)
+        )
+    elif kind == "target":
+        violation = event(
+            source,
+            event_id="bad",
+            quotes=(*quotes, *event(source).quotes),
+            relation="revision",
+            related_event_id="absent",
+        )
+    else:
+        violation = event(
+            source, event_id="bad", quotes=(*quotes, *event(other).quotes)
+        )
+    rows = (
+        (event(source), invalid, violation) if separate else (event(source), violation)
+    )
+    draft = NewsEventDraft(events=rows, limitations=words("Coverage."))
+    client = Client((draft,))
+    with pytest.raises(ValueError, match="owner, subject or purpose|same-subject"):
+        run((source, other), client)
+    assert len(client.calls) == 1
 
 
 def test_valid_legacy_review_input_keeps_original_receipts() -> None:

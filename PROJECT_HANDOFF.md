@@ -741,8 +741,10 @@ events. Review was never dispatched. The [source owner](docs/project/report-cont
 records the candidate-isolation regression. The later English Factorio sample
 qualified four Steam events, committed zero and retained no official pages.
 Its capture operation and SQLSTATE are known, its historical guard is unknown.
-Native isolated publication and owner readback matched all four IDs. The hosted
-Web/PDF citation check and the earlier Factorio response recovery remain open. Ordinary status polling,
+Native isolated publication and owner readback matched all four IDs. The next
+OpenTTD sample reopened with no event review. The source owner records its
+missing draft citation, the offline isolation fix and two hosted PDF 503s.
+The hosted Web/PDF citation check and earlier Factorio response recovery remain open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.

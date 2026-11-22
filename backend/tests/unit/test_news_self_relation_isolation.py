@@ -215,17 +215,12 @@ def test_saved_self_link_exclusion_keeps_original_and_accounting(
 @pytest.mark.parametrize("kind", ["source", "subject", "target", "cycle"])
 def test_self_link_cannot_mask_other_hard_failures(kind: str) -> None:
     source = record()
+    forbidden = record(gid="99002", model_text=False)
     draft, _ = self_linked((source,))
     invalid = draft.events[1]
     events = draft.events
     if kind == "source":
-        invalid = invalid.model_copy(
-            update={
-                "quotes": (
-                    NewsEventQuote(record_sha256="f" * 64, text="Unavailable source"),
-                )
-            }
-        )
+        invalid = invalid.model_copy(update={"quotes": event(forbidden).quotes})
         events = (draft.events[0], invalid)
     elif kind == "subject":
         invalid = invalid.model_copy(update={"subject_id": "foreign-subject"})
@@ -258,7 +253,7 @@ def test_self_link_cannot_mask_other_hard_failures(kind: str) -> None:
         ValueError, match="owner, subject or purpose|same-subject|cycles"
     ):
         event_review_input(
-            (source,),
+            (source, forbidden),
             draft.model_copy(update={"events": events}),
             owner_user_id=OWNER,
             product_request_id=REQUEST,

@@ -4206,7 +4206,29 @@ one request logged distinct reasons for missing and stale revisions. Normal
 publication then committed all four eligible IDs. The owner listed and reopened
 the same saved report via the library API. All four IDs and their order matched
 the independent database read. Another account received 404. The run used
-simulated sources and models. The hosted Web/PDF official quotation remains open.
+simulated sources and models.
+
+**OpenTTD follow-up, November 22 UTC (November 23 in China).** On CI997
+the English report reopened from the library. Of ten event proposals, the
+eighth cited a digest absent from the 23 model inputs. Its date quote named a
+retained record outside its declared support. Two other proposals quoted
+retained official pages. The review stage recorded no dispatch and no event
+review was saved. The worker logged only `ValueError`. The deployed validator
+reproduced the missing-reference failure offline. The product attempt ended
+partial with zero complete successes. Three model calls settled for
+USD 0.008454025. Two source reservations of USD 0.008 each remained held at
+readback. Both hosted PDF exports returned HTTP 503. Their cause remains open.
+
+The offline repair excludes a proposal with an unbound citation and every
+proposal depending on it. Bound records still require the original account,
+request, permitted subject and model-use grant. Independent review receives
+only the surviving proposals. The saved artifact preserves the full original
+draft for audit. A ten-proposal regression sent nine independent proposals
+to review, or seven when two depended on the excluded proposal. A separate
+saved mixed-source fixture reopened with the reviewed official quotation and
+source URL. Its 11-page offline PDF cites that source on page 6. Page 8 contains
+the matching excerpt and a PDF link annotation with the same URL. Hosted
+citation acceptance remains open.
 
 Two four-subject offline runs for the earlier Hollow Knight exception, whose
 database operation and SQLSTATE remain unknown, produced distinct outcomes. The first stopped before

@@ -179,7 +179,11 @@ def test_reader_dto_and_pdf_label_cannot_publish_invalid_dates(field: str) -> No
 @pytest.mark.parametrize("kind", ["source", "subject", "target", "date_source"])
 def test_bad_date_does_not_mask_independent_hard_boundaries(kind: str) -> None:
     source = record()
-    other = record(gid="99002", text="Another independently retained record.")
+    other = record(
+        gid="99002",
+        text="Another independently retained record.",
+        model_text=kind != "source",
+    )
     draft, _ = incorrectly_dated((source,))
     invalid = draft.events[1]
     if kind in ("source", "date_source"):
@@ -189,9 +193,7 @@ def test_bad_date_does_not_mask_independent_hard_boundaries(kind: str) -> None:
                 "occurred": invalid.occurred.model_copy(
                     update={
                         "quote": NewsEventQuote(
-                            record_sha256="f" * 64
-                            if kind == "source"
-                            else other.sha256,
+                            record_sha256=other.sha256,
                             text=other.item.excerpt,
                         )
                     }

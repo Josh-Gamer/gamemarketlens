@@ -16,6 +16,9 @@ from game_market_intel.research_reports.news_review import (
     NewsSemanticReview,
     event_support,
 )
+from game_market_intel.research_reports.official_web_evidence import (
+    RetainedOfficialWebExcerpt,
+)
 from game_market_intel.research_reports.recovered_event_input import (
     prepare_retained_event_input,
 )
@@ -101,6 +104,11 @@ def semantic_saved(source: str = "mixed", *, fault: str | None = None) -> Fixtur
             ),
         }
     )
+    if fault == "missing_source":
+        first = draft.events[0]
+        missing = first.quotes[0].model_copy(update={"record_sha256": "f" * 64})
+        invalid = first.model_copy(update={"event_id": "unbound", "quotes": (missing,)})
+        draft = draft.model_copy(update={"events": (invalid, *draft.events)})
     client = Client((draft, review))
     artifact = generate_news_events(
         prepared.records,
@@ -149,6 +157,42 @@ def test_named_creation_and_reopen_keep_exact_source_custody(source: str) -> Non
     assert saved.read().to_bytes() == saved.value.to_bytes()
     assert saved.evidence.completion.attempt.model_dump_json() == before
     assert not saved.evidence.completion.attempt.successful_report
+
+
+def test_isolated_proposal_preserves_saved_mixed_source_citations() -> None:
+    case = semantic_saved(fault="missing_source")
+    saved = case.read()
+    original = saved.to_bytes()
+    assert saved.artifact.draft.events[0].event_id == "unbound"
+    reviewed = tuple(row.event_id for row in saved.artifact.review.decisions)
+    assert reviewed == tuple(row.event_id for row in saved.artifact.draft.events[1:])
+    assert not case.evidence.completion.attempt.successful_report
+    (web,) = (
+        r for r in saved.artifact.records if isinstance(r, RetainedOfficialWebExcerpt)
+    )
+    for channel in ("web", "pdf"):
+        reader = present_events(
+            saved,
+            owner_user_id=saved.context.owner_user_id,
+            channel=channel,
+            now=saved.completed_at,
+            check=lambda: None,
+        )
+        assert reader.excluded_events == 1
+        assert tuple(row.event.event_id for row in reader.events) == reviewed
+        cited = next(
+            row for row in reader.events if web.evidence_id in row.evidence_ids
+        )
+        assert any(
+            q.record_sha256 == web.sha256 and q.text == web.page.excerpt
+            for q in cited.event.quotes
+        )
+        assert any(
+            item.evidence.evidence_id == web.evidence_id
+            and item.evidence.source_url == web.page.candidate.url
+            for item in reader.evidence
+        )
+    assert saved.to_bytes() == original
 
 
 @pytest.mark.parametrize("channel", ["web", "pdf"])

@@ -220,16 +220,13 @@ def test_invalid_wording_is_local_with_original_audit_and_review_manifest(
 
 @pytest.mark.parametrize("kind", ["subject", "source", "target", "cycle"])
 def test_local_numeric_failure_cannot_hide_hard_binding_failures(kind: str) -> None:
-    records = (record(),)
+    forbidden = record(gid="99002", model_text=False)
+    records = (record(), forbidden)
     draft, _ = isolated(records)
     invalid = draft.events[1]
     changes: dict[str, object] = {"subject_id": "foreign"}
     if kind == "source":
-        changes = {
-            "quotes": (
-                invalid.quotes[0].model_copy(update={"record_sha256": "f" * 64}),
-            )
-        }
+        changes = {"quotes": event(forbidden).quotes}
     elif kind == "target":
         changes = {"relation": "revision", "related_event_id": "missing"}
     elif kind == "cycle":

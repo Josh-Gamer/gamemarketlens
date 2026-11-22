@@ -263,16 +263,11 @@ def validate_event_candidates(
             value for value in (event.occurred, event.planned, event.updated) if value
         )
         quotes = (*event.quotes, *(value.quote for value in dates))
+        missing_source = False
         for quote in quotes:
             source = sources.get(quote.record_sha256)
-            # A contradictory self-link is always excluded by the graph check.
-            # Its invented digest can be retained as draft data only. A digest
-            # that actually names a record still requires its original grant.
-            if (
-                source is None
-                and event.contradictory_self_reference
-                and event.subject_id in permitted_subjects
-            ):
+            if source is None and event.subject_id in permitted_subjects:
+                missing_source = True
                 continue
             if (
                 source is None
@@ -284,7 +279,11 @@ def validate_event_candidates(
                 )
             if quote.text not in event_excerpt(source):
                 quote_unavailable = True
-        if any(
+        if missing_source:
+            # A date from another permitted record cannot supply the missing
+            # citation. Exclude this proposal after checking the full graph.
+            quote_unavailable = True
+        elif any(
             value.quote.record_sha256 not in {q.record_sha256 for q in event.quotes}
             for value in dates
         ):
@@ -317,7 +316,7 @@ def validate_event_candidates(
             "Event relations cannot refer to themselves."
         )
     if quote_unavailable:
-        raise EventQuoteUnavailable("Event quote is outside the retained body.")
+        raise EventQuoteUnavailable("Event quote has no matching retained source text.")
     if date_unavailable:
         raise EventDateUnavailable("Event date normalization is unavailable.")
     if wording_unavailable:
