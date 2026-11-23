@@ -4363,6 +4363,31 @@ paid-attempt count increased by one, the complete-success count stayed at
 zero, and the worker and lease were released. Actual Tavily dollars remain
 unknown. The single-sample window is closed.
 
+The November 23 offline repair separates JSON decoding, request ID, usage and
+content projection in the diagnostic record. A valid long relevance score
+reproduced the old shared decoding failure on a synthetic receipt. The raw
+hosted response was not retained, so its specific offending field is unknown.
+The original seven permitted Steam records passed through the normal event
+input, draft and independent review validators using offline model responses.
+Each role ran and settled once. Replaying consumed permits yielded no additional
+calls or settlements. Neither role received Tavily content.
+
+In a separate isolated PostgreSQL worker run, a complete HTTP 200 response with
+unusable content produced one retained USD 0.008 source hold, no Logs lookup,
+two settled event stages and an owner-readable saved review. A duplicate
+submission reused the same task. A different account could not read the review.
+With the source hold removed from either ledger or the owner made ineligible,
+the database rejected continuation in each case. Later model stages subject to
+posted source accounting remained blocked. The first test injected ledger writes
+while the worker held those same locks and timed out. The guard checks then ran
+in rolled-back transactions apart from normal task execution.
+
+The SC66 candidate updates four existing functions and the schema version checks.
+It lets the event roles proceed only with verified independent material and the
+full original source reservation. A closed report with durable proof that neither
+role ran now says so in the event chapter on the web and in PDF. A completed
+review with no eligible events retains its own explanation.
+
 The supplemental-review migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after
 interruption. Report retirement clears the supplemental reading payload while

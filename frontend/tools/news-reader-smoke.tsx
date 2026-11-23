@@ -205,7 +205,7 @@ function Fixture() {
       <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
     </select></label>{" "}
     <label>Saved state <select value={mode} onChange={e => { mode = e.target.value; artworkRecovered = false; setRevision(n => n + 1); }}>
-      {singleReview && ["available", "registered", "settled", "published", "closed"].map(state =>
+      {singleReview && ["available", "registered", "settled", "published", "closed", "not_run"].map(state =>
         <option key={state} value={state}>{state}</option>)}
       <option value="saved">{commercialMode ? "Saved commercial material" : "Saved events"}</option><option value="source_timeout">One source timed out</option>
       {semanticMode && <>
