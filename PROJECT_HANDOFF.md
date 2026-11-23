@@ -758,10 +758,15 @@ citations reached three official excerpts. The [source owner](docs/project/repor
 records the repaired hosted PDF, matching evidence links and historical strategic
 review output headroom. C's saved Hollow Knight report and its downloaded PDF
 now explain that the independent event review did not run. The source owner
-records the original fee hold and the isolated Steam-only replay. Resume the
-seven-day opt-in login and 24-hour explicit reauthentication work from its
-saved checkpoint. Earlier Factorio response recovery remains open. Ordinary status polling,
-concurrent renewal and revocation passed the targeted offline check.
+records the isolated Steam-only replay. The seven-day opt-in work is preserved
+at local `a9a29b05` on `codex/device-session-sc66`, with the original
+`58044397` branch intact. Its isolated migration and management reauthentication
+checks reached a safe checkpoint. Production remains on SC66.
+First address the [missing selected edition](docs/project/report-content-and-source-capabilities.md)
+and [same-response product recovery](docs/project/automatic-model-recovery.md).
+The latter owner also records the next manual check of the open source hold.
+Ordinary status polling, concurrent renewal and revocation passed targeted
+offline checks.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
 The hosted v37 and v38 exports from the same saved report each have 67 pages,

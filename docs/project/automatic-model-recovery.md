@@ -646,6 +646,38 @@ were unchanged. The product remained partial, with the same attempt and
 success counts. No new supplier request was made.
 
 The administration inventory can show older model and source holds on demand.
-The automatic follow-up scheduler uses its first activation time as the cutoff
-for model work. Periodic discovery of holds predating activation, including
-source reservations, remains open.
+The model follow-up scheduler starts at its first activation time. Periodic
+discovery of earlier holds, including source reservations, remains open.
+
+**Factorio product recovery.** The archived foreground replay ended at GET 278.
+The provider completed the original extraction about a minute later. The
+historical ledger settled USD 0.0019118 and released USD 0.2316602. No
+report was saved. In a November 24 offline reproduction, one process persisted
+a synthetic v7 attempt and response ID, then exited. A new process restored
+that journal with a valid simulated successor lease and 85 seconds left in
+the original phase. Its single lookup of the same ID returned terminal usage.
+A second application of the same settlement left the amount unchanged.
+The normal product coordinator refused continuation in both the dispatched
+and settled cases. The replacement made zero model creates and saved zero
+reports. The fixture exercised two separate Windows processes and a serialized
+typed ledger. The earlier PostgreSQL accounting evidence stands separately.
+
+A recovery implementation must also reproduce the permitted facts, source
+outcomes and critic candidates used to construct the original typed parser.
+The stored queue command contains selection and optional Steam supplement
+information. Its request hash cannot reconstruct those inputs. Validate the
+original request, model operation, response, policy, current owner/worker fence
+and remaining time before parsing. If verified material is unavailable, preserve
+the financial outcome and the interrupted product status. Keep production
+continuation open until a restarted worker saves under the same product attempt
+without repeating extraction or charging twice.
+
+**Hollow Knight source liability.** At 21:38 UTC on November 23, an independent
+read of the closed request `51f041fc-ece2-4dd6-853b-095b64a488ea` found the
+USD 0.008 Tavily reservation in both the original source record and product
+ledger. Actual dollars were unknown, assessed spending was zero and there was
+no matched log. The SC66 administration inventory supplies no next-review
+timestamp for this source item. The next planned manual ledger check is
+03:38 UTC on November 24 (11:38 Beijing). Check for a matched receipt, an
+attributable invoice or an audited disposition. An absent receipt leaves the
+liability open. Final disposition is pending.

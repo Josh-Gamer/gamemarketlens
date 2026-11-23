@@ -46,7 +46,29 @@ it.each(["clear", "remove"] as const)("does not dispatch a queued terminal read 
   expect(send).toHaveBeenCalledTimes(1);
   expect(store.get(value)).toBeUndefined();
 });
-it("does not retry a failed terminal refresh automatically or turn unknown into success", async () => {
+it("recovers the saved edition after authentication pauses during the terminal read", async () => {
+  let authenticated = true;
+  let finish!: (reply: BffReply<ReportLanguageData>) => void;
+  const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage()))
+    .mockImplementationOnce(() => new Promise<BffReply<ReportLanguageData>>(resolve => { finish = resolve; }))
+    .mockResolvedValueOnce(ok(completedLanguage()));
+  const store = createReportLanguageStore(send, () => authenticated, () => true);
+  const value = languageOriginal();
+  await store.read(value);
+  const refresh = store.afterCompletion(value, "same-task:closed");
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+  authenticated = false;
+  finish(ok(completedLanguage()));
+  await refresh;
+  expect(store.get(value)?.data?.availability).toBe("not_generated");
+  authenticated = true;
+  await store.afterCompletion(value, "same-task:closed");
+  await store.afterCompletion(value, "same-task:closed");
+  expect(store.get(value)?.data?.selected_revision).toBe(languageRevision(1));
+  expect(send.mock.calls.map(call => call[0])).toEqual(Array(3).fill("reportTranslation"));
+});
+
+it("keeps a transport failure unknown until an explicit status read", async () => {
   const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage())).mockResolvedValue({
     ok: false, failure: { code: "network_unavailable", status: null, outcomeUncertain: false }
   });

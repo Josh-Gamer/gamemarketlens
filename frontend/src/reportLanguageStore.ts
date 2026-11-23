@@ -133,14 +133,18 @@ export function createReportLanguageStore(send: Send, current: () => boolean,
       row.completion = completion;
       // Wait for any earlier read so its pre-publication reply cannot overwrite this one.
       return Promise.all([...row.jobs.values()]).then(async () => {
-        if (!isCurrent(row)) return;
-        if (!current()) { row.completion = undefined; publish(); return; }
         const languages = new Set([row.language, original.descriptor.report_language ?? "en", ...row.entries.keys()]);
         for (const language of languages) {
-          if (!current() || !isCurrent(row)) return;
+          if (!current() || !isCurrent(row) || row.completion !== completion) return;
           const revision = row.entries.get(language)?.data?.selected_revision;
           // Refresh status without moving a reader off an already selected saved revision.
           await read(original, { language, ...(revision ? { revision } : {}) });
+        }
+      }).finally(() => {
+        // A read interrupted by a same-account session check may still be needed on return.
+        if (isCurrent(row) && !current() && row.completion === completion) {
+          row.completion = undefined;
+          publish();
         }
       });
     },

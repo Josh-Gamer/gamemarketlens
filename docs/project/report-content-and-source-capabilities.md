@@ -4333,9 +4333,38 @@ page 33, the Steam bundle citation on page 21 leads to N22 on page 39, and the
 1.9.3 citation on page 22 leads to N18 on page 36. Each destination contains the
 same reviewed wording and official source as the saved Web view. The two RC1
 mentions share one announcement. The downloaded file was the original-language
-export. The original task's complete-success count stayed at zero.
+export. The original task still recorded zero complete successes.
 
-The separate 8,192-token strategic-review check covered 30 real A/B/C attempts
+**Selected language and task recovery, November 24.** C reopened
+`report-0eeedb4408c4` with English selected. The reader offered “Add language
+version” and displayed the saved original. An independent owner-scoped
+read at 21:38 UTC on November 23 found zero translation artifacts. The
+original request's extraction, synthesis and both event charges had settled.
+Both strategy stages and the language stage closed cancelled. The supplemental
+event review published on the same report. It had no language reservation.
+The four verified quotations in the downloaded original close the citation
+check. English-edition delivery from the original submission remains open.
+
+In the offline reader, duplicate clicks share the in-flight submission.
+Reopening reads the owner’s existing tasks and saved versions. One regression
+interrupted the terminal language read during same-account session confirmation.
+The reader then kept showing its earlier missing-edition result after login.
+The repaired store issues a read for the same closed task on return. The
+test received the saved revision with zero translation submissions. This
+reader failure is separate from OpenTTD's missing server artifact. Web and
+PDF reads of that edition use its language, revision and original digest.
+Adding a language explicitly uses the saved original without repeating research. An already-closed research job cannot resume an
+unused language reservation. A live job can continue from a confirmed phase
+boundary. The current event phase needs a verified publication or a proved
+absence of evidence before handing control to strategy and translation.
+A truncated review meets neither condition. A future handoff for this case
+must record the interrupted review separately, verify its settled charge and
+original task authority, and exclude its unreviewed candidates. Language
+work still needs the original selected language, report digest, remaining
+deadline, source accounting and budget. A duplicate or restart must recover
+the same operation. Closed or unknown dispatches require separate handling.
+
+The separate 8,192-token strategic-review check included 30 real A/B/C attempts
 in the strategy ledger. For all 21 registered reviews the bound provider
 response and its archived input matched the operation, stage and model. Each
 ended completed. The inputs contained 1–10 findings and the responses used
