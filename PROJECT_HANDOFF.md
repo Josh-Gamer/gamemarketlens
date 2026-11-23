@@ -748,8 +748,10 @@ reproduced a PDF font failure after two hosted 503s. The same owner records
 the linked labels, the hosted English edition check and its 35-page PDF.
 The next OpenTTD run reached independent review with 20 candidates. Its 8,192
 output tokens ended during decision 18. The source owner records the fee
-readback. The SC63 migration, policy restoration and 20-decision semantic
-parse passed in isolation. Production adoption needs independent readback.
+readback. SC63 and continuing policy revision 37 were independently confirmed
+after service restoration. The complete 20-decision parser check used a fixture.
+The authorized standalone review of this saved input still needs its own execution
+and cost record. The original request closed with its language stage cancelled.
 The hosted Web/PDF citation check and earlier Factorio response recovery remain
 open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.

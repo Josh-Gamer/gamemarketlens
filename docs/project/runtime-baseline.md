@@ -4,7 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 22, 09:16 UTC.** CI991 passed for `a595b825`. The original service
+**November 23, 04:41 UTC.** CI1000 passed for `ac830d08`. The original Render
+service resumed on that commit as `dep-dc1s5s9ksfps739pcrv0`. Readiness
+returned HTTP 204 with `no-store`. An independent connection verified SC63
+(`r6eo0094`) and continuing policy revision 37 for all admitted accounts.
+The independent event reviewer may return 16,384 tokens. Strategic review
+retains its 8,192-token limit. Queue revision 98 restored admission and
+claiming with the prior 20-job capacity, six progressing tasks, three model
+permits and 30-minute wait. Outstanding risk (USD 0.072), assessed budget
+(USD 0.056) and recorded spend (USD 0.985668180) matched pre-maintenance
+values. Row digests matched for 113 tables within the migration role's read
+scope. Row-level permissions excluded 29 other tables.
+
+**November 22, 09:16 UTC.** CI991 passed for `a595b825`. The service
 was Live on `dep-dc1b47ff3r2c73c76re0`, and readiness returned 204 with
 `no-store`. A separate database connection verified SC62 (`r6ef0093`) and
 continuing research policy revision 36. For new eligible requests, the two

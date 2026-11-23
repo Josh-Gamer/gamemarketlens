@@ -4262,7 +4262,7 @@ recorded zero complete successes and released its execution slot.
 For a rough estimate, applying the observed output per closed decision to 20
 decisions gives about 9,640 tokens. This extrapolation includes shared overhead,
 omits the unseen closing fields and cannot isolate reasoning tokens. The exact
-requirement is unknown. The proposed 16,384-token ceiling gives the reviewer
+requirement is unknown. The adopted 16,384-token ceiling gives the reviewer
 room for longer decisions and coverage while preserving the exact manifest.
 At the plan's maximum output rate, another 8,192 tokens add USD 0.006144 to
 the reservation. The event review reserve changes from USD 0.236644 to
@@ -4273,8 +4273,30 @@ it through Alembic, rejected six incompatible policies, and independently
 read back the exact new and restored policies. A simulated 20-decision
 semantic response passed the normal metered parser, including each evidence
 hash. Truncated and over-budget responses produced no new artifact or replay.
-The hosted Web/PDF citation check still requires a saved, accepted official
-quotation.
+The hosted Web/PDF citation check still requires a saved official quotation
+that supports an accepted event. A read of the original supplier input matched
+20 distinct candidate IDs and their required evidence to 23 supplied records.
+Its canonical SHA-256 is `7ef8c6ceafbfa117c62a67fd9504f0762d68179939e8fd45b05d6bef9aeb7b54`.
+Only counts and hashes were retained from this read.
+
+**One-review continuation scope.** The existing news transport starts with a
+fresh draft. Its reservation requires a current worker for the source request,
+and its publication checks that worker and deadline. The original worker and
+fee operation are closed. The proposed owner-only action accepts a single
+operator-authorized report, original request and manifest hash. It would
+revalidate the saved report hash, source custody, current permitted uses,
+account eligibility and session before reserving up to USD 0.242788 under
+the shared limits. A unique continuation key would admit one new review
+operation. Duplicate submissions and restarts would read that operation.
+A lost dispatch acknowledgement would retain its risk for reconciliation.
+One new response and usage receipt would settle that operation. Normal semantic
+validation would verify the complete ID set, each decision's evidence and the
+publication rules. A separately versioned, owner-scoped event result could then
+be read through the saved report's Web and PDF views. Original source journals,
+truncated review, expenses and complete-success count would retain their
+historical values. Rollout would start disabled, with one grant for this report.
+Revocation before dispatch would release the unused hold. After dispatch,
+recovery would reconcile the same response and preserve any unknown fee.
 
 Two four-subject offline runs for the earlier Hollow Knight exception, whose
 database operation and SQLSTATE remain unknown, produced distinct outcomes. The first stopped before
