@@ -32,6 +32,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     from game_market_intel.storage.postgresql import (
         commercial_regeneration_catalog,
         event_funding_catalog,
+        event_review_output_catalog,
         event_semantic_catalog,
         model_followup_catalog,
         news_recovery_catalog,
@@ -53,7 +54,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == event_funding_catalog.CONTRACT:
+    if profile == event_review_output_catalog.CONTRACT:
+        event_review_output_catalog.admit_event_review_output_catalog(connection)
+    elif profile == event_funding_catalog.CONTRACT:
         event_funding_catalog.admit_event_funding_catalog(connection)
     elif profile == site_accounting_catalog.CONTRACT:
         site_accounting_catalog.admit_site_accounting_catalog(connection)

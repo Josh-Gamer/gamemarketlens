@@ -344,6 +344,18 @@ class UniformResearchPolicy(Closed):
         )
         uses = (*permissions, *self.source_grants)
         if self.news is not None:
+            cost = self.news.cost
+            if not cost.synthetic and cost.synthesis_output > 8192:
+                expected = self.strategy_cost.model_copy(
+                    update={"synthesis_output": 16_384}
+                )
+                if (
+                    self.version != "uniform-research-policy-v9"
+                    or self.strategy_cost.version != C_COST_VERSION
+                    or self.strategy_cost.synthesis_output != 8192
+                    or cost != expected
+                ):
+                    raise ValueError("Event review differs from its funded cost.")
             uses += (self.news.permission,)
         if self.gamalytic is not None:
             uses += (self.gamalytic.permission,)

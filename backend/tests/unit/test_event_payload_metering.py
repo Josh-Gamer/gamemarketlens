@@ -18,15 +18,19 @@ from game_market_intel.research_reports.cost_policy import (
     LUNA_MAX_INPUT,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.event_evidence import event_subject
+from game_market_intel.research_reports.event_subjects import EventSubject
 from game_market_intel.research_reports.news_agents import generate_news_events
 from game_market_intel.research_reports.news_provider import (
     NewsCostClient,
     NewsModelBinding,
+    bind_event_models,
 )
 from game_market_intel.research_reports.news_review import (
     NewsEventArtifact,
     NewsEventDraft,
     NewsEventReview,
+    NewsSemanticReview,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_capacity import (
@@ -72,7 +76,9 @@ class MeteredTransport(Transport):
         index = len(self.requests) - 1
         incoming, outgoing = 300_000, 2000
         fault = self.scenario if index == self.fault_stage else "none"
-        if fault == "input_usage":
+        if fault == "expanded_usage":
+            outgoing = 10_000
+        elif fault == "input_usage":
             incoming = LUNA_MAX_INPUT + 1
         if fault == "output_usage":
             outgoing = request["max_output_tokens"] + 1
@@ -111,8 +117,9 @@ class Case:
             synthetic=True,
             analysis_id=binding.operation_id,
             client=self.client,
-            model=binding.cost.model,
+            subjects=binding.subjects,
             cost=binding.cost,
+            model=binding.cost.model,
             clock=lambda: self.sample.value.completed_at,
             check=lambda: None,
         )
@@ -122,8 +129,9 @@ def setup(
     monkeypatch: pytest.MonkeyPatch,
     *,
     fault: str = "none",
-    stage: int = 0,
     expanded: bool = False,
+    stage: int = 0,
+    semantic_output: int | None = None,
 ) -> Case:
     large_input(monkeypatch, {}, summary=800)
     sample = fixture()
@@ -180,11 +188,43 @@ def setup(
         bound_method="responses-max-input-v1",
         input_ceiling=LUNA_MAX_INPUT,
         synthetic=True,
-        synthesis_output=6144,
+        synthesis_output=6144 if semantic_output is None else semantic_output,
     )
-    binding = NewsModelBinding.model_validate_json(
-        sample.value.model.model_copy(update={"cost": policy}).model_dump_json()
-    )
+    source = sample.value.model
+    if semantic_output is None:
+        binding = NewsModelBinding.model_validate_json(
+            source.model_copy(update={"cost": policy}).model_dump_json()
+        )
+    else:
+        assert source.scope is not None
+        subjects = tuple(
+            EventSubject(subject_id=key, name=f"Test {key}", identity_sha256="a" * 64)
+            for key in sorted({event_subject(row) for row in original.records})
+        )
+        binding = bind_event_models(
+            source.scope,
+            original.records,
+            subjects=subjects,
+            operation_id=source.operation_id,
+            authorization_reference=source.authorization_reference,
+            now=source.created_at,
+            cost=policy,
+        )
+        review = NewsSemanticReview.model_validate(
+            {
+                **review.model_dump(),
+                "version": "news-semantic-review-v1",
+                "decisions": tuple(
+                    {
+                        **row.model_dump(),
+                        "subject_relevance": "supported",
+                        "relation_support": "not_applicable",
+                        "standalone_supported": True,
+                    }
+                    for row in review.decisions
+                ),
+            }
+        )
     recorder = Recorder()
     ledger = Ledger(binding, recorder)
     transport = MeteredTransport(ledger, (draft, review), fault, stage)

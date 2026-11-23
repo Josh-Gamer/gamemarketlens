@@ -4245,6 +4245,37 @@ source URL. Its 11-page offline PDF cites that source on page 6. Page 8 contains
 the matching excerpt and a PDF link annotation with the same URL. Hosted
 citation acceptance remains open.
 
+**Independent event review output, November 23.** After CI998 candidate
+isolation and the CI999 PDF repair reached production, C added English to the
+existing OpenTTD report. The English reader and the downloaded 35-page English
+PDF showed both translated Steam comments, with the original evidence preserved.
+The next, separately approved OpenTTD run reached independent review with 20
+eligible proposals. Its receipt recorded 29,443 input and 8,192 output tokens.
+The output stopped in decision 18. The first 17 closed objects each named an
+input candidate and its expected evidence hashes. The full review, including
+coverage and limitations, could not be parsed. No decision from that response
+can be published. The saved report reopened without reviewed events or a saved
+English edition. Four model operations settled for USD 0.018430825. Two Tavily
+reservations of USD 0.008 each remained outstanding at readback. The attempt
+recorded zero complete successes and released its execution slot.
+
+For a rough estimate, applying the observed output per closed decision to 20
+decisions gives about 9,640 tokens. This extrapolation includes shared overhead,
+omits the unseen closing fields and cannot isolate reasoning tokens. The exact
+requirement is unknown. The proposed 16,384-token ceiling gives the reviewer
+room for longer decisions and coverage while preserving the exact manifest.
+At the plan's maximum output rate, another 8,192 tokens add USD 0.006144 to
+the reservation. The event review reserve changes from USD 0.236644 to
+USD 0.242788. The seven-call request maximum including both Tavily reservations
+changes from USD 1.698620 to USD 1.704764. The strategic review remains at
+8,192. A restricted PostgreSQL rehearsal rolled the migration back, committed
+it through Alembic, rejected six incompatible policies, and independently
+read back the exact new and restored policies. A simulated 20-decision
+semantic response passed the normal metered parser, including each evidence
+hash. Truncated and over-budget responses produced no new artifact or replay.
+The hosted Web/PDF citation check still requires a saved, accepted official
+quotation.
+
 Two four-subject offline runs for the earlier Hollow Knight exception, whose
 database operation and SQLSTATE remain unknown, produced distinct outcomes. The first stopped before
 publication on Steam news dispatch with SQLSTATE `55P03`. The second committed

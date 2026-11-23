@@ -745,8 +745,13 @@ Native isolated publication and owner readback matched all four IDs. The next
 OpenTTD sample reopened with no event review. The source owner records its
 missing draft citation and the candidate isolation regression. Its language table
 reproduced a PDF font failure after two hosted 503s. The same owner records
-the linked language labels, preserved original spellings and offline render checks.
-The hosted Web/PDF citation check and earlier Factorio response recovery remain open. Ordinary status polling,
+the linked labels, the hosted English edition check and its 35-page PDF.
+The next OpenTTD run reached independent review with 20 candidates. Its 8,192
+output tokens ended during decision 18. The source owner records the fee
+readback. The SC63 migration, policy restoration and 20-decision semantic
+parse passed in isolation. Production adoption needs independent readback.
+The hosted Web/PDF citation check and earlier Factorio response recovery remain
+open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
