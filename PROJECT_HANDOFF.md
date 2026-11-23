@@ -743,7 +743,9 @@ qualified four Steam events, committed zero and retained no official pages.
 Its capture operation and SQLSTATE are known, its historical guard is unknown.
 Native isolated publication and owner readback matched all four IDs. The next
 OpenTTD sample reopened with no event review. The source owner records its
-missing draft citation, the offline isolation fix and two hosted PDF 503s.
+missing draft citation and the candidate isolation regression. Its language table
+reproduced a PDF font failure after two hosted 503s. The same owner records
+the linked language labels, preserved original spellings and offline render checks.
 The hosted Web/PDF citation check and earlier Factorio response recovery remain open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.

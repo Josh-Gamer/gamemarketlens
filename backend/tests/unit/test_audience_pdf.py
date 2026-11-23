@@ -237,6 +237,46 @@ def test_audience_chapter_exact_relations_and_both_evidence_routes(
     assert any("".join(title(language).split()) in p for p in destinations)
 
 
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+def test_linked_language_table_keeps_exact_unprintable_names_in_pdf_annotations(
+    monkeypatch: pytest.MonkeyPatch, language: ReportLanguage, tmp_path: Path
+) -> None:
+    data = audience_publication(monkeypatch, language).model_dump(mode="json")
+    url = f"https://gamemarketlens.com/reports/{data['report_id']}#evidence"
+    rows = data["commercial"]["presentation"]["audience"]["material"]["subjects"][0][
+        "coverage"
+    ]["rows"]
+    for row in rows:
+        identity = row["language"]
+        if identity["id"] == 10:
+            identity.update(name="Hebrew", native_name="עברית", locale="he-IL")
+        elif identity["id"] == 11:
+            identity.update(name=None, native_name="ไทย", locale=None)
+    standalone = Publication.model_validate_json(json.dumps(data))
+    with pytest.raises(ValueError, match="embedded font repertoire"):
+        render_pdf(standalone)
+    data["saved_evidence_url"] = url
+    value = Publication.model_validate_json(json.dumps(data))
+    before = value.model_dump_json()
+    pdf = render_pdf(value)
+    (tmp_path / f"language-spellings-{language}.pdf").write_bytes(pdf)
+    reader = PdfReader(io.BytesIO(pdf))
+    text = "".join(compact(reader))
+    assert "Hebrew·he-IL" in text and "IGDB#11" in text and "Français" in text
+    links = [
+        ref.get_object()
+        for page in reader.pages
+        for ref in page.get("/Annots", [])
+        if ref.get_object().get("/Contents")
+        and ref.get_object().get("/A", {}).get("/URI") == url
+    ]
+    assert {str(link["/Contents"]) for link in links} >= {
+        "Hebrew · עברית · he-IL",
+        "ไทย",
+    }
+    assert value.model_dump_json() == before
+
+
 @pytest.mark.parametrize("state", ["withheld", "not_saved", "no_country"])
 def test_one_missing_source_does_not_suppress_independent_audience_data(
     monkeypatch: pytest.MonkeyPatch,

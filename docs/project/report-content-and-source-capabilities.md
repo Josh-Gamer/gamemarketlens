@@ -4217,7 +4217,22 @@ review was saved. The worker logged only `ValueError`. The deployed validator
 reproduced the missing-reference failure offline. The product attempt ended
 partial with zero complete successes. Three model calls settled for
 USD 0.008454025. Two source reservations of USD 0.008 each remained held at
-readback. Both hosted PDF exports returned HTTP 503. Their cause remains open.
+readback. Both hosted PDF exports returned HTTP 503 after cached image decoding.
+Those requests did not log a renderer exception. The saved report's language
+table starts with a Hebrew name in both Latin and Hebrew scripts. Rendering
+that row with the deployed font reproduces the exception during cell measurement.
+Replaying the original with commercial data and images but without the audience
+table renders successfully. A separate diagnostic database read of the full
+commercial snapshot was rejected and did not produce a replay.
+
+For PDFs linked to saved Evidence, v43 prints each language's supported labels
+and locale, or its IGDB language ID if none of its labels can be typeset. The
+affected cell carries the exact source spellings in a Unicode link annotation
+and opens that report's Evidence. Interface, subtitles and audio still use
+the same retained relations. Standalone full-evidence exports retain their
+strict font check. English, Simplified and Traditional PDF regressions check
+both the printed rows and annotation contents. An offline Linux render with
+the 192 MiB address-space limit and the existing deadlines also passed.
 
 The offline repair excludes a proposal with an unbound citation and every
 proposal depending on it. Bound records still require the original account,

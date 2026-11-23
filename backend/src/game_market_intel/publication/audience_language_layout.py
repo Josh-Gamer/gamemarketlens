@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from reportlab.pdfbase.pdfdoc import PDFString  # type: ignore[import-untyped]
+
 from game_market_intel.publication.commercial_layout import words
 from game_market_intel.sources.igdb_language_support import (
+    IgdbLanguage,
     IgdbLanguageSupportRow,
     IgdbLanguageSupports,
 )
@@ -56,6 +59,22 @@ def language_groups(
     return tuple(tuple(rows) for rows in groups.values())
 
 
+def _language_label(identity: IgdbLanguage, linked: bool) -> tuple[str, str | None]:
+    from game_market_intel.publication.renderer import font_covers
+
+    fields = tuple(
+        dict.fromkeys(
+            v for v in (identity.name, identity.native_name, identity.locale) if v
+        )
+    )
+    exact = " · ".join(fields)
+    if linked:
+        printable = tuple(v for v in fields if font_covers(v))
+        if printable != fields:
+            return " · ".join(printable) or f"IGDB #{identity.id}", exact
+    return exact, None
+
+
 def language_table(
     layout: _Layout,
     coverage: IgdbLanguageSupports,
@@ -69,6 +88,13 @@ def language_table(
     groups = language_groups(coverage)
     # Body overview only: the appendix retains every exact source relation.
     visible = groups[:24]
+    evidence_url = layout.p.saved_evidence_url
+    labels = {
+        group[0].language.id: _language_label(
+            group[0].language, evidence_url is not None
+        )
+        for group in visible
+    }
     layout.paragraph(
         words(
             language,
@@ -106,6 +132,19 @@ def language_table(
                 destination=evidence_destination,
                 keep_after=70,
             )
+        if any(original is not None for _, original in labels.values()):
+            layout.paragraph(
+                words(
+                    language,
+                    "Follow linked language names to their saved original spellings.",
+                    "点击带链接的语言名称，可在已保存的报告中查看原文拼写。",
+                    "點選帶連結的語言名稱，可在已儲存的報告中查看原文拼寫。",
+                ),
+                size=9,
+                url=evidence_url,
+                color=layout.accent,
+                keep_after=70,
+            )
         headers = (
             words(language, "Language", "语言", "語言"),
             words(language, "Interface", "界面", "介面"),
@@ -117,16 +156,10 @@ def language_table(
         need_header = True
         for group in visible:
             identity = group[0].language
-            labels = tuple(
-                dict.fromkeys(
-                    value
-                    for value in (identity.name, identity.native_name, identity.locale)
-                    if value
-                )
-            )
+            label, original = labels[identity.id]
             kinds = {row.language_support_type.kind for row in group}
             cells = (
-                " · ".join(labels),
+                label,
                 *(
                     words(language, "Listed", "已列出", "已列出")
                     if kind in kinds
@@ -159,8 +192,20 @@ def language_table(
             for cell, offset in zip(lines, offsets, strict=True):
                 for index, line in enumerate(cell):
                     layout.line(
-                        line, M + offset + 8, layout.y - 14 - index * 14, size=9
+                        line,
+                        M + offset + 8,
+                        layout.y - 14 - index * 14,
+                        size=9,
+                        color=layout.accent if offset == 0 and original else "#172D3D",
                     )
+            if evidence_url and original is not None:
+                # Preserve the exact spelling as Unicode in the link annotation.
+                layout.canvas.linkURL(
+                    evidence_url,
+                    (M, layout.y - height, M + widths[0], layout.y),
+                    thickness=0,
+                    Contents=PDFString(original),
+                )
             layout.y -= height
             layout.rect(M, layout.y, WIDTH, 0.5, "#CFDBDF")
         layout.y -= 12
@@ -176,8 +221,10 @@ def language_table(
             )
             if other:
                 identity = group[0].language
+                label, original = labels[identity.id]
+                preferred = identity.name or identity.native_name or identity.locale
                 layout.paragraph(
-                    (identity.name or identity.native_name or identity.locale or "")
+                    (label if original else preferred or label)
                     + ": "
                     + words(
                         language,

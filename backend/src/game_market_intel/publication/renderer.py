@@ -81,13 +81,16 @@ def _fonts() -> str:
     return str(manifest["font_version"])
 
 
-def _font(text: str, display: bool = False) -> str:
-    name = "GMLDisplay" if display else "GMLText"
+def font_covers(text: str, name: str = "GMLText") -> bool:
     glyphs = pdfmetrics.getFont(name).face.charToGlyph
-    if display and any(ord(c) not in glyphs for c in text if not c.isspace()):
-        name = "GMLText"
-        glyphs = pdfmetrics.getFont(name).face.charToGlyph
-    if any(ord(c) not in glyphs for c in text if not c.isspace()):
+    return all(c.isspace() or ord(c) in glyphs for c in text)
+
+
+def _font(text: str, display: bool = False) -> str:
+    if display and font_covers(text, "GMLDisplay"):
+        return "GMLDisplay"
+    name = "GMLText"
+    if not font_covers(text, name):
         raise ValueError(
             "This report contains a character outside the embedded font repertoire."
         )
