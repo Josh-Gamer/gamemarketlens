@@ -4,7 +4,11 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 23.** CI1004 passed on `08abfa5a`. The original service resumed as
+**November 23, 09:24 UTC.** CI1005 passed on `e252d006`. Render reported
+`dep-dc20blbtqb8s73b2fo1g` live and readiness returned HTTP 204. The saved
+OpenTTD original exported on the existing SC65 configuration.
+
+**November 23, earlier.** CI1004 passed on `08abfa5a`. The original service resumed as
 `dep-dc1vj8942hec738itq6g` and returned HTTP 204 for readiness. Independent
 readback confirmed SC65 (`r6sb0096`), preservation of 114 readable table
 digests and restored queue revision 102 with acceptance and claiming enabled.

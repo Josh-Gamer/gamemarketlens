@@ -4327,7 +4327,23 @@ the reviewed appendix. Both pictographs were covered by the embedded font.
 The following U+FE0F emoji presentation selector was missing. The updated font
 embeds both text and emoji presentation selectors at zero advance and preserves
 them in copied text. The PDF control now shows progress and errors beside the
-button. The actual post-deployment PDF needs its own citation and page checks.
+button. After deployment the same C report downloaded from Edge as a 57-page
+English original (1,196,649 bytes). Both RC1 citations on page 21 lead to N15 on
+page 33, the Steam bundle citation on page 21 leads to N22 on page 39, and the
+1.9.3 citation on page 22 leads to N18 on page 36. Each destination contains the
+same reviewed wording and official source as the saved Web view. The two RC1
+mentions share one announcement. The downloaded file was the original-language
+export. The original task's complete-success count stayed at zero.
+
+The separate 8,192-token strategic-review check covered 30 real A/B/C attempts
+in the strategy ledger. For all 21 registered reviews the bound provider
+response and its archived input matched the operation, stage and model. Each
+ended completed. The inputs contained 1–10 findings and the responses used
+911–5,470 output tokens, including reasoning. The largest input (10 findings)
+used 5,470, leaving 2,722 tokens. The nine other reservations were released
+without a registered review response or token usage. There were no observed
+output-limit truncations and no 11–16-finding inputs. Retain the strategic
+limit and current per-report reservation pending evidence from larger inputs.
 
 The migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after

@@ -755,8 +755,9 @@ cumulative-budget behavior. The single supplemental review returned all 20
 decisions and published 15 events. The original request closed with its language
 stage cancelled. Independent settlement and closure passed. Four English Web
 citations reached three official excerpts. The [source owner](docs/project/report-content-and-source-capabilities.md)
-records the PDF export failure and the font repair. Hosted PDF citation verification
-and earlier Factorio response recovery remain open. Ordinary status polling,
+records the repaired hosted PDF, matching evidence links and historical strategic
+review output headroom. The next normal-flow event persistence check uses Hollow
+Knight. Earlier Factorio response recovery remains open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
