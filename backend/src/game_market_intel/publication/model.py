@@ -171,6 +171,7 @@ class Publication(Closed):
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None
     news: PublicationNews | None = None
+    event_review_not_run: bool = False
     commercial: PublicationCommercial | None = None
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -212,7 +213,8 @@ class Publication(Closed):
             ):
                 raise ValueError("Strategic publication original mismatch.")
         if self.news is not None and (
-            self.news.report_id != self.report_id
+            self.event_review_not_run
+            or self.news.report_id != self.report_id
             or self.news.original_sha256 != self.canonical_sha256
         ):
             raise ValueError("News publication original mismatch.")
@@ -562,6 +564,7 @@ def from_joint(
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None,
     news: PublicationNews | None = None,
+    event_review_not_run: bool = False,
     commercial: PublicationCommercial | None = None,
     saved_evidence_url: str | None = None,
 ) -> Publication:
@@ -896,6 +899,7 @@ def from_joint(
         else (),
         strategy=strategy,
         news=news,
+        event_review_not_run=event_review_not_run,
         commercial=commercial,
         claims=tuple(
             PublicationClaim(

@@ -53,7 +53,37 @@ def body(**values: object) -> bytes:
     ).encode()
 
 
+def test_score_precision_does_not_invalidate_identity_or_credits() -> None:
+    raw = body(results=[{"score": 0.12345678901234567}])
+    receipt = observe_web_response(raw, WEB_SEARCH_BYTES)
+    assert receipt.request_id == REQUEST_ID
+    assert receipt.usage.reported_credits == 1
+    assert project_web_search(raw, search(), NOW).usage == receipt.usage
+
+
+@pytest.mark.parametrize(
+    "raw,diagnostic",
+    [
+        (b"{", "stage=envelope result=unreadable"),
+        (b'{"score":9e999999999999999999999}', "stage=envelope result=unreadable"),
+        (b"{}", "stage=fields request_id=not_reported usage=not_reported"),
+        (body(request_id=False), "stage=fields request_id=invalid usage=reported"),
+        (
+            body(usage={"credits": "bad"}),
+            "stage=fields request_id=reported usage=invalid",
+        ),
+    ],
+)
+def test_receipt_diagnostics_log_only_field_statuses(
+    raw: bytes, diagnostic: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    observe_web_response(raw, WEB_SEARCH_BYTES)
+    assert diagnostic in caplog.text
+    assert REQUEST_ID not in caplog.text and search().query not in caplog.text
+
+
 def test_receipt_is_minimal_not_a_charge_or_page_copy() -> None:
+    # This payload includes fields the accounting evidence must exclude.
     raw = body(extra="PRIVATE_PAGE_OR_KEY", results=[{"raw_content": "PRIVATE_TEXT"}])
     receipt = observe_web_response(raw, WEB_SEARCH_BYTES)
     assert receipt.request_id == REQUEST_ID
@@ -100,6 +130,7 @@ def test_reported_zero_and_invalid_usage_never_settle(
     usage: object, expected: str
 ) -> None:
     receipt = observe_web_response(body(usage=usage), WEB_SEARCH_BYTES)
+    assert bool(receipt.usage.exceeds_credit_bound) == (usage == {"credits": 1001})
     assert receipt.usage.status == expected and not receipt.usage.cost_settled
     if expected == "invalid":
         assert receipt.usage.reported_credits is None

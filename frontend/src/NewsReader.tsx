@@ -39,6 +39,10 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
   }, [state.busy, state.unconfirmed, state.data]);
   const value = state.data?.news;
   const review = state.data?.review_status;
+  if (review === "not_run" && !state.busy && !state.unconfirmed && !value) {
+    return <p>{t("The independent event review did not run for this report.",
+      "本次报告的近期动态未进行独立审查。", "本次報告的近期動態未進行獨立審查。")}</p>;
+  }
   if (!review && !state.busy && !state.unconfirmed && !value) {
     return state.data?.news === null ? <p>{t("No event review result was saved with this report.",
       "这份报告未保存近期动态的审查结果。", "這份報告未儲存近期動態的審查結果。")}</p> : null;
@@ -68,7 +72,7 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
           "仅读取已保存内容，不采集来源或调用模型。", "僅讀取已儲存內容，不採集來源或呼叫模型。")}</p>
       </div>}
     </div>
-    {review && review !== "published" && !state.unconfirmed && <div>
+    {review && review !== "published" && review !== "not_run" && !state.unconfirmed && <div>
       <p>{review === "available" ? t("The saved event draft can receive one independent review using its existing evidence.",
         "这份已保存的事件草稿可使用原有证据补做一次独立审查。", "這份已儲存的事件草稿可使用原有證據補做一次獨立審查。") :
         review === "closed" ? t("The review window has closed. Your saved report remains available.",

@@ -192,11 +192,12 @@ class DurableEventPublication(DurableNewsPublication):
                     or actual.attempt.result is not None
                 ):
                     raise ResearchCostUnavailable()
-                funded = any(
-                    item.get("reservation_at_review") is not None
+                needs_lookup = any(
+                    "reservation_at_review" in item
+                    and item["reservation_at_review"].get("log_lookup") != "unavailable"
                     for item in json.loads(expected.payload)["web"]
                 )
-                if funded != (wait is not None):
+                if needs_lookup != (wait is not None):
                     raise ResearchCostUnavailable()
                 if wait is not None and (
                     wait.checkpoint_sha256

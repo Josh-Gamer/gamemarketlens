@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Literal, Self, cast
 
 from pydantic import Field, field_validator, model_validator
@@ -40,12 +40,18 @@ class OfficialWebInvalid(ValueError):
 class WebUsage(Closed):
     status: Literal["reported", "not_reported", "invalid"]
     reported_credits: Decimal | None = Field(ge=0, le=1000)
+    # Retain a known excessive numeric claim even when it exceeds field precision.
+    exceeds_credit_bound: Literal[True] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     # Aggregated credit accounting and monetary settlement are separate.
     cost_settled: Literal[False] = False
 
     @model_validator(mode="after")
     def coherent(self) -> Self:
-        if (self.status == "reported") != (self.reported_credits is not None):
+        if (self.status == "reported") != (self.reported_credits is not None) or (
+            self.exceeds_credit_bound and self.status != "invalid"
+        ):
             raise OfficialWebInvalid()
         return self
 
@@ -168,12 +174,30 @@ class WebExtractSnapshot(Closed):
         return self
 
 
+def _web_decimal(token: str) -> Decimal:
+    # Supplier relevance scores and timing fields can have full double precision.
+    # They are discarded during projection. Credits have their own field bounds.
+    if len(token) > 32:
+        raise OfficialWebInvalid()
+    try:
+        number = Decimal(token)
+    except InvalidOperation:
+        raise OfficialWebInvalid() from None
+    if not number.is_finite() or number.copy_abs() > Decimal("1e20"):
+        raise OfficialWebInvalid()
+    if not -324 <= int(number.as_tuple().exponent) <= 20:
+        raise OfficialWebInvalid()
+    return number
+
+
 def _payload(body: bytes, maximum: int) -> dict[str, object]:
+    """Decode bounded supplier JSON independently of price precision."""
     try:
         if type(body) is not bytes or not 0 < len(body) <= maximum:
             raise OfficialWebInvalid()
         value: object = bounded_json(
             body,
+            decimal_parser=_web_decimal,
             maximum_items=32,
             maximum_nodes=2048,
             maximum_string_characters=262_144,
@@ -204,8 +228,16 @@ def _usage(payload: dict[str, object]) -> WebUsage:
     value = usage.get("credits") if type(usage) is dict else None
     if type(value) in (int, Decimal):
         credit = Decimal(cast(int | Decimal, value))
-        if credit.is_finite() and 0 <= credit <= 1000:
+        if (
+            credit.is_finite()
+            and 0 <= credit <= 1000
+            and int(credit.as_tuple().exponent) >= -12
+        ):
             return WebUsage(status="reported", reported_credits=credit)
+        if credit.is_finite() and credit > 1:
+            return WebUsage(
+                status="invalid", reported_credits=None, exceeds_credit_bound=True
+            )
     return WebUsage(status="invalid", reported_credits=None)
 
 

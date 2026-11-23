@@ -218,6 +218,8 @@ def _pdf(
                     if saved_commercial is not None
                     else None
                 ),
+                event_review_not_run=news_view is not None
+                and news_view.review_status == "not_run",
                 news=(
                     PublicationNews(
                         report_id=report_id,

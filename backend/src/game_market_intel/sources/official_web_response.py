@@ -8,6 +8,7 @@ Raw page text, queries, keys and unrelated response fields are never retained.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from typing import Literal, Self
 
@@ -57,7 +58,9 @@ def observe_web_response(body: bytes, maximum: int) -> WebResponseReceipt:
     try:
         payload = _payload(body, maximum)
     except OfficialWebInvalid:
-        pass
+        logging.getLogger(__name__).warning(
+            "Tavily receipt stage=envelope result=unreadable bytes=%d", len(body)
+        )
     else:
         usage = _usage(payload)
         if "request_id" not in payload:
@@ -68,6 +71,12 @@ def observe_web_response(body: bytes, maximum: int) -> WebResponseReceipt:
                 r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", value
             ):
                 status, request_id = "reported", value
+        if status != "reported" or usage.status != "reported":
+            logging.getLogger(__name__).warning(
+                "Tavily receipt stage=fields request_id=%s usage=%s",
+                status,
+                usage.status,
+            )
     return WebResponseReceipt(
         response_sha256=hashlib.sha256(body).hexdigest(),
         response_bytes=len(body),

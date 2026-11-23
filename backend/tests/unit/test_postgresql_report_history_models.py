@@ -282,9 +282,15 @@ def test_all_eleven_predecessors_and_linear_child_are_independently_fixed() -> N
     assert actual == PREDECESSOR_HASHES == _migration_literals()["_PREDECESSOR_HASHES"]
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r6sb0096"]
+    assert script.get_heads() == ["r6ei0097"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 95
+    assert len(revisions) == 96
+    assert (revisions[0].revision, revisions[0].down_revision) == (
+        "r6ei0097",
+        "r6sb0096",
+    )
+    assert not revisions[0].is_branch_point and not revisions[0].is_merge_point
+    revisions = revisions[1:]
     assert (revisions[0].revision, revisions[0].down_revision) == (
         "r6sb0096",
         "r6sr0095",

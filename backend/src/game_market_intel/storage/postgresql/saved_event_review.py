@@ -99,6 +99,7 @@ class PostgresqlSavedEventReviewRepository:
             "settled",
             "published",
             "closed",
+            "not_run",
         }:
             raise ResearchCostUnavailable()
         return str(result) if result is not None else None

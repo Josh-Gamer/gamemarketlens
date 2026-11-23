@@ -67,7 +67,7 @@ export interface EventPresentation extends NewsPresentationBase {
   evidence: (NewsEvidence | WebNewsEvidence)[]; web_collection: WebCoverage[];
 }
 export type NewsPresentation = LegacyNewsPresentation | EventPresentation;
-const reviewStates = ["available", "registered", "settled", "published", "closed"] as const;
+const reviewStates = ["available", "registered", "settled", "published", "closed", "not_run"] as const;
 export type SavedReviewState = typeof reviewStates[number];
 export interface NewsData {
   report_id: string;
@@ -230,5 +230,6 @@ export function newsGuard(id: string, originalSha256?: string): Guard<NewsData> 
     (keys(v, ["report_id", "original_sha256", "news", "review_status"]) && one(v.review_status, reviewStates))) &&
     reportId(v.report_id) && v.report_id === id && hash(v.original_sha256) &&
     (originalSha256 === undefined || v.original_sha256 === originalSha256) &&
+    (v.review_status !== "not_run" || v.news === null) &&
     (v.news === null || isNewsPresentation(v.news));
 }

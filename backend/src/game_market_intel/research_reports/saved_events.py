@@ -106,6 +106,9 @@ class SavedEventReservation(Closed):
     quote_sha256: Hash
     journal_sha256: Hash
     reserved_usd_nano: int = Field(gt=0, le=8_000_000)
+    log_lookup: Literal["unavailable"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class SavedEventWeb(Closed):
@@ -131,7 +134,15 @@ class SavedEventWeb(Closed):
     def assessment_binding(self) -> Self:
         if self.reservation_at_review is not None and (
             self.state != "finished"
-            or self.failure is not None
+            or self.failure not in {None, "web_response_invalid"}
+            or (
+                self.reservation_at_review.log_lookup
+                and self.failure != "web_response_invalid"
+            )
+            or (
+                self.failure is not None
+                and (self.pages or self.candidate_count is not None)
+            )
             or self.money is not None
             or self.budget_assessment is not None
         ):
@@ -156,6 +167,19 @@ class SavedEventWeb(Closed):
         if state != "finished" and state != "released":
             raise ValueError("Saved event source is not terminal.")
         snapshot = journal.snapshot
+        if (
+            funding
+            and journal.failure is not None
+            and not journal.unusable_event_response
+        ):
+            if (
+                state == "finished"
+                and journal.money is None
+                and journal.budget_assessment is None
+            ):
+                raise ValueError(
+                    "An unresolved source requires a complete bounded response."
+                )
         return cls(
             operation_id=journal.binding.operation_id,
             kind="search"
@@ -188,6 +212,9 @@ class SavedEventWeb(Closed):
                 ),
                 journal_sha256=fingerprint(journal.model_dump(mode="json")),
                 reserved_usd_nano=journal.held_usd_nano,
+                log_lookup="unavailable"
+                if journal.uncorrelatable_event_response
+                else None,
             )
             if funding
             and state == "finished"

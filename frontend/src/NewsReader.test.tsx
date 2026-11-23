@@ -114,6 +114,18 @@ it("read failure stays local and explicit retry reads once without generation", 
   expect(view.fetcher.mock.calls.every(([path, init]) => init?.method === "GET" ||
     String(path).endsWith("/presentation?read=saved") && init?.method === "POST")).toBe(true);
 });
+it.each([
+  ["en", "The independent event review did not run for this report."],
+  ["zh-CN", "本次报告的近期动态未进行独立审查。"],
+  ["zh-TW", "本次報告的近期動態未進行獨立審查。"],
+] as const)("shows a confirmed unstarted review without a review action in %s", (language, message) => {
+  const state = { data: { report_id: "report-0123456789ab", original_sha256: "a".repeat(64),
+    news: null, review_status: "not_run" as const }, busy: false, unconfirmed: false,
+    canRead: true, refresh: vi.fn(), continueReview: vi.fn() };
+  const view = render(<NewsSection state={state} language={language} prefix="test" onInspect={vi.fn()} />);
+  expect(view.container).toHaveTextContent(message);
+  expect(within(view.container).queryByRole("button")).toBeNull();
+});
 it("distinguishes missing saved review and rejects late content after session invalidation", async () => {
   const historical = await mount(undefined, null);
   await waitFor(() => expect(screen.queryByText(/Reading saved events/)).not.toBeInTheDocument());

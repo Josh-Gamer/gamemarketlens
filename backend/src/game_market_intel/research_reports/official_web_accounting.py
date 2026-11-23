@@ -246,6 +246,30 @@ class OfficialWebCollectionRecord(Closed):
         )
 
     @property
+    def unusable_event_response(self) -> bool:
+        """Complete response with no accepted content and no observed overrun."""
+        if (
+            self.state != "finished"
+            or self.failure != "web_response_invalid"
+            or self.snapshot is not None
+            or not isinstance(self.observation, WebResponseObservation)
+        ):
+            return False
+        usage = self.observation.receipt.usage
+        return not usage.exceeds_credit_bound and (
+            usage.reported_credits is None
+            or usage.reported_credits <= self.binding.supplier_quote.maximum_credits
+        )
+
+    @property
+    def uncorrelatable_event_response(self) -> bool:
+        return (
+            self.unusable_event_response
+            and isinstance(self.observation, WebResponseObservation)
+            and self.observation.receipt.request_id_status != "reported"
+        )
+
+    @property
     def exceeded_quote(self) -> bool:
         quote = self.binding.supplier_quote
         # Record actual overages honestly; the owner must stop new admission.

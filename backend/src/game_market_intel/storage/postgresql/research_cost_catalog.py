@@ -227,6 +227,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v63-event-review-output",
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
+        "gml-security-v66-event-source-isolation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

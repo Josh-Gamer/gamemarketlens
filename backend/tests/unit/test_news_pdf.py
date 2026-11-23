@@ -120,6 +120,29 @@ def test_event_chapter_distinguishes_missing_result_from_reviewed_empty(
         assert "".join(absent.split()) not in text
 
 
+@pytest.mark.parametrize(
+    ("language", "message"),
+    [
+        ("en", "The independent event review did not run for this report."),
+        ("zh-CN", "本次报告的近期动态未进行独立审查。"),
+        ("zh-TW", "本次報告的近期動態未進行獨立審查。"),
+    ],
+)
+def test_closed_report_with_never_dispatched_event_roles(
+    language: ReportLanguage, message: str
+) -> None:
+    case = fixture(source_failure=True)
+    value = from_joint(
+        case.canonical,
+        exported_at=case.value.completed_at,
+        presentation=presentation(case.canonical, language),
+        event_review_not_run=True,
+    )
+    pdf = PdfReader(io.BytesIO(render_pdf(value, AssetBundle())))
+    compact = "".join("".join(page.extract_text().split()) for page in pdf.pages)
+    assert "".join(message.split()) in compact
+
+
 @pytest.mark.parametrize("kind", ["empty", "identity"])
 def test_no_saved_events_keeps_root_with_explicit_limited_scope(
     kind: Literal["empty", "identity"],

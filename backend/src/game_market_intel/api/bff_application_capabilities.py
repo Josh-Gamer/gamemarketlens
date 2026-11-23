@@ -120,6 +120,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v63-event-review-output", ()),
     ("gml-security-v64-saved-event-review", ("saved_event_review",)),
     ("gml-security-v65-saved-review-budget", ()),
+    ("gml-security-v66-event-source-isolation", ()),
 )
 
 

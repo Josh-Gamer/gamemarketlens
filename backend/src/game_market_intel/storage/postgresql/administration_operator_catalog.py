@@ -20,6 +20,7 @@ from game_market_intel.storage.postgresql import (
     event_product_catalog,
     event_review_output_catalog,
     event_semantic_catalog,
+    event_source_isolation_catalog,
     historical_risk_catalog,
     model_capacity_catalog,
     model_followup_catalog,
@@ -90,6 +91,7 @@ def admit_operator_administration_catalog(
     event_review_output: bool = False,
     saved_event_review: bool = False,
     saved_review_budget: bool = False,
+    event_source_isolation: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -133,12 +135,16 @@ def admit_operator_administration_catalog(
                 event_review_output,
                 saved_event_review,
                 saved_review_budget,
+                event_source_isolation,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if saved_review_budget:
+    if event_source_isolation:
+        catalog = saved_event_review_catalog
+        expected = event_source_isolation_catalog.FULL_SHA256
+    elif saved_review_budget:
         catalog = saved_event_review_catalog
         expected = saved_review_budget_catalog.FULL_SHA256
     elif saved_event_review:

@@ -9,6 +9,7 @@ money. Ordinary source errors and uncertain dispatch preserve unknown fees.
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import time
 from collections.abc import Awaitable, Callable
@@ -205,6 +206,10 @@ class OfficialWebSource:
             else:
                 result = project_web_extract(body, request, self._utc())
         except OfficialWebInvalid:
+            logging.getLogger(__name__).warning(
+                "Tavily receipt stage=projection endpoint=%s result=invalid",
+                "search" if isinstance(request, OfficialWebSearch) else "extract",
+            )
             raise OfficialWebSourceError("web_response_invalid") from None
         self._check(request)
         self._remaining()

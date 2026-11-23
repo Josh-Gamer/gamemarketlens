@@ -137,7 +137,39 @@ def test_unverified_or_changed_custody_never_funds_news(issue: str) -> None:
         value.with_source_reservations(current, p.execution.policy, p.now())
 
 
+def test_complete_invalid_web_response_keeps_the_full_hold_and_steam_evidence() -> None:
+    class Malformed(Source):
+        async def handle(self, request: httpx.Request) -> httpx.Response:
+            await super().handle(request)
+            return httpx.Response(
+                200, content=b"{", headers={"content-type": "application/json"}
+            )
+
+    p = Malformed(case(assessed_budget=True, accounting_wait=True, fund_events=True))
+    value = prepared(p, acquire(p), usable=True)
+    current = replace(p.captured, attempt=p.attempt)
+    before = p.attempt.model_dump_json()
+    funded = value.with_source_reservations(current, p.execution.policy, p.now())
+    funded.require_model_wait(p.now())
+    assert funded.records and len(p.calls) == 1
+    assert all(row.version == "retained-news-excerpt-v1" for row in funded.records)
+    (web,) = funded.web
+    assert web.uncorrelatable_event_response and web.actual_usd_nano is None
+    saved = SavedEventWeb.capture(web, funding=True)
+    assert not saved.pages and saved.reservation_at_review is not None
+    assert saved.reservation_at_review.log_lookup == "unavailable"
+    assert (
+        saved.reservation_at_review.reserved_usd_nano
+        == web.binding.supplier_quote.reserve_usd_nano
+    )
+    require_saved_web_receipts((saved,), p.attempt)
+    assert before == p.attempt.model_dump_json()
+    with pytest.raises(ValueError):
+        value.with_source_reservations(p.captured, p.execution.policy, p.now())
+
+
 def test_original_projected_hash_is_checked_while_money_is_still_held() -> None:
+    # The normal, identifiable receipt continues to support lookup.
     p = source()
     value = prepared(p, acquire(p))
     web = tuple(SavedEventWeb.capture(row, funding=True) for row in value.web)

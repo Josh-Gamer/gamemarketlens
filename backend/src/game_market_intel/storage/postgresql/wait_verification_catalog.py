@@ -34,6 +34,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         event_funding_catalog,
         event_review_output_catalog,
         event_semantic_catalog,
+        event_source_isolation_catalog,
         model_followup_catalog,
         news_recovery_catalog,
         official_site_catalog,
@@ -56,7 +57,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == saved_review_budget_catalog.CONTRACT:
+    if profile == event_source_isolation_catalog.CONTRACT:
+        event_source_isolation_catalog.admit_event_source_isolation_catalog(connection)
+    elif profile == saved_review_budget_catalog.CONTRACT:
         saved_review_budget_catalog.admit_saved_review_budget_catalog(connection)
     elif profile == saved_event_review_catalog.CONTRACT:
         saved_event_review_catalog.admit_saved_event_review_catalog(connection)

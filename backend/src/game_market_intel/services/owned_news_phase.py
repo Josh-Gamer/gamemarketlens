@@ -7,6 +7,7 @@ and model remains bound to that worker, account and original product request.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Protocol
@@ -308,6 +309,11 @@ class OwnedNewsPhase:
                     raise ResearchCostUnavailable()
                 current = AutomaticNewsInput.capture(raw)
                 funded = collected.with_source_reservations(current, policy, stamp)
+                if any(row.uncorrelatable_event_response for row in funded.web):
+                    logging.getLogger(__name__).warning(
+                        "Tavily receipt stage=event_funding log_lookup=unavailable "
+                        "source_content=excluded full_reservation=retained"
+                    )
                 check()
                 return funded
 

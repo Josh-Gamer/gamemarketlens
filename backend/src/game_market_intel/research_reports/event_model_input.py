@@ -151,7 +151,14 @@ class PreparedEventInput:
         pending = tuple(row for row in self.web if _awaiting_money(row))
         if not pending:
             return self
-        official_web_log_batch_parameters(pending)
+        # A finished, unusable response supplies no model evidence. Its original
+        # hold remains in the independently read ledger. Only correlatable calls
+        # belong to a supplier Logs query.
+        identifiable = tuple(
+            row for row in pending if not row.uncorrelatable_event_response
+        )
+        if identifiable:
+            official_web_log_batch_parameters(identifiable)
         identities = [
             row.observation.receipt.request_id
             for row in self.web
@@ -187,8 +194,10 @@ class PreparedEventInput:
             snapshot = row.snapshot
             quote = row.binding.supplier_quote
             if (
-                snapshot is None
-                or row.failure is not None
+                (
+                    not row.unusable_event_response
+                    and (snapshot is None or row.failure is not None)
+                )
                 or row.credits is not None
                 or row.held_usd_nano != quote.reserve_usd_nano
                 or row.held_credits != quote.maximum_credits

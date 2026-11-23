@@ -105,6 +105,16 @@ def section(layout: _Layout, section_id: str) -> None:
     if section_id != "recent_developments":
         return
     if layout.p.news is None:
+        if layout.p.event_review_not_run:
+            layout.paragraph(
+                _text(
+                    layout,
+                    "The independent event review did not run for this report.",
+                    "本次报告的近期动态未进行独立审查。",
+                    "本次報告的近期動態未進行獨立審查。",
+                )
+            )
+            return
         layout.paragraph(
             _text(
                 layout,
