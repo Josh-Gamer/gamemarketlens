@@ -159,6 +159,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   const download = useReportDownload(value, enabled);
   const pendingRead = useRef<AbortController | null>(null);
   const [readingOriginal, setReadingOriginal] = useState(false);
+  const [downloadKind, setDownloadKind] = useState<"pdf" | "json" | "markdown">("pdf");
   useEffect(() => {
     const cancel = () => {
       pendingRead.current?.abort(); pendingRead.current = null;
@@ -194,7 +195,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       kind === "pdf" && (!pdfReady || strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
         !commercial.data || commercial.busy || commercial.unconfirmed))) return;
     const controller = new AbortController();
-    pendingRead.current = controller; setReadingOriginal(true); setNote("");
+    pendingRead.current = controller; setDownloadKind(kind); setReadingOriginal(true); setNote("");
     const current = () => pendingRead.current === controller && !controller.signal.aborted && workflow.inFlight();
     try {
       let detail = saved;
@@ -222,6 +223,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     criticProjection?.critics_recommend_percent].filter((metric): metric is string => typeof metric === "string");
   const readingNotes = [...analysisReadingNotes(strategy.unconfirmed ? null : strategy.data?.analysis, strategyLanguage),
     ...translationReadingNotes(value, strategyLanguage)];
+  const downloadStatus = (readingOriginal || download.busy || note || download.note) && <ActivityStatus compact busy={readingOriginal || download.busy}>
+    <UiText text={note || download.note || "Verifying saved original…"} />{!note && <RequestReference id={download.requestId} />}
+  </ActivityStatus>;
   const pdfDisabled = !enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
     strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed ||
       !commercial.data || commercial.busy || commercial.unconfirmed);
@@ -230,6 +234,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       reportId={artworkReportId} onSavedArtworkRead={onSavedArtworkRead}>
       <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={pdfDisabled}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={originalPdf ? "Download original PDF" : " Download PDF"} /></Button></div>
+      {downloadKind === "pdf" && downloadStatus}
       <p className="gml-report-download-note gml-report-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
@@ -262,9 +267,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}><UiText text={"Download original Markdown"} /></Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}><UiText text={"Download original JSON"} /></Button>
     </div></details>
-    {(readingOriginal || download.busy || note || download.note) && <ActivityStatus compact busy={readingOriginal || download.busy}>
-      <UiText text={note || download.note || "Verifying saved original…"} />{!note && <RequestReference id={download.requestId} />}
-    </ActivityStatus>}
+    {downloadKind !== "pdf" && downloadStatus}
     <UiElement as={"div"} textProps={["aria-label"]} role="tablist" aria-label="Joint report views" className="gml-report-tabs">
       {["report", "evidence", "markdown", "json"].map((name, i, all) => <button key={name}
         type="button" role="tab" id={idPrefix + "-tab-" + name} aria-selected={tab === name}

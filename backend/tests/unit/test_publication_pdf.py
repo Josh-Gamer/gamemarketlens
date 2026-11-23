@@ -41,7 +41,7 @@ from tools.verification.publication_fixtures import BASIS, NOW, canonical, prepa
 
 def test_isolated_pdf_preserves_feedback_pictographs_in_text_and_links() -> None:
     publication, assets = prepared("rich-artwork")
-    feedback = "玩家反馈 👍 / Player feedback 👎"
+    feedback = "玩家反馈 👍 / Player feedback 👎 / 🌙 🖐\ufe0f 🖐\ufe0e"
     fact = publication.facts[0].model_copy(update={"text": feedback})
     publication = publication.model_copy(
         update={"facts": (fact, *publication.facts[1:])}

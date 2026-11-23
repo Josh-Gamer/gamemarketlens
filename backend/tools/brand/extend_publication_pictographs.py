@@ -47,9 +47,17 @@ def build(baseline: Path, source: Path, output: Path) -> None:
             font["hmtx"].metrics[key] = (width, glyph.xMin)
             font["vmtx"].metrics[key] = (font["head"].unitsPerEm, 0)
             additions[code] = key
+        # In this monochrome edition both presentation selectors retain their
+        # Unicode identity in ToUnicode without adding a mark or advance.
+        selector = "presentationSelector"
+        font["glyf"][selector] = TTGlyphPen(None).glyph()
+        font["hmtx"].metrics[selector] = (0, 0)
+        font["vmtx"].metrics[selector] = (0, 0)
         for table in font["cmap"].tables:
-            if table.isUnicode() and table.format == 12:
-                table.cmap.update(additions)
+            if table.isUnicode() and table.format in (4, 12):
+                table.cmap.update({0xFE0E: selector, 0xFE0F: selector})
+                if table.format == 12:
+                    table.cmap.update(additions)
         if not {0x1F44D, 0x1F44E} <= additions.keys():
             raise ValueError("Required feedback pictographs are missing.")
         for record in font["name"].names:
@@ -58,7 +66,7 @@ def build(baseline: Path, source: Path, output: Path) -> None:
                     record.toUnicode() + "; Emoji outlines Copyright 2013 Google LLC"
                 )
             elif record.nameID == 3:
-                value = "GMLText-Regular-2.004-pictographs-v3"
+                value = "GMLText-Regular-2.004-pictographs-v4"
             else:
                 continue
             record.string = value.encode(record.getEncoding())

@@ -4310,6 +4310,25 @@ A one-nano-USD shortfall, disabled control and a full concurrency allocation
 each rejected it. The shared exposure guard, owner cap, original input binding
 and one-use permission continue to apply.
 
+After SC65 adoption the supplier completed one supplemental review at a 16,384
+output-token ceiling. Its 20 unique decisions matched all 20 original candidates
+and their checked records. Ten were supported, five qualified and five rejected.
+All 15 eligible events appeared in both reader projections. The response recorded
+29,443 input and 11,158 output tokens. Independent settlement matched USD 0.009259300
+against its USD 0.242788 reservation. The earlier truncated review retained its
+USD 0.007776300 charge. The original partial task and complete-success count were
+preserved. A separate read confirmed publication and closure of the single-use grant.
+
+In the reopened English Web report, the two RC1 citations reached N15, the
+distribution change reached N22 and the 1.9.3 release reached N18. Each target
+contained the corresponding original text and official URL. The hosted original
+PDF returned 503. An owner-scoped replay rendered the base report but failed on
+the reviewed appendix. Both pictographs were covered by the embedded font.
+The following U+FE0F emoji presentation selector was missing. The updated font
+embeds both text and emoji presentation selectors at zero advance and preserves
+them in copied text. The PDF control now shows progress and errors beside the
+button. The actual post-deployment PDF needs its own citation and page checks.
+
 The migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after
 interruption. Report retirement clears the supplemental reading payload while

@@ -1,13 +1,13 @@
 {
-  "font_version": "gml-noto-sc-2.004-pictographs-v3",
+  "font_version": "gml-noto-sc-2.004-pictographs-v4",
   "source_commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
   "source_sha256": "d68bafcb48a2707749396aa12bbbd833cb70401f3a9a689fd2902c7e0d295964",
   "license": "SIL Open Font License 1.1",
   "fonts": [
     {
       "file": "GMLText-Regular.ttf",
-      "sha256": "6918049ffbe64921f36f3dbe7fb5fe570c39bba1108080a1ee55799aca41a803",
-      "bytes": 13425392,
+      "sha256": "5251e6525bc3808717cd25e4aa375351f31f39cdd5be9fb004c01312b8568e66",
+      "bytes": 13511128,
       "emoji_source_commit": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
       "emoji_source_sha256": "de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551",
       "source_path": "Sans/Variable/TTF/NotoSansCJKsc-VF.ttf",

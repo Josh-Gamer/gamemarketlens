@@ -4,12 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 23, 07:39 UTC.** CI1003 passed on `24faef0c`. The original Render
-service resumed as `dep-dc1uocafngtc738nnrhg` and readiness returned HTTP 204.
-A separate connection confirmed SC64 (`r6sr0095`), preservation of 113 readable
-table digests, and restored queue revision 100 with acceptance and claiming
-enabled. The migration role could not read 29 other tables. The reserved
-supplemental operation remained unused after the first hosted request.
+**November 23.** CI1004 passed on `08abfa5a`. The original service resumed as
+`dep-dc1vj8942hec738itq6g` and returned HTTP 204 for readiness. Independent
+readback confirmed SC65 (`r6sb0096`), preservation of 114 readable table
+digests and restored queue revision 102 with acceptance and claiming enabled.
+Row permissions excluded 29 other tables. The preceding SC64 grant survived
+the migration. Its single supplemental event review was published, settled
+and then closed to further use. The [source capability record](report-content-and-source-capabilities.md)
+owns the review counts, cost and reader acceptance.
 
 **November 23, 04:41 UTC.** CI1000 passed for `ac830d08`. The original Render
 service resumed on that commit as `dep-dc1s5s9ksfps739pcrv0`. Readiness

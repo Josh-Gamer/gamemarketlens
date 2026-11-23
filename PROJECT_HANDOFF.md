@@ -750,12 +750,13 @@ The next OpenTTD run reached independent review with 20 candidates. Its 8,192
 output tokens ended during decision 18. The source owner records the fee
 readback. SC63 and continuing policy revision 37 were independently confirmed
 after service restoration. The complete 20-decision parser check used a fixture.
-The first hosted supplemental review returned HTTP 503 before registration or
-model invocation. SC65 aligns this operation with the existing optional
-cumulative budget. Five isolated PostgreSQL boundary cases passed. Hosted
-repair, the review decisions and independent settlement still need verification. The original request closed with its language stage cancelled.
-The hosted Web/PDF citation check and earlier Factorio response recovery remain
-open. Ordinary status polling,
+After the initial admission failure, SC65 restored the site's optional
+cumulative-budget behavior. The single supplemental review returned all 20
+decisions and published 15 events. The original request closed with its language
+stage cancelled. Independent settlement and closure passed. Four English Web
+citations reached three official excerpts. The [source owner](docs/project/report-content-and-source-capabilities.md)
+records the PDF export failure and the font repair. Hosted PDF citation verification
+and earlier Factorio response recovery remain open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
