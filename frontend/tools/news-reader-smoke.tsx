@@ -29,7 +29,8 @@ import { savedSyntheticImage } from "./saved-image-fixture";
 import type { SavedImageView } from "../src/savedImageState";
 
 const semanticMode = new URLSearchParams(window.location.search).has("semantic");
-let mode = semanticMode ? "legacy" : "saved";
+const singleReview = new URLSearchParams(window.location.search).has("singleReview");
+let mode = singleReview ? "available" : semanticMode ? "legacy" : "saved";
 const focusRecoveryMode = new URLSearchParams(window.location.search).has("focus");
 let strategyReadCount = 0;
 let completeCommercialRead: (() => void) | undefined;
@@ -96,6 +97,12 @@ class FixtureTransport extends BffTransport {
       }
       if (!commercialMode || mode === "historical") retained.commercial = null;
       data = retained;
+    } else if (singleReview && operation === "continueEventReview") {
+      mode = mode === "available" ? "registered" : "published";
+      data = { status: mode };
+    } else if (singleReview && operation === "reportNews") {
+      data = { report_id: id, original_sha256: detail.artifacts.json.sha256, review_status: mode,
+        news: mode === "published" ? mixedEventFixture.mixed : null };
     } else if (operation === "reportNews") {
       if (!commercialMode && mode === "read_failure") return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
       if (webMode) {
@@ -198,6 +205,8 @@ function Fixture() {
       <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
     </select></label>{" "}
     <label>Saved state <select value={mode} onChange={e => { mode = e.target.value; artworkRecovered = false; setRevision(n => n + 1); }}>
+      {singleReview && ["available", "registered", "settled", "published", "closed"].map(state =>
+        <option key={state} value={state}>{state}</option>)}
       <option value="saved">{commercialMode ? "Saved commercial material" : "Saved events"}</option><option value="source_timeout">One source timed out</option>
       {semanticMode && <>
         <option value="legacy">Earlier summary (unverified attribution and relation)</option>

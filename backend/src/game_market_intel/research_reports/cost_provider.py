@@ -558,17 +558,20 @@ class CostBoundOpenAIClient:
         amount = policy.usage_cost(stage, raw)
         if amount is None:
             raise ResearchCostUncertain()
-        self._admission.settle(operation, stage, amount)
+        self._settle_response(stage, amount, raw)
         if self._on_settlement is not None and isinstance(raw, dict):
             self._on_settlement(stage, raw["usage"], amount)
         if not isinstance(raw, dict) or raw.get("status") != "completed":
             raise ResearchCostUncertain()
         return self._parse_settled_result(raw, text_format)
 
+    def _settle_response(self, stage: CostStage, amount: int, raw: object) -> None:
+        self._admission.settle(self._operation, stage, amount)
+
     def _parse_settled_result(
         self, raw: dict[str, Any], text_format: type[BaseModel]
     ) -> OpenAIParsedResponse:
-        """Parse only after completed status and confirmed usage settlement."""
+        """Use the SDK parser after terminal usage has been settled."""
         try:
             validated = Response.model_validate(raw)
             parsed = parse_response(

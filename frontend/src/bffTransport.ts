@@ -111,6 +111,7 @@ const specs = {
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportNews: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  continueEventReview: ["POST", "/api/v1/reports/", SMALL, 1024, false],
   reportCommercial: ["GET", "/api/v1/reports/", REPORT, 0, false],
   artworkStatus: ["GET", "/api/v1/reports/", 1024, 0, false],
   prepareArtwork: ["POST", "/api/v1/reports/", 1024, 1024, false],
@@ -136,7 +137,7 @@ const specs = {
 export type BffOperation = keyof typeof specs;
 const PAID_OPERATIONS = new Set<BffOperation>(["igdb", "itad", "available", "wikidata", "combined",
   "steam", "feedback", "steamBrowser", "feedbackBrowser", "runIntent", "regenerateSteamBrowser",
-  "regenerateFeedbackBrowser", "translateReport", "executeStrategy"]);
+  "regenerateFeedbackBrowser", "translateReport", "executeStrategy", "continueEventReview"]);
 export interface ArtifactBinding { reportId: string; kind: "markdown" | "json"; downloadPath: string; byteCount: number; sha256: string }
 
 function operationPath(operation: BffOperation, id?: string, selection?: ReportLanguageSelection): string {
@@ -159,9 +160,10 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     return base + id + action;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
-    "reportStrategy", "reportNews", "reportCommercial", "executeStrategy", "artworkStatus", "prepareArtwork"].includes(operation)) {
+    "reportStrategy", "reportNews", "reportCommercial", "executeStrategy", "continueEventReview", "artworkStatus", "prepareArtwork"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
     const suffix = operation === "artworkStatus" || operation === "prepareArtwork" ? "/artwork"
+      : operation === "continueEventReview" ? "/news/review"
       : operation === "reportNews" ? "/news"
       : operation === "reportCommercial" ? "/commercial"
       : operation === "createIntent" ? "/regeneration-intents"
@@ -332,6 +334,7 @@ export class BffTransport {
       // Ordinary reads retain their existing independent response limits.
       const deadline = productId !== undefined ? 1_830_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
+        operation === "continueEventReview" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {

@@ -26,7 +26,8 @@ function EventDate({ value, label, language }: { value: NewsTime; label: string;
     {value.calendar && <span className="gml-report-note"> ({value.expression})</span>}</dd></div>;
 }
 export function NewsSection({ state, language, prefix, onInspect, subjects = {} }: {
-  state: ReturnType<typeof useSavedNews>; language: ReportLanguage; prefix: string;
+  state: Omit<ReturnType<typeof useSavedNews>, "reviewBusy" | "continueReview"> &
+    Partial<Pick<ReturnType<typeof useSavedNews>, "reviewBusy" | "continueReview">>; language: ReportLanguage; prefix: string;
   onInspect: (excerptId: string, eventId: string) => void; subjects?: Record<string, string>;
 }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
@@ -37,7 +38,8 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
     if (document.activeElement === document.body || focus.current?.contains(document.activeElement)) focus.current?.focus();
   }, [state.busy, state.unconfirmed, state.data]);
   const value = state.data?.news;
-  if (!state.busy && !state.unconfirmed && !value) {
+  const review = state.data?.review_status;
+  if (!review && !state.busy && !state.unconfirmed && !value) {
     return state.data?.news === null ? <p>{t("No event review result was saved with this report.",
       "这份报告未保存近期动态的审查结果。", "這份報告未儲存近期動態的審查結果。")}</p> : null;
   }
@@ -53,7 +55,8 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
   };
   return <div ref={focus} tabIndex={-1} className={styles.reader}>
     <div role="status" aria-live="polite">
-      {state.busy && <p>{t("Reading saved events… Other report sections remain available.",
+      {state.reviewBusy && <p>{t("Checking the event review for this report…", "正在核对这份报告的事件审查进度…", "正在核對這份報告的事件審查進度…")}</p>}
+      {state.busy && !state.reviewBusy && <p>{t("Reading saved events… Other report sections remain available.",
         "正在读取已保存事件…其他报告章节仍可阅读。", "正在讀取已儲存事件…其他報告章節仍可閱讀。")}</p>}
       {state.unconfirmed && <div className="gml-report-read-error">
         <p>{t("Recent events could not be confirmed. The rest of this report remains readable; this is not a new research failure.",
@@ -65,6 +68,20 @@ export function NewsSection({ state, language, prefix, onInspect, subjects = {} 
           "仅读取已保存内容，不采集来源或调用模型。", "僅讀取已儲存內容，不採集來源或呼叫模型。")}</p>
       </div>}
     </div>
+    {review && review !== "published" && !state.unconfirmed && <div>
+      <p>{review === "available" ? t("The saved event draft can receive one independent review using its existing evidence.",
+        "这份已保存的事件草稿可使用原有证据补做一次独立审查。", "這份已儲存的事件草稿可使用原有證據補做一次獨立審查。") :
+        review === "closed" ? t("The review window has closed. Your saved report remains available.",
+          "补审已结束，原报告仍可阅读。", "補審已結束，原報告仍可閱讀。") :
+        review === "settled" ? t("Usage has been recorded. Check whether the reviewed events can be added to this report.",
+          "本次用量已登记，可核对审查结果是否符合收录条件。", "本次用量已登記，可核對審查結果是否符合收錄條件。") :
+        t("The review request is registered. You can check its result here.",
+          "补审请求已登记，可在此查看结果。", "補審請求已登記，可在此查看結果。")}</p>
+      {review !== "closed" && state.continueReview && <Button disabled={state.busy || !state.canRead}
+        onClick={() => { retryFocus.current = true; void state.continueReview?.(); }}>
+        {review === "available" ? t("Review saved events", "补审已保存事件", "補審已儲存事件") :
+          t("Check existing review", "查看本次补审结果", "查看本次補審結果")}</Button>}
+    </div>}
     {value && <>
       <p>{t("Events reported in retained source excerpts", "保留来源摘录所述的事件", "保留來源摘錄所述的事件")}</p>
       <p className="gml-report-note">{t(

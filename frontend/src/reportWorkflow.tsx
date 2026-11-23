@@ -6,7 +6,7 @@ import type { ReportLanguage } from "./reportLanguage";
 import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageSelection, ReportPdfSelection } from "./reportLanguageSelection";
 import { strategyGuard, type StrategyRequest } from "./strategyWire";
-import { newsGuard } from "./newsWire";
+import { newsGuard, reviewReplyGuard } from "./newsWire";
 import { commercialGuard } from "./commercialWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
@@ -355,6 +355,8 @@ export function createReportWorkflow(account: AccountSession | null) {
     listReports,
     readCommercial: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportCommercial", envelopeGuard(commercialGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
+    continueEventReview: async (id: string, signal?: AbortSignal) =>
+      present(await request("continueEventReview", envelopeGuard(reviewReplyGuard, HISTORY_ERRORS), {}, signal, id, undefined, true)),
     readNews: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportNews", envelopeGuard(newsGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     readStrategy: async (id: string, signal?: AbortSignal) =>

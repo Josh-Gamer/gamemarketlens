@@ -47,6 +47,7 @@ from game_market_intel.research_reports.model_execution import (
 from game_market_intel.research_reports.report_language import ReportLanguage
 
 type ProductKind = Literal["report", "translation", "strategy"]
+type ProductLedgerKind = ProductKind | Literal["event_review"]
 type ProductStage = Literal[
     "extraction",
     "synthesis",
@@ -425,7 +426,7 @@ class ProductAttempt(StrictRecord):
     attempt_id: UUID
     request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     policy_version: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]{0,63}$")
-    kind: ProductKind
+    kind: ProductLedgerKind
     window: DailyWindow
     created_at: datetime
     stages: tuple[StageCharge, ...] = Field(min_length=1, max_length=7)
@@ -469,10 +470,14 @@ class ProductAttempt(StrictRecord):
                     "language",
                 ),
             )
-        elif self.kind == "translation":
-            allowed = (("language",),)
-        else:
+        elif self.kind == "event_review":
+            allowed = (("news_review",),)
+            if self.original is not None or self.result is not None:
+                raise ValueError("A supplemental review cannot generate a report.")
+        elif self.kind == "strategy":
             allowed = (("strategic_synthesis", "strategic_review"),)
+        else:
+            allowed = (("language",),)
         has_news_budget = isinstance(
             self.execution_budget, AutomaticProductBudget
         ) and self.execution_budget.version in {
@@ -756,7 +761,7 @@ class ProductAttempt(StrictRecord):
     def expires_at(self) -> datetime:
         lease = (
             PRODUCT_LEASE
-            if self.execution_budget is None
+            if self.execution_budget is None or self.kind == "event_review"
             else timedelta(seconds=self.execution_budget.lease_seconds(self.kind))
         )
         return self.created_at + lease

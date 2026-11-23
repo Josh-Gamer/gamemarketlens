@@ -4282,21 +4282,27 @@ Only counts and hashes were retained from this read.
 **One-review continuation scope.** The existing news transport starts with a
 fresh draft. Its reservation requires a current worker for the source request,
 and its publication checks that worker and deadline. The original worker and
-fee operation are closed. The proposed owner-only action accepts a single
-operator-authorized report, original request and manifest hash. It would
-revalidate the saved report hash, source custody, current permitted uses,
-account eligibility and session before reserving up to USD 0.242788 under
-the shared limits. A unique continuation key would admit one new review
-operation. Duplicate submissions and restarts would read that operation.
-A lost dispatch acknowledgement would retain its risk for reconciliation.
-One new response and usage receipt would settle that operation. Normal semantic
-validation would verify the complete ID set, each decision's evidence and the
-publication rules. A separately versioned, owner-scoped event result could then
-be read through the saved report's Web and PDF views. Original source journals,
-truncated review, expenses and complete-success count would retain their
-historical values. Rollout would start disabled, with one grant for this report.
-Revocation before dispatch would release the unused hold. After dispatch,
-recovery would reconcile the same response and preserve any unknown fee.
+fee operation are closed. SC64 adds one operator grant for an existing report. The report, original
+request, saved draft response and expected review request are bound by ID and
+hash. The saved-report action checks the session, current policy and retained
+evidence before reserving up to USD 0.242788. Only the event reviewer can use
+this reservation. The normal validator checks the complete set of candidate IDs
+and the evidence for each decision before publication.
+
+The isolated PostgreSQL rehearsal preserved 113 table digests through rollback
+and commit. In a separate fictional report, 20 candidates produced 20 validated
+decisions with one simulated model create. Another account received HTTP 404.
+A database collation mismatch initially blocked settlement of the fixture
+receipt. After fixing the field-name comparison, reopening recovered the same
+response and billed 20,000 nano-USD once. The original partial report and its
+success count were preserved. The Web and PDF projections each retained 20
+events in this fixture. Hosted counts and downloaded-file evidence require
+their own readback.
+
+The migration starts with an empty grant table. A lost create acknowledgement
+retains the hold for reconciliation. A known response can be retrieved after
+interruption. Report retirement clears the supplemental reading payload while
+retaining the financial journal.
 
 Two four-subject offline runs for the earlier Hollow Knight exception, whose
 database operation and SQLSTATE remain unknown, produced distinct outcomes. The first stopped before

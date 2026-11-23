@@ -40,6 +40,9 @@ from game_market_intel.research_reports.official_web_accounting import WebReleas
 from game_market_intel.research_reports.official_web_evidence import (
     RetainedOfficialWebExcerpt,
 )
+from game_market_intel.research_reports.saved_event_review_version import (
+    SavedEventReviewVersion,
+)
 from game_market_intel.research_reports.saved_event_view import (
     SavedEventResult,
     SavedEventView,
@@ -161,7 +164,7 @@ def _web_coverage(
 
 
 def present_events(
-    value: SavedEventResult,
+    value: SavedEventResult | SavedEventReviewVersion,
     *,
     owner_user_id: UUID,
     channel: Literal["web", "pdf"],
@@ -173,7 +176,11 @@ def present_events(
             value, owner_user_id=owner_user_id, channel=channel, now=now, check=check
         )
     utc(now)
-    saved = SAVED_EVENT_RESULT.validate_json(value.to_bytes())
+    saved = (
+        SavedEventReviewVersion.model_validate_json(value.to_bytes())
+        if isinstance(value, SavedEventReviewVersion)
+        else SAVED_EVENT_RESULT.validate_json(value.to_bytes())
+    )
     if (
         saved.context.owner_user_id != owner_user_id
         or now < saved.completed_at

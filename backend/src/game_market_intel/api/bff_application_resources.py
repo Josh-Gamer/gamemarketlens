@@ -386,8 +386,8 @@ class BffApplicationResources:
         self._daily_product_schema = False
         self._product_queue_schema = self._durable_artwork_schema = False
         self._news_product_schema = self._commercial_product_schema = False
-        self._official_web_product_schema = False
-        self._source_schedule_schema = False
+        self._saved_event_review_schema = False
+        self._official_web_product_schema = self._source_schedule_schema = False
         self._source_gate = SourceAcquisitionGate()
         self._joint_schema = False
         self._password_gateway: PasswordRecoveryGateway | None = None
@@ -460,7 +460,10 @@ class BffApplicationResources:
                 if category == "authenticated":
                     self._product_queue_schema = "product_queue" in capabilities
                     self._durable_artwork_schema = "durable_artwork" in capabilities
-                    self._news_product_schema = "news_product" in capabilities
+                    self._saved_event_review_schema = (
+                        "saved_event_review" in capabilities
+                    )
+                    self._news_product_schema = bool("news_product" in capabilities)
                     self._commercial_product_schema = (
                         "commercial_product" in capabilities
                     )
@@ -925,9 +928,21 @@ class BffApplicationResources:
                 news = None
                 if self._news_product_schema:
                     from game_market_intel.services.owned_news import OwnedNewsService
+                    from game_market_intel.services.saved_event_review import (
+                        OwnedSavedEventReview,
+                    )
 
+                    supplement = (
+                        OwnedSavedEventReview(
+                            strategy_uow, strategy_client, self._factories.utc_clock
+                        )
+                        if self._saved_event_review_schema
+                        else None
+                    )
                     news = OwnedNewsService(
-                        strategy_uow, clock=self._factories.utc_clock
+                        strategy_uow,
+                        clock=self._factories.utc_clock,
+                        supplement=supplement,
                     )
                 commercial = None
                 if self._commercial_product_schema:
@@ -1108,8 +1123,8 @@ class BffApplicationResources:
             self._daily_product_schema = False
             self._product_queue_schema = self._durable_artwork_schema = False
             self._news_product_schema = self._commercial_product_schema = False
-            self._official_web_product_schema = False
-            self._source_schedule_schema = False
+            self._saved_event_review_schema = False
+            self._official_web_product_schema = self._source_schedule_schema = False
             self._source_gate = SourceAcquisitionGate()
             self._password_gateway = None
             try:

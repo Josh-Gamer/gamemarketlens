@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v63-event-review-output":
+    if profile == "gml-security-v64-saved-event-review":
+        from game_market_intel.storage.postgresql import saved_event_review_catalog
+
+        saved_event_review_catalog.admit_saved_event_review_catalog(connection)
+    elif profile == "gml-security-v63-event-review-output":
         from game_market_intel.storage.postgresql import event_review_output_catalog
 
         event_review_output_catalog.admit_event_review_output_catalog(connection)

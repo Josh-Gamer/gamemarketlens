@@ -116,6 +116,9 @@ from game_market_intel.storage.postgresql.research_cost import (
 from game_market_intel.storage.postgresql.research_trial import (
     PostgresqlResearchTrialRepository,
 )
+from game_market_intel.storage.postgresql.saved_event_review import (
+    PostgresqlSavedEventReviewRepository,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
@@ -508,6 +511,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlNewsModelCostRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def saved_event_reviews(self) -> PostgresqlSavedEventReviewRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlSavedEventReviewRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

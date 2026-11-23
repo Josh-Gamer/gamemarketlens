@@ -162,6 +162,12 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v64-saved-event-review":
+        from game_market_intel.storage.postgresql.saved_event_review_catalog import (
+            snapshot,
+        )
+
+        return snapshot(connection)
     if revision in {
         "gml-security-v49-web-wait",
         "gml-security-v50-wait-verification",
@@ -495,7 +501,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v63-event-review-output":
+    if revision == "gml-security-v64-saved-event-review":
+        from game_market_intel.storage.postgresql import saved_event_review_catalog
+
+        saved_event_review_catalog.admit_saved_event_review_catalog(connection)
+        return
+    elif revision == "gml-security-v63-event-review-output":
         from game_market_intel.storage.postgresql import event_review_output_catalog
 
         event_review_output_catalog.admit_event_review_output_catalog(connection)

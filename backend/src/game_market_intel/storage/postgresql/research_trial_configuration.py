@@ -159,6 +159,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v61-site-accounting",
             "gml-security-v62-event-funding",
             "gml-security-v63-event-review-output",
+            "gml-security-v64-saved-event-review",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

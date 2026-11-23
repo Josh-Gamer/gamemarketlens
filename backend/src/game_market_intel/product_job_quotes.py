@@ -199,7 +199,11 @@ class ProductJobQuote(JobRecord):
     @classmethod
     def extension(cls, candidate: ProductAttempt) -> Self:
         """Use an unpersisted candidate prepared by existing extension validation."""
-        if candidate.kind == "report" or candidate.closed_at is not None:
+        if (
+            candidate.kind == "report"
+            or candidate.kind == "event_review"
+            or candidate.closed_at is not None
+        ):
             raise ValueError("Extension quote requires an unused child candidate.")
         return cls(
             owner_user_id=candidate.owner_user_id,

@@ -62,9 +62,7 @@ def generate_news_events(
     if cost is not None and (cost.model != model or cost.synthetic != synthetic):
         raise ValueError("News capacity differs from its bound execution policy.")
     require_event_inventory(records)
-    researcher_prompt, reviewer_prompt = event_prompt_names(
-        records, semantic=bool(subjects)
-    )
+    researcher_prompt, _ = event_prompt_names(records, semantic=bool(subjects))
     role_version: Literal["news-agents-v1", "news-agents-v2", "news-agents-v3"] = (
         "news-agents-v3"
         if subjects
@@ -105,7 +103,52 @@ def generate_news_events(
         expected_type=NewsEventDraft,
         stage="news event research",
     )
-    current()
+    return review_news_draft(
+        ordered,
+        draft,
+        owner_user_id=owner_user_id,
+        product_request_id=product_request_id,
+        synthetic=synthetic,
+        analysis_id=analysis_id,
+        client=client,
+        model=model,
+        clock=clock,
+        check=current,
+        review_limit=review_limit,
+        subjects=subjects,
+        researcher=NewsRoleReceipt(
+            role="events_researcher",
+            version=role_version,
+            input_sha256=fingerprint(visible),
+            output_sha256=fingerprint(draft.model_dump(mode="json")),
+            evidence_ids=tuple(
+                row.evidence_id for row in ordered if row.use.model_text
+            ),
+        ),
+    )
+
+
+def review_news_draft(
+    records: tuple[RetainedEventExcerpt, ...],
+    draft: NewsEventDraft,
+    *,
+    owner_user_id: str,
+    product_request_id: str,
+    synthetic: bool,
+    analysis_id: UUID,
+    client: OpenAIClient,
+    model: str,
+    clock: Callable[[], datetime],
+    check: Callable[[], None],
+    review_limit: int,
+    subjects: tuple[EventSubject, ...],
+    researcher: NewsRoleReceipt,
+    expected_manifest_sha256: str | None = None,
+) -> NewsEventArtifact:
+    """Review one draft using the caller's admitted transport and research receipt."""
+    check()
+    _, reviewer_prompt = event_prompt_names(records, semantic=bool(subjects))
+    ordered = tuple(sorted(records, key=lambda record: record.sha256))
     reviewed = event_review_input(
         ordered,
         draft,
@@ -118,7 +161,12 @@ def generate_news_events(
     review_text = json.dumps(reviewed, ensure_ascii=False, separators=(",", ":"))
     if len(review_text.encode("utf-8")) > review_limit:
         raise ValueError("News review input exceeds its bounded byte limit.")
-    current()
+    if (
+        expected_manifest_sha256 is not None
+        and fingerprint(reviewed) != expected_manifest_sha256
+    ):
+        raise ValueError("Review input differs from the authorized manifest.")
+    check()
     review_type = NewsSemanticReview if subjects else NewsEventReview
     review = _parse(
         client,
@@ -129,7 +177,7 @@ def generate_news_events(
         expected_type=review_type,
         stage="independent news evidence review",
     )
-    current()
+    check()
     ids = tuple(record.evidence_id for record in ordered if record.use.model_text)
     return NewsEventArtifact(
         schema_version="news-event-artifact-v3"
@@ -147,16 +195,10 @@ def generate_news_events(
         draft=draft,
         review=review,
         roles=(
-            NewsRoleReceipt(
-                role="events_researcher",
-                version=role_version,
-                input_sha256=fingerprint(visible),
-                output_sha256=fingerprint(draft.model_dump(mode="json")),
-                evidence_ids=ids,
-            ),
+            researcher,
             NewsRoleReceipt(
                 role="evidence_reviewer",
-                version=role_version,
+                version=researcher.version,
                 input_sha256=fingerprint(reviewed),
                 output_sha256=fingerprint(review.model_dump(mode="json")),
                 evidence_ids=ids,

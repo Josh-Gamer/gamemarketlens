@@ -1,10 +1,9 @@
-"""Owned saved C reading; no strategic execution, acquisition or fee mutation."""
+"""Read owned events and, when explicitly granted, review a retained draft."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-from functools import partial
 
 from fastapi import Request
 from starlette.responses import Response
@@ -83,6 +82,11 @@ def read_news(
                 "data": {
                     "report_id": report_id,
                     "original_sha256": hashlib.sha256(view.original).hexdigest(),
+                    **(
+                        {"review_status": view.review_status}
+                        if view.review_status
+                        else {}
+                    ),
                     "news": presentation.model_dump(mode="json")
                     if presentation is not None
                     else None,
@@ -111,4 +115,60 @@ async def news_request(
     length: int | None,
 ) -> Response:
     await common.bounded_body(request, length, mutation=False)
-    return await common.await_worker(partial(read_news, runtime, metadata, report_id))
+    return await common.await_worker(lambda: read_news(runtime, metadata, report_id))
+
+
+async def continue_review_request(
+    request: Request,
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    report_id: str,
+    length: int | None,
+) -> Response:
+    await common.bounded_body(request, length, mutation=True)
+
+    def execute() -> Response:
+        from game_market_intel.api.bff_report_history_http import safe_report_error
+
+        try:
+            context = authorize_strategy(runtime, metadata, execute=True, activity=True)
+            if isinstance(context, Response):
+                return context
+            news = runtime.strategy.news if runtime.strategy else None
+            if news is None or news.supplement is None:
+                return safe_report_error(404, "report_not_found")
+
+            def authorize() -> None:
+                fresh = authorize_strategy(
+                    runtime, metadata, execute=True, activity=False
+                )
+                if isinstance(fresh, Response):
+                    raise ReportAuthorizationResponse(fresh)
+                if (
+                    fresh.user_id,
+                    fresh.session_id,
+                    fresh.credential_digest,
+                    fresh.policy_version,
+                ) != (
+                    context.user_id,
+                    context.session_id,
+                    context.credential_digest,
+                    context.policy_version,
+                ):
+                    raise SessionAuthorizationRequired()
+
+            if news.supplement.status(context.user_id, report_id) is None:
+                return safe_report_error(404, "report_not_found")
+            status = news.supplement.execute(
+                context.user_id, report_id, authorize=authorize
+            )
+            authorize()
+            return Response(
+                json.dumps({"data": {"status": status}, "warnings": [], "errors": []}),
+                media_type="application/json",
+                headers=dict(common.SECURITY_HEADERS),
+            )
+        except Exception as error:
+            return strategy_failure(error)
+
+    return await common.await_worker(execute)

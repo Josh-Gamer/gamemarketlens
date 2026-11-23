@@ -90,28 +90,45 @@ SELECT jsonb_build_object(
 def web_wait_snapshot(
     connection: Connection, *, compact: bool = False
 ) -> dict[str, Any]:
+    return bounded_snapshot(connection, compact=compact)
+
+
+def bounded_snapshot(
+    connection: Connection,
+    *,
+    compact: bool,
+    compact_sql: str = COMPACT_SNAPSHOT_SQL,
+    function_names_sql: str = FUNCTION_NAMES_SQL,
+    relations_sql: str = RELATIONS_SQL,
+    triggers_sql: str = TRIGGERS_SQL,
+    catalog_sql: str = CATALOG_SQL,
+    function_limit: int = FUNCTION_LIMIT,
+    relation_limit: int = RELATION_LIMIT,
+    trigger_limit: int = TRIGGER_LIMIT,
+    limits: CatalogLimits = LIMITS,
+) -> dict[str, Any]:
     if compact:
-        observed = connection.execute(text(COMPACT_SNAPSHOT_SQL)).scalar_one()
+        observed = connection.execute(text(compact_sql)).scalar_one()
         if (
             type(observed) is not dict
             or observed.keys() != {"function_count", "snapshot"}
             or type(observed["function_count"]) is not int
-            or not 0 <= observed["function_count"] < FUNCTION_LIMIT
+            or not 0 <= observed["function_count"] < function_limit
         ):
             raise ValueError("Web wait function inventory is incomplete or oversized.")
         snapshot = observed["snapshot"]
     else:
-        functions = connection.execute(text(FUNCTION_NAMES_SQL)).scalars().all()
-        if len(functions) >= FUNCTION_LIMIT:
+        functions = connection.execute(text(function_names_sql)).scalars().all()
+        if len(functions) >= function_limit:
             raise ValueError("Web wait function inventory is oversized.")
-        relations = [list(row) for row in connection.execute(text(RELATIONS_SQL))]
+        relations = [list(row) for row in connection.execute(text(relations_sql))]
         snapshot = dict(
             relations=relations,
             schema=[list(row) for row in connection.execute(text(SCHEMA_SQL))],
             extra_types=connection.scalar(text(EXTRA_TYPES_SQL)),
-            triggers=[list(row) for row in connection.execute(text(TRIGGERS_SQL))],
+            triggers=[list(row) for row in connection.execute(text(triggers_sql))],
             catalog=connection.execute(
-                text(CATALOG_SQL),
+                text(catalog_sql),
                 dict(
                     tables=[name for name, kind in relations if kind != "i"],
                     functions=list(functions),
@@ -126,8 +143,8 @@ def web_wait_snapshot(
             type(snapshot[key]) is not list
             for key in ("relations", "schema", "triggers")
         )
-        or len(snapshot["relations"]) >= RELATION_LIMIT
-        or len(snapshot["triggers"]) >= TRIGGER_LIMIT
+        or len(snapshot["relations"]) >= relation_limit
+        or len(snapshot["triggers"]) >= trigger_limit
         or type(snapshot["extra_types"]) is not bool
     ):
         raise ValueError("Web wait catalog envelope is incomplete or oversized.")
@@ -139,17 +156,17 @@ def web_wait_snapshot(
             or type(catalog["sha256"]) is not str
             or re.fullmatch(r"[0-9a-f]{64}", catalog["sha256"]) is None
             or type(catalog["counts"]) is not dict
-            or catalog["counts"].keys() != LIMITS._asdict().keys()
+            or catalog["counts"].keys() != limits._asdict().keys()
             or any(
                 type(catalog["counts"][name]) is not int
                 or not 0 <= catalog["counts"][name] < bound
-                for name, bound in LIMITS._asdict().items()
+                for name, bound in limits._asdict().items()
             )
         ):
             raise ValueError("Web wait catalog digest is incomplete or oversized.")
     elif type(catalog) is not dict or any(
         type(catalog.get(name)) is not list or len(catalog[name]) >= bound
-        for name, bound in LIMITS._asdict().items()
+        for name, bound in limits._asdict().items()
     ):
         raise ValueError("Web wait catalog is incomplete or oversized.")
     return snapshot

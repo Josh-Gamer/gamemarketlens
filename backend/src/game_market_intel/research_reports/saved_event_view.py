@@ -16,6 +16,9 @@ from game_market_intel.research_reports.news_collection_completion import (
     NewsCollectionReceipt,
 )
 from game_market_intel.research_reports.news_review import NewsEventArtifact
+from game_market_intel.research_reports.saved_event_review_version import (
+    SavedEventReviewVersion,
+)
 from game_market_intel.research_reports.saved_events import (
     SavedEventOutcome,
     SavedEventWeb,
@@ -30,7 +33,7 @@ type SavedEventResult = SavedNewsOutcome | SavedEventOutcome | SavedEventAbsence
 
 @dataclass(frozen=True, slots=True, repr=False)
 class SavedEventView:
-    saved: SavedEventResult
+    saved: SavedEventResult | SavedEventReviewVersion
 
     @property
     def mixed(self) -> bool:
@@ -54,7 +57,9 @@ class SavedEventView:
         if isinstance(value, SavedNewsOutcome):
             outcome = value.outcome
             return outcome.artifact if isinstance(outcome, ReviewedSavedNews) else None
-        return value.artifact if isinstance(value, SavedEventOutcome) else None
+        if isinstance(value, (SavedEventOutcome, SavedEventReviewVersion)):
+            return value.artifact
+        return None
 
     @property
     def records(self) -> tuple[RetainedEventExcerpt, ...]:

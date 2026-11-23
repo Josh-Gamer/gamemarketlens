@@ -67,7 +67,16 @@ export interface EventPresentation extends NewsPresentationBase {
   evidence: (NewsEvidence | WebNewsEvidence)[]; web_collection: WebCoverage[];
 }
 export type NewsPresentation = LegacyNewsPresentation | EventPresentation;
-export interface NewsData { report_id: string; original_sha256: string; news: NewsPresentation | null }
+const reviewStates = ["available", "registered", "settled", "published", "closed"] as const;
+export type SavedReviewState = typeof reviewStates[number];
+export interface NewsData {
+  report_id: string;
+  original_sha256: string;
+  news: NewsPresentation | null;
+  review_status?: SavedReviewState;
+}
+export const reviewReplyGuard: Guard<{status: "registered" | "published"}> = (v): v is {status: "registered" | "published"} =>
+  keys(v, ["status"]) && one(v.status, ["registered", "published"]);
 // The server validates translated meaning against retained evidence. Repeating the
 // historical ordered-digit heuristic here would reject valid calendar wording.
 const word = (v: unknown): v is Wording => keys(v, ["en", "zh_cn", "zh_tw"]) &&
@@ -217,7 +226,8 @@ export function isNewsPresentation(v: unknown): v is NewsPresentation {
   return true;
 }
 export function newsGuard(id: string, originalSha256?: string): Guard<NewsData> {
-  return (v): v is NewsData => keys(v, ["report_id", "original_sha256", "news"]) &&
+  return (v): v is NewsData => (keys(v, ["report_id", "original_sha256", "news"]) ||
+    (keys(v, ["report_id", "original_sha256", "news", "review_status"]) && one(v.review_status, reviewStates))) &&
     reportId(v.report_id) && v.report_id === id && hash(v.original_sha256) &&
     (originalSha256 === undefined || v.original_sha256 === originalSha256) &&
     (v.news === null || isNewsPresentation(v.news));

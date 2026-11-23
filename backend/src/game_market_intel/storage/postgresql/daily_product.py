@@ -31,7 +31,7 @@ from game_market_intel.daily_product_usage import (
     DailyWindow,
     ProductAttempt,
     ProductExecutionBinding,
-    ProductKind,
+    ProductLedgerKind,
     ProductRefusal,
     ProductStage,
     StageCharge,
@@ -319,7 +319,7 @@ class PostgresqlDailyProductRepository:
         self,
         attempt_id: UUID,
         request_sha256: str,
-        kind: ProductKind,
+        kind: ProductLedgerKind,
         stages: tuple[StageCharge, ...],
         *,
         execution_budget: CompetitionProductBudget | None = None,
@@ -365,6 +365,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v61-site-accounting",
                     "gml-security-v62-event-funding",
                     "gml-security-v63-event-review-output",
+                    "gml-security-v64-saved-event-review",
                 }
             ):
                 raise PersistenceValidationError()
@@ -394,7 +395,7 @@ class PostgresqlDailyProductRepository:
         self,
         attempt_id: UUID,
         request_sha256: str,
-        kind: ProductKind,
+        kind: ProductLedgerKind,
         stages: tuple[StageCharge, ...],
         execution_budget: CompetitionProductBudget | AutomaticProductBudget | None,
         now: datetime,
@@ -498,6 +499,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v61-site-accounting",
             "gml-security-v62-event-funding",
             "gml-security-v63-event-review-output",
+            "gml-security-v64-saved-event-review",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -677,6 +679,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v61-site-accounting",
                         "gml-security-v62-event-funding",
                         "gml-security-v63-event-review-output",
+                        "gml-security-v64-saved-event-review",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -895,6 +898,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v61-site-accounting",
                     "gml-security-v62-event-funding",
                     "gml-security-v63-event-review-output",
+                    "gml-security-v64-saved-event-review",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1039,6 +1043,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v61-site-accounting",
             "gml-security-v62-event-funding",
             "gml-security-v63-event-review-output",
+            "gml-security-v64-saved-event-review",
         }:
             return None
         return self._product_change(
@@ -1047,6 +1052,33 @@ class PostgresqlDailyProductRepository:
             lambda value, now: value.record_evidence_refusal(
                 ProductEvidenceRefusal.from_outcomes(run_id, now, outcomes), now
             ),
+        )
+
+    def record_saved_event_review(
+        self,
+        context: ProductExecutionContext,
+        binding: ModelRequestBinding,
+        *,
+        amount: int | None = None,
+    ) -> ProductAttempt:
+        """Record an invocation or settlement in the supplement's own journal."""
+        execution = ProductExecutionBinding(kind="news", request=binding)
+
+        def transition(value: ProductAttempt, now: datetime) -> ProductAttempt:
+            if value.kind != "event_review" or binding.stage != "synthesis":
+                raise PersistenceConflictError()
+            if amount is None:
+                return value.confirm_invocation(execution, now)
+            invoked = value.confirm_invocation(execution, now)
+            if invoked.closed_at is not None:
+                return invoked.reconcile("news_review", amount, now)
+            settled = invoked.settle_bound(
+                "news", binding.operation_id, "synthesis", amount, now
+            )
+            return settled.fail_after_fencing(now)
+
+        return self._product_change(
+            context, "dispatch" if amount is None else "settle", transition
         )
 
     def fail_after_fencing(self, attempt_id: UUID) -> ProductAttempt:

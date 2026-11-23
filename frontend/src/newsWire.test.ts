@@ -11,6 +11,11 @@ it("accepts independently saved C after strategy failed, binding root id and exa
   expect(newsGuard(report_id, "b".repeat(64))(value)).toBe(false);
   expect(newsGuard("report-1123456789ab")(value)).toBe(false);
   expect(newsGuard(report_id)({ ...value, news: null })).toBe(true);
+  for (const review_status of ["available", "registered", "settled", "published", "closed"]) {
+    expect(newsGuard(report_id, original_sha256)({ ...value, review_status })).toBe(true);
+  }
+  expect(newsGuard(report_id)({ ...value, review_status: "complete" })).toBe(false);
+  expect(newsGuard(report_id)({ ...value, review_status: "available", grant: {} })).toBe(false);
 });
 it("preserves source-calendar precision and supports channel-specific evidence permission", () => {
   const value = datedNewsFixture(), e = value.events[0].event;
