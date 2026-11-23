@@ -246,4 +246,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v62-event-funding",
         "gml-security-v63-event-review-output",
         "gml-security-v64-saved-event-review",
+        "gml-security-v65-saved-review-budget",
     }

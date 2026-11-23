@@ -366,6 +366,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v62-event-funding",
                     "gml-security-v63-event-review-output",
                     "gml-security-v64-saved-event-review",
+                    "gml-security-v65-saved-review-budget",
                 }
             ):
                 raise PersistenceValidationError()
@@ -500,6 +501,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v62-event-funding",
             "gml-security-v63-event-review-output",
             "gml-security-v64-saved-event-review",
+            "gml-security-v65-saved-review-budget",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -680,6 +682,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v62-event-funding",
                         "gml-security-v63-event-review-output",
                         "gml-security-v64-saved-event-review",
+                        "gml-security-v65-saved-review-budget",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -899,6 +902,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v62-event-funding",
                     "gml-security-v63-event-review-output",
                     "gml-security-v64-saved-event-review",
+                    "gml-security-v65-saved-review-budget",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1044,6 +1048,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v62-event-funding",
             "gml-security-v63-event-review-output",
             "gml-security-v64-saved-event-review",
+            "gml-security-v65-saved-review-budget",
         }:
             return None
         return self._product_change(

@@ -264,6 +264,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v62-event-funding",
                 "gml-security-v63-event-review-output",
                 "gml-security-v64-saved-event-review",
+                "gml-security-v65-saved-review-budget",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

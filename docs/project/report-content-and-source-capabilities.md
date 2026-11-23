@@ -4299,6 +4299,17 @@ success count were preserved. The Web and PDF projections each retained 20
 events in this fixture. Hosted counts and downloaded-file evidence require
 their own readback.
 
+The November 23 request returned HTTP 503 before admission. An independent
+read found no supplemental registration, provider invocation, daily attempt or
+expense entry. The original review receipt and fees remain available. The new
+admission function compared the shared cumulative limit directly with the
+proposed total. PostgreSQL evaluates that comparison to unknown when the site
+has no cumulative ceiling. In the isolated successor rehearsal, an absent
+ceiling and an exactly sufficient finite limit admitted one reservation.
+A one-nano-USD shortfall, disabled control and a full concurrency allocation
+each rejected it. The shared exposure guard, owner cap, original input binding
+and one-use permission continue to apply.
+
 The migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after
 interruption. Report retirement clears the supplemental reading payload while

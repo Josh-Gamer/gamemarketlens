@@ -4,6 +4,13 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 23, 07:39 UTC.** CI1003 passed on `24faef0c`. The original Render
+service resumed as `dep-dc1uocafngtc738nnrhg` and readiness returned HTTP 204.
+A separate connection confirmed SC64 (`r6sr0095`), preservation of 113 readable
+table digests, and restored queue revision 100 with acceptance and claiming
+enabled. The migration role could not read 29 other tables. The reserved
+supplemental operation remained unused after the first hosted request.
+
 **November 23, 04:41 UTC.** CI1000 passed for `ac830d08`. The original Render
 service resumed on that commit as `dep-dc1s5s9ksfps739pcrv0`. Readiness
 returned HTTP 204 with `no-store`. An independent connection verified SC63
