@@ -126,9 +126,9 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
             config(), runtime_factory=forbidden, continuation_runtime_factory=forbidden
         )
     for research, continuation, count in (
-        (False, False, 25),
-        (True, False, 39),
-        (True, True, 45),
+        (False, False, 26),
+        (True, False, 40),
+        (True, True, 46),
     ):
         app = create_report_bff_app(
             config(),
@@ -141,6 +141,7 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
         assert set(paths["/api/v1/reports/{report_id}/presentation"]) == {"post"}
         assert set(paths["/api/v1/reports/{report_id}/strategy"]) == {"get", "post"}
         assert set(paths["/api/v1/reports/{report_id}/news"]) == {"get"}
+        assert set(paths["/api/v1/reports/{report_id}/news/review"]) == {"post"}
         assert set(paths["/api/v1/reports/{report_id}/artwork"]) == {"get", "post"}
         status = paths.get("/api/v1/research-products/{request_id}")
         assert (set(status) if status is not None else None) == (
