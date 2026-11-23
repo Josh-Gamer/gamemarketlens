@@ -4382,11 +4382,20 @@ posted source accounting remained blocked. The first test injected ledger writes
 while the worker held those same locks and timed out. The guard checks then ran
 in rolled-back transactions apart from normal task execution.
 
-The SC66 candidate updates four existing functions and the schema version checks.
-It lets the event roles proceed only with verified independent material and the
-full original source reservation. A closed report with durable proof that neither
-role ran now says so in the event chapter on the web and in PDF. A completed
-review with no eligible events retains its own explanation.
+SC66 updates four existing functions and the schema version checks. The
+event roles can proceed with verified independent material while the full
+source reservation is held and eligibility, execution rights and model budgets
+still pass. The [runtime baseline](runtime-baseline.md) records adoption.
+
+After restoration, C reopened the original report from the library. Its English
+Recent developments chapter said “The independent event review did not run
+for this report.” The same sentence appeared under that heading on page 22
+of the downloaded 41-page original PDF. Independent readback of the original
+attempt confirmed zero dispatched event stages, zero saved event results and
+the full USD 0.008 Tavily hold with actual dollars unknown. The report stayed
+readable. Recovery used saved material throughout. New event execution under
+this failure condition was verified with simulated suppliers in isolation.
+A completed review with no eligible events retains its own reader message.
 
 The supplemental-review migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after

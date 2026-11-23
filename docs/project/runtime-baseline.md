@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 23, 16:37 UTC.** After CI1008 passed on `88a78b25`, the original
+Render service resumed on that commit as `dep-dc26ld3m8hqs73b93lsg`. Public
+readiness returned HTTP 204 with `no-store`. A separate connection verified SC66
+(`r6ei0097`) and matching row digests for all 114 tables readable by the
+migration role. Row-level permissions excluded 29 tables from this comparison.
+Queue revision 104 restored acceptance and claiming. The readback showed room
+for 20 unfinished jobs, six progressing jobs, three model permits and a
+30-minute wait. Recorded spend (USD 0.997768955), outstanding risk (USD 0.080)
+and conservative budget consumption (USD 0.056) matched the preflight.
+The [source capability record](report-content-and-source-capabilities.md)
+covers the saved Hollow Knight report and the isolated execution checks.
+
 **November 23, 09:24 UTC.** CI1005 passed on `e252d006`. Render reported
 `dep-dc20blbtqb8s73b2fo1g` live and readiness returned HTTP 204. The saved
 OpenTTD original exported on the existing SC65 configuration.
