@@ -4345,7 +4345,25 @@ without a registered review response or token usage. There were no observed
 output-limit truncations and no 11–16-finding inputs. Retain the strategic
 limit and current per-report reservation pending evidence from larger inputs.
 
-The migration starts with an empty grant table. A lost create acknowledgement
+The November 23 English Hollow Knight request `51f041fc-ece2-4dd6-853b-095b64a488ea`
+saved report `report-3288a4cebab2`. The library reopened its English version.
+The recent developments chapter reported that no event review result had been
+saved. Three Steam news projections retained 7 permitted items (3, 2 and 2).
+A fourth source returned an ordinary failure. Neither event stage was claimed
+or dispatched. Drafts returned, candidates sent for review, publishable events
+and saved events were all zero. This run exercised the empty reader state.
+
+The task log recorded `WebLogUnavailable`. The Tavily search received a
+complete 6,068-byte HTTP 200 response. Its stored observation marked the
+request ID and usage invalid and held one credit and USD 0.008. Replaying the
+log-lookup check on that observation reproduced the exception before contacting
+the supplier. The exact input that caused the classification remains unknown.
+Two base-research model calls settled for USD 0.002841475. The daily
+paid-attempt count increased by one, the complete-success count stayed at
+zero, and the worker and lease were released. Actual Tavily dollars remain
+unknown. The single-sample window is closed.
+
+The supplemental-review migration starts with an empty grant table. A lost create acknowledgement
 retains the hold for reconciliation. A known response can be retrieved after
 interruption. Report retirement clears the supplemental reading payload while
 retaining the financial journal.

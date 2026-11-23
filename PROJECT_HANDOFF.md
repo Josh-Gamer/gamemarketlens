@@ -756,8 +756,10 @@ decisions and published 15 events. The original request closed with its language
 stage cancelled. Independent settlement and closure passed. Four English Web
 citations reached three official excerpts. The [source owner](docs/project/report-content-and-source-capabilities.md)
 records the repaired hosted PDF, matching evidence links and historical strategic
-review output headroom. The next normal-flow event persistence check uses Hollow
-Knight. Earlier Factorio response recovery remains open. Ordinary status polling,
+review output headroom. The new Hollow Knight report reopened with no event
+review after an unidentifiable web receipt stopped paid continuation. The
+single-sample check has ended. Seven-day opt-in login and 24-hour explicit
+reauthentication are next. Earlier Factorio response recovery remains open. Ordinary status polling,
 concurrent renewal and revocation passed the targeted offline check.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.
 The historical financial-discovery draft remains independent.
