@@ -76,8 +76,14 @@ def derive_official_web_search(
     # The parent checks the hash before this parse. Never accept a URL or a
     # projection supplied separately by the browser or reconstructed in memory.
     original = JointReportExport.model_validate_json(captured.original_bytes)
-    if web.host_sources == "selected-game-official-sites-v2":
-        selection = select_saved_official_sites(original, now=now)
+    if web.host_sources is not None:
+        selection = select_saved_official_sites(
+            original,
+            now=now,
+            web_policy=web,
+            phase_started_at=phase.started_at,
+            required_until=deadline + timedelta(seconds=WEB_SEARCH_WINDOW_SECONDS),
+        )
     else:
         source = next(
             (row for row in original.report.source_records if row.stream == "wikidata"),

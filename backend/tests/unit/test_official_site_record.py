@@ -17,6 +17,9 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.official_web_identity import (
     select_saved_official_sites,
 )
+from game_market_intel.research_reports.uniform_research_policy import (
+    UniformOfficialWebPolicy,
+)
 from game_market_intel.services.joint_game_evidence import (
     JointCollectorResources,
     JointGameEvidenceService,
@@ -25,6 +28,7 @@ from game_market_intel.storage.postgresql.joint_sources import JointRun
 from tools.verification.joint_fixtures import JointFixtures
 
 if TYPE_CHECKING:
+    from test_automatic_official_web_planning import web_policy
     from test_joint_game_evidence import (
         GRANT,
         MANIFEST,
@@ -37,7 +41,9 @@ if TYPE_CHECKING:
         proof,
         scope,
     )
+    from test_verified_official_sites import page_use, verification
 else:
+    from tests.unit.test_automatic_official_web_planning import web_policy
     from tests.unit.test_joint_game_evidence import (
         GRANT,
         MANIFEST,
@@ -50,11 +56,14 @@ else:
         proof,
         scope,
     )
+    from tests.unit.test_verified_official_sites import page_use, verification
 
 
-@pytest.mark.parametrize("capture", [False, True])
+@pytest.mark.parametrize(
+    ("capture", "http_candidate"), [(False, False), (True, False), (True, True)]
+)
 def test_root_preserves_only_admitted_website_records(
-    monkeypatch: pytest.MonkeyPatch, capture: bool
+    monkeypatch: pytest.MonkeyPatch, capture: bool, http_candidate: bool
 ) -> None:
     requested: tuple[Stream, ...] = ("igdb", "steam_store")
     selected = scope(requested)
@@ -69,7 +78,11 @@ def test_root_preserves_only_admitted_website_records(
     after_acquisition = NOW + timedelta(seconds=1)
     admission = SyntheticAdmission(selected)
     command = admission.command
-    website = "https://clockwork.example.org/"
+    website = (
+        "http://www.stardewvalley.net"
+        if http_candidate
+        else "https://clockwork.example.org/"
+    )
     payload = fixtures.itad.bound_payload()
     if capture:
         payload[0]["websites"] = [
@@ -88,6 +101,8 @@ def test_root_preserves_only_admitted_website_records(
         response = command(run, action, **kwargs)
         if action == "source" and capture:
             response["official_site_metadata"] = True
+            if http_candidate:
+                response["official_site_http_candidates"] = True
         return response
 
     monkeypatch.setattr(admission, "command", admitted)
@@ -117,20 +132,48 @@ def test_root_preserves_only_admitted_website_records(
         assert select_saved_official_sites(result, now=NOW).request is None
         return
 
-    earlier = select_saved_official_sites(result, now=NOW)
+    policy = None
+    expected_host = "clockwork.example.org"
+    if http_candidate:
+        assert (
+            select_saved_official_sites(result, now=after_acquisition).request is None
+        )
+        existing = web_policy().official_web
+        assert existing is not None
+        origin_check = verification(
+            identity_stream="steam_store",
+            provider_source_id=str(fixtures.store.app_id),
+            checked_at=NOW - timedelta(hours=1),
+            valid_until=NOW + timedelta(days=1),
+            certificate_not_after=NOW + timedelta(days=2),
+        )
+        policy = UniformOfficialWebPolicy.model_validate(
+            {
+                **existing.model_dump(),
+                "host_sources": "verified-official-sites-v3",
+                "page_permission": page_use(),
+                "origin_verifications": (origin_check,),
+            }
+        )
+        expected_host = "www.stardewvalley.net"
+    earlier = select_saved_official_sites(result, now=NOW, web_policy=policy)
     assert earlier.request is not None and earlier.duplicate_hosts == 0
-    selection = select_saved_official_sites(result, now=after_acquisition)
+    selection = select_saved_official_sites(
+        result, now=after_acquisition, web_policy=policy
+    )
     assert selection.request is not None
     expired = select_saved_official_sites(result, now=NOW + timedelta(days=5))
     assert expired.request is None
-    assert selection.request.scope.official_hosts == ("clockwork.example.org",)
+    assert selection.request.scope.official_hosts == (expected_host,)
     assert selection.duplicate_hosts == 1
     records = result.official_site_records
     for single in records:
         subset = json.loads(raw)
         subset["official_site_records"] = [single.model_dump(mode="json")]
         reopened = JointReportExport.model_validate_json(json.dumps(subset))
-        independent = select_saved_official_sites(reopened, now=after_acquisition)
+        independent = select_saved_official_sites(
+            reopened, now=after_acquisition, web_policy=policy
+        )
         assert independent.request is not None
         assert (
             independent.request.scope.official_hosts

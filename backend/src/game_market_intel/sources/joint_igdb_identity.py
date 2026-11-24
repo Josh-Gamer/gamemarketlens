@@ -38,7 +38,9 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
         *,
         auxiliary_conflicts: bool = False,
         include_official_sites: bool = False,
+        include_http_candidates: bool = False,
     ) -> None:
+        self.include_http_candidates = include_http_candidates
         self.scope = scope
         self.auxiliary_conflicts = auxiliary_conflicts
         self.include_official_sites = include_official_sites
@@ -83,7 +85,11 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
                     row = item.copy()
                     relations = row.pop("websites")
                     if type(row.get("id")) is int and row["id"] == requested_id:
-                        websites = igdb_official_sites(relations, requested_id)
+                        websites = igdb_official_sites(
+                            relations,
+                            requested_id,
+                            include_http_candidates=self.include_http_candidates,
+                        )
                     records.append(row)
                 else:
                     records.append(item)

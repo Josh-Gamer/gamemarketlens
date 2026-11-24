@@ -60,10 +60,12 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         isolate_provider_failures: bool = False,
         wikidata_entity_response_bytes: int = 524288,
         official_site_metadata: bool = False,
+        include_http_candidates: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._isolate_provider_failures = isolate_provider_failures
+        self.include_http_candidates = include_http_candidates
         self._official_site_metadata = official_site_metadata
         self._wikidata_entity_response_bytes = wikidata_entity_response_bytes
         self._execution = execution

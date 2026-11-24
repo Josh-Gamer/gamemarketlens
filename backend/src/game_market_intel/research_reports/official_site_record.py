@@ -14,7 +14,10 @@ from game_market_intel.research_reports.joint_contract import (
     digest,
 )
 from game_market_intel.sources.itad_projection import Closed
-from game_market_intel.sources.official_site_metadata import official_host
+from game_market_intel.sources.official_site_metadata import (
+    https_candidate,
+    official_host,
+)
 
 STEAM_SITE_LOCATOR = "appDetailsUnderlinedLinks/Visit the website/@href"
 
@@ -25,8 +28,8 @@ class OfficialSiteValue(Closed):
 
     @field_validator("url")
     @classmethod
-    def public_https(cls, value: str) -> str:
-        if official_host(value) is None:
+    def safe_declaration(cls, value: str) -> str:
+        if official_host(value) is None and https_candidate(value) is None:
             raise ValueError("Invalid official site declaration URL.")
         return value
 

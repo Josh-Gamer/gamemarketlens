@@ -17,7 +17,10 @@ from game_market_intel.research_reports.joint_contract import (
     digest,
     utc,
 )
-from game_market_intel.sources.official_site_metadata import official_host
+from game_market_intel.sources.official_site_metadata import (
+    https_candidate,
+    official_host,
+)
 from game_market_intel.sources.official_web_request import (
     OfficialWebScope,
     OfficialWebSearch,
@@ -28,9 +31,29 @@ from game_market_intel.sources.wikidata_game_profile import (
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.joint_report import JointReportExport
+    from game_market_intel.research_reports.official_site_verification import (
+        VerifiedOfficialSite,
+    )
+    from game_market_intel.research_reports.uniform_research_policy import (
+        UniformOfficialWebPolicy,
+    )
 
 
-@dataclass(frozen=True)
+type SiteGapReason = Literal[
+    "site_verification_missing",
+    "site_verification_outside_window",
+    "site_page_rights_unavailable",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class SiteVerificationGap:
+    source_id: str
+    locator: str
+    reason: SiteGapReason
+
+
+@dataclass(frozen=True, slots=True)
 class OfficialHostSelection:
     request: OfficialWebSearch | None
     reason: Literal[
@@ -42,6 +65,7 @@ class OfficialHostSelection:
     invalid_urls: int = 0
     duplicate_hosts: int = 0
     excess_hosts: int = 0
+    verification_gaps: tuple[SiteVerificationGap, ...] = ()
 
 
 def select_official_web_hosts(
@@ -127,15 +151,51 @@ def select_official_web_hosts(
 
 
 def select_saved_official_sites(
-    original: JointReportExport, *, now: datetime
+    original: JointReportExport,
+    *,
+    now: datetime,
+    web_policy: UniformOfficialWebPolicy | None = None,
+    required_until: datetime | None = None,
+    phase_started_at: datetime | None = None,
 ) -> OfficialHostSelection:
-    """Combine the game records authenticated by the saved-root caller."""
+    """Combine admitted declarations, binding each HTTP use to a verified TLS target."""
     utc(now)
     scope = original.descriptor.scope
     sources = {row.stream: row for row in original.report.source_records}
     uses = {row.stream: row for row in scope.use_versions}
     records = {row.stream: row for row in original.official_site_records}
-    declarations: dict[str, list[tuple[str, str, str]]] = {}
+    declarations: dict[str, list[tuple[str, dict[str, str]]]] = {}
+    verified_mode = (
+        web_policy is not None
+        and web_policy.host_sources == "verified-official-sites-v3"
+    )
+    until = utc(required_until) if required_until is not None else now
+    as_of = utc(phase_started_at) if phase_started_at is not None else now
+    if not as_of <= now <= until:
+        raise ValueError("Invalid website verification window.")
+    verified: dict[str, VerifiedOfficialSite] = {}
+    known_targets: set[str] = set()
+    permitted = False
+    gaps: list[SiteVerificationGap] = []
+    if verified_mode and web_policy is not None:
+        page = web_policy.page_permission
+        permitted = (
+            page is not None
+            and page.model_text
+            and page.display
+            and page.export
+            and (page.expires_at is None or until <= page.expires_at)
+            and (page.retention_until is None or until < page.retention_until)
+        )
+        for proof in web_policy.origin_verifications:
+            if proof.covers_game(scope):
+                known_targets.add(proof.final_url)
+                if (
+                    permitted
+                    and proof.checked_at <= as_of
+                    and until < proof.valid_until
+                ):
+                    verified.setdefault(proof.final_url, proof)
     evidence: dict[str, dict[str, object]] = {}
     base_only = False
     available = False
@@ -151,7 +211,8 @@ def select_saved_official_sites(
         if source is None or use is None or not use.storage:
             continue
         if source.retrieved_at > now or (
-            use.retention_until is not None and use.retention_until <= now
+            use.retention_until is not None
+            and use.retention_until <= (until if verified_mode else now)
         ):
             continue
         if scope.base_for(source.stream) is not None:
@@ -173,13 +234,33 @@ def select_saved_official_sites(
             record = records.get(stream)
             values = [(r.locator, r.url) for r in record.values] if record else []
         available = True
-        rows: list[tuple[str, str, str]] = []
+        rows: list[tuple[str, dict[str, str]]] = []
         for locator, url in values:
+            reference = {"source_id": source.source_id, "locator": locator, "url": url}
             host = official_host(url)
+            if host is None and verified_mode:
+                target = https_candidate(url)
+                match = verified.get(target) if target is not None else None
+                if match is not None:
+                    host = official_host(match.final_url)
+                    reference["final_url"] = match.final_url
+                    reference["verification_sha256"] = digest(
+                        match.model_dump(mode="json")
+                    )
+                elif target is not None:
+                    if not permitted:
+                        gap_reason: SiteGapReason = "site_page_rights_unavailable"
+                    elif target in known_targets:
+                        gap_reason = "site_verification_outside_window"
+                    else:
+                        gap_reason = "site_verification_missing"
+                    gaps.append(
+                        SiteVerificationGap(source.source_id, locator, gap_reason)
+                    )
             if host is None:
                 invalid += 1
             else:
-                rows.append((host, locator, url))
+                rows.append((host, reference))
         if rows:
             declarations[source.source_id] = rows
             evidence[source.source_id] = {
@@ -193,10 +274,10 @@ def select_saved_official_sites(
     duplicate = excess = 0
     references: list[dict[str, str]] = []
     for offset in range(max(map(len, declarations.values()), default=0)):
-        for source_id, rows in declarations.items():
+        for rows in declarations.values():
             if offset >= len(rows):
                 continue
-            host, locator, url = rows[offset]
+            host, reference = rows[offset]
             if host in hosts:
                 duplicate += 1
             elif len(hosts) < 6:
@@ -204,10 +285,15 @@ def select_saved_official_sites(
             else:
                 excess += 1
                 continue
-            references.append({"source_id": source_id, "locator": locator, "url": url})
+            references.append(reference)
     if not hosts:
         if available:
-            return OfficialHostSelection(None, "no_eligible_official_host", invalid)
+            return OfficialHostSelection(
+                None,
+                "no_eligible_official_host",
+                invalid,
+                verification_gaps=tuple(gaps),
+            )
         return OfficialHostSelection(
             None, "base_game_only" if base_only else "metadata_unavailable"
         )
@@ -219,7 +305,9 @@ def select_saved_official_sites(
     )
     binding = digest(
         {
-            "version": "selected-game-official-sites-v2",
+            "version": "verified-official-sites-v3"
+            if verified_mode
+            else "selected-game-official-sites-v2",
             "identity_sha256": identity,
             "evidence": evidence,
             "references": references,
@@ -234,4 +322,6 @@ def select_saved_official_sites(
             host_binding_sha256=binding,
         )
     )
-    return OfficialHostSelection(search, "available", invalid, duplicate, excess)
+    return OfficialHostSelection(
+        search, "available", invalid, duplicate, excess, tuple(gaps)
+    )

@@ -7,6 +7,8 @@ recapture its saved journals and resolve unused/unknown source holds separately.
 
 from __future__ import annotations
 
+import logging
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -188,6 +190,15 @@ class OwnedOfficialWebPhase:
         discovery = prepare_official_web_search(
             before, context, policy, quote, checkpoint, worker, now=stamp
         )
+        if discovery.selection is not None:
+            gaps = Counter(gap.reason for gap in discovery.selection.verification_gaps)
+            for reason, count in sorted(gaps.items()):
+                logging.getLogger(__name__).info(
+                    "Official site selection request=%s reason=%s declarations=%d",
+                    context.attempt_id,
+                    reason,
+                    count,
+                )
         if discovery.binding is None:
             assert discovery.omission is not None
             return CollectedOfficialWeb(None, None, discovery.omission)

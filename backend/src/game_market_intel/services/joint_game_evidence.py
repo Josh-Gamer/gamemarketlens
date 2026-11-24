@@ -159,6 +159,7 @@ class JointCollectorResources:
                     scope,
                     auxiliary_conflicts=auxiliary_conflicts,
                     include_official_sites=transport.official_site_metadata,
+                    include_http_candidates=transport.include_http_candidates,
                 ),
             ).acquire(int(identity))
         if stream == "wikidata":
@@ -170,6 +171,7 @@ class JointCollectorResources:
             return await SteamStoreProductPageService(
                 HttpxSteamStoreTransport(transport=transport),
                 include_official_site=transport.official_site_metadata,
+                include_http_candidates=transport.include_http_candidates,
                 include_purchase_options=(
                     scope.edition_base is not None
                     or scope.purchase_selection is not None
@@ -691,7 +693,12 @@ class JointGameEvidenceService:
                 )
                 if type(wiki_bytes) is not int or wiki_bytes not in (524288, 1572864):
                     raise JointStop("internal_contract")
+                http_candidates = source_admission.get(
+                    "official_site_http_candidates", False
+                )
                 sites = source_admission.get("official_site_metadata", False)
+                if type(http_candidates) is not bool or (http_candidates and not sites):
+                    raise JointStop("internal_contract")
                 if type(sites) is not bool or (
                     sites
                     and (
@@ -717,6 +724,7 @@ class JointGameEvidenceService:
                     isolate_provider_failures=self._auxiliary_conflicts,
                     wikidata_entity_response_bytes=wiki_bytes,
                     official_site_metadata=sites,
+                    include_http_candidates=http_candidates,
                     transport=underlying,
                     clock=self._clock,
                 )

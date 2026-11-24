@@ -134,6 +134,7 @@ def case(
     assessed_budget: bool = False,
     accounting_wait: bool = False,
     selected_sites: bool = False,
+    origin_verifications: tuple[dict[str, Any], ...] | None = None,
     fund_events: bool = False,
     saved_original: bytes | None = None,
 ) -> Case:
@@ -142,6 +143,9 @@ def case(
     data = web_policy(comparisons=0).model_dump()
     if selected_sites:
         data["official_web"]["host_sources"] = "selected-game-official-sites-v2"
+    if origin_verifications is not None:
+        data["official_web"]["host_sources"] = "verified-official-sites-v3"
+        data["official_web"]["origin_verifications"] = origin_verifications
     if fund_events:
         data["official_web"]["event_model_funding"] = "full-source-reservation-v1"
     if accounting_wait:

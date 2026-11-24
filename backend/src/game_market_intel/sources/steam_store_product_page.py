@@ -67,7 +67,9 @@ class SteamStoreProductPageService:
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         include_purchase_options: bool = False,
         include_official_site: bool = False,
+        include_http_candidates: bool = False,
     ) -> None:
+        self._include_http_candidates = include_http_candidates
         self._include_official_site = include_official_site
         self._transport = transport
         self._utc_clock = utc_clock
@@ -233,6 +235,7 @@ class SteamStoreProductPageService:
                     verified_title_aliases=verified_title_aliases,
                     include_purchase_options=self._include_purchase_options,
                     include_official_site=self._include_official_site,
+                    include_http_candidates=self._include_http_candidates,
                 )
             except SteamStoreHtmlProjectionError as exc:
                 raise SteamStoreProductPageError(

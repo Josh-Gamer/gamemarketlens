@@ -17,8 +17,24 @@ def official_host(url: str) -> str | None:
     return host
 
 
-def igdb_official_sites(rows: object, game_id: int) -> tuple[tuple[int, str], ...]:
-    """Keep positions in websites, even when earlier rows are other link types."""
+def https_candidate(declaration: str) -> str | None:
+    """Return the exact TLS target to verify. This does not admit a host."""
+    if not declaration.startswith("http://") or "#" in declaration:
+        return None
+    target = "https://" + declaration[len("http://") :]
+    if official_host(target) is None:
+        return None
+    parts = urlsplit(target)
+    if not parts.path:
+        authority_end = len("https://") + len(parts.netloc)
+        target = target[:authority_end] + "/" + target[authority_end:]
+    return target if len(target) <= 2048 else None
+
+
+def igdb_official_sites(
+    rows: object, game_id: int, *, include_http_candidates: bool = False
+) -> tuple[tuple[int, str], ...]:
+    """Keep original declarations and their positions within the selected game."""
     if not isinstance(rows, list) or len(rows) > 32:
         return ()
     selected = []
@@ -33,14 +49,19 @@ def igdb_official_sites(rows: object, game_id: int) -> tuple[tuple[int, str], ..
             and isinstance(relation, dict)
             and relation.get("type") == "Official Website"
             and isinstance(url, str)
-            and official_host(url) is not None
+            and (
+                official_host(url) is not None
+                or (include_http_candidates and https_candidate(url) is not None)
+            )
         ):
             selected.append((index, url))
     return tuple(selected)
 
 
-def steam_website_target(href: str) -> str | None:
-    """Read the destination of Steam's dedicated Website link without opening it."""
+def steam_website_target(
+    href: str, *, include_http_candidates: bool = False
+) -> str | None:
+    """Read Steam's declared destination without verifying or opening it."""
     if not href or len(href) > 8192:
         return None
     try:
@@ -62,7 +83,8 @@ def steam_website_target(href: str) -> str | None:
             if len(params) != 1 or params[0][0] != "u":
                 return None
             href = params[0][1]
-        host = official_host(href)
+        candidate = https_candidate(href) if include_http_candidates else None
+        host = official_host(candidate or href)
         if (
             host is None
             or host == "steamcommunity.com"

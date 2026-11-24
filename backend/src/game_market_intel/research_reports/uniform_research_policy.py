@@ -19,6 +19,9 @@ from game_market_intel.research_reports.automatic_product_budget import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.official_site_verification import (
+    VerifiedOfficialSite,
+)
 from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
 from game_market_intel.research_reports.root_wait_budget import RootWaitProfile
 from game_market_intel.research_reports.standing_source_permission import (
@@ -188,8 +191,11 @@ class UniformOfficialWebPolicy(Closed):
     )
     search_quote: WebSupplierQuote
     extract_quote: WebSupplierQuote
-    host_sources: Literal["selected-game-official-sites-v2"] | None = Field(
-        default=None, exclude_if=lambda value: value is None
+    host_sources: (
+        Literal["selected-game-official-sites-v2", "verified-official-sites-v3"] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    origin_verifications: tuple[VerifiedOfficialSite, ...] = Field(
+        default=(), max_length=32, exclude_if=lambda value: not value
     )
     accounting_wait: Literal["official-web-accounting-wait-v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -202,6 +208,32 @@ class UniformOfficialWebPolicy(Closed):
     @model_validator(mode="after")
     def same_supplier_account(self) -> Self:
         search, extract = self.search_quote, self.extract_quote
+        if self.origin_verifications:
+            page = self.page_permission
+            if (
+                self.host_sources != "verified-official-sites-v3"
+                or page is None
+                or not (page.model_text and page.display and page.export)
+                or any(
+                    proof.authorization_reference != page.authorization_reference
+                    or proof.synthetic != page.synthetic
+                    for proof in self.origin_verifications
+                )
+                or len(
+                    {
+                        (
+                            proof.identity_stream,
+                            proof.provider_source_id,
+                            proof.final_url,
+                        )
+                        for proof in self.origin_verifications
+                    }
+                )
+                != len(self.origin_verifications)
+            ):
+                raise ValueError(
+                    "Origin checks require distinct targets and matching page rights."
+                )
         if self.event_model_funding is not None and (
             self.accounting_wait is None
             or any(

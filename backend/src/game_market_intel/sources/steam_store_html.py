@@ -202,8 +202,11 @@ class _HeadingRecord:
 
 
 class _SteamStoreParser(HTMLParser):
-    def __init__(self, include_official_site: bool) -> None:
+    def __init__(
+        self, include_official_site: bool, *, include_http_candidates: bool = False
+    ) -> None:
         super().__init__(convert_charrefs=True)
+        self.include_http_candidates = include_http_candidates
         self.include_official_site = include_official_site
         self.site_panel: int | None = None
         self.site_details: int | None = None
@@ -384,7 +387,12 @@ class _SteamStoreParser(HTMLParser):
 
                 self.site_link_count += 1
                 self.site_url = (
-                    steam_website_target(capture.href) if capture.href else None
+                    steam_website_target(
+                        capture.href,
+                        include_http_candidates=self.include_http_candidates,
+                    )
+                    if capture.href
+                    else None
                 )
         elif capture.kind == "title":
             self.title_values.append(value)
@@ -557,6 +565,7 @@ def project_steam_store_html(
     verified_title_aliases: tuple[str, ...] = (),
     include_purchase_options: bool = False,
     include_official_site: bool = False,
+    include_http_candidates: bool = False,
 ) -> SteamStoreProductPageProjectionV1:
     """Parse and strictly project one already-bounded UTF-8 HTML document."""
 
@@ -573,7 +582,9 @@ def project_steam_store_html(
             "source_parser_contract", "The retrieval timestamp must be aware UTC."
         )
     try:
-        parser = _SteamStoreParser(include_official_site)
+        parser = _SteamStoreParser(
+            include_official_site, include_http_candidates=include_http_candidates
+        )
         parser.feed(source_text)
         parser.close()
     except (UnicodeError, ValueError):

@@ -12,12 +12,16 @@ distinguish the hosted user path from the isolated expiry and revocation
 checks. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
 records the production migration and device sign-in setting.
 
-The isolated recovery branch at `39bb39b0` covers the selected English edition
-after event-review truncation and a worker process restart with verifiable
-publication inputs. Recovery of a new collection with additional report-only
-fields still awaits a custody decision. The [Tavily liability review](docs/project/automatic-model-recovery.md)
-records the completed financial disposition and its independent dual-ledger
-readback. The original search ID and actual dollars remain unknown.
+The isolated recovery branch `codex/sc69-report-stage-recovery` at `839e6592`
+passed the first-collection worker restart with report-only fields and the
+selected-language recovery checks. Production adoption of that custody change
+remains pending. The [Tavily liability review](docs/project/automatic-model-recovery.md)
+records the completed financial disposition. The original search ID and actual
+dollars remain unknown.
+
+Official-site work now covers verification of HTTP declarations from Steam,
+IGDB, and Wikidata in isolation. The [capability matrix](docs/project/report-content-and-source-capabilities.md#capability-to-report-matrix)
+tracks the remaining certificate, policy adoption, and normal report checks.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
