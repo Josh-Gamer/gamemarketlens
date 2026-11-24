@@ -66,13 +66,16 @@ class PriceChange(Closed):
     after: PriceObservation | None
 
 
-class SavedPriceComparison(Closed):
-    method: Literal["itad-observed-change-log-v1"] = "itad-observed-change-log-v1"
+class PriceComparisonScope(Closed):
     baseline: SavedAnalysisVersion
     update: SavedAnalysisVersion
     before: PriceHistorySource | None
     after: PriceHistorySource | None
     status: HistoryStatus
+
+
+class SavedPriceComparison(PriceComparisonScope):
+    method: Literal["itad-observed-change-log-v1"] = "itad-observed-change-log-v1"
     observations: tuple[PriceChange, ...] = Field(max_length=2 * HISTORY_EVENTS)
 
 
@@ -162,20 +165,19 @@ def _compare_point(
     return PriceChange(observed_at=moment, status=status, before=before, after=after)
 
 
-def compare_price_history(
+def price_comparison_scope(
     baseline: SavedAnalysisVersion,
     update: SavedAnalysisVersion,
     before: HistorySnapshot | None,
     after: HistorySnapshot | None,
     *,
     now: datetime,
-) -> SavedPriceComparison:
-    """Project change-log entries. Missing rows never establish withdrawal."""
+) -> PriceComparisonScope:
+    """Resolve reader rights, observation order and comparability for both views."""
     utc(now)
     if baseline.selection == update.selection:
         raise ValueError("Select two distinct saved versions.")
     left, right = _source(before, now), _source(after, now)
-    rows: tuple[PriceChange, ...] = ()
     status: HistoryStatus
     if before is None or after is None:
         status = "missing_history"
@@ -206,17 +208,35 @@ def compare_price_history(
                 "Select a later history observation as the update."
             )
         else:
-            old, new = _observations(before), _observations(after)
-            rows = tuple(
-                _compare_point(moment, old.get(moment), new.get(moment), before, after)
-                for moment in sorted(old.keys() | new.keys())
+            status = (
+                "compared"
+                if before.observations or after.observations
+                else "no_observations"
             )
-            status = "compared" if rows else "no_observations"
-    return SavedPriceComparison(
+    return PriceComparisonScope(
         baseline=baseline,
         update=update,
         before=left,
         after=right,
         status=status,
-        observations=rows,
     )
+
+
+def compare_price_history(
+    baseline: SavedAnalysisVersion,
+    update: SavedAnalysisVersion,
+    before: HistorySnapshot | None,
+    after: HistorySnapshot | None,
+    *,
+    now: datetime,
+) -> SavedPriceComparison:
+    """Project change-log entries. Missing rows never establish withdrawal."""
+    scope = price_comparison_scope(baseline, update, before, after, now=now)
+    rows: tuple[PriceChange, ...] = ()
+    if scope.status == "compared" and before is not None and after is not None:
+        old, new = _observations(before), _observations(after)
+        rows = tuple(
+            _compare_point(moment, old.get(moment), new.get(moment), before, after)
+            for moment in sorted(old.keys() | new.keys())
+        )
+    return SavedPriceComparison(**scope.model_dump(), observations=rows)

@@ -1,10 +1,23 @@
-import { jointDetail, jointFixture } from "./jointFixture";
+import competition from "./competition-reader.json";
+import { jointFixture, jointDetail } from "./jointFixture";
 import { newsFixture } from "./newsFixture";
 
 export const baselineId = "report-0000000000d1", updateId = "report-0000000000d2";
 const firstAt = "2026-10-01T00:00:00Z", laterAt = "2026-10-08T00:00:00Z";
 
-export function marketLibrary() {
+export function chartComparisonFixture() {
+  const { comparison, ...pair } = priceComparisonFixture();
+  const figure = competition.history_figures[0];
+  const after = { ...comparison.after, snapshot_sha256: figure.snapshot_sha256,
+    window_start: figure.window_start, window_end: figure.window_end };
+  return { ...pair, scope: "price_chart", comparison: { method: "saved-price-chart-v1",
+    baseline: comparison.baseline, update: comparison.update, before: comparison.before, after,
+    baseline_specification_sha256: "f".repeat(64), status: "compared", figure,
+    changes: { geometry: true, observations: true, preceding_observation: false, source_rows: false },
+  } };
+}
+
+export function marketLibrary(): ReturnType<typeof jointDetail>[] {
   return [updateId, baselineId].map(id => {
     const report = jointFixture();
     report.report.report_id = id;

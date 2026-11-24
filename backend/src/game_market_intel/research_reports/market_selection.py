@@ -15,7 +15,7 @@ class MarketObservationOrder(ValueError):
 class SavedMarketSelection(Closed):
     baseline_id: ReportId
     update_id: ReportId
-    scope: Literal["prices", "events"]
+    scope: Literal["prices", "events", "price_chart"]
 
     @model_validator(mode="after")
     def distinct_reports(self) -> Self:

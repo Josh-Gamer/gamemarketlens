@@ -11,7 +11,7 @@ import { MarketComparison } from "./MarketComparison";
 import { MarketComparisonResults } from "./MarketComparisonResults";
 import { marketComparisonGuard } from "./marketComparisonWire";
 import { protectedReportSummary } from "./reportWorkflow";
-import { baselineId, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "./test/marketComparisonFixture";
+import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "./test/marketComparisonFixture";
 import { newsFixture } from "./test/newsFixture";
 import { historyPage } from "./test/pagedHistoryFixture";
 
@@ -68,6 +68,36 @@ it("reads only the selected pair and scope and clears prices before showing revi
     "/reports/" + updateId + "#market-event/" + data.update.version.original_sha256 + "/" +
     data.update.version.events_sha256 + "/" + data.statements[0].after.event_id);
   expect(requests).toHaveBeenCalledTimes(2);
+});
+
+it("opens the later saved price chart and follows its evidence without another request", async () => {
+  const result = chartComparisonFixture();
+  const calls = await library(async init => {
+    expect(JSON.parse(String(init.body))).toEqual({ scope: "price_chart", update_id: updateId });
+    return json(result);
+  });
+  fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "price_chart" } });
+  fireEvent.click(screen.getByText("View changes"));
+  expect(await screen.findByRole("figure")).toBeVisible();
+  expect(screen.getByText("Dated prices in the table")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: result.comparison.figure.evidence_id }));
+  expect(screen.getByText("Sources for these charts")).toHaveFocus();
+  expect(screen.getByText(result.comparison.figure.snapshot_sha256)).toBeVisible();
+  expect(calls).toHaveBeenCalledTimes(1);
+});
+
+it("rejects chart data from a different source or a comparison without two comparable histories", () => {
+  const result = chartComparisonFixture(), comparison = result.comparison;
+  const guard = marketComparisonGuard(baselineId, updateId, "price_chart");
+  expect(guard(result)).toBe(true);
+  for (const before of [{ ...comparison.before, currency: "EUR" }, { ...comparison.before, itad_id: comparison.baseline.selection.run_id }]) {
+    expect(guard({ ...result, comparison: { ...comparison, before } })).toBe(false);
+  }
+  expect(guard({ ...result, comparison: { ...comparison, status: "same_snapshot" } })).toBe(false);
+  expect(guard({ ...result, comparison: { ...comparison, after: comparison.before } })).toBe(false);
+  expect(guard({ ...result, comparison: { ...comparison, status: "incomparable" } })).toBe(false);
+  expect(guard({ ...result, comparison: { ...comparison, status: "missing_history", before: null,
+    figure: null, changes: null, baseline_specification_sha256: null } })).toBe(true);
 });
 
 it("discards a late result after the user changes the baseline", async () => {

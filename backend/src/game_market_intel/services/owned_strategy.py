@@ -28,7 +28,13 @@ from game_market_intel.research_reports.market_price_changes import (
     SavedAnalysisVersion,
     SavedPriceComparison,
     compare_price_history,
+    price_comparison_scope,
     target_history,
+)
+from game_market_intel.research_reports.market_price_chart import (
+    SavedChartComparison,
+    compared_chart,
+    target_price_figure,
 )
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionFactory,
@@ -41,6 +47,7 @@ from game_market_intel.research_reports.product_execution import (
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import fingerprint
+from game_market_intel.research_reports.strategy_history_figures import HistoryFigure
 from game_market_intel.research_reports.strategy_inputs import (
     StrategyRequest,
     build_bundle,
@@ -101,7 +108,16 @@ class StrategyUnitOfWork(Protocol):
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class _OwnedPriceAnalysis:
+    version: SavedAnalysisVersion
+    history: HistorySnapshot | None
+    figure: HistoryFigure | None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class StrategyView:
+    """Owned original and its validated strategy result."""
+
     original: bytes
     saved: SavedResearch | None
     saved_receipt: StrategyReceipt | None
@@ -325,20 +341,58 @@ class OwnedStrategyService:
         baseline: SavedAnalysisRef | str,
         update: SavedAnalysisRef | str,
     ) -> SavedPriceComparison | None:
-        """Read selected runs or the current saved analysis of each selected report."""
+        pair = self._saved_price_pair(owner, baseline, update)
+        if pair is None:
+            return None
+        first, second = pair
+        return compare_price_history(
+            first.version,
+            second.version,
+            first.history,
+            second.history,
+            now=self._clock(),
+        )
+
+    def compare_saved_price_charts(
+        self, owner: UUID, baseline: str, update: str
+    ) -> SavedChartComparison | None:
+        pair = self._saved_price_pair(owner, baseline, update)
+        if pair is None:
+            return None
+        first, second = pair
+        scope = price_comparison_scope(
+            first.version,
+            second.version,
+            first.history,
+            second.history,
+            now=self._clock(),
+        )
+        return compared_chart(scope, first.figure, second.figure)
+
+    def _saved_price_pair(
+        self,
+        owner: UUID,
+        baseline: SavedAnalysisRef | str,
+        update: SavedAnalysisRef | str,
+    ) -> tuple[_OwnedPriceAnalysis, _OwnedPriceAnalysis] | None:
         if baseline == update:
             raise ValueError("Select two distinct saved versions.")
 
         def read_version(
             selection: SavedAnalysisRef | str,
-        ) -> tuple[str, SavedAnalysisVersion | None, HistorySnapshot | None]:
+        ) -> tuple[
+            str,
+            SavedAnalysisVersion | None,
+            HistorySnapshot | None,
+            HistoryFigure | None,
+        ]:
             report = selection if isinstance(selection, str) else selection.report_id
             run = None if isinstance(selection, str) else selection.run_id
             view = self.read(owner, report, run_id=run)
             original = hashlib.sha256(view.original).hexdigest()
             receipt = view.saved_receipt
             if run is None and receipt is None and view.saved is None:
-                return original, None, None
+                return original, None, None, None
             if (
                 view.saved is None
                 or receipt is None
@@ -353,18 +407,26 @@ class OwnedStrategyService:
                 original_sha256=original,
                 artifact_sha256=receipt.artifact_sha256,
             )
-            return original, version, target_history(view.saved)
+            return (
+                original,
+                version,
+                target_history(view.saved),
+                target_price_figure(view.saved),
+            )
 
         left = read_version(baseline)
         right = read_version(update)
         for selection, expected in ((baseline, left), (update, right)):
             if read_version(selection)[:2] != expected[:2]:
                 raise ResearchCostUnavailable()
-        _, first, before = left
-        _, second, after = right
+        _, first, before, old_figure = left
+        _, second, after, new_figure = right
         if first is None or second is None:
             return None
-        return compare_price_history(first, second, before, after, now=self._clock())
+        return (
+            _OwnedPriceAnalysis(first, before, old_figure),
+            _OwnedPriceAnalysis(second, after, new_figure),
+        )
 
     def available_plan(self, owner: UUID) -> StrategyPlan | None:
         with self._factory(owner) as uow:

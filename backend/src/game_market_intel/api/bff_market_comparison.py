@@ -24,6 +24,7 @@ from game_market_intel.authentication.mutation_guard import (
 )
 from game_market_intel.research_reports.market_event_changes import EventComparison
 from game_market_intel.research_reports.market_price_changes import SavedPriceComparison
+from game_market_intel.research_reports.market_price_chart import SavedChartComparison
 from game_market_intel.research_reports.market_selection import (
     MarketObservationOrder,
     SavedMarketSelection,
@@ -60,7 +61,7 @@ def read_market_comparison(
         if strategy is None:
             return safe_report_error(503, "service_unavailable")
         first, second = selection.baseline_id, selection.update_id
-        comparison: EventComparison | SavedPriceComparison | None = None
+        comparison: EventComparison | SavedPriceComparison | SavedChartComparison | None
         state = "ready"
         try:
             if selection.scope == "events":
@@ -74,12 +75,18 @@ def read_market_comparison(
                     check=lambda _: check(),
                 )
             else:
-                comparison = strategy.service.compare_saved_prices(
-                    context.user_id, first, second
-                )
+                if selection.scope == "price_chart":
+                    comparison = strategy.service.compare_saved_price_charts(
+                        context.user_id, first, second
+                    )
+                else:
+                    comparison = strategy.service.compare_saved_prices(
+                        context.user_id, first, second
+                    )
                 if comparison is None:
                     state = "missing_analysis"
         except MarketObservationOrder:
+            comparison = None
             state = "update_not_later"
 
         body = json.dumps(

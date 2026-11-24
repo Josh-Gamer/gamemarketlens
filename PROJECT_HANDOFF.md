@@ -29,7 +29,8 @@ Wikidata have isolated verification evidence. The source matrix also records
 the earlier hosted [Steam age-gate reader and artwork checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow).
 D has offline backend checks for [saved price histories](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories)
 and [reviewed event changes](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports).
-The protected library now compares two selected saved reports in offline tests.
+The library can compare saved prices, the target game’s price chart and reviewed
+events. Its chart links to both selected versions in offline reader checks.
 Durable difference versions, selective refresh and hosted acceptance remain open,
 along with the quality workflow comparison and final dependency review. The
 [orchestration assessment](docs/architecture/research-orchestration.md) recommends

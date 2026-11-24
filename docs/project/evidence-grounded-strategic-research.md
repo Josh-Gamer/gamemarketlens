@@ -5178,8 +5178,15 @@ The preceding observation has its own date and printed precision. Inserting an
 earlier lookback row can shift chart and summary citations without moving any
 point. A new retrieval changes the source, dataset and specification hashes in
 all of these cases. Any reused visual content must cite the selected version.
-These checks cover saved inputs. Publishing and reopening a difference version
-still require the retention decision and an end-to-end check.
+The library’s price chart option returns the later report’s saved figure and
+identifies changes to the axes or points, the dated prices, the preceding
+observation and the source rows. The evidence control opens both versions’
+report links, run IDs, observation windows and snapshot and chart digests.
+Missing or incompatible histories have no comparison figure. Isolated Chrome
+checks covered keyboard evidence navigation and English, simplified Chinese
+and traditional Chinese at 320, 390 and 640 pixels. Publishing and reopening a
+durable difference version still require the retention decision and an
+end-to-end check.
 
 ### Comparing reviewed events in saved reports
 

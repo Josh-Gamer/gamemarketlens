@@ -18,6 +18,7 @@ from game_market_intel.research_reports.market_price_changes import (
     compare_price_history,
     target_history,
 )
+from game_market_intel.research_reports.market_price_chart import compared_chart
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
 from game_market_intel.sources.itad_history import project_history
 from game_market_intel.sources.itad_history_contract import (
@@ -197,6 +198,18 @@ def test_market_binding_uses_provider_identity(
     assert result.status == expected
     if expected == "incomparable":
         assert not result.observations
+        chart = compared_chart(result, None, None)
+        assert chart.figure is None and chart.changes is None
+
+
+def test_chart_with_one_missing_history_preserves_available_provenance() -> None:
+    original = snapshot([])
+    result = compare_price_history(BASELINE, UPDATE, original, None, now=READ_AT)
+    chart = compared_chart(result, None, None)
+    assert chart.status == "missing_history"
+    assert chart.before is not None and chart.before.snapshot_sha256 == original.sha256
+    assert chart.after is None and chart.figure is None and chart.changes is None
+    assert chart.baseline_specification_sha256 is None
 
 
 def test_owned_service_reads_only_requested_versions_and_requires_both_receipts(
@@ -236,7 +249,15 @@ def test_owned_service_reads_only_requested_versions_and_requires_both_receipts(
         service.compare_saved_prices(owner, first.report_id, second.report_id) == reused
     )
     assert selected == [(first.report_id, None), (second.report_id, None)] * 2
-    assert reused.baseline.artifact_sha256 == BASELINE.artifact_sha256
+    selected.clear()
+    chart = service.compare_saved_price_charts(owner, first.report_id, second.report_id)
+    assert chart is not None and chart.figure is not None and chart.changes is not None
+    assert chart.status == "same_snapshot"
+    assert not any(chart.changes.model_dump().values())
+    assert chart.baseline == reused.baseline and chart.update == reused.update
+    assert chart.figure.snapshot_sha256 == history.sha256
+    assert selected == [(first.report_id, None), (second.report_id, None)] * 2
+    assert BASELINE.artifact_sha256 == reused.baseline.artifact_sha256
     assert reused.update.artifact_sha256 == UPDATE.artifact_sha256
     assert reused.baseline.original_sha256 == reused.update.original_sha256
     for field, wrong in (

@@ -58,8 +58,9 @@ export function MarketComparison({ reports, hasMore }: { reports: ReportSummaryP
           </select>
         </label>
         <label>{t("Compare", "比较范围", "比較範圍")}
-          <select value={scope} onChange={event => { clear(); setScope(event.target.value === "events" ? "events" : "prices"); }}>
+          <select value={scope} onChange={event => { clear(); const value = event.target.value; setScope(value === "price_chart" || value === "events" ? value : "prices"); }}>
             <option value="prices">{t("Historical prices", "历史价格", "歷史價格")}</option>
+            <option value="price_chart">{t("Price chart", "价格图表", "價格圖表")}</option>
             <option value="events">{t("Reviewed events", "已审查的事件", "已審查的事件")}</option>
           </select>
         </label>

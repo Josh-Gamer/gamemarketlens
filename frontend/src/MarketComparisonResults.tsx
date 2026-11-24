@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { CompetitionHistory } from "./CompetitionReader";
 import { comparisonLabel } from "./marketComparisonCopy";
-import type { EventCoverage, EventRef, MarketReply, PricePoint, PriceSource } from "./marketComparisonWire";
+import type { ChartResult, EventCoverage, EventRef, MarketReply, PricePoint, PriceSource } from "./marketComparisonWire";
 import { LibraryTime } from "./presentation/ReportTime";
 import type { ReportLanguage } from "./reportLanguage";
 import { strategyText, strategyWord } from "./strategyReaderText";
@@ -29,12 +30,49 @@ function StatementLink({ item, coverage, language }: { item: EventRef; coverage:
     <> · {strategyText(language, "Limited evidence", "证据有限", "證據有限")}</>}</>;
 }
 
+function ComparedChart({ result, language }: { result: ChartResult; language: ReportLanguage }) {
+  const evidence = useRef<HTMLDetailsElement>(null);
+  const prefix = useId();
+  const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
+  const baseline = t("Baseline", "基线报告", "基線報告"), update = t("Later report", "更新报告", "更新報告");
+  const changes = result.changes, figure = result.figure;
+  if (!figure || !changes) return <p role="status">{comparisonLabel(language, result.status)}</p>;
+  const changed = [
+    changes.geometry && t("Chart axes or plotted points", "坐标轴或图上标出的价格点", "座標軸或圖上標出的價格點"),
+    changes.observations && t("Dated prices in the table", "表内的日期或准确价格", "表內的日期或準確價格"),
+    changes.preceding_observation && t("Observation before the window", "观察时段之前的记录", "觀察時段之前的紀錄"),
+    changes.source_rows && t("Source row references", "来源行引用", "來源列引用"),
+  ].filter(Boolean);
+  return <>
+    {result.status === "no_observations" && <p role="status">{comparisonLabel(language, result.status)}</p>}
+    {changed.length > 0 ? <><p>{t("Changes since the baseline", "相对基线报告的变化", "相對基線報告的變化")}</p>
+      <ul>{changed.map(label => <li key={String(label)}>{label}</li>)}</ul></> : result.status !== "no_observations" &&
+      <p role="status">{t("The two saved charts show the same observations and prices.", "两份已保存的图表展示相同的观察记录和价格。", "兩份已儲存的圖表顯示相同的觀察紀錄和價格。")}</p>}
+    <CompetitionHistory figure={figure} language={language} prefix={prefix} onInspect={() => {
+      if (evidence.current) {
+        evidence.current.open = true;
+        evidence.current.querySelector("summary")?.focus();
+      }
+    }} />
+    <details ref={evidence}><summary>{t("Sources for these charts", "两份图表的来源", "兩份圖表的來源")}</summary>
+      {([["before", baseline, result.baseline, result.baseline_specification_sha256], ["after", update, result.update, figure.specification_sha256]] as const)
+        .map(([side, label, version, specification]) => <div key={side}>
+          <PriceWindow label={label} source={result[side]} id={version.selection.report_id} language={language} />
+          <p>{t("Saved analysis", "已保存的分析", "已儲存的分析")} · <code>{version.selection.run_id}</code></p>
+          <p>{t("Price snapshot", "价格快照", "價格快照")} · <code>{result[side]?.snapshot_sha256}</code></p>
+          <p>{t("Chart specification", "图表版本", "圖表版本")} · <code>{specification}</code></p>
+        </div>)}
+    </details>
+  </>;
+}
+
 export function MarketComparisonResults({ reply, language }: { reply: MarketReply; language: ReportLanguage }) {
   const [limit, setLimit] = useState(12);
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const baseline = t("Baseline", "基线报告", "基線報告"), update = t("Later report", "更新报告", "更新報告");
   if (reply.state !== "ready") return <p role="status">{comparisonLabel(language, reply.state)}</p>;
-  const result = reply.comparison;
+  const { comparison: result } = reply;
+  if (result.method === "saved-price-chart-v1") return <ComparedChart result={result} language={language} />;
   if (result.method === "itad-observed-change-log-v1") return <>
     <p role="status">{comparisonLabel(language, result.status)}</p>
     <PriceWindow source={result.before} id={reply.baseline_id} label={baseline} language={language} />

@@ -75,9 +75,10 @@ class ComparisonMemory(ReportMemory):
         )
 
 
+@pytest.mark.parametrize("scope", ["prices", "price_chart"])
 @pytest.mark.parametrize("expire", [False, True])
 def test_normal_saved_read_rechecks_authority_before_release(
-    key: rsa.RSAPrivateKey, expire: bool
+    key: rsa.RSAPrivateKey, scope: str, expire: bool
 ) -> None:
     async def run() -> None:
         memory = ComparisonMemory()
@@ -88,7 +89,7 @@ def test_normal_saved_read_rechecks_authority_before_release(
             memory.allowed.update(ids)
             memory.expire_after_read = expire
             path = BASE + "/" + REPORT + "/market-comparison"
-            body = {"update_id": OTHER, "scope": "prices"}
+            body = {"update_id": OTHER, "scope": scope}
             response = await client.post(
                 path, json=body, headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf}
             )
@@ -110,7 +111,9 @@ def test_normal_saved_read_rechecks_authority_before_release(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("scope", ["prices", "price_chart"])
 def test_selection_is_closed_and_one_foreign_input_withholds_the_result(
+    scope: str,
     key: rsa.RSAPrivateKey,
 ) -> None:
     async def run() -> None:
@@ -121,7 +124,7 @@ def test_selection_is_closed_and_one_foreign_input_withholds_the_result(
             memory.allowed.update(((owner, REPORT), (UUID(int=987654), OTHER)))
             path = BASE + "/" + REPORT + "/market-comparison"
             headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
-            body = {"scope": "prices", "update_id": OTHER}
+            body = {"scope": scope, "update_id": OTHER}
             for wrong in (
                 {"scope": "prices", "update_id": REPORT},
                 {"scope": "new_research", "update_id": OTHER},

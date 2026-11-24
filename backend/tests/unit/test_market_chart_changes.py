@@ -16,7 +16,11 @@ from game_market_intel.research_reports.competition_bundle import (
 from game_market_intel.research_reports.market_price_changes import (
     compare_price_history,
 )
-from game_market_intel.research_reports.strategy_history_figures import history_figure
+from game_market_intel.research_reports.market_price_chart import compared_chart
+from game_market_intel.research_reports.strategy_history_figures import (
+    HistoryFigure,
+    history_figure,
+)
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 
 if TYPE_CHECKING:
@@ -27,7 +31,9 @@ else:
     from tests.unit.test_market_price_changes import BASELINE, READ_AT, UPDATE, snapshot
 
 
-def projected_outputs(saved: HistorySnapshot) -> dict[str, object]:
+def projected_outputs(
+    saved: HistorySnapshot,
+) -> tuple[HistoryFigure, dict[str, object]]:
     subject = SubjectHistory(subject_id="target", snapshot=saved)
     chart = history_figure(
         saved,
@@ -38,7 +44,7 @@ def projected_outputs(saved: HistorySnapshot) -> dict[str, object]:
     assert chart is not None
     evidence = history_evidence(subject)
     summary = json.loads(evidence.statement)
-    return {
+    return chart, {
         "plot": (
             chart.window_start,
             chart.window_end,
@@ -147,7 +153,18 @@ def test_changed_offer_terms_and_chart_dependencies(
         any(p.status == "value_changed" for p in comparison.observations)
         == offer_changed
     )
-    before, after = projected_outputs(first), projected_outputs(second)
+    old_chart, before = projected_outputs(first)
+    new_chart, after = projected_outputs(second)
+    result = compared_chart(comparison, old_chart, new_chart)
+    assert result.figure is new_chart
+    assert result.baseline_specification_sha256 == old_chart.specification_sha256
+    assert result.changes is not None
+    assert result.changes.model_dump() == {
+        "geometry": "plot" in expected,
+        "observations": "observations" in expected,
+        "preceding_observation": "preceding" in expected,
+        "source_rows": "locators" in expected,
+    }
     assert {name for name in before if before[name] != after[name]} == expected | {
         "source_version",
         "dataset",
@@ -163,7 +180,13 @@ def test_chart_window_changes_even_with_identical_in_window_observations() -> No
     first, second = snapshot(rows), snapshot(rows, later=True, request=shifted)
     comparison = compare_price_history(BASELINE, UPDATE, first, second, now=READ_AT)
     assert [p.status for p in comparison.observations] == ["unchanged"]
-    before, after = projected_outputs(first), projected_outputs(second)
+    old_chart, before = projected_outputs(first)
+    new_chart, after = projected_outputs(second)
+    result = compared_chart(comparison, old_chart, new_chart)
+    assert result.changes is not None and result.changes.geometry
+    assert not result.changes.observations
+    with pytest.raises(ValueError, match="does not match"):
+        compared_chart(comparison, new_chart, old_chart)
     assert {name for name in before if before[name] != after[name]} == {
         "plot",
         "summary",

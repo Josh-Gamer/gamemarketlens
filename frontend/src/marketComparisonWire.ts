@@ -1,9 +1,10 @@
 import { keys, reportId, utc, uuid, type Guard } from "./bffWire";
+import { historyFigure, type HistoryFigure } from "./competitionWire";
 import { eventWording } from "./newsWire";
 import type { Wording } from "./strategyWire";
 import { hash, ids, integer, key, list, one } from "./strategyWirePrimitives";
 
-export type MarketScope = "prices" | "events";
+export type MarketScope = "prices" | "events" | "price_chart";
 const priceStates = ["compared", "same_snapshot", "no_observations", "missing_history", "incomparable"] as const;
 const pointStates = ["added", "unchanged", "value_changed", "unknown", "outside_comparison_window"] as const;
 const eventStates = ["compared", "incomparable_scope", "review_unavailable"] as const;
@@ -12,8 +13,15 @@ const statementStates = ["same_statement", "newly_included", "unresolved_match",
 type Money = { amount: string; currency: string; amountInt: number };
 type Observation = { locator: string; deal: { price: Money; regular: Money; cut: number } | null };
 export type PricePoint = { observed_at: string; status: typeof pointStates[number]; before: Observation | null; after: Observation | null };
-export type PriceSource = { snapshot_sha256: string; retrieved_at: string; window_start: string; window_end: string; currency: string; country: string; platform: string; shop: number };
+export type PriceSource = { snapshot_sha256: string; itad_id: string; retrieved_at: string; window_start: string; window_end: string; currency: string; country: string; platform: string; shop: number };
 type PriceResult = { method: "itad-observed-change-log-v1"; status: typeof priceStates[number]; before: PriceSource | null; after: PriceSource | null; observations: PricePoint[] };
+
+type SavedVersion = { selection: { report_id: string; run_id: string }; original_sha256: string; artifact_sha256: string };
+export type ChartResult = {
+  method: "saved-price-chart-v1"; status: typeof priceStates[number]; baseline: SavedVersion; update: SavedVersion;
+  before: PriceSource | null; after: PriceSource | null; baseline_specification_sha256: string | null; figure: HistoryFigure | null;
+  changes: { geometry: boolean; observations: boolean; preceding_observation: boolean; source_rows: boolean } | null;
+};
 
 export type EventRef = { event_id: string; title: Wording; evidence_ids: string[]; review_status: "supported" | "limited" };
 export type ComparedStatement = { status: typeof statementStates[number]; before: EventRef | null; after: EventRef | null };
@@ -21,7 +29,7 @@ type Revision = { kind: "reported_revision" | "reported_plan_date_change"; basel
 export type EventCoverage = { version: { report_id: string; original_sha256: string; events_sha256: string | null }; generated_at: string; review_coverage: "incomplete" | "complete_for_retained_input" | null; state: "reviewed" | "no_usable_news_evidence" | "no_verified_news_identity" | "no_saved_review" };
 type EventResult = { method: "reviewed-target-statements-v1"; status: typeof eventStates[number]; baseline: EventCoverage; update: EventCoverage; statements: ComparedStatement[]; revisions: Revision[] };
 export type MarketReply = { baseline_id: string; update_id: string; scope: MarketScope } & (
-  { state: "ready"; comparison: PriceResult | EventResult } |
+  { state: "ready"; comparison: PriceResult | EventResult | ChartResult } |
   { state: "missing_analysis" | "update_not_later"; comparison: null }
 );
 
@@ -59,6 +67,25 @@ function prices(v: unknown, first: string, second: string): v is PriceResult {
     one(v.status, priceStates) && list(v.observations, pricePoint, 0, 1024) &&
     (v.status === "compared" || v.observations.length === 0);
 }
+function chart(v: unknown, first: string, second: string): v is ChartResult {
+  if (!keys(v, ["method", "baseline", "update", "status", "before", "after", "baseline_specification_sha256", "figure", "changes"]) ||
+    v.method !== "saved-price-chart-v1" || !analysisVersion(v.baseline, first) || !analysisVersion(v.update, second) ||
+    !one(v.status, priceStates) || !(v.before === null || priceSource(v.before)) || !(v.after === null || priceSource(v.after))) return false;
+  if (v.status === "missing_history" || v.status === "incomparable") {
+    return (v.status === "missing_history") === (v.before === null || v.after === null) &&
+      v.figure === null && v.changes === null && v.baseline_specification_sha256 === null;
+  }
+  if (!v.before || !v.after || v.before.itad_id !== v.after.itad_id || v.before.country !== v.after.country ||
+    v.before.currency !== v.after.currency || v.before.platform !== v.after.platform || v.before.shop !== v.after.shop) return false;
+  const sameSnapshot = v.before.snapshot_sha256 === v.after.snapshot_sha256;
+  if ((v.status === "same_snapshot") !== sameSnapshot) return false;
+  return historyFigure(v.figure) && hash(v.baseline_specification_sha256) &&
+    v.figure.snapshot_sha256 === v.after.snapshot_sha256 && v.figure.window_start === v.after.window_start &&
+    v.figure.window_end === v.after.window_end && v.figure.shop === v.after.shop && v.figure.country === v.after.country &&
+    v.figure.currency === v.after.currency && v.figure.platform === v.after.platform &&
+    keys(v.changes, ["geometry", "observations", "preceding_observation", "source_rows"]) &&
+    Object.values(v.changes).every(value => typeof value === "boolean");
+}
 function eventRef(v: unknown): v is EventRef {
   return keys(v, ["event_id", "title", "evidence_ids", "review_status"]) && key(v.event_id) && eventWording(v.title) &&
     ids(v.evidence_ids, 1, 23) && one(v.review_status, ["supported", "limited"]);
@@ -95,9 +122,10 @@ function events(v: unknown, first: string, second: string): v is EventResult {
     oldIds.has(link.baseline_statement) && newIds.has(link.update_prior_statement) && newIds.has(link.update_revising_statement));
 }
 export function marketComparisonGuard(first: string, second: string, scope: MarketScope): Guard<MarketReply> {
+  const readers = { prices, price_chart: chart, events };
   return (v): v is MarketReply => reportId(first) && reportId(second) && first !== second &&
     keys(v, ["baseline_id", "update_id", "scope", "state", "comparison"]) &&
     v.baseline_id === first && v.update_id === second && v.scope === scope &&
-    (v.state === "ready" ? (scope === "prices" ? prices(v.comparison, first, second) : events(v.comparison, first, second)) :
-      v.comparison === null && (v.state === "update_not_later" || scope === "prices" && v.state === "missing_analysis"));
+    (v.state === "ready" ? readers[scope](v.comparison, first, second) :
+      v.comparison === null && (v.state === "update_not_later" || scope !== "events" && v.state === "missing_analysis"));
 }

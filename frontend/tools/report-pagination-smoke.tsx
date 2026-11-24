@@ -11,7 +11,7 @@ import { AppearanceProvider, useAppearance, type Appearance } from "../src/appea
 import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "../src/i18n/InterfaceLanguage";
 import { historyPage, ordinaryRetention, pagedDetail, reportCursor, testRetention } from "../src/test/pagedHistoryFixture";
 import "../src/styles/game-market-lens.css";
-import { baselineId, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "../src/test/marketComparisonFixture";
+import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "../src/test/marketComparisonFixture";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
@@ -47,7 +47,7 @@ class FixtureTransport extends BffTransport {
     } else if (operation === "marketComparison" && mode === "market" && options.body && typeof options.body === "object" &&
       "update_id" in options.body && "scope" in options.body) {
       data = options.id === baselineId && options.body.update_id === updateId ?
-        (options.body.scope === "events" ? eventComparisonFixture() : priceComparisonFixture()) :
+        (options.body.scope === "price_chart" ? chartComparisonFixture() : options.body.scope === "events" ? eventComparisonFixture() : priceComparisonFixture()) :
         { baseline_id: options.id, update_id: options.body.update_id, scope: options.body.scope, state: "update_not_later", comparison: null };
     } else if (operation === "detail") {
       data = retained.find(item => item.summary.report_id === options.id);
