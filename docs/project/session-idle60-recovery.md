@@ -430,5 +430,8 @@ received SQLSTATE 42501. The independent check read its catalog definition
 with the existing grants. A fresh fixture admitted the committed catalog through
 all three application login roles and checked the full and compact fingerprints
 as the restricted password checker. The ordinary and remembered login lifecycle
-then passed on that database. Hosted startup, adoption and browser acceptance
-remain open.
+then passed on that database. The [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+records adoption on November 24. The protected management page reopened and
+completed an authorized financial review after service restoration. This
+existing session did not exercise a new seven-day opt-in or a browser restart.
+Those hosted browser checks remain open.

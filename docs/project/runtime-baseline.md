@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 24, 06:09 UTC.** CI1012 passed on `6627b6a1`. The original Render
+service resumed as `dep-dc2ihujrjlhs73criofg` and readiness returned HTTP 204.
+A separate database connection verified SC68 (`r6hs0099`) after the atomic
+SC66 → SC67 → SC68 migration. It verified the full catalog and the digests of
+114 readable tables. Row permissions excluded 29 tables. Queue revision 108
+restored acceptance and claiming for 20 unfinished tasks, six progressing
+at once, with a maximum wait of 1,800 seconds. Cost execution was enabled.
+The first window lost its connection while fetching the SC67 catalog in one
+response. An independent read verified rollback to SC66 and restoration of
+revision 106. The successful retry fetched the catalog in bounded segments and
+verified the complete byte length and hash before comparing the same catalog
+fingerprint. See [device sessions](session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
+and the [Hollow Knight accounting record](automatic-model-recovery.md#exhausted-checks-and-seven-day-accounting-follow-up).
+
 **November 23, 16:37 UTC.** After CI1008 passed on `88a78b25`, the original
 Render service resumed on that commit as `dep-dc26ld3m8hqs73b93lsg`. Public
 readiness returned HTTP 204 with `no-store`. A separate connection verified SC66

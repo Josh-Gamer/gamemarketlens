@@ -695,9 +695,21 @@ to conservative budget consumption on the original UTC day. The journal keeps
 actual USD and independently verified credits unknown. Isolated PostgreSQL
 checks covered concurrent submissions, cross-account denial, competing dispatch
 and substitution of a later attributable invoice. The SC68 rehearsal preserved
-function owners and grants and rolled back to SC67. The hosted posting and dual
-ledger readback are pending. Until posting is confirmed, the full reserve is
-active and the November 24 09:38 UTC manual checkpoint still applies.
+function owners and grants and rolled back to SC67. After the production
+migration, the operator deposited the approved evidence. A separate connection
+still found USD 0.008 held in both ledgers and zero postings. On November 24 at
+06:11 UTC the financial administrator used the normal management page. Of ten
+reservations, only this search qualified. A fresh connection found one posting,
+one assessment event and one matching financial review decision. The source
+and the original November 23 product charge both showed zero held and USD 0.008
+assessed. Owner and global balances each showed the same transfer. Global
+shared risk fell from USD 0.080 to USD 0.072, leaving USD 3.928 available under
+the USD 4 cap. Recorded spending stayed at USD 0.997768955. The product day
+retained its four paid attempts and zero complete successes. The search ID on
+the original receipt, independently verified credits and actual USD remain
+unknown. The retained candidate shows one credit. The November 24 manual
+checkpoint for this reservation is closed. A future attributable invoice can
+replace its conservative amount through the existing financial review path.
 
 For new searches, a complete, bounded JSON response can retain its top-level
 request ID when result rows or usage cannot be projected. Logs matching still

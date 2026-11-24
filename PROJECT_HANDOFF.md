@@ -11,16 +11,16 @@ cover isolated sign-in, logout, switching accounts, password change, disablement
 and management confirmation expiry. A separate Chrome process-restart check
 passed on loopback. The Alembic successor now has an isolated installation,
 rollback rehearsal and restricted catalog readback. All three application roles
-passed startup admission on the isolated successor. Production adoption and
-hosted browser acceptance remain open.
+passed startup admission on the isolated successor. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records the production migration and service restoration. Hosted sign-in with
+the opt-in selected and a browser restart still await normal-user verification.
 
 The isolated recovery branch at `39bb39b0` covers the selected English edition
 after event-review truncation and a worker process restart with verifiable
 publication inputs. Recovery of a new collection with additional report-only
 fields still awaits a custody decision. The [Tavily liability review](docs/project/automatic-model-recovery.md)
-records the single approved historical disposition and isolated accounting
-checks. Production still holds USD 0.008 pending a separate finance posting
-and independent readback. The manual checkpoint is November 24 at 09:38 UTC.
+records the completed financial disposition and its independent dual-ledger
+readback. The original search ID and actual dollars remain unknown.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
@@ -776,7 +776,7 @@ review output headroom. C's saved Hollow Knight report and its downloaded PDF
 now explain that the independent event review did not run. The source owner
 records the isolated Steam-only replay and the [selected-edition observations](docs/project/report-content-and-source-capabilities.md).
 The [recovery record](docs/project/automatic-model-recovery.md) covers the
-historical Factorio settlement. Production remains on SC66. The original
+historical Factorio settlement. The original
 device-session branch at `58044397` remains intact.
 Ordinary status polling, concurrent renewal and revocation passed targeted
 offline checks.
