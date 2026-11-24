@@ -5168,6 +5168,19 @@ meanings. An added row establishes an additional recorded observation. Neither
 snapshot establishes continuous availability. Subsequent reads check retention
 and reader permissions even when the original collection permit has expired.
 
+Eleven isolated cases compare the library's price differences with the chart
+model shared by Web and PDF and the actual price summary available to synthesis.
+Changing only a regular price or discount changes the offer comparison while
+leaving the plotted prices intact. An interior offer can change the plot without
+changing the extrema. A subpixel change still changes the exact table value.
+Moving the observation window can move the plot even when all its offers match.
+The preceding observation has its own date and printed precision. Inserting an
+earlier lookback row can shift chart and summary citations without moving any
+point. A new retrieval changes the source, dataset and specification hashes in
+all of these cases. Any reused visual content must cite the selected version.
+These checks cover saved inputs. Publishing and reopening a difference version
+still require the retention decision and an end-to-end check.
+
 ### Comparing reviewed events in saved reports
 
 Each side pins its report ID and the hashes of its original and saved event
