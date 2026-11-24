@@ -117,6 +117,7 @@ def admit_administration_principal(
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
         "gml-security-v66-event-source-isolation",
+        "gml-security-v67-device-sessions",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -158,6 +159,7 @@ def admit_administration_principal(
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
         "gml-security-v66-event-source-isolation",
+        "gml-security-v67-device-sessions",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -169,6 +171,7 @@ def admit_administration_principal(
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
         "gml-security-v66-event-source-isolation",
+        "gml-security-v67-device-sessions",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

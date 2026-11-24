@@ -162,6 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v67-device-sessions":
+        from game_market_intel.storage.postgresql import device_session_catalog
+
+        return device_session_catalog.snapshot(connection)
     if revision in {
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
@@ -505,7 +509,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v66-event-source-isolation":
+    if revision == "gml-security-v67-device-sessions":
+        from game_market_intel.storage.postgresql import device_session_catalog
+
+        device_session_catalog.admit_device_session_catalog(connection)
+        return
+    elif revision == "gml-security-v66-event-source-isolation":
         from game_market_intel.storage.postgresql import event_source_isolation_catalog
 
         event_source_isolation_catalog.admit_event_source_isolation_catalog(connection)

@@ -427,4 +427,8 @@ SC66 catalog. An independent read through the restricted password checker
 matched the frozen full and compact catalog fingerprints after commit. Two
 earlier verification queries attempted to execute the marker directly and
 received SQLSTATE 42501. The independent check read its catalog definition
-with the existing grants. Runtime startup and production adoption remain open.
+with the existing grants. A fresh fixture admitted the committed catalog through
+all three application login roles and checked the full and compact fingerprints
+as the restricted password checker. The ordinary and remembered login lifecycle
+then passed on that database. Hosted startup, adoption and browser acceptance
+remain open.

@@ -10,8 +10,9 @@ The [seven-day login checks](docs/project/session-idle60-recovery.md#november-24
 cover isolated sign-in, logout, switching accounts, password change, disablement
 and management confirmation expiry. A separate Chrome process-restart check
 passed on loopback. The Alembic successor now has an isolated installation,
-rollback rehearsal and restricted catalog readback. Runtime startup, production
-adoption and hosted browser acceptance remain open.
+rollback rehearsal and restricted catalog readback. All three application roles
+passed startup admission on the isolated successor. Production adoption and
+hosted browser acceptance remain open.
 
 The isolated recovery branch at `39bb39b0` covers the selected English edition
 after event-review truncation and a worker process restart with verifiable

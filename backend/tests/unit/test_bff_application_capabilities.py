@@ -13,13 +13,17 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 80
+    assert len(profiles) == 81
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
     funding = "gml-security-v62-event-funding"
     assert application_capabilities(funding) == application_capabilities(accounting)
     isolation = "gml-security-v66-event-source-isolation"
+    device = "gml-security-v67-device-sessions"
+    assert application_capabilities(device) == application_capabilities(isolation) | {
+        "device_sessions"
+    }
     budget = "gml-security-v65-saved-review-budget"
     assert application_capabilities(isolation) == application_capabilities(budget)
     saved_review = "gml-security-v64-saved-event-review"
@@ -47,9 +51,11 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         saved_review,
         budget,
         isolation,
+        device,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
+        assert ("device_sessions" in selected) == (profile == device)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

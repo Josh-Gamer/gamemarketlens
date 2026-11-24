@@ -7,12 +7,15 @@ import sys
 from pathlib import Path
 from uuid import UUID
 
+from game_market_intel.api.bff_application_database import admit_application_database
+from game_market_intel.storage.postgresql import device_session_catalog as sc67
 from game_market_intel.storage.postgresql import event_source_isolation_catalog as sc66
-from game_market_intel.storage.postgresql.device_session_components import (
-    install_components,
-)
 from game_market_intel.storage.postgresql.device_session_issuance import (
     DEADLINE_SIGNATURE,
+)
+from game_market_intel.storage.postgresql.device_session_upgrade import install
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    catalog_fingerprint,
 )
 from tools.verification import postgresql_foundation as pg
 from tools.verification.automatic_plan_fixture import prepare
@@ -30,7 +33,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 
 def _install(resources, _output):
-    _, _, url, roles, *_ = resources
+    _, runtime, url, roles, _, checker, _ = resources
     migration = pg.create_postgresql_engine(
         pg._role_specific_url(url, pg._principal(roles, "migration"))
     )
@@ -41,7 +44,8 @@ def _install(resources, _output):
             before = function_inventory(connection)
             connection.rollback()
             with connection.begin() as trial:
-                install_components(connection)
+                install(connection)
+                sc67.admit_device_session_catalog(connection)
                 after = function_inventory(connection)
                 assert after.keys() - before.keys() == {DEADLINE_SIGNATURE}
                 changed = {name for name in before if before[name][0] != after[name][0]}
@@ -60,15 +64,28 @@ def _install(resources, _output):
                     "complete_administration_challenge",
                     "read_administration_access",
                     "request_administration_recovery",
+                    "adopt_password_revalidation",
+                    "expand_password_revalidation",
+                    "adopt_password_absence",
+                    "transition_research_session_policy",
+                    "security_contract_version",
                 }
-                assert len(changed) == 14
+                assert len(changed) == 19
                 assert all(after[name][1:] == row[1:] for name, row in before.items())
                 trial.rollback()
             assert function_inventory(connection) == before
             sc66.admit_event_source_isolation_catalog(connection)
             connection.rollback()
-            with connection.begin():
-                install_components(connection)
+            pg._run_alembic(connection, "upgrade", sc67.REVISION)
+        with checker.connect() as connection:
+            sc67.admit_device_session_catalog(connection)
+            assert catalog_fingerprint(sc67.snapshot(connection)) == sc67.FULL_SHA256
+        for category, engine in (
+            ("authenticated", runtime.authenticated_engine),
+            ("auth", runtime.auth_engine),
+            ("pre_auth", runtime.pre_auth_engine),
+        ):
+            assert admit_application_database(engine, category) == sc67.CONTRACT
     finally:
         migration.dispose()
 

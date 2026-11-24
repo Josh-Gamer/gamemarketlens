@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v66-event-source-isolation":
+    if profile == "gml-security-v67-device-sessions":
+        from game_market_intel.storage.postgresql import device_session_catalog
+
+        device_session_catalog.admit_device_session_catalog(connection)
+    elif profile == "gml-security-v66-event-source-isolation":
         from game_market_intel.storage.postgresql import event_source_isolation_catalog
 
         event_source_isolation_catalog.admit_event_source_isolation_catalog(connection)
