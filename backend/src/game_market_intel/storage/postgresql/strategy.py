@@ -216,6 +216,34 @@ class PostgresqlStrategyRepository:
             raise ResearchCostUnavailable()
         return bytes(raw), now
 
+    def site_check_command(
+        self,
+        attempt: UUID,
+        action: str,
+        binding: bytes | None = None,
+        reason: str | None = None,
+        receipt: bytes | None = None,
+    ) -> dict[str, object]:
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        reply = self._session.scalar(
+            text(
+                "SELECT gmi.request_site_check("
+                ":owner,:attempt,:action,:binding,:reason,:receipt)"
+            ),
+            dict(
+                owner=self._owner,
+                attempt=attempt,
+                action=action,
+                binding=binding,
+                reason=reason,
+                receipt=receipt,
+            ),
+        )
+        if not isinstance(reply, dict):
+            raise ValueError("Missing official-site checkpoint response.")
+        return reply
+
     def capture_automatic_news_input(
         self, execution: AutomaticResearchPlan
     ) -> dict[str, object]:

@@ -42,6 +42,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         official_site_catalog,
         password_probe_catalog,
         report_stage_recovery_catalog,
+        request_site_catalog,
         root_wait_catalog,
         saved_event_review_catalog,
         saved_read_lock_catalog,
@@ -61,7 +62,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == verified_site_catalog.CONTRACT:
+    if profile == request_site_catalog.CONTRACT:
+        request_site_catalog.admit_catalog(connection)
+    elif profile == verified_site_catalog.CONTRACT:
         verified_site_catalog.admit_catalog(connection)
     elif profile == report_stage_recovery_catalog.CONTRACT:
         report_stage_recovery_catalog.admit_catalog(connection)

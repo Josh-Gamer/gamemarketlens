@@ -20,6 +20,9 @@ from game_market_intel.storage.postgresql.daily_product_admission import (
     admit_product_transaction,
 )
 from game_market_intel.storage.postgresql.report_stage_recovery_catalog import CONTRACT
+from game_market_intel.storage.postgresql.request_site_schema import (
+    CONTRACT as REQUEST_SITE_CONTRACT,
+)
 from game_market_intel.storage.postgresql.verified_site_catalog import (
     CONTRACT as VERIFIED_SITE_CONTRACT,
 )
@@ -51,6 +54,7 @@ class PostgresqlModelExecutionRepository:
             if admit_product_transaction(self._session) not in (
                 CONTRACT,
                 VERIFIED_SITE_CONTRACT,
+                REQUEST_SITE_CONTRACT,
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

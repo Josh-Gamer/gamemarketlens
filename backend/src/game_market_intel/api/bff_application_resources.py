@@ -99,6 +99,7 @@ from game_market_intel.services.joint_steam_supplement import (
 from game_market_intel.services.official_web_accounting_handoff import (
     OfficialWebReceiptReader,
 )
+from game_market_intel.services.owned_official_site import SiteObserver
 from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
@@ -272,6 +273,7 @@ class BffApplicationFactories:
     news_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
     gamalytic_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
     official_web_transport: Callable[[], httpx.AsyncBaseTransport] | None = None
+    official_site_observer: SiteObserver | None = None
     official_web_receipts: OfficialWebReceiptReader | None = None
     private_visual_transport: Callable[[], httpx.BaseTransport | None] = lambda: None
     presentation_assets: IgdbPresentationAssets | None = None
@@ -1020,6 +1022,10 @@ class BffApplicationResources:
                         commercial_enabled=self._commercial_product_schema,
                         official_web_enabled=self._official_web_product_schema,
                         accounting_wait_enabled=self._web_wait_store is not None,
+                        request_site_refresh=(
+                            len(profiles) == 1
+                            and "request_site_refresh" in capabilities
+                        ),
                         interrupted_event_review=(
                             len(profiles) == 1
                             and "interrupted_event_review" in capabilities

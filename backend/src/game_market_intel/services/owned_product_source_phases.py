@@ -55,11 +55,16 @@ class OwnedProductSourcePhases:
         *,
         commercial: OwnedCommercialPhase | None = None,
         interrupted_event_review: bool = False,
+        refresh_site: Callable[
+            [ProductJobClaim, ProductPhaseProgress, Callable[[], None]], Awaitable[None]
+        ]
+        | None = None,
     ) -> None:
         self._phases, self._competition = phases, competition
         self._news, self._executor = news, executor
         self._commercial = commercial
         self._interrupted_event_review = interrupted_event_review
+        self._refresh_site = refresh_site
 
     async def execute(
         self,
@@ -251,6 +256,12 @@ class OwnedProductSourcePhases:
                     and generated != (saved.report_id, saved.content_sha256)
                 ):
                     raise PersistenceConflictError()
+                web = execution.policy.official_web
+                if web is not None and web.origin_refresh:
+                    if self._refresh_site is None:
+                        raise PersistenceConflictError()
+                    await self._refresh_site(claim, latest, active)
+                    active()
                 after = await self._executor.run(
                     lambda: self._phases.advance(claim, latest, "research")
                 )

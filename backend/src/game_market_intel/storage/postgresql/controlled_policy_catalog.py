@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v70-verified-official-sites":
+    if profile == "gml-security-v71-request-site-refresh":
+        from game_market_intel.storage.postgresql import request_site_catalog
+
+        request_site_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v70-verified-official-sites":
         from game_market_intel.storage.postgresql import verified_site_catalog
 
         verified_site_catalog.admit_catalog(connection)

@@ -97,6 +97,7 @@ def expand_password_revalidation(
         "gml-security-v68-historical-search",
         "gml-security-v69-report-stage-recovery",
         "gml-security-v70-verified-official-sites",
+        "gml-security-v71-request-site-refresh",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

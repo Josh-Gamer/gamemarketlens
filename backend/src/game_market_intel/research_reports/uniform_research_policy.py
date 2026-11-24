@@ -20,6 +20,7 @@ from game_market_intel.research_reports.automatic_product_budget import (
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.official_site_verification import (
+    ReviewedGamePage,
     VerifiedOfficialSite,
 )
 from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
@@ -48,6 +49,8 @@ from game_market_intel.research_reports.strategy_wait_budget import (
 from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUse
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 from game_market_intel.sources.itad_projection import Closed
+from game_market_intel.sources.official_site_metadata import official_host
+from game_market_intel.sources.official_web_request import web_host
 
 
 class CollectionPermission(Closed):
@@ -177,6 +180,48 @@ class UniformGamalyticPolicy(Closed):
         return 1 + self.maximum_comparison_details
 
 
+class LicensedSite(Closed):
+    host: str
+    permission: CollectionPermission
+
+    _host = field_validator("host")(web_host)
+
+    def covers_page_use(self, page: CollectionPermission) -> bool:
+        rights = self.permission
+        return (
+            rights.synthetic == page.synthetic
+            and rights.model_text
+            and rights.display
+            and rights.export
+            and (not page.model_metrics or rights.model_metrics)
+            and (
+                rights.retention_until is None
+                or (
+                    page.retention_until is not None
+                    and page.retention_until <= rights.retention_until
+                )
+            )
+        )
+
+
+class OfficialSiteRefresh(Closed):
+    """A reviewed game page and the site's separate permission for its uses."""
+
+    subject: ReviewedGamePage
+    site_grant: LicensedSite
+
+    @model_validator(mode="after")
+    def same_site(self) -> Self:
+        if (
+            official_host(self.subject.final_url) != self.site_grant.host
+            or self.subject.synthetic != self.site_grant.permission.synthetic
+            or (self.subject.identity_stream == "wikidata")
+            != self.subject.provider_source_id.startswith("Q")
+        ):
+            raise ValueError("Site refresh requires a matching game, host and license.")
+        return self
+
+
 class UniformOfficialWebPolicy(Closed):
     """Target-only discovery/extraction with independent, optional page rights.
 
@@ -194,6 +239,9 @@ class UniformOfficialWebPolicy(Closed):
     host_sources: (
         Literal["selected-game-official-sites-v2", "verified-official-sites-v3"] | None
     ) = Field(default=None, exclude_if=lambda value: value is None)
+    origin_refresh: tuple[OfficialSiteRefresh, ...] = Field(
+        default=(), max_length=32, exclude_if=lambda value: not value
+    )
     origin_verifications: tuple[VerifiedOfficialSite, ...] = Field(
         default=(), max_length=32, exclude_if=lambda value: not value
     )
@@ -208,6 +256,32 @@ class UniformOfficialWebPolicy(Closed):
     @model_validator(mode="after")
     def same_supplier_account(self) -> Self:
         search, extract = self.search_quote, self.extract_quote
+        if self.origin_refresh:
+            page = self.page_permission
+            if (
+                self.host_sources != "verified-official-sites-v3"
+                or page is None
+                or not (page.model_text and page.display and page.export)
+                or any(
+                    not target.site_grant.covers_page_use(page)
+                    for target in self.origin_refresh
+                )
+                or len(
+                    {
+                        (
+                            r.subject.identity_stream,
+                            r.subject.provider_source_id,
+                            r.subject.final_url,
+                        )
+                        for r in self.origin_refresh
+                    }
+                )
+                != len(self.origin_refresh)
+            ):
+                raise ValueError(
+                    "Site refresh requires distinct reviewed targets "
+                    "and current page rights."
+                )
         if self.origin_verifications:
             page = self.page_permission
             if (

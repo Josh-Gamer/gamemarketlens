@@ -135,6 +135,7 @@ def case(
     accounting_wait: bool = False,
     selected_sites: bool = False,
     origin_verifications: tuple[dict[str, Any], ...] | None = None,
+    origin_refresh: tuple[dict[str, Any], ...] = (),
     fund_events: bool = False,
     saved_original: bytes | None = None,
 ) -> Case:
@@ -146,6 +147,8 @@ def case(
     if origin_verifications is not None:
         data["official_web"]["host_sources"] = "verified-official-sites-v3"
         data["official_web"]["origin_verifications"] = origin_verifications
+    if origin_refresh:
+        data["official_web"]["origin_refresh"] = origin_refresh
     if fund_events:
         data["official_web"]["event_model_funding"] = "full-source-reservation-v1"
     if accounting_wait:

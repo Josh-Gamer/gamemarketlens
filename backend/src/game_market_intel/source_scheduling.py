@@ -14,7 +14,14 @@ from typing import Literal, get_args
 from uuid import UUID
 
 type SourceProvider = Literal[
-    "igdb", "wikidata", "steam", "opencritic", "itad", "gamalytic", "tavily"
+    "igdb",
+    "wikidata",
+    "steam",
+    "opencritic",
+    "itad",
+    "gamalytic",
+    "tavily",
+    "official_site",
 ]
 type SourcePurpose = Literal["search", "prepare", "report"]
 type SourceWaitReason = Literal[

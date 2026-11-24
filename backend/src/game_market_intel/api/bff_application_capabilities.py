@@ -38,6 +38,7 @@ ApplicationCapability = Literal[
     "saved_event_review",
     "device_sessions",
     "interrupted_event_review",
+    "request_site_refresh",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -127,6 +128,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v68-historical-search", ()),
     ("gml-security-v69-report-stage-recovery", ("interrupted_event_review",)),
     ("gml-security-v70-verified-official-sites", ()),
+    ("gml-security-v71-request-site-refresh", ("request_site_refresh",)),
 )
 
 

@@ -40,6 +40,15 @@ class DeclaredGameSite(Closed):
     _utc = field_validator("observed_at")(utc)
 
 
+class ReviewedGamePage(Closed):
+    identity_stream: Literal["steam_store", "igdb", "wikidata"]
+    provider_source_id: str = Field(pattern=r"^Q?[1-9][0-9]{0,15}$")
+    final_url: str = Field(min_length=1, max_length=2048)
+    page_sha256: Hash
+    subject_evidence_sha256: Hash
+    synthetic: bool
+
+
 class RequestSiteCheck(Closed):
     owner_user_id: UUID
     attempt_id: UUID

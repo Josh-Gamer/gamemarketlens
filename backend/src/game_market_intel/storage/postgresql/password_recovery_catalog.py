@@ -165,6 +165,7 @@ def password_catalog_snapshot(
     if revision in {
         "gml-security-v69-report-stage-recovery",
         "gml-security-v70-verified-official-sites",
+        "gml-security-v71-request-site-refresh",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -519,6 +520,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v71-request-site-refresh":
+        from game_market_intel.storage.postgresql import request_site_catalog
+
+        request_site_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v70-verified-official-sites":
         from game_market_intel.storage.postgresql import verified_site_catalog
 

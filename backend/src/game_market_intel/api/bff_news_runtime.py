@@ -25,6 +25,7 @@ from game_market_intel.services.owned_event_accounting_wait import (
     OwnedEventAccountingWait,
 )
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
+from game_market_intel.services.owned_official_site import OwnedOfficialSite, observe
 from game_market_intel.services.owned_official_web_phase import OwnedOfficialWebPhase
 from game_market_intel.services.owned_product_completion import (
     OwnedProductCompletionService,
@@ -61,6 +62,7 @@ def build_news_report_phases(
     official_web_enabled: bool = False,
     accounting_wait_enabled: bool = False,
     interrupted_event_review: bool = False,
+    request_site_refresh: bool = False,
     on_change: Callable[[], None],
 ) -> OwnedProductReportPhases | None:
     controlled = config.controlled_research
@@ -143,6 +145,14 @@ def build_news_report_phases(
             else None
         ),
     )
+    observer = (
+        factories.official_site_observer if factories.joint_synthetic else observe
+    )
+    origin = (
+        OwnedOfficialSite(factory, executor, gate, factories.utc_clock, observer)
+        if request_site_refresh and official_web_enabled and observer is not None
+        else None
+    )
     sources = OwnedProductSourcePhases(
         jobs.phases,
         competition,
@@ -150,6 +160,7 @@ def build_news_report_phases(
         executor,
         commercial=commercial,
         interrupted_event_review=interrupted_event_review,
+        refresh_site=origin.run if origin is not None else None,
     )
     return OwnedProductReportPhases(
         jobs.phases, sources, competition, completion, executor
