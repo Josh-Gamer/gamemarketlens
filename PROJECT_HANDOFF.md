@@ -31,7 +31,9 @@ D has offline backend checks for [saved price histories](docs/project/evidence-g
 and [reviewed event changes](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports).
 The protected library now compares two selected saved reports in offline tests.
 Durable difference versions, selective refresh and hosted acceptance remain open,
-along with the quality workflow comparison and final architecture and dependency reviews.
+along with the quality workflow comparison and final dependency review. The
+[orchestration assessment](docs/architecture/research-orchestration.md) recommends
+making recovery transitions explicit in the existing stack.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

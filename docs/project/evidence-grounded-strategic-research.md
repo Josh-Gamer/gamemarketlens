@@ -5222,6 +5222,54 @@ linked later adoption. It is not the current production schema or activation
 state. E still needs separately authorized real inputs, rights, costs and users;
 synthetic two-role fixtures are not live multi-agent or strategic-quality proof.
 
+### Preparing the later finite strategic pilot (E)
+
+**Proposed question.** Which parts of Celeste's precision platforming and player
+friction have evidence in comparable games, and which comparisons survive
+differences in genre, platform, observation period and audience? The saved
+reports already identify Jump King, Momodora: Reverie Under the Moonlight and
+Hue as experience references. Use Jump King to test precision and recovery
+after a missed jump, Momodora to test the effect of combat and exploration on
+comparability, and Hue to separate puzzle solving from movement difficulty.
+These are questions for the pilot. A shared genre or recommendation alone
+cannot establish competition, market share or overlap between players.
+
+Before submission, verify the four game identities and source-use permissions,
+account eligibility and storage, the current release and live per-stage quote.
+Select one common region, currency, platform and comparable edition. Record
+both price-history windows, the time axis of the event analysis, and provider
+coverage of commercial estimates. Where an as-of date, currency, denominator
+or comparable period is absent, label that comparison accordingly. Confirm
+that source rights cover each proposed excerpt's retention, model use and both
+reading surfaces. An earlier site's permission does not transfer to another.
+
+**Minimum later approval.** One normal submission by one eligible account for
+Celeste plus the three named references, one original and one selected Simplified
+Chinese reading edition, up to three hours. Under the seven-call plan with
+the 16,384-token event review, the proposed ceiling is USD 1.704764 including
+USD 0.016 for Tavily, at most 61 content requests, 19 image requests, 12
+saved reads and three PDF exports. Confirm that the *actual* plan for these
+subjects fits all caps before submission. A new website probe, additional
+language, revision branch or workflow selected by the quality comparison can
+change the quote. Freeze and approve the applicable replacement envelope first.
+No funding or sample from the preceding acceptances is reserved for E.
+The [source inventory](report-content-and-source-capabilities.md#combined-c-plan-and-fee-audit--november2)
+and [event review cost calculation](report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending)
+explain the request and fee ceilings.
+
+**Release and acceptance.** Use the chosen, deployed quality workflow and its
+validated account, cost and recovery controls. Stop new dispatch on loss of
+permission or execution authority, insufficient remaining budget or time,
+unresolvable identity, or uncertain dispatch. Reconcile prior charges and
+preserve valid saved units. Reopen from the library. In the original and
+selected edition, verify each peer's inclusion rationale, price window and
+commercial metric against its saved evidence. Trace a dated event, strategic
+conclusion, contrary evidence and chart to the same permissible evidence in
+the Web reader and an actual PDF. Check the result text, omissions, charts,
+saved versions, attempt count, complete-success count and fee totals separately.
+Record any missing source or failed criterion. The pilot still requires a
+fresh one-sample decision after its exact plan is known.
+
 ### Quality workflow comparison baseline
 
 At `f00348aa`, the translated joint core has five planned model roles. C adds

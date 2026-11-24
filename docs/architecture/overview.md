@@ -153,6 +153,10 @@ adds finite brand/font/static graph validation and an independently authorized,
 owner-bound no-store report-image bridge. It grants no manual deploy/restart,
 Blueprint mutation or production image access.
 
+## Research workflow design
+
+The [orchestration assessment](research-orchestration.md) compares the current scheduler, explicit transitions in the existing stack and LangGraph against six GML recovery decisions. It recommends explicit transitions and defines an offline test before changing dispatch.
+
 ## Supersession and preserved reference
 
 The earlier architecture mixed adopted structures, proposals and execution logs. Its exact source survives in [bounded original volumes](../archive/pre-reorganization-2026-09-25/architecture/README.md). Statements such as uncomposed PostgreSQL, future BFF and Free-host preparation describe their original checkpoints. The current structural owners above and dated runtime baseline supersede those current-status interpretations only; unique contract/security/data requirements remain in the detailed contracts and [responsibility register](../project/responsibilities.md).
