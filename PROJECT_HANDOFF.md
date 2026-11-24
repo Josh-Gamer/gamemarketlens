@@ -6,14 +6,11 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-The [seven-day login checks](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
-cover isolated sign-in, logout, switching accounts, password change, disablement
-and management confirmation expiry. A separate Chrome process-restart check
-passed on loopback. The Alembic successor now has an isolated installation,
-rollback rehearsal and restricted catalog readback. All three application roles
-passed startup admission on the isolated successor. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records the production migration and service restoration. Hosted sign-in with
-the opt-in selected and a browser restart still await normal-user verification.
+B selected the seven-day sign-in and confirmed that reopening the ordinary
+Chrome profile returned to B's library. The [session checks](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
+distinguish the hosted user path from the isolated expiry and revocation
+checks. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records the production migration and device sign-in setting.
 
 The isolated recovery branch at `39bb39b0` covers the selected English edition
 after event-review truncation and a worker process restart with verifiable

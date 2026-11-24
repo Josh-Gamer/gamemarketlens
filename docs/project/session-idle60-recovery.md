@@ -432,6 +432,10 @@ all three application login roles and checked the full and compact fingerprints
 as the restricted password checker. The ordinary and remembered login lifecycle
 then passed on that database. The [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
 records adoption on November 24. The protected management page reopened and
-completed an authorized financial review after service restoration. This
-existing session did not exercise a new seven-day opt-in or a browser restart.
-Those hosted browser checks remain open.
+completed an authorized financial review after service restoration. When B first
+tried ordinary sign-in, the hosted form had no device choice. After the
+runtime setting was applied, a fresh signed-out browser showed an unchecked
+choice immediately above Sign in. Going from the library through the account
+menu also opened that form. The checkbox could be selected and cleared.
+B then selected the option and reported reaching B's own library after closing
+and reopening the ordinary Chrome profile. This restart was user-observed.

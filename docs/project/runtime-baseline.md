@@ -4,7 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 24, 06:09 UTC.** CI1012 passed on `6627b6a1`. The original Render
+**November 24, 06:21 UTC.** The original Render service enabled
+`GMI_BFF_DEVICE_LOGIN_ENABLED=true` on the existing `6627b6a1` build.
+Deployment `dep-dc2ipavlk1mc73a4817g` went live and `/health/ready` returned
+204. The signed-out production login page then offered the seven-day choice,
+initially unchecked. Before this setting was present, the same page offered
+only ordinary sign-in even though SC68 was installed. See the [session acceptance
+record](session-idle60-recovery.md#november-24-isolated-seven-day-login-checks).
+
+**November 24, 06:09 UTC.** CI1012 passed on commit `6627b6a1`. The original Render
 service resumed as `dep-dc2ihujrjlhs73criofg` and readiness returned HTTP 204.
 A separate database connection verified SC68 (`r6hs0099`) after the atomic
 SC66 → SC67 → SC68 migration. It verified the full catalog and the digests of
