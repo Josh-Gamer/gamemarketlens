@@ -21,15 +21,14 @@ The [Tavily liability review](docs/project/automatic-model-recovery.md)
 records the completed financial disposition. The original search ID and actual
 dollars remain unknown.
 
-Official-site work now covers verification of HTTP declarations from Steam,
-IGDB, and Wikidata in isolation. The [capability matrix](docs/project/report-content-and-source-capabilities.md#capability-to-report-matrix)
-records the Stardew Valley certificate and subject check, the SC70 rehearsal,
-and the SC71 normal-worker exercise. A saved original with a single HTTP
-declaration reached event review using a fresh, request-bound HTTPS receipt.
-The combined SC69–SC71 migration was rolled back and committed in isolation,
-with all 144 predecessor tables preserved. The formal site rule and one C
-Stardew Valley sample are approved. Production adoption and hosted acceptance
-remain open.
+SC71 and the uniform rule for licensed official-site checks are active. The
+[Stardew Valley acceptance](docs/project/report-content-and-source-capabilities.md#november-24-stardew-valley-official-site)
+records two reviewed English citations traced from the saved Web and PDF
+reports. Steam supplied the HTTP declaration in this hosted sample. IGDB and
+Wikidata have isolated verification evidence. The source matrix also records
+the earlier hosted [Steam age-gate reader and artwork checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow).
+On-demand market changes, the quality workflow comparison and the final
+architecture and dependency reviews remain open.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

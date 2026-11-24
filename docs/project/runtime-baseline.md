@@ -4,7 +4,25 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 24, 15:40 UTC.** SC69 (`r6rr0100`) is active on the original
+**November 24, 18:40 UTC.** The original Render service resumed on
+`17d2c3b2` as `dep-dc2tis17lnhs73femh20` and readiness returned HTTP 204.
+CI1023 passed after two tests were updated to include SC71 in the existing
+news and official-web capability profiles. The SC69 → SC70 → SC71 migration
+committed in one transaction. A separate connection verified SC71
+(`r6of0102`), the full catalog, matching digests for 115 previously readable
+tables, and an empty request-site journal. Row permissions excluded 29 other
+tables from the digest comparison. A separate read verified continuing
+policy revision 38 for all admitted accounts. For Steam app 413150 it may
+check robots once and read the exact licensed HTTPS page once when necessary
+to verify the saved game's HTTP website declaration. Queue revision 112
+restored acceptance and claiming. Capacity was 20 unfinished jobs, with up
+to six progressing at once and a 30-minute maximum wait. Three model permits were available. At
+restoration the operator read showed zero active executions and the same
+spending (USD 0.997768955), held risk (USD 0.072) and conservative spending
+(USD 0.064) as preflight. The [source capability matrix](report-content-and-source-capabilities.md#capability-to-report-matrix)
+records the separate hosted acceptance.
+
+**November 24, 15:40 UTC.** SC69 (`r6rr0100`) was active on the original
 service. CI1019 passed on `a6aedf49` after the large-input regression test
 was corrected to distinguish a settled, truncated event review from unknown
 usage. A separate read-only connection verified both catalog fingerprints,
