@@ -4,7 +4,25 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 24, 06:21 UTC.** The original Render service enabled
+**November 24, 15:40 UTC.** SC69 (`r6rr0100`) is active on the original
+service. CI1019 passed on `a6aedf49` after the large-input regression test
+was corrected to distinguish a settled, truncated event review from unknown
+usage. A separate read-only connection verified both catalog fingerprints,
+the retained data in all 114 previously readable tables, the new column's
+initial value on existing executions and the empty temporary-input table.
+Row permissions excluded 29 other tables from the data comparison.
+Render resumed as `dep-dc2qsvuc6qcc73fqhhig` and readiness returned HTTP
+204. Queue revision 110 restored acceptance and claiming for 20 unfinished
+tasks, six progressing at once and a maximum wait of 1,800 seconds. Cost
+execution was enabled with three concurrent permits and zero active executions.
+The independent operator read matched preflight spending (USD 0.997768955),
+held risk (USD 0.072) and assessed spending (USD 0.064). C reopened the saved
+OpenTTD report in English from the production library. Its executive summary
+and reviewed events loaded and the original PDF download became available.
+The [worker restart and language recovery checks](automatic-model-recovery.md#sc69-report-recovery-and-selected-language-in-isolation)
+used simulated calls in isolation.
+
+**November 24, 06:21 UTC.** The existing Render service enabled
 `GMI_BFF_DEVICE_LOGIN_ENABLED=true` on the existing `6627b6a1` build.
 Deployment `dep-dc2ipavlk1mc73a4817g` went live and `/health/ready` returned
 204. The signed-out production login page then offered the seven-day choice,

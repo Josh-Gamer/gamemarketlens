@@ -14,9 +14,10 @@ records the production migration and device sign-in setting.
 
 The [SC69 recovery checks](docs/project/automatic-model-recovery.md#sc69-report-recovery-and-selected-language-in-isolation)
 cover a worker restart before the original is saved and recovery of the selected
-language after a truncated event review. Production use of the temporary
-material, original reservation handoff and selected-language continuation was
-approved on November 24. The migration and hosted readback remain pending. The [Tavily liability review](docs/project/automatic-model-recovery.md)
+language after a truncated event review. SC69 has been adopted. The
+[production readback](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records service restoration, retained rows, fees and C reopening OpenTTD.
+The [Tavily liability review](docs/project/automatic-model-recovery.md)
 records the completed financial disposition. The original search ID and actual
 dollars remain unknown.
 
