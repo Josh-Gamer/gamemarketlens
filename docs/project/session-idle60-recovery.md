@@ -418,4 +418,13 @@ candidate in the fixture. A separate read found that the password function
 owner could call the helper, with zero public or runtime-group access and
 zero temporary schema creation grants remaining. Readback SHA-256
 `825f74961d7dcaf598fc396911d07cfdf4d738ab547bb5c176ccb7a1814928d0`.
-The first fixture lacked the reader test input and stopped before installation.
+The first fixture stopped before installation because it lacked the reader test input.
+
+The isolated SC66 successor `r6ds0098` installed through Alembic on PostgreSQL
+18.7. Its 19 changed function definitions include the 14 above, four existing
+version guards and the contract marker. The rollback rehearsal reproduced the
+SC66 catalog. An independent read through the restricted password checker
+matched the frozen full and compact catalog fingerprints after commit. Two
+earlier verification queries attempted to execute the marker directly and
+received SQLSTATE 42501. The independent check read its catalog definition
+with the existing grants. Runtime startup and production adoption remain open.

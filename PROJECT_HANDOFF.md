@@ -9,14 +9,16 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 The [seven-day login checks](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
 cover isolated sign-in, logout, switching accounts, password change, disablement
 and management confirmation expiry. A separate Chrome process-restart check
-passed on loopback. Production adoption and hosted browser acceptance remain open.
+passed on loopback. The Alembic successor now has an isolated installation,
+rollback rehearsal and restricted catalog readback. Runtime startup, production
+adoption and hosted browser acceptance remain open.
 
 The isolated recovery branch at `39bb39b0` covers the selected English edition
 after event-review truncation and a worker process restart with verifiable
 publication inputs. Recovery of a new collection with additional report-only
-fields still awaits a custody decision. At 03:41 UTC on November 24, the
-Hollow Knight Tavily reservation remained USD 0.008 and actual cost was
-unknown. Its next manual review is planned for 09:38 UTC.
+fields still awaits a custody decision. The [Tavily liability review](docs/project/automatic-model-recovery.md)
+found a candidate supplier log. The USD 0.008 hold is open and the next
+manual review is November 24 at 09:38 UTC.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

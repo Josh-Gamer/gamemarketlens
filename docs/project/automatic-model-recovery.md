@@ -676,8 +676,12 @@ without repeating extraction or charging twice.
 read of the closed request `51f041fc-ece2-4dd6-853b-095b64a488ea` found the
 USD 0.008 Tavily reservation in both the original source record and product
 ledger. Actual dollars were unknown, assessed spending was zero and there was
-no matched log. The SC66 administration inventory supplies no next-review
-timestamp for this source item. The next planned manual ledger check is
-03:38 UTC on November 24 (11:38 Beijing). Check for a matched receipt, an
-attributable invoice or an audited disposition. An absent receipt leaves the
-liability open. Final disposition is pending.
+no matched log. The November 24 03:41 UTC read found the same single hold.
+At 04:15 UTC, Tavily's authenticated Logs API returned two search rows for the
+original key and UTC dispatch day. One matched the dashboard entry at
+09:53:38.566 UTC on November 23, with basic search and one credit. Its search
+ID differed from the ID of the Logs lookup. GML recorded an invalid original
+supplier ID. The supplier row supplied neither a response digest nor a client
+correlation ID. The full original reserve remains active and actual dollars
+remain unknown. The next manual review is November 24 at 09:38 UTC. Check for
+an attributable receipt or invoice and the existing audited disposition path.
