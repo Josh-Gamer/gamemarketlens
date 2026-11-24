@@ -3,8 +3,12 @@
 from collections.abc import Callable
 from functools import partial
 
-from game_market_intel.storage.postgresql.official_site_policy import POLICY_PATH
+from game_market_intel.storage.postgresql.official_site_policy import (
+    POLICY_PATH,
+    saved_input,
+)
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.saved_original_handoff import resumable
 
 # Static PL/pgSQL fragments transform exact installed function bodies.
 # ruff: noqa: E501
@@ -105,6 +109,11 @@ def scoped_call(previous: str, clock: str) -> str:
     return replace_once(previous, call + POLICY_PATH + ")", call + mode + ")")
 
 
+def publication_input(previous: str) -> str:
+    # The two publication readers still contain the earlier source selector.
+    return scoped_call(saved_input(previous), clock="started")
+
+
 def derive(previous: str) -> str:
     previous = replace_once(
         previous,
@@ -166,6 +175,7 @@ def derive(previous: str) -> str:
 
 
 TRANSFORMS: dict[str, Callable[[str], str]] = {
+    "product_job_resumable(gmi.product_jobs)": resumable,
     "official_web_policy_reservations(jsonb)": reservations,
     "joint_source_command_before_trial(uuid,uuid,text,uuid,text,uuid,uuid,text,text,integer)": source_ready,
     "derive_selected_site_search(bytea,timestamp with time zone,jsonb)": derive,
@@ -178,4 +188,6 @@ TRANSFORMS: dict[str, Callable[[str], str]] = {
     "read_event_accounting_input_internal(uuid,uuid,integer)": partial(
         scoped_call, clock="started"
     ),
+    "read_completed_event_model_input_internal(uuid,uuid)": publication_input,
+    "read_event_absence_input_internal(uuid,uuid)": publication_input,
 }
