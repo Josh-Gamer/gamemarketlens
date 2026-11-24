@@ -71,7 +71,8 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
             ("POST", "/api/v1/game-identities/trial/presentation"),
         )
     )
-    assert len(expected) == 46
+    assert len(expected) == 47
+    assert ("POST", "/api/v1/reports/{report_id}/market-comparison") in expected
     assert ("POST", "/api/v1/reports/{report_id}/news/review") in expected
     assert ("GET", "/api/v1/reports/{report_id}/commercial") in expected
     assert ("GET", "/api/v1/reports/{report_id}/news") in expected
@@ -89,14 +90,14 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
     session_config = BffSessionHttpConfig("auth0", config.http.expected_origin)
     assert len(operations(create_session_bff_app(session_config))) == 7
     assert len(operations(create_authentication_bff_app(config.http))) == 11
-    assert len(operations(create_report_bff_app(config.http))) == 26
+    assert len(operations(create_report_bff_app(config.http))) == 27
     assert (
         len(
             operations(
                 create_report_bff_app(config.http, research_runtime_factory=unused)
             )
         )
-        == 40
+        == 41
     )
     assert (
         len(
@@ -108,7 +109,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 )
             )
         )
-        == 46
+        == 47
     )
     for factory in (
         create_session_bff_app,

@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, overload
 from uuid import UUID, uuid4
 
 from game_market_intel.authentication.business_session import (
@@ -309,40 +309,61 @@ class OwnedStrategyService:
                 raise ResearchCostUnavailable()
         return StrategyView(canonical, saved, receipt, latest)
 
+    @overload
     def compare_saved_prices(
         self, owner: UUID, baseline: SavedAnalysisRef, update: SavedAnalysisRef
-    ) -> SavedPriceComparison:
-        """Read two explicitly selected immutable versions through the owner scope."""
+    ) -> SavedPriceComparison: ...
+
+    @overload
+    def compare_saved_prices(
+        self, owner: UUID, baseline: str, update: str
+    ) -> SavedPriceComparison | None: ...
+
+    def compare_saved_prices(
+        self,
+        owner: UUID,
+        baseline: SavedAnalysisRef | str,
+        update: SavedAnalysisRef | str,
+    ) -> SavedPriceComparison | None:
+        """Read selected runs or the current saved analysis of each selected report."""
         if baseline == update:
             raise ValueError("Select two distinct saved versions.")
 
         def read_version(
-            selection: SavedAnalysisRef,
-        ) -> tuple[SavedAnalysisVersion, HistorySnapshot | None]:
-            view = self.read(owner, selection.report_id, run_id=selection.run_id)
+            selection: SavedAnalysisRef | str,
+        ) -> tuple[str, SavedAnalysisVersion | None, HistorySnapshot | None]:
+            report = selection if isinstance(selection, str) else selection.report_id
+            run = None if isinstance(selection, str) else selection.run_id
+            view = self.read(owner, report, run_id=run)
+            original = hashlib.sha256(view.original).hexdigest()
             receipt = view.saved_receipt
+            if run is None and receipt is None and view.saved is None:
+                return original, None, None
             if (
                 view.saved is None
                 or receipt is None
                 or receipt.owner_user_id != owner
-                or receipt.report_id != selection.report_id
-                or receipt.run_id != selection.run_id
+                or receipt.report_id != report
+                or (run is not None and receipt.run_id != run)
                 or receipt.artifact_sha256 is None
             ):
                 raise ResearchCostUnavailable()
             version = SavedAnalysisVersion(
-                selection=selection,
-                original_sha256=hashlib.sha256(view.original).hexdigest(),
+                selection=SavedAnalysisRef(report_id=report, run_id=receipt.run_id),
+                original_sha256=original,
                 artifact_sha256=receipt.artifact_sha256,
             )
-            return version, target_history(view.saved)
+            return original, version, target_history(view.saved)
 
-        first, before = read_version(baseline)
-        second, after = read_version(update)
-        for expected in (first, second):
-            current, _ = read_version(expected.selection)
-            if current != expected:
+        left = read_version(baseline)
+        right = read_version(update)
+        for selection, expected in ((baseline, left), (update, right)):
+            if read_version(selection)[:2] != expected[:2]:
                 raise ResearchCostUnavailable()
+        _, first, before = left
+        _, second, after = right
+        if first is None or second is None:
+            return None
         return compare_price_history(first, second, before, after, now=self._clock())
 
     def available_plan(self, owner: UUID) -> StrategyPlan | None:

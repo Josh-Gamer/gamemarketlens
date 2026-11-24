@@ -29,8 +29,9 @@ Wikidata have isolated verification evidence. The source matrix also records
 the earlier hosted [Steam age-gate reader and artwork checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow).
 D has offline backend checks for [saved price histories](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories)
 and [reviewed event changes](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports).
-The library action, saved versions and selective refresh remain open, along with
-the quality workflow comparison and final architecture and dependency reviews.
+The protected library now compares two selected saved reports in offline tests.
+Durable difference versions, selective refresh and hosted acceptance remain open,
+along with the quality workflow comparison and final architecture and dependency reviews.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

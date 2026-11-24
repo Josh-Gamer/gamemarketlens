@@ -217,18 +217,25 @@ def test_owned_service_reads_only_requested_versions_and_requires_both_receipts(
         )
         for version in (BASELINE, UPDATE)
     }
-    selected: list[tuple[str, UUID]] = []
+    selected: list[tuple[str, UUID | None]] = []
+    current_runs = {item.report_id: item.run_id for item in (first, second)}
 
-    def read(account: UUID, report_id: str, *, run_id: UUID) -> StrategyView:
+    def read(account: UUID, report_id: str, *, run_id: UUID | None) -> StrategyView:
         assert account == owner
         selected.append((report_id, run_id))
-        return StrategyView(b"synthetic original", original, receipts[run_id], None)
+        receipt = receipts[run_id if run_id is not None else current_runs[report_id]]
+        return StrategyView(b"synthetic original", original, receipt, None)
 
     monkeypatch.setattr(service, "read", read)
     reused = service.compare_saved_prices(owner, first, second)
     assert reused.status == "same_snapshot"
     ordered_pair = [(first.report_id, first.run_id), (second.report_id, second.run_id)]
     assert selected == ordered_pair * 2
+    selected.clear()
+    assert (
+        service.compare_saved_prices(owner, first.report_id, second.report_id) == reused
+    )
+    assert selected == [(first.report_id, None), (second.report_id, None)] * 2
     assert reused.baseline.artifact_sha256 == BASELINE.artifact_sha256
     assert reused.update.artifact_sha256 == UPDATE.artifact_sha256
     assert reused.baseline.original_sha256 == reused.update.original_sha256

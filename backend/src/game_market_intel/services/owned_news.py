@@ -96,29 +96,32 @@ class OwnedNewsService:
     def compare_saved_events(
         self,
         owner: UUID,
-        baseline: EventVersionRef,
-        update: EventVersionRef,
+        baseline: str | EventVersionRef,
+        update: str | EventVersionRef,
         *,
         channel: Literal["web", "pdf"],
         check: Callable[[EventVersionRef], None],
     ) -> EventComparison:
         """Check current publication authority for both pins before release."""
-        if baseline.report_id == update.report_id:
-            raise ValueError("Select two distinct saved reports.")
 
-        def read_pinned(ref: EventVersionRef) -> NewsView:
-            check(ref)
-            view = self.read(owner, ref.report_id)
-            saved = view.saved
-            if (
-                hashlib.sha256(view.original).hexdigest() != ref.original_sha256
-                or (saved.sha256 if saved is not None else None) != ref.events_sha256
-            ):
+        def read_pinned(
+            selection: str | EventVersionRef,
+        ) -> tuple[EventVersionRef, NewsView]:
+            if isinstance(selection, EventVersionRef):
+                check(selection)
+            report_id = selection if isinstance(selection, str) else selection.report_id
+            view = self.read(owner, report_id)
+            ref = EventVersionRef(
+                report_id=report_id,
+                original_sha256=hashlib.sha256(view.original).hexdigest(),
+                events_sha256=view.saved.sha256 if view.saved is not None else None,
+            )
+            if isinstance(selection, EventVersionRef) and selection != ref:
                 raise ResearchCostUnavailable()
-            return view
+            return ref, view
 
-        def read_version(ref: EventVersionRef) -> EventSnapshot:
-            view = read_pinned(ref)
+        def read_version(selection: str | EventVersionRef) -> EventSnapshot:
+            ref, view = read_pinned(selection)
             saved = view.saved
             original = JointReportExport.model_validate_json(view.original)
             if ref.report_id != original.report.report_id:
@@ -155,9 +158,10 @@ class OwnedNewsService:
             read_version(baseline), read_version(update), channel=channel
         )
         # A later review or a deletion can race the second projection.
-        current = (read_pinned(baseline).saved, read_pinned(update).saved)
-        check(baseline)
-        check(update)
+        pins = (result.baseline.version, result.update.version)
+        current = [read_pinned(ref)[1].saved for ref in pins]
+        for ref in pins:
+            check(ref)
         release_at = self._clock()
         for value in current:
             if value is not None:

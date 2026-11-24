@@ -81,7 +81,9 @@ export const reviewReplyGuard: Guard<{status: "registered" | "published"}> = (v)
 // historical ordered-digit heuristic here would reject valid calendar wording.
 const word = (v: unknown): v is Wording => keys(v, ["en", "zh_cn", "zh_tw"]) &&
   [v.en, v.zh_cn, v.zh_tw].every(s => text(s) && !s.includes("[["));
-const quote = (v: unknown): v is NewsQuote => keys(v, ["record_sha256", "text"]) &&
+export { word as eventWording };
+const quote = (v: unknown): v is NewsQuote =>
+  keys(v, ["record_sha256", "text"]) &&
   hash(v.record_sha256) && text(v.text, 1200) && !!v.text.trim();
 function calendar(v: unknown): v is NewsCalendar {
   if (!keys(v, ["year", "month", "day", "timezone_basis"]) || !integer(v.year, 1, 9999) ||

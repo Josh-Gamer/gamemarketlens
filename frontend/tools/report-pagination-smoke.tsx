@@ -11,13 +11,15 @@ import { AppearanceProvider, useAppearance, type Appearance } from "../src/appea
 import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "../src/i18n/InterfaceLanguage";
 import { historyPage, ordinaryRetention, pagedDetail, reportCursor, testRetention } from "../src/test/pagedHistoryFixture";
 import "../src/styles/game-market-lens.css";
+import { baselineId, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "../src/test/marketComparisonFixture";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
 const mode = new URLSearchParams(location.search).get("mode");
 const retention = mode === "ordinary" || mode === "revoked" ? ordinaryRetention : testRetention;
-let retained = Array.from({ length: mode === "ordinary" ? 5 : 12 }, (_, index) => pagedDetail(index + 1));
+let retained = mode === "market" ? marketLibrary() :
+  Array.from({ length: mode === "ordinary" ? 5 : 12 }, (_, index) => pagedDetail(index + 1));
 let failNext = false;
 const calls: string[] = [];
 class FixtureTransport extends BffTransport {
@@ -42,7 +44,14 @@ class FixtureTransport extends BffTransport {
       const index = retained.findIndex(item => reportCursor(item.summary.report_id) === options.id);
       if (index < 0) throw new Error("Synthetic cursor missing");
       data = historyPage(retained, index + 1, retention);
-    } else if (operation === "detail") data = retained.find(item => item.summary.report_id === options.id);
+    } else if (operation === "marketComparison" && mode === "market" && options.body && typeof options.body === "object" &&
+      "update_id" in options.body && "scope" in options.body) {
+      data = options.id === baselineId && options.body.update_id === updateId ?
+        (options.body.scope === "events" ? eventComparisonFixture() : priceComparisonFixture()) :
+        { baseline_id: options.id, update_id: options.body.update_id, scope: options.body.scope, state: "update_not_later", comparison: null };
+    } else if (operation === "detail") {
+      data = retained.find(item => item.summary.report_id === options.id);
+    }
     else if (operation === "deleteReport") {
       retained = retained.filter(item => item.summary.report_id !== options.id);
       data = { operation: "delete", outcome: "completed", report_id: options.id };

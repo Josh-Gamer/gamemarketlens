@@ -7,6 +7,7 @@ import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageSelection, ReportPdfSelection } from "./reportLanguageSelection";
 import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { newsGuard, reviewReplyGuard } from "./newsWire";
+import { marketComparisonGuard, type MarketScope } from "./marketComparisonWire";
 import { commercialGuard } from "./commercialWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
@@ -353,6 +354,9 @@ export function createReportWorkflow(account: AccountSession | null) {
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
     listReports,
+    compareReports: async (baseline: string, update: string, scope: MarketScope, signal?: AbortSignal) =>
+      present(await request("marketComparison", envelopeGuard(marketComparisonGuard(baseline, update, scope), HISTORY_ERRORS),
+        { update_id: update, scope }, signal, baseline)),
     readCommercial: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportCommercial", envelopeGuard(commercialGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     continueEventReview: async (id: string, signal?: AbortSignal) =>

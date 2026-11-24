@@ -111,6 +111,7 @@ const specs = {
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportNews: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  marketComparison: ["POST", "/api/v1/reports/", REPORT, 1024, false],
   continueEventReview: ["POST", "/api/v1/reports/", SMALL, 1024, false],
   reportCommercial: ["GET", "/api/v1/reports/", REPORT, 0, false],
   artworkStatus: ["GET", "/api/v1/reports/", 1024, 0, false],
@@ -160,11 +161,12 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     return base + id + action;
   }
   if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
-    "reportStrategy", "reportNews", "reportCommercial", "executeStrategy", "continueEventReview", "artworkStatus", "prepareArtwork"].includes(operation)) {
+    "reportStrategy", "reportNews", "reportCommercial", "marketComparison", "executeStrategy", "continueEventReview", "artworkStatus", "prepareArtwork"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
     const suffix = operation === "artworkStatus" || operation === "prepareArtwork" ? "/artwork"
       : operation === "continueEventReview" ? "/news/review"
       : operation === "reportNews" ? "/news"
+      : operation === "marketComparison" ? "/market-comparison"
       : operation === "reportCommercial" ? "/commercial"
       : operation === "createIntent" ? "/regeneration-intents"
       : operation === "reportStrategy" || operation === "executeStrategy" ? "/strategy"
@@ -335,7 +337,7 @@ export class BffTransport {
       const deadline = productId !== undefined ? 1_830_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" ? 600_000 :
-        ["reportStrategy", "reportNews", "reportCommercial"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
+        ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");

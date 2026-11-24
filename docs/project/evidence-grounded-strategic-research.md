@@ -5188,9 +5188,20 @@ establish a withdrawal. The current event contract has no explicit withdrawal
 decision. Both report versions, current access and evidence retention are
 checked again before release.
 
-Price and event comparisons have offline backend coverage. The library action,
-durable difference versions, scoped acquisition and hosted reader acceptance
-remain open. Comparing the saved reports uses no source or model calls.
+The protected library lets a reader choose two loaded joint reports and compare
+one scope at a time. The server resolves both reports through the current
+account and checks both versions before releasing their differences. The
+price view shows each observation window, exact amounts and snapshot references.
+A reviewed event links to its own saved report, original digest, review digest
+and event ID. If that version is unavailable, the reader sees an explanation.
+
+Offline HTTP checks covered a missing saved analysis, a foreign report, an
+expired session at release, invalid selections and CSRF denial. Browser checks
+on synthetic reports covered English, simplified and traditional Chinese,
+keyboard submission, real Chrome 100% page zoom and 320/390/640 CSS-pixel
+reflow with long price references expanded. Comparing saved records used no
+source or model calls. Saving a difference version, refreshing its selected
+scope and verifying the hosted reader remain open.
 
 Paired offline checks on the Web and PDF saved readers held the original bytes
 fixed and removed an independently stored comparison. The target metrics

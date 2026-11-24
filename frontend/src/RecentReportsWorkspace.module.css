@@ -106,6 +106,35 @@
   scroll-margin-top: 24px;
 }
 
+.marketComparison {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.marketComparison form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.marketComparison label {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 4px;
+  min-width: 0;
+}
+
+.marketComparison select {
+  width: 100%;
+  min-width: 0;
+}
+
+.marketComparison li + li {
+  margin-block-start: 12px;
+}
+
 .emptyState,
 .detailPlaceholder,
 .deletePanel,

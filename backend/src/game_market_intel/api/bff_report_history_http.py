@@ -80,6 +80,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}/news"),
     ("GET", "/api/v1/reports/{report_id}/commercial"),
     ("POST", "/api/v1/reports/{report_id}/news/review"),
+    ("POST", "/api/v1/reports/{report_id}/market-comparison"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -105,6 +106,7 @@ type Operation = Literal[
     "news_read",
     "commercial_read",
     "saved_event_review",
+    "market_comparison",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -232,6 +234,8 @@ def _metadata(
         expected_path += "/news"
     elif operation == "saved_event_review":
         expected_path += "/news/review"
+    elif operation == "market_comparison":
+        expected_path += "/market-comparison"
     elif operation == "commercial_read":
         expected_path += "/commercial"
     if path != expected_path:
@@ -262,6 +266,7 @@ def _metadata(
         "strategy_execute",
         "artwork_prepare",
         "saved_event_review",
+        "market_comparison",
     )
     if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
@@ -527,6 +532,19 @@ def build_report_history_router(
                             value.report_id,
                             value.content_length,
                         )
+                    if operation == "market_comparison":
+                        from game_market_intel.api.bff_market_comparison import (
+                            market_comparison_request,
+                        )
+
+                        assert value.report_id is not None
+                        return await market_comparison_request(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                            value.content_length,
+                        )
                     if operation == "news_read":
                         from game_market_intel.api.bff_news import news_request
 
@@ -654,6 +672,7 @@ def build_report_history_router(
         "news_read",
         "commercial_read",
         "saved_event_review",
+        "market_comparison",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

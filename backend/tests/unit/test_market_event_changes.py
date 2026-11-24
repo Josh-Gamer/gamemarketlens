@@ -310,7 +310,16 @@ def test_owned_results_recheck_both_reports_and_reject_changed_pins(
     assert (
         result.baseline.state == "reviewed" and result.update.state == "no_saved_review"
     )
-    assert reads == [first.report_id, second.report_id] * 2
+    expected_reads = [first.report_id, second.report_id] * 2
+    assert reads == expected_reads
+    reads.clear()
+    assert (
+        service.compare_saved_events(
+            account, first.report_id, second.report_id, channel=channel, check=checked
+        )
+        == result
+    )
+    assert reads == expected_reads
     assert [call.args[0] for call in checked.call_args_list[-2:]] == [first, second]
 
     # At the original retention boundary even an unchanged seal is insufficient.

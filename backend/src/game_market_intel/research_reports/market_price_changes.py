@@ -10,6 +10,7 @@ from pydantic import Field
 
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.research_reports.market_selection import MarketObservationOrder
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_versions import SavedResearch
@@ -201,7 +202,9 @@ def compare_price_history(
         ):
             status = "incomparable"
         elif after.retrieved_at <= before.retrieved_at:
-            raise ValueError("Select a later history observation as the update.")
+            raise MarketObservationOrder(
+                "Select a later history observation as the update."
+            )
         else:
             old, new = _observations(before), _observations(after)
             rows = tuple(

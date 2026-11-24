@@ -11,7 +11,9 @@ from pydantic import Field
 
 from game_market_intel.research_reports.event_evidence import MAX_EVENT_RECORDS
 from game_market_intel.research_reports.event_presentation import EventPresentation
+from game_market_intel.research_reports.event_wording import EventWording
 from game_market_intel.research_reports.joint_contract import digest, utc
+from game_market_intel.research_reports.market_selection import MarketObservationOrder
 from game_market_intel.research_reports.news_events import NewsEventQuote, NewsEventTime
 from game_market_intel.research_reports.news_presentation import (
     NewsEventPresentation,
@@ -30,6 +32,7 @@ class EventVersionRef(Closed):
 
 class EventCitation(Closed):
     event_id: Key
+    title: EventWording
     evidence_ids: tuple[Key, ...] = Field(min_length=1, max_length=MAX_EVENT_RECORDS)
     review_status: Literal["supported", "limited"]
 
@@ -103,6 +106,7 @@ class _Statement:
     def citation(self) -> EventCitation:
         return EventCitation(
             event_id=self.row.event.event_id,
+            title=self.row.event.title,
             evidence_ids=self.row.evidence_ids,
             review_status=self.row.review_status,
         )
@@ -226,7 +230,7 @@ def compare_event_snapshots(
     ):
         status = "incomparable_scope"
     elif before.generated_at >= after.generated_at:
-        raise ValueError("Select a later original report as the update.")
+        raise MarketObservationOrder("Select a later original report as the update.")
     elif (
         before.reader is None
         or after.reader is None

@@ -20,6 +20,7 @@ import { EnvelopeMessages } from "./EnvelopeMessages";
 import { JointReportWorkspace } from "./JointReportWorkspace";
 import { LibraryReportRow } from "./components/LibraryReportRow";
 import { ActivityStatus } from "./components/ActivityStatus";
+import { MarketComparison } from "./MarketComparison";
 import styles from "./RecentReportsWorkspace.module.css";
 // History state below is a rendering model; transport-specific detail stays tagged.
 import buttonStyles from "./styles/shared/button.module.css";
@@ -392,6 +393,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   }
 
   const reports = listEnvelope?.data?.reports ?? [];
+  const comparableReports = reports.filter(report => report.family === "joint_game_evidence");
   const filteredReports = reports.filter(report => `${report.title} ${report.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}`.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()));
   const routeMatches = requestedReportId === undefined || requestedReportId === selectedReportId;
   const detail = routeMatches ? detailEnvelope?.data ?? null : null;
@@ -464,7 +466,10 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       {!reportPage && <Button onClick={backToList}><UiText text={"Return to report library"} /></Button>}
     </section>}
 
-    {listEnvelope?.data && (reports.length > 0 || readerOpen) ? <div className={styles.layout}>
+    {kind === "protected" && active && !reportPage && !readerOpen && !loadingList && !deleting && listEnvelope?.data &&
+      (listEnvelope.data.nextCursor || comparableReports.length >= 2) &&
+      <MarketComparison key={comparableReports.map(report => report.id).join("/")} reports={comparableReports} hasMore={Boolean(listEnvelope.data.nextCursor)} />}
+    {listEnvelope?.data && (readerOpen || reports.length > 0) ? <div className={styles.layout}>
       <section aria-labelledby="recent-report-list-heading" className={styles.listPane} hidden={readerOpen && requestedReportId !== undefined}>
         <h3 id="recent-report-list-heading">{kind === "protected" ? <UiText text={"Active saved reports"} /> : <UiText text={"Active latest five"} />}</h3>
         <div className="gml-library-filter">

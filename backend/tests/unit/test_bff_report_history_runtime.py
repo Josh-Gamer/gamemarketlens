@@ -79,7 +79,8 @@ def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None
     assert operations == set(
         AUTHENTICATION_OPERATIONS + SESSION_OPERATIONS + REPORT_HISTORY_OPERATIONS
     )
-    assert len(operations) == 26
+    assert len(operations) == 27
+    assert ("POST", BASE + "/{report_id}/market-comparison") in operations
     assert ("POST", BASE + "/{report_id}/news/review") in operations
     assert ("GET", BASE + "/{report_id}/news") in operations
     assert ("GET", BASE + "/{report_id}/artwork") in operations
