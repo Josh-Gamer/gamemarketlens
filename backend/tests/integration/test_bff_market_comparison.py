@@ -106,6 +106,33 @@ def test_normal_saved_read_rechecks_authority_before_release(
                     "state": "missing_analysis",
                     "comparison": None,
                 }
+                if scope == "prices":
+                    headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+                    for payload, status in (
+                        ({"action": "preview", **body}, 200),
+                        ({"action": "versions"}, 200),
+                        ({"action": "reopen", "version_sha256": "a" * 64}, 409),
+                        ({"action": "save", **body, "version_sha256": "a" * 64}, 409),
+                    ):
+                        refused = await client.post(
+                            path, headers=SAME_ORIGIN, json=payload
+                        )
+                        assert refused.status_code == 403
+                        reply = await client.post(path, headers=headers, json=payload)
+                        secure(reply)
+                        assert reply.status_code == status
+                        if status == 409:
+                            assert reply.json()["errors"] == [
+                                {"code": "market_version_unavailable"}
+                            ]
+                        elif payload["action"] == "versions":
+                            assert reply.json()["data"] == {
+                                "available": False,
+                                "versions": [],
+                                "next_after": None,
+                            }
+                        else:
+                            assert reply.json()["data"]["version_sha256"] is None
             memory.model.assert_not_called()
 
     asyncio.run(run())

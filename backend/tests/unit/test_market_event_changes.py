@@ -295,9 +295,14 @@ def test_owned_results_recheck_both_reports_and_reject_changed_pins(
         second.report_id: NewsView(raw_update, None),
     }
 
-    def read(owner: UUID, report_id: str) -> NewsView:
+    historic_run = UUID(int=8181)
+
+    def read(owner: UUID, report_id: str, *, run_id: UUID | None = None) -> NewsView:
         assert owner == account
         reads.append(report_id)
+        if run_id is not None:
+            assert run_id == historic_run and report_id == first.report_id
+            return NewsView(raw, outcome)
         return views[report_id]
 
     service = OwnedNewsService(Mock(), clock=lambda: now)
@@ -322,7 +327,21 @@ def test_owned_results_recheck_both_reports_and_reject_changed_pins(
     assert reads == expected_reads
     assert [call.args[0] for call in checked.call_args_list[-2:]] == [first, second]
 
-    # At the original retention boundary even an unchanged seal is insufficient.
+    views[first.report_id] = NewsView(raw, None)
+    assert (
+        service.compare_saved_events(
+            account,
+            first,
+            second,
+            channel=channel,
+            check=checked,
+            archived_runs={first.report_id: historic_run, second.report_id: None},
+        )
+        == result
+    )
+    views[first.report_id] = NewsView(raw, outcome)
+
+    # A pinned result still requires current retention rights.
     now = min(
         r.use.retention_until
         for r in outcome.artifact.records

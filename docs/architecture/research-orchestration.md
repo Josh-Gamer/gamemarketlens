@@ -42,6 +42,21 @@ Under all three options, admission binds one product attempt to an account, a re
 
 The [job worker](../../backend/src/game_market_intel/api/bff_product_job_worker.py), [checkpoint binding](../../backend/src/game_market_intel/product_job_checkpoint.py), [extension guards](../../backend/src/game_market_intel/services/product_job_extension.py), [SC69 recovery evidence](../project/automatic-model-recovery.md#sc69-report-recovery-and-selected-language-in-isolation) and [quality comparison baseline](../project/evidence-grounded-strategic-research.md#quality-workflow-comparison-baseline) give maintainers the relevant code and decision owners.
 
+## Full-report offline comparison
+
+The next experiment runs the existing worker and an executable LangGraph
+implementation from admission to library reopening. Use the same account
+authorization, queue, ledger, evidence, simulated receipts, load and fault
+timing on the 1 CPU / 2 GiB profile. Compare a source timeout, a restart after
+a model returns but before saving, and translation following exclusion of a
+single analysis. Independently reconcile citations, ownership, dispatches,
+reservations and settlements. Implement one correction and one independent
+re-review under the same final-review rule in both implementations. Record
+changed branches, end-to-end latency, resident memory, database connections,
+lock waits and recovery time. This offline experiment has no production
+cutover or provider calls. The five/six-stage quality trial keeps its existing
+acceptance criteria. No comparative measurements are recorded yet.
+
 ## Bounded autonomy and a decision test
 
 A model may suggest a missing comparison or identify a weak claim in its already planned output. Deterministic code must select admissible source families, enforce game and purpose scope, check remaining time and money, validate evidence and decide whether to publish. An external page or a model suggestion cannot add instructions to the execution plan.

@@ -7,7 +7,7 @@ import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageSelection, ReportPdfSelection } from "./reportLanguageSelection";
 import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { newsGuard, reviewReplyGuard } from "./newsWire";
-import { marketComparisonGuard, type MarketScope } from "./marketComparisonWire";
+import { marketComparisonGuard, marketPageGuard, savedVersionGuard, type MarketScope, type SavedMarketVersion } from "./marketComparisonWire";
 import { commercialGuard } from "./commercialWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
@@ -356,7 +356,16 @@ export function createReportWorkflow(account: AccountSession | null) {
     listReports,
     compareReports: async (baseline: string, update: string, scope: MarketScope, signal?: AbortSignal) =>
       present(await request("marketComparison", envelopeGuard(marketComparisonGuard(baseline, update, scope), HISTORY_ERRORS),
-        { update_id: update, scope }, signal, baseline)),
+        { action: "preview", update_id: update, scope }, signal, baseline)),
+    saveMarketVersion: async (baseline: string, update: string, scope: MarketScope, digest: string, signal: AbortSignal) =>
+      present(await request("marketComparison", envelopeGuard(savedVersionGuard(baseline, update, scope, digest), HISTORY_ERRORS),
+        { action: "save", update_id: update, scope, version_sha256: digest }, signal, baseline)),
+    marketVersions: async (baseline: string, after: string | null, signal: AbortSignal) =>
+      present(await request("marketComparison", envelopeGuard(marketPageGuard(baseline, after), HISTORY_ERRORS),
+        { action: "versions", after }, signal, baseline)),
+    reopenMarketVersion: async (row: SavedMarketVersion, signal: AbortSignal) =>
+      present(await request("marketComparison", envelopeGuard(marketComparisonGuard(row.baseline_id, row.update_id, row.scope), HISTORY_ERRORS),
+        { action: "reopen", version_sha256: row.version_sha256 }, signal, row.baseline_id)),
     readCommercial: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportCommercial", envelopeGuard(commercialGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     continueEventReview: async (id: string, signal?: AbortSignal) =>

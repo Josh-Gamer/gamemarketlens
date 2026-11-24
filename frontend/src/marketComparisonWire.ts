@@ -30,7 +30,7 @@ export type ComparedStatement = { status: typeof statementStates[number]; before
 type Revision = { kind: "reported_revision" | "reported_plan_date_change"; baseline_statement: string; update_prior_statement: string; update_revising_statement: string };
 export type EventCoverage = { version: { report_id: string; original_sha256: string; events_sha256: string | null }; generated_at: string; review_coverage: "incomplete" | "complete_for_retained_input" | null; state: "reviewed" | "no_usable_news_evidence" | "no_verified_news_identity" | "no_saved_review" };
 type EventResult = { method: "reviewed-target-statements-v1"; status: typeof eventStates[number]; baseline: EventCoverage; update: EventCoverage; statements: ComparedStatement[]; revisions: Revision[] };
-export type MarketReply = { baseline_id: string; update_id: string; scope: MarketScope } & (
+export type MarketReply = { baseline_id: string; update_id: string; scope: MarketScope; version_sha256?: string | null } & (
   { state: "ready"; comparison: PriceResult | EventResult | ChartResult } |
   { state: "missing_analysis" | "update_not_later"; comparison: null }
 );
@@ -123,10 +123,36 @@ function events(v: unknown, first: string, second: string): v is EventResult {
   return v.baseline.state === "reviewed" && v.update.state === "reviewed" && v.revisions.every(link =>
     oldIds.has(link.baseline_statement) && newIds.has(link.update_prior_statement) && newIds.has(link.update_revising_statement));
 }
+
+export type SavedMarketVersion = {
+  baseline_id: string; update_id: string; scope: MarketScope; version_sha256: string; saved_at: string;
+};
+export type MarketVersionPage = { available: boolean; versions: SavedMarketVersion[]; next_after: string | null };
+
+export function savedVersionGuard(first: string, second?: string, scope?: MarketScope, digest?: string): Guard<SavedMarketVersion> {
+  return (v): v is SavedMarketVersion => keys(v, ["baseline_id", "update_id", "scope", "version_sha256", "saved_at"]) &&
+    v.baseline_id === first && reportId(first) && reportId(v.update_id) && v.update_id !== first &&
+    (second === undefined || second === v.update_id) && one(v.scope, ["prices", "events", "price_chart"]) &&
+    (scope === undefined || scope === v.scope) && hash(v.version_sha256) &&
+    (digest === undefined || digest === v.version_sha256) && utc(v.saved_at);
+}
+export function marketPageGuard(first: string, after: string | null): Guard<MarketVersionPage> {
+  return (v): v is MarketVersionPage => {
+    if (!keys(v, ["available", "versions", "next_after"]) || typeof v.available !== "boolean" ||
+      !list(v.versions, savedVersionGuard(first), 0, 12)) return false;
+    const rows = v.versions;
+    return (v.available || rows.length === 0) &&
+      rows.every((row, i) => row.version_sha256 > (i ? rows[i - 1].version_sha256 : after ?? "")) &&
+      (v.next_after === null || rows.length === 12 && rows[11].version_sha256 === v.next_after);
+  };
+}
+
 export function marketComparisonGuard(first: string, second: string, scope: MarketScope): Guard<MarketReply> {
   const readers = { prices, price_chart: chart, events };
   return (v): v is MarketReply => reportId(first) && reportId(second) && first !== second &&
-    keys(v, ["baseline_id", "update_id", "scope", "state", "comparison"]) &&
+    (keys(v, ["baseline_id", "update_id", "scope", "state", "comparison"]) ||
+      keys(v, ["baseline_id", "update_id", "scope", "state", "comparison", "version_sha256"]) &&
+      (v.version_sha256 === null || v.state === "ready" && hash(v.version_sha256))) &&
     v.baseline_id === first && v.update_id === second && v.scope === scope &&
     (v.state === "ready" ? readers[scope](v.comparison, first, second) :
       v.comparison === null && (v.state === "update_not_later" || scope !== "events" && v.state === "missing_analysis"));

@@ -9,7 +9,7 @@ import { ComparedEventRoute } from "./ComparedEventRoute";
 import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { MarketComparison } from "./MarketComparison";
 import { MarketComparisonResults } from "./MarketComparisonResults";
-import { marketComparisonGuard } from "./marketComparisonWire";
+import { marketComparisonGuard, marketPageGuard } from "./marketComparisonWire";
 import { protectedReportSummary } from "./reportWorkflow";
 import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "./test/marketComparisonFixture";
 import { newsFixture } from "./test/newsFixture";
@@ -53,7 +53,7 @@ it("reads only the selected pair and scope and clears prices before showing revi
     expect(init.method).toBe("POST"); expect(init.cache).toBe("no-store");
     expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe("c1.test." + "a".repeat(43));
     const body = JSON.parse(String(init.body));
-    expect(body.update_id).toBe(updateId); expect(Object.keys(body)).toHaveLength(2);
+    expect(body).toEqual({ action: "preview", scope: body.scope, update_id: updateId });
     return json(body.scope === "prices" ? priceComparisonFixture() : eventComparisonFixture());
   });
   fireEvent.click(screen.getByText("View changes"));
@@ -77,10 +77,37 @@ it("reads only the selected pair and scope and clears prices before showing revi
   expect(requests).toHaveBeenCalledTimes(2);
 });
 
-it("opens the later saved price chart and follows its evidence without another request", async () => {
+it("recovers a saved comparison through the library after an unconfirmed save", async () => {
+  const digest = "a".repeat(64), comparison = priceComparisonFixture();
+  const row = { baseline_id: baselineId, update_id: updateId, scope: "prices", version_sha256: digest, saved_at: "2026-10-21T12:00:00Z" };
+  const actions: string[] = [];
+  await library(async init => {
+    const body = JSON.parse(String(init.body)); actions.push(body.action);
+    expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe("c1.test." + "a".repeat(43));
+    if (body.action === "preview") return json({ ...comparison, version_sha256: digest });
+    if (body.action === "save") { expect(body.version_sha256).toBe(digest); throw new Error("Disconnected after submission"); }
+    if (body.action === "versions") return json({ available: true, versions: [row], next_after: null });
+    expect(body).toEqual({ action: "reopen", version_sha256: digest }); return json(comparison);
+  });
+  fireEvent.click(screen.getByText("View changes"));
+  fireEvent.click(await screen.findByRole("button", { name: "Save this comparison" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Save status is unknown");
+  fireEvent.click(screen.getByRole("button", { name: "View saved comparisons" }));
+  const entry = await screen.findByRole("button", { name: /Historical prices ·/ });
+  fireEvent.click(entry);
+  expect(await screen.findByRole("heading", { name: /Historical prices ·/ })).toBeVisible();
+  expect(actions).toEqual(["preview", "save", "versions", "reopen"]);
+  expect(screen.getAllByText("Additional price observation")).toHaveLength(1);
+  const guard = marketPageGuard(baselineId, null);
+  expect(guard({ available: true, versions: [row, row], next_after: null })).toBe(false);
+  expect(guard({ available: false, versions: [row], next_after: null })).toBe(false);
+  expect(guard({ available: true, versions: [{ ...row, baseline_id: updateId }], next_after: null })).toBe(false);
+});
+
+it("opens the selected later saved price chart and follows its evidence without another request", async () => {
   const result = chartComparisonFixture();
   const calls = await library(async init => {
-    expect(JSON.parse(String(init.body))).toEqual({ scope: "price_chart", update_id: updateId });
+    expect(JSON.parse(String(init.body))).toEqual({ action: "preview", scope: "price_chart", update_id: updateId });
     return json(result);
   });
   fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "price_chart" } });

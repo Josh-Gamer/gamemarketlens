@@ -37,6 +37,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         event_semantic_catalog,
         event_source_isolation_catalog,
         historical_search_catalog,
+        market_version_catalog,
         model_followup_catalog,
         news_recovery_catalog,
         official_site_catalog,
@@ -62,7 +63,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == request_site_catalog.CONTRACT:
+    if profile == market_version_catalog.CONTRACT:
+        market_version_catalog.admit_catalog(connection)
+    elif profile == request_site_catalog.CONTRACT:
         request_site_catalog.admit_catalog(connection)
     elif profile == verified_site_catalog.CONTRACT:
         verified_site_catalog.admit_catalog(connection)

@@ -189,6 +189,7 @@ type BffReportErrorCode = Literal[
     "authentication_required",
     "service_unavailable",
     "report_not_found",
+    "market_version_unavailable",
     "image_not_saved",
     "image_expired",
     "image_denied",

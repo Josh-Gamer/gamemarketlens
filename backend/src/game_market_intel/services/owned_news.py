@@ -63,15 +63,23 @@ class OwnedNewsService:
         self.supplement = supplement
         self._factory, self._clock = factory, clock
 
-    def read(self, owner: UUID, report_id: str) -> NewsView:
+    def read(
+        self, owner: UUID, report_id: str, *, run_id: UUID | None = None
+    ) -> NewsView:
         with self._factory(owner) as uow:
             original = uow.automatic_reports.read_active_snapshot(
                 report_id, shared_read=True
             )
-            stored = uow.news_outcomes.read_report(report_id)
+            stored = (
+                uow.news_outcomes.read_report(report_id, run_id=run_id)
+                if run_id is not None
+                else uow.news_outcomes.read_report(report_id)
+            )
             uow.rollback()
         canonical = original.validate().report_json_bytes
         if stored is None:
+            if run_id is not None:
+                raise ResearchCostUnavailable()
             if self.supplement is not None:
                 status = self.supplement.status(owner, report_id)
                 if status is not None:
@@ -101,6 +109,7 @@ class OwnedNewsService:
         *,
         channel: Literal["web", "pdf"],
         check: Callable[[EventVersionRef], None],
+        archived_runs: dict[str, UUID | None] | None = None,
     ) -> EventComparison:
         """Check current publication authority for both pins before release."""
 
@@ -110,7 +119,19 @@ class OwnedNewsService:
             if isinstance(selection, EventVersionRef):
                 check(selection)
             report_id = selection if isinstance(selection, str) else selection.report_id
-            view = self.read(owner, report_id)
+            if archived_runs is None:
+                view = self.read(owner, report_id)
+            else:
+                if not isinstance(selection, EventVersionRef):
+                    raise ResearchCostUnavailable()
+                run = archived_runs[report_id]
+                view = self.read(owner, report_id, run_id=run)
+                if run is None and selection.events_sha256 is None:
+                    view = NewsView(view.original, None)
+                elif run is None and self.supplement is not None:
+                    view = NewsView(
+                        view.original, self.supplement.version(owner, report_id)
+                    )
             ref = EventVersionRef(
                 report_id=report_id,
                 original_sha256=hashlib.sha256(view.original).hexdigest(),

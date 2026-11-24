@@ -5195,9 +5195,28 @@ unavailable in this version. A failed read keeps the existing retry action.
 Retrieving a superseded analysis through this link remains outside this check.
 Missing or incompatible histories produce no comparison figure. Isolated Chrome
 checks covered keyboard evidence navigation and English, simplified Chinese
-and traditional Chinese at 320, 390 and 640 pixels. Publishing and reopening a
-durable difference version still require the retention decision and an
-end-to-end check.
+and traditional Chinese at 320, 390 and 640 pixels.
+
+### Linked difference versions
+
+The owner approved saving the two original report references, their analysis
+identifiers and hashes, the comparison method and the save time. The library
+reconstructs the selected comparison after checking both originals, their
+pinned inputs and current publication rights. It saves no second copy of the
+report or source text and uses no additional report slot. Removing either JSON
+original removes the link. A repeated save returns the same version, including
+when the first reply was lost.
+
+The SC72 rehearsal on PostgreSQL 18.7 independently checked both catalog
+fingerprints, the two new runtime operations, three application logins and
+unchanged contents of 145 predecessor tables (108 synthetic rows). The
+password checker reads the catalog and a separate migration connection reads
+the Alembic revision. The initial readback attempts recorded the checker's
+permission denial. Concurrent saves, deletion of either original and owner
+isolation were exercised with synthetic reports. The library was exercised
+in Chrome at 100% with keyboard save/list/reopen, three interface languages and
+viewport settings of 320, 390 and 640 CSS pixels. Hosted adoption and checks
+on C's two saved Stardew Valley reports remain outstanding.
 
 ### Comparing reviewed events in saved reports
 

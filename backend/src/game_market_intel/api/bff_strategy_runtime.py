@@ -11,6 +11,7 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.services.owned_commercial import OwnedCommercialService
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
+from game_market_intel.services.owned_market_versions import OwnedMarketVersions
 from game_market_intel.services.owned_news import OwnedNewsService
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
 
@@ -22,6 +23,7 @@ class BffStrategyRuntime:
     competition: OwnedCompetitionProduct | None = None
     news: OwnedNewsService | None = None
     commercial: OwnedCommercialService | None = None
+    market_versions: OwnedMarketVersions | None = None
 
     def execute(
         self,

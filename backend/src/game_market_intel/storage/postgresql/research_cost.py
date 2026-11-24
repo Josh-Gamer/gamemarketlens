@@ -85,6 +85,9 @@ class PostgresqlResearchCostRepository:
         from game_market_intel.storage.postgresql.daily_product_admission import (
             admit_product_transaction,
         )
+        from game_market_intel.storage.postgresql.market_version_schema import (
+            CONTRACT as MARKET_VERSION_CONTRACT,
+        )
         from game_market_intel.storage.postgresql.report_stage_recovery_catalog import (
             CONTRACT,
         )
@@ -100,6 +103,7 @@ class PostgresqlResearchCostRepository:
             CONTRACT,
             VERIFIED_SITE_CONTRACT,
             REQUEST_SITE_CONTRACT,
+            MARKET_VERSION_CONTRACT,
         )
 
     def retain_root_input(

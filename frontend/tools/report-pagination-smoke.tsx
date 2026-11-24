@@ -21,6 +21,7 @@ const retention = mode === "ordinary" || mode === "revoked" ? ordinaryRetention 
 let retained = mode === "market" ? marketLibrary() :
   Array.from({ length: mode === "ordinary" ? 5 : 12 }, (_, index) => pagedDetail(index + 1));
 let failNext = false;
+const savedMarket = new Map<string, { baseline_id: string | undefined; scope: unknown; version_sha256: string }>();
 const calls: string[] = [];
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
@@ -44,11 +45,25 @@ class FixtureTransport extends BffTransport {
       const index = retained.findIndex(item => reportCursor(item.summary.report_id) === options.id);
       if (index < 0) throw new Error("Synthetic cursor missing");
       data = historyPage(retained, index + 1, retention);
-    } else if (operation === "marketComparison" && mode === "market" && options.body && typeof options.body === "object" &&
-      "update_id" in options.body && "scope" in options.body) {
-      data = options.id === baselineId && options.body.update_id === updateId ?
-        (options.body.scope === "price_chart" ? chartComparisonFixture() : options.body.scope === "events" ? eventComparisonFixture() : priceComparisonFixture()) :
-        { baseline_id: options.id, update_id: options.body.update_id, scope: options.body.scope, state: "update_not_later", comparison: null };
+    } else if (operation === "marketComparison" && mode === "market" && options.body && typeof options.body === "object") {
+      const body = options.body as Record<string, unknown>;
+      const resultFor = (scope: unknown) => scope === "price_chart" ? chartComparisonFixture() :
+        scope === "events" ? eventComparisonFixture() : priceComparisonFixture();
+      const digest = (body.scope === "price_chart" ? "b" : body.scope === "events" ? "c" : "a").repeat(64);
+      if (body.action === "versions") {
+        const versions = [...savedMarket.values()].filter(row => row.baseline_id === options.id);
+        data = { available: true, versions: versions.sort((a, b) => a.version_sha256.localeCompare(b.version_sha256)), next_after: null };
+      } else if (body.action === "reopen") {
+        const row = savedMarket.get(String(body.version_sha256));
+        if (!row || row.baseline_id !== options.id) return { ok: false, failure: { code: "report_not_found", status: 404, outcomeUncertain: false } };
+        data = resultFor(row.scope);
+      } else if (body.action === "save") {
+        const row = { baseline_id: options.id, update_id: body.update_id, scope: body.scope, version_sha256: digest, saved_at: new Date(now).toISOString() };
+        if (!savedMarket.has(digest)) savedMarket.set(digest, row);
+        data = savedMarket.get(digest);
+      } else data = options.id === baselineId && body.update_id === updateId ?
+        { ...resultFor(body.scope), version_sha256: digest } :
+        { baseline_id: options.id, update_id: body.update_id, scope: body.scope, state: "update_not_later", comparison: null, version_sha256: null };
     } else if (operation === "detail") {
       data = retained.find(item => item.summary.report_id === options.id);
     }

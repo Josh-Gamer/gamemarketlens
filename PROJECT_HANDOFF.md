@@ -32,11 +32,13 @@ and [reviewed event changes](docs/project/evidence-grounded-strategic-research.m
 The library can compare saved prices, the target game’s price chart and reviewed
 events. In production, two saved Stardew Valley reports had ten matching
 offers and different chart windows. The comparison reader now pins source
-links to each saved analysis and snapshot. Durable difference versions,
-selective refresh and a hosted comparison of two available event reviews remain open,
-along with the quality workflow comparison and final dependency review. The
-[orchestration assessment](docs/architecture/research-orchestration.md) recommends
-making recovery transitions explicit in the existing stack.
+links to each saved analysis and snapshot. The two owner-scoped operations for
+[linked difference versions](docs/project/evidence-grounded-strategic-research.md#linked-difference-versions)
+are approved and have passed isolated migration and library checks. Production
+adoption, selective refresh and a comparison of two available hosted event
+reviews remain open. The existing quality comparison and final dependency
+review continue. A separate [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison)
+will exercise the current worker and LangGraph through library reopening.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

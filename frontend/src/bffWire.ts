@@ -166,7 +166,7 @@ export const SESSION_ERRORS = [
 ] as const;
 export const AUTH_ERRORS = ["invalid_request", "forbidden", "rate_limited", "service_unavailable", "not_found", "method_not_allowed"] as const;
 export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_required", "service_unavailable",
-  "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable",
+  "report_not_found", "market_version_unavailable", "report_delete_uncertain", "report_delete_response_unavailable",
   "research_owner_risk_pending", "research_queue_full", "research_queue_duplicate",
   "research_queue_expired", "research_risk_capacity",
   "research_owner_risk_cooldown",

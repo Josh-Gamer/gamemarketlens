@@ -401,13 +401,13 @@ class PostgresqlNewsOutcomeRepository:
         return self._snapshot(report, context, *row)
 
     def read_report(
-        self, report: str
+        self, report: str, *, run_id: UUID | None = None
     ) -> StoredNewsSnapshot | StoredEventSnapshot | None:
         """Read the exact sealed version, without requiring strategic success."""
         self._read_guard()
         row = self._session.execute(
-            text("SELECT * FROM gmi.read_saved_news_outcome(:owner,:report,NULL)"),
-            dict(owner=self._owner, report=report),
+            text("SELECT * FROM gmi.read_saved_news_outcome(:owner,:report,:run)"),
+            dict(owner=self._owner, report=report, run=run_id),
         ).one_or_none()
         if row is None:
             return None

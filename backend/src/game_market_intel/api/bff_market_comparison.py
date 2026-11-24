@@ -9,6 +9,11 @@ from pydantic import ValidationError
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_market_versions import (
+    MarketCommand,
+    command_adapter,
+    market_result,
+)
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_strategy import (
@@ -22,19 +27,13 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
-from game_market_intel.research_reports.market_event_changes import EventComparison
-from game_market_intel.research_reports.market_price_changes import SavedPriceComparison
-from game_market_intel.research_reports.market_price_chart import SavedChartComparison
-from game_market_intel.research_reports.market_selection import (
-    MarketObservationOrder,
-    SavedMarketSelection,
-)
+from game_market_intel.services.market_comparison import MarketVersionUnavailable
 
 
 def read_market_comparison(
     runtime: BffReportHistoryRuntime,
     metadata: SessionMutationRequestMetadata,
-    selection: SavedMarketSelection,
+    command: MarketCommand,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
@@ -60,47 +59,9 @@ def read_market_comparison(
         strategy = runtime.strategy
         if strategy is None:
             return safe_report_error(503, "service_unavailable")
-        first, second = selection.baseline_id, selection.update_id
-        comparison: EventComparison | SavedPriceComparison | SavedChartComparison | None
-        state = "ready"
-        try:
-            if selection.scope == "events":
-                if strategy.news is None:
-                    return safe_report_error(503, "service_unavailable")
-                comparison = strategy.news.compare_saved_events(
-                    context.user_id,
-                    first,
-                    second,
-                    channel="web",
-                    check=lambda _: check(),
-                )
-            else:
-                if selection.scope == "price_chart":
-                    comparison = strategy.service.compare_saved_price_charts(
-                        context.user_id, first, second
-                    )
-                else:
-                    comparison = strategy.service.compare_saved_prices(
-                        context.user_id, first, second
-                    )
-                if comparison is None:
-                    state = "missing_analysis"
-        except MarketObservationOrder:
-            comparison = None
-            state = "update_not_later"
-
+        data = market_result(context.user_id, strategy, command, check)
         body = json.dumps(
-            {
-                "data": {
-                    **selection.model_dump(),
-                    "state": state,
-                    "comparison": comparison.model_dump(mode="json")
-                    if comparison
-                    else None,
-                },
-                "warnings": [],
-                "errors": [],
-            },
+            {"data": data, "warnings": [], "errors": []},
             ensure_ascii=False,
             allow_nan=False,
             separators=(",", ":"),
@@ -111,6 +72,8 @@ def read_market_comparison(
         return Response(
             body, media_type="application/json", headers=dict(common.SECURITY_HEADERS)
         )
+    except MarketVersionUnavailable:
+        return safe_report_error(409, "market_version_unavailable")
     except Exception as error:
         return strategy_failure(error)
 
@@ -123,14 +86,17 @@ async def market_comparison_request(
     length: int | None,
 ) -> Response:
     body = await common.bounded_body(
-        request, length, mutation=True, fields=frozenset({"update_id", "scope"})
+        request,
+        length,
+        mutation=True,
+        fields=frozenset({"action", "update_id", "scope", "version_sha256", "after"}),
     )
     try:
-        selection = SavedMarketSelection.model_validate(
-            {"baseline_id": report_id, **body}
+        command = command_adapter.validate_python(
+            {"action": "compare", "baseline_id": report_id, **body}
         )
     except ValidationError:
         raise common.RejectedRequest() from None
     return await common.await_worker(
-        lambda: read_market_comparison(runtime, metadata, selection)
+        lambda: read_market_comparison(runtime, metadata, command)
     )

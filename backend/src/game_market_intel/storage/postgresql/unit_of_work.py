@@ -58,6 +58,9 @@ from game_market_intel.storage.postgresql.gamalytic_collection import (
 from game_market_intel.storage.postgresql.joint_sources import (
     PostgresqlJointSourceRepository,
 )
+from game_market_intel.storage.postgresql.market_versions import (
+    PostgresqlMarketVersions,
+)
 from game_market_intel.storage.postgresql.model_execution import (
     PostgresqlModelExecutionRepository,
 )
@@ -608,11 +611,19 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def market_versions(self) -> PostgresqlMarketVersions:
+        return PostgresqlMarketVersions(
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
+        )
+
+    @property
     def strategy(self) -> PostgresqlStrategyRepository:
-        self._assert_repository_active()
-        assert self._session is not None
         return PostgresqlStrategyRepository(
-            self._session, self._owner_user_id, self._assert_repository_active
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
         )
 
     @property

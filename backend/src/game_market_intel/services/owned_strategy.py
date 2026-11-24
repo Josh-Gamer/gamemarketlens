@@ -354,7 +354,10 @@ class OwnedStrategyService:
         )
 
     def compare_saved_price_charts(
-        self, owner: UUID, baseline: str, update: str
+        self,
+        owner: UUID,
+        baseline: str | SavedAnalysisRef,
+        update: str | SavedAnalysisRef,
     ) -> SavedChartComparison | None:
         pair = self._saved_price_pair(owner, baseline, update)
         if pair is None:

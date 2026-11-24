@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v71-request-site-refresh":
+    if profile == "gml-security-v72-market-differences":
+        from game_market_intel.storage.postgresql import market_version_catalog
+
+        market_version_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v71-request-site-refresh":
         from game_market_intel.storage.postgresql import request_site_catalog
 
         request_site_catalog.admit_catalog(connection)

@@ -960,6 +960,13 @@ class BffApplicationResources:
                     commercial = OwnedCommercialService(
                         strategy_uow, clock=self._factories.utc_clock
                     )
+                market_versions = None
+                if len(profiles) == 1 and "market_versions" in capabilities:
+                    from game_market_intel.services.owned_market_versions import (
+                        OwnedMarketVersions,
+                    )
+
+                    market_versions = OwnedMarketVersions(strategy_uow)
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
                         strategy_uow,
@@ -971,6 +978,7 @@ class BffApplicationResources:
                     competition,
                     news,
                     commercial,
+                    market_versions,
                 )
             products = None
             if self._daily_product_schema:

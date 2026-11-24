@@ -271,6 +271,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v69-report-stage-recovery",
                 "gml-security-v70-verified-official-sites",
                 "gml-security-v71-request-site-refresh",
+                "gml-security-v72-market-differences",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")
