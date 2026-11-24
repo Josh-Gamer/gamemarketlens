@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
+from unittest.mock import Mock, patch
 from uuid import UUID
 
 import pytest
+from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.model_execution import (
     ModelRequestBinding,
     bound_observation,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.storage.postgresql import model_execution as repository
 
 
 def binding() -> ModelRequestBinding:
@@ -82,6 +86,33 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
     else:
         raw["metadata"]["unreviewed"] = "synthetic"
     assert bound_observation(binding(), raw) is None
+
+
+@pytest.mark.parametrize(
+    ("catalog", "stores_interruption"),
+    [
+        ("gml-security-v68-historical-search", False),
+        ("gml-security-v69-report-stage-recovery", True),
+    ],
+)
+def test_truncated_event_receipt_matches_admitted_schema(
+    catalog: str, stores_interruption: bool
+) -> None:
+    request = binding().model_copy(update={"stage": "synthesis"})
+    wire = response("incomplete")
+    wire["metadata"]["gml_stage"] = "synthesis"
+    wire["incomplete_details"] = {"reason": "max_output_tokens"}
+    receipt = bound_observation(request, wire, event_review=True)
+    assert receipt is not None and receipt.review_interruption == "max_output_tokens"
+    session = Mock(spec=Session)
+    session.execute.return_value.scalar_one.return_value = True
+    store = repository.PostgresqlModelExecutionRepository(session, UUID(int=1), Mock())
+    with patch.object(repository, "admit_product_transaction", return_value=catalog):
+        store.record("news", request, receipt)
+    stored = json.loads(session.execute.call_args.args[1]["observation"])
+    if stores_interruption:
+        assert stored.pop("review_interruption") == "max_output_tokens"
+    assert stored == receipt.model_dump(mode="json", exclude={"review_interruption"})
 
 
 def test_known_response_id_cannot_be_substituted() -> None:

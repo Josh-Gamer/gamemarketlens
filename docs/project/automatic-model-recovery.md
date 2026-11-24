@@ -662,15 +662,77 @@ and settled cases. The replacement made zero model creates and saved zero
 reports. The fixture exercised two separate Windows processes and a serialized
 typed ledger. The earlier PostgreSQL accounting evidence stands separately.
 
-A recovery implementation must also reproduce the permitted facts, source
-outcomes and critic candidates used to construct the original typed parser.
-The stored queue command contains selection and optional Steam supplement
-information. Its request hash cannot reconstruct those inputs. Validate the
-original request, model operation, response, policy, current owner/worker fence
-and remaining time before parsing. If verified material is unavailable, preserve
-the financial outcome and the interrupted product status. Keep production
-continuation open until a restarted worker saves under the same product attempt
-without repeating extraction or charging twice.
+### SC69 report recovery and selected language in isolation
+
+The Factorio timeline above identified two missing inputs to takeover. The new
+worker needs the permitted evidence used to parse the original model response
+and the selected source fields used to publish the report. Recovery first uses
+the same owner's immutable original or Steam supplement. For a fresh collection,
+the worker can temporarily retain eligible normalized fields under the original
+account, request, operation, plan digest and source permissions. The existing
+per-source limits apply, including ten selected critic entries and two offers.
+The database caps the entire checkpoint at 2 MiB. The worker checks the original
+source and product deadlines on every read. Ending the task deletes the row.
+Revoking a source grant clears its material in the same transaction. Once either
+deadline expires the material cannot be read by the application. Physical
+cleanup after a time-based expiry runs on the next queue maintenance pass.
+
+An eligible successor reads the registered extraction response by ID. It can
+use the original synthesis reservation of up to USD 0.235108 only while the
+original task, permissions and budget remain valid and enough time remains
+for synthesis and cleanup. Loss of eligibility releases the unused synthesis
+reservation. Any unknown cost of an already dispatched extraction stays on its
+own ledger. A settled event review explicitly truncated by the output limit
+can advance to the originally requested language after the original report has
+been saved. The missing review remains visible in the task and success count.
+
+On PostgreSQL 18.7 the normal Alembic path from SC68 to `r6rr0100` added
+one private table, one model-execution column, two cleanup triggers and five
+functions. Two functions grant execution to the existing authenticated runtime.
+Nineteen existing function bodies changed. All 466 pre-existing functions kept
+their signatures, owners and ACLs. All three application roles admitted both
+catalogs. A rolled-back installation restored the SC68 fingerprint. The
+seven-day login and revocation cases passed on SC69. The SC68 financial
+enrollment and posting function definitions and permissions matched across
+the upgrade. On SC68 the upgraded application retained the original four-field
+receipt for a truncated event review and settled its simulated cost exactly
+once. The language handoff requires the SC69 capability. An intermediate
+compatibility run attempted that handoff on SC68 and was refused. The final
+SC68 run ended before that handoff, saved the report and settled the four calls.
+It also logged one `55P03` at 07:47:05 UTC while renewing a job and locking its
+user row. The blocker transaction is unknown. The SC69 two-process replay
+recorded no lock timeout. These runs do not establish a load reliability bound.
+
+Two separate Linux processes exercised a simulated fresh collection with no
+parent or supplement. The first exited before publication with a queued
+extraction. The second read the same response across lease renewal and saved
+one report under the original operation and deadlines. The independent read
+matched all four source digests, 14 ordered facts and three typed projections.
+The six-stream round-trip fixture also covered selected OpenCritic and Steam
+review fields. The product, account and service each recorded 99,700 simulated
+nano-USD, with one attempt, five model stages and zero complete successes.
+No execution slot, reservation or temporary input remained. The owner reopened
+the report, and another account received HTTP 404. A separate normal submission
+with a truncated review produced the selected English edition. Repeating the
+submission and reopening the edition left its model-call count unchanged.
+The restarted worker's English edition reopened under the same report and
+revision. Its 17-page PDF contained the same release-date translation on
+pages 3 and 4. The independent ledger receipt for the final two-process run
+has SHA-256 `053d144298c9e0355dde4c52445da734787eb78209b122136e83727bc83779da`.
+
+Production adoption requires authority for the short-lived source fields,
+handoff of the already reserved synthesis amount, and the selected-language
+transition after truncation. Deploy code compatible with SC68 first. Close
+admission and drain research, queued jobs, model calls and pending saved
+reviews before migration. Verify the old catalog, deadlines, unsettled
+liabilities, session configuration and queue controls on an independent
+connection. After commit verify both SC69 fingerprints, runtime grants,
+existing reports and held amounts before restoring the original controls.
+Before commit a failed migration rolls back to SC68. After commit keep the
+compatible database, close admission and claiming, and reconcile in-flight
+tasks under their original deadlines. Existing reports and unknown charges
+keep their original ownership and accounting. This isolated run made no
+hosted change, external source request or real model call.
 
 **Hollow Knight source liability.** At 21:38 UTC on November 23, an independent
 read of the closed request `51f041fc-ece2-4dd6-853b-095b64a488ea` found the

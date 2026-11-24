@@ -16,6 +16,7 @@ from game_market_intel.daily_product_usage import (
     VerifiedOriginalLanguage,
     VerifiedProductResult,
 )
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
@@ -90,6 +91,7 @@ class OwnedProductCompletionService:
         uow: PostgresqlAuthenticatedPersistenceUnitOfWork,
         context: ProductExecutionContext,
         language: ReportLanguage | None,
+        interrupted_checkpoint: ProductJobCheckpoint | None = None,
     ) -> _SavedProduct:
         if uow.owner_user_id != context.owner_user_id:
             raise PersistenceValidationError()
@@ -102,7 +104,25 @@ class OwnedProductCompletionService:
             or (attempt.closed_at is not None and attempt.result is None)
         ):
             raise PersistenceConflictError()
+        if interrupted_checkpoint is not None:
+            current = ProductJobCheckpoint.model_validate_json(
+                uow.product_jobs.execution_phase(context, "read")
+            )
+            if (
+                current != interrupted_checkpoint
+                or current.current is None
+                or current.current.phase != "translation"
+                or not current.completed
+                or current.completed[-1].reference.kind != "strategy_omitted"
+                or current.owner_user_id != context.owner_user_id
+                or current.request_id != context.attempt_id
+                or current.request_sha256 != context.request_sha256
+                or current.completed[-1].reference.report_id
+                != attempt.original.report_id
+            ):
+                raise PersistenceConflictError()
         report = attempt.original.report_id
+
         original = uow.automatic_reports.read_active_snapshot(report)
         if type(original) is not StoredAutomaticReportSnapshot:
             raise PersistenceValidationError()
@@ -110,6 +130,13 @@ class OwnedProductCompletionService:
         translation = None
         strategy = None
         for stage in attempt.stages:
+            if (
+                interrupted_checkpoint is not None
+                and stage.stage in {"strategic_synthesis", "strategic_review"}
+                and stage.state == "planned"
+                and stage.execution is None
+            ):
+                continue
             if stage.stage == "language":
                 if language is None:
                     raise PersistenceValidationError()
@@ -151,7 +178,11 @@ class OwnedProductCompletionService:
         return _SavedProduct(attempt, originals, translation, strategy)
 
     def prepare_original_language(
-        self, context: ProductExecutionContext, language: ReportLanguage
+        self,
+        context: ProductExecutionContext,
+        language: ReportLanguage,
+        *,
+        interrupted_checkpoint: ProductJobCheckpoint | None = None,
     ) -> ProductAttempt | None:
         """Seal proven native reader language without declaring complete success.
 
@@ -162,7 +193,7 @@ class OwnedProductCompletionService:
         if language not in {"en", "zh-CN", "zh-TW"}:
             raise PersistenceValidationError()
         with self._factory(context.owner_user_id) as uow:
-            captured = self._capture(uow, context, language)
+            captured = self._capture(uow, context, language, interrupted_checkpoint)
             uow.rollback()
         attempt = captured.attempt
         original = attempt.original
@@ -194,7 +225,7 @@ class OwnedProductCompletionService:
         try:
             with self._factory(context.owner_user_id) as uow:
                 uow.daily_products.lock_execution(required=True)
-                current = self._capture(uow, context, language)
+                current = self._capture(uow, context, language, interrupted_checkpoint)
                 if not captured.unchanged(current):
                     raise PersistenceConflictError()
                 if native is None:

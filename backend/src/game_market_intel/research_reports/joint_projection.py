@@ -46,6 +46,7 @@ from game_market_intel.research_reports.steam_catalog_binding import (
 from game_market_intel.research_reports.steam_purchase_evidence import (
     SteamPurchaseEvidence,
 )
+from game_market_intel.research_reports.steam_supplement import SteamSupplement
 from game_market_intel.research_reports.synthesis import FACT_TYPE_SECTION_MATRIX
 from game_market_intel.research_reports.wikidata_fact_projector import (
     WikidataStructuredFactProjector,
@@ -305,7 +306,10 @@ def project_joint_source(
     use: SourceUseVersion,
     *,
     synthetic: bool,
+    supplement: SteamSupplement | None = None,
 ) -> JointCollected:
+    if supplement is not None and stream != "steam_store":
+        raise JointStop("identity_conflict")
     selected = scope.research_object
     if stream == "igdb" and isinstance(value, ProjectedIgdbGameProfile):
         projection = value.structured_projection
@@ -517,6 +521,16 @@ def project_joint_source(
             value.canonical_dict(),
             synthetic,
         )
+        if supplement is not None:
+            if (
+                source.content_sha256 != supplement.content_sha256
+                or source.retrieved_at != supplement.received_at
+                or value.steam_app_id != supplement.steam_app_id
+            ):
+                raise JointStop("identity_conflict")
+            source = source.model_copy(
+                update={"attribution": steam_supplement_attribution(scope)}
+            )
         text_fields: tuple[tuple[str, str, JointSectionId], ...] = (
             ("short_description", value.short_description, "product_positioning"),
             ("about_text", value.about_text, "core_experience_and_differentiation"),
@@ -571,7 +585,9 @@ def project_joint_source(
             source,
             facts,
             truncated,
-            notes,
+            notes + ("Explicit browser supplement; zero Store HTTP requests.",)
+            if supplement is not None
+            else notes,
             steam_purchase=purchase,
             official_site_record=(
                 OfficialSiteRecord(
@@ -584,7 +600,8 @@ def project_joint_source(
                         ),
                     ),
                 )
-                if value.website_url is not None
+                if supplement is None
+                and value.website_url is not None
                 and scope.base_for("steam_store") is None
                 else None
             ),

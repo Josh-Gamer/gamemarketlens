@@ -444,7 +444,35 @@ class ProductAttempt(StrictRecord):
     evidence_refusal: ProductEvidenceRefusal | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    review_output_limit_sha256: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None
+    )
     result: VerifiedProductResult | None = None
+
+    def _check_interrupted_review(self) -> None:
+        if self.review_output_limit_sha256 is None:
+            return
+        if (
+            self.kind != "report"
+            or not isinstance(self.execution_budget, AutomaticProductBudget)
+            or self.execution_budget.version != "automatic-product-v6"
+            or self.original is None
+            or self.result is not None
+            or self.news_absence is not None
+            or self.stages[-1].stage != "language"
+            or not all(source.resolved for source in self.source_charges)
+            or any(
+                stage.state != "settled" or stage.execution is None
+                for stage in self.stages[:4]
+            )
+            or any(
+                stage.state != ("planned" if self.closed_at is None else "cancelled")
+                or stage.execution is not None
+                or stage.actual_units is not None
+                for stage in self.stages[4:6]
+            )
+        ):
+            raise ValueError("Interrupted review differs from the bound report stages.")
 
     @model_validator(mode="after")
     def check_attempt(self) -> Self:
@@ -598,8 +626,9 @@ class ProductAttempt(StrictRecord):
             or (self.closed_at is not None and absence.verified_at > self.closed_at)
         ):
             raise ValueError("News absence does not match this complete product plan.")
-        predecessor_settled = True
+        self._check_interrupted_review()
         latest = self.created_at
+        predecessor_settled = True
         operations: dict[ExecutionKind, UUID] = {}
         for item in self.stages:
             if item.execution is not None:
@@ -637,11 +666,13 @@ class ProductAttempt(StrictRecord):
                         "News omission predates its completed predecessors."
                     )
                 latest = absence.verified_at
-            predecessor_settled = predecessor_settled and item.state in {
-                "settled",
-                "native_language",
-                "no_evidence",
-            }
+            omitted_strategy = self.review_output_limit_sha256 is not None and (
+                item.stage in {"strategic_synthesis", "strategic_review"}
+            )
+            predecessor_settled = predecessor_settled and (
+                item.state in {"settled", "native_language", "no_evidence"}
+                or omitted_strategy
+            )
             if self.closed_at is not None and item.state in {
                 "planned",
                 "claimed",

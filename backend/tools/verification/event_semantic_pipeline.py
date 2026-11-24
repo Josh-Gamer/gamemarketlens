@@ -137,6 +137,7 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--child", action="store_true")
+    parser.add_argument("--interrupted-review", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     if not args.child:
@@ -151,6 +152,7 @@ def main():
                 args.container,
                 "--output",
                 str(args.output),
+                *(["--interrupted-review"] if args.interrupted_review else []),
                 "--child",
             ],
             cwd=root,
@@ -165,7 +167,12 @@ def main():
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
         attest_offline_cli_guards()
-        workflow(resources, args.output)
+        if args.interrupted_review:
+            from tools.verification import interrupted_language_pipeline
+
+            interrupted_language_pipeline.workflow(resources, args.output)
+        else:
+            workflow(resources, args.output)
 
 
 if __name__ == "__main__":

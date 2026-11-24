@@ -29,6 +29,7 @@ from game_market_intel.research_reports.model_dispatch_scope import (
     mark_model_dispatched,
 )
 from game_market_intel.research_reports.model_execution import (
+    ModelExecutionObservation,
     ModelRequestBinding,
     bound_observation,
 )
@@ -54,8 +55,21 @@ MODEL_POLL_SECONDS = 2.0
 MODEL_MAX_POLLS = 135  # Secondary finite bound, not the normal elapsed-time cutoff.
 
 
+class RootReservationParked(ResearchCostUnavailable):
+    """The verified original operation is reserved for a successor worker."""
+
+
 class ModelResponseWaitExpired(ResearchCostUncertain):
     """Local observation ended; remote termination and usage remain independent."""
+
+
+class NewsReviewOutputLimit(ResearchCostUnavailable):
+    """The exact event review reached its output limit and its usage was settled."""
+
+    def __init__(self, receipt: ModelExecutionObservation, charged_units: int) -> None:
+        super().__init__()
+        self.receipt = receipt
+        self.charged_units = charged_units
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +192,8 @@ class CostBoundOpenAIClient:
     so a schema parse error cannot erase usage that has already been received.
     """
 
+    _records_event_review = False
+
     def __init__(
         self,
         client: OpenAIClient,
@@ -266,7 +282,7 @@ class CostBoundOpenAIClient:
             return "translation"
         raise ResearchCostUnavailable()
 
-    def _parse(
+    def _bound_request(
         self,
         *,
         model: str,
@@ -274,7 +290,7 @@ class CostBoundOpenAIClient:
         input: str,
         text_format: type[BaseModel],
         store: bool,
-    ) -> OpenAIParsedResponse:
+    ) -> tuple[dict[str, Any], ModelRequestBinding]:
         stage = self._stage(text_format)
         operation = self._operation
         policy = operation.policy
@@ -299,23 +315,43 @@ class CostBoundOpenAIClient:
         if policy.model == LUNA_MODEL:
             # Pin the documented defaults without disabling reasoning.
             request["reasoning"] = {"effort": "medium", "mode": "standard"}
-        request_sha256 = canonical_sha256(request)
-        client_request_id = f"gml.{operation.operation_id}.{stage}"
-        request["metadata"] = {
-            "gml_operation_id": str(operation.operation_id),
-            "gml_stage": stage,
-            "gml_request_sha256": request_sha256,
-        }
-        policy.check_request(stage, request)
-        wait = self._response_wait_limits(stage)
-        if self._deadline - time.monotonic() < wait.minimum_dispatch_seconds:
-            raise ResearchCostUnavailable()
         binding = ModelRequestBinding(
             operation_id=operation.operation_id,
             stage=stage,
             model=policy.model,
-            request_sha256=request_sha256,
+            request_sha256=canonical_sha256(request),
         )
+        request["metadata"] = {
+            "gml_operation_id": str(operation.operation_id),
+            "gml_stage": stage,
+            "gml_request_sha256": binding.request_sha256,
+        }
+        policy.check_request(stage, request)
+        return request, binding
+
+    def _parse(
+        self,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> OpenAIParsedResponse:
+        request, binding = self._bound_request(
+            model=model,
+            instructions=instructions,
+            input=input,
+            text_format=text_format,
+            store=store,
+        )
+        stage, request_sha256 = binding.stage, binding.request_sha256
+        operation = self._operation
+        policy = operation.policy
+        client_request_id = f"gml.{operation.operation_id}.{stage}"
+        wait = self._response_wait_limits(stage)
+        if self._deadline - time.monotonic() < wait.minimum_dispatch_seconds:
+            raise ResearchCostUnavailable()
         execution = operation.execution
         if operation.product is not None:
             if not isinstance(self._admission, ProductCostAdmission):
@@ -343,6 +379,7 @@ class CostBoundOpenAIClient:
         )
         response_id: str | None = None
         observed_status: str | None = None
+        recorded: ModelExecutionObservation | None = None
         execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
         transport_operation: Literal["create", "retrieve"] = "create"
         polls = 0
@@ -357,9 +394,14 @@ class CostBoundOpenAIClient:
                 "response", "timeout", "http_error", "unknown", "wait_expired"
             ],
         ) -> None:
-            nonlocal observed_status, execution_evidence
+            nonlocal observed_status, execution_evidence, recorded
             if execution is not None:
-                evidence = bound_observation(binding, raw, response_id=response_id)
+                evidence = bound_observation(
+                    binding,
+                    raw,
+                    response_id=response_id,
+                    event_review=self._records_event_review,
+                )
                 if evidence is None:
                     if execution_evidence != "failed":
                         execution_evidence = "unverified"
@@ -368,6 +410,7 @@ class CostBoundOpenAIClient:
                     observed_status = evidence.status
                     try:
                         execution.observe(evidence)
+                        recorded = evidence
                         execution_evidence = "recorded"
                     except Exception:
                         # Still settle independently verified usage below. Otherwise
@@ -562,6 +605,11 @@ class CostBoundOpenAIClient:
         if self._on_settlement is not None and isinstance(raw, dict):
             self._on_settlement(stage, raw["usage"], amount)
         if not isinstance(raw, dict) or raw.get("status") != "completed":
+            if (
+                recorded is not None
+                and recorded.review_interruption == "max_output_tokens"
+            ):
+                raise NewsReviewOutputLimit(recorded, amount)
             raise ResearchCostUncertain()
         return self._parse_settled_result(raw, text_format)
 

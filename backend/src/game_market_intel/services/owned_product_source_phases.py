@@ -14,8 +14,14 @@ from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import ReportJobCommand
 from game_market_intel.research_reports.competition_inputs import CompetitionRequest
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.research_reports.cost_provider import (
+    NewsReviewOutputLimit,
+    ProviderResponseMetadata,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.root_response_replay import (
+    recoverable_root_stages,
+)
 from game_market_intel.services.owned_commercial_phase import OwnedCommercialPhase
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_news_phase import OwnedNewsPhase
@@ -48,10 +54,12 @@ class OwnedProductSourcePhases:
         executor: ResearchReportSyncExecutor,
         *,
         commercial: OwnedCommercialPhase | None = None,
+        interrupted_event_review: bool = False,
     ) -> None:
         self._phases, self._competition = phases, competition
         self._news, self._executor = news, executor
         self._commercial = commercial
+        self._interrupted_event_review = interrupted_event_review
 
     async def execute(
         self,
@@ -59,6 +67,7 @@ class OwnedProductSourcePhases:
         product: ProductStart,
         *,
         generate_original: Callable[[], Awaitable[tuple[str, str]]],
+        recover_original: Callable[[], Awaitable[tuple[str, str]]] | None = None,
         request_for: Callable[[ProductStart, str], CompetitionRequest],
         client_factory: Callable[[], OpenAIClient],
         cancelled: Callable[[], bool],
@@ -219,10 +228,20 @@ class OwnedProductSourcePhases:
                         }
                         or tuple(p.phase for p in progress.checkpoint.completed)
                         != ("commercial_target",)
-                        or any(s.state != "planned" for s in progress.attempt.stages)
                     ):
                         raise PersistenceConflictError()
-                    generated = await generate_original()
+                    if product.resumed and any(
+                        s.state != "planned" for s in progress.attempt.stages
+                    ):
+                        if (
+                            recover_original is None
+                            or recoverable_root_stages(progress.attempt, claim.stored)
+                            is None
+                        ):
+                            raise PersistenceConflictError()
+                        generated = await recover_original()
+                    else:
+                        generated = await generate_original()
                 latest = await read()
                 if latest.checkpoint != progress.checkpoint:
                     raise PersistenceConflictError()
@@ -334,18 +353,46 @@ class OwnedProductSourcePhases:
                     continue
             if run_id is None:
                 raise PersistenceConflictError()
-            published = await self._news.execute(
-                execution,
-                claim.quote,
-                client_factory=client_factory,
-                cancelled=cancelled,
-                check=active,
-                on_response=on_response,
+            news_states = tuple(
+                s.state
+                for s in progress.attempt.stages
+                if s.stage in {"news_research", "news_review"}
             )
-            if isinstance(published, ProductAccountingPause):
-                published.require_pause(claim, execution)
-                return published
-            after = published.progress
+            if news_states == ("settled", "settled"):
+                # A restarted worker must verify the committed output or exact
+                # interruption. Never dispatch either settled model stage again.
+                after = await self._executor.run(
+                    lambda: self._phases.advance(claim, progress, "news")
+                )
+            else:
+                try:
+                    published = await self._news.execute(
+                        execution,
+                        claim.quote,
+                        client_factory=client_factory,
+                        cancelled=cancelled,
+                        check=active,
+                        on_response=on_response,
+                    )
+                except NewsReviewOutputLimit:
+                    if not self._interrupted_event_review:
+                        raise
+                    latest = await read()
+                    if latest.checkpoint != progress.checkpoint:
+                        raise PersistenceConflictError() from None
+                    after = await self._executor.run(
+                        lambda: self._phases.advance(claim, latest, "news")
+                    )
+                    if (
+                        after.checkpoint.completed[-1].reference.kind
+                        != "news_output_limit"
+                    ):
+                        raise PersistenceConflictError()
+                else:
+                    if isinstance(published, ProductAccountingPause):
+                        published.require_pause(claim, execution)
+                        return published
+                    after = published.progress
             continued(progress, after)
             if (
                 after.checkpoint.completed[-1].phase != "news"

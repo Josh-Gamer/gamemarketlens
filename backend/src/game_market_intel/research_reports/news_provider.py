@@ -333,9 +333,12 @@ class NewsCostClient(CostBoundOpenAIClient):
             subjects=self.binding.subjects,
         )
 
+    _records_event_review = True
+
     def _parse_settled_result(
         self, raw: dict[str, Any], text_format: type[BaseModel]
     ) -> OpenAIParsedResponse:
+        # A completed but unusable review is a different terminal outcome.
         try:
             parsed = super()._parse_settled_result(raw, text_format)
         except ResearchCostUncertain:

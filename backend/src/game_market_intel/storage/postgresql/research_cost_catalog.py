@@ -230,6 +230,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v66-event-source-isolation",
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
+        "gml-security-v69-report-stage-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

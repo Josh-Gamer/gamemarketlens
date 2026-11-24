@@ -40,6 +40,9 @@ from game_market_intel.research_reports.automatic_research_plan import (
     AutomaticResearchPlan,
 )
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.root_response_replay import (
+    recoverable_root_stages,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceValidationError,
@@ -254,7 +257,11 @@ class PostgresqlProductJobRepository:
                         }
                         or result.attempt.closed_at is not None
                         or result.attempt.result is not None
-                        or any(s.state != "planned" for s in result.attempt.stages)
+                        or (
+                            any(s.state != "planned" for s in result.attempt.stages)
+                            and recoverable_root_stages(result.attempt, claim.stored)
+                            is None
+                        )
                     )
                 )
             ):

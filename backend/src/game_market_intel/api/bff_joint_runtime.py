@@ -107,10 +107,6 @@ class BffJointResearch:
         steam_access_decision: SteamAccessDecision | None = None,
         report_language: ReportLanguage | None = None,
     ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
-        from game_market_intel.api.bff_direct_research_runtime import (
-            PreparedDirectReport,
-        )
-
         config = self.configuration
         registry = await await_worker(
             partial(
@@ -162,6 +158,18 @@ class BffJointResearch:
             return value
         if isinstance(value, JointInsufficientResult):
             return JointInsufficientData(outcomes=value.outcomes)
+        return self.prepare_export(value, run, report_language)
+
+    @staticmethod
+    def prepare_export(
+        value: JointReportExport,
+        run: JointRun,
+        report_language: ReportLanguage | None,
+    ) -> PreparedDirectReport:
+        from game_market_intel.api.bff_direct_research_runtime import (
+            PreparedDirectReport,
+        )
+
         if report_language is not None:
             # Save the chosen language with the original before independent translation.
             value = JointReportExport.model_validate_json(

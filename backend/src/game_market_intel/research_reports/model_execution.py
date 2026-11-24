@@ -12,7 +12,7 @@ from collections.abc import Callable
 from typing import Literal, Protocol, runtime_checkable
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
@@ -46,6 +46,17 @@ class ModelExecutionObservation(BaseModel):
     response_id: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
     status: RemoteStatus
     response_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    review_interruption: Literal["max_output_tokens"] | None = Field(
+        default=None, exclude_if=lambda reason: reason is None
+    )
+
+    @model_validator(mode="after")
+    def incomplete_review(self) -> ModelExecutionObservation:
+        if self.review_interruption is not None and (
+            self.status != "incomplete" or self.binding.stage != "synthesis"
+        ):
+            raise ValueError("Interruption requires an incomplete independent review.")
+        return self
 
     @property
     def terminal(self) -> bool:
@@ -77,8 +88,9 @@ def bound_observation(
     response: object,
     *,
     response_id: str | None = None,
+    event_review: bool = False,
 ) -> ModelExecutionObservation | None:
-    """Require exact response/request identity, even when usage is unavailable."""
+    """Bind the wire response and retain an explicit review limit when applicable."""
     if not isinstance(response, dict):
         return None
     identifier = response.get("id")
@@ -109,6 +121,15 @@ def bound_observation(
             "binding": binding,
             "response_id": identifier,
             "status": status,
+            "review_interruption": (
+                "max_output_tokens"
+                if event_review
+                and binding.stage == "synthesis"
+                and status == "incomplete"
+                and response.get("incomplete_details")
+                == {"reason": "max_output_tokens"}
+                else None
+            ),
             "response_sha256": digest,
         }
     )

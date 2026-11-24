@@ -16,6 +16,10 @@ from game_market_intel.research_reports.model_execution import (
     ModelExecutionObservation,
     ModelRequestBinding,
 )
+from game_market_intel.storage.postgresql.daily_product_admission import (
+    admit_product_transaction,
+)
+from game_market_intel.storage.postgresql.report_stage_recovery_catalog import CONTRACT
 
 
 class PostgresqlModelExecutionRepository:
@@ -38,6 +42,14 @@ class PostgresqlModelExecutionRepository:
         self._bound()
         if observation is not None and observation.binding != binding:
             raise ResearchCostUnavailable()
+        if observation is not None and observation.review_interruption is not None:
+            if kind != "news":
+                raise ResearchCostUnavailable()
+            if admit_product_transaction(self._session) != CONTRACT:
+                # Older catalogs store four receipt fields and settle the original call.
+                observation = observation.model_copy(
+                    update={"review_interruption": None}
+                )
         value = self._session.execute(
             text(
                 "SELECT gmi.record_model_execution(:owner,:kind,:operation,:stage,"

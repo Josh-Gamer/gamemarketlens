@@ -1020,6 +1020,10 @@ class BffApplicationResources:
                         commercial_enabled=self._commercial_product_schema,
                         official_web_enabled=self._official_web_product_schema,
                         accounting_wait_enabled=self._web_wait_store is not None,
+                        interrupted_event_review=(
+                            len(profiles) == 1
+                            and "interrupted_event_review" in capabilities
+                        ),
                         on_change=recovery_changed,
                     )
                 products = BffProductRuntime(
@@ -1432,7 +1436,12 @@ class BffApplicationResources:
             products.jobs,
             products.requests,
             BffProductJobOperation(
-                direct, self._continuation, report_phases=products.report_phases
+                direct,
+                self._continuation,
+                report_phases=products.report_phases,
+                response_lookup=lambda: self._factories.recovery_lookup(
+                    self._config.research
+                ),
             ),
             clock=self._factories.utc_clock,
             revalidate=self._queue_revalidate,

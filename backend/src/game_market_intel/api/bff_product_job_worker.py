@@ -41,6 +41,7 @@ from game_market_intel.product_job_commands import ReportJobCommand
 from game_market_intel.product_job_execution import product_job_execution_scope
 from game_market_intel.product_jobs import ProductJobLease, ProductJobStartRefused
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.cost_provider import RootReservationParked
 from game_market_intel.services.owned_product_job import OwnedProductJobService
 from game_market_intel.services.owned_product_phase import ProductPhaseProgress
 from game_market_intel.services.owned_product_request import (
@@ -324,6 +325,11 @@ class BffProductJobWorker:
                         # Stop renewal without closing the unfinished product.
                         paused = True
                         finished.set()
+                except RootReservationParked:
+                    # Reconciliation transfers the original unexpired reservation
+                    # only after this lease ends. Do not close the product.
+                    paused = True
+                    finished.set()
                 except (
                     PersistenceConflictError,
                     PersistenceNotFoundError,

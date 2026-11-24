@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Literal, Protocol
 from uuid import UUID, uuid4
 
@@ -17,6 +18,7 @@ from game_market_intel.authentication.business_session import (
     authorization_scope,
     current_authorization,
 )
+from game_market_intel.daily_product_usage import ProductAttempt
 from game_market_intel.research_reports.automatic_product_budget import (
     AutomaticProductBudget,
 )
@@ -39,6 +41,10 @@ from game_market_intel.research_reports.model_queue import ModelQueue
 from game_market_intel.research_reports.product_execution import (
     ProductExecutionContext,
     current_product_execution,
+)
+from game_market_intel.research_reports.root_extraction_material import (
+    StoredRootExtraction,
+    pending_extraction,
 )
 from game_market_intel.research_reports.root_wait_budget import RootExecutionWindow
 from game_market_intel.storage.postgresql.daily_product import (
@@ -74,6 +80,97 @@ class PostgresqlResearchCostRepository:
         self, session: Session, owner: UUID, assert_active: Callable[[], None]
     ) -> None:
         self._session, self._owner, self._assert_active = session, owner, assert_active
+
+    def supports_root_inputs(self) -> bool:
+        from game_market_intel.storage.postgresql.daily_product_admission import (
+            admit_product_transaction,
+        )
+        from game_market_intel.storage.postgresql.report_stage_recovery_catalog import (
+            CONTRACT,
+        )
+
+        self._assert_active()
+        return admit_product_transaction(self._session) == CONTRACT
+
+    def retain_root_input(
+        self, window: RootExecutionWindow, binding: ModelRequestBinding, payload: str
+    ) -> None:
+        product = ProductExecutionContext(
+            window.owner_user_id, window.request_id, window.request_sha256
+        )
+        if (
+            binding.operation_id != window.operation_id
+            or self._root_input(
+                product, window.plan_sha256, binding, window.deadline_at, payload
+            )
+            is not True
+        ):
+            raise ResearchCostUnavailable()
+
+    def park_root(self, context: ProductExecutionContext, operation: UUID) -> bool:
+        self._assert_active()
+        require_transaction_authorization(self._session, self._owner)
+        if context.owner_user_id != self._owner:
+            raise ResearchCostUnavailable()
+        value = self._session.scalar(
+            text("SELECT gmi.park_root_reservation(:owner,:request,:operation)"),
+            dict(owner=self._owner, request=context.attempt_id, operation=operation),
+        )
+        if type(value) is not bool:
+            raise ResearchCostUnavailable()
+        return value
+
+    def read_root_input(
+        self,
+        product: ProductExecutionContext,
+        plan_sha256: str,
+        binding: ModelRequestBinding,
+    ) -> StoredRootExtraction:
+        self._assert_active()
+        require_transaction_authorization(self._session, self._owner)
+        if not self.supports_root_inputs():
+            raise ResearchCostUnavailable()
+        value = self._root_input(product, plan_sha256, binding, None, None)
+        saved = StoredRootExtraction.model_validate_json(json.dumps(value))
+        window = saved.window
+        if (
+            saved.observation.binding != binding
+            or window.operation_id != binding.operation_id
+            or window.owner_user_id != product.owner_user_id
+            or window.request_id != product.attempt_id
+            or window.request_sha256 != product.request_sha256
+            or window.plan_sha256 != plan_sha256
+        ):
+            raise ResearchCostUnavailable()
+        return saved
+
+    def _root_input(
+        self,
+        product: ProductExecutionContext,
+        plan_sha256: str,
+        binding: ModelRequestBinding,
+        deadline: datetime | None,
+        payload: str | None,
+    ) -> object:
+        self._assert_active()
+        if product.owner_user_id != self._owner or binding.stage != "extraction":
+            raise ResearchCostUnavailable()
+        return self._session.scalar(
+            text(
+                "SELECT gmi.product_root_extraction_input(:owner,:request,:operation,"
+                ":product,:plan,:deadline,:hash,CAST(:material AS jsonb))"
+            ),
+            {
+                "owner": self._owner,
+                "request": product.attempt_id,
+                "operation": binding.operation_id,
+                "product": product.request_sha256,
+                "plan": plan_sha256,
+                "deadline": deadline,
+                "hash": binding.request_sha256,
+                "material": payload,
+            },
+        )
 
     def authorize_source(self) -> None:
         self._assert_active()
@@ -150,6 +247,7 @@ class ResearchCostOperation:
     execution: ModelExecutionRecorder | None = None
     product: ProductExecutionContext | None = field(default=None, kw_only=True)
     root_window: RootExecutionWindow | None = field(default=None, kw_only=True)
+    retain_root_inputs: bool = field(default=False, kw_only=True)
 
     def __post_init__(self) -> None:
         current = current_product_execution(self.owner)
@@ -219,6 +317,56 @@ class ResearchCostAdmission:
             execution_factory=self._execution_factory,
             queue=self._queue,
         )
+
+    def park_root(self, operation: ResearchCostOperation) -> bool:
+        product = operation.product
+        if (
+            not operation.retain_root_inputs
+            or product is None
+            or current_product_execution(operation.owner) != product
+        ):
+            return False
+        with self._uow_factory(operation.owner) as uow:
+            uow.daily_products.lock_execution()
+            parked = uow.research_cost.park_root(product, operation.operation_id)
+            uow.commit()
+        return parked
+
+    def read_registered_root(
+        self,
+        product: ProductExecutionContext,
+        plan_sha256: str,
+        binding: ModelRequestBinding,
+    ) -> tuple[ProductAttempt, StoredRootExtraction, ResearchCostOperation]:
+        owner = product.owner_user_id
+        if (
+            current_product_execution(owner) != product
+            or self._execution_factory is None
+            or self._controlled is None
+            or self._context is None
+        ):
+            raise ResearchCostUnavailable()
+        with self._uow_factory(owner) as uow:
+            uow.daily_products.lock_execution()
+            attempt = uow.daily_products.read(product.attempt_id)
+            saved = uow.research_cost.read_root_input(product, plan_sha256, binding)
+            policy = uow.research_cost.policy()
+            self._controlled.check(self._context, owner, policy)
+            if attempt is None or binding.model != policy.model:
+                raise ResearchCostUnavailable()
+        proof = current_authorization()
+        recorder = self._execution_factory(binding.operation_id, owner, proof)
+        operation = ResearchCostOperation(
+            binding.operation_id,
+            owner,
+            policy,
+            self._context,
+            proof,
+            recorder,
+            product=product,
+            root_window=saved.window,
+        )
+        return attempt, saved, operation
 
     def authorize_source(self, owner: UUID) -> None:
         try:
@@ -316,6 +464,8 @@ class ResearchCostAdmission:
                     recorder,
                     product=product,
                     root_window=root_window,
+                    retain_root_inputs=root_window is not None
+                    and uow.research_cost.supports_root_inputs() is True,
                 )
                 uow.commit()
         except (SessionAuthorizationRequired, ResearchCostUnavailable):
@@ -357,6 +507,17 @@ class ResearchCostAdmission:
             completion_scope,
         )
 
+        payload = None
+        capture = pending_extraction()
+        if (
+            operation.retain_root_inputs
+            and operation.root_window is not None
+            and registration is not None
+            and registration.stage == "extraction"
+            and capture is not None
+        ):
+            # Reproject and serialize before taking the shared fee lock.
+            payload = capture(operation.root_window).model_dump_json()
         commit_attempted = False
         try:
             with (
@@ -382,6 +543,10 @@ class ResearchCostAdmission:
                     raise ResearchCostUnavailable()
                 if registration is not None:
                     register_product_request(uow, operation, "research", registration)
+                    if payload is not None and operation.root_window is not None:
+                        uow.research_cost.retain_root_input(
+                            operation.root_window, registration, payload
+                        )
                 if action == "settle" and operation.product is not None:
                     if stage is None or amount is None:
                         raise ResearchCostUnavailable()

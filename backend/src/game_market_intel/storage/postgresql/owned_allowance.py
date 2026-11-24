@@ -63,6 +63,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v66-event-source-isolation",
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
+        "gml-security-v69-report-stage-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

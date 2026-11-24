@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v68-historical-search":
+    if profile == "gml-security-v69-report-stage-recovery":
+        from game_market_intel.storage.postgresql import report_stage_recovery_catalog
+
+        report_stage_recovery_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v68-historical-search":
         from game_market_intel.storage.postgresql import historical_search_catalog
 
         historical_search_catalog.admit_historical_search_catalog(connection)

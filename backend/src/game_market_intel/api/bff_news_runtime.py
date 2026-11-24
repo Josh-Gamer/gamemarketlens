@@ -60,6 +60,7 @@ def build_news_report_phases(
     commercial_enabled: bool = False,
     official_web_enabled: bool = False,
     accounting_wait_enabled: bool = False,
+    interrupted_event_review: bool = False,
     on_change: Callable[[], None],
 ) -> OwnedProductReportPhases | None:
     controlled = config.controlled_research
@@ -143,7 +144,12 @@ def build_news_report_phases(
         ),
     )
     sources = OwnedProductSourcePhases(
-        jobs.phases, competition, news, executor, commercial=commercial
+        jobs.phases,
+        competition,
+        news,
+        executor,
+        commercial=commercial,
+        interrupted_event_review=interrupted_event_review,
     )
     return OwnedProductReportPhases(
         jobs.phases, sources, competition, completion, executor

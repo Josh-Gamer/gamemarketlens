@@ -370,6 +370,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v66-event-source-isolation",
                     "gml-security-v67-device-sessions",
                     "gml-security-v68-historical-search",
+                    "gml-security-v69-report-stage-recovery",
                 }
             ):
                 raise PersistenceValidationError()
@@ -508,6 +509,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v66-event-source-isolation",
             "gml-security-v67-device-sessions",
             "gml-security-v68-historical-search",
+            "gml-security-v69-report-stage-recovery",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -692,6 +694,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v66-event-source-isolation",
                         "gml-security-v67-device-sessions",
                         "gml-security-v68-historical-search",
+                        "gml-security-v69-report-stage-recovery",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -825,6 +828,41 @@ class PostgresqlDailyProductRepository:
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
+    def _language_predecessor(
+        self, context: ProductExecutionContext, attempt: ProductAttempt
+    ) -> ProductAttempt:
+        if (
+            attempt.review_output_limit_sha256 is not None
+            or not isinstance(attempt.execution_budget, AutomaticProductBudget)
+            or attempt.execution_budget.version != "automatic-product-v6"
+            or not any(
+                stage.stage == "strategic_review" and stage.state == "planned"
+                for stage in attempt.stages
+            )
+        ):
+            return attempt
+        jobs = PostgresqlProductJobRepository(
+            self._session, self._owner, self._assert_active
+        )
+        checkpoint = ProductJobCheckpoint.model_validate_json(
+            jobs.execution_phase(context, "read")
+        )
+        if (
+            checkpoint.current is None
+            or checkpoint.current.phase != "translation"
+            or not checkpoint.completed
+            or checkpoint.completed[-1].reference.kind != "strategy_omitted"
+        ):
+            raise PersistenceConflictError()
+        return ProductAttempt.model_validate(
+            {
+                **attempt.model_dump(),
+                "review_output_limit_sha256": checkpoint.completed[
+                    -1
+                ].reference.content_sha256,
+            }
+        )
+
     def claim_bound(
         self,
         context: ProductExecutionContext,
@@ -842,7 +880,10 @@ class PostgresqlDailyProductRepository:
             stage = next(s for s in value.stages if s.stage == execution.stage)
             if stage.cost_policy != policy:
                 raise PersistenceConflictError()
+            if kind == "translation":
+                value = self._language_predecessor(context, value)
             claimed = value.claim_bound(execution, now)
+
             if current_product_job_execution(self._owner) is not None:
                 phase: ProductJobPhase = (
                     "strategy"
@@ -915,6 +956,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v66-event-source-isolation",
                     "gml-security-v67-device-sessions",
                     "gml-security-v68-historical-search",
+                    "gml-security-v69-report-stage-recovery",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1064,6 +1106,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v66-event-source-isolation",
             "gml-security-v67-device-sessions",
             "gml-security-v68-historical-search",
+            "gml-security-v69-report-stage-recovery",
         }:
             return None
         return self._product_change(
@@ -1126,7 +1169,8 @@ class PostgresqlDailyProductRepository:
             value.require_live(now)
             if evidence.verified_at > now:
                 raise PersistenceValidationError()
-            return value.accept_original_language(evidence)
+            predecessor = self._language_predecessor(context, value)
+            return predecessor.accept_original_language(evidence)
 
         return self._product_change(context, "native_language", accept)
 

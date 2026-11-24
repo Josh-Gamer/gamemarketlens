@@ -77,7 +77,11 @@ from game_market_intel.research_reports.controlled_research import (
     ControlledResearchExecution,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
+from game_market_intel.research_reports.cost_provider import (
+    CostBoundOpenAIClient,
+    ModelResponseWaitExpired,
+    RootReservationParked,
+)
 from game_market_intel.research_reports.joint_access import (
     JointSteamAccessRequired,
     SteamAccessDecision,
@@ -711,6 +715,26 @@ class _PaidResearchExecution:
                 last_boundary=self.client.last_boundary,
                 cost_operation_id=str(self.client.window.operation_id),
             )
+        admission, operation = self.admission, self.operation
+        if (
+            exc_value is not None
+            and isinstance(self.client, RootCostClient)
+            and isinstance(self.client.failure, ModelResponseWaitExpired)
+            and operation is not None
+            and operation.retain_root_inputs
+            and admission is not None
+        ):
+            # On uncertain commit, close still checks the durable handoff fence.
+            try:
+                parked = await await_owned(
+                    lambda: await_worker(partial(admission.park_root, operation)),
+                    check_cancelled=False,
+                )
+            except Exception:
+                await self._close()
+                raise
+            if parked:
+                raise RootReservationParked() from None
         await self._close()
         if (
             exc_value is not None

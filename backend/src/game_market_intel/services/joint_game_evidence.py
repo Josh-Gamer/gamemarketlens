@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 from uuid import UUID, uuid5
@@ -49,7 +49,6 @@ from game_market_intel.research_reports.joint_native_identity import (
 from game_market_intel.research_reports.joint_projection import (
     JointCollected,
     project_joint_source,
-    steam_supplement_attribution,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_selection import selection_for_scope
@@ -453,6 +452,10 @@ class JointGameEvidenceService:
         self._one_root = one_root
         self._admission, self._resources, self._clock = admission, resources, clock
 
+    @property
+    def synthetic_sources(self) -> bool:
+        return self._resources.synthetic
+
     def require_session_budget(
         self, owner: UUID, *, deadline: datetime | None = None
     ) -> datetime:
@@ -821,24 +824,10 @@ class JointGameEvidenceService:
                             value,
                             use,
                             synthetic=self._resources.synthetic,
+                            supplement=supplement.provenance
+                            if stream == "steam_store" and supplement is not None
+                            else None,
                         )
-                        if stream == "steam_store" and supplement is not None:
-                            collected = replace(
-                                collected,
-                                source=collected.source.model_copy(
-                                    update={
-                                        "attribution": steam_supplement_attribution(
-                                            scope
-                                        ),
-                                    }
-                                ),
-                                official_site_record=None,
-                                limitations=(
-                                    *collected.limitations,
-                                    "Explicit browser supplement; "
-                                    "zero Store HTTP requests.",
-                                ),
-                            )
                         verified.add(stream)
                         if not collected.facts:
                             collected = None

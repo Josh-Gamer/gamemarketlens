@@ -25,6 +25,10 @@ from game_market_intel.api.bff_product_job_artwork import prepare_product_artwor
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
 )
+from game_market_intel.api.bff_root_publication_recovery import (
+    LookupFactory,
+    recover_prepared_root,
+)
 from game_market_intel.api.request_diagnostics import diagnostic_provider_response
 from game_market_intel.product_job_claim import ProductJobClaim
 from game_market_intel.product_job_commands import (
@@ -54,8 +58,8 @@ from game_market_intel.services.report_regeneration_intents import (
 )
 from game_market_intel.storage.persistence_errors import PersistenceConflictError
 from game_market_intel.storage.report_history_records import (
+    OwnedAutomaticReportDetail,
     OwnedAutomaticReportPublicationResult,
-    OwnedAutomaticReportSummary,
 )
 
 
@@ -66,10 +70,12 @@ class BffProductJobOperation:
         continuation: BffReportContinuationRuntime | None = None,
         *,
         report_phases: OwnedProductReportPhases | None = None,
+        response_lookup: LookupFactory | None = None,
     ) -> None:
         self._runtime = runtime
         self._continuation = continuation
         self._report_phases = report_phases
+        self._response_lookup = response_lookup
 
     def __repr__(self) -> str:
         return "BffProductJobOperation()"
@@ -288,6 +294,9 @@ class BffProductJobOperation:
             claim,
             product,
             generate_original=partial(self._report, claim, product, cancelled),
+            recover_original=partial(
+                self._report, claim, product, cancelled, recover=True
+            ),
             request_for=partial(initial_competition_request, self._runtime.history),
             prepare_saved=saved,
             translate=translate,
@@ -339,15 +348,23 @@ class BffProductJobOperation:
         return original.report_id, original.content_sha256
 
     async def _report(
-        self, claim: ProductJobClaim, product: ProductStart, cancelled: Event
+        self,
+        claim: ProductJobClaim,
+        product: ProductStart,
+        cancelled: Event,
+        *,
+        recover: bool = False,
     ) -> tuple[str, str]:
         command, trial = claim.stored.command, self._runtime._trial
         if not isinstance(command, ReportJobCommand) or trial is None:
             raise ResearchCostUnavailable()
+        parent = None
         report_language: ReportLanguage | None = command.report_language
         if command.parent is not None:
             self._require_regeneration_available()
-            binding, _ = await await_worker(partial(self._regeneration_parent, claim))
+            binding, parent = await await_worker(
+                partial(self._regeneration_parent, claim)
+            )
             descriptor = binding.regeneration_descriptor
             assert isinstance(descriptor, JointDescriptor)
             report_language = descriptor.report_language
@@ -374,14 +391,39 @@ class BffProductJobOperation:
         )
         try:
             self._check(claim, product, cancelled)
-            prepared = await child.generate(
-                "joint_game_evidence",
-                selected,
-                owner=claim.context.owner_user_id,
-                steam_supplement=projection.prepared() if projection else None,
-                steam_access_decision=command.steam_access_decision,
-                report_language=report_language,
+            from game_market_intel.research_reports.root_extraction_material import (
+                queued_root_command,
             )
+
+            with queued_root_command(
+                claim.stored, product.context, product.attempt.expires_at, parent=parent
+            ):
+                if not recover:
+                    prepared = await child.generate(
+                        "joint_game_evidence",
+                        selected,
+                        owner=claim.context.owner_user_id,
+                        steam_supplement=projection.prepared() if projection else None,
+                        steam_access_decision=command.steam_access_decision,
+                        report_language=report_language,
+                    )
+                else:
+                    if self._response_lookup is None:
+                        raise ResearchCostUnavailable()
+                    child.require_available()
+                    prepared = await await_worker(
+                        partial(
+                            recover_prepared_root,
+                            child,
+                            claim,
+                            product,
+                            parent,
+                            report_language,
+                            self._response_lookup,
+                            partial(self._check, claim, product, cancelled),
+                        ),
+                        on_cancel=cancelled.set,
+                    )
         finally:
             await await_owned(
                 lambda: child.aclose(clear_supplements=False), check_cancelled=False
@@ -419,7 +461,7 @@ class BffProductJobOperation:
 
     def _regeneration_parent(
         self, claim: ProductJobClaim
-    ) -> tuple[RegenerationIntentBinding, OwnedAutomaticReportSummary]:
+    ) -> tuple[RegenerationIntentBinding, OwnedAutomaticReportDetail]:
         command, runtime = claim.stored.command, self._continuation
         if (
             not isinstance(command, ReportJobCommand)
@@ -442,7 +484,7 @@ class BffProductJobOperation:
         ):
             raise PersistenceConflictError()
         runtime.check_parent_access(owner, claim.authorization.session, binding)
-        return binding, summary
+        return binding, original
 
     def _publish(
         self, owner: UUID, prepared: PreparedDirectReport, claim: ProductJobClaim
@@ -458,7 +500,8 @@ class BffProductJobOperation:
         command = claim.stored.command
         if isinstance(command, ReportJobCommand) and command.parent is not None:
             # Re-read the unchanged parent after external work and before saving.
-            binding, parent = self._regeneration_parent(claim)
+            binding, detail = self._regeneration_parent(claim)
+            parent = detail.report
             prepared = BffReportContinuationRuntime.prepare_child(prepared, binding)
         expected = prepare_automatic_report_publication(prepared.save_request)
         published = self._runtime.history.reports.publish(owner, prepared.save_request)

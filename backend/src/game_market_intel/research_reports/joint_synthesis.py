@@ -15,6 +15,7 @@ from pydantic.fields import FieldInfo
 from game_market_intel.research_reports.joint_contract import (
     JOINT_SECTIONS,
     NO_SECTION_CLAIMS,
+    STREAMS,
     JointClaim,
     JointDescriptor,
     JointFact,
@@ -283,6 +284,82 @@ def _section(
     )
 
 
+def extract_joint_facts(
+    descriptor: JointDescriptor,
+    eligible: tuple[JointFact, ...],
+    candidates: dict[str, tuple[str, ...]],
+    outcomes: tuple[SourceOutcome, ...],
+    *,
+    client: OpenAIClient,
+    model: str,
+    before_stage: Callable[[], None],
+    collected: tuple[JointCollected, ...] = (),
+) -> JointExtractionContent:
+    """Build and validate the same bounded request for dispatch and recovery."""
+    extraction_content = _bound_extraction(
+        tuple(fact.fact_id for fact in eligible), candidates
+    )
+    before_stage()
+    from game_market_intel.research_reports.root_extraction_material import (
+        extraction_registration,
+    )
+
+    with extraction_registration(descriptor, eligible, candidates, outcomes, collected):
+        extraction = _parse(
+            client,
+            model=model,
+            instructions=EXTRACTION_INSTRUCTIONS,
+            input_text=json.dumps(
+                {
+                    "scope": descriptor.scope.research_object.model_dump(mode="json"),
+                    **(
+                        {
+                            "steam_edition": descriptor.scope.steam_edition.model_dump(
+                                mode="json"
+                            ),
+                            "edition_scope": (
+                                "Steam Store, player reviews and ITAD prices describe "
+                                "this verified edition. IGDB, Wikidata and OpenCritic "
+                                "describe the selected main game. "
+                                "Keep that attribution."
+                            ),
+                        }
+                        if descriptor.scope.steam_edition is not None
+                        else {}
+                    ),
+                    **(
+                        {
+                            "edition_base": descriptor.scope.edition_base.model_dump(
+                                mode="json"
+                            ),
+                            "base_scope": (
+                                "The selected edition stays the report subject. Facts "
+                                "in inherited_streams describe the separately verified "
+                                "base game; IGDB /edition_base/ locators also describe "
+                                "that base. Do not attribute shared reviews or base "
+                                "prices to an edition-specific purchase product."
+                            ),
+                        }
+                        if descriptor.scope.edition_base is not None
+                        else {}
+                    ),
+                    "facts": [fact.model_dump(mode="json") for fact in eligible],
+                    "critic_candidates": candidates,
+                    "outcomes": [
+                        outcome.model_dump(mode="json") for outcome in outcomes
+                    ],
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+            text_format=extraction_content,
+            expected_type=extraction_content,
+            stage="joint extraction",
+        )
+    _unique_subset(extraction.selected_fact_ids, {f.fact_id for f in eligible})
+    return extraction
+
+
 def synthesize_joint(
     descriptor: JointDescriptor,
     collected: tuple[JointCollected, ...],
@@ -296,6 +373,34 @@ def synthesize_joint(
     before_stage: Callable[[], None],
 ) -> JointReportExport:
     """Callers test substantive evidence before reserving any model dispatch."""
+    acquired = {row.stream: row for row in outcomes if row.disposition == "acquired"}
+    if (
+        tuple(row.stream for row in outcomes) != STREAMS
+        or len(collected) != len(acquired)
+        or {item.source.stream for item in collected} != acquired.keys()
+    ):
+        raise JointStop("internal_contract")
+    for source in collected:
+        row = acquired[source.source.stream]
+        missing_original = (
+            (row.stream == "opencritic" and source.critic is None)
+            or (row.stream == "itad" and source.prices is None)
+            or (row.stream == "igdb" and source.igdb is None)
+            or (row.stream == "wikidata" and source.wikidata is None)
+            or (
+                row.stream == "igdb"
+                and descriptor.scope.edition_base is not None
+                and source.edition_base is None
+            )
+            or (
+                source.steam_purchase is None
+                and any(fact.kind == "steam_offer" for fact in source.facts)
+            )
+        )
+        if missing_original or (
+            row.retained_count is not None and row.retained_count != len(source.facts)
+        ):
+            raise JointStop("internal_contract")
     all_facts = tuple(fact for source in collected for fact in source.facts)
     if not any(source.has_substantive_evidence for source in collected):
         raise JointStop("internal_contract")
@@ -306,59 +411,16 @@ def synthesize_joint(
         if critic_source is not None and critic_source.critic is not None
         else {"high": (), "low": ()}
     )
-    extraction_content = _bound_extraction(
-        tuple(fact.fact_id for fact in eligible), candidates
-    )
-    before_stage()
-    extraction = _parse(
-        client,
+    extraction = extract_joint_facts(
+        descriptor,
+        eligible,
+        candidates,
+        outcomes,
+        client=client,
         model=model,
-        instructions=EXTRACTION_INSTRUCTIONS,
-        input_text=json.dumps(
-            {
-                "scope": descriptor.scope.research_object.model_dump(mode="json"),
-                **(
-                    {
-                        "steam_edition": descriptor.scope.steam_edition.model_dump(
-                            mode="json"
-                        ),
-                        "edition_scope": (
-                            "Steam Store, player reviews and ITAD prices describe "
-                            "this verified edition. IGDB, Wikidata and OpenCritic "
-                            "describe the selected main game. Keep that attribution."
-                        ),
-                    }
-                    if descriptor.scope.steam_edition is not None
-                    else {}
-                ),
-                **(
-                    {
-                        "edition_base": descriptor.scope.edition_base.model_dump(
-                            mode="json"
-                        ),
-                        "base_scope": (
-                            "The selected edition stays the report subject. Facts "
-                            "in inherited_streams describe the separately verified "
-                            "base game; IGDB /edition_base/ locators also describe "
-                            "that base. Do not attribute shared reviews or base "
-                            "prices to an edition-specific purchase product."
-                        ),
-                    }
-                    if descriptor.scope.edition_base is not None
-                    else {}
-                ),
-                "facts": [fact.model_dump(mode="json") for fact in eligible],
-                "critic_candidates": candidates,
-                "outcomes": [outcome.model_dump(mode="json") for outcome in outcomes],
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        ),
-        text_format=extraction_content,
-        expected_type=extraction_content,
-        stage="joint extraction",
+        before_stage=before_stage,
+        collected=collected,
     )
-    _unique_subset(extraction.selected_fact_ids, {f.fact_id for f in eligible})
     # Request-local transport subclasses must not enter immutable report records.
     critic_selection = CriticSelection.model_validate(
         extraction.critic_selection.model_dump()
@@ -478,12 +540,11 @@ def synthesize_joint(
         generated_at=generated_at,
         markdown="pending deterministic render",
     )
-    acquired = {o.stream for o in outcomes if o.disposition == "acquired"}
     coverage: Literal["complete", "partial", "limited"] = (
         "limited"
         if len(acquired) == 1
         else "complete"
-        if acquired == set(descriptor.scope.requested_streams)
+        if acquired.keys() == set(descriptor.scope.requested_streams)
         and all(o.coverage == "complete" for o in outcomes if o.requested)
         else "partial"
     )

@@ -144,7 +144,22 @@ def test_extraction_receives_only_permitted_band_ids(
         joint_synthesis.synthesize_joint(
             report.descriptor,
             (JointCollected(source, facts, False, (), critic=critic.projection),),
-            report.outcomes,
+            tuple(
+                row.model_copy(
+                    update={
+                        "disposition": "missing",
+                        "reason": "no_data",
+                        "coverage": None,
+                        "received_count": 0,
+                        "retained_count": 0,
+                        "excluded_count": 0,
+                        "limitations": ("no_data",),
+                    }
+                )
+                if row.disposition == "acquired" and row.stream != "opencritic"
+                else row
+                for row in report.outcomes
+            ),
             run_id=UUID(int=913),
             generated_at=report.report.generated_at,
             client=UnusedClient(),

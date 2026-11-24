@@ -23,17 +23,12 @@ from game_market_intel.research_reports.joint_contract import (
     JOINT_SECTIONS,
     STREAMS,
     JointBinding,
-    JointDescriptor,
-    JointFact,
     JointIdentityManifest,
     JointScope,
-    JointSourceRecord,
     JointStop,
-    SourceOutcome,
     SourceUseVersion,
     Stream,
 )
-from game_market_intel.research_reports.joint_projection import JointCollected
 from game_market_intel.research_reports.joint_publication import joint_run_metadata
 from game_market_intel.research_reports.joint_report import (
     JointOperationMetadata,
@@ -42,7 +37,6 @@ from game_market_intel.research_reports.joint_report import (
 from game_market_intel.research_reports.joint_synthesis import (
     JointExtractionContent,
     JointSynthesisContent,
-    synthesize_joint,
 )
 from game_market_intel.research_reports.models import (
     ResearchObject,
@@ -398,68 +392,27 @@ def test_manifest_renewal_does_not_change_scope_hash() -> None:
 
 
 def test_wrong_model_fact_id_cannot_publish() -> None:
-    selected = scope()
-    record = JointSourceRecord(
-        source_id="src-000000000001",
-        stream="igdb",
-        provider_source_id="1950",
-        canonical_url="https://www.igdb.com/games/synthetic",
-        attribution="Synthetic IGDB metadata",
-        retrieved_at=NOW,
-        language="en",
-        platform="Windows",
-        region="US",
-        content_sha256="0" * 64,
+    selected = scope(("opencritic",))
+    fixture = CriticFixture()
+    resources = JointCollectorResources(
+        configured_streams=("opencritic",),
+        critic_key=lambda: SecretStr(KEY),
         synthetic=True,
+        transport_factory=lambda _: httpx.MockTransport(fixture.handle),
     )
-    fact = JointFact(
-        fact_id="fact-000000000001",
-        source_id=record.source_id,
-        stream="igdb",
-        kind="metadata_text",
-        section_id="product_positioning",
-        locator="/summary",
-        statement="Guide a clockwork gardener through moving platforms.",
-        language=None,
-        polarity=None,
-        model_eligible=True,
-    )
-    outcomes = tuple(
-        SourceOutcome(
-            stream=stream,
-            requested=stream == "igdb",
-            disposition="acquired" if stream == "igdb" else "excluded",
-            coverage="complete" if stream == "igdb" else None,
-            reason="substantive_evidence" if stream == "igdb" else "not_requested",
-            attempt_at=NOW if stream == "igdb" else None,
-            started_at=NOW if stream == "igdb" else None,
-            ended_at=NOW if stream == "igdb" else None,
-            supplier_observed_at=None,
-            supplier_updated_at=None,
-            attempt_count=int(stream == "igdb"),
-            authorized_dispatch_count=int(stream == "igdb"),
-            observed_response_count=int(stream == "igdb"),
-            received_count=None,
-            excluded_count=None,
-            retained_count=None,
-            binding_reference=None,
-            use_grant_reference=None,
-            limitations=(),
-        )
-        for stream in STREAMS
+    service = JointGameEvidenceService(
+        SyntheticAdmission(selected), resources, clock=lambda: NOW
     )
     model = Model(forged=True)
-    with pytest.raises(JointStop) as caught:
-        synthesize_joint(
-            JointDescriptor(scope=selected),
-            (JointCollected(record, (fact,), False, ()),),
-            outcomes,
-            run_id=RUN,
-            generated_at=NOW,
-            client=model,
-            before_stage=lambda: None,
-            model="synthetic-model",
-            provider="mock",
+    with authorization_scope(proof()), pytest.raises(JointStop) as caught:
+        asyncio.run(
+            service.generate(
+                JointRun(OWNER, RUN, MANIFEST, selected.sha256),
+                manifest(selected),
+                {"opencritic": GRANT},
+                model,
+                "synthetic-model",
+            )
         )
     assert model.calls == ["JointExtractionContent", "JointSynthesisContent"]
     assert str(caught.value.__cause__) == (

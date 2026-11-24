@@ -56,6 +56,7 @@ class OwnedProductReportPhases:
         product: ProductStart,
         *,
         generate_original: Callable[[], Awaitable[tuple[str, str]]],
+        recover_original: Callable[[], Awaitable[tuple[str, str]]] | None = None,
         request_for: Callable[[ProductStart, str], CompetitionRequest],
         prepare_saved: Callable[[ProductStart], Awaitable[None]],
         translate: Callable[[str, str], Awaitable[None]],
@@ -163,6 +164,7 @@ class OwnedProductReportPhases:
                 claim,
                 product,
                 generate_original=generate_original,
+                recover_original=recover_original,
                 prepare_saved=prepare_saved,
                 request_for=request_for,
                 client_factory=client_factory,
@@ -210,7 +212,13 @@ class OwnedProductReportPhases:
                 for row in progress.attempt.stages
                 if row.stage in {"strategic_synthesis", "strategic_review"}
             )
-            if states == ("planned", "planned"):
+            interrupted = (
+                progress.checkpoint.completed[-1].reference.kind == "news_output_limit"
+            )
+            if interrupted:
+                if states != ("planned", "planned"):
+                    raise PersistenceConflictError()
+            elif states == ("planned", "planned"):
                 request = await self._executor.run(
                     lambda: request_for(product, original.report_id)
                 )
@@ -239,11 +247,28 @@ class OwnedProductReportPhases:
             stage = next(s for s in progress.attempt.stages if s.stage == "language")
             if stage.state == "planned":
                 active()
-                native = await self._executor.run(
-                    lambda: self._completion.prepare_original_language(
-                        claim.context, language
+                if (
+                    progress.checkpoint.completed[-1].reference.kind
+                    == "strategy_omitted"
+                ):
+                    if any(
+                        not charge.resolved
+                        for charge in progress.attempt.source_charges
+                    ):
+                        raise ResearchCostUnavailable()
+                    native = await self._executor.run(
+                        lambda: self._completion.prepare_original_language(
+                            claim.context,
+                            language,
+                            interrupted_checkpoint=progress.checkpoint,
+                        )
                     )
-                )
+                else:
+                    native = await self._executor.run(
+                        lambda: self._completion.prepare_original_language(
+                            claim.context, language
+                        )
+                    )
                 active()
                 if native is None:
                     await translate(original.report_id, original.content_sha256)
@@ -260,8 +285,11 @@ class OwnedProductReportPhases:
         ):
             raise PersistenceConflictError()
         active()
-        # Valid partial content stays saved even if this independent validator
-        # refuses full success. The existing worker then closes it accurately.
+        if progress.attempt.review_output_limit_sha256 is not None:
+            # The verified translation handoff already sealed the edition. The
+            # worker closes the interrupted report without claiming full success.
+            return None
+        # Canonical saved-result validation owns full success.
         await self._executor.run(
             lambda: self._completion.finish(claim.context, command.report_language)
         )

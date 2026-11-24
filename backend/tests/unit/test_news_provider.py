@@ -18,6 +18,7 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.cost_provider import NewsReviewOutputLimit
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionObservation,
     ModelRequestBinding,
@@ -319,10 +320,19 @@ def test_failure_does_not_replay_or_erase_settled_usage(stage: int, fault: str) 
     assert len(transport.requests) == stage + 1
     current = "extraction" if stage == 0 else "synthesis"
     assert ledger.states[current] == ("settled" if settled else "dispatched")
-    assert isinstance(
-        client.failure,
-        NewsResultInvalid if fault in {"schema", "refusal"} else ResearchCostUncertain,
+    expected: type[Exception] = (
+        NewsResultInvalid if fault in {"schema", "refusal"} else ResearchCostUncertain
     )
+    if stage == 1 and fault == "incomplete":
+        assert isinstance(client.failure, NewsReviewOutputLimit)
+        assert client.failure.receipt.review_interruption == "max_output_tokens"
+        assert (
+            client.failure.receipt.binding.operation_id == client.binding.operation_id
+        )
+        assert client.failure.receipt.response_id == "resp_synthetic_news_1"
+        assert client.failure.charged_units == 440
+        expected = NewsReviewOutputLimit
+    assert isinstance(client.failure, expected)
     with pytest.raises(ResearchCostUnavailable):
         client.parse(
             model="synthetic-model",
@@ -332,9 +342,48 @@ def test_failure_does_not_replay_or_erase_settled_usage(stage: int, fault: str) 
             store=False,
         )
     assert len(transport.requests) == stage + 1
-    assert isinstance(
-        client.failure,
-        NewsResultInvalid if fault in {"schema", "refusal"} else ResearchCostUncertain,
+    assert isinstance(client.failure, expected)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["reason_missing", "content_filter", "binding", "observer", "usage", "settle"],
+)
+def test_unverified_review_limit_does_not_enable_continuation(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    client, transport, ledger, recorder, records = prepare()
+    transport.fault, transport.fault_stage = "incomplete", 1
+    create, observe = transport.create, recorder.observe
+
+    def reply(**request: Any) -> dict[str, Any]:
+        raw = create(**request)
+        if raw["status"] == "incomplete":
+            if fault == "reason_missing":
+                del raw["incomplete_details"]
+            elif fault == "content_filter":
+                raw["incomplete_details"] = {"reason": "content_filter"}
+            elif fault == "binding":
+                raw["metadata"] = {}
+            elif fault == "usage":
+                raw["usage"] = None
+            elif fault == "settle":
+                ledger.fail_settlement = True
+        return raw
+
+    def record(observation: ModelExecutionObservation) -> None:
+        if fault == "observer" and observation.status == "incomplete":
+            raise TimeoutError("Synthetic acknowledgement loss.")
+        observe(observation)
+
+    monkeypatch.setattr(transport, "create", reply)
+    monkeypatch.setattr(recorder, "observe", record)
+    with pytest.raises(ProviderExecutionError):
+        run(client, records)
+    assert type(client.failure) is ResearchCostUncertain
+    assert len(transport.requests) == 2
+    assert ledger.states["synthesis"] == (
+        "dispatched" if fault in {"usage", "settle"} else "settled"
     )
 
 

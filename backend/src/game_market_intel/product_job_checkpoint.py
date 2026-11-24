@@ -37,7 +37,9 @@ class ProductPhaseReference(JobRecord):
         "commercial_comparisons",
         "news",
         "news_absence",
+        "news_output_limit",
         "strategy",
+        "strategy_omitted",
         "translation",
     ]
     report_id: str = Field(pattern=r"^report-[0-9a-f]{12}$")
@@ -47,7 +49,9 @@ class ProductPhaseReference(JobRecord):
     @model_validator(mode="after")
     def nonzero_operation(self) -> Self:
         if (self.operation_id is not None and not self.operation_id.int) or (
-            self.kind == "commercial_comparisons" and self.operation_id is None
+            self.kind
+            in {"commercial_comparisons", "news_output_limit", "strategy_omitted"}
+            and self.operation_id is None
         ):
             raise ValueError("Checkpoint reference operation is invalid.")
         return self
@@ -97,8 +101,8 @@ class CompletedProductPhase(ProductPhaseClock):
             "research": {"original"},
             "competition_collection": {"collection"},
             "commercial_comparisons": {"commercial_comparisons"},
-            "news": {"news", "news_absence"},
-            "strategy": {"strategy"},
+            "news": {"news", "news_absence", "news_output_limit"},
+            "strategy": {"strategy", "strategy_omitted"},
             "translation": {"translation"},
         }
         if (
@@ -154,7 +158,30 @@ class ProductJobCheckpoint(JobRecord):
             seconds=self.inventory.execution_seconds
         ):
             raise ValueError("Checkpoint total clock differs from its inventory.")
+        interrupted = next(
+            (r for r in self.completed if r.reference.kind == "news_output_limit"), None
+        )
+        strategy = next((r for r in self.completed if r.phase == "strategy"), None)
+        if interrupted and (
+            self.version != "product-job-checkpoint-v3"
+            or self.inventory.phases[-1].phase != "translation"
+        ):
+            raise ValueError("Interrupted review lacks its selected language phase.")
+        if strategy and (
+            (strategy.reference.kind == "strategy_omitted") != bool(interrupted)
+            or (
+                interrupted
+                and (
+                    strategy.reference.operation_id
+                    != interrupted.reference.operation_id
+                    or strategy.reference.content_sha256
+                    != interrupted.reference.content_sha256
+                )
+            )
+        ):
+            raise ValueError("Omitted strategy differs from the interrupted review.")
         rows = self.inventory.phases
+
         clocks: tuple[ProductPhaseClock, ...] = self.completed
         if self.current is not None:
             clocks += (self.current,)
@@ -272,6 +299,8 @@ class ProductJobCheckpoint(JobRecord):
             allowed = (
                 {"no_evidence"}
                 if row.reference.kind == "news_absence"
+                else {"planned"}
+                if row.reference.kind == "strategy_omitted"
                 else {"settled", "native_language"}
                 if row.phase == "translation"
                 else {"settled"}
