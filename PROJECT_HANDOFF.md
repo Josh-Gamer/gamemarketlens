@@ -21,8 +21,9 @@ dollars remain unknown.
 
 Official-site work now covers verification of HTTP declarations from Steam,
 IGDB, and Wikidata in isolation. The [capability matrix](docs/project/report-content-and-source-capabilities.md#capability-to-report-matrix)
-records the fresh Stardew Valley certificate, subject check and verified policy
-input. Activation and a saved report through normal game selection remain open.
+records the Stardew Valley certificate and subject check. The application can
+replay a request-specific receipt in the source worker. Durable issuance,
+production activation and a saved report through normal selection remain open.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

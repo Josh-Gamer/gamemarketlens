@@ -10,17 +10,36 @@ import argparse
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Self
+from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
 
+from game_market_intel.daily_product_usage import ProductAttempt
+from game_market_intel.product_job_checkpoint import ProductJobCheckpoint
+from game_market_intel.product_job_quotes import ProductJobQuote
+from game_market_intel.research_reports.automatic_research_plan import (
+    AutomaticResearchPlan,
+)
 from game_market_intel.research_reports.joint_contract import digest, utc
 from game_market_intel.research_reports.official_site_verification import (
+    DeclaredGameSite as DeclaredGameSite,
+)
+from game_market_intel.research_reports.official_site_verification import (
+    RequestSiteReceipt,
     VerifiedOfficialSite,
+)
+from game_market_intel.research_reports.official_web_search_custody import (
+    official_web_use_end,
+)
+from game_market_intel.research_reports.product_execution import ProductExecutionContext
+from game_market_intel.research_reports.request_site_verification import (
+    prepare_request_site_check,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.uniform_research_policy import (
     CollectionPermission,
     UniformOfficialWebPolicy,
+    UniformResearchPolicy,
 )
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.official_site_metadata import (
@@ -28,17 +47,6 @@ from game_market_intel.sources.official_site_metadata import (
     official_host,
 )
 from game_market_intel.sources.official_web_request import web_host
-
-
-class DeclaredGameSite(Closed):
-    identity_stream: Literal["steam_store", "igdb", "wikidata"]
-    provider_source_id: str = Field(pattern=r"^Q?[1-9][0-9]{0,15}$")
-    declared_url: str = Field(min_length=1, max_length=2048)
-    source_sha256: Hash
-    observed_at: datetime
-    synthetic: bool
-
-    _utc = field_validator("observed_at")(utc)
 
 
 class ReviewedGamePage(Closed):
@@ -165,38 +173,118 @@ def issue(
     )
 
 
-def read_input(path: Path) -> bytes:
+class SavedCheckContext(Closed):
+    owner_user_id: UUID
+    attempt_id: UUID
+    request_sha256: Hash
+    plan: AutomaticResearchPlan
+    current_policy: UniformResearchPolicy
+    quote: ProductJobQuote
+    checkpoint: ProductJobCheckpoint
+    attempt: ProductAttempt
+
+
+def issue_saved(
+    saved: SavedCheckContext,
+    original: bytes,
+    subject: ReviewedGamePage,
+    page: CheckedPage,
+    site_grant: LicensedSite,
+    *,
+    now: datetime,
+    valid_until: datetime,
+) -> RequestSiteReceipt:
+    binding = prepare_request_site_check(
+        ProductExecutionContext(
+            saved.owner_user_id, saved.attempt_id, saved.request_sha256
+        ),
+        saved.plan,
+        saved.current_policy,
+        saved.quote,
+        saved.checkpoint,
+        saved.attempt,
+        original,
+        reviewed_stream=subject.identity_stream,
+        reviewed_game=subject.provider_source_id,
+        reviewed_url=subject.final_url,
+        now=now,
+    )
+    web = saved.current_policy.official_web
+    source = saved.attempt.original
+    if (
+        binding is None
+        or web is None
+        or source is None
+        or page.checked_at < source.bound_at
+        or page.checked_at < binding.declaration.observed_at
+    ):
+        raise ValueError("No eligible observation for this saved product request.")
+    proof = issue(
+        binding.declaration,
+        subject,
+        page,
+        site_grant,
+        web,
+        now=now,
+        valid_until=valid_until,
+    )
+    if proof.valid_until <= official_web_use_end(now):
+        raise ValueError("Site verification ends within the collection window.")
+    return RequestSiteReceipt(binding=binding, verification=proof)
+
+
+def read_input(path: Path, maximum: int = 65_536) -> bytes:
     with path.open("rb") as handle:
-        data = handle.read(65_537)
-    if not 0 < len(data) <= 65_536:
+        data = handle.read(maximum + 1)
+    if not 0 < len(data) <= maximum:
         raise ValueError("Site verification input exceeds its bound.")
     return data
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in (
-        "declaration",
-        "subject",
-        "transport",
-        "license",
-        "web-policy",
-        "output",
-    ):
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--declaration", type=Path)
+    mode.add_argument("--saved-context", type=Path)
+    parser.add_argument("--original", type=Path)
+    parser.add_argument("--web-policy", type=Path)
+    for name in ("subject", "transport", "license", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--valid-until", required=True, type=datetime.fromisoformat)
     args = parser.parse_args()
-    proof = issue(
-        DeclaredGameSite.model_validate_json(read_input(args.declaration)),
-        ReviewedGamePage.model_validate_json(read_input(args.subject)),
-        CheckedPage.model_validate_json(read_input(args.transport)),
-        LicensedSite.model_validate_json(read_input(args.license)),
-        UniformOfficialWebPolicy.model_validate_json(read_input(args.web_policy)),
-        now=datetime.now(UTC),
-        valid_until=args.valid_until,
-    )
+    subject = ReviewedGamePage.model_validate_json(read_input(args.subject))
+    page = CheckedPage.model_validate_json(read_input(args.transport))
+    grant = LicensedSite.model_validate_json(read_input(args.license))
+    now = datetime.now(UTC)
+    result: RequestSiteReceipt | VerifiedOfficialSite
+    if args.saved_context is not None:
+        if args.original is None or args.web_policy is not None:
+            parser.error("--saved-context requires --original and its bound policy")
+        result = issue_saved(
+            SavedCheckContext.model_validate_json(
+                read_input(args.saved_context, 1_048_576)
+            ),
+            read_input(args.original, 1_048_576),
+            subject,
+            page,
+            grant,
+            now=now,
+            valid_until=args.valid_until,
+        )
+    else:
+        if args.web_policy is None or args.original is not None:
+            parser.error("--declaration requires --web-policy and excludes --original")
+        result = issue(
+            DeclaredGameSite.model_validate_json(read_input(args.declaration)),
+            subject,
+            page,
+            grant,
+            UniformOfficialWebPolicy.model_validate_json(read_input(args.web_policy)),
+            now=now,
+            valid_until=args.valid_until,
+        )
     with args.output.open("x", encoding="utf-8", newline="\n") as handle:
-        handle.write(proof.model_dump_json(indent=2) + "\n")
+        handle.write(result.model_dump_json(indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -155,6 +155,25 @@ def test_root_preserves_only_admitted_website_records(
                 "origin_verifications": (origin_check,),
             }
         )
+        pending = select_saved_official_sites(
+            JointReportExport.model_validate_json(raw),
+            now=after_acquisition,
+            web_policy=policy.model_copy(update={"origin_verifications": ()}),
+        )
+        declarations = {g.source_id: g for g in pending.verification_gaps}
+        assert len(declarations) == 2
+        for saved in result.official_site_records:
+            row = declarations[saved.source_id]
+            assert row.locator == saved.values[0].locator
+            assert row.declaration is not None
+            assert row.declaration.identity_stream == saved.stream
+            assert row.declaration.provider_source_id == saved.provider_source_id
+            assert row.declaration.declared_url == website
+            source = next(
+                s for s in result.report.source_records if s.source_id == row.source_id
+            )
+            assert row.declaration.source_sha256 == source.content_sha256
+            assert row.declaration.observed_at == source.retrieved_at
         expected_host = "www.stardewvalley.net"
     earlier = select_saved_official_sites(result, now=NOW, web_policy=policy)
     assert earlier.request is not None and earlier.duplicate_hosts == 0

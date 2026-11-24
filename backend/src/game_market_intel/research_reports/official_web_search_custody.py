@@ -36,6 +36,11 @@ from game_market_intel.sources.official_web_source import OfficialWebExecutionEx
 WEB_SEARCH_WINDOW_SECONDS = 120
 
 
+def official_web_use_end(phase_started_at: datetime) -> datetime:
+    """Cover the original search and extraction windows, including their waits."""
+    return phase_started_at + timedelta(seconds=2 * WEB_SEARCH_WINDOW_SECONDS)
+
+
 @dataclass(frozen=True, slots=True)
 class PreparedOfficialWebSearch:
     binding: OfficialWebCollectionBinding | None
@@ -76,13 +81,18 @@ def derive_official_web_search(
     # The parent checks the hash before this parse. Never accept a URL or a
     # projection supplied separately by the browser or reconstructed in memory.
     original = JointReportExport.model_validate_json(captured.original_bytes)
+    if captured.site_receipt is not None:
+        captured.site_receipt.require_request(
+            context, execution.sha256, captured.attempt.original, web
+        )
     if web.host_sources is not None:
         selection = select_saved_official_sites(
             original,
             now=now,
             web_policy=web,
             phase_started_at=phase.started_at,
-            required_until=deadline + timedelta(seconds=WEB_SEARCH_WINDOW_SECONDS),
+            required_until=official_web_use_end(phase.started_at),
+            request_receipt=captured.site_receipt,
         )
     else:
         source = next(

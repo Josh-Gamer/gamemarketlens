@@ -7,6 +7,7 @@ database admission or reviewed C publication; native SQL has separate evidence.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -92,6 +93,7 @@ class Probe:
         self.http_status = {"search": 200, "extract": 200}
         self.http_timeout: str | None = None
         self.empty_search = False
+        self.search_result_host = "studio.example.com"
         self.executor: ResearchReportSyncExecutor = InlineResearchReportExecutor()
         self.scheduler = RecordingScheduler()
         self.unit = MagicMock()
@@ -140,6 +142,13 @@ class Probe:
         assert self.active and execution == self.execution
         self.captures.append(self.revision)
         self.trace.append("capture")
+        origin = {}
+        if self.captured.site_receipt is not None:
+            raw = canonical(self.captured.site_receipt)
+            origin["site_receipt"] = {
+                "content": raw.hex(),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            }
         return (
             dict(
                 execution=canonical(self.execution).hex(),
@@ -152,6 +161,7 @@ class Probe:
                 discovery=None,
                 collection=None,
                 bundle=None,
+                **origin,
             ),
             canonical(self.execution.policy),
             canonical(self.checkpoint),
@@ -212,7 +222,10 @@ class Probe:
                 []
                 if self.empty_search
                 else [
-                    dict(url=f"https://studio.example.com/news/{i}", title=f"Event {i}")
+                    dict(
+                        url=f"https://{self.search_result_host}/news/{i}",
+                        title=f"Event {i}",
+                    )
                     for i in range(5)
                 ]
             )

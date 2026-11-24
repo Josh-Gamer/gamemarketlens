@@ -32,6 +32,9 @@ from game_market_intel.research_reports.automatic_research_plan import (
 )
 from game_market_intel.research_reports.collection_receipt import CollectionReceipt
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
+from game_market_intel.research_reports.official_site_verification import (
+    RequestSiteReceipt,
+)
 from game_market_intel.research_reports.product_execution import ProductExecutionContext
 from game_market_intel.research_reports.uniform_research_policy import (
     UniformResearchPolicy,
@@ -78,12 +81,25 @@ class AutomaticNewsInput:
     discovery: RetainedCompetitiveProfile | None
     collection: AutomaticCollectionRun | None
     bundle: CompetitionBundle | None
+    site_receipt: RequestSiteReceipt | None = None
 
     @classmethod
     def capture(cls, value: object) -> AutomaticNewsInput:
         """Parse one SQL snapshot; never turn missing fields into empty evidence."""
-        if not isinstance(value, dict) or set(value) != _KEYS:
+        if not isinstance(value, dict) or value.keys() not in (
+            _KEYS,
+            _KEYS | {"site_receipt"},
+        ):
             raise ValueError("Saved news input envelope differs.")
+        site_receipt = None
+        if "site_receipt" in value:
+            entry = value["site_receipt"]
+            if not isinstance(entry, dict) or entry.keys() != {"content", "sha256"}:
+                raise ValueError("Saved site receipt envelope differs.")
+            content = _bytes(entry["content"], 16384)
+            if hashlib.sha256(content).hexdigest() != entry["sha256"]:
+                raise ValueError("Saved site receipt bytes differ.")
+            site_receipt = RequestSiteReceipt.model_validate_json(content)
         execution_bytes = _bytes(value["execution"], 65536)
         execution = AutomaticResearchPlan.model_validate_json(execution_bytes)
         target_bytes = _bytes(value["target"], 32768)
@@ -137,6 +153,7 @@ class AutomaticNewsInput:
             discovery,
             collection,
             bundle,
+            site_receipt,
         )
 
     def require_collection(

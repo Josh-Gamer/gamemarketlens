@@ -7,7 +7,7 @@ retention, scheduling, fee reservation and the exact saved source reference.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
@@ -16,6 +16,9 @@ from game_market_intel.research_reports.joint_contract import (
     JointSourceRecord,
     digest,
     utc,
+)
+from game_market_intel.research_reports.official_site_verification import (
+    DeclaredGameSite,
 )
 from game_market_intel.sources.official_site_metadata import (
     https_candidate,
@@ -32,6 +35,7 @@ from game_market_intel.sources.wikidata_game_profile import (
 if TYPE_CHECKING:
     from game_market_intel.research_reports.joint_report import JointReportExport
     from game_market_intel.research_reports.official_site_verification import (
+        RequestSiteReceipt,
         VerifiedOfficialSite,
     )
     from game_market_intel.research_reports.uniform_research_policy import (
@@ -51,6 +55,7 @@ class SiteVerificationGap:
     source_id: str
     locator: str
     reason: SiteGapReason
+    declaration: DeclaredGameSite | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +162,7 @@ def select_saved_official_sites(
     web_policy: UniformOfficialWebPolicy | None = None,
     required_until: datetime | None = None,
     phase_started_at: datetime | None = None,
+    request_receipt: RequestSiteReceipt | None = None,
 ) -> OfficialHostSelection:
     """Combine admitted declarations, binding each HTTP use to a verified TLS target."""
     utc(now)
@@ -241,6 +247,24 @@ def select_saved_official_sites(
             if host is None and verified_mode:
                 target = https_candidate(url)
                 match = verified.get(target) if target is not None else None
+                if (
+                    match is None
+                    and target is not None
+                    and request_receipt is not None
+                    and request_receipt.matches_reference(source, locator, url)
+                ):
+                    proof = request_receipt.verification
+                    if (
+                        permitted
+                        and proof.checked_at <= as_of
+                        and until < proof.valid_until
+                    ):
+                        match = proof
+                        reference["request_receipt_sha256"] = digest(
+                            request_receipt.model_dump(mode="json")
+                        )
+                    else:
+                        known_targets.add(target)
                 if match is not None:
                     host = official_host(match.final_url)
                     reference["final_url"] = match.final_url
@@ -254,8 +278,23 @@ def select_saved_official_sites(
                         gap_reason = "site_verification_outside_window"
                     else:
                         gap_reason = "site_verification_missing"
+                    candidate = (
+                        DeclaredGameSite(
+                            identity_stream=stream,
+                            provider_source_id=source.provider_source_id,
+                            declared_url=url,
+                            source_sha256=source.content_sha256,
+                            observed_at=source.retrieved_at,
+                            synthetic=source.synthetic,
+                        )
+                        if permitted
+                        and len(source.provider_source_id.removeprefix("Q")) <= 16
+                        else None
+                    )
                     gaps.append(
-                        SiteVerificationGap(source.source_id, locator, gap_reason)
+                        SiteVerificationGap(
+                            source.source_id, locator, gap_reason, candidate
+                        )
                     )
             if host is None:
                 invalid += 1

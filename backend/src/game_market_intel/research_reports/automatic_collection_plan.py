@@ -128,18 +128,15 @@ def _plan(
     )
 
 
-def bind_target_collection(
+def read_bound_original(
     execution: AutomaticResearchPlan,
-    context: ProductExecutionContext,
-    current_policy: UniformResearchPolicy,
     *,
     report_id: str,
     original_sha256: str,
     original_bytes: bytes,
     now: datetime,
-) -> AutomaticCollectionBinding:
-    """The caller supplies the current owner's guarded immutable original."""
-    execution.require_bound(context, current_policy, now)
+) -> JointReportExport:
+    """Verify the saved bytes and selected subject before deriving source inputs."""
     if (
         not 1 <= len(original_bytes) <= 1_048_576
         or hashlib.sha256(original_bytes).hexdigest() != original_sha256
@@ -158,6 +155,29 @@ def bind_target_collection(
         )
     ):
         raise ValueError("Automatic collection target differs from the request.")
+    return original
+
+
+def bind_target_collection(
+    execution: AutomaticResearchPlan,
+    context: ProductExecutionContext,
+    current_policy: UniformResearchPolicy,
+    *,
+    report_id: str,
+    original_sha256: str,
+    original_bytes: bytes,
+    now: datetime,
+) -> AutomaticCollectionBinding:
+    """The caller supplies the current owner's guarded immutable original."""
+    execution.require_bound(context, current_policy, now)
+    original = read_bound_original(
+        execution,
+        report_id=report_id,
+        original_sha256=original_sha256,
+        original_bytes=original_bytes,
+        now=now,
+    )
+    scope = original.descriptor.scope
     profiles: tuple[CompetitiveProfileUse, ...] = ()
     histories: tuple[PlannedHistory, ...] = ()
     limitations: list[str] = []
