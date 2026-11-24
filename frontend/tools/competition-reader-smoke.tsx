@@ -1,6 +1,7 @@
 // Offline B reader acceptance: injected IO only; source facts are fictional.
-import { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import { MemoryRouter } from "react-router";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionBoundary } from "../src/AccountSessionBoundary";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
@@ -117,7 +118,9 @@ function Fixture() {
     </aside>
     <main style={{ maxWidth: "76rem", margin: "auto", padding: "1rem" }}>
       <AccountSessionBoundary account={account}>
-        <JointReportResult key={language + revision} value={value} saved={detail} idPrefix="competition" />
+        <MemoryRouter key={language + revision} initialEntries={["/reports/" + data.report_id + location.hash]}>
+          <JointReportResult value={value} saved={detail} idPrefix="competition" />
+        </MemoryRouter>
       </AccountSessionBoundary>
     </main>
   </>;

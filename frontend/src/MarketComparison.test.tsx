@@ -59,6 +59,13 @@ it("reads only the selected pair and scope and clears prices before showing revi
   fireEvent.click(screen.getByText("View changes"));
   expect(await screen.findByText("Additional price observation")).toBeVisible();
   expect(screen.getByText(/USD 4.9900/)).toBeVisible();
+  fireEvent.click(screen.getByText("Saved price references"));
+  const price = priceComparisonFixture().comparison;
+  expect(screen.getByRole("link", { name: "Later report · /events/0" })).toHaveAttribute("href",
+    "/reports/" + updateId + "#market-price/" + price.update.original_sha256 + "/" + price.update.selection.run_id + "/" +
+    price.after.snapshot_sha256 + "/events/0");
+  expect(screen.queryByRole("link", { name: /Baseline · \/events\// })).toBeNull();
+
   fireEvent.change(screen.getByRole("combobox", { name: "Compare" }), { target: { value: "events" } });
   expect(screen.queryByText(/4.9900/)).not.toBeInTheDocument();
   fireEvent.click(screen.getByText("View changes"));
@@ -82,7 +89,13 @@ it("opens the later saved price chart and follows its evidence without another r
   expect(screen.getByText("Dated prices in the table")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: result.comparison.figure.evidence_id }));
   expect(screen.getByText("Sources for these charts")).toHaveFocus();
-  expect(screen.getByText(result.comparison.figure.snapshot_sha256)).toBeVisible();
+  const { baseline, update, before, after, baseline_specification_sha256, figure } = result.comparison;
+  expect(screen.getByText(figure.snapshot_sha256)).toBeVisible();
+  for (const [label, version, source, spec] of [["Baseline", baseline, before, baseline_specification_sha256],
+    ["Later report", update, after, figure.specification_sha256]] as const) {
+    expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", "/reports/" + version.selection.report_id +
+      "#market-price/" + version.original_sha256 + "/" + version.selection.run_id + "/" + source.snapshot_sha256 + "/chart/" + spec);
+  }
   expect(calls).toHaveBeenCalledTimes(1);
 });
 

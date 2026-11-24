@@ -5182,7 +5182,18 @@ The library’s price chart option returns the later report’s saved figure and
 identifies changes to the axes or points, the dated prices, the preceding
 observation and the source rows. The evidence control opens both versions’
 report links, run IDs, observation windows and snapshot and chart digests.
-Missing or incompatible histories have no comparison figure. Isolated Chrome
+In the hosted Stardew Valley pair on CI1027, all ten dated offers matched.
+The observation window, preceding observation and chart coordinates changed.
+That release's source links opened the report's general Evidence tab.
+
+Price citations now check the report's original digest, saved analysis run and
+target game's price snapshot after an authenticated read. Chart citations also
+check the chart specification before focusing its source evidence. A dated
+row link opens the observations table and focuses the cited source row. If
+the current saved analysis differs, the reader explains that the citation is
+unavailable in this version. A failed read keeps the existing retry action.
+Retrieving a superseded analysis through this link remains outside this check.
+Missing or incompatible histories produce no comparison figure. Isolated Chrome
 checks covered keyboard evidence navigation and English, simplified Chinese
 and traditional Chinese at 320, 390 and 640 pixels. Publishing and reopening a
 durable difference version still require the retention decision and an
@@ -5225,7 +5236,9 @@ outdated protected route inventories. The loading control now retains focus
 until the new page is committed. A Chrome keyboard check reached the twelfth
 report, and a delayed-response regression preserved an intentional move to
 the filter. Each affected route inventory checks the specific POST method.
-Durable difference versions, selective refresh and hosted verification remain open.
+The hosted library displayed missing analysis and incomplete event coverage on
+existing reports. An event comparison with two available reviews, durable
+difference versions and selective refresh still require hosted verification.
 
 Paired offline checks on the Web and PDF saved readers held the original bytes
 fixed and removed an independently stored comparison. The target metrics

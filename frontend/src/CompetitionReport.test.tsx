@@ -1,6 +1,8 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
+
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
@@ -52,10 +54,14 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   try {
     await account.check();
-    const view = (key: string) => <InterfaceLanguageProvider initialLanguage={language}><AccountSessionBoundary account={account}>
-      <JointReportResult key={key} value={value} saved={detail} idPrefix="b" />
+    const figure = projection.history_figures[0], point = figure.points[0];
+    const pin = "/reports/" + id + "#market-price/" + data.original_sha256 + "/" + data.saved_attempt_id + "/" + figure.snapshot_sha256;
+    const view = (key: string, path: string) => <InterfaceLanguageProvider initialLanguage={language}><AccountSessionBoundary account={account}>
+      <MemoryRouter key={key} initialEntries={[path]}><JointReportResult value={value} saved={detail} idPrefix="b" /></MemoryRouter>
     </AccountSessionBoundary></InterfaceLanguageProvider>;
-    const rendered = render(view("first"));
+    const rendered = render(view("first", pin + point.locator));
+    await waitFor(() => expect(document.activeElement?.id).toBe("b-" + figure.figure_id + point.locator));
+    expect(document.activeElement?.closest("details")).toHaveAttribute("open");
     const inspect = { en: "Inspect candidate decisions and source basis", "zh-CN": "查看候选去留与来源依据", "zh-TW": "查看候選去留與來源依據" }[language];
     const comparison = within(rendered.container.querySelector("#b-competitor_comparison") as HTMLElement);
     fireEvent.click(await comparison.findByRole("button", { name: inspect }));
@@ -67,11 +73,20 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("B %s reopens within the report and r
     const pdf = rendered.container.querySelector<HTMLButtonElement>("#b-pdf")!;
     expect(pdf).toBeEnabled();
     expect(rendered.container.querySelector("form, textarea")).toBeNull();
+    rendered.rerender(view("chart", pin + "/chart/" + figure.specification_sha256));
+    await waitFor(() => expect(document.activeElement?.id).toBe("b-strategy-" + figure.evidence_id));
+    const stale = pin.replace(data.saved_attempt_id!, "00000000-0000-0000-0000-000000000399");
+    const missing = { en: "price evidence cited", "zh-CN": "比较时引用的价格证据", "zh-TW": "比較時引用的價格證據" }[language];
+    rendered.rerender(view("stale", stale));
+    await within(rendered.container).findByText(new RegExp(missing));
+    expect(document.activeElement?.id).not.toBe("b-strategy-" + figure.evidence_id);
     invalid = true;
-    rendered.rerender(view("unknown"));
+    rendered.rerender(view("unknown", pin));
     const notice = { en: "PDF is unavailable until this read succeeds", "zh-CN": "读取成功后可下载 PDF", "zh-TW": "讀取成功後可下載 PDF" }[language];
-    await within(rendered.container.querySelector("header")!).findByText(new RegExp(notice));
+    await waitFor(() => expect(rendered.container.querySelector("header")).toHaveTextContent(new RegExp(notice)));
+    expect(within(rendered.container).queryByText(new RegExp(missing))).toBeNull();
     expect(rendered.container.querySelector("#b-pdf")).toBeDisabled();
+
     expect(fetcher.mock.calls.every(([input]) => !String(input).includes("/execute"))).toBe(true);
     rendered.unmount();
   } finally { act(() => account.dispose()); }

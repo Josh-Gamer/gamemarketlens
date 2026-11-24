@@ -30,8 +30,10 @@ the earlier hosted [Steam age-gate reader and artwork checks](docs/project/repor
 D has offline backend checks for [saved price histories](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories)
 and [reviewed event changes](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports).
 The library can compare saved prices, the target game’s price chart and reviewed
-events. Its chart links to both selected versions in offline reader checks.
-Durable difference versions, selective refresh and hosted acceptance remain open,
+events. In production, two saved Stardew Valley reports had ten matching
+offers and different chart windows. The comparison reader now pins source
+links to each saved analysis and snapshot. Durable difference versions,
+selective refresh and a hosted comparison of two available event reviews remain open,
 along with the quality workflow comparison and final dependency review. The
 [orchestration assessment](docs/architecture/research-orchestration.md) recommends
 making recovery transitions explicit in the existing stack.

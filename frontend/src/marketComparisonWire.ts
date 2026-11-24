@@ -14,9 +14,11 @@ type Money = { amount: string; currency: string; amountInt: number };
 type Observation = { locator: string; deal: { price: Money; regular: Money; cut: number } | null };
 export type PricePoint = { observed_at: string; status: typeof pointStates[number]; before: Observation | null; after: Observation | null };
 export type PriceSource = { snapshot_sha256: string; itad_id: string; retrieved_at: string; window_start: string; window_end: string; currency: string; country: string; platform: string; shop: number };
-type PriceResult = { method: "itad-observed-change-log-v1"; status: typeof priceStates[number]; before: PriceSource | null; after: PriceSource | null; observations: PricePoint[] };
+type PriceResult = { method: "itad-observed-change-log-v1"; status: typeof priceStates[number]; baseline: SavedVersion; update: SavedVersion; before: PriceSource | null; after: PriceSource | null; observations: PricePoint[] };
 
-type SavedVersion = { selection: { report_id: string; run_id: string }; original_sha256: string; artifact_sha256: string };
+export type SavedVersion = {
+  selection: { report_id: string; run_id: string }; original_sha256: string; artifact_sha256: string;
+};
 export type ChartResult = {
   method: "saved-price-chart-v1"; status: typeof priceStates[number]; baseline: SavedVersion; update: SavedVersion;
   before: PriceSource | null; after: PriceSource | null; baseline_specification_sha256: string | null; figure: HistoryFigure | null;

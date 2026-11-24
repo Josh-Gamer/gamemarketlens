@@ -55,7 +55,8 @@ export function CompetitionHistory({ figure: f, language, prefix, onInspect }: O
     <details><summary>{t("All observations and method", "全部观察值与方法", "全部觀察值與方法")} ({f.points.length})</summary>
       <table className={`${styles.table} ${styles.historyTable}`}><caption>{t("Retained price-change observations", "保留的价格变化观察", "保留的價格變化觀察")}</caption>
         <thead><tr><th scope="col">UTC</th><th scope="col">USD</th><th scope="col">{t("Source row", "来源行", "來源列")}</th></tr></thead>
-        <tbody>{f.points.map(p => <tr key={p.locator}><th scope="row"><ReportTime value={p.observed_at} /></th>
+        <tbody>{f.points.map(p => <tr key={p.locator} id={prefix + "-" + f.figure_id + p.locator} tabIndex={-1}>
+          <th scope="row"><ReportTime value={p.observed_at} /></th>
           <td>{p.value ?? unknown}</td><td>{p.locator}</td></tr>)}</tbody>
       </table>
       <p>{f.method} · {t("No interpolation or zero filling.", "不插值，不将缺失填为零。", "不插值，不將缺失填為零。")}</p>

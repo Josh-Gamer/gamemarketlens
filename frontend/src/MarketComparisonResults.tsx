@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { CompetitionHistory } from "./CompetitionReader";
 import { comparisonLabel } from "./marketComparisonCopy";
-import type { ChartResult, EventCoverage, EventRef, MarketReply, PricePoint, PriceSource } from "./marketComparisonWire";
+import type { ChartResult, EventCoverage, EventRef, MarketReply, PricePoint, PriceSource, SavedVersion } from "./marketComparisonWire";
 import { LibraryTime } from "./presentation/ReportTime";
 import type { ReportLanguage } from "./reportLanguage";
 import { strategyText, strategyWord } from "./strategyReaderText";
@@ -15,9 +15,17 @@ function SourcePrice({ value, language }: { value: PricePoint["before"]; languag
   return <>{deal.price.currency} {deal.price.amount} · {t("Regular price", "原价", "原價")} {deal.regular.amount} · {t("Discount", "降价幅度", "降價幅度")} {deal.cut}%</>;
 }
 
-function PriceWindow({ source, id, label, language }: { source: PriceSource | null; id: string; label: string; language: ReportLanguage }) {
+function priceCitation(version: SavedVersion, source: PriceSource, suffix = "") {
+  return "/reports/" + version.selection.report_id + "#market-price/" + version.original_sha256 + "/" +
+    version.selection.run_id + "/" + source.snapshot_sha256 + suffix;
+}
+
+function PriceWindow({ source, version, label, language, specification }: {
+  source: PriceSource | null; version: SavedVersion; label: string; language: ReportLanguage; specification?: string | null;
+}) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
-  return <p><a href={"/reports/" + id + "#evidence"}>{label}</a>{source && <> · {source.country} · {source.currency} · {source.platform}
+  const href = source ? priceCitation(version, source, specification ? "/chart/" + specification : "") : "/reports/" + version.selection.report_id;
+  return <p><a href={href}>{label}</a>{source && <> · {source.country} · {source.currency} · {source.platform}
     {" · "}{source.shop === 61 ? "Steam" : t("Store ID ", "商店编号 ", "商店編號 ") + source.shop}<br />
     {t("Observation window", "观察时段", "觀察時段")} <LibraryTime value={source.window_start} /> – <LibraryTime value={source.window_end} /><br />
     {t("Retrieved", "采集时间", "採集時間")} <LibraryTime value={source.retrieved_at} /></>}</p>;
@@ -57,7 +65,7 @@ function ComparedChart({ result, language }: { result: ChartResult; language: Re
     <details ref={evidence}><summary>{t("Sources for these charts", "两份图表的来源", "兩份圖表的來源")}</summary>
       {([["before", baseline, result.baseline, result.baseline_specification_sha256], ["after", update, result.update, figure.specification_sha256]] as const)
         .map(([side, label, version, specification]) => <div key={side}>
-          <PriceWindow label={label} source={result[side]} id={version.selection.report_id} language={language} />
+          <PriceWindow label={label} source={result[side]} version={version} specification={specification} language={language} />
           <p>{t("Saved analysis", "已保存的分析", "已儲存的分析")} · <code>{version.selection.run_id}</code></p>
           <p>{t("Price snapshot", "价格快照", "價格快照")} · <code>{result[side]?.snapshot_sha256}</code></p>
           <p>{t("Chart specification", "图表版本", "圖表版本")} · <code>{specification}</code></p>
@@ -75,15 +83,15 @@ export function MarketComparisonResults({ reply, language }: { reply: MarketRepl
   if (result.method === "saved-price-chart-v1") return <ComparedChart result={result} language={language} />;
   if (result.method === "itad-observed-change-log-v1") return <>
     <p role="status">{comparisonLabel(language, result.status)}</p>
-    <PriceWindow source={result.before} id={reply.baseline_id} label={baseline} language={language} />
-    <PriceWindow source={result.after} id={reply.update_id} label={update} language={language} />
+    <PriceWindow source={result.before} version={result.baseline} label={baseline} language={language} />
+    <PriceWindow source={result.after} version={result.update} label={update} language={language} />
     {result.observations.length > 0 && <><ol>{result.observations.slice(0, limit).map(row => <li key={row.observed_at}>
       <strong>{comparisonLabel(language, row.status)}</strong> · <LibraryTime value={row.observed_at} />
       <div>{baseline} · <SourcePrice value={row.before} language={language} /></div>
       <div>{update} · <SourcePrice value={row.after} language={language} /></div>
       <details><summary>{t("Saved price references", "已保存的价格引用", "已儲存的價格引用")}</summary>
-        {row.before && result.before && <p>{baseline} · <code>{result.before.snapshot_sha256}{row.before.locator}</code></p>}
-        {row.after && result.after && <p>{update} · <code>{result.after.snapshot_sha256}{row.after.locator}</code></p>}
+        {row.before && result.before && <p><a href={priceCitation(result.baseline, result.before, row.before.locator)}>{baseline} · {row.before.locator}</a><br /><code>{result.before.snapshot_sha256}</code></p>}
+        {row.after && result.after && <p><a href={priceCitation(result.update, result.after, row.after.locator)}>{update} · {row.after.locator}</a><br /><code>{result.after.snapshot_sha256}</code></p>}
       </details>
     </li>)}</ol>
     {limit < result.observations.length && <Button type="button" onClick={() => setLimit(limit + 12)}>

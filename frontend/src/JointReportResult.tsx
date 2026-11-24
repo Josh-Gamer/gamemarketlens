@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
 import { ComparedEventRoute } from "./ComparedEventRoute";
+import { ComparedPriceRoute } from "./ComparedPriceRoute";
 import { ReportEvidenceRoute } from "./ReportEvidenceRoute";
 import { ReadingNotes, analysisReadingNotes, translationReadingNotes } from "./presentation/ReportReadingNotes";
 import { ActivityStatus } from "./components/ActivityStatus";
@@ -250,8 +251,12 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     {before}
     {routed && <ReportEvidenceRoute reportId={r.report_id} enabled={strategyEnabled}
       view={tab} select={setTab} tabId={idPrefix + "-tab-evidence"} />}
-    {routed && <ComparedEventRoute reportId={r.report_id} enabled={strategyEnabled} data={news.data}
-      view={tab} select={setTab} prefix={idPrefix} language={strategyLanguage} />}
+    {routed && <>
+      <ComparedEventRoute reportId={r.report_id} enabled={strategyEnabled} data={news.data}
+        view={tab} select={setTab} prefix={idPrefix} language={strategyLanguage} />
+      <ComparedPriceRoute reportId={r.report_id} data={strategy.data} confirmed={strategyEnabled && !strategy.busy && !strategy.unconfirmed}
+        view={tab} select={setTab} prefix={idPrefix} language={strategyLanguage} />
+    </>}
     {translationNotice}
     {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
       <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
