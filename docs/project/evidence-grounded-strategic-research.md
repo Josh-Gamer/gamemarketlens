@@ -5168,10 +5168,29 @@ meanings. An added row establishes an additional recorded observation. Neither
 snapshot establishes continuous availability. Subsequent reads check retention
 and reader permissions even when the original collection permit has expired.
 
-The price comparison and its owner-bound service are exercised offline. The
-library action, durable difference versions, scoped acquisition and hosted
-reader acceptance remain open. Reading and comparing these saved observations
-calls no source or model service.
+### Comparing reviewed events in saved reports
+
+Each side pins its report ID and the hashes of its original and saved event
+result. The Web and PDF readers apply their own publication permissions.
+The comparison covers the selected game and edition. Within that scope it
+pairs a statement only when its reviewed wording, state, dated expressions,
+publications and quoted passages match uniquely on both sides. Each citation
+points into its own report. Two statements from the same announcement may
+have different meanings. Ambiguous matches and omissions remain visible.
+A missing review is distinct from a review with no visible events.
+
+A later report can describe a revised plan when an independently supported
+revision names a visible predecessor that also matches the baseline. Two
+explicit, different calendar days permit a date-change label. Repeating an
+already reported revision contributes no additional change. The original report
+timestamps order the comparison. An event's absence from the update cannot
+establish a withdrawal. The current event contract has no explicit withdrawal
+decision. Both report versions, current access and evidence retention are
+checked again before release.
+
+Price and event comparisons have offline backend coverage. The library action,
+durable difference versions, scoped acquisition and hosted reader acceptance
+remain open. Comparing the saved reports uses no source or model calls.
 
 Paired offline checks on the Web and PDF saved readers held the original bytes
 fixed and removed an independently stored comparison. The target metrics

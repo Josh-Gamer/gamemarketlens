@@ -227,10 +227,8 @@ def test_owned_service_reads_only_requested_versions_and_requires_both_receipts(
     monkeypatch.setattr(service, "read", read)
     reused = service.compare_saved_prices(owner, first, second)
     assert reused.status == "same_snapshot"
-    assert selected == [
-        (first.report_id, first.run_id),
-        (second.report_id, second.run_id),
-    ]
+    ordered_pair = [(first.report_id, first.run_id), (second.report_id, second.run_id)]
+    assert selected == ordered_pair * 2
     assert reused.baseline.artifact_sha256 == BASELINE.artifact_sha256
     assert reused.update.artifact_sha256 == UPDATE.artifact_sha256
     assert reused.baseline.original_sha256 == reused.update.original_sha256
@@ -244,3 +242,15 @@ def test_owned_service_reads_only_requested_versions_and_requires_both_receipts(
         with pytest.raises(ResearchCostUnavailable):
             service.compare_saved_prices(owner, first, second)
         setattr(receipts[second.run_id], field, old)
+
+    def change_during_read(
+        account: UUID, report_id: str, *, run_id: UUID
+    ) -> StrategyView:
+        view = read(account, report_id, run_id=run_id)
+        if run_id == second.run_id:
+            receipts[first.run_id].artifact_sha256 = "9" * 64
+        return view
+
+    monkeypatch.setattr(service, "read", change_during_read)
+    with pytest.raises(ResearchCostUnavailable):
+        service.compare_saved_prices(owner, first, second)

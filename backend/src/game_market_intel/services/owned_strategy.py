@@ -339,6 +339,10 @@ class OwnedStrategyService:
 
         first, before = read_version(baseline)
         second, after = read_version(update)
+        for expected in (first, second):
+            current, _ = read_version(expected.selection)
+            if current != expected:
+                raise ResearchCostUnavailable()
         return compare_price_history(first, second, before, after, now=self._clock())
 
     def available_plan(self, owner: UUID) -> StrategyPlan | None:
