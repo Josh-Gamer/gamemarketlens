@@ -100,7 +100,7 @@ describe("header account menu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Signed out" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign in" }));
     expect(authorization).toHaveBeenCalledOnce();
-    expect(authorization).toHaveBeenCalledWith("signIn", expect.any(Function));
+    expect(authorization).toHaveBeenCalledWith("signIn", expect.any(Function), undefined, false);
     expect(fetcher.mock.calls.filter(([, request]) => request?.method === "POST")).toHaveLength(0);
   });
   it("offers a deliberate status check rather than treating unavailability as signed out", async () => {

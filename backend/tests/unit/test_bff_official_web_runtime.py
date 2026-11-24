@@ -248,4 +248,6 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v64-saved-event-review",
         "gml-security-v65-saved-review-budget",
         "gml-security-v66-event-source-isolation",
+        "gml-security-v67-device-sessions",
+        "gml-security-v68-historical-search",
     }

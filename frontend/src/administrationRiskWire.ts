@@ -7,7 +7,7 @@ const reasons = {
   model_usage_needed: "Check the stored OpenAI response for terminal usage.",
   verified_money_unposted: "A verified invoice is ready to post in Web source fees.",
   source_log_needed: "Match the provider usage log to the original web request.",
-  source_assessment_needed: "Verified credits are ready to apply under the original source quote.",
+  source_assessment_needed: "The saved evidence is ready for budget review under the original source quote.",
   source_evidence_conflict: "The provider log and the saved charge disagree. This reservation needs financial review.",
   source_invoice_needed: "An attributable source invoice is needed to settle this amount.",
   missing_response_id: "The provider response reference is missing. Check the dispatch audit.",

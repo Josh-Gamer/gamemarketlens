@@ -735,6 +735,7 @@ def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:
         "correlation_id",
         "verified_auth_time",
         "verified_issued_at",
+        "device_session_mode",
     )
     assert tuple(
         field_.name for field_ in fields(ExistingBindingSignInSessionResult)

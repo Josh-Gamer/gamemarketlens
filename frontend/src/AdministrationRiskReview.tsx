@@ -88,7 +88,7 @@ export function AdministrationRiskReview({ account, denied, refreshInventory }: 
   if (latest.view.status === "failed") return <AdministrationReadFailure failure={latest.view.failure} retry={latest.retry} />;
   return <div>
     <h2><UiText text="Reservation verification" /></h2>
-    <p><UiText text="This checks saved evidence. Verified source credits count toward the budget at the reserved amount until an invoice confirms the actual charge. Items without enough evidence stay reserved." /></p>
+    <p><UiText text="Verification checks the saved evidence. Eligible source reservations count toward the budget at their original amount. Actual charges require a matching invoice. Items without enough evidence stay reserved." /></p>
     {saved && <div aria-live="polite">
       <p><UiText text={saved.state === "ledger_conflict"
         ? "Verification stopped because the reservation totals disagree."
