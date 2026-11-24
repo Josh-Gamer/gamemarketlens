@@ -18,6 +18,7 @@ from game_market_intel.research_reports.cost_policy import (
     LUNA_MAX_INPUT,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.cost_provider import NewsReviewOutputLimit
 from game_market_intel.research_reports.event_evidence import event_subject
 from game_market_intel.research_reports.event_subjects import EventSubject
 from game_market_intel.research_reports.news_agents import generate_news_events
@@ -287,7 +288,15 @@ def test_large_response_failure_keeps_usage_and_never_replays(
     with pytest.raises(ProviderExecutionError):
         case.run()
     assert len(case.transport.requests) == stage + 1
-    assert isinstance(case.client.failure, ResearchCostUncertain)
+    failure = case.client.failure
+    if stage == 1 and fault == "incomplete":
+        assert isinstance(failure, NewsReviewOutputLimit)
+        assert failure.receipt.review_interruption == "max_output_tokens"
+        assert failure.receipt.binding.operation_id == case.client.binding.operation_id
+        assert failure.receipt.response_id == case.transport.raw[stage]["id"]
+        assert failure.charged_units == 61_420_000
+    else:
+        assert isinstance(failure, ResearchCostUncertain)
     known = stage + int(fault == "incomplete")
     assert case.ledger.spent == known * 61_420_000
     current = ("extraction", "synthesis")[stage]
