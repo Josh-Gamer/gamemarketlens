@@ -5200,8 +5200,12 @@ expired session at release, invalid selections and CSRF denial. Browser checks
 on synthetic reports covered English, simplified and traditional Chinese,
 keyboard submission, real Chrome 100% page zoom and 320/390/640 CSS-pixel
 reflow with long price references expanded. Comparing saved records used no
-source or model calls. Saving a difference version, refreshing its selected
-scope and verifying the hosted reader remain open.
+source or model calls. CI1025 exposed a final-page keyboard focus failure and
+outdated protected route inventories. The loading control now retains focus
+until the new page is committed. A Chrome keyboard check reached the twelfth
+report, and a delayed-response regression preserved an intentional move to
+the filter. Each affected route inventory checks the specific POST method.
+Durable difference versions, selective refresh and hosted verification remain open.
 
 Paired offline checks on the Web and PDF saved readers held the original bytes
 fixed and removed an independently stored comparison. The target metrics

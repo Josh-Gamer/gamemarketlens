@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import Button from "./components/ui/button";
 import { Card, Typography } from "./components/ui/surface";
@@ -107,7 +107,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const deleteInFlight = useRef(false);
   activeWorkspace.current = active;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const pending = pendingPageFocus.current;
     pendingPageFocus.current = null;
     if (!pending || !activeWorkspace.current || !workflowCurrent() ||
@@ -494,7 +494,8 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
           ? "No loaded reports match. Load more reports or change the filter."
           : "No saved reports match this filter. Try a different game title."} /></p>}
         {listEnvelope.data.nextCursor && <div className="gml-action-row">
-          <Button ref={loadMoreControl} type="button" disabled={loadingList || deleting || !workflowCurrent()} onClick={() => void refreshReports("more")}>
+          <Button ref={loadMoreControl} type="button" disabled={loadingList || deleting || !workflowCurrent()}
+            focusableWhenDisabled={loadingList && !deleting && workflowCurrent()} onClick={() => void refreshReports("more")}>
             <UiText text={loadingList ? "Loading reports…" : "Load more reports"} />
           </Button>
           <p role="status"><UiText text={"{loaded} of {total} reports loaded"} values={{ loaded: reports.length, total: listEnvelope.data.activeCount }} /></p>

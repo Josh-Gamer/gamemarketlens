@@ -90,7 +90,30 @@ describe("designated-account report library", () => {
     expect(fetcher.mock.calls.filter(([path]) => String(path).includes("?after=")).map(([path]) => String(path)))
       .toEqual([4, 9].map(index => "/api/v1/reports?after=" + reportCursor(details[index].summary.report_id)));
   });
-  it("returns final-page focus to the filter when no new report matches", async () => {
+  it("preserves keyboard focus during a pending page and respects a move to the filter", async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => { finish = resolve; });
+    const lastPath = "/api/v1/reports?after=" + reportCursor(details[9].summary.report_id);
+    const { account, fetcher } = setup(testRetention, path => path === lastPath ? pending : undefined);
+    render(view(account));
+    await screen.findByText("5 of 12 reports loaded");
+    fireEvent.click(list().getByRole("button", { name: "Load more reports" }));
+    await screen.findByText("10 of 12 reports loaded");
+
+    const more = list().getByRole("button", { name: "Load more reports" });
+    more.focus(); fireEvent.click(more);
+    const loading = await list().findByRole("button", { name: "Loading reports…" });
+    expect(loading).toHaveFocus();
+    expect(loading).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(loading);
+    expect(fetcher.mock.calls.filter(([path]) => String(path) === lastPath)).toHaveLength(1);
+    const filter = list().getByRole("searchbox", { name: "Filter loaded reports" });
+    filter.focus();
+    await act(async () => { finish(json(historyPage(details, 10))); });
+    await screen.findByText("2 more reports loaded.");
+    expect(filter).toHaveFocus();
+  });
+  it("focuses the filter after the final page when no new report matches", async () => {
     const { account } = setup(); render(view(account));
     await screen.findByText("5 of 12 reports loaded");
     const filter = list().getByRole("searchbox", { name: "Filter loaded reports" });
