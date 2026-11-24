@@ -10,6 +10,7 @@ import pytest
 from game_market_intel.research_reports.official_site_verification import (
     VerifiedOfficialSite,
 )
+from game_market_intel.research_reports.strategy_contract import fingerprint
 from game_market_intel.research_reports.uniform_research_policy import (
     CollectionPermission,
 )
@@ -50,8 +51,9 @@ def verification(**changes: Any) -> dict[str, Any]:
         "certificate_sha256": "a" * 64,
         "page_sha256": "b" * 64,
         "subject_evidence_sha256": "c" * 64,
-        "site_permission_sha256": "d" * 64,
+        "page_permission_sha256": fingerprint(page_use().model_dump(mode="json")),
         "authorization_reference": page_use().authorization_reference,
+        "site_permission_sha256": "d" * 64,
         "synthetic": True,
     } | changes
 

@@ -215,8 +215,10 @@ class UniformOfficialWebPolicy(Closed):
                 or page is None
                 or not (page.model_text and page.display and page.export)
                 or any(
-                    proof.authorization_reference != page.authorization_reference
-                    or proof.synthetic != page.synthetic
+                    proof.synthetic != page.synthetic
+                    or proof.authorization_reference != page.authorization_reference
+                    or proof.page_permission_sha256
+                    != fingerprint(page.model_dump(mode="json"))
                     for proof in self.origin_verifications
                 )
                 or len(

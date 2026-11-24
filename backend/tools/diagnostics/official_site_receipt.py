@@ -124,7 +124,16 @@ def issue(
         != 1
     ):
         raise ValueError("Both site and policy must allow the requested uses.")
-    ends = [utc(valid_until), page.certificate_not_after]
+    # Extraction binds the frozen page policy to each selected URL. Its retained
+    # uses must fit the site license even after the collection window closes.
+    if envelope.model_metrics and not rights.model_metrics:
+        raise ValueError("Site license does not cover the requested model metrics.")
+    if rights.retention_until is not None and (
+        envelope.retention_until is None
+        or envelope.retention_until > rights.retention_until
+    ):
+        raise ValueError("Site license does not cover the requested excerpt retention.")
+    ends = [page.certificate_not_after, utc(valid_until)]
     for permission in (rights, envelope):
         if permission.expires_at is not None:
             ends.append(permission.expires_at)
@@ -149,8 +158,9 @@ def issue(
                 "review": review.model_dump(mode="json"),
             }
         ),
-        site_permission_sha256=digest(site_grant.model_dump(mode="json")),
         authorization_reference=envelope.authorization_reference,
+        site_permission_sha256=digest(site_grant.model_dump(mode="json")),
+        page_permission_sha256=digest(envelope.model_dump(mode="json")),
         synthetic=source.synthetic,
     )
 

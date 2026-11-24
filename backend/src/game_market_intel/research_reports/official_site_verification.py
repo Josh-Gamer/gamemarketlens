@@ -24,8 +24,9 @@ class VerifiedOfficialSite(Closed):
     checked_at: datetime
     valid_until: datetime
     certificate_not_after: datetime
-    site_permission_sha256: Hash
     certificate_sha256: Hash
+    site_permission_sha256: Hash
+    page_permission_sha256: Hash
     page_sha256: Hash
     subject_evidence_sha256: Hash
     authorization_reference: str = Field(min_length=1, max_length=160)

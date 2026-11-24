@@ -1,11 +1,16 @@
-"""Issue site checks only from consistent, current, separately scoped evidence."""
+"""Check that the exact official-site evidence licenses the saved page uses."""
 
+import asyncio
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
 
+from game_market_intel.research_reports.official_web_evidence import (
+    retained_official_web_excerpts,
+)
 from game_market_intel.research_reports.uniform_research_policy import (
+    CollectionPermission,
     UniformOfficialWebPolicy,
 )
 from tools.diagnostics.official_site_receipt import (
@@ -18,10 +23,14 @@ from tools.diagnostics.official_site_receipt import (
 
 if TYPE_CHECKING:
     from test_automatic_official_web_planning import web_policy
+    from test_automatic_official_web_search import case
+    from test_owned_official_web import Probe
     from test_strategy_core import NOW
     from test_verified_official_sites import DECLARED, FINAL, page_use
 else:
     from tests.unit.test_automatic_official_web_planning import web_policy
+    from tests.unit.test_automatic_official_web_search import case
+    from tests.unit.test_owned_official_web import Probe
     from tests.unit.test_strategy_core import NOW
     from tests.unit.test_verified_official_sites import DECLARED, FINAL, page_use
 
@@ -111,7 +120,115 @@ def test_issuance_preserves_observation_time_and_narrower_grant() -> None:
         valid_until=expiry,
     )
     assert changed.subject_evidence_sha256 != proof.subject_evidence_sha256
-    assert changed.site_permission_sha256 == proof.site_permission_sha256
+    assert proof.site_permission_sha256 == changed.site_permission_sha256
+
+
+@pytest.mark.parametrize("extra_days", [None, 1])
+def test_site_retention_must_cover_saved_excerpts(extra_days: int | None) -> None:
+    source, review, page, grant, policy = evidence()
+    limit = NOW + timedelta(days=30)
+    grant = LicensedSite(
+        host=grant.host,
+        permission=grant.permission.model_copy(update={"retention_until": limit}),
+    )
+    assert policy.page_permission is not None
+    requested = limit + timedelta(days=extra_days) if extra_days is not None else None
+    policy = policy.model_copy(
+        update={
+            "page_permission": policy.page_permission.model_copy(
+                update={"retention_until": requested}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="excerpt retention"):
+        issue(
+            source,
+            review,
+            page,
+            grant,
+            policy,
+            now=NOW,
+            valid_until=page.certificate_not_after,
+        )
+
+
+def test_page_metrics_must_be_licensed_separately() -> None:
+    source, review, page, grant, policy = evidence()
+    assert policy.page_permission is not None
+    grant = LicensedSite(
+        host=grant.host,
+        permission=grant.permission.model_copy(update={"model_metrics": False}),
+    )
+    policy = policy.model_copy(
+        update={
+            "page_permission": policy.page_permission.model_copy(
+                update={"model_metrics": True}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="model metrics"):
+        issue(
+            source,
+            review,
+            page,
+            grant,
+            policy,
+            now=NOW,
+            valid_until=page.certificate_not_after,
+        )
+
+
+def test_verified_search_stores_only_the_licensed_page_uses() -> None:
+    source, review, page, grant, policy = evidence()
+    host = "studio.example.com"
+    https_url = f"https://{host}/game"
+    http_url = f"http://{host}/game"
+    identity = {"identity_stream": "wikidata", "provider_source_id": "Q42"}
+    limit = NOW + timedelta(days=30)
+    page_terms = CollectionPermission.model_validate(
+        page_use().model_dump() | {"retention_until": limit, "model_metrics": False}
+    )
+    site_terms = page_terms.model_copy(
+        update={"retention_until": limit + timedelta(days=1)}
+    )
+    proof = issue(
+        source.model_copy(update=identity | {"declared_url": http_url}),
+        review.model_copy(update=identity | {"final_url": https_url}),
+        page.model_copy(update={"final_url": https_url}),
+        LicensedSite(host=host, permission=site_terms),
+        policy.model_copy(update={"page_permission": page_terms}),
+        now=NOW,
+        valid_until=page.certificate_not_after,
+    )
+    with pytest.raises(ValueError, match="matching page rights"):
+        case(
+            (http_url,),
+            page_permission=page_terms.model_copy(update={"retention_until": None}),
+            origin_verifications=(proof.model_dump(),),
+        )
+    probe = Probe(
+        case(
+            (http_url,),
+            page_permission=page_terms,
+            origin_verifications=(proof.model_dump(),),
+        )
+    )
+    with probe.scope():
+        result = asyncio.run(probe.run())
+    assert result.extraction is not None
+    record = result.extraction
+    assert record.completed_at is not None
+    excerpts = retained_official_web_excerpts(record, now=record.completed_at)
+    assert len(excerpts) == 1
+    assert all(
+        p.permission.retention_until == limit and not p.permission.model_metrics
+        for p in record.binding.page_permissions
+    )
+    assert excerpts[0].use.retention_until == limit
+    owner = str(record.binding.owner_user_id)
+    excerpts[0].require_retained(owner, limit - timedelta(seconds=1))
+    with pytest.raises(ValueError, match="retention"):
+        excerpts[0].require_retained(owner, limit)
 
 
 @pytest.mark.parametrize(

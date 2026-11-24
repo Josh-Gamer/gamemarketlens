@@ -24,7 +24,7 @@ CHECK_POLICY = """
         DECLARE proofs jsonb:=COALESCE(p_web->'origin_verifications','[]'::jsonb);
             item jsonb; raw_url text; target text; k text;
             fields text[]:=ARRAY['identity_stream','provider_source_id','declared_url','final_url',
-                'checked_at','valid_until','certificate_not_after','site_permission_sha256',
+                'checked_at','valid_until','certificate_not_after','page_permission_sha256','site_permission_sha256',
                 'certificate_sha256','page_sha256','subject_evidence_sha256','authorization_reference','synthetic'];
         BEGIN
             IF jsonb_typeof(proofs) IS DISTINCT FROM 'array' OR jsonb_array_length(proofs)>32
@@ -42,7 +42,9 @@ CHECK_POLICY = """
                    OR gmi.official_web_host_from_url(target) IS NULL OR item->>'final_url' IS DISTINCT FROM target
                    OR jsonb_typeof(item->'synthetic') IS DISTINCT FROM 'boolean'
                    OR item->'synthetic' IS DISTINCT FROM p_web#>'{page_permission,synthetic}'
-                   OR item->>'authorization_reference' IS DISTINCT FROM p_web#>>'{page_permission,authorization_reference}'
+                   OR item->>'page_permission_sha256' IS DISTINCT FROM
+                        encode(sha256(gmi.news_binding_canonical(p_web->'page_permission',0)),'hex')
+                   OR p_web#>>'{page_permission,authorization_reference}' IS DISTINCT FROM item->>'authorization_reference'
                    OR NOT (COALESCE(p_web->'page_permission','{}') @>
                         '{"collection": true,"storage": true,"model_text": true,"display": true,"export": true}'::jsonb)
                    OR char_length(item->>'authorization_reference') NOT BETWEEN 1 AND 160
