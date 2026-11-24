@@ -438,4 +438,9 @@ runtime setting was applied, a fresh signed-out browser showed an unchecked
 choice immediately above Sign in. Going from the library through the account
 menu also opened that form. The checkbox could be selected and cleared.
 B then selected the option and reported reaching B's own library after closing
-and reopening the ordinary Chrome profile. This restart was user-observed.
+and reopening the ordinary Chrome profile. A separate read-only connection
+found one new active device session for B. Its verified authentication was
+06:22:54 UTC on November 24. The idle deadline, absolute deadline and bound
+password-session evidence agreed on December 1 at 06:22:54 UTC, exactly
+604,800 seconds later. The user observed the browser restart directly. At
+the time of the database check, the last-seen timestamp still matched issuance.
