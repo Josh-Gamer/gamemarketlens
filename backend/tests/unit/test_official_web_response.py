@@ -65,7 +65,10 @@ def test_score_precision_does_not_invalidate_identity_or_credits() -> None:
     "raw,diagnostic",
     [
         (b"{", "stage=envelope result=unreadable"),
-        (b'{"score":9e999999999999999999999}', "stage=envelope result=unreadable"),
+        (
+            b'{"score":9e999999999999999999999}',
+            "stage=fields request_id=not_reported usage=not_reported",
+        ),
         (b"{}", "stage=fields request_id=not_reported usage=not_reported"),
         (body(request_id=False), "stage=fields request_id=invalid usage=reported"),
         (

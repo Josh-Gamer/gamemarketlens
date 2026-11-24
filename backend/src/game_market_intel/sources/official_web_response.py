@@ -8,13 +8,16 @@ Raw page text, queries, keys and unrelated response fields are never retained.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
-from typing import Literal, Self
+from decimal import Decimal, InvalidOperation
+from typing import Literal, Self, cast
 
 from pydantic import Field, model_validator
 
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.sources.itad_prices import json_text_with_bounded_depth
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.official_web_projection import (
     OfficialWebInvalid,
@@ -22,7 +25,58 @@ from game_market_intel.sources.official_web_projection import (
     _payload,
     _usage,
 )
-from game_market_intel.sources.official_web_request import WEB_EXTRACT_BYTES
+from game_market_intel.sources.official_web_request import (
+    WEB_EXTRACT_BYTES,
+    WEB_SEARCH_BYTES,
+)
+
+_AMBIGUOUS = object()
+
+
+def _accounting_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    selected: dict[str, object] = {}
+    for key, value in pairs:
+        if key in ("request_id", "usage", "credits"):
+            selected[key] = _AMBIGUOUS if key in selected else value
+    return selected
+
+
+def _receipt_number(token: str) -> Decimal | None:
+    # The complete search body is byte-bounded. An oversized numeric claim can
+    # still establish an overrun even when it cannot be stored as credits.
+    try:
+        return Decimal(token)
+    except InvalidOperation:
+        return None
+
+
+def _invalid_constant(token: str) -> None:
+    raise OfficialWebInvalid()
+
+
+def _receipt_payload(body: bytes, maximum: int) -> dict[str, object]:
+    try:
+        return _payload(body, maximum)
+    except OfficialWebInvalid:
+        if maximum != WEB_SEARCH_BYTES:
+            raise
+    # The caller checked the search byte limit. Keep the original depth limit
+    # and require one complete JSON document even when result projection failed.
+    try:
+        root: object = json.loads(
+            json_text_with_bounded_depth(body),
+            object_pairs_hook=_accounting_fields,
+            parse_constant=_invalid_constant,
+            parse_int=_receipt_number,
+            parse_float=_receipt_number,
+        )
+    except (ValueError, UnicodeError):
+        raise OfficialWebInvalid() from None
+    if not isinstance(root, dict) or (
+        root.get("request_id") is _AMBIGUOUS and "usage" not in root
+    ):
+        raise OfficialWebInvalid()
+    return cast(dict[str, object], root)
 
 
 class WebResponseReceipt(Closed):
@@ -56,7 +110,7 @@ def observe_web_response(body: bytes, maximum: int) -> WebResponseReceipt:
     request_id: str | None = None
     usage = WebUsage(status="invalid", reported_credits=None)
     try:
-        payload = _payload(body, maximum)
+        payload = _receipt_payload(body, maximum)
     except OfficialWebInvalid:
         logging.getLogger(__name__).warning(
             "Tavily receipt stage=envelope result=unreadable bytes=%d", len(body)

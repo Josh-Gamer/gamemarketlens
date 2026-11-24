@@ -682,6 +682,24 @@ original key and UTC dispatch day. One matched the dashboard entry at
 09:53:38.566 UTC on November 23, with basic search and one credit. Its search
 ID differed from the ID of the Logs lookup. GML recorded an invalid original
 supplier ID. The supplier row supplied neither a response digest nor a client
-correlation ID. The full original reserve remains active and actual dollars
-remain unknown. The next manual review is November 24 at 09:38 UTC. Check for
-an attributable receipt or invoice and the existing audited disposition path.
+correlation ID. At 04:36 UTC, a separate database read confirmed the original
+account, search text (with the supplier's quote omission), response digest and
+dispatch interval. The check found no other overlapping search for that supplier
+account and no prior use of the candidate log. Available shared active-risk
+capacity was USD 3.920. The original supplier ID remains missing.
+
+The approved one-time disposition binds a reduced custody record by digest to
+this operation. Operator deposit preserves the candidate and both request IDs'
+roles. A separate financial administrator action transfers the original USD 0.008
+to conservative budget consumption on the original UTC day. The journal keeps
+actual USD and independently verified credits unknown. Isolated PostgreSQL
+checks covered concurrent submissions, cross-account denial, competing dispatch
+and substitution of a later attributable invoice. The SC68 rehearsal preserved
+function owners and grants and rolled back to SC67. The hosted posting and dual
+ledger readback are pending. Until posting is confirmed, the full reserve is
+active and the November 24 09:38 UTC manual checkpoint still applies.
+
+For new searches, a complete, bounded JSON response can retain its top-level
+request ID when result rows or usage cannot be projected. Logs matching still
+requires the same source ID. The lookup envelope ID, adjacent searches and
+untrusted content confer no credit or monetary settlement.

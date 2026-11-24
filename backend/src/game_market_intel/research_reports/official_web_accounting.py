@@ -198,20 +198,37 @@ class OfficialWebCollectionRecord(Closed):
                 raise ValueError("Web settlement differs from its original call.")
         assessment = self.budget_assessment
         if assessment is not None and (
-            quote.budget_accounting != assessment.version
+            quote.budget_accounting != "matched-log-full-reservation-v1"
             or self.state != "finished"
             or self.completed_at is None
-            or self.credits is None
-            or self.credits.charged_credits > quote.maximum_credits
             or assessment.binding_sha256 != self.binding.sha256
             or assessment.quote_sha256 != fingerprint(quote.model_dump(mode="json"))
-            or assessment.request_log_sha256 != self.credits.evidence_sha256
             or assessment.assessed_usd_nano != quote.reserve_usd_nano
-            or not max(self.completed_at, self.credits.verified_at)
-            <= assessment.assessed_at
-            <= self.updated_at
+            or not self.completed_at <= assessment.assessed_at <= self.updated_at
         ):
             raise ValueError("Web budget assessment differs from its completed call.")
+        if assessment is not None:
+            if assessment.version == "historical-single-search-v1":
+                if (
+                    not isinstance(self.binding.request, OfficialWebSearch)
+                    or not self.unusable_event_response
+                    or not isinstance(self.observation, WebResponseObservation)
+                    or self.observation.receipt.request_id_status != "invalid"
+                    or self.credits is not None
+                    or assessment.assessed_usd_nano != 8_000_000
+                ):
+                    raise ValueError(
+                        "Historical search disposition differs from receipt."
+                    )
+            elif (
+                self.credits is None
+                or self.credits.charged_credits > quote.maximum_credits
+                or assessment.request_log_sha256 != self.credits.evidence_sha256
+                or assessment.assessed_at < self.credits.verified_at
+            ):
+                raise ValueError(
+                    "Web budget assessment differs from its completed call."
+                )
         return self
 
     @property
@@ -335,6 +352,8 @@ class OfficialWebCollectionRecord(Closed):
         self._time(now)
         if self.budget_assessment == assessment:
             return self
+        if assessment.version != "matched-log-full-reservation-v1":
+            raise ValueError("Historical search dispositions require financial review.")
         if self.budget_assessment is not None or self.money is not None:
             raise ValueError("A budget assessment cannot replace known accounting.")
         return self._changed(now, budget_assessment=assessment)

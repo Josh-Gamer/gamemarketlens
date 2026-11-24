@@ -14,16 +14,16 @@ from game_market_intel.sources.itad_projection import Closed
 
 
 class WebBudgetAssessment(Closed):
-    """Immutable full reservation assessment from one independently matched log.
+    """A full reservation assessment with its accounting evidence and original basis.
 
-    An owning transaction must commit this alongside shared/owner/product-day
-    counters and an audit. This value alone grants no settlement or dispatch.
-    Actual USD stays absent until separately attributable monetary evidence.
+    The historical variant references the financial administrator's disposition
+    of an unidentified search. Only the regular variant verifies supplier credits.
+    Actual dollars require separately attributable monetary evidence.
     """
 
-    version: Literal["matched-log-full-reservation-v1"] = (
-        "matched-log-full-reservation-v1"
-    )
+    version: Literal[
+        "matched-log-full-reservation-v1", "historical-single-search-v1"
+    ] = "matched-log-full-reservation-v1"
     binding_sha256: Hash
     quote_sha256: Hash
     request_log_sha256: Hash

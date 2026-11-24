@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v67-device-sessions":
+    if revision in {
+        "gml-security-v67-device-sessions",
+        "gml-security-v68-historical-search",
+    }:
         from game_market_intel.storage.postgresql import device_session_catalog
 
         return device_session_catalog.snapshot(connection)
@@ -509,7 +512,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v67-device-sessions":
+    if revision == "gml-security-v68-historical-search":
+        from game_market_intel.storage.postgresql import historical_search_catalog
+
+        historical_search_catalog.admit_historical_search_catalog(connection)
+        return
+    elif revision == "gml-security-v67-device-sessions":
         from game_market_intel.storage.postgresql import device_session_catalog
 
         device_session_catalog.admit_device_session_catalog(connection)

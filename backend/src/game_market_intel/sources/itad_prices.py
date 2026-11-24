@@ -92,25 +92,7 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def bounded_json(
-    body: bytes,
-    *,
-    decimal_parser: Callable[[str], Decimal] = _number,
-    maximum_items: int = 128,
-    maximum_nodes: int = 4096,
-    maximum_string_characters: int = 4096,
-    discard_oversized_row_text: tuple[str, str] | None = None,
-) -> Any:
-    # Explicit source projections opt in; old consumers retain their exact caps.
-    if (
-        type(maximum_items) is not int
-        or type(maximum_nodes) is not int
-        or type(maximum_string_characters) is not int
-        or not 1 <= maximum_items <= 512
-        or not 1 <= maximum_nodes <= 32768
-        or not 1 <= maximum_string_characters <= 262144
-    ):
-        raise invalid()
+def json_text_with_bounded_depth(body: bytes) -> str:
     # Same pre-decoder lexical-depth pattern as BFF bounded configuration.
     text = body.decode("utf-8", "strict")
     depth = 0
@@ -131,8 +113,30 @@ def bounded_json(
                 raise invalid()
         elif char in "]}":
             depth -= 1
+    return text
+
+
+def bounded_json(
+    body: bytes,
+    *,
+    decimal_parser: Callable[[str], Decimal] = _number,
+    maximum_items: int = 128,
+    maximum_nodes: int = 4096,
+    maximum_string_characters: int = 4096,
+    discard_oversized_row_text: tuple[str, str] | None = None,
+) -> Any:
+    # Explicit source projections opt in; old consumers retain their exact caps.
+    if (
+        type(maximum_items) is not int
+        or type(maximum_nodes) is not int
+        or type(maximum_string_characters) is not int
+        or not 1 <= maximum_items <= 512
+        or not 1 <= maximum_nodes <= 32768
+        or not 1 <= maximum_string_characters <= 262144
+    ):
+        raise invalid()
     result = json.loads(
-        text,
+        json_text_with_bounded_depth(body),
         parse_float=decimal_parser,
         parse_int=_integer,
         parse_constant=_constant,

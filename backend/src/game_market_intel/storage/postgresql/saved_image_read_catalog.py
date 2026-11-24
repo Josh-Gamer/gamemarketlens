@@ -141,6 +141,7 @@ def install(connection: Connection) -> None:
         "gml-security-v65-saved-review-budget",
         "gml-security-v66-event-source-isolation",
         "gml-security-v67-device-sessions",
+        "gml-security-v68-historical-search",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

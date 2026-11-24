@@ -28,7 +28,12 @@ def prepare(proof: Proof) -> Sample:
     proof.check_container()
     install(proof)
     sample = Sample(proof, 1)
-    # The management and source fixtures define the same two synthetic helpers.
+    install_management(proof)
+    return sample
+
+
+def install_management(proof: Proof) -> None:
+    # Both the management and source fixtures define the same two synthetic helpers.
     # Keep the management session guard for the rest of this isolated test.
     proof.run(
         "name-the-source-fixture-helpers",
@@ -65,7 +70,6 @@ def prepare(proof: Proof) -> Sample:
         sql.DDL + sql.RETAIN + sql.POST + database_setup,
         role="postgres",
     )
-    return sample
 
 
 def seed_closed(proof: Proof, sample: Sample) -> tuple[ProductAttempt, str]:
@@ -96,7 +100,11 @@ def seed_closed(proof: Proof, sample: Sample) -> tuple[ProductAttempt, str]:
         decision,
         error="Closed source reservation cannot be assessed",
     )
-    closed = sample.attempt.fail_after_fencing(datetime.now(UTC))
+    return close_attempt(proof, sample.attempt), decision
+
+
+def close_attempt(proof: Proof, attempt: ProductAttempt) -> ProductAttempt:
+    closed = attempt.fail_after_fencing(datetime.now(UTC))
     # One attempt is seeded for this owner's original day.
     daily = DailyUsage.from_attempts(closed.owner_user_id, closed.window, [closed])
     proof.run(
@@ -115,7 +123,7 @@ def seed_closed(proof: Proof, sample: Sample) -> tuple[ProductAttempt, str]:
         f"WHERE owner_user_id='{closed.owner_user_id}' AND day='{closed.window.day}';",
         role="postgres",
     )
-    return closed, decision
+    return closed
 
 
 def exercise(proof: Proof, sample: Sample) -> dict[str, object]:
