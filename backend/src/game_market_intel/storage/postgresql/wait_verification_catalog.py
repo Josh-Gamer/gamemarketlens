@@ -48,6 +48,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         saved_review_budget_catalog,
         site_accounting_catalog,
         strategic_wait_catalog,
+        verified_site_catalog,
     )
     from game_market_intel.storage.postgresql.official_web_wait_catalog import (
         CONTRACT as PREDECESSOR,
@@ -60,7 +61,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == report_stage_recovery_catalog.CONTRACT:
+    if profile == verified_site_catalog.CONTRACT:
+        verified_site_catalog.admit_catalog(connection)
+    elif profile == report_stage_recovery_catalog.CONTRACT:
         report_stage_recovery_catalog.admit_catalog(connection)
     elif profile == historical_search_catalog.CONTRACT:
         historical_search_catalog.admit_historical_search_catalog(connection)

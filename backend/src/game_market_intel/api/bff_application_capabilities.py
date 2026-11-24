@@ -126,6 +126,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v67-device-sessions", ("device_sessions",)),
     ("gml-security-v68-historical-search", ()),
     ("gml-security-v69-report-stage-recovery", ("interrupted_event_review",)),
+    ("gml-security-v70-verified-official-sites", ()),
 )
 
 

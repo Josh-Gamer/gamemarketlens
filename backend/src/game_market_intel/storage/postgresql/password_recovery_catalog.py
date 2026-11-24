@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v69-report-stage-recovery":
+    if revision in {
+        "gml-security-v69-report-stage-recovery",
+        "gml-security-v70-verified-official-sites",
+    }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
         return report_stage_recovery_catalog.snapshot(connection)
@@ -516,6 +519,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v70-verified-official-sites":
+        from game_market_intel.storage.postgresql import verified_site_catalog
+
+        verified_site_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v69-report-stage-recovery":
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 

@@ -23,9 +23,10 @@ dollars remain unknown.
 
 Official-site work now covers verification of HTTP declarations from Steam,
 IGDB, and Wikidata in isolation. The [capability matrix](docs/project/report-content-and-source-capabilities.md#capability-to-report-matrix)
-records the Stardew Valley certificate and subject check. The application can
-replay a request-specific receipt in the source worker. Durable issuance,
-production activation and a saved report through normal selection remain open.
+records the Stardew Valley certificate and subject check, the SC70 rehearsal,
+and the request-specific receipt readback after a worker handoff. The normal
+worker still needs to issue fresh receipts. The production policy and a saved
+Stardew Valley report through normal selection remain open.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

@@ -93,6 +93,7 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
     [
         ("gml-security-v68-historical-search", False),
         ("gml-security-v69-report-stage-recovery", True),
+        ("gml-security-v70-verified-official-sites", True),
     ],
 )
 def test_truncated_event_receipt_matches_admitted_schema(

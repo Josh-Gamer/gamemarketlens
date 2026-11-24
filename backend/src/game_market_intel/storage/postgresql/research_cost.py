@@ -88,9 +88,15 @@ class PostgresqlResearchCostRepository:
         from game_market_intel.storage.postgresql.report_stage_recovery_catalog import (
             CONTRACT,
         )
+        from game_market_intel.storage.postgresql.verified_site_catalog import (
+            CONTRACT as VERIFIED_SITE_CONTRACT,
+        )
 
         self._assert_active()
-        return admit_product_transaction(self._session) == CONTRACT
+        return admit_product_transaction(self._session) in (
+            CONTRACT,
+            VERIFIED_SITE_CONTRACT,
+        )
 
     def retain_root_input(
         self, window: RootExecutionWindow, binding: ModelRequestBinding, payload: str

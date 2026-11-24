@@ -120,6 +120,7 @@ def admit_administration_principal(
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
         "gml-security-v69-report-stage-recovery",
+        "gml-security-v70-verified-official-sites",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -164,6 +165,7 @@ def admit_administration_principal(
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
         "gml-security-v69-report-stage-recovery",
+        "gml-security-v70-verified-official-sites",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -178,6 +180,7 @@ def admit_administration_principal(
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
         "gml-security-v69-report-stage-recovery",
+        "gml-security-v70-verified-official-sites",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",
