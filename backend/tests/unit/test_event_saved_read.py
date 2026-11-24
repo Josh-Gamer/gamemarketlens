@@ -41,10 +41,13 @@ else:
 @pytest.mark.parametrize(
     "mode", ["mixed", "web", "steam", "gap", "rejected", "absence"]
 )
+@pytest.mark.parametrize("pinned", [False, True], ids=["latest", "pinned"])
 def test_repository_and_owned_service_read_exact_version_after_transaction(
     mode: str,
+    pinned: bool,
 ) -> None:
     canonical, saved, snapshot = capture(mode)
+    selected_run = saved.collection.run_id if pinned else None
     session = MagicMock(spec=Session)
     session.execute.return_value.one_or_none.return_value = (
         snapshot.payload,
@@ -57,14 +60,24 @@ def test_repository_and_owned_service_read_exact_version_after_transaction(
         "game_market_intel.storage.postgresql.news_outcome.PostgresqlDailyProductRepository"
     ) as ledger:
         ledger.return_value.read_saved.return_value = snapshot.attempt
-        detached = PostgresqlNewsOutcomeRepository(
-            session, snapshot.owner, Mock()
-        ).read_report(snapshot.report_id)
+        repository = PostgresqlNewsOutcomeRepository(session, snapshot.owner, Mock())
+        detached = (
+            repository.read_report(snapshot.report_id, run_id=selected_run)
+            if pinned
+            else repository.read_report(snapshot.report_id)
+        )
     assert detached == snapshot
     ledger.return_value.read_saved.assert_called_once_with(snapshot.context.attempt_id)
     ledger.return_value.read.assert_not_called()
     query = session.execute.call_args
-    assert query.args[1] == {"owner": snapshot.owner, "report": snapshot.report_id}
+    assert str(query.args[0]) == (
+        "SELECT * FROM gmi.read_saved_news_outcome(:owner,:report,:run)"
+    )
+    assert query.args[1] == {
+        "owner": snapshot.owner,
+        "report": snapshot.report_id,
+        "run": selected_run,
+    }
     uow = MagicMock()
     uow.__enter__.return_value = uow
     uow.__exit__.return_value = False

@@ -206,7 +206,7 @@ def test_full_source_inventory_reopens_without_mutation(
 
     monkeypatch.setattr(reader, "capture", capture)
     reader.test_repository_and_owned_service_read_exact_version_after_transaction(
-        "mixed"
+        "mixed", pinned=False
     )
     reader.test_bff_mixed_reopen_keeps_no_store_and_rechecks_owner()
     assert snapshot.attempt.model_dump_json() == before
