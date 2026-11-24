@@ -5314,25 +5314,44 @@ translation preserves the reviewer's refusal to call it an all-time best, and
 Polygon’s speculative closing remains qualified. These eight observations come
 from one saved edition.
 
-The branch calculation against the CI980 commit reuses the original five role
-output limits. The candidate allows 8,192 output tokens per review, 22,528 for a
-combined report and strategy revision, and 32,768 for a language revision.
-All seven existing prompt digests still match the frozen baseline. The published
-comparison will also need the candidate prompts and real, paired outcomes.
+An offline readback at `3376ce37` matched all seven application prompt digests,
+the model settings and the adopted revision 38 cost policy against the frozen
+comparison. The candidate allows 8,192 output tokens per review, 22,528 for a
+combined content revision, and 32,768 for a language revision. The C column
+includes the current 16,384-token event review. Under the earlier event cap
+every value in that column was USD 0.006144 lower.
 
 | Standard single-language branch | Core model calls | Core reserve (USD) | With C event calls and both web reservations (USD) |
 | --- | ---: | ---: | ---: |
-| Current workflow | 5 | 1.203188 | 1.698620 |
-| Both reviews accept the first draft | 6 | 1.439832 | 1.935264 |
-| Content revised and reviewed again | 8 | 1.923872 | 2.419304 |
-| Language revised and reviewed again | 8 | 1.931552 | 2.426984 |
-| Both revised and reviewed again | 10 | 2.415592 | 2.911024 |
+| Current workflow | 5 | 1.203188 | 1.704764 |
+| Both reviews accept the first draft | 6 | 1.439832 | 1.941408 |
+| Content revised and reviewed again | 8 | 1.923872 | 2.425448 |
+| Language revised and reviewed again | 8 | 1.931552 | 2.433128 |
+| Both revised and reviewed again | 10 | 2.415592 | 2.917168 |
 
 C adds two model calls in each row. The amounts are conservative reservation
 bounds under the stored pricing policy. At the last bound, a USD 10 account-day
 could cover three requests if each consumed its full C envelope. Settled costs
-and other holds determine actual admission. The comparison has yet to measure
-output sufficiency, quality, latency or the frequency of revisions.
+and other holds determine actual admission. A synthetic content-review packet
+pairs exact offers with different currencies, ownership with sales, contrary
+player feedback, a planned release and a missing tutorial assessment. The seven
+identical draft units appear in both a 1,684-byte and a 119,508-byte input.
+The longer input adds neutral padding, so it tests length sensitivity only.
+Reference decisions are held separately. Twelve injected stale, missing,
+duplicate or invalid-evidence decisions were rejected. These checks establish
+input and decision binding. Real reviewer accuracy, correction yield, latency,
+spending and complete-success rate remain unmeasured.
+
+For one synthetic target and three reading languages, identical extraction,
+report synthesis and strategic synthesis may be shared across the two arms
+only when the original inputs, prompts, parameters and attributable receipts
+match. An offline enumeration covered the 16 combinations of one content
+revision and one revision per language. Both arms together would need 14 calls
+with no revisions (USD 3.425144 maximum) or at most 22 calls with all four
+revisions (USD 5.384344 maximum). These are cumulative trial envelopes.
+Every dispatch still needs remaining stage and account budget and available
+global risk capacity. The envelopes exclude separately injected reviewer
+challenges, C, D, images and source calls. No paid trial has started.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
