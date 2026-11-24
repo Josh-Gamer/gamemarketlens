@@ -252,4 +252,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v68-historical-search",
         "gml-security-v69-report-stage-recovery",
         "gml-security-v70-verified-official-sites",
+        "gml-security-v71-request-site-refresh",
     }
