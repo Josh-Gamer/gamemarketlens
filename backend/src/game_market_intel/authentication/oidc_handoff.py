@@ -55,6 +55,9 @@ from game_market_intel.authentication.password_revalidation import (
 from game_market_intel.authentication.research_session_policy import (
     RESEARCH_POLICIES as _RESEARCH_POLICIES,
 )
+from game_market_intel.authentication.research_session_policy import (
+    V4 as _DEVICE_POLICY,
+)
 from game_market_intel.authentication.session_client_metadata import (
     SafeBrowserClientMetadata as _SafeBrowserClientMetadata,
 )
@@ -518,6 +521,11 @@ def _prepare_sign_in(
         terminal_event_id=terminal_event_id,
         correlation_id=handoff.correlation_id,
     )
+    device_mode: _Literal["start", "continue"] | None = None
+    if handoff.return_destination == "research_device":
+        device_mode = "start"
+    elif handoff.return_destination == "administration_device":
+        device_mode = "continue"
     request = _ExistingBindingSignInSessionRequest(
         authorization_attempt_id=handoff.authorization_attempt_id,
         provider_subject=handoff.identity.subject,
@@ -539,6 +547,7 @@ def _prepare_sign_in(
         correlation_id=handoff.correlation_id,
         verified_auth_time=handoff.identity.auth_time,
         verified_issued_at=handoff.identity.issued_at,
+        device_session_mode=device_mode,
     )
     return _SignInPrepared(
         request,
@@ -624,7 +633,7 @@ def _validate_activation_result(
         return _MutationValidation(
             "binding_ready" if valid_binding else "malformed", None
         )
-    if value.outcome != "activated":
+    if value.outcome != "activated" or value.session_policy_version == _DEVICE_POLICY:
         return _MutationValidation("malformed", None)
     session_issued_at = observed_at
     if value.session_policy_version in _RESEARCH_POLICIES:
@@ -694,7 +703,10 @@ def _validate_sign_in_result(
             "unavailable" if all(item is None for item in empty) else "malformed",
             None,
         )
-    if value.outcome != "issued":
+    if value.outcome != "issued" or (
+        (prepared.request.device_session_mode is not None)
+        != (value.session_policy_version == _DEVICE_POLICY)
+    ):
         return _MutationValidation("malformed", None)
     session_issued_at = observed_at
     if value.session_policy_version in _RESEARCH_POLICIES:
@@ -715,6 +727,12 @@ def _validate_sign_in_result(
     if expected_expiries is None:
         return _MutationValidation("malformed", None)
     idle_expiry, absolute_expiry = expected_expiries
+    if prepared.request.device_session_mode == "continue":
+        # Issuance and management confirmation both verify the prior deadline.
+        inherited = _result_time(value.absolute_expires_at)
+        if inherited is None or not session_issued_at < inherited <= absolute_expiry:
+            return _MutationValidation("malformed", None)
+        idle_expiry = absolute_expiry = inherited
     identifiers_match = (
         type(value.authorization_attempt_id) is _UUID
         and value.authorization_attempt_id == authorization_attempt_id

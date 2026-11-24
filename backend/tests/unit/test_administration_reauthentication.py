@@ -87,6 +87,12 @@ def verify(
     return verify_administration_handoff(CHALLENGE, handoff, **arguments)
 
 
+def test_device_session_bounds_confirmation_from_active_authentication() -> None:
+    receipt = verify(session_absolute_expires_at=NOW + timedelta(days=7))
+    assert receipt.expires_at == receipt.authenticated_at + timedelta(hours=24)
+    assert receipt.expires_at < receipt.verified_at + timedelta(hours=24)
+
+
 @pytest.mark.parametrize("methods", [(), ("pwd",), ("otp",), ("pwd", "mfa")])
 def test_receipt_binds_new_session_without_requiring_mfa(
     methods: tuple[str, ...],
@@ -176,7 +182,7 @@ def test_current_role_rotation_expiry_and_regrant_boundaries(
 
 def test_sensitive_authority_expires_by_auth_time_not_callback_completion() -> None:
     completed = NOW + timedelta(minutes=4)
-    receipt = verify(now=completed)
+    receipt = verify(now=completed, session_absolute_expires_at=NOW + timedelta(days=7))
     assert (
         administration_refusal(
             identity=IDENTITY,
@@ -185,9 +191,9 @@ def test_sensitive_authority_expires_by_auth_time_not_callback_completion() -> N
             grant=GRANT,
             assurance=receipt,
             capability="adjust_allowance",
-            now=receipt.authenticated_at + timedelta(minutes=5),
+            now=receipt.authenticated_at + timedelta(hours=24),
         )
-        == "step_up_required"
+        == "reauthentication_required"
     )
     assert (
         administration_refusal(

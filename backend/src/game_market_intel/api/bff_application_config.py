@@ -119,6 +119,7 @@ BFF_CONFIGURATION_KEYS = (
     *ADMINISTRATION_KEYS,
     REVALIDATION_TENANT_KEY,
     "GMI_BFF_RESEARCH_SESSION_POLICY",
+    "GMI_BFF_DEVICE_LOGIN_ENABLED",
     VISUAL_KEY,
 )
 
@@ -494,6 +495,10 @@ def load_bff_application_configuration(
         administration = administration_configuration(source, values)
         if administration is not None and recovery is None:
             raise ValueError("Administration requires password security.")
+        field = "GMI_BFF_DEVICE_LOGIN_ENABLED"
+        device_login = source.get(field, "false")
+        if device_login not in ("false", "true"):
+            raise _invalid(field)
         field = "GMI_BFF_EXPECTED_ORIGIN"
         http = BffAuthenticationHttpConfig(
             "auth0",
@@ -514,6 +519,7 @@ def load_bff_application_configuration(
             public_sign_up_enabled=public_signup,
             password_candidate=recovery is not None,
             administration_enabled=administration is not None,
+            device_login_enabled=device_login == "true",
             research_session_policy=source.get(
                 "GMI_BFF_RESEARCH_SESSION_POLICY", "r5-fresh-auth-300-v1"
             ),

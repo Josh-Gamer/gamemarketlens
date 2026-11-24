@@ -76,6 +76,8 @@ def _response(
         else set()
     )
     if isinstance(data, AdministrationAccessState):
+        if not data.confirmation_covers_reads:
+            omitted.add("confirmation_covers_reads")
         if not data.web_accounting_enabled:
             omitted |= {"web_accounting_enabled"}
         if not data.risk_inventory_enabled:

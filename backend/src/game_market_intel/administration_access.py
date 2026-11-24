@@ -29,6 +29,7 @@ type AdministrationRefusal = Literal[
 ]
 CAPABILITIES = frozenset({"observe", "adjust_allowance", "manual_recovery"})
 FRESH_REAUTHENTICATION = timedelta(minutes=5)
+ADMINISTRATION_CONFIRMATION_LIFETIME = timedelta(hours=24)
 
 
 class AdministrationRecord(BaseModel):
@@ -45,20 +46,31 @@ class AdministrationAccessState(AdministrationRecord):
     risk_inventory_enabled: bool = False
     observed_at: datetime | None = None
     sensitive_expires_at: datetime | None = None
+    confirmation_covers_reads: bool = False
 
     @model_validator(mode="after")
     def check_sensitive_deadline(self) -> Self:
         if self.observed_at is not None:
             require_utc(self.observed_at)
+        if self.confirmation_covers_reads and (
+            self.observed_at is None
+            or self.reauthenticated != (self.sensitive_expires_at is not None)
+        ):
+            raise ValueError("Administrator read deadline is invalid.")
         if self.sensitive_expires_at is not None:
             require_utc(self.sensitive_expires_at)
+            lifetime = (
+                ADMINISTRATION_CONFIRMATION_LIFETIME
+                if self.confirmation_covers_reads
+                else FRESH_REAUTHENTICATION
+            )
             if (
                 not self.reauthenticated
                 or self.observed_at is None
                 or not (
-                    self.observed_at
-                    < self.sensitive_expires_at
-                    <= self.observed_at + FRESH_REAUTHENTICATION
+                    timedelta(0)
+                    < self.sensitive_expires_at - self.observed_at
+                    <= lifetime
                 )
             ):
                 raise ValueError("Administrator sensitive deadline is invalid.")
@@ -181,11 +193,9 @@ def administration_refusal(
         return "session_changed"
     if assurance.grant_revision != grant.revision:
         return "grant_changed"
-    if not grant.changed_at <= assurance.verified_at <= now < assurance.expires_at:
-        return "reauthentication_required"
     if (
-        capability != "observe"
-        and now - assurance.authenticated_at >= FRESH_REAUTHENTICATION
+        not grant.changed_at <= assurance.verified_at <= now < assurance.expires_at
+        or now - assurance.authenticated_at >= ADMINISTRATION_CONFIRMATION_LIFETIME
     ):
-        return "step_up_required"
+        return "reauthentication_required"
     return None

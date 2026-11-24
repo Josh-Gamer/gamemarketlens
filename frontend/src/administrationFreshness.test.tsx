@@ -22,11 +22,39 @@ it.each([
   { ...access, observed_at: null },
   { ...access, reauthenticated: false },
   { ...access, sensitive_expires_at: ADMIN_NOW },
-  { ...access, sensitive_expires_at: "2026-10-11T01:05:00.000001Z" },
+  { ...access, sensitive_expires_at: "2026-10-12T01:00:00.000001Z" },
   { ...access, sensitive_expires_at: "2026-10-11T01:04:00+01:00" },
   { ...access, authenticated_at: ADMIN_NOW },
+  { ...access, confirmation_covers_reads: true, sensitive_expires_at: null },
+  { ...access, confirmation_covers_reads: "true" },
 ])("rejects malformed, expanded or private freshness payload %#", value => {
   expect(isAdministrationAccess(value)).toBe(false);
+});
+
+it("keeps the legacy five-minute bound when optional capabilities are present", () => {
+  const start = { monotonic: 0, wall: 0 };
+  const legacy = { ...access, risk_inventory_enabled: true, web_accounting_enabled: true,
+    sensitive_expires_at: "2026-10-11T01:05:00Z" };
+  expect(isAdministrationAccess(legacy)).toBe(true);
+  expect(administrationDeadline(legacy, start)?.duration).toBe(300000);
+  for (const value of [
+    { ...legacy, sensitive_expires_at: "2026-10-11T01:05:00.000001Z" },
+    { ...legacy, sensitive_expires_at: "2026-10-12T01:00:00Z" },
+    { ...legacy, confirmation_covers_reads: true as const, sensitive_expires_at: "2026-10-12T01:00:00.000001Z" },
+  ]) {
+    expect(isAdministrationAccess(value)).toBe(false);
+    expect(administrationDeadline(value, start)).toBeNull();
+  }
+});
+
+it("uses the full day only for a confirmation covering reads and expires at its original deadline", () => {
+  const daily = { ...access, confirmation_covers_reads: true as const, sensitive_expires_at: "2026-10-12T01:00:00Z" };
+  expect(isAdministrationAccess(daily)).toBe(true);
+  const start = { monotonic: 100, wall: 1000 };
+  const deadline = administrationDeadline(daily, start);
+  const day = 24 * 60 * 60 * 1000;
+  expect(administrationRemaining(deadline, { monotonic: start.monotonic + day - 1, wall: start.wall })).toBe(1);
+  expect(administrationRemaining(deadline, { monotonic: start.monotonic + day, wall: start.wall })).toBe(0);
 });
 
 it("accepts old observation and expired/null timing without inventing sensitive authority", () => {
@@ -80,8 +108,18 @@ it("expires the form at the exact bound without hiding observations or requestin
   expect(fetcher).toHaveBeenCalledTimes(3);
 });
 
+it("ends management reads and sensitive actions together when the server binds both to the deadline", async () => {
+  const { result, fetcher } = await setup({ ...access, confirmation_covers_reads: true });
+  expect(result.current.entry).toMatchObject({ status: "ready", access: { reauthenticated: true } });
+  await act(async () => { await vi.advanceTimersByTimeAsync(240000); });
+  expect(result.current.entry).toMatchObject({ status: "ready", access: { reauthenticated: false }, unread: null });
+  expect(result.current.canUseSensitiveAccess()).toBe(false);
+  act(() => result.current.refreshSummary());
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
 it("blocks a stale click before a throttled expiry timer fires", async () => {
-  const { result, fetcher } = await setup();
+  const { result, fetcher } = await setup(access);
   vi.setSystemTime("2026-10-11T01:06:00Z");
   expect(result.current.canUseSensitiveAccess()).toBe(false);
   act(() => document.dispatchEvent(new Event("visibilitychange")));

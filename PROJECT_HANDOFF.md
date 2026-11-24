@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
+The [seven-day login checks](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
+cover isolated sign-in, logout, switching accounts, password change, disablement
+and management confirmation expiry. A separate Chrome process-restart check
+passed on loopback. Production adoption and hosted browser acceptance remain open.
+
+The isolated recovery branch at `39bb39b0` covers the selected English edition
+after event-review truncation and a worker process restart with verifiable
+publication inputs. Recovery of a new collection with additional report-only
+fields still awaits a custody decision. At 03:41 UTC on November 24, the
+Hollow Knight Tavily reservation remained USD 0.008 and actual cost was
+unknown. Its next manual review is planned for 09:38 UTC.
+
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
 SC38 migration, independent readback and continuing all-admitted activation passed.
@@ -758,13 +770,10 @@ citations reached three official excerpts. The [source owner](docs/project/repor
 records the repaired hosted PDF, matching evidence links and historical strategic
 review output headroom. C's saved Hollow Knight report and its downloaded PDF
 now explain that the independent event review did not run. The source owner
-records the isolated Steam-only replay. The seven-day opt-in work is preserved
-at local `a9a29b05` on `codex/device-session-sc66`, with the original
-`58044397` branch intact. Its isolated migration and management reauthentication
-checks reached a safe checkpoint. Production remains on SC66.
-First address the [missing selected edition](docs/project/report-content-and-source-capabilities.md)
-and [same-response product recovery](docs/project/automatic-model-recovery.md).
-The latter owner also records the next manual check of the open source hold.
+records the isolated Steam-only replay and the [selected-edition observations](docs/project/report-content-and-source-capabilities.md).
+The [recovery record](docs/project/automatic-model-recovery.md) covers the
+historical Factorio settlement. Production remains on SC66. The original
+device-session branch at `58044397` remains intact.
 Ordinary status polling, concurrent renewal and revocation passed targeted
 offline checks.
 The [runtime baseline](docs/project/runtime-baseline.md) records the restored service and queue.

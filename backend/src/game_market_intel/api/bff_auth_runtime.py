@@ -50,8 +50,9 @@ from game_market_intel.authentication.oidc_transaction import (
     OidcTransactionHmacKeyring,
 )
 from game_market_intel.authentication.research_session_policy import (
-    POLICIES,
+    DEFAULT_POLICIES,
     RESEARCH_POLICIES,
+    V3,
 )
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
@@ -79,9 +80,10 @@ class BffAuthenticationHttpConfig:
     password_candidate: bool = False
     research_session_policy: str = "r5-fresh-auth-300-v1"
     administration_enabled: bool = False
+    device_login_enabled: bool = False
 
     def __post_init__(self) -> None:
-        if self.research_session_policy not in POLICIES or (
+        if self.research_session_policy not in DEFAULT_POLICIES or (
             self.research_session_policy in RESEARCH_POLICIES
             and not self.password_candidate
         ):
@@ -89,6 +91,8 @@ class BffAuthenticationHttpConfig:
         try:
             if (
                 type(self.controlled_account_activation) is not bool
+                or type(self.device_login_enabled) is not bool
+                or (self.device_login_enabled and self.research_session_policy != V3)
                 or type(self.administration_enabled) is not bool
                 or (self.administration_enabled and not self.password_candidate)
                 or type(self.password_candidate) is not bool
@@ -254,6 +258,11 @@ async def build_bff_authentication_runtime(
         expected_origin=origin,
         research_session_v2=selected.research_session_policy in RESEARCH_POLICIES,
     )
+    destinations = {"research"}
+    if administration_store is not None:
+        destinations.update(("administration", "administration_device"))
+    if selected.device_login_enabled:
+        destinations.add("research_device")
     initiation = OidcAuthorizationInitiationService(
         auth_uow_factory=auth_uow_factory,
         uuid_factory=uuid_factory,
@@ -262,9 +271,7 @@ async def build_bff_authentication_runtime(
         transaction_hmac_keyring=transaction_hmac_keyring,
         pkce_sealing_keyring=pkce_sealing_keyring,
         provider_configuration=provider,
-        return_destinations=frozenset({"research", "administration"})
-        if administration_store is not None
-        else frozenset({"research"}),
+        return_destinations=frozenset(destinations),
     )
     handoff = OidcAuthenticationHandoffService(
         pre_auth_uow_factory=pre_auth_uow_factory,

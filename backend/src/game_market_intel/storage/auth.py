@@ -319,8 +319,13 @@ class ExistingBindingSignInSessionRequest:
     correlation_id: UUID = field(repr=False)
     verified_auth_time: int | None = field(default=None, repr=False)
     verified_issued_at: int | None = field(default=None, repr=False)
+    device_session_mode: Literal["start", "continue"] | None = field(
+        default=None, repr=False
+    )
 
     def __post_init__(self) -> None:
+        if self.device_session_mode not in (None, "start", "continue"):
+            raise ValueError("Device session choice is invalid.")
         for value in (self.verified_auth_time, self.verified_issued_at):
             if value is not None and (
                 type(value) is not int or not 0 <= value <= 253402300799

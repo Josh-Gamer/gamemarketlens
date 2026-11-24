@@ -363,6 +363,32 @@ def test_sdk_ambient_header_gate_reads_presence_only(
     constructor.assert_not_called()
 
 
+def test_sc66_rejects_device_login(monkeypatch: pytest.MonkeyPatch) -> None:
+    probe = ResourceProbe(monkeypatch)
+    monkeypatch.setattr(
+        resources_module,
+        "admit_application_database",
+        lambda *_: "gml-security-v66-event-source-isolation",
+    )
+    config = load_bff_application_configuration(synthetic_configuration())
+    assert config is not None
+    http = replace(
+        config.http,
+        password_candidate=True,
+        research_session_policy="r5-research-idle3600-absolute14400-v3",
+        device_login_enabled=True,
+    )
+    owner = BffApplicationResources(replace(config, http=http), probe.factories())
+
+    async def run() -> None:
+        with pytest.raises(RuntimeError, match="Device login is unavailable"):
+            async with owner.history():
+                pytest.fail("SC66 cannot issue a seven-day device login.")
+
+    asyncio.run(run())
+    assert probe.events == ["acquire:db0", "close:db0"]
+
+
 @pytest.mark.parametrize("enabled", [False, True])
 def test_queue_opt_in_requires_its_exact_schema_before_resource_acquisition(
     enabled: bool, monkeypatch: pytest.MonkeyPatch

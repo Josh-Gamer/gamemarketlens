@@ -58,13 +58,18 @@ def issue(
     revalidate=None,
     digest=None,
     auth_age=1,
+    destination=None,
+    device_mode=None,
+    before_consume=None,
 ):
-    """Exercise real sign-in using synthetic claims and optional cookie digest."""
+    """Exercise real sign-in using synthetic claims and an optional bound challenge."""
     now = datetime.now(UTC)
     attempt = pg._auth_attempt_parameters(
         seed % 100, now - timedelta(seconds=max(2, auth_age + 1)), "sign_in"
     )
     attempt["provider_issuer"] = ISSUER
+    if destination is not None:
+        attempt["return_destination"] = destination
     for key in ("handle_digest", "state_digest", "nonce_digest"):
         attempt[key] = uuid4().bytes + uuid4().bytes
     attempt["sealed_pkce_verifier"] = b"\x01" + (uuid4().bytes * 4)[:60]
@@ -73,6 +78,9 @@ def issue(
     ) as unit:
         unit.gateway.create_oidc_authorization_attempt(**attempt)
         unit.commit()
+    if before_consume is not None:
+        before_consume(attempt["authorization_attempt_id"])
+        now = datetime.now(UTC)
     with PostgresqlAuthPersistenceUnitOfWork(
         runtime.factories.auth, password_candidate=True, research_session_policy=policy
     ) as unit:
@@ -98,6 +106,7 @@ def issue(
         if digest is not None
         else uuid4().bytes + uuid4().bytes,
         verified_auth_time=int(now.timestamp()) - auth_age,
+        device_session_mode=device_mode,
         verified_issued_at=int(now.timestamp()),
     )
     with PostgresqlAuthPersistenceUnitOfWork(

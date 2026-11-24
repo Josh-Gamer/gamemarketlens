@@ -68,6 +68,7 @@ class BffAuthError(_ClosedModel):
 
 class BffAuthenticationCapabilities(_ClosedModel):
     public_sign_up_enabled: bool
+    device_login_enabled: Literal[True] | None = None
 
 
 class BffCapabilitiesEnvelope(_ClosedModel):

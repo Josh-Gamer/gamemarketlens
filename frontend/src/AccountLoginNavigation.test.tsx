@@ -21,11 +21,11 @@ function RouteProbe() {
   return <aside aria-label="Test navigation"><output aria-label="Current route">{route.pathname}</output>
     <button onClick={() => void navigate(-1)}>Back</button><button onClick={() => void navigate(1)}>Forward</button></aside>;
 }
-function setup(path = "/account") {
+function setup(path = "/account", deviceLogin = false) {
   const reply = deferred<Response>();
-  const fetcher = vi.fn(async (url: string) => {
+  const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url === "/api/v1/session") return json(anonymous);
-    if (url === "/api/v1/auth/capabilities") return json({ public_sign_up_enabled: false });
+    if (url === "/api/v1/auth/capabilities") return json({ public_sign_up_enabled: false, ...(deviceLogin ? { device_login_enabled: true } : {}) });
     if (url === "/api/v1/auth/sign-in") return reply.promise;
     throw new Error("Unexpected request: " + url);
   });
@@ -35,9 +35,9 @@ function setup(path = "/account") {
   // Keep real authorization transport and capture only the browser departure.
   const original = account.startAuthorization.bind(account), departures = vi.fn();
   let depart: ((url: string) => void) | undefined;
-  const start = vi.spyOn(account, "startAuthorization").mockImplementation((operation, callback, intent) => {
+  const start = vi.spyOn(account, "startAuthorization").mockImplementation((operation, callback, intent, keepDevice) => {
     depart = callback;
-    return original(operation, departures, intent);
+    return original(operation, departures, intent, keepDevice);
   });
   const view = render(<StrictMode><MemoryRouter initialEntries={[path]}>
     <AccountSessionProvider account={account}><RouteProbe /><App /></AccountSessionProvider>
@@ -48,7 +48,22 @@ const route = () => screen.getByLabelText("Current route").textContent;
 const authorization = { outcome: "authorization_started",
   authorization_url: "https://synthetic-issuer.test/authorize?state=x%2Fy&nonce=z" };
 
-describe("one-click login navigation through the real App", () => {
+describe("login navigation through the real App", () => {
+  it.each([false, true])("waits for the explicit submit and sends the chosen duration (remember=%s)", async remember => {
+    const test = setup("/account", true);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign in" }));
+    const choice = await screen.findByRole("checkbox", { name: "Keep me signed in on this device for 7 days" });
+    expect(route()).toBe("/login");
+    expect(choice).not.toBeChecked();
+    expect(test.start).not.toHaveBeenCalled();
+    if (remember) fireEvent.click(choice);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    const posts = test.fetcher.mock.calls.filter(([path]) => path.endsWith("/auth/sign-in"));
+    expect(posts).toHaveLength(1);
+    expect(JSON.parse(String(posts[0][1]?.body))).toEqual(remember ? { ui_locale: "en", session_duration: "seven_days" } : { ui_locale: "en" });
+    await act(async () => { test.reply.resolve(json(authorization)); });
+    expect(test.departures).toHaveBeenCalledOnce();
+  });
   it.each(["account", "header"] as const)("starts one authorization from the %s action and makes /login reachable", async source => {
     const test = setup();
     const signIn = await screen.findByRole("button", { name: "Sign in" });

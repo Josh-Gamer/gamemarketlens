@@ -27,6 +27,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
+from game_market_intel.authentication.research_session_policy import V3, V4
 from game_market_intel.authentication.session_revocation_intent import (
     RevocationIntentCommand,
     RevocationIntentResult,
@@ -898,11 +899,11 @@ class PostgresqlAuthPersistenceGateway:
     ) -> None:
         self._revalidate = revalidate
         from game_market_intel.authentication.research_session_policy import (
-            POLICIES,
+            DEFAULT_POLICIES,
             RESEARCH_POLICIES,
         )
 
-        if research_session_policy not in POLICIES or (
+        if research_session_policy not in DEFAULT_POLICIES or (
             research_session_policy in RESEARCH_POLICIES and not password_candidate
         ):
             raise PersistenceValidationError()
@@ -947,6 +948,14 @@ class PostgresqlAuthPersistenceGateway:
         ) = None,
     ) -> _T:
         policy_active = False
+        issuance_policy = self._research_session_policy
+        if (
+            isinstance(password_request, ExistingBindingSignInSessionRequest)
+            and password_request.device_session_mode is not None
+        ):
+            if not self._password_candidate or issuance_policy != V3:
+                raise PersistenceValidationError()
+            issuance_policy = V4
         try:
             if self._password_candidate and password_request is not None:
                 if self._research_session_policy != "r5-fresh-auth-300-v1":
@@ -955,7 +964,7 @@ class PostgresqlAuthPersistenceGateway:
                             "SELECT set_config("
                             "'app.research_session_policy',:policy,true)"
                         ),
-                        {"policy": self._research_session_policy},
+                        {"policy": issuance_policy},
                     )
                 policy_active = (
                     self._session.execute(
@@ -963,6 +972,8 @@ class PostgresqlAuthPersistenceGateway:
                     ).scalar_one()
                     is True
                 )
+                if issuance_policy == V4 and not policy_active:
+                    raise PersistenceValidationError()
                 if policy_active:
                     prepared = self._session.execute(
                         text(
@@ -1013,7 +1024,7 @@ class PostgresqlAuthPersistenceGateway:
                                 self._session,
                                 result,
                                 password_request.session_token_hash,
-                                expected_policy=self._research_session_policy,
+                                expected_policy=issuance_policy,
                             ),
                         )
                     auth_time = password_request.verified_auth_time

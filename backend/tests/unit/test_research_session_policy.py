@@ -13,12 +13,34 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.research_session_policy import (
     V1,
     V2,
+    V3,
+    V4,
     admitted_idle,
     issuance_deadlines,
     recently_authenticated,
 )
 
 NOW = datetime(2030, 1, 1, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("clock_offset", [-60, 0, 60])
+def test_remembered_device_expires_at_fixed_authentication_deadline(
+    clock_offset: int,
+) -> None:
+    authenticated = NOW + timedelta(seconds=clock_offset)
+    idle, end = issuance_deadlines(V4, NOW, int(authenticated.timestamp()))
+    assert idle == end == min(NOW, authenticated) + timedelta(days=7)
+    last_activity = end - timedelta(microseconds=1)
+    assert (
+        admitted_idle(idle=idle, deadline=end, activity_at=last_activity, policy=V4)
+        == end
+    )
+    with pytest.raises(ValueError, match="authentication required"):
+        admitted_idle(idle=idle, deadline=end, activity_at=end, policy=V4)
+    assert issuance_deadlines(V3, NOW, int(NOW.timestamp())) == (
+        NOW + timedelta(hours=1),
+        NOW + timedelta(hours=4),
+    )
 
 
 @pytest.mark.parametrize("delay", [0, 1, 299, 300, 1799, 1800, 14399])

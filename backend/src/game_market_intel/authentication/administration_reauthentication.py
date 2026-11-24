@@ -16,6 +16,7 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from game_market_intel.administration_access import (
+    ADMINISTRATION_CONFIRMATION_LIFETIME,
     FRESH_REAUTHENTICATION,
     AdministrationAssurance,
     AdministrationGrant,
@@ -79,7 +80,7 @@ def verify_administration_handoff(
         or not challenge.created_at <= now < challenge.expires_at
         or handoff.authorization_attempt_id != challenge.authorization_attempt_id
         or handoff.intent != "sign_in"
-        or handoff.return_destination != "administration"
+        or handoff.return_destination not in ("administration", "administration_device")
         or identity.auth_time is None
         or not int(challenge.created_at.timestamp())
         <= identity.auth_time
@@ -103,5 +104,8 @@ def verify_administration_handoff(
         grant_revision=current_grant.revision,
         authenticated_at=authenticated_at,
         verified_at=now,
-        expires_at=session_absolute_expires_at,
+        expires_at=min(
+            session_absolute_expires_at,
+            authenticated_at + ADMINISTRATION_CONFIRMATION_LIFETIME,
+        ),
     )

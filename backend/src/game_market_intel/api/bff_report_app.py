@@ -278,6 +278,7 @@ def create_report_bff_app(
                 borrow_runtime=borrow_authentication,
                 public_sign_up_enabled=selected.public_sign_up_enabled,
                 administration_enabled=selected.administration_enabled,
+                device_login_enabled=selected.device_login_enabled,
                 password_candidate=selected.password_candidate,
             )
         )

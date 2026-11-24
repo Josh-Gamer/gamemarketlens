@@ -938,12 +938,12 @@ def require_policy_configuration(
             text("SELECT gmi.password_policy_state()")
         ).scalar_one()
         from game_market_intel.authentication.research_session_policy import (
-            POLICIES,
+            DEFAULT_POLICIES,
             RESEARCH_POLICIES,
         )
 
         if (
-            issuance_policy not in POLICIES
+            issuance_policy not in DEFAULT_POLICIES
             or type(state) is not dict
             or state.get("version") != issuance_policy
             or (

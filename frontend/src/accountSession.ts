@@ -259,8 +259,9 @@ export class AccountSession {
       }
     }
   }
-  async startAuthorization(operation: "signUp" | "signIn", navigate: (url: string) => void, revocationIntentId?: string): Promise<void> {
+  async startAuthorization(operation: "signUp" | "signIn", navigate: (url: string) => void, revocationIntentId?: string, keepDevice = false): Promise<void> {
     if (this.#snapshot.busy || this.#disposed) return;
+    if (keepDevice && (operation !== "signIn" || revocationIntentId !== undefined || this.#snapshot.status !== "anonymous")) return;
     if (revocationIntentId && (operation !== "signIn" ||
         revocationIntentId !== this.#snapshot.revocationIntent?.intent_id || !this.#authenticated)) return;
     const csrf = revocationIntentId ? this.#authenticated?.csrf_token : undefined;
@@ -274,6 +275,7 @@ export class AccountSession {
     try {
       const reply = await this.transport.request(operation, envelopeGuard(isAuthorizationData, [...AUTH_ERRORS, ...SESSION_ERRORS]), permit,
         { body: { ui_locale: this.#authorizationLanguage,
+          ...(keepDevice ? { session_duration: "seven_days" } : {}),
           ...(revocationIntentId ? { revocation_intent_id: revocationIntentId } : {}) } });
       requireCurrent(permit);
       if (reply.ok) navigate(reply.data.authorization_url);

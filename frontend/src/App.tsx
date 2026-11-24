@@ -178,7 +178,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   }
 
   return <SiteFrame onSignIn={signIn}
-    account={<AccountControls expanded={destination === "account"}
+    account={<AccountControls expanded={destination === "account"} deviceChoice={destination === "login"}
       statusOnly={destination !== "account" && destination !== "login"}
       onSignIn={signIn} />}
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}

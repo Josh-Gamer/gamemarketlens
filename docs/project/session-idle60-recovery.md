@@ -371,5 +371,51 @@ window-closed.json; credentials were not saved. Phase-script SHA256:
 Rehearsal-result SHA256:
 `02cc47a6094d2840e5d7355457e65a8c49754d61b61fe49d77f4f4e29257df50`.
 The production record supersedes only pending SC25/V3 adoption. Two slots,
-USD7, public closure, product30m and unknown-fee duties remain. Continue the
-protected administrator/public-account-policy slice and the remaining Goal.
+USD7, public closure, product30m and unknown-fee duties remain.
+
+## November 24 isolated seven-day login checks
+
+The ordinary sign-in kept its four-hour deadline. An explicit device sign-in
+issued a secure, HTTP-only cookie expiring seven days after active authentication.
+The database kept that deadline through activity and management confirmation.
+A management account search succeeded with current confirmation and was refused
+after the fixture aged that confirmation to 24 hours. The device session had
+time remaining. Repeat reads kept the original confirmation deadline.
+
+The signed, simulated sign-in crossed the normal HTTP callback and restricted
+PostgreSQL roles. Logout followed by sign-in as a second user returned the
+second account. A simulated password-change receipt invalidated the first
+account's other device session. Disabling the ordinary second account revoked
+four sessions. Independent database reads found one password-change receipt,
+one explicit device logout and five device records whose idle and absolute
+deadlines matched their original saved deadlines. The first fixture used a
+different origin for its password event. Another assigned management grants
+to both accounts and correctly refused disablement. An allowance lookup stopped
+because the fixture had no active allowance policy. The passing case used the configured
+origin, distinct account roles and the actual account-search endpoint.
+The repository verifier is `tools.verification.device_session_postgresql`.
+
+A separate Windows Chrome 157 check used two disposable profiles on loopback.
+The first process received a synthetic cookie from the application formatter
+and exited. A new browser process opened the same profile and the server
+recognized that cookie. A third process with an empty profile was signed out.
+All three returned the expected page. An earlier browser run did not reach
+the expected opt-in page. Hosted sign-in and reopening a user's browser after
+rollout remain open.
+
+Compatibility checks found that the API and browser had accepted up to 24
+hours even for an older server's five-minute confirmation. Both now select
+the deadline from the server's confirmation policy. Tests cover each exact
+upper bound and rejection one microsecond later. Older servers still allow
+observation after sensitive access expires.
+
+The integrated PostgreSQL 18.7 rehearsal changed 14 existing function bodies
+with their original owners, signatures, grants and function settings. It added
+one internal helper, replaced three constraints and granted the operator
+function owner column-level access to the saved policy version. The trial
+rolled back to the original SC66 catalog before exercising the committed
+candidate in the fixture. A separate read found that the password function
+owner could call the helper, with zero public or runtime-group access and
+zero temporary schema creation grants remaining. Readback SHA-256
+`825f74961d7dcaf598fc396911d07cfdf4d738ab547bb5c176ccb7a1814928d0`.
+The first fixture lacked the reader test input and stopped before installation.

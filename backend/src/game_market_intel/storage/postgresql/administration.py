@@ -583,7 +583,8 @@ class PostgresqlAdministration:
             raise PersistenceValidationError() from None
         if (
             handoff.intent != "sign_in"
-            or handoff.return_destination != "administration"
+            or handoff.return_destination
+            not in ("administration", "administration_device")
             or handoff.identity.auth_time is None
         ):
             raise PersistenceValidationError()

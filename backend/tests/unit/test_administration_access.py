@@ -125,16 +125,20 @@ def test_observe_does_not_grant_adjustment_or_manual_recovery() -> None:
     assert refusal(grant=observer, capability="manual_recovery") == "access_denied"
 
 
-@pytest.mark.parametrize("capability", ["adjust_allowance", "manual_recovery"])
-def test_sensitive_actions_need_fresh_reauthentication_at_exact_boundary(
+@pytest.mark.parametrize(
+    "capability", ["observe", "adjust_allowance", "manual_recovery"]
+)
+def test_management_confirmation_ends_at_first_session_or_authentication_deadline(
     capability: AdministrationCapability,
 ) -> None:
-    boundary = ASSURANCE.authenticated_at + timedelta(minutes=5)
+    boundary = ASSURANCE.authenticated_at + timedelta(hours=24)
+    device = ASSURANCE.model_copy(update={"expires_at": NOW + timedelta(days=7)})
     before = boundary - timedelta(microseconds=1)
-    assert refusal(capability=capability, now=before) is None
-    assert refusal(capability=capability, now=boundary) == "step_up_required"
-    assert refusal(now=boundary) is None
-    assert refusal(now=ASSURANCE.expires_at) == "reauthentication_required"
+    assert refusal(assurance=device, capability=capability, now=before) is None
+    expired = refusal(assurance=device, capability=capability, now=boundary)
+    assert expired == "reauthentication_required"
+    session_end = refusal(capability=capability, now=ASSURANCE.expires_at)
+    assert session_end == "reauthentication_required"
 
 
 def test_future_or_pregrant_reauthentication_is_not_usable() -> None:

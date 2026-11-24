@@ -7,8 +7,11 @@ from datetime import UTC, datetime, timedelta
 V1 = "r5-fresh-auth-300-v1"
 V2 = "r5-research-idle1800-absolute14400-v2"
 V3 = "r5-research-idle3600-absolute14400-v3"
-RESEARCH_POLICIES = frozenset((V2, V3))
-POLICIES = frozenset((V1, *RESEARCH_POLICIES))
+V4 = "r5-device-absolute604800-v4"
+DEFAULT_POLICIES = frozenset((V1, V2, V3))
+RESEARCH_POLICIES = frozenset((V2, V3, V4))
+POLICIES = DEFAULT_POLICIES | {V4}
+DEVICE_LOGIN_SECONDS = 7 * 24 * 60 * 60
 IDLE_SECONDS = 1800
 ABSOLUTE_SECONDS = 14400
 RECENT_AUTH_SECONDS = 300
@@ -20,6 +23,8 @@ def idle_seconds(policy: str) -> int:
         return IDLE_SECONDS
     if policy == V3:
         return 3600
+    if policy == V4:
+        return DEVICE_LOGIN_SECONDS
     raise ValueError("Session policy is invalid.")
 
 
@@ -45,10 +50,10 @@ def issuance_deadlines(
         )
         idle = min(issued_at + timedelta(hours=12), deadline)
     elif policy in RESEARCH_POLICIES:
-        deadline = min(
-            issued_at + timedelta(seconds=ABSOLUTE_SECONDS),
-            authenticated_at + timedelta(seconds=ABSOLUTE_SECONDS),
+        lifetime = timedelta(
+            seconds=DEVICE_LOGIN_SECONDS if policy == V4 else ABSOLUTE_SECONDS
         )
+        deadline = min(issued_at, authenticated_at) + lifetime
         idle = min(issued_at + timedelta(seconds=idle_seconds(policy)), deadline)
     else:
         raise ValueError("Session policy is invalid.")

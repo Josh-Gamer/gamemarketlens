@@ -457,6 +457,11 @@ class BffApplicationResources:
                 )
                 profiles.add(admitted_profile)
                 capabilities = application_capabilities(admitted_profile)
+                if (
+                    config.http.device_login_enabled
+                    and "device_sessions" not in capabilities
+                ):
+                    raise RuntimeError("Device login is unavailable on this database.")
                 if category == "authenticated":
                     self._product_queue_schema = "product_queue" in capabilities
                     self._durable_artwork_schema = "durable_artwork" in capabilities

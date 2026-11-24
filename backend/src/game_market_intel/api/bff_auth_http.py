@@ -95,6 +95,7 @@ from game_market_intel.authentication.oidc_provider import (
     OidcDiscoveryPreflightResult,
     OidcProtocolOutcome,
 )
+from game_market_intel.authentication.research_session_policy import V4
 from game_market_intel.authentication.session_client_metadata import (
     SafeBrowserClientMetadata,
 )
@@ -278,9 +279,17 @@ async def _initiate(
     revocation_intent: RevocationIntentCommand | None = None,
     ui_locale: str | None = None,
     *,
+    keep_device: bool = False,
     administration_proof: BusinessSessionAuthorization | None = None,
 ) -> Response:
     administration = runtime.administration
+    if keep_device and (
+        not runtime.config.device_login_enabled
+        or intent != "sign_in"
+        or revocation_intent is not None
+        or administration_proof is not None
+    ):
+        raise RejectedRequest()
     if administration_proof is not None and (
         administration is None or intent != "sign_in" or revocation_intent is not None
     ):
@@ -289,9 +298,16 @@ async def _initiate(
         metadata = _validated_metadata(
             await runtime.provider_adapter.preflight_authorization(), runtime
         )
+        destination = "research_device" if keep_device else "research"
+        if administration_proof is not None:
+            destination = (
+                "administration_device"
+                if administration_proof.policy_version == V4
+                else "administration"
+            )
         request = OidcInitiationRequest(
             intent,
-            "administration" if administration_proof is not None else "research",
+            destination,
             runtime.session.correlation_id(),
             revocation_intent,
         )
@@ -376,9 +392,14 @@ async def _callback(
         material = replace(material, identity=replace(material.identity))
         administration = runtime.administration
         destination = material.return_destination
-        if destination != "research" and (
-            destination != "administration" or administration is None
-        ):
+        management = destination in {"administration", "administration_device"}
+        if management:
+            if administration is None or material.intent != "sign_in":
+                return callback_failure(503)
+        elif destination == "research_device":
+            if not runtime.config.device_login_enabled or material.intent != "sign_in":
+                return callback_failure(503)
+        elif destination != "research":
             return callback_failure(503)
         completed = await await_worker(
             partial(
@@ -416,7 +437,7 @@ async def _callback(
         ):
             return callback_failure(503)
         credential = replace(credential)
-        if destination == "administration":
+        if management:
             assert administration is not None
             try:
                 await await_worker(
@@ -438,7 +459,7 @@ async def _callback(
         return _response(
             status=303,
             redirect=True,
-            redirect_path="/administration" if destination == "administration" else "/",
+            redirect_path="/administration" if management else "/",
             cookies=(clear_cookie(TRANSACTION_COOKIE_NAME), cookie),
         )
 
@@ -449,6 +470,7 @@ def build_bff_authentication_router(
     borrow_runtime: BorrowAuthenticationRuntime,
     public_sign_up_enabled: bool = False,
     administration_enabled: bool = False,
+    device_login_enabled: bool = False,
     password_candidate: bool = False,
 ) -> APIRouter:
     if (
@@ -456,15 +478,18 @@ def build_bff_authentication_router(
         or not callable(borrow_runtime)
         or type(public_sign_up_enabled) is not bool
         or type(administration_enabled) is not bool
+        or type(device_login_enabled) is not bool
+        or (device_login_enabled and not password_candidate)
         or type(password_candidate) is not bool
     ):
         raise ValueError(_ERROR)
     router = APIRouter(redirect_slashes=False)
     capabilities = BffCapabilitiesEnvelope(
         data=BffAuthenticationCapabilities(
-            public_sign_up_enabled=public_sign_up_enabled
+            public_sign_up_enabled=public_sign_up_enabled,
+            device_login_enabled=True if device_login_enabled else None,
         )
-    ).model_dump_json()
+    ).model_dump_json(exclude_none=True)
 
     async def capabilities_handler(request: Request) -> Response:
         try:
@@ -533,11 +558,20 @@ def build_bff_authentication_router(
                         request,
                         content_length(headers),
                         mutation=True,
-                        fields=frozenset({"revocation_intent_id", "ui_locale"})
+                        fields=frozenset(
+                            {"revocation_intent_id", "session_duration", "ui_locale"}
+                        )
                         if intent == "sign_in"
                         else frozenset({"ui_locale"}),
                     )
-                    binding = None
+                    keep_device = "session_duration" in payload
+                    if keep_device and (
+                        payload["session_duration"] != "seven_days"
+                        or not device_login_enabled
+                        or "revocation_intent_id" in payload
+                    ):
+                        raise RejectedRequest()
+                    binding: RevocationIntentCommand | None = None
                     if "revocation_intent_id" in payload:
                         intent_id = _intent_uuid(payload["revocation_intent_id"])
                         metadata = SessionMutationRequestMetadata(
@@ -562,7 +596,11 @@ def build_bff_authentication_router(
                         binding = checked
                     return await await_owned(
                         lambda: _initiate(
-                            runtime, intent, binding, payload.get("ui_locale")
+                            runtime,
+                            intent,
+                            binding,
+                            payload.get("ui_locale"),
+                            keep_device=keep_device,
                         )
                     )
             except RejectedRequest as error:

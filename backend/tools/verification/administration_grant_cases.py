@@ -68,13 +68,14 @@ def refused(engine, values, *, migration=False):
     raise AssertionError("A prohibited administrator grant change succeeded.")
 
 
-def prepare_grants(resources):
+def prepare_grants(resources, *, targets=None):
     admin, _, url, roles, _, _, owners = resources
+    selected = owners[:2] if targets is None else targets
     migration = pg.create_postgresql_engine(
         pg._role_specific_url(url, pg._principal(roles, "migration"))
     )
     try:
-        for owner in owners[:2]:
+        for owner in selected:
             receipt = invoke(migration, parameters(admin, owner))
             assert receipt["next_revision"] == 1
     finally:

@@ -27,7 +27,14 @@ from tools.verification.r6_browser_contract import ORIGIN
 
 
 @contextmanager
-def database(container, *, owner_seeds=(931, 932), namespace_task: UUID | None = None):
+def database(
+    container,
+    *,
+    owner_seeds=(931, 932),
+    namespace_task: UUID | None = None,
+    server_version=180006,
+):
+    assert server_version in (180006, 180007)
     # Exact synthetic cohorts: existing browser fixtures and five-owner queue
     # claim/permission tests. Invalid cohorts fail before bootstrap writes.
     assert owner_seeds in ((931, 932), (931, 932, 933), (931, 932, 933, 934, 935))
@@ -76,7 +83,7 @@ def database(container, *, owner_seeds=(931, 932), namespace_task: UUID | None =
         with admin.connect() as connection:
             pg._assert_task_cluster_ownership(connection, url, suffix)
             pg._assert_initial_database_empty(connection)
-            assert pg._read_server_version(connection) == 180006
+            assert pg._read_server_version(connection) == server_version
         roles = pg._new_task_role_state(suffix)
         pg._provision_task_roles(admin, roles)
         pg._configure_schema_owner_database_create(admin, roles)

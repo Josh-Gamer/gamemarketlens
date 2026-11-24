@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast
 import inspect
 from collections.abc import Callable
-from dataclasses import FrozenInstanceError, fields
+from dataclasses import FrozenInstanceError, fields, replace
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from types import MappingProxyType, TracebackType
@@ -34,6 +34,7 @@ from game_market_intel.authentication.oidc_handoff import (
     OidcAuthenticationHandoffResult,
     OidcAuthenticationHandoffService,
 )
+from game_market_intel.authentication.research_session_policy import V4
 from game_market_intel.authentication.session_client_metadata import (
     SafeBrowserClientMetadata,
 )
@@ -1306,6 +1307,51 @@ def test_persistence_request_digest_normalization_and_metadata() -> None:
     assert sign_in_request.session_token_hash == issued.session_digest
     assert sign_in_request.expected_external_identity_id == EXTERNAL_IDENTITY_ID
     assert sign_in_request.expected_user_id == USER_ID
+
+
+@pytest.mark.parametrize(
+    ("destination", "mode", "duration", "accepted"),
+    [
+        ("research_device", "start", 7, True),
+        ("research_device", "start", 6, False),
+        ("administration_device", "continue", 6, True),
+        ("administration_device", "continue", 8, False),
+        ("research", None, 7, False),
+    ],
+)
+def test_device_handoff_checks_the_bound_destination_and_deadline(
+    destination: str, mode: str | None, duration: int, accepted: bool
+) -> None:
+    request = _request("sign_in")
+    material = replace(
+        request.callback_handoff,
+        return_destination=destination,
+        identity=replace(_identity(), auth_time=int(NOW.timestamp())),
+    )
+    deadline = NOW + timedelta(days=duration)
+
+    def result_factory(value: object) -> object:
+        assert isinstance(value, ExistingBindingSignInSessionRequest)
+        assert value.device_session_mode == mode
+        return replace(
+            _sign_in_result(value),
+            password_policy_applied=True,
+            session_policy_version=V4,
+            idle_expires_at=deadline,
+            absolute_expires_at=deadline,
+        )
+
+    harness = _Harness(projection=_projection(), result_factory=result_factory)
+    result = harness.service().complete_handoff(
+        replace(request, callback_handoff=material)
+    )
+    if accepted:
+        assert result.session_credential_intent is not None
+        assert result.session_credential_intent.absolute_expires_at == deadline
+        assert harness.auth_uow.commits == 1
+    else:
+        _assert_unavailable(result)
+        assert harness.auth_uow.rollbacks == 1
 
 
 @pytest.mark.parametrize("replayed", [False, True])

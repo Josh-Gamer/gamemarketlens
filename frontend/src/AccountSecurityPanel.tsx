@@ -29,7 +29,9 @@ export function AccountSecurityPanel({ summary, sessionPolicy, disabled, invento
         <div><dt><UiText text="Sign-in required by" /></dt><dd><AccountTime value={summary.absolute_expires_at} /></dd></div>
       </dl>
       <p className={styles.hint}><AccountTimeZone /></p>
-      <p className={styles.hint}><UiText text={sessionPolicy === "r5-research-idle3600-absolute14400-v3"
+      <p className={styles.hint}><UiText text={sessionPolicy === "r5-device-absolute604800-v4"
+        ? "You chose to stay signed in on this device for 7 days. You can close your browser and return before the sign-in deadline shown above."
+        : sessionPolicy === "r5-research-idle3600-absolute14400-v3"
         ? "Your GameMarketLens login ends after 60 minutes of inactivity, or at most 4 hours after authentication."
         : sessionPolicy === "r5-research-idle1800-absolute14400-v2"
         ? "Your GameMarketLens login ends after 30 minutes of inactivity, or at most 4 hours after authentication."

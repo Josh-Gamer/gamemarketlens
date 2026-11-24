@@ -8,10 +8,12 @@ import hashlib
 import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import timedelta
 from threading import get_ident
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Literal, cast
+from unittest.mock import patch
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from uuid import UUID
 
@@ -42,6 +44,7 @@ from game_market_intel.authentication.oidc_transaction import (
     OidcPkceSealingKeyring,
     OidcTransactionHmacKeyring,
 )
+from game_market_intel.authentication.research_session_policy import V3
 from game_market_intel.storage.auth import (
     AuthPersistenceUnitOfWork,
     ExistingBindingSignInSessionRequest,
@@ -599,6 +602,66 @@ async def bootstrap(client: httpx.AsyncClient) -> dict[str, Any]:
     response = await client.get("/api/v1/session", headers=SAME_ORIGIN)
     require(response.status_code == 200)
     return cast(dict[str, Any], response.json()["data"])
+
+
+def test_seven_day_choice_is_bound_to_an_ordinary_login_attempt(
+    key: rsa.RSAPrivateKey,
+) -> None:
+    async def run(enabled: bool) -> None:
+        selected = replace(
+            config(),
+            password_candidate=True,
+            research_session_policy=V3,
+            device_login_enabled=enabled,
+        )
+        memory = AuthMemory()
+        with patch(__name__ + ".config", return_value=selected):
+            async with client_for(memory, ProtocolTransport(key, memory)) as client:
+                route = "/api/v1/auth/"
+                capabilities = await client.get(
+                    route + "capabilities", headers=SAME_ORIGIN
+                )
+                assert (
+                    capabilities.json()["data"].get("device_login_enabled", False)
+                    is enabled
+                )
+                for purpose, payload in (
+                    ("sign-in", {"session_duration": True}),
+                    ("sign-in", {"session_duration": None}),
+                    ("sign-up", {"session_duration": "seven_days"}),
+                    (
+                        "sign-in",
+                        {
+                            "session_duration": "seven_days",
+                            "revocation_intent_id": None,
+                        },
+                    ),
+                ):
+                    reply = await client.post(
+                        route + purpose, headers=SAME_ORIGIN, json=payload
+                    )
+                    assert reply.status_code == 400
+                assert not memory.attempts
+                remembered = await client.post(
+                    route + "sign-in",
+                    headers=SAME_ORIGIN,
+                    json={"session_duration": "seven_days"},
+                )
+                assert remembered.status_code == (200 if enabled else 400)
+                ordinary = await client.post(
+                    route + "sign-in", headers=SAME_ORIGIN, json={}
+                )
+                assert ordinary.status_code == 200
+                destinations = [
+                    attempt["return_destination"]
+                    for attempt in memory.attempts.values()
+                ]
+                assert destinations == (
+                    ["research_device", "research"] if enabled else ["research"]
+                )
+
+    asyncio.run(run(False))
+    asyncio.run(run(True))
 
 
 @pytest.mark.parametrize("point", ["operation", "commit", "commit_after", "close"])

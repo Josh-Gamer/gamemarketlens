@@ -54,9 +54,10 @@ export interface InventorySummary extends SessionSummary {
   is_current: boolean;
 }
 export type SessionPolicy = "r5-fresh-auth-300-v1" | "r5-research-idle1800-absolute14400-v2" |
-  "r5-research-idle3600-absolute14400-v3";
+  "r5-research-idle3600-absolute14400-v3" | "r5-device-absolute604800-v4";
 export function isResearchSessionPolicy(value: unknown): boolean {
-  return value === "r5-research-idle1800-absolute14400-v2" || value === "r5-research-idle3600-absolute14400-v3";
+  return value === "r5-research-idle1800-absolute14400-v2" || value === "r5-research-idle3600-absolute14400-v3" ||
+    value === "r5-device-absolute604800-v4";
 }
 export type SessionData =
   | { authenticated: false; session: null; csrf_token: null }
@@ -153,9 +154,11 @@ export const isSessionRevocationData: Guard<SessionRevocationData> = (value): va
       item.purpose === "revoke_all" && item.target_session_id === null);
 };
 
-export interface AuthenticationCapabilities { public_sign_up_enabled: boolean }
+export interface AuthenticationCapabilities { public_sign_up_enabled: boolean; device_login_enabled?: boolean }
 export const isAuthenticationCapabilities: Guard<AuthenticationCapabilities> = (value): value is AuthenticationCapabilities =>
-  keys(value, ["public_sign_up_enabled"]) && typeof value.public_sign_up_enabled === "boolean";
+  (keys(value, ["public_sign_up_enabled"]) ||
+    keys(value, ["public_sign_up_enabled", "device_login_enabled"]) && typeof value.device_login_enabled === "boolean") &&
+  typeof value.public_sign_up_enabled === "boolean";
 
 export const SESSION_ERRORS = [
   "invalid_request", "forbidden", "authentication_required", "reauthentication_required",

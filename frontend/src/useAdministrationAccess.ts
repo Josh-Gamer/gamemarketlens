@@ -88,8 +88,10 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
     : observed?.epoch === session.epoch && observed.observation === session.observation
       ? observed.entry : { status: "checking" };
   const access = entry.status === "ready" ? entry.access : null;
+  const deadline = entry.status === "ready" ? observed?.sensitiveDeadline ?? null : null;
+  const readExpired = access?.confirmation_covers_reads === true && administrationRemaining(deadline) <= 0;
   useEffect(() => {
-    if (!access?.reauthenticated) return;
+    if (!access?.reauthenticated || readExpired) return;
     const abort = new AbortController();
     currentSummary.current = abort;
     const epoch = session.epoch, observation = session.observation;
@@ -113,8 +115,7 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
       abort.abort();
       if (currentSummary.current === abort) currentSummary.current = null;
     };
-  }, [account, access, deny, session.epoch, session.observation, summaryRevision]);
-  const deadline = entry.status === "ready" ? observed?.sensitiveDeadline ?? null : null;
+  }, [account, access, deny, readExpired, session.epoch, session.observation, summaryRevision]);
   const [, tick] = useState(0);
   useEffect(() => {
     if (!deadline) return;
@@ -135,7 +136,10 @@ export function useAdministrationAccess(account: AccountSession, active = true) 
       now.status === "authenticated" && !now.busy && now.epoch === observed?.epoch &&
       now.observation === observed.observation && administrationRemaining(deadline) > 0;
   };
-  return { entry, retry, deny, refreshSummary, acceptSummary,
+  const visibleEntry = readExpired && entry.status === "ready" ? {
+    ...entry, access: { ...entry.access, reauthenticated: false, sensitive_expires_at: null }, unread: null, summaryFailure: null
+  } : entry;
+  return { entry: visibleEntry, retry, deny, refreshSummary, acceptSummary,
     sensitiveFresh: canUseSensitiveAccess(), canUseSensitiveAccess, refreshSensitiveAccess: () => tick(value => value + 1) };
 }
 

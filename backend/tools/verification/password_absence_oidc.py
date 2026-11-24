@@ -222,7 +222,7 @@ def make_app(
             auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(
                 runtime.factories.auth,
                 password_candidate=True,
-                research_session_policy=V2,
+                research_session_policy=config().research_session_policy,
                 revalidate=revalidate,
             ),
             authenticated_uow_factory=lambda owner: (

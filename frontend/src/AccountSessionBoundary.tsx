@@ -8,7 +8,7 @@ import { accountNotice } from "./accountNotices";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./components/ui/dialog";
 import { PortalSessionContext } from "./components/ui/privacy";
 import { AccountSession, type AccountOperation } from "./accountSession";
-import { readPublicSignupCapability, type PublicSignupCapability } from "./accountCapabilities";
+import { readSignInCapabilities, type SignInCapabilities } from "./accountCapabilities";
 import type { InventoryData } from "./bffWire";
 import { PrivateSessionGate } from "./PrivateSessionGate";
 import { SessionRevocationDialog } from "./SessionRevocationDialog";
@@ -31,22 +31,24 @@ function ConfirmedWorkspace({ account, label, children, preserveReading }: {
 const AccountContext = createContext<AccountSession | null>(null);
 export const useAccountSession = () => useContext(AccountContext);
 
-type AccountControlsProps = { expanded?: boolean; statusOnly?: boolean; onOpen?: () => void; onSignIn?: () => void };
+type AccountControlsProps = { expanded?: boolean; statusOnly?: boolean; deviceChoice?: boolean; onOpen?: () => void; onSignIn?: (keepDevice?: boolean) => void };
 
-function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, onSignIn }: AccountControlsProps & { account: AccountSession }) {
+function AccountPanel({ account, expanded = false, statusOnly = false, deviceChoice = false, onOpen, onSignIn }: AccountControlsProps & { account: AccountSession }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
   const [inventory, setInventory] = useState<{ epoch: number; data: InventoryData } | null>(null);
   const [inventoryBusy, setInventoryBusy] = useState(false);
   const [inventoryError, setInventoryError] = useState("");
   const [securityOpen, setSecurityOpen] = useState(false);
-  const [capability, setCapability] = useState<{ account: AccountSession; value: PublicSignupCapability } | null>(null);
-  const publicSignup = capability?.account === account ? capability.value : null;
+  const [capability, setCapability] = useState<{ account: AccountSession; value: SignInCapabilities } | null>(null);
+  const signInCapabilities = capability?.account === account ? capability.value : null;
+  const publicSignup = signInCapabilities?.publicSignup ?? null;
+  const deviceCheckbox = useRef<HTMLInputElement>(null);
   const activationVisible = useRef(false);
   activationVisible.current = !statusOnly && publicSignup === "disabled";
   useEffect(() => {
     if (state.status !== "anonymous") return;
     let current = true;
-    void readPublicSignupCapability(account.transport).then((value) => {
+    void readSignInCapabilities(account.transport).then((value) => {
       if (current) setCapability({ account, value });
     });
     return () => { current = false; };
@@ -167,11 +169,16 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
           }}><UiText text={"Account & security"} /></Button>}
         {!expanded && !securityOpen ? <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}><UiText text={"Sign out"} /></Button> : null}
       </div> : !statusOnly && state.status === "anonymous" ? <div className={styles.actions}>
+        {deviceChoice && signInCapabilities?.deviceLogin && <label>
+          <input key={state.epoch} ref={deviceCheckbox} id="keep-device-sign-in" type="checkbox" defaultChecked={false} disabled={state.busy} />
+          {" "}<UiText text="Keep me signed in on this device for 7 days" />
+        </label>}
         <Button type="button" variant="contained" disabled={state.busy}
           onClick={() => {
             if (account.snapshot().status !== "anonymous" || account.snapshot().busy) return;
-            if (onSignIn) onSignIn();
-            else void account.startAuthorization("signIn", (url) => window.location.assign(url));
+            const keepDevice = deviceCheckbox.current?.checked === true;
+            if (onSignIn) onSignIn(keepDevice);
+            else void account.startAuthorization("signIn", (url) => window.location.assign(url), undefined, keepDevice);
           }}><UiText text={"Sign in"} /></Button>
         {publicSignup === "enabled" ? <Button type="button" disabled={state.busy}
           onClick={() => {
