@@ -11,11 +11,11 @@ the runtime baseline owns current policy and rights. ITAD history shows observed
 price changes, not continuous availability or time-weighted averages. Positioning
 retains source wording and does not measure market fit or prove commercial rivalry.
 
-The C path supports bounded Steam News collection, saved event review, independent
-Web/PDF reading and source-scoped failure handling. It remains inactive in
-production pending its separate adoption and real acceptance; offline evidence
-does not establish complete C coverage. Tavily/web material, commercial metrics
-and on-demand changes retain their separate integration and acceptance work.
+Eligible accounts can generate reports with bounded Steam News collection,
+independently reviewed events, licensed official-site excerpts and commercial
+estimates. Hosted samples establish coverage for specific games and source
+conditions. The [capability matrix](../project/report-content-and-source-capabilities.md)
+records the tested paths and remaining gaps. On-demand market updates are in development.
 Model/display/export permissions are checked independently; existing acquisition,
 custody and live/public limitations below remain.
 

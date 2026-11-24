@@ -23,6 +23,13 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.research_reports.market_price_changes import (
+    SavedAnalysisRef,
+    SavedAnalysisVersion,
+    SavedPriceComparison,
+    compare_price_history,
+    target_history,
+)
 from game_market_intel.research_reports.model_execution import (
     ModelExecutionFactory,
     ModelRequestBinding,
@@ -49,6 +56,7 @@ from game_market_intel.research_reports.strategy_versions import (
     SavedResearch,
     original_bundle,
 )
+from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.storage.competition_snapshot import StoredCompetitionSnapshot
 from game_market_intel.storage.news_strategy_snapshot import StoredNewsStrategySnapshot
 from game_market_intel.storage.postgresql.daily_product import (
@@ -300,6 +308,38 @@ class OwnedStrategyService:
             if hashlib.sha256(raw).hexdigest() != subject.original_sha256:
                 raise ResearchCostUnavailable()
         return StrategyView(canonical, saved, receipt, latest)
+
+    def compare_saved_prices(
+        self, owner: UUID, baseline: SavedAnalysisRef, update: SavedAnalysisRef
+    ) -> SavedPriceComparison:
+        """Read two explicitly selected immutable versions through the owner scope."""
+        if baseline == update:
+            raise ValueError("Select two distinct saved versions.")
+
+        def read_version(
+            selection: SavedAnalysisRef,
+        ) -> tuple[SavedAnalysisVersion, HistorySnapshot | None]:
+            view = self.read(owner, selection.report_id, run_id=selection.run_id)
+            receipt = view.saved_receipt
+            if (
+                view.saved is None
+                or receipt is None
+                or receipt.owner_user_id != owner
+                or receipt.report_id != selection.report_id
+                or receipt.run_id != selection.run_id
+                or receipt.artifact_sha256 is None
+            ):
+                raise ResearchCostUnavailable()
+            version = SavedAnalysisVersion(
+                selection=selection,
+                original_sha256=hashlib.sha256(view.original).hexdigest(),
+                artifact_sha256=receipt.artifact_sha256,
+            )
+            return version, target_history(view.saved)
+
+        first, before = read_version(baseline)
+        second, after = read_version(update)
+        return compare_price_history(first, second, before, after, now=self._clock())
 
     def available_plan(self, owner: UUID) -> StrategyPlan | None:
         with self._factory(owner) as uow:

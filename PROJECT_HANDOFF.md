@@ -27,8 +27,9 @@ records two reviewed English citations traced from the saved Web and PDF
 reports. Steam supplied the HTTP declaration in this hosted sample. IGDB and
 Wikidata have isolated verification evidence. The source matrix also records
 the earlier hosted [Steam age-gate reader and artwork checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow).
-On-demand market changes, the quality workflow comparison and the final
-architecture and dependency reviews remain open.
+D now has an offline [saved price-history comparison](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories).
+Its library action, saved versions and selective refresh remain open, along with
+the quality workflow comparison and final architecture and dependency reviews.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

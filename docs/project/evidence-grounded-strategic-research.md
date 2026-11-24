@@ -5128,8 +5128,8 @@ above retain their original dates and do not undo later A/B acceptance.
 | --- | --- |
 | A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
 | B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
-| C — events, official webpages and commercial data | The [runtime baseline](runtime-baseline.md) records continuing eligibility for all admitted accounts. [B’s completed Celeste report](report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content) verifies commercial estimates, regional shares, game-level language support and a saved event timeline. After a supplemental review of the OpenTTD report saved by account C, four English body citations led to the same official passages in the reopened Web report and downloaded PDF. The normal generation path for an HTTP-declared official site still awaits acceptance. |
-| D — explicit on-demand changes | Saved-baseline checks below cover two existing reports. A user-selected update scope and selective refresh have yet to ship. |
+| C — events, official webpages and commercial data | The [runtime baseline](runtime-baseline.md) records continuing eligibility for all admitted accounts. [B’s completed Celeste report](report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content) verifies commercial estimates, regional shares, game-level language support and a saved event timeline. After a supplemental review of the OpenTTD report saved by account C, four English body citations led to the same official passages in the reopened Web report and downloaded PDF. [Stardew Valley](report-content-and-source-capabilities.md#november-24-stardew-valley-official-site) supplies the hosted normal-flow evidence for a Steam-declared HTTP site. |
+| D — explicit on-demand changes | Two existing Celeste reports provide saved baselines. [Price-history comparison](#comparing-two-saved-price-histories) has offline service coverage. User-selected updates and version publication remain open. |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 
 On November 22, two independently saved Celeste reports from November 13 and 14
@@ -5151,8 +5151,30 @@ page 49 or 48 depending on layout. Its observations were fetched at 14:46 UTC
 on November 13 and 23:24 UTC on November 14. Those times identify retrieval
 only. A missing distribution or an unlisted country leaves the share unknown.
 
+### Comparing two saved price histories
+
+The backend price comparison takes two explicit report and strategic run IDs
+from the same account. Each side carries the original report digest, the saved
+analysis digest, the ITAD response and snapshot digests, and its own observation
+window. A row links to its position in the full retained change log, including
+when earlier lookback rows are outside the chart window. Identical saved inputs
+can occur in different report versions. They supply one observation.
+
+Only matching game, shop, platform, region and currency scopes support a value
+comparison. Exact offer, regular price and discount values at a common timestamp
+can change. The provider's reason for the change remains unknown. A missing
+row, a null deal, an empty feed and a row outside the other window have different
+meanings. An added row establishes an additional recorded observation. Neither
+snapshot establishes continuous availability. Subsequent reads check retention
+and reader permissions even when the original collection permit has expired.
+
+The price comparison and its owner-bound service are exercised offline. The
+library action, durable difference versions, scoped acquisition and hosted
+reader acceptance remain open. Reading and comparing these saved observations
+calls no source or model service.
+
 Paired offline checks on the Web and PDF saved readers held the original bytes
-constant and removed an independently stored comparison. The target metrics
+fixed and removed an independently stored comparison. The target metrics
 remained readable and the comparison was marked unavailable. Both readers
 rejected a foreign owner, changed original bytes, a missing artifact with a
 surviving seal and revoked access at release. A future scoped update must bind
