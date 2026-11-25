@@ -11,14 +11,20 @@ from typing import Protocol
 from uuid import UUID, uuid4
 
 from game_market_intel.research_reports.market_refresh import (
-    PriceRefreshRecord, PriceRefreshScope, derive_price_view,
+    PriceRefreshRecord,
+    PriceRefreshScope,
+    derive_price_view,
 )
 from game_market_intel.services.market_comparison import MarketVersionUnavailable
 from game_market_intel.services.owned_strategy import OwnedStrategyService
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
+from game_market_intel.services.source_budgets import SOURCE_WAIT_SECONDS
 from game_market_intel.source_scheduling import SourceWork
 from game_market_intel.sources.itad_history import ItadHistorySource
-from game_market_intel.sources.itad_history_contract import HistoryRequest
+from game_market_intel.sources.itad_history_contract import (
+    HISTORY_SECONDS,
+    HistoryRequest,
+)
 from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
 )
@@ -32,10 +38,17 @@ class RefreshExecutor(Protocol):
 
 class OwnedPriceRefresh:
     def __init__(
-        self, factory: Callable[[UUID], PostgresqlAuthenticatedPersistenceUnitOfWork],
-        strategy: OwnedStrategyService, gate: SourceAcquisitionGate, executor: RefreshExecutor,
-        source: Callable[[Callable[[HistoryRequest], Awaitable[None]]], ItadHistorySource],
-        *, loop: asyncio.AbstractEventLoop, clock: Callable[[], datetime],
+        self,
+        factory: Callable[[UUID], PostgresqlAuthenticatedPersistenceUnitOfWork],
+        strategy: OwnedStrategyService,
+        gate: SourceAcquisitionGate,
+        executor: RefreshExecutor,
+        source: Callable[
+            [Callable[[HistoryRequest], Awaitable[None]]], ItadHistorySource
+        ],
+        *,
+        loop: asyncio.AbstractEventLoop,
+        clock: Callable[[], datetime],
         expiry_changed: Callable[[], None],
     ) -> None:
         self._factory, self._strategy, self._gate = factory, strategy, gate
@@ -45,8 +58,13 @@ class OwnedPriceRefresh:
         self._closed = False
 
     def select(
-        self, owner: UUID, report: str, scope: PriceRefreshScope,
-        *, start: bool, check: Callable[[], None],
+        self,
+        owner: UUID,
+        report: str,
+        scope: PriceRefreshScope,
+        *,
+        start: bool,
+        check: Callable[[], None],
     ) -> dict[str, object]:
         with self._factory(owner) as uow:
             selection = uow.price_refresh.select(report, scope, start)
@@ -56,17 +74,23 @@ class OwnedPriceRefresh:
                 uow.rollback()
         if selection is None:
             return {"refresh": None}
+        if start and selection.state == "waiting":
+            self._expiry_changed()
         op = selection.operation
-        result = selection.model_dump(mode="json")
+        result: dict[str, object] = selection.model_dump(mode="json")
         if selection.state == "saved":
             row = self._read(owner, op)
             digest, reading = self._derive(owner, report, row)
             check()
-            if digest != selection.version or digest != row.result_hash or self._read(owner, op) != row:
+            if (
+                digest != selection.version
+                or digest != row.result_hash
+                or self._read(owner, op) != row
+            ):
                 raise MarketVersionUnavailable()
             result["reading"] = {"report_id": report, **reading}
         elif start and selection.state in {"waiting", "received"}:
-            # Transfer the authenticated context to the application loop only after commit.
+            # Schedule under the authenticated context after committing the selection.
             check()
             self._loop.call_soon_threadsafe(self._schedule, owner, report, op)
         return {"refresh": result}
@@ -83,8 +107,11 @@ class OwnedPriceRefresh:
         view = self._strategy.read(owner, report, run_id=row.run_id)
         receipt = view.saved_receipt
         if (
-            view.saved is None or receipt is None or receipt.owner_user_id != owner
-            or receipt.report_id != report or receipt.run_id != row.run_id
+            view.saved is None
+            or receipt is None
+            or receipt.owner_user_id != owner
+            or receipt.report_id != report
+            or receipt.run_id != row.run_id
             or receipt.artifact_sha256 != row.analysis_hash
             or hashlib.sha256(view.original).hexdigest() != row.base_hash
         ):
@@ -111,8 +138,19 @@ class OwnedPriceRefresh:
 
     async def _collect(self, owner: UUID, op: UUID, row: PriceRefreshRecord) -> None:
         turn = uuid4()
-        deadline = self._loop.time() + (row.valid_until - self._clock()).total_seconds()
-        work = SourceWork(owner, turn, "itad", "price_refresh", deadline, 8, operation=op)
+        remaining = (row.valid_until - self._clock()).total_seconds()
+        deadline = self._loop.time() + min(
+            remaining, SOURCE_WAIT_SECONDS + HISTORY_SECONDS
+        )
+        work = SourceWork(
+            owner,
+            turn,
+            "itad",
+            "price_refresh",
+            deadline,
+            HISTORY_SECONDS,
+            operation=op,
+        )
 
         def dispatch() -> bool:
             with self._factory(owner) as uow:

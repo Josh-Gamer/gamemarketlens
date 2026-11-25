@@ -13,6 +13,7 @@ from game_market_intel.services.owned_commercial import OwnedCommercialService
 from game_market_intel.services.owned_competition_product import OwnedCompetitionProduct
 from game_market_intel.services.owned_market_versions import OwnedMarketVersions
 from game_market_intel.services.owned_news import OwnedNewsService
+from game_market_intel.services.owned_price_refresh import OwnedPriceRefresh
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
 from game_market_intel.services.paired_report_study import PairedReportStudy
 from game_market_intel.services.quality_study import OwnedQualityStudy
@@ -29,6 +30,7 @@ class BffStrategyRuntime:
     quality_study: OwnedQualityStudy | None = None
     paired_report: PairedReportStudy | None = None
     paired_followup: PairedReportStudy | None = None
+    price_refresh: OwnedPriceRefresh | None = None
 
     def execute(
         self,

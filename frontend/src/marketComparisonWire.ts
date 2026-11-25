@@ -52,7 +52,7 @@ function pricePoint(v: unknown): v is PricePoint {
     (v.before === null || observation(v.before)) && (v.after === null || observation(v.after)) &&
     (v.before !== null || v.after !== null);
 }
-function priceSource(v: unknown): v is PriceSource {
+export function isPriceSource(v: unknown): v is PriceSource {
   return keys(v, ["snapshot_sha256", "response_sha256", "retrieved_at", "window_start", "window_end", "itad_id", "country", "currency", "platform", "shop"]) &&
     hash(v.snapshot_sha256) && hash(v.response_sha256) && utc(v.retrieved_at) && utc(v.window_start) && utc(v.window_end) &&
     uuid(v.itad_id) && typeof v.country === "string" && /^[A-Z]{2}$/.test(v.country) &&
@@ -65,14 +65,14 @@ function analysisVersion(v: unknown, id: string): boolean {
 function prices(v: unknown, first: string, second: string): v is PriceResult {
   return keys(v, ["method", "baseline", "update", "before", "after", "status", "observations"]) &&
     v.method === "itad-observed-change-log-v1" && analysisVersion(v.baseline, first) && analysisVersion(v.update, second) &&
-    (v.before === null || priceSource(v.before)) && (v.after === null || priceSource(v.after)) &&
+    (v.before === null || isPriceSource(v.before)) && (v.after === null || isPriceSource(v.after)) &&
     one(v.status, priceStates) && list(v.observations, pricePoint, 0, 1024) &&
     (v.status === "compared" || v.observations.length === 0);
 }
 function chart(v: unknown, first: string, second: string): v is ChartResult {
   if (!keys(v, ["method", "baseline", "update", "status", "before", "after", "baseline_specification_sha256", "figure", "changes"]) ||
     v.method !== "saved-price-chart-v1" || !analysisVersion(v.baseline, first) || !analysisVersion(v.update, second) ||
-    !one(v.status, priceStates) || !(v.before === null || priceSource(v.before)) || !(v.after === null || priceSource(v.after))) return false;
+    !one(v.status, priceStates) || !(v.before === null || isPriceSource(v.before)) || !(v.after === null || isPriceSource(v.after))) return false;
   if (v.status === "missing_history" || v.status === "incomparable") {
     return (v.status === "missing_history") === (v.before === null || v.after === null) &&
       v.figure === null && v.changes === null && v.baseline_specification_sha256 === null;

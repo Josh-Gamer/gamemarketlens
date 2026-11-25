@@ -32,7 +32,9 @@ class PostgresqlPriceRefresh:
         )
         if row is None:
             return None
-        return PriceRefreshSelection.model_validate_json(json.dumps(row, allow_nan=False))
+        return PriceRefreshSelection.model_validate_json(
+            json.dumps(row, allow_nan=False)
+        )
 
     def read(self, operation: UUID) -> PriceRefreshRecord:
         self._active()
@@ -55,14 +57,25 @@ class PostgresqlPriceRefresh:
         payload = None
         if snapshot is not None:
             payload = json.dumps(
-                snapshot.model_dump(mode="json"), ensure_ascii=False,
-                allow_nan=False, separators=(",", ":"), sort_keys=True,
+                snapshot.model_dump(mode="json"),
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+                sort_keys=True,
             ).encode("utf-8")
         changed = self._session.scalar(
             text(
-                "SELECT gmi.price_refresh_command(:owner,:op,:action,:op,:turn,:payload,:digest)"
+                "SELECT gmi.price_refresh_command("
+                ":owner,:op,:action,:op,:turn,:payload,:digest)"
             ),
-            dict(owner=self._owner, op=operation, action=action, turn=turn, payload=payload, digest=digest),
+            dict(
+                owner=self._owner,
+                op=operation,
+                action=action,
+                turn=turn,
+                payload=payload,
+                digest=digest,
+            ),
         )
         if type(changed) is not bool:
             raise ValueError("Price refresh receipt unavailable.")

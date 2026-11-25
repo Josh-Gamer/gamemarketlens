@@ -23,7 +23,7 @@ type SourceProvider = Literal[
     "tavily",
     "official_site",
 ]
-type SourcePurpose = Literal["search", "prepare", "report"]
+type SourcePurpose = Literal["search", "prepare", "report", "price_refresh"]
 type SourceWaitReason = Literal[
     "source_queue_full",
     "source_queue_duplicate",
@@ -86,6 +86,16 @@ class SourceWork:
             or self.request.int == 0
             or self.provider not in PROVIDERS
             or self.purpose not in PURPOSES
+            or (
+                self.purpose == "price_refresh"
+                and (
+                    self.provider != "itad"
+                    or self.step != "primary"
+                    or self.service_seconds != 8
+                    or type(self.operation) is not UUID
+                    or self.operation.int == 0
+                )
+            )
             or type(self.deadline) not in (int, float)
             or not math.isfinite(self.deadline)
             or self.deadline <= 0

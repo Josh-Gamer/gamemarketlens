@@ -605,6 +605,15 @@ class BffApplicationResources:
                 create_postgresql_session_factory(engines[0])
             )
 
+            price_expiry = None
+            if len(profiles) == 1 and "price_refresh" in capabilities:
+                from game_market_intel.storage.postgresql.private_visual_expiry import (
+                    PriceRefreshExpiry,
+                )
+
+                price_expiry = PriceRefreshExpiry(engines[0])
+                owned.own_client(price_expiry)
+
             administration = None
             manual_lookup: ManualRecoveryLookupFactory | None = None
             administration_schema = (
@@ -988,13 +997,30 @@ class BffApplicationResources:
                     )
 
                     paired_followup = PairedFollowupStudy(strategy_uow, strategy_client)
-                strategy = BffStrategyRuntime(
-                    OwnedStrategyService(
+                strategy_service = OwnedStrategyService(
+                    strategy_uow,
+                    clock=self._factories.utc_clock,
+                    execution_factory=strategy_execution,
+                    queue=model_queue,
+                )
+                price_refresh = None
+                if price_expiry is not None:
+                    from game_market_intel.api.bff_price_refresh_runtime import (
+                        build_price_refresh,
+                    )
+
+                    price_refresh = build_price_refresh(
+                        config,
+                        self._factories,
                         strategy_uow,
-                        clock=self._factories.utc_clock,
-                        execution_factory=strategy_execution,
-                        queue=model_queue,
-                    ),
+                        strategy_service,
+                        self._source_gate,
+                        price_expiry.changed,
+                    )
+                    if price_refresh is not None:
+                        owned.own(price_refresh.aclose)
+                strategy = BffStrategyRuntime(
+                    strategy_service,
                     strategy_client,
                     competition,
                     news,
@@ -1003,6 +1029,7 @@ class BffApplicationResources:
                     quality_study,
                     paired_report,
                     paired_followup,
+                    price_refresh=price_refresh,
                 )
             products = None
             if self._daily_product_schema:

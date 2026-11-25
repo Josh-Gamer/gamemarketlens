@@ -9,6 +9,7 @@ import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { newsGuard, reviewReplyGuard } from "./newsWire";
 import { marketComparisonGuard, marketPageGuard, savedVersionGuard, type MarketScope, type SavedMarketVersion } from "./marketComparisonWire";
 import { commercialGuard } from "./commercialWire";
+import { priceRefreshGuard, type RefreshScope } from "./priceRefreshWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
@@ -354,6 +355,9 @@ export function createReportWorkflow(account: AccountSession | null) {
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
     listReports,
+    priceRefresh: async (baseline: string, scope: RefreshScope, start: boolean, signal: AbortSignal) =>
+      present(await request("marketComparison", envelopeGuard(priceRefreshGuard(baseline, scope), HISTORY_ERRORS),
+        { action: start ? "price_refresh_start" : "price_refresh_status", scope }, signal, baseline)),
     compareReports: async (baseline: string, update: string, scope: MarketScope, signal?: AbortSignal) =>
       present(await request("marketComparison", envelopeGuard(marketComparisonGuard(baseline, update, scope), HISTORY_ERRORS),
         { action: "preview", update_id: update, scope }, signal, baseline)),

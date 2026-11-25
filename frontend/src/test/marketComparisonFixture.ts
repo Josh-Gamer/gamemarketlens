@@ -17,6 +17,20 @@ export function chartComparisonFixture() {
   } };
 }
 
+export function priceRefreshFixture(state: "offered" | "sent_unconfirmed" | "saved") {
+  const { comparison } = chartComparisonFixture();
+  const updated = comparison.figure;
+  const before = { ...comparison.before, retrieved_at: updated.window_end, window_start: updated.window_start, window_end: updated.window_end };
+  const baseline = { ...updated, snapshot_sha256: before.snapshot_sha256, specification_sha256: "e".repeat(64) };
+  const base = { operation: "01234567-1234-4123-b123-123456789012", scope: "chart",
+    original: comparison.baseline.original_sha256, state };
+  if (state !== "saved") return { refresh: { ...base, snapshot: null, version: null } };
+  return { refresh: { ...base, snapshot: updated.snapshot_sha256, version: updated.specification_sha256,
+    reading: { report_id: baselineId, original: base.original, run_id: comparison.baseline.selection.run_id,
+      analysis: comparison.baseline.artifact_sha256, before_source: before, after_source: comparison.after,
+      baseline, updated, changes: comparison.changes } } };
+}
+
 export function marketLibrary(): ReturnType<typeof jointDetail>[] {
   return [updateId, baselineId].map(id => {
     const report = jointFixture();

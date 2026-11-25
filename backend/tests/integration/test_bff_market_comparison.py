@@ -111,6 +111,8 @@ def test_normal_saved_read_rechecks_authority_before_release(
                     for payload, status in (
                         ({"action": "preview", **body}, 200),
                         ({"action": "versions"}, 200),
+                        ({"action": "price_refresh_status", "scope": "chart"}, 200),
+                        ({"action": "price_refresh_start", "scope": "chart"}, 409),
                         ({"action": "reopen", "version_sha256": "a" * 64}, 409),
                         ({"action": "save", **body, "version_sha256": "a" * 64}, 409),
                     ):
@@ -125,7 +127,9 @@ def test_normal_saved_read_rechecks_authority_before_release(
                             assert reply.json()["errors"] == [
                                 {"code": "market_version_unavailable"}
                             ]
-                        elif payload["action"] == "versions":
+                        elif payload["action"] == "price_refresh_status":
+                            assert reply.json()["data"] == {"refresh": None}
+                        elif payload.get("action") == "versions":
                             assert reply.json()["data"] == {
                                 "available": False,
                                 "versions": [],

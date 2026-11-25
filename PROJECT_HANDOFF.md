@@ -48,8 +48,7 @@ on SC76 reused the original input and five-stage editions. It retained all
 eight distinct body observations and removed five verified summary duplicates
 in all three languages. Two dated shop records and one actionable
 recommendation still needed a narrower reading and were absent. Five stages
-remain in production. SC75 is installed and the D price-refresh pilot
-still awaits application delivery and its first live observation. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+remain in production. D's [library price update](docs/project/evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation) now has isolated SC76 evidence for both a chart and a price summary. Its first licensed Stardew Valley chart update and hosted readback are pending. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

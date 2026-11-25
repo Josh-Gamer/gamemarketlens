@@ -11,7 +11,7 @@ import { MarketComparison } from "./MarketComparison";
 import { MarketComparisonResults } from "./MarketComparisonResults";
 import { marketComparisonGuard, marketPageGuard } from "./marketComparisonWire";
 import { protectedReportSummary } from "./reportWorkflow";
-import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "./test/marketComparisonFixture";
+import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, priceRefreshFixture, updateId } from "./test/marketComparisonFixture";
 import { newsFixture } from "./test/newsFixture";
 import { historyPage } from "./test/pagedHistoryFixture";
 
@@ -39,7 +39,7 @@ async function library(read: (init: RequestInit) => Promise<Response>) {
   render(<InterfaceLanguageProvider initialLanguage="en"><AccountSessionProvider account={account}>
     <MarketComparison reports={marketLibrary().map(r => protectedReportSummary(r.summary))} hasMore={false} />
   </AccountSessionProvider></InterfaceLanguageProvider>);
-  fireEvent.click(await screen.findByText("Compare saved reports"));
+  fireEvent.click(await screen.findByText("Compare reports or update prices"));
   fireEvent.change(screen.getByLabelText("Baseline report"), { target: { value: baselineId } });
   const later = screen.getByLabelText("Later report");
   expect(within(later).getAllByRole("option")).toHaveLength(2);
@@ -48,7 +48,37 @@ async function library(read: (init: RequestInit) => Promise<Response>) {
   return requests;
 }
 
-it("reads only the selected pair and scope and clears prices before showing reviewed events", async () => {
+it("can reopen a dispatched price update after a lost reply without requesting a second collection", async () => {
+  let starts = 0, checkedAfterStart = 0;
+  const calls = await library(async init => {
+    const body = JSON.parse(String(init.body));
+    expect(body.scope).toBe("chart");
+    if (body.action === "price_refresh_start") {
+      starts++;
+      throw new TypeError("connection closed");
+    }
+    expect(body.action).toBe("price_refresh_status");
+    return json(priceRefreshFixture(starts === 0 ? "offered" : ++checkedAfterStart === 1 ? "sent_unconfirmed" : "saved"));
+  });
+  fireEvent.change(screen.getByLabelText("Later report"), { target: { value: "" } });
+  fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "price_chart" } });
+  expect(calls).toHaveBeenCalledTimes(0);
+  const check = await screen.findByRole("button", { name: "Check price update" });
+  fireEvent.click(check);
+  fireEvent.click(await screen.findByRole("button", { name: "Request one price update" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("status is unknown");
+  expect(check).toHaveFocus();
+  fireEvent.click(check);
+  expect(await screen.findByText(/request was dispatched/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Continue this update" })).toBeNull();
+  fireEvent.click(check);
+  expect(await screen.findByText("Price update saved.")).toBeVisible();
+  expect(screen.getByText(/Updated observation/)).toBeVisible();
+  expect(screen.getByText(/Original observation/)).toBeVisible();
+  expect(starts).toBe(1);
+});
+
+it("reads the selected report pair and clears prices before showing reviewed events", async () => {
   const requests = await library(async init => {
     expect(init.method).toBe("POST"); expect(init.cache).toBe("no-store");
     expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe("c1.test." + "a".repeat(43));

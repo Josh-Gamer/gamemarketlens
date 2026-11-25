@@ -11,7 +11,7 @@ import { AppearanceProvider, useAppearance, type Appearance } from "../src/appea
 import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "../src/i18n/InterfaceLanguage";
 import { historyPage, ordinaryRetention, pagedDetail, reportCursor, testRetention } from "../src/test/pagedHistoryFixture";
 import "../src/styles/game-market-lens.css";
-import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, updateId } from "../src/test/marketComparisonFixture";
+import { baselineId, chartComparisonFixture, eventComparisonFixture, marketLibrary, priceComparisonFixture, priceRefreshFixture, updateId } from "../src/test/marketComparisonFixture";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
@@ -22,7 +22,9 @@ let retained = mode === "market" ? marketLibrary() :
   Array.from({ length: mode === "ordinary" ? 5 : 12 }, (_, index) => pagedDetail(index + 1));
 let failNext = false;
 const savedMarket = new Map<string, { baseline_id: string | undefined; scope: unknown; version_sha256: string }>();
+let startedPriceUpdate = false;
 const calls: string[] = [];
+
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
     options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
@@ -50,7 +52,12 @@ class FixtureTransport extends BffTransport {
       const resultFor = (scope: unknown) => scope === "price_chart" ? chartComparisonFixture() :
         scope === "events" ? eventComparisonFixture() : priceComparisonFixture();
       const digest = (body.scope === "price_chart" ? "b" : body.scope === "events" ? "c" : "a").repeat(64);
-      if (body.action === "versions") {
+      if (body.action === "price_refresh_status" || body.action === "price_refresh_start") {
+        if (options.id !== baselineId || body.scope !== "chart") data = { refresh: null };
+        else if (body.action === "price_refresh_start" && !startedPriceUpdate) {
+          startedPriceUpdate = true; data = priceRefreshFixture("sent_unconfirmed");
+        } else data = priceRefreshFixture(startedPriceUpdate ? "saved" : "offered");
+      } else if (body.action === "versions") {
         const versions = [...savedMarket.values()].filter(row => row.baseline_id === options.id);
         data = { available: true, versions: versions.sort((a, b) => a.version_sha256.localeCompare(b.version_sha256)), next_after: null };
       } else if (body.action === "reopen") {

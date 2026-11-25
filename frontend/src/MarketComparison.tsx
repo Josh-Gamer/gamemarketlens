@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { LibraryPriceRefresh } from "./LibraryPriceRefresh";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 import type { MarketReply, MarketScope } from "./marketComparisonWire";
 import { libraryTimeLabel } from "./presentation/format";
@@ -44,8 +45,8 @@ export function MarketComparison({ reports, hasMore }: { reports: ReportSummaryP
   }
   if (workflow.kind !== "protected" || !workflow.current()) return null;
   return <details className={styles.marketComparison} onToggle={event => { setExpanded(event.currentTarget.open); if (!event.currentTarget.open) clear(); }}>
-    <summary>{t("Compare saved reports", "比较已保存的报告", "比較已儲存的報告")}</summary>
-    {reports.length < 2 && <p>{t("Choose from at least two saved joint research reports.", "至少需要两份已保存的联合研究报告才能比较。", "至少需要兩份已儲存的聯合研究報告才能比較。")}
+    <summary>{t("Compare reports or update prices", "比较报告或更新价格", "比較報告或更新價格")}</summary>
+    {reports.length < 2 && <p>{t("Choose one saved report to check for a price update, or two to compare reports.", "选择一份已保存的报告可查看价格更新，选择两份可比较报告。", "選擇一份已儲存的報告可查看價格更新，選擇兩份可比較報告。")}
       {hasMore && <> {t("Load more reports below.", "可在下方加载更多报告。", "可在下方載入更多報告。")}</>}</p>}
     {reports.length > 0 && <>
       <form onSubmit={event => { event.preventDefault(); void compare(); }}>
@@ -68,6 +69,8 @@ export function MarketComparison({ reports, hasMore }: { reports: ReportSummaryP
         </label>
         <Button type="submit" disabled={!hasPair || status === "busy"}>{t("View changes", "查看差异", "查看差異")}</Button>
       </form>
+      {expanded && scope !== "events" && reports.some(report => report.id === baseline) && <LibraryPriceRefresh
+        key={baseline + "/" + scope} baseline={baseline} scope={scope === "prices" ? "analysis" : "chart"} />}
       {status === "busy" && <p role="status">{t("Reading the saved reports…", "正在读取两份已保存的报告…", "正在讀取兩份已儲存的報告…")}</p>}
       {status === "unavailable" && <p role="alert">{t("The selected reports could not be read. Refresh the library to check which reports are available.", "无法读取所选报告。请刷新资料库查看仍可用的报告。", "無法讀取所選報告。請重新整理資料庫查看仍可用的報告。")}</p>}
       {expanded && baseline && <SavedMarketVersions key={[baseline, update, scope, result?.version_sha256].join("/")} baseline={baseline} preview={result} reports={reports} />}

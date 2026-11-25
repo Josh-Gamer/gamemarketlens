@@ -171,6 +171,8 @@ class SourceScheduler:
 
     async def _claim(self, work: SourceWork) -> _Turn:
         work.validate()
+        if work.purpose == "price_refresh":
+            raise ValueError("Price updates require a durable source turn.")
         loop = self._event_loop()
         task = asyncio.current_task()
         if task is None:

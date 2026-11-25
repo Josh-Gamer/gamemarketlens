@@ -5285,7 +5285,27 @@ snapshots, one for the analysis and one for the chart. A restart recovered each
 saved version. After an interruption between marking dispatch and receiving a
 result, the uncertain lookup was not replayed. An independent read found the
 original report hash, five model operations, one product attempt and fees
-unchanged. Hosted selective price collection still needs adoption and acceptance.
+unchanged.
+
+### Requesting a fresh library price observation
+
+On SC76 the protected library route can use a separate, time-limited ITAD grant
+for one saved report and the selected chart or price summary. Reading its status
+or reopening a saved version makes no supplier request. The application checks
+the current owner, original, strategy receipt and source permissions before
+returning either observation.
+
+In the first application rehearsal the selection was saved, but no source turn
+was created. The worker passed the grant's full claim window to a scheduler
+that accepts at most 120 seconds. The worker now budgets up to 90 seconds of
+waiting and eight seconds for ITAD, bounded by the remaining grant. On a fresh
+isolated SC76 database for each scope, two submissions shared one operation,
+one source turn and one simulated transfer. A second request while the transfer
+was unconfirmed did not dispatch again. The reopened chart and summary matched
+independently derived values, including a missing price. Cross-account access
+and missing CSRF were rejected. Expiry cleared the normalized bytes, and the
+original report, product counts and cost ledger stayed intact. The hosted
+Stardew Valley chart pilot still requires its own grant and readback.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an

@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field, TypeAdapter
 
 from game_market_intel.api.bff_strategy_runtime import BffStrategyRuntime
+from game_market_intel.research_reports.market_refresh import PriceRefreshScope
 from game_market_intel.research_reports.market_selection import (
     MarketObservationOrder,
     SavedMarketSelection,
@@ -47,8 +48,14 @@ class Versions(Closed):
     after: Hash | None = None
 
 
+class PriceUpdate(Closed):
+    action: Literal["price_refresh_status", "price_refresh_start"]
+    baseline_id: ReportId
+    scope: PriceRefreshScope
+
+
 type MarketCommand = Annotated[
-    Preview | Save | Reopen | Versions, Field(discriminator="action")
+    Preview | Save | Reopen | Versions | PriceUpdate, Field(discriminator="action")
 ]
 command_adapter: TypeAdapter[MarketCommand] = TypeAdapter(MarketCommand)
 
@@ -68,6 +75,16 @@ def market_result(
     check: Callable[[], None],
 ) -> dict[str, object]:
     library = runtime.market_versions
+    if isinstance(command, PriceUpdate):
+        start = command.action == "price_refresh_start"
+        if runtime.price_refresh is None:
+            if start:
+                raise MarketVersionUnavailable()
+            return {"refresh": None}
+        check()
+        return runtime.price_refresh.select(
+            owner, command.baseline_id, command.scope, start=start, check=check
+        )
     if isinstance(command, Versions):
         if library is None:
             return {"available": False, "versions": [], "next_after": None}

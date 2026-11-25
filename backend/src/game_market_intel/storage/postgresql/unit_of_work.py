@@ -108,6 +108,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 from game_market_intel.storage.postgresql.pre_auth_resolver import (
     PostgresqlPreAuthResolver,
 )
+from game_market_intel.storage.postgresql.price_refresh import PostgresqlPriceRefresh
 from game_market_intel.storage.postgresql.product_job_repository import (
     PostgresqlProductJobRepository,
 )
@@ -635,6 +636,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
     def quality_study(self) -> PostgresqlQualityStudy:
         """The original 17-case trial."""
         return PostgresqlQualityStudy(
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
+        )
+
+    @property
+    def price_refresh(self) -> PostgresqlPriceRefresh:
+        return PostgresqlPriceRefresh(
             self._terminal_session(),
             self._owner_user_id,
             self._assert_repository_active,
