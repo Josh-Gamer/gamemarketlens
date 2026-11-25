@@ -39,8 +39,10 @@ reopened the same version. The [runtime baseline](docs/project/runtime-baseline.
 records the SC72 startup failure and service recovery. Selective price refresh has passed an isolated save and restart check for each
 scope. Its hosted path and a comparison of two available hosted event reviews
 remain open. The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
-has isolated ledger and dispatch evidence for all 17 synthetic challenges.
-Real reviewer decisions and the paired five/six-stage comparison are pending. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+closed after all 17 hosted responses settled. The final reviewer identified
+all nine changes of meaning. The content reviewer omitted repairable claims
+on both input lengths. The pending five/six-stage comparison must measure
+what reaches the reader after correction and re-review. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

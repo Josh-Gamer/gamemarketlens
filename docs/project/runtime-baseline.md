@@ -4,7 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 25, 00:55 UTC.** SC72 (`r6md0103`) is active. A separate connection
+**November 25, 05:19 UTC.** SC73 (`r6qr0104`) is active. CI1035 passed for
+`903da88d`. Render restored the original service as `dep-dc36qdgm7kps73dc9u90`
+and readiness returned HTTP 204. A separate connection verified the catalog
+and unchanged digests for 116 readable tables. Row permissions excluded 30.
+Queue revision 116 restored acceptance and claiming with the original limits.
+The one-time [reviewer study](evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
+is closed. Shared spending after settlement was USD 1.019581730, previously
+held risk was USD 0.072, conservative spending was USD 0.080 and active
+executions were zero.
+
+**November 25, 00:55 UTC.** SC72 (`r6md0103`) was adopted. A separate connection
 verified the full catalog and unchanged digests for the 116 tables readable
 before migration. Row-level permissions excluded 29 others. The initial
 resume failed during password database admission. After CI1031 passed, Render

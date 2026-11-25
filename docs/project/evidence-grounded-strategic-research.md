@@ -5440,8 +5440,29 @@ and blocked the next dispatch. Competing confirmations produced one dispatch.
 After an operator stop a bound response could still settle within its deadline.
 The experiment added zero product attempts or successful reports. The route
 and transport tests cover session ownership, CSRF, malformed receipts,
-restart retrieval and the 17 frozen inputs. Hosted accounting, actual fees,
-review decisions and the paired workflow comparison remain to be measured.
+restart retrieval and the 17 frozen inputs.
+
+On November 25 from 05:11 to 05:19 UTC, C submitted the frozen cases through
+the hosted account page. Each reservation was read before dispatch. Each of
+17 distinct provider responses completed and settled once. The account,
+shared and UTC-day spending increases all equalled USD 0.004351300. No study
+risk remained. Product attempts and complete successes each increased by zero.
+Dispatch to recorded settlement ranged from 2.31 to 13.05 seconds, with a
+median of 9.70 seconds. This interval includes the readback polling delay.
+
+All 29 decisions passed structural and citation checks. Against held-out
+labels, the final reviewer accepted both faithful versions and requested
+revision of all three altered versions in each of English, Simplified Chinese
+and Traditional Chinese. The content reviewer judged the same seven claims
+twice. On short input it matched three reference decisions, and on long input
+it matched two. Both runs cited every supplied reference and accepted no
+unsupported claim. Both asked for revision of a faithful review summary and
+suggested rewriting an unsupported price trend across incomparable markets.
+Both omitted two repairable claims about ownership and a planned release.
+Only the short run sent the overgeneralized player feedback for revision.
+The paired full-report trial must measure which sound findings survive
+revision and independent re-review in each language. The workflow choice
+remains open.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
