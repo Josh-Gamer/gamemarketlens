@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 25, 07:41 UTC.** SC74 (`r6qp0105`) is active. CI1037 passed for
+**November 25, 10:34 UTC.** SC76 (`r6qf0107`) is active. CI1040 passed for
+`b9cccf24` and Render automatically deployed it as `dep-dc3b6fu0tbcc73d3kqpg`.
+The maintenance transaction installed the SC75 price-refresh schema and SC76.
+An independent connection verified the full catalog, the earlier closed study
+records and unchanged digests for 118 readable predecessor tables. Row
+permissions excluded 30 tables from that digest check. Resumed deployment
+`dep-dc3bd3gu01pc73e5jkk0` returned HTTP 204. Queue revision 120 restored
+acceptance and claiming with the original limits. The price pilot had no
+allowance or result at adoption. The [targeted quality follow-up](evidence-grounded-strategic-research.md#hosted-targeted-content-review)
+subsequently closed with five settled charges. Shared spending was USD
+1.038392005, held risk USD 0.072, assessed spending USD 0.080 and active
+executions zero. Production continues to use five stages.
+
+**November 25, 07:41 UTC.** SC74 (`r6qp0105`) was adopted. CI1037 passed for
 `efd9da41`. Automatic deployment `dep-dc38ol8ae00c738hd730` went live
 before maintenance. The resumed service `dep-dc38s3gu01pc73due670` returned
 HTTP 204. An independent connection verified the full catalog and unchanged

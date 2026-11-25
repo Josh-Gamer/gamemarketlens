@@ -5585,14 +5585,66 @@ an independent catalog read. Installing the schemas alone opens neither
 the price pilot nor the follow-up study. The hosted operator must bind the
 first request to its exact digest before opening the trial.
 
-Production uses five stages. The baseline delivered all three editions for
-USD 0.009008725 including the shared work. The six-stage candidate has no
-measured end-to-end cost, latency or reading result yet. The original study
-took 470.768 seconds from first dispatch to last recorded settlement,
-including operator checks and polling. A single synthetic game
-supports this deployment decision but cannot establish a general ranking.
-The next comparison of Python and LangGraph maintenance awaits a real change
-to the selected workflow.
+### Hosted targeted content review
+
+The November 25 follow-up replayed the eight bound responses from the original
+trial. The targeted revision proposed zero text replacements. The independent
+review still examined all 19 units. It accepted 11, identified five duplicates
+and returned three for revision. Every decision referenced evidence allowed
+for that unit. The Steam and GOG votes used `fact-9da7e5c41b99` and
+`fact-37dd5313fde4`, respectively. The earlier invalid votes remain in the
+original trial record.
+
+| Distinct body observation | Evidence in all three final editions | Repeated summary item, where present |
+| --- | --- | --- |
+| First release date | IGDB, 2023-11-14 UTC | `claim-bf982aa5678b` repeats `claim-526520910f96` |
+| Listed platform | IGDB, PC (Microsoft Windows) | `claim-fe3597186b49` repeats `claim-66c7a4271430` |
+| Genre, product type and release status | IGDB, Adventure, Main Game, Released | `claim-11795b196162` repeats `claim-1e9051816b95` |
+| Game mode | IGDB, Single player | `claim-3b5cf33b80b0` repeats `claim-3c519ada641a` |
+| Theme | IGDB, Fantasy | `claim-e4b26f7e82a7` repeats `claim-d3487bbff390` |
+| Perspective | IGDB, Third person | None |
+| Store positioning | The Steam short description calls it a tactical adventure | None |
+| Exploration and tactical choices | The longer Steam description places tactical choices in a bounded world | None |
+
+English, Simplified Chinese and Traditional Chinese each retained the same 11
+readings. For each edition, **0 of the 8 distinct supported body observations
+were lost**. Reviewing the published wording, rationale, limitations and
+references found **0 of 11 readings containing an unsupported assertion**.
+The three retained strategic findings describe positioning, the limits of a
+profile-based game comparison, and the limits of pricing evidence. The last
+finding's statement about missing comparison prices applies to this report's
+evidence. All five summary removals had matching, retained body items with
+the same text and evidence.
+
+Each edition also omitted three repairable items. The two US Windows quotes
+can support separate dated observations for Steam and GOG if their conflicting
+price fields are disclosed. The recommendation to verify comparable prices
+can survive if the missing reference-game price is explicitly limited to the
+supplied records. None of these three narrower readings reached the reader.
+All three final reviews accepted the 11 submitted readings. The fixed graph
+had already used its revision opportunity.
+
+| Measured path | Calls | Settled USD | Timing |
+| --- | ---: | ---: | --- |
+| Original five-stage baseline including common work | 7 | 0.009008725 | 186.070 s summed from dispatch to recorded settlement |
+| Original six-stage review before it stopped, incremental | 1 | 0.002795300 | 56.972 s from dispatch to recorded settlement |
+| Targeted follow-up, incremental | 5 | 0.007006250 | 165.623 s summed, 393.249 s from first dispatch to final settlement including operator checks |
+
+The five new calls were one targeted revision, one content review and three
+language-specific final reviews. Existing language editions supplied all
+readings, with zero new language-generation calls. C, the shared ledger and
+the UTC day independently matched all five reservations and charges. The batch
+closed with no outstanding study reservation and no increase in product
+attempts or successful reports. The two experiments together cost USD
+0.018810275. Replay prevents estimating the cost or elapsed time of a fresh
+six-stage report from these totals.
+
+**Decision.** Keep five stages in production. On this synthetic game the
+candidate removed genuine repetition, preserved the eight body observations
+and lost three narrower, useful readings. This single receipt-linked test
+does not establish a quality or time advantage across games. The next Python
+and LangGraph maintenance comparison awaits a real change to the selected
+workflow.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

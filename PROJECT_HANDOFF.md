@@ -42,12 +42,14 @@ remain open. The [reviewer study](docs/project/evidence-grounded-strategic-resea
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
 on both input lengths. The [paired full-report trial](docs/project/evidence-grounded-strategic-research.md#paired-full-report-trial)
-closed on SC74. The five-stage baseline produced all three editions. The
-six-stage candidate stopped at content review. Its end-to-end quality remains
-undetermined. Five stages remain in production. The approved targeted follow-up
-reuses the same synthetic report and completed work. The paired trial record
-includes isolated receipt replay, restart and three-ledger checks. Hosted
-follow-up quality and costs are pending. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+closed on SC74 when the six-stage arm stopped at content review. Its
+[hosted follow-up](docs/project/evidence-grounded-strategic-research.md#hosted-targeted-content-review)
+on SC76 reused the original input and five-stage editions. It retained all
+eight distinct body observations and removed five verified summary duplicates
+in all three languages. Two dated shop records and one actionable
+recommendation still needed a narrower reading and were absent. Five stages
+remain in production. SC75 is installed and the D price-refresh pilot
+still awaits application delivery and its first live observation. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
