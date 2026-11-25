@@ -4,14 +4,15 @@ from copy import deepcopy
 
 import pytest
 
-from game_market_intel.research_reports.quality_pair.content import edition
+from game_market_intel.research_reports.quality_pair.content import Row, edition
+from game_market_intel.research_reports.quality_pair.core import Packet
 from game_market_intel.research_reports.quality_pair.followup_review import (
     scope_checked_votes,
     scoped_content_review,
 )
 
 
-def _case():
+def _case() -> tuple[Packet, Row, Row]:
     ids = {
         "price": "fact-steam",
         "other-shop": "fact-gog",
@@ -54,7 +55,9 @@ def _case():
 
 
 @pytest.mark.parametrize("invalid", ["e-0-fact-steam", "fact-gog"])
-def test_wire_schema_rejects_other_evidence_even_when_in_same_packet(invalid):
+def test_wire_schema_rejects_other_evidence_even_when_in_same_packet(
+    invalid: str,
+) -> None:
     request, packet, raw = _case()
     assert scope_checked_votes(request.validate(raw), packet)["price"][
         "evidence_ids"
@@ -64,7 +67,7 @@ def test_wire_schema_rejects_other_evidence_even_when_in_same_packet(invalid):
         request.validate(raw)
 
 
-def test_duplicate_needs_matching_evidence_and_a_surviving_copy():
+def test_duplicate_needs_matching_evidence_and_a_surviving_copy() -> None:
     request, packet, raw = _case()
     vote = raw["decisions"]["summary"]
     vote.update(action="omit", reason="duplicate", duplicate_of="body")
@@ -81,7 +84,7 @@ def test_duplicate_needs_matching_evidence_and_a_surviving_copy():
         scope_checked_votes(request.validate(raw), packet)
 
 
-def test_edition_unit_and_evidence_coverage_are_checked_separately():
+def test_edition_unit_and_evidence_coverage_are_checked_separately() -> None:
     request, packet, raw = _case()
     different = {**raw, "edition_sha256": "0" * 64}
     with pytest.raises(ValueError, match="edition"):
