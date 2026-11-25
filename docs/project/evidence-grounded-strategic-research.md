@@ -5304,8 +5304,18 @@ one source turn and one simulated transfer. A second request while the transfer
 was unconfirmed did not dispatch again. The reopened chart and summary matched
 independently derived values, including a missing price. Cross-account access
 and missing CSRF were rejected. Expiry cleared the normalized bytes, and the
-original report, product counts and cost ledger stayed intact. The hosted
-Stardew Valley chart pilot still requires its own grant and readback.
+original report, product counts and cost ledger stayed intact.
+
+On November 25, C selected the Stardew Valley baseline and its price chart in
+Edge. One ITAD request returned 2,319 bytes. After refreshing the library, C
+reopened the saved result and inspected both charts and their source references.
+Both US Steam Windows snapshots contained ten observations, no missing prices,
+a USD 7.49–14.99 range and a most recent price of USD 14.99 on October 8.
+The collection times and rolling 365-day windows differed. The independent
+database read matched both displayed snapshot digests, the original report
+and analysis, and one finished source request. Product and model counts and
+both account and shared cost balances matched the preflight. This pilot used
+a single chart grant. The price-summary path has isolated coverage.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an

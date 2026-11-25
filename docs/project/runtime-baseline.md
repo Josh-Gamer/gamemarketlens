@@ -4,7 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 25, 10:34 UTC.** SC76 (`r6qf0107`) is active. CI1040 passed for
+**November 25, 15:23 UTC.** On SC76, CI1042 passed for `9e36ec69` and Render
+automatically deployed it as `dep-dc3cf78jo6nc73eiju0g`. Readiness returned
+HTTP 204. C used the single-report Stardew Valley chart allowance once. The
+saved snapshot expires by December 2 at 15:19 UTC, subject to earlier source
+expiry or deletion of the original. The [hosted readback](evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation)
+records the new version and the budget checks.
+
+**November 25, 10:34 UTC.** SC76 (`r6qf0107`) became active. CI1040 passed for
 `b9cccf24` and Render automatically deployed it as `dep-dc3b6fu0tbcc73d3kqpg`.
 The maintenance transaction installed the SC75 price-refresh schema and SC76.
 An independent connection verified the full catalog, the earlier closed study
