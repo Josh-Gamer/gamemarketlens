@@ -43,9 +43,11 @@ closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
 on both input lengths. The [paired full-report trial](docs/project/evidence-grounded-strategic-research.md#paired-full-report-trial)
 closed on SC74. The five-stage baseline produced all three editions. The
-candidate’s content review failed two per-unit citation checks and recommended
-omitting 13 observations that matched their sources. Keep five stages for
-production. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+six-stage candidate stopped at content review. Its end-to-end quality remains
+undetermined. Five stages remain in production. The approved targeted follow-up
+reuses the same synthetic report and completed work. The paired trial record
+includes isolated receipt replay, restart and three-ledger checks. Hosted
+follow-up quality and costs are pending. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

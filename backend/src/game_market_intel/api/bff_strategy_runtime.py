@@ -28,6 +28,7 @@ class BffStrategyRuntime:
     market_versions: OwnedMarketVersions | None = None
     quality_study: OwnedQualityStudy | None = None
     paired_report: PairedReportStudy | None = None
+    paired_followup: PairedReportStudy | None = None
 
     def execute(
         self,

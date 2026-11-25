@@ -25,6 +25,7 @@ class Parent(BaseModel):
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
+    next_ordinal: int | None = Field(default=None, ge=2, le=8)
 
 
 class History(BaseModel):
@@ -38,12 +39,20 @@ class History(BaseModel):
 
 
 class PairedReportLedger(PostgresqlQualityStudy):
+    claim_statement = (
+        "SELECT gmi.paired_report_claim(:owner,:op,:hash,:lineage,:ticket)"
+    )
+    receipt_statement = (
+        "SELECT gmi.paired_report_receipt(:owner,:op,CAST(:obs AS jsonb),"
+        "CAST(:billing AS jsonb),:verdict,:parsed)"
+    )
+
     def _invoke(
         self, node: Node, digest: str | None, lineage: str | None, ticket: UUID | None
     ) -> str:
         self._active()
         result = self._session.scalar(
-            text("SELECT gmi.paired_report_claim(:owner,:op,:hash,:lineage,:ticket)"),
+            text(self.claim_statement),
             {
                 "owner": self._owner,
                 "op": node.operation,
@@ -70,6 +79,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
         billing: dict[str, Any] | None,
         verdict: str | None,
         parsed: str | None,
+        next_ordinal: int | None = None,
     ) -> None:
         self._active()
         binding = obs.binding
@@ -82,10 +92,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
             status=obs.status,
         )
         committed = self._session.scalar(
-            text(
-                "SELECT gmi.paired_report_receipt(:owner,:op,CAST(:obs AS "
-                "jsonb),CAST(:billing AS jsonb),:verdict,:parsed)"
-            ),
+            text(self.receipt_statement),
             dict(
                 owner=self._owner,
                 op=binding.operation_id,
@@ -95,7 +102,18 @@ class PairedReportLedger(PostgresqlQualityStudy):
                 else None,
                 verdict=verdict,
                 parsed=parsed,
+                next_ordinal=next_ordinal,
             ),
         )
         if type(committed) is not bool:
-            raise ValueError("Unconfirmed paired study accounting.")
+            raise ValueError("Unconfirmed study receipt.")
+
+
+class FollowupLedger(PairedReportLedger):
+    claim_statement = (
+        "SELECT gmi.paired_followup_claim(:owner,:op,:hash,:lineage,:ticket)"
+    )
+    receipt_statement = (
+        "SELECT gmi.paired_followup_receipt(:owner,:op,CAST(:obs AS jsonb),"
+        "CAST(:billing AS jsonb),:verdict,:parsed,CAST(:next_ordinal AS smallint))"
+    )

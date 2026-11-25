@@ -38,6 +38,7 @@ from game_market_intel.services.quality_study import _submit
 from game_market_intel.storage.postgresql.paired_report_ledger import (
     History,
     PairedReportLedger,
+    Parent,
 )
 
 type ReportData = dict[str, Any]
@@ -47,6 +48,8 @@ type Flow = Generator[Awaiting, Answer, tuple[ReportData, ReportData]]
 class TrialTransaction(Protocol):
     @property
     def paired_report(self) -> PairedReportLedger: ...
+    @property
+    def paired_followup(self) -> PairedReportLedger: ...
     def commit(self) -> None: ...
 
 
@@ -99,7 +102,7 @@ def outcome(current: Awaiting, upcoming: Awaiting | None) -> str:
 
 
 def advance(
-    flow: Flow, request: Awaiting, a: Answer
+    flow: Flow, request: Awaiting, a: Answer, *, followup: bool = False
 ) -> tuple[str, Awaiting | None, dict[str, Any]]:
     try:
         following = flow.send(a)
@@ -107,10 +110,17 @@ def advance(
         editions, proof = done.value
         return "usable", None, dict(editions=editions, review=proof)
     # Any branch change comes from the checked provider decision.
-    return outcome(request, following), following, {}
+    return ("usable" if followup else outcome(request, following)), following, {}
 
 
 class PairedReportStudy:
+    nodes: tuple[Node, ...] = NODES
+    followup = False
+
+    @staticmethod
+    def ledger(tx: TrialTransaction) -> PairedReportLedger:
+        return tx.paired_report
+
     def __init__(
         self,
         factory: Callable[[UUID], AbstractContextManager[TrialTransaction]],
@@ -121,7 +131,7 @@ class PairedReportStudy:
         # One fixed synthetic study. A process restart falls back to the original
         # response ID.
         self._lock = Lock()
-        self._answers: dict[tuple[UUID, str, str], Answer] = {}
+        self._answers: dict[tuple[UUID, str, str, str], Answer] = {}
 
     def run(
         self,
@@ -130,13 +140,14 @@ class PairedReportStudy:
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if not 1 <= ordinal <= len(NODES):
+        if not 1 <= ordinal <= len(self.nodes):
             raise ValueError("Unknown study node.")
-        node = NODES[ordinal - 1]
+        node = self.nodes[ordinal - 1]
         authorize()
         with self.factory(owner) as tx:
-            history = tx.paired_report.history(node)
-            policy = tx.paired_report.policy()
+            ledger = self.ledger(tx)
+            history = ledger.history(node)
+            policy = ledger.policy()
         if history.owner != owner:
             raise ValueError("Different study owner.")
         if history.deadline <= datetime.now(UTC) or (
@@ -171,7 +182,7 @@ class PairedReportStudy:
             cost.check_request("synthesis", wire)
             authorize()
             with self.factory(owner) as tx:
-                claim = tx.paired_report.reserve(
+                claim = self.ledger(tx).reserve(
                     node, p.fingerprint, history.lineage, None
                 )
                 tx.commit()
@@ -185,7 +196,7 @@ class PairedReportStudy:
             if claim.state == "reserved" and ticket is not None:
                 authorize()
                 with self.factory(owner) as tx:
-                    permit = tx.paired_report.reserve(
+                    permit = self.ledger(tx).reserve(
                         node, p.fingerprint, history.lineage, ticket
                     )
                     tx.commit()
@@ -197,7 +208,7 @@ class PairedReportStudy:
                 raw = _submit(client, wire, min(30.0, remaining), node.operation)
             elif claim.state in {"settled", "bound"} and claim.response_id is not None:
                 raw = self._retrieve(
-                    lookup, node, claim.response_id, history, authorize
+                    lookup, node, claim.response_id, history.deadline, authorize
                 )
             else:
                 return {**common, "state": claim.state}
@@ -207,7 +218,7 @@ class PairedReportStudy:
             if not isinstance(raw, dict) or obs is None:
                 return {**common, "state": "unattributed_response"}
             with self.factory(owner) as tx:
-                tx.paired_report.finish(obs, None, None, None)
+                self.ledger(tx).finish(obs, None, None, None)
                 tx.commit()
             if not obs.terminal:
                 return {**common, "state": "bound", "provider_status": obs.status}
@@ -222,7 +233,9 @@ class PairedReportStudy:
             checked: Answer | None
             try:
                 checked = Answer(p.fingerprint, obs.response_id, answer_text(raw))
-                verdict, nxt, result = advance(flow, req, checked)
+                verdict, nxt, result = advance(
+                    flow, req, checked, followup=self.followup
+                )
                 parsed = canonical_sha256(checked.value)
             except (
                 ValueError,
@@ -237,16 +250,19 @@ class PairedReportStudy:
                 verdict, nxt = "invalid", None
                 parsed = canonical_sha256([obs.status, obs.response_sha256, "unusable"])
             with self.factory(owner) as tx:
-                tx.paired_report.finish(
+                self.ledger(tx).finish(
                     obs,
                     {k: raw[k] for k in ("model", "service_tier", "usage")},
                     verdict,
                     parsed,
+                    nxt.ordinal if self.followup and nxt else None,
                 )
                 tx.commit()
             if checked is not None:
                 with self._lock:
-                    self._answers[node.operation, obs.response_id, parsed] = checked
+                    self._answers[
+                        node.operation, obs.response_id, obs.response_sha256, parsed
+                    ] = checked
             authorize()
             return {
                 **common,
@@ -267,11 +283,11 @@ class PairedReportStudy:
         lookup: OpenAIResponseLookup,
         node: Node,
         rid: str,
-        history: History,
+        deadline: datetime,
         authorize: Callable[[], None],
     ) -> object:
         authorize()
-        remaining = (history.deadline - datetime.now(UTC)).total_seconds()
+        remaining = (deadline - datetime.now(UTC)).total_seconds()
         if remaining <= 0:
             raise ValueError("Study expired.")
         return lookup.retrieve(
@@ -280,6 +296,52 @@ class PairedReportStudy:
             min(remaining, float(RECOVERY_HTTP_SECONDS)),
         )
 
+    def initial_flow(
+        self,
+        owner: UUID,
+        deadline: datetime,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+        editions: ReportData,
+    ) -> Flow:
+        fixed = material()
+        return process(
+            fixed.seed, fixed.captured, fixed.now, fixed.protocol, editions=editions
+        )
+
+    def receipt_answer(
+        self,
+        node: Node,
+        row: Parent,
+        deadline: datetime,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+    ) -> Answer:
+        if row.operation != node.operation:
+            raise ValueError("Mismatched predecessor operation.")
+        key = (node.operation, row.response, row.observation, row.parsed)
+        with self._lock:
+            cached = self._answers.get(key)
+        if cached is not None:
+            return cached
+        raw = self._retrieve(lookup, node, row.response, deadline, authorize)
+        observed = bound_observation(
+            binding(node, row.request), raw, response_id=row.response
+        )
+        if observed is None or observed.response_sha256 != row.observation:
+            raise ValueError("Study receipt differs.")
+        answer = Answer(row.request, row.response, answer_text(raw))
+        parsed = canonical_sha256(
+            [observed.status, observed.response_sha256, "unusable"]
+            if row.verdict == "invalid"
+            else answer.value
+        )
+        if parsed != row.parsed:
+            raise ValueError("Saved parsed study output differs.")
+        with self._lock:
+            self._answers[key] = answer
+        return answer
+
     def _restore(
         self,
         history: History,
@@ -287,13 +349,12 @@ class PairedReportStudy:
         authorize: Callable[[], None],
         editions: ReportData,
     ) -> tuple[Flow, Awaiting]:
-        fixed = material()
-        flow = process(
-            fixed.seed, fixed.captured, fixed.now, fixed.protocol, editions=editions
+        flow = self.initial_flow(
+            history.owner, history.deadline, lookup, authorize, editions
         )
         pending: Awaiting | None = next(flow)
         for row in history.parents:
-            node = NODES[row.ordinal - 1]
+            node = self.nodes[row.ordinal - 1]
             if (
                 row.verdict == "invalid"
                 or node.operation != row.operation
@@ -302,23 +363,14 @@ class PairedReportStudy:
                 or row.request != pending.packet.fingerprint
             ):
                 raise ValueError("Study predecessor differs.")
-            key = (node.operation, row.response, row.parsed)
-            with self._lock:
-                answer = self._answers.get(key)
-            if answer is None:
-                raw = self._retrieve(lookup, node, row.response, history, authorize)
-                observed = bound_observation(
-                    binding(node, row.request), raw, response_id=row.response
-                )
-                if observed is None or observed.response_sha256 != row.observation:
-                    raise ValueError("Study receipt differs.")
-                answer = Answer(row.request, row.response, answer_text(raw))
-                if canonical_sha256(answer.value) != row.parsed:
-                    raise ValueError("Saved parsed study output differs.")
-                with self._lock:
-                    self._answers[key] = answer
-            decision, pending, _ = advance(flow, pending, answer)
-            if decision != row.verdict:
+            answer = self.receipt_answer(node, row, history.deadline, lookup, authorize)
+            decision, pending, _ = advance(
+                flow, pending, answer, followup=self.followup
+            )
+            if decision != row.verdict or (
+                self.followup
+                and row.next_ordinal != (pending.ordinal if pending else None)
+            ):
                 raise ValueError("Previously settled transition changed.")
         if pending is None:
             raise ValueError("Study finished.")

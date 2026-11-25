@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 88
+    assert len(profiles) == 90
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -28,6 +28,14 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     market = "gml-security-v72-market-differences"
     study = "gml-security-v73-quality-study"
     paired = "gml-security-v74-paired-report-trial"
+    price = "gml-security-v75-price-refresh"
+    followup = "gml-security-v76-paired-followup"
+    assert application_capabilities(followup) == application_capabilities(price) | {
+        "paired_followup"
+    }
+    assert application_capabilities(price) == application_capabilities(paired) | {
+        "price_refresh"
+    }
     assert application_capabilities(paired) == application_capabilities(study) | {
         "paired_report"
     }
@@ -83,12 +91,25 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         market,
         study,
         paired,
+        price,
+        followup,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
         assert ("device_sessions" in selected) == (
             profile
-            in {device, historical, recovery, verified, refresh, market, study, paired}
+            in {
+                device,
+                historical,
+                recovery,
+                verified,
+                refresh,
+                market,
+                study,
+                paired,
+                price,
+                followup,
+            }
         )
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)

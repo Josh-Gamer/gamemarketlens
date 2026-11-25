@@ -26,8 +26,8 @@ from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[1-9]|1[0-9]|2[0-2])$")
-    experiment: Literal["paired"] | None = None
+    ordinal: str = Field(pattern=r"^(?:[0-9]|1[0-9]|2[0-2])$")
+    experiment: Literal["paired", "followup"] | None = None
     confirmation: str | None = Field(
         default=None,
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -48,7 +48,12 @@ async def quality_study_request(
     )
     try:
         command = StudyCommand.model_validate(body)
-        if command.experiment is None and int(command.ordinal) > 17:
+        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 8)}[
+            command.experiment
+        ]
+        if not first <= int(command.ordinal) <= last or (
+            command.ordinal == "0" and command.confirmation
+        ):
             raise common.RejectedRequest()
     except ValidationError:
         raise common.RejectedRequest() from None
@@ -60,14 +65,15 @@ async def quality_study_request(
             context = authorize_strategy(runtime, metadata, execute=True, activity=True)
             if isinstance(context, Response):
                 return context
+            strategy = runtime.strategy
+            if strategy is None:
+                return safe_report_error(403, "forbidden")
             service = (
-                None
-                if runtime.strategy is None
-                else (
-                    runtime.strategy.paired_report
-                    if command.experiment == "paired"
-                    else runtime.strategy.quality_study
-                )
+                strategy.paired_followup
+                if command.experiment == "followup"
+                else strategy.paired_report
+                if command.experiment == "paired"
+                else strategy.quality_study
             )
             if (
                 service is None

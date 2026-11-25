@@ -42,6 +42,8 @@ ApplicationCapability = Literal[
     "market_versions",
     "quality_study",
     "paired_report",
+    "price_refresh",
+    "paired_followup",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -135,6 +137,8 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v72-market-differences", ("market_versions",)),
     ("gml-security-v73-quality-study", ("quality_study",)),
     ("gml-security-v74-paired-report-trial", ("paired_report",)),
+    ("gml-security-v75-price-refresh", ("price_refresh",)),
+    ("gml-security-v76-paired-followup", ("paired_followup",)),
 )
 
 

@@ -75,7 +75,15 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v74-paired-report-trial":
+    if profile == "gml-security-v76-paired-followup":
+        from game_market_intel.storage.postgresql import paired_followup_catalog
+
+        paired_followup_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v75-price-refresh":
+        from game_market_intel.storage.postgresql import price_refresh_catalog
+
+        price_refresh_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v74-paired-report-trial":
         from game_market_intel.storage.postgresql import paired_report_catalog
 
         paired_report_catalog.admit_catalog(connection)

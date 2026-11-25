@@ -98,7 +98,10 @@ from game_market_intel.storage.postgresql.official_web_owned import (
 from game_market_intel.storage.postgresql.official_web_wait_repository import (
     PostgresqlOfficialWebWaitRepository,
 )
-from game_market_intel.storage.postgresql.paired_report_ledger import PairedReportLedger
+from game_market_intel.storage.postgresql.paired_report_ledger import (
+    FollowupLedger,
+    PairedReportLedger,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -621,8 +624,16 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def paired_followup(self) -> FollowupLedger:
+        return FollowupLedger(
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
+        )
+
+    @property
     def quality_study(self) -> PostgresqlQualityStudy:
-        """The separately closed 17-case trial."""
+        """The original 17-case trial."""
         return PostgresqlQualityStudy(
             self._terminal_session(),
             self._owner_user_id,

@@ -5523,17 +5523,73 @@ ID for the same underlying price fact instead of the original fact ID assigned
 to that observation. The complete review failed validation. The candidate
 produced no edition, revision or final reading review.
 
-The returned decisions recommended 16 omissions and three revisions. Thirteen
-of the proposed omissions were observations whose wording matched the supplied
-source statement verbatim. This loss of supported material matters even if
-the two reference errors are repaired. The earlier blinded date checks still
-support the value of a final language review on those specific cases.
+The six-stage candidate stopped at content review. Its end-to-end quality
+remains undetermined. The hosted response recorded actions and references for
+all 19 units. Its schema contained no reason field. The following judgments
+come from comparing the recorded decisions with the original input and the
+published baseline readings.
 
-Keep the existing five-stage production workflow. It delivered all three
-editions for USD 0.009008725 including the shared work. The candidate stopped
-before translation, so its full cost, latency and final reading quality remain
-unmeasured. The study took 470.768 seconds from first dispatch to last recorded
-settlement, including operator checks and polling. A single synthetic game
+| Proposed action | Evidence and reader impact |
+| --- | --- |
+| Omit 13 catalogue and store observations | Five executive-summary entries repeat a more specific chapter with the same text and references in each language. Combining those entries can keep one copy. Removing all 13 loses eight distinct observations covering release date, platforms, genre and release status, modes, themes, perspective and two attributed store descriptions. |
+| Omit two US offer records | The Steam and GOG observations came from different rows. Both preserve the provider's internally inconsistent price fields and an old observation time. Withholding an inferred discount or current price is justified. A dated, attributed observation can still be useful with the inconsistency disclosed. Neither recorded vote passed its reference check. |
+| Omit the positioning interpretation | The store descriptions and catalogue tags support the explicitly limited interpretation about positioning. Deleting it also removes a supported interpretation. The sources establish neither observed gameplay quality nor typical player experience. |
+| Revise three strategic items | The comparison supports common tags, the price history records observed changes, and the proposed price check is a recommendation. Review revisions against those scopes. A revision request alone does not establish a factual error. |
+
+The first offer listed `fact-9da7e5c41b99` and the second listed
+`fact-37dd5313fde4`. The review used their `e-0-` strategic counterparts.
+The input builder puts both sets in one evidence dictionary. The strategic
+entries identify the same underlying facts, source URL and row locators.
+Only the original fact IDs were eligible for the two observation decisions.
+Both original votes remain invalid. In an offline check, separate allowed
+references for each unit rejected both substitutions and the other shop's
+identifier while preserving valid strategic citations.
+
+The approved follow-up is limited to the same synthetic game and C account.
+Carry forward the unchanged extraction, synthesis, strategic draft and
+five-stage editions. Keep the old review and charges. The new candidate may
+use one targeted revision, one independent content recheck, up to three
+language calls for changed inputs and up to three independent final reviews.
+Reused wording must match its owner, source, language and protected anchors.
+End the sample after the final decisions. The three-hour window covers up to
+eight new calls and USD 1.959200 in cumulative reservations. C is the approved
+charging account. The follow-up has its own restricted accounting, separate
+operation IDs and an independently observed hold before each dispatch. The
+original trial remains closed. Source and image requests are zero.
+
+Score the content recheck against all 19 original units, including all eight
+distinct body observations. Keep the unit-to-chapter and unit-to-evidence
+bindings throughout revision. A supported item that contributes distinct
+information to its chapter should survive. An overstatement with a supported
+narrower reading is repairable. An omission for duplication must point to a
+retained counterpart. Score editions against the existing rubric and show
+both supported information lost and unsupported statements published per
+language, with denominators and item-level reasons. Keep structural failures,
+missing editions and unresolved judgments visible. An unavailable edition
+has no observed error rate.
+
+The follow-up's isolated PostgreSQL run restored the eight old receipt
+bindings. The normal service submitted all 19 items for independent review.
+With all three readings unchanged it used five simulated calls, skipped the
+three language calls, and recovered an already settled stage after restart
+without dispatching it again. Independent account, site and UTC-day reads
+matched before dispatch and after settlement. A second ledger run skipped
+one language, checked seven reservations and receipts, and rejected an old
+receipt, a foreign account, an incorrect root, the skipped stage and a
+closed-window reopen. The original ledger rows remained identical. These
+runs measured no hosted quality or expenditure.
+
+The migration rehearsal added one private table and three restricted
+functions after the price-refresh schema. It verified rollback, commit and
+an independent catalog read. Installing the schemas alone opens neither
+the price pilot nor the follow-up study. The hosted operator must bind the
+first request to its exact digest before opening the trial.
+
+Production uses five stages. The baseline delivered all three editions for
+USD 0.009008725 including the shared work. The six-stage candidate has no
+measured end-to-end cost, latency or reading result yet. The original study
+took 470.768 seconds from first dispatch to last recorded settlement,
+including operator checks and polling. A single synthetic game
 supports this deployment decision but cannot establish a general ranking.
 The next comparison of Python and LangGraph maintenance awaits a real change
 to the selected workflow.

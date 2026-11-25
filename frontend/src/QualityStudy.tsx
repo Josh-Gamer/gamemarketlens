@@ -1,12 +1,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { AccountSession } from "./accountSession";
-import { pairedOutcome } from "./pairedStudyOutcome";
+import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 
 const copy = {
   en: {
-    pairedTitle: "Paired report trial", pairedOrdinal: "Stage (1–22)", title: "Blinded review",
+    followupTitle: "Report review follow-up", followupOrdinal: "Review stage (1–8)", preview: "Check original receipts", prepared: "Original receipts verified.",
+    title: "Blinded review", pairedTitle: "Paired report trial", pairedOrdinal: "Stage (1–22)",
     ordinal: "Case (1–17)", proof: "Reservation confirmation",
     reserve: "Reserve or retrieve this case", send: "Submit confirmed case", busy: "Checking…",
     unavailable: "The outcome could not be confirmed. Check the ledger before continuing.",
@@ -18,7 +19,8 @@ const copy = {
     unresolved: "Dispatch, receipt or usage is unresolved. Check the ledger before continuing.",
   },
   "zh-CN": {
-    pairedTitle: "报告配对试验", pairedOrdinal: "阶段编号（1–22）", title: "质量盲审",
+    followupTitle: "报告内容补审", followupOrdinal: "补审阶段（1–8）", preview: "核对原批次回执", prepared: "已核对原批次回执。",
+    title: "质量盲审", pairedTitle: "报告配对试验", pairedOrdinal: "阶段编号（1–22）",
     ordinal: "样本编号（1–17）", proof: "预留确认码",
     reserve: "预留或查询本样本", send: "提交已确认的样本", busy: "正在核对…",
     unavailable: "暂时无法确认结果。请核对账本后再继续。",
@@ -28,7 +30,8 @@ const copy = {
     closed: "试验窗口已关闭。", unresolved: "派发、回执或用量尚待核实。请先核对账本。",
   },
   "zh-TW": {
-    pairedTitle: "報告配對試驗", pairedOrdinal: "階段編號（1–22）", title: "品質盲審",
+    followupTitle: "報告內容補審", followupOrdinal: "補審階段（1–8）", preview: "核對原批次回執", prepared: "已核對原批次回執。",
+    title: "品質盲審", pairedTitle: "報告配對試驗", pairedOrdinal: "階段編號（1–22）",
     ordinal: "樣本編號（1–17）", proof: "預留確認碼",
     reserve: "預留或查詢本樣本", send: "提交已確認的樣本", busy: "正在核對…",
     unavailable: "暫時無法確認結果。請核對帳本後再繼續。",
@@ -39,7 +42,7 @@ const copy = {
   },
 };
 
-type StudyStatus = "reserved" | "bound" | "settled" | "invalid" | "closed" | "unresolved";
+type StudyStatus = "prepared" | "reserved" | "bound" | "settled" | "invalid" | "closed" | "unresolved";
 interface Outcome { state: string; ordinal: number; operation: string }
 const digest = (value: unknown) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 function outcome(value: unknown): value is Outcome {
@@ -67,9 +70,9 @@ function outcome(value: unknown): value is Outcome {
     "unattributed_response", "usage_unknown"].includes(String(value.state));
 }
 
-export default function QualityStudy({ account, paired = false }: { account: AccountSession; paired?: boolean }) {
+export default function QualityStudy({ account, paired = false, followup = false }: { account: AccountSession; paired?: boolean; followup?: boolean }) {
   const t = copy[useWebsiteLanguage()];
-  const [ordinal, setOrdinal] = useState("1");
+  const [ordinal, setOrdinal] = useState(followup ? "0" : "1");
   const [confirmation, setConfirmation] = useState("");
   const [state, setState] = useState<StudyStatus | "unavailable" | null>(null);
   const [result, setResult] = useState("");
@@ -84,9 +87,11 @@ export default function QualityStudy({ account, paired = false }: { account: Acc
     setResult("");
     try {
       const permit = account.lease();
-      const body = { ordinal, ...(paired ? { experiment: "paired" } : {}), ...(dispatch ? { confirmation } : {}) };
+      const experiment = followup ? "followup" : paired ? "paired" : null;
+      const body = { ordinal, ...(experiment ? { experiment } : {}), ...(dispatch ? { confirmation } : {}) };
       setConfirmation("");
-      const reply = await account.transport.request(paired ? "pairedStudy" : "qualityStudy", envelopeGuard(paired ? pairedOutcome : outcome, HISTORY_ERRORS),
+      const guard = followup ? followupOutcome : paired ? pairedOutcome : outcome;
+      const reply = await account.transport.request(experiment ? "pairedStudy" : "qualityStudy", envelopeGuard(guard, HISTORY_ERRORS),
         permit, { body });
       if (!permit.current()) return;
       if (!reply.ok || reply.data.ordinal !== Number(ordinal)) {
@@ -95,10 +100,10 @@ export default function QualityStudy({ account, paired = false }: { account: Acc
         return;
       }
       const s = reply.data.state;
-      const invalid = paired && s === "settled" && "verdict" in reply.data && reply.data.verdict === "invalid";
-      const status = s === "reserved" || s === "bound" || s === "closed" || s === "settled" ? s : "unresolved";
+      const invalid = experiment && s === "settled" && "verdict" in reply.data && reply.data.verdict === "invalid";
+      const status = s === "prepared" || s === "reserved" || s === "bound" || s === "closed" || s === "settled" ? s : "unresolved";
       setState(invalid ? "invalid" : status);
-      if (s === "settled") setResult(JSON.stringify(reply.data, null, 2));
+      if (s === "settled" || s === "prepared") setResult(JSON.stringify(reply.data, null, 2));
     } catch {
       setState("unavailable");
     } finally {
@@ -106,14 +111,14 @@ export default function QualityStudy({ account, paired = false }: { account: Acc
       setBusy(false);
     }
   }
-  const title = paired ? t.pairedTitle : t.title;
+  const title = followup ? t.followupTitle : paired ? t.pairedTitle : t.title;
   return <section aria-label={title}>
     <h2>{title}</h2>
     <form onSubmit={e => void run(e, false)}>
-      <label>{paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
+      <label>{followup ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
         setOrdinal(e.target.value); setState(null); setResult(""); setConfirmation("");
-      }}>{Array.from({ length: paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
-      <button type="submit" disabled={busy}>{t.reserve}</button>
+      }}>{followup && <option value="0">{t.preview}</option>}{Array.from({ length: followup ? 8 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+      <button type="submit" disabled={busy}>{ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

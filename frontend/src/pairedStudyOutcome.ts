@@ -11,8 +11,19 @@ function edition(value: unknown, language: string) {
       u.fact_ids.every(ref => typeof ref === "string" && ref.length <= 160));
 }
 export function pairedOutcome(value: unknown): value is PairedStatus {
+  return checkPaired(value, false);
+}
+
+export function followupOutcome(value: unknown): value is PairedStatus {
+  if (!record(value) || !uuid(value.operation)) return false;
+  if (value.ordinal === 0) return value.state === "prepared" && hash(value.request_sha256) && hash(value.parent_sha256);
+  return checkPaired(value, true);
+}
+
+function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
+  const limit = followup ? 8 : 22;
   if (!record(value) || !uuid(value.operation) || typeof value.ordinal !== "number" ||
-      !Number.isInteger(value.ordinal) || value.ordinal < 1 || value.ordinal > 22) return false;
+      !Number.isInteger(value.ordinal) || value.ordinal < 1 || value.ordinal > limit) return false;
   if (value.state === "closed") return true;
   if (!hash(value.request_sha256)) return false;
   if (value.state !== "settled") return ["reserved", "bound", "already_invoked",
@@ -23,7 +34,7 @@ export function pairedOutcome(value: unknown): value is PairedStatus {
       value.actual_nano_usd < 0 || value.actual_nano_usd > 255_076_000) return false;
   if (value.next_ordinal !== null) {
     return value.verdict !== "invalid" && !("partial_editions" in value) && typeof value.next_ordinal === "number" && Number.isInteger(value.next_ordinal) &&
-      value.ordinal < value.next_ordinal && value.next_ordinal <= 22 && !("editions" in value);
+      value.ordinal < value.next_ordinal && value.next_ordinal <= limit && !("editions" in value);
   }
   const partial = value.verdict === "invalid";
   const arms = partial ? value.partial_editions : value.editions;
@@ -31,7 +42,12 @@ export function pairedOutcome(value: unknown): value is PairedStatus {
   if (!partial && (!record(value.review) || "partial_editions" in value)) return false;
   if (!record(arms)) return false;
   if (partial && Object.keys(arms).length === 0) return true;
+  const noContent = followup && !partial && value.ordinal === 2 &&
+    record(value.review) && record(value.review.content_decisions) &&
+    Object.keys(value.review.content_decisions).length === 19 &&
+    Object.values(value.review.content_decisions).every(v => record(v) && (v.action === "omit" || v.action === "revise"));
   return ["baseline", "candidate"].every(arm => {
+    if (arm === "candidate" && noContent) return record(arms.candidate) && !Object.keys(arms.candidate).length;
     const versions = arms[arm];
     return record(versions) && Object.keys(versions).every(key => locales.some(lang => lang === key)) &&
       locales.every(lang => partial && !(lang in versions) || edition(versions[lang], lang));
