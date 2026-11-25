@@ -124,6 +124,7 @@ def admit_administration_principal(
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
         "gml-security-v73-quality-study",
+        "gml-security-v74-paired-report-trial",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -172,6 +173,7 @@ def admit_administration_principal(
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
         "gml-security-v73-quality-study",
+        "gml-security-v74-paired-report-trial",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -190,6 +192,7 @@ def admit_administration_principal(
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
         "gml-security-v73-quality-study",
+        "gml-security-v74-paired-report-trial",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

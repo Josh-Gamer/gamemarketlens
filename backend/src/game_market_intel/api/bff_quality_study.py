@@ -1,6 +1,7 @@
-"""Authenticated command for the approved 17-case study. No prompt input."""
+"""Run a fixed blinded case or the next node of the authorized paired study."""
 
 import hashlib
+from typing import Literal
 from uuid import UUID
 
 from fastapi import Request
@@ -25,7 +26,8 @@ from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[1-9]|1[0-7])$")
+    ordinal: str = Field(pattern=r"^(?:[1-9]|1[0-9]|2[0-2])$")
+    experiment: Literal["paired"] | None = None
     confirmation: str | None = Field(
         default=None,
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -39,10 +41,15 @@ async def quality_study_request(
     length: int | None,
 ) -> Response:
     body = await common.bounded_body(
-        request, length, mutation=True, fields=frozenset({"ordinal", "confirmation"})
+        request,
+        length,
+        mutation=True,
+        fields=frozenset({"ordinal", "confirmation", "experiment"}),
     )
     try:
         command = StudyCommand.model_validate(body)
+        if command.experiment is None and int(command.ordinal) > 17:
+            raise common.RejectedRequest()
     except ValidationError:
         raise common.RejectedRequest() from None
 
@@ -53,7 +60,15 @@ async def quality_study_request(
             context = authorize_strategy(runtime, metadata, execute=True, activity=True)
             if isinstance(context, Response):
                 return context
-            service = runtime.strategy.quality_study if runtime.strategy else None
+            service = (
+                None
+                if runtime.strategy is None
+                else (
+                    runtime.strategy.paired_report
+                    if command.experiment == "paired"
+                    else runtime.strategy.quality_study
+                )
+            )
             if (
                 service is None
                 or hashlib.sha256(str(context.user_id).encode()).hexdigest()

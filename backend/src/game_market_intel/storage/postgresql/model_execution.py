@@ -22,6 +22,9 @@ from game_market_intel.storage.postgresql.daily_product_admission import (
 from game_market_intel.storage.postgresql.market_version_schema import (
     CONTRACT as MARKET_VERSION_CONTRACT,
 )
+from game_market_intel.storage.postgresql.paired_report_schema import (
+    CONTRACT as PAIRED_REPORT_CONTRACT,
+)
 from game_market_intel.storage.postgresql.quality_study_schema import (
     CONTRACT as QUALITY_STUDY_CONTRACT,
 )
@@ -63,6 +66,7 @@ class PostgresqlModelExecutionRepository:
                 REQUEST_SITE_CONTRACT,
                 MARKET_VERSION_CONTRACT,
                 QUALITY_STUDY_CONTRACT,
+                PAIRED_REPORT_CONTRACT,
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

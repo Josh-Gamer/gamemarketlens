@@ -5460,9 +5460,38 @@ unsupported claim. Both asked for revision of a faithful review summary and
 suggested rewriting an unsupported price trend across incomparable markets.
 Both omitted two repairable claims about ownership and a planned release.
 Only the short run sent the overgeneralized player feedback for revision.
-The paired full-report trial must measure which sound findings survive
-revision and independent re-review in each language. The workflow choice
-remains open.
+The next comparison measures which sound findings reach the reader after
+revision and independent review.
+
+### Paired full-report trial
+
+Both arms use the same synthetic Clockwork Orchard source records and the
+same three model responses for extraction, report synthesis and strategic
+drafting. The five-stage baseline uses the existing strategic review and
+language presentation. The candidate reviews the content against its evidence,
+then independently reviews each English, Simplified Chinese and Traditional
+Chinese edition. An eligible finding can be revised once at each review and
+must pass a separate check before inclusion. The trial records exclusions,
+unfinished stages and each available reading against the original evidence.
+
+C authorized one three-hour production window. The 14 unconditional calls
+carry a cumulative reservation ceiling of USD 3.425144. Conditional revisions
+and rechecks bring the ceiling to 22 calls and USD 5.384344. The operator
+independently checks each hold before dispatch and reconciles the receipt
+against account, shared and UTC-day totals after settlement. This fixture
+uses zero source or image requests. Product attempts and successful reports
+retain their existing meaning.
+
+In isolation, 16 revision combinations matched their call and cost ceilings.
+A valid review excluding every unit kept all three baseline editions and
+ended further calls. A review retaining only already localized strategy
+content also ended the fixed trial, recording where the two arms ceased
+to be comparable. On the 14-call path a fresh worker retrieved the original
+response IDs. All 14 simulated costs settled once, with no outstanding hold
+or increase in product attempts and successes. The SC74 migration rehearsal
+preserved the contents of 147 predecessor tables through rollback and
+commit. All three application roles and both password roles admitted the
+resulting catalog. The real full-report quality comparison remains open.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

@@ -185,8 +185,8 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}
-    {destination === "account" && ready && account && location.search === "?quality-study=1" &&
-      <QualityStudy key={epoch} account={account} />}
+    {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired"].includes(location.search) &&
+      <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} />}
     {destination === "methodology" && <MethodologyPage />}
     {destination === "not-found" && <NotFoundPage />}
     {destination === "administration" && account && <PrivateWorkspace label="Management center">

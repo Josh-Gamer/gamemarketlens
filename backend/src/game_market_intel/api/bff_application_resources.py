@@ -974,6 +974,13 @@ class BffApplicationResources:
                     )
 
                     quality_study = OwnedQualityStudy(strategy_uow, strategy_client)
+                paired_report = None
+                if len(profiles) == 1 and "paired_report" in capabilities:
+                    from game_market_intel.services.paired_report_study import (
+                        PairedReportStudy,
+                    )
+
+                    paired_report = PairedReportStudy(strategy_uow, strategy_client)
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
                         strategy_uow,
@@ -987,6 +994,7 @@ class BffApplicationResources:
                     commercial,
                     market_versions,
                     quality_study,
+                    paired_report,
                 )
             products = None
             if self._daily_product_schema:

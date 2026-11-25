@@ -255,4 +255,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
         "gml-security-v73-quality-study",
+        "gml-security-v74-paired-report-trial",
     }

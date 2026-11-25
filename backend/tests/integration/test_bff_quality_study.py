@@ -40,6 +40,7 @@ def test_study_requires_account_csrf_and_fixed_command(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     study = Mock()
+    paired = Mock()
     endpoint = "/api/v1/quality-study"
 
     class Memory(ReportMemory):
@@ -48,7 +49,9 @@ def test_study_requires_account_csrf_and_fixed_command(
         ) -> BffReportHistoryRuntime:
             return await super().build(
                 transport,
-                strategy=BffStrategyRuntime(Mock(), Mock(), quality_study=study),
+                strategy=BffStrategyRuntime(
+                    Mock(), Mock(), quality_study=study, paired_report=paired
+                ),
                 **changes,
             )
 
@@ -62,6 +65,11 @@ def test_study_requires_account_csrf_and_fixed_command(
             assert (
                 await client.post(endpoint, json=body, headers=headers)
             ).status_code == 403
+            paired_body = {"ordinal": "22", "experiment": "paired"}
+            assert (
+                await client.post(endpoint, json=paired_body, headers=headers)
+            ).status_code == 403
+            paired.run.assert_not_called()
             monkeypatch.setattr(
                 bff_quality_study,
                 "OWNER_SHA256",
@@ -72,6 +80,8 @@ def test_study_requires_account_csrf_and_fixed_command(
             ).status_code == 403
             for invalid in (
                 {"ordinal": "18"},
+                {"ordinal": "23", "experiment": "paired"},
+                {**paired_body, "model": "arbitrary"},
                 {"ordinal": "1", "prompt": "new input"},
                 {"ordinal": "1", "confirmation": "invalid"},
             ):
@@ -86,5 +96,17 @@ def test_study_requires_account_csrf_and_fixed_command(
             assert result.json()["data"] == study.run.return_value
             study.run.assert_called_once()
             assert study.run.call_args.args[:3] == (owner, 1, None)
+            assert (
+                await client.post(endpoint, json=paired_body, headers=SAME_ORIGIN)
+            ).status_code == 403
+            paired.run.assert_not_called()
+            paired.run.return_value = {"ordinal": 22, "state": "reserved"}
+            result = await client.post(endpoint, json=paired_body, headers=headers)
+            assert result.status_code == 200
+            secure(result)
+            assert result.json()["data"] == paired.run.return_value
+            paired.run.assert_called_once()
+            assert paired.run.call_args.args[:3] == (owner, 22, None)
+            study.run.assert_called_once()
 
     asyncio.run(run())

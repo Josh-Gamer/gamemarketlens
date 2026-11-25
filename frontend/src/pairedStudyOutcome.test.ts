@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { pairedOutcome } from "./pairedStudyOutcome";
+
+const h = "a".repeat(64);
+const common = { ordinal: 20, operation: "00000000-0000-0000-0000-000000000001", request_sha256: h };
+const settled = { ...common, state: "settled", actual_nano_usd: 10200, provider_status: "completed",
+  parsed_sha256: h, response_sha256: h, next_ordinal: null };
+const edition = (language: string) => ({ language, edition_sha256: h, units: [] });
+const arm = { en: edition("en"), "zh-CN": edition("zh-CN"), "zh-TW": edition("zh-TW") };
+
+describe("paired trial outcomes", () => {
+  it("separates interim stages, final editions and partial evidence", () => {
+    expect(pairedOutcome({ ...common, state: "reserved" })).toBe(true);
+    expect(pairedOutcome({ ...settled, verdict: "revise", next_ordinal: 21 })).toBe(true);
+    expect(pairedOutcome({ ...settled, verdict: "invalid", next_ordinal: 21 })).toBe(false);
+    expect(pairedOutcome({ ...settled, verdict: "invalid", partial_editions: { baseline: arm, candidate: {} } })).toBe(true);
+    expect(pairedOutcome({ ...settled, verdict: "usable", review: {}, editions: { baseline: arm, candidate: arm } })).toBe(true);
+  });
+  it("rejects wrong language, excessive exposure and legacy receipt shape", () => {
+    expect(pairedOutcome({ ...settled, verdict: "usable", review: {},
+      editions: { baseline: arm, candidate: { ...arm, en: arm["zh-CN"] } } })).toBe(false);
+    expect(pairedOutcome({ ...settled, verdict: "usable", next_ordinal: 22, actual_nano_usd: 255076001 })).toBe(false);
+    expect(pairedOutcome({ ordinal: 20, operation: common.operation, state: "reserved" })).toBe(false);
+  });
+});

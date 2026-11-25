@@ -41,8 +41,9 @@ scope. Its hosted path and a comparison of two available hosted event reviews
 remain open. The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
-on both input lengths. The pending five/six-stage comparison must measure
-what reaches the reader after correction and re-review. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+on both input lengths. The [paired full-report trial](docs/project/evidence-grounded-strategic-research.md#paired-full-report-trial)
+has passed isolated branch and accounting checks. Production adoption,
+real paired readings and the workflow choice remain open. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

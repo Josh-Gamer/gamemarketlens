@@ -1,0 +1,101 @@
+"""Authenticated, fixed-graph financial transactions for C's paired experiment."""
+
+import json
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import text
+
+from game_market_intel.research_reports.model_execution import ModelExecutionObservation
+from game_market_intel.research_reports.quality_pair.graph import Node
+from game_market_intel.storage.postgresql.quality_study import (
+    PostgresqlQualityStudy,
+    StudyClaim,
+)
+
+
+class Parent(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    ordinal: int = Field(ge=1, le=22)
+    operation: UUID
+    request: str = Field(pattern=r"^[a-f0-9]{64}$")
+    response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
+    observation: str = Field(pattern=r"^[a-f0-9]{64}$")
+    parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
+    verdict: Literal["invalid", "usable", "revise", "patched"]
+
+
+class History(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    owner: UUID
+    deadline: datetime
+    stopped: bool
+    response_bound: bool
+    lineage: str = Field(pattern=r"^[a-f0-9]{64}$")
+    parents: tuple[Parent, ...] = Field(max_length=21)
+
+
+class PairedReportLedger(PostgresqlQualityStudy):
+    def _invoke(
+        self, node: Node, digest: str | None, lineage: str | None, ticket: UUID | None
+    ) -> str:
+        self._active()
+        result = self._session.scalar(
+            text("SELECT gmi.paired_report_claim(:owner,:op,:hash,:lineage,:ticket)"),
+            {
+                "owner": self._owner,
+                "op": node.operation,
+                "hash": digest,
+                "lineage": lineage,
+                "ticket": ticket,
+            },
+        )
+        return json.dumps(result, allow_nan=False)
+
+    def history(self, node: Node) -> History:
+        return History.model_validate_json(self._invoke(node, None, None, None))
+
+    def reserve(
+        self, node: Node, digest: str, lineage: str, ticket: UUID | None
+    ) -> StudyClaim:
+        return StudyClaim.model_validate_json(
+            self._invoke(node, digest, lineage, ticket)
+        )
+
+    def finish(
+        self,
+        obs: ModelExecutionObservation,
+        billing: dict[str, Any] | None,
+        verdict: str | None,
+        parsed: str | None,
+    ) -> None:
+        self._active()
+        binding = obs.binding
+        observed = dict(
+            operation=str(binding.operation_id),
+            model=binding.model,
+            request_sha256=binding.request_sha256,
+            response_id=obs.response_id,
+            response_sha256=obs.response_sha256,
+            status=obs.status,
+        )
+        committed = self._session.scalar(
+            text(
+                "SELECT gmi.paired_report_receipt(:owner,:op,CAST(:obs AS "
+                "jsonb),CAST(:billing AS jsonb),:verdict,:parsed)"
+            ),
+            dict(
+                owner=self._owner,
+                op=binding.operation_id,
+                obs=json.dumps(observed),
+                billing=json.dumps(billing, allow_nan=False)
+                if billing is not None
+                else None,
+                verdict=verdict,
+                parsed=parsed,
+            ),
+        )
+        if type(committed) is not bool:
+            raise ValueError("Unconfirmed paired study accounting.")

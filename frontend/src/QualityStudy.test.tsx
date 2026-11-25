@@ -11,7 +11,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("reserves separately, submits the confirmed case once and retrieves the same operation", async () => {
+it.each([false, true])("reserves, submits once and retrieves under the selected protocol (paired %s)", async paired => {
   const calls: unknown[] = [];
   const csrf = "c1.test." + "a".repeat(43);
   const id = "00000000-0000-0000-0000-000000000001";
@@ -28,17 +28,20 @@ it("reserves separately, submits the confirmed case once and retrieves the same 
     expect(String(input)).toBe("/api/v1/quality-study");
     expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
     calls.push(JSON.parse(String(init.body)));
-    const data = { ordinal: 1, operation: id };
+    const data = { ordinal: paired ? 19 : 1, operation: id, ...(paired ? { request_sha256: "a".repeat(64) } : {}) };
     if (calls.length === 1) return Promise.resolve(json({ ...data, state: "reserved" }));
     if (calls.length === 2) return Promise.resolve(json({ ...data, state: "bound", provider_status: "queued" }));
-    return Promise.resolve(json({ ...data, state: "settled", provider_status: "completed", review_status: "validated",
+    if (paired) return Promise.resolve(json({ ...data, state: "settled", provider_status: "completed",
+      verdict: "usable", actual_nano_usd: 19550, parsed_sha256: "c".repeat(64), response_sha256: "b".repeat(64), next_ordinal: 20 }));
+    return Promise.resolve(json({ ...data, state: "settled", review_status: "validated", provider_status: "completed",
       actual_nano_usd: 19550, edition_sha256: "a".repeat(64), response_sha256: "b".repeat(64),
       decisions: [{ unit_id: "u1", action: "revise" }] }));
   });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
   accounts.push(account);
   await account.check();
-  render(<QualityStudy account={account} />);
+  render(<QualityStudy account={account} paired={paired} />);
+  if (paired) fireEvent.change(screen.getByRole("combobox"), { target: { value: "19" } });
   expect(calls).toEqual([]);
   const check = screen.getByRole("button", { name: "Reserve or retrieve this case" });
   fireEvent.click(check);
@@ -50,6 +53,7 @@ it("reserves separately, submits the confirmed case once and retrieves the same 
   expect(screen.queryByDisplayValue(confirm)).not.toBeInTheDocument();
   fireEvent.click(check);
   expect(await screen.findByText("Receipt settled")).toBeInTheDocument();
-  expect(screen.getByText(/"unit_id": "u1"/)).toBeInTheDocument();
-  expect(calls).toEqual([{ ordinal: "1" }, { ordinal: "1", confirmation: confirm }, { ordinal: "1" }]);
+  expect(screen.getByText(paired ? /"next_ordinal": 20/ : /"unit_id": "u1"/)).toBeInTheDocument();
+  const body = paired ? { ordinal: "19", experiment: "paired" } : { ordinal: "1" };
+  expect(calls).toEqual([body, { ...body, confirmation: confirm }, body]);
 });
