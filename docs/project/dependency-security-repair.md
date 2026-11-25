@@ -22,10 +22,18 @@ platform-specific lock entries. PyPI supplied version-specific metadata for
 all 57 external distributions installed in the Windows worktree. None reported
 an active advisory. Only public package identifiers and versions were sent.
 
-All four offline Terraform locks pin the same Auth0 provider 1.56.0. Its
-tagged Go module matched the version-specific OSV query, which returned zero
-direct advisories. That query does not cover embedded Go dependencies. The
-build declaration allows Hatchling 1.x. PyPI reported no advisory for 1.33.0.
+All four offline Terraform fixtures pin Auth0 provider 1.56.0. The provider
+module itself returned zero advisories. A separate November 25 OSV inventory
+matched six of the 95 dependency versions declared in the tagged go.mod.
+The 22 matched records include aliases. Two gRPC advisories carry an explicit
+high severity rating. These fixtures run in an isolated local verifier. GML's
+CI and hosted report service do not load the provider. The installed native
+binary and the reachability of the affected functions remain unverified.
+[Tagged module manifest](https://proxy.golang.org/github.com/auth0/terraform-provider-auth0/@v/v1.56.0.mod)
+· [gRPC advisory](https://github.com/advisories/GHSA-2v4p-qf9q-27wj)
+· [gRPC advisory](https://github.com/advisories/GHSA-vp52-pcj8-j9qc)
+
+The build declaration allows Hatchling 1.x. PyPI reported no advisory for 1.33.0.
 The exact transient build environment and changes in upstream advisory data
 remain outside the installed Windows inventory.
 
