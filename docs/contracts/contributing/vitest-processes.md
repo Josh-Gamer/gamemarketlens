@@ -12,7 +12,7 @@ evidence-bound local-wait-budget exception.
 
 For an applicable frontend gate, the canonical commands from `frontend/` are
 `npm run typecheck`, `npm test -- --run` and `npm run build`. Focused commands
-remain task-specific. The checked-in Vitest 4.1.11 defaults retain pool,
+remain task-specific. The checked-in Vitest defaults retain pool,
 isolation, file parallelism, timeout, retry, reporter and assertions, without a
 worker cap. Do not reintroduce `--maxWorkers` without a reproducible regression
 and a separately approved tooling evaluation. This is a testing contract, not a

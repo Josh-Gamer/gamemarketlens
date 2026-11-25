@@ -1,12 +1,42 @@
 # Dependency security and workspace repair
 
-Role: implementation evidence and dated maintenance record.
-Observed: October9, 2026. This is a bounded dependency repair, not the final
-A–D security review or a claim that every vulnerability is known.
+This record tracks dated dependency findings and their verification.
+
+## November 25 review of the report and comparison dependencies
+
+The review started at pushed main `9e36ec69`. The approved Windows Setup
+ran in an independent worktree so the retained private connection process
+could continue using its original interpreter.
+
+| Surface | Version change | Applicability |
+| --- | --- | --- |
+| Pillow, production | 12.3.0 → 13.0.0 | The report image path decodes supplier bytes. The earlier version matched critical and high advisories. [PyPI version record](https://pypi.org/pypi/Pillow/13.0.0/json) |
+| certifi, production dependency graph | Minimum 2026.10.18, locally resolved 2026.11.20 | The previous 2026.7.22 trust bundle matched GHSA-6q48-6c7w-9gw2. Render configures an OS certificate bundle. The effective trust store can depend on the client. [Advisory](https://github.com/advisories/GHSA-6q48-6c7w-9gw2) |
+| opentelemetry-api, production dependency graph | 1.45.1 → minimum 1.45.2 within major version 1 | The earlier version matched a telemetry advisory. [Advisory](https://github.com/advisories/GHSA-mf5v-w3w3-f6cg) |
+| pypdf, PDF verification | 6.19.0 → 6.21.4 | The development reader matched high advisories. ReportLab produces the hosted PDF. [PyPI version record](https://pypi.org/pypi/pypdf/6.21.4/json) |
+| Vite and Vitest, frontend and extension | 7.3.6 → 7.3.7 and 4.1.11 → 4.1.12 | Vite runs during development and builds. Vitest and its mocker run in tests. Both locks retain their existing package names and registry integrity hashes for the new versions. [Vite version](https://registry.npmjs.org/vite/7.3.7) · [Vitest version](https://registry.npmjs.org/vitest/4.1.12) |
+
+On the updated manifests, npm's public advisory endpoint reported no affected
+versions across the 259 frontend and 144 extension package names, including
+platform-specific lock entries. PyPI supplied version-specific metadata for
+all 57 external distributions installed in the Windows worktree. None reported
+an active advisory. Only public package identifiers and versions were sent.
+
+All four offline Terraform locks pin the same Auth0 provider 1.56.0. Its
+tagged Go module matched the version-specific OSV query, which returned zero
+direct advisories. That query does not cover embedded Go dependencies. The
+build declaration allows Hatchling 1.x. PyPI reported no advisory for 1.33.0.
+The exact transient build environment and changes in upstream advisory data
+remain outside the installed Windows inventory.
+
+Setup completed, `pip check` passed, and 90 selected image/PDF backend cases
+passed. The frontend passed 11 comparison tests and its build, with a bundle
+size warning. The extension passed 13 capture, source and browser adapter tests,
+type checking and its build.
 
 ## Scope and authority
 
-The user approved dependency repair for the existing f83c checkout, the
+On October 9 the user approved dependency repair for the existing f83c checkout, the
 sekiro-source-binding checkout and the primary checkout. The independent
 codex/dependency-security-repair branch isolates the shared manifest changes.
 It was fast-forwarded from24c7e34 to verified pushed main114ea0f1; the intervening
