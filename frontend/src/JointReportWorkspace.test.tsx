@@ -51,6 +51,33 @@ function mount(children: React.ReactNode) {
   return account;
 }
 const value = jointFixture(), saved = jointDetail(value), id = saved.summary.report_id;
+
+it.each(["eligible", "unavailable"] as const)("checks a single saved report's price eligibility (%s) without dispatching", async availability => {
+  const priceRequests: unknown[] = [];
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(session()));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], active_count: 1, next_cursor: null, retention }));
+    expect(path).toBe(`/api/v1/reports/${id}/market-comparison`);
+    priceRequests.push(JSON.parse(String(init?.body)));
+    return Promise.resolve(json({ refresh: null, availability, versions: [], retry_at: null,
+      offer: availability === "eligible" ? "01234567-1234-4123-b123-123456789012" : null }));
+  });
+  mount(<RecentReportsWorkspace />);
+  fireEvent.click(await screen.findByText("Compare reports or update prices"));
+  fireEvent.change(screen.getByLabelText("Baseline report"), { target: { value: id } });
+  expect(screen.getByRole("button", { name: "View changes" })).toBeDisabled();
+  expect(priceRequests).toEqual([]);
+  fireEvent.click(await screen.findByRole("button", { name: "Check price update" }));
+  if (availability === "eligible") {
+    expect(await screen.findByRole("button", { name: "Request one price update" })).toBeEnabled();
+  } else {
+    expect(await screen.findByText("No price update is available for this selection.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Request one price update" })).toBeNull();
+  }
+  expect(priceRequests).toEqual([{ action: "price_refresh_status", scope: "analysis", library: "versions" }]);
+});
+
 const identity: JointIdentity = {
   operation: "joint_game_identity_manifest", selection: { igdb_id: 1950,
     selected_title: value.report.research_object.title, research_object_revision: 1 },

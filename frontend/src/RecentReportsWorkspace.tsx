@@ -467,7 +467,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     </section>}
 
     {kind === "protected" && active && !reportPage && !readerOpen && !loadingList && !deleting && listEnvelope?.data &&
-      (listEnvelope.data.nextCursor || comparableReports.length >= 2) &&
+      (listEnvelope.data.nextCursor || comparableReports.length > 0) &&
       <MarketComparison key={comparableReports.map(report => report.id).join("/")} reports={comparableReports} hasMore={Boolean(listEnvelope.data.nextCursor)} />}
     {listEnvelope?.data && (readerOpen || reports.length > 0) ? <div className={styles.layout}>
       <section aria-labelledby="recent-report-list-heading" className={styles.listPane} hidden={readerOpen && requestedReportId !== undefined}>

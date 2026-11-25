@@ -5337,8 +5337,14 @@ were unchanged. A worker restart recovered the original chart operation.
 Across two simulated allowance windows both saved charts reopened, including
 after ten intervening cancellations. Withdrawal denied further reads.
 The browser showed the next eligible time in English and both Chinese
-variants. The hosted acceptance for continuing use is one new price summary
-on an existing report.
+variants. On the first SC77 production check, B's library showed one joint
+report and hid the entire update panel. The list still required two reports to
+display the panel even though a price update accepts one baseline. The repaired
+list offers eligibility lookup with a single joint report. Comparison still
+requires two selections. Isolated tests cover both an offer and an unavailable
+baseline. B's saved Hollow Knight original has neither a completed strategy
+artifact nor a retained competition collection for that strategy. The remaining
+hosted success check needs a report with a permitted price history.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an
