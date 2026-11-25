@@ -5491,7 +5491,52 @@ response IDs. All 14 simulated costs settled once, with no outstanding hold
 or increase in product attempts and successes. The SC74 migration rehearsal
 preserved the contents of 147 predecessor tables through rollback and
 commit. All three application roles and both password roles admitted the
-resulting catalog. The real full-report quality comparison remains open.
+resulting catalog.
+
+On November 25 the hosted trial closed after eight responses. C, the shared
+ledger and the UTC day each recorded USD 0.011804025 in new spending. Every
+reservation was independently observed before dispatch. Every charge matched
+the original response and its usage. The trial ended with zero outstanding
+reservations and no change to product attempts or successful-report counts.
+There were no source or image requests.
+
+| Observed work | Calls | Settled USD | Dispatch to recorded settlement, summed |
+| --- | ---: | ---: | ---: |
+| Common extraction, synthesis and strategic draft | 3 | 0.004840025 | 89.198 s |
+| Five-stage strategic review and three language editions | 4 | 0.004168700 | 96.872 s |
+| Six-stage content review up to the stopping point | 1 | 0.002795300 | 56.972 s |
+
+The five-stage path produced 19 readings in each of English, Simplified Chinese
+and Traditional Chinese. All 19 unit IDs per edition resolved to supplied
+evidence. The readings kept the release date, US offer currency, stale-price
+warning and limits on the competitor comparison. Five pairs per language
+repeated the same visible text and references in the per-claim projection.
+The two shop offers had separate source identities. These counts describe
+the trial editions. They do not measure repetition in the website layout.
+
+For the six-stage candidate, the supplier completed its first content review
+with 3,167 output tokens of the allowed 8,192. The original response metadata
+matched the operation and request hash. The edition digest matched and each of
+the 19 units had exactly one decision. Seventeen decisions used only references
+allowed for their unit. The two US offer decisions cited the strategic evidence
+ID for the same underlying price fact instead of the original fact ID assigned
+to that observation. The complete review failed validation. The candidate
+produced no edition, revision or final reading review.
+
+The returned decisions recommended 16 omissions and three revisions. Thirteen
+of the proposed omissions were observations whose wording matched the supplied
+source statement verbatim. This loss of supported material matters even if
+the two reference errors are repaired. The earlier blinded date checks still
+support the value of a final language review on those specific cases.
+
+Keep the existing five-stage production workflow. It delivered all three
+editions for USD 0.009008725 including the shared work. The candidate stopped
+before translation, so its full cost, latency and final reading quality remain
+unmeasured. The study took 470.768 seconds from first dispatch to last recorded
+settlement, including operator checks and polling. A single synthetic game
+supports this deployment decision but cannot establish a general ranking.
+The next comparison of Python and LangGraph maintenance awaits a real change
+to the selected workflow.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

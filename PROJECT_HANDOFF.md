@@ -42,8 +42,10 @@ remain open. The [reviewer study](docs/project/evidence-grounded-strategic-resea
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
 on both input lengths. The [paired full-report trial](docs/project/evidence-grounded-strategic-research.md#paired-full-report-trial)
-has passed isolated branch and accounting checks. Production adoption,
-real paired readings and the workflow choice remain open. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+closed on SC74. The five-stage baseline produced all three editions. The
+candidate’s content review failed two per-unit citation checks and recommended
+omitting 13 observations that matched their sources. Keep five stages for
+production. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,

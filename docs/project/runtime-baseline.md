@@ -4,7 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 25, 05:19 UTC.** SC73 (`r6qr0104`) is active. CI1035 passed for
+**November 25, 07:41 UTC.** SC74 (`r6qp0105`) is active. CI1037 passed for
+`efd9da41`. Automatic deployment `dep-dc38ol8ae00c738hd730` went live
+before maintenance. The resumed service `dep-dc38s3gu01pc73due670` returned
+HTTP 204. An independent connection verified the full catalog and unchanged
+digests for 117 readable predecessor tables. Row permissions excluded 30.
+The 17 earlier settled study records also matched before and after migration.
+Queue revision 118 restored acceptance and claiming with the original limits.
+The [paired report trial](evidence-grounded-strategic-research.md#paired-full-report-trial)
+is closed. After settlement, shared spending was USD 1.031385755, existing held
+risk was USD 0.072, conservative spending was USD 0.080 and active executions
+were zero.
+
+**November 25, 05:19 UTC.** SC73 (`r6qr0104`) was adopted. CI1035 passed for
 `903da88d`. Render restored the original service as `dep-dc36qdgm7kps73dc9u90`
 and readiness returned HTTP 204. A separate connection verified the catalog
 and unchanged digests for 116 readable tables. Row permissions excluded 30.
