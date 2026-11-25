@@ -19,8 +19,15 @@ could continue using its original interpreter.
 On the updated manifests, npm's public advisory endpoint reported no affected
 versions across the 259 frontend and 144 extension package names, including
 platform-specific lock entries. PyPI supplied version-specific metadata for
-all 57 external distributions installed in the Windows worktree. None reported
-an active advisory. Only public package identifiers and versions were sent.
+all 57 external distributions installed in the Windows worktree. Each registry
+record returned an empty advisory list.
+
+At deployed commit `797cf56d`, both Node lockfile hashes matched the reviewed
+files. All 38 external Python packages in Render's install summary and all 55
+in the Linux development install matched reviewed names and versions. The CI
+runtime install and Render listed identical packages. The registry checks
+sent only public package identifiers and versions. The base image and
+temporary build tools were outside the install comparison. [CI1044 install jobs](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45664322985)
 
 All four offline Terraform fixtures pin Auth0 provider 1.56.0. The provider
 module itself returned zero advisories. A separate November 25 OSV inventory

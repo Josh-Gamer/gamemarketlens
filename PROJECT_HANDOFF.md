@@ -38,10 +38,12 @@ are active. C saved a linked chart comparison, refreshed the library and
 reopened the same version. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
 records the SC72 startup failure and service recovery. C reopened the
 [hosted Stardew Valley price update](docs/project/evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation).
-The continuing library price-update policy and both scopes passed isolated
-quota, restart and saved-version checks. Production adoption and one hosted
-price summary are pending. A pair of hosted reports with available event
-reviews also remains to be verified.
+The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records adoption of continuing price updates. The price chart has hosted
+reader evidence. The outstanding price check is to request a summary from
+an eligible owner's library, reopen its saved version and independently match
+the source request, both snapshots and the fee ledger. A pair of hosted
+reports with available event reviews also remains to be verified.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims

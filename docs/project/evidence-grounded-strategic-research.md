@@ -5270,9 +5270,13 @@ outdated protected route inventories. The loading control now retains focus
 until the new page is committed. A Chrome keyboard check reached the twelfth
 report, and a delayed-response regression preserved an intentional move to
 the filter. Each affected route inventory checks the specific POST method.
-The hosted library displayed missing analysis and incomplete event coverage on
-existing reports. An event comparison with two available reviews, durable
-difference versions and selective refresh still require hosted verification.
+In the hosted library both the Celeste and OpenTTD pairs had one missing
+review and one with incomplete coverage. The Stardew Valley pair combined
+a result with no usable evidence and one with incomplete coverage. Neither
+Hollow Knight report had a saved review. The remaining hosted event check
+requires two available reviews for the same game and edition under one owner.
+The [linked version](#linked-difference-versions) and [price update](#requesting-a-fresh-library-price-observation)
+sections record the production checks for those paths.
 
 Paired offline checks on the Web and PDF saved readers held the original bytes
 fixed and removed an independently stored comparison. The target metrics

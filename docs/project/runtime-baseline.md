@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 25, 21:19 UTC.** SC77 (`r6fp0108`) and continuing library price
+updates are active. An independent read confirmed the policy enabled, with one
+of three rolling 24-hour places already used by the earlier chart and no pending
+updates. An eligible owner can use one place for either a chart or a summary.
+The [price update record](evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation)
+gives the source scope, retention and reader checks.
+
+[CI1044](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45664322985)
+passed for `797cf56d`. After migration the same commit resumed on Render as
+`dep-dc3kvgl6e07s73cpem2g` and readiness returned HTTP 204. The migration
+check matched digests for 121 readable predecessor tables containing 18,733
+rows. Row permissions excluded 30 other tables from that check. Queue revision
+122 restored admission and claiming. The shared fee ledger matched the
+preflight balances and had zero active executions.
+
 **November 25, 15:23 UTC.** On SC76, CI1042 passed for `9e36ec69` and Render
 automatically deployed it as `dep-dc3cf78jo6nc73eiju0g`. Readiness returned
 HTTP 204. C used the single-report Stardew Valley chart allowance once. The
