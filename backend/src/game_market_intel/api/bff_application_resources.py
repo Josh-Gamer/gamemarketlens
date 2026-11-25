@@ -1016,6 +1016,7 @@ class BffApplicationResources:
                         strategy_service,
                         self._source_gate,
                         price_expiry.changed,
+                        library_enabled="eligible_price_refresh" in capabilities,
                     )
                     if price_refresh is not None:
                         owned.own(price_refresh.aclose)

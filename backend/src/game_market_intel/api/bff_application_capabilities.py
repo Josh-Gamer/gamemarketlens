@@ -43,6 +43,7 @@ ApplicationCapability = Literal[
     "quality_study",
     "paired_report",
     "price_refresh",
+    "eligible_price_refresh",
     "paired_followup",
 ]
 
@@ -139,6 +140,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v74-paired-report-trial", ("paired_report",)),
     ("gml-security-v75-price-refresh", ("price_refresh",)),
     ("gml-security-v76-paired-followup", ("paired_followup",)),
+    ("gml-security-v77-eligible-price-refresh", ("eligible_price_refresh",)),
 )
 
 

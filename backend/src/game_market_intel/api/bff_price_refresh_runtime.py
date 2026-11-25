@@ -29,6 +29,8 @@ def build_price_refresh(
     strategy: OwnedStrategyService,
     gate: SourceAcquisitionGate,
     changed: Callable[[], None],
+    *,
+    library_enabled: bool,
 ) -> OwnedPriceRefresh | None:
     controlled = config.controlled_research
     if controlled is None or controlled.mode != "joint_trial":
@@ -59,4 +61,5 @@ def build_price_refresh(
         loop=asyncio.get_running_loop(),
         clock=factories.utc_clock,
         expiry_changed=changed,
+        library_enabled=library_enabled,
     )

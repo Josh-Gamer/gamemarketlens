@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.market_refresh import (
+    PriceRefreshLibrary,
     PriceRefreshRecord,
     PriceRefreshScope,
     PriceRefreshSelection,
@@ -36,7 +37,36 @@ class PostgresqlPriceRefresh:
             json.dumps(row, allow_nan=False)
         )
 
+    def library(
+        self,
+        report: str,
+        scope: PriceRefreshScope,
+        intent: Literal["status", "open", "request"],
+        operation: UUID | None,
+    ) -> PriceRefreshLibrary:
+        self._active()
+        row = self._session.scalar(
+            text("SELECT gmi.price_refresh_library(:owner,:report,:scope,:intent,:op)"),
+            {
+                "owner": self._owner,
+                "report": report,
+                "scope": scope,
+                "intent": intent,
+                "op": operation,
+            },
+        )
+        result = PriceRefreshLibrary.model_validate_json(
+            json.dumps(row, allow_nan=False)
+        )
+        if result.refresh and (
+            result.refresh.scope != scope
+            or (intent == "open" and result.refresh.operation != operation)
+        ):
+            raise ValueError("Price version binding differs.")
+        return result
+
     def read(self, operation: UUID) -> PriceRefreshRecord:
+        """Read only the owner's currently retained version."""
         self._active()
         row = self._session.scalar(
             text("SELECT gmi.price_refresh_read(:owner,:operation)"),

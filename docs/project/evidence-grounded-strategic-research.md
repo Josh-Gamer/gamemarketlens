@@ -5315,7 +5315,26 @@ The collection times and rolling 365-day windows differed. The independent
 database read matched both displayed snapshot digests, the original report
 and analysis, and one finished source request. Product and model counts and
 both account and shared cost balances matched the preflight. This pilot used
-a single chart grant. The price-summary path has isolated coverage.
+a single chart grant.
+
+The continuing use approved for SC77 covers a research-eligible owner who
+selects a saved report in the library. Chart and summary updates draw from
+the same rolling 24-hour allowance: one per account and three across the
+service. An update permits one US Steam/Windows/USD request, up to eight
+seconds, 1 MiB and 512 changes. A saved update expires within seven days,
+or earlier on withdrawal, source expiry or deletion of the original.
+Installing the migration leaves continuing use disabled until adoption.
+
+In the isolated migration rehearsal, the earlier chart consumed one place
+after upgrade and was readable after rollback. Concurrent submissions to
+the summary entry made one simulated ITAD request. Reopening returned the
+independently calculated prices and missing count; product and fee ledgers
+were unchanged. A worker restart recovered the original chart operation.
+Across two simulated allowance windows both saved charts reopened, including
+after ten intervening cancellations. Withdrawal denied further reads.
+The browser showed the next eligible time in English and both Chinese
+variants. The hosted acceptance for continuing use is one new price summary
+on an existing report.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an

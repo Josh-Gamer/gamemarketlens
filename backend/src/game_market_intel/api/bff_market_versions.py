@@ -1,10 +1,10 @@
 """Library commands for linked versions; compare/save/reopen never dispatch research."""
 
 from collections.abc import Callable
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, TypeAdapter
+from pydantic import Field, TypeAdapter, model_validator
 
 from game_market_intel.api.bff_strategy_runtime import BffStrategyRuntime
 from game_market_intel.research_reports.market_refresh import PriceRefreshScope
@@ -49,9 +49,21 @@ class Versions(Closed):
 
 
 class PriceUpdate(Closed):
-    action: Literal["price_refresh_status", "price_refresh_start"]
+    action: Literal["price_refresh_status", "price_refresh_start", "price_refresh_open"]
     baseline_id: ReportId
     scope: PriceRefreshScope
+    library: Literal["versions"] | None = None
+    operation: Annotated[UUID, Field(strict=False)] | None = None
+
+    @model_validator(mode="after")
+    def check_operation(self) -> Self:
+        if (
+            (self.action == "price_refresh_open" and self.operation is None)
+            or (self.action == "price_refresh_status" and self.operation is not None)
+            or (self.library is not None and self.action != "price_refresh_status")
+        ):
+            raise ValueError("Invalid price library selection.")
+        return self
 
 
 type MarketCommand = Annotated[
@@ -78,12 +90,18 @@ def market_result(
     if isinstance(command, PriceUpdate):
         start = command.action == "price_refresh_start"
         if runtime.price_refresh is None:
-            if start:
+            if start or command.operation is not None:
                 raise MarketVersionUnavailable()
             return {"refresh": None}
         check()
         return runtime.price_refresh.select(
-            owner, command.baseline_id, command.scope, start=start, check=check
+            owner,
+            command.baseline_id,
+            command.scope,
+            start=start,
+            check=check,
+            library=command.library == "versions" or command.operation is not None,
+            operation=command.operation,
         )
     if isinstance(command, Versions):
         if library is None:

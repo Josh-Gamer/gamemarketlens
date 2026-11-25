@@ -114,6 +114,7 @@ class PostgresqlResearchCostRepository:
             PAIRED_REPORT_CONTRACT,
             "gml-security-v75-price-refresh",
             "gml-security-v76-paired-followup",
+            "gml-security-v77-eligible-price-refresh",
         )
 
     def retain_root_input(

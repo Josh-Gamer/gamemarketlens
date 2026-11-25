@@ -36,6 +36,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         event_review_output_catalog,
         event_semantic_catalog,
         event_source_isolation_catalog,
+        formal_price_refresh_catalog,
         historical_search_catalog,
         market_version_catalog,
         model_followup_catalog,
@@ -67,7 +68,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == paired_followup_catalog.CONTRACT:
+    if profile == formal_price_refresh_catalog.CONTRACT:
+        formal_price_refresh_catalog.admit_catalog(connection)
+    elif profile == paired_followup_catalog.CONTRACT:
         paired_followup_catalog.admit_catalog(connection)
     elif profile == price_refresh_catalog.CONTRACT:
         price_refresh_catalog.admit_catalog(connection)

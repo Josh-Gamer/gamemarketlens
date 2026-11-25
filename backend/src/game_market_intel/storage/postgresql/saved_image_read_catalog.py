@@ -150,6 +150,7 @@ def install(connection: Connection) -> None:
         "gml-security-v74-paired-report-trial",
         "gml-security-v75-price-refresh",
         "gml-security-v76-paired-followup",
+        "gml-security-v77-eligible-price-refresh",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

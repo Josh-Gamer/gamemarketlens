@@ -52,11 +52,18 @@ class FixtureTransport extends BffTransport {
       const resultFor = (scope: unknown) => scope === "price_chart" ? chartComparisonFixture() :
         scope === "events" ? eventComparisonFixture() : priceComparisonFixture();
       const digest = (body.scope === "price_chart" ? "b" : body.scope === "events" ? "c" : "a").repeat(64);
-      if (body.action === "price_refresh_status" || body.action === "price_refresh_start") {
+      if (body.action === "price_refresh_status" || body.action === "price_refresh_start" || body.action === "price_refresh_open") {
+        const operation = priceRefreshFixture("saved").refresh.operation, observed = "2026-11-25T08:00:00Z";
+        const atLimit = new URLSearchParams(location.search).get("quota") === "full";
         if (options.id !== baselineId || body.scope !== "chart") data = { refresh: null };
-        else if (body.action === "price_refresh_start" && !startedPriceUpdate) {
-          startedPriceUpdate = true; data = priceRefreshFixture("sent_unconfirmed");
-        } else data = priceRefreshFixture(startedPriceUpdate ? "saved" : "offered");
+        else {
+          const firstStart = body.action === "price_refresh_start" && !atLimit && !startedPriceUpdate && body.operation === operation;
+          if (firstStart) startedPriceUpdate = true;
+          const limited = atLimit || startedPriceUpdate;
+          data = { refresh: startedPriceUpdate ? priceRefreshFixture(firstStart ? "sent_unconfirmed" : "saved").refresh : null,
+            availability: limited ? "limited" : "eligible", retry_at: limited ? "2026-11-26T08:00:00Z" : null,
+            offer: limited ? null : operation, versions: startedPriceUpdate ? [{ operation, observed_at: observed }] : [] };
+        }
       } else if (body.action === "versions") {
         const versions = [...savedMarket.values()].filter(row => row.baseline_id === options.id);
         data = { available: true, versions: versions.sort((a, b) => a.version_sha256.localeCompare(b.version_sha256)), next_after: null };

@@ -171,6 +171,7 @@ def password_catalog_snapshot(
         "gml-security-v74-paired-report-trial",
         "gml-security-v75-price-refresh",
         "gml-security-v76-paired-followup",
+        "gml-security-v77-eligible-price-refresh",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -525,7 +526,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v76-paired-followup":
+    if revision == "gml-security-v77-eligible-price-refresh":
+        from game_market_intel.storage.postgresql import formal_price_refresh_catalog
+
+        formal_price_refresh_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v76-paired-followup":
         from game_market_intel.storage.postgresql import paired_followup_catalog
 
         paired_followup_catalog.admit_catalog(connection)

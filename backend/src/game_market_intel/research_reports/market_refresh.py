@@ -2,8 +2,10 @@
 
 import json
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
+
+from pydantic import AwareDatetime, Field, model_validator
 
 from game_market_intel.research_reports.competition_bundle import (
     SubjectHistory,
@@ -52,7 +54,34 @@ class PriceRefreshSelection(Closed):
     version: Hash | None
 
 
+class PriceVersionReference(Closed):
+    operation: UUID
+    observed_at: AwareDatetime
+
+
+class PriceRefreshLibrary(Closed):
+    refresh: PriceRefreshSelection | None
+    availability: Literal[
+        "eligible", "limited", "disabled", "unavailable", "offer_expired"
+    ]
+    offer: UUID | None
+    retry_at: AwareDatetime | None
+    versions: Annotated[tuple[PriceVersionReference, ...], Field(max_length=9)]
+
+    @model_validator(mode="after")
+    def validate_listing(self) -> Self:
+        if (
+            (self.offer is not None) != (self.availability == "eligible")
+            or (self.retry_at is not None and self.availability != "limited")
+            or len({v.operation for v in self.versions}) != len(self.versions)
+        ):
+            raise ValueError("Price update availability is inconsistent.")
+        return self
+
+
 class PriceRefreshRecord(Closed):
+    """Private normalized inputs and receipts for one price update."""
+
     state: PriceRefreshState
     scope: PriceRefreshScope
     subject: str

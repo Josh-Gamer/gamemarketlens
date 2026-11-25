@@ -3,7 +3,7 @@ import { CompetitionHistory } from "./CompetitionReader";
 import Button from "./components/ui/button";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { LibraryTime } from "./presentation/ReportTime";
-import type { Reading, Refresh, RefreshScope } from "./priceRefreshWire";
+import type { PriceLibraryReply, Reading, RefreshScope } from "./priceRefreshWire";
 import { useReportWorkflow } from "./reportWorkflow";
 import { strategyText } from "./strategyReaderText";
 
@@ -62,39 +62,61 @@ export function LibraryPriceRefresh({ baseline, scope }: { baseline: string; sco
   const pending = useRef<AbortController | null>(null);
   const queryButton = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<"idle" | "busy" | "read" | "unknown">("idle");
-  const [row, setRow] = useState<Refresh | null>(null);
+  const [result, setResult] = useState<PriceLibraryReply | null>(null);
   useEffect(() => {
     const stop = () => { pending.current?.abort(); pending.current = null; };
-    const unregister = workflow.onInvalidation(() => { stop(); setRow(null); setStatus("idle"); });
+    const unregister = workflow.onInvalidation(() => { stop(); setResult(null); setStatus("idle"); });
     return () => { unregister(); stop(); };
   }, [workflow]);
-  async function perform(start: boolean) {
+  async function perform(action: "status" | "start" | "open", operation?: string) {
     if (pending.current || !workflow.current()) return;
-    // A new status replaces the start button; keep keyboard focus on its read action.
-    if (start) queryButton.current?.focus();
+    if (action !== "status") queryButton.current?.focus();
     const controller = new AbortController();
-    pending.current = controller; setStatus("busy"); setRow(null);
+    pending.current = controller; setStatus("busy"); setResult(null);
     const active = () => pending.current === controller && workflow.current();
     try {
-      const reply = await workflow.priceRefresh(baseline, scope, start, controller.signal);
-      if (active()) { setRow(reply.data?.refresh ?? null); setStatus(reply.data ? "read" : "unknown"); }
+      const reply = await workflow.priceRefresh(baseline, scope, action, controller.signal, operation);
+      if (!active()) return;
+      if (!reply.data || (action === "open" && reply.data.refresh?.operation !== operation)) {
+        setStatus("unknown");
+      } else {
+        setResult(reply.data); setStatus("read");
+      }
     } catch {
       if (active()) setStatus("unknown");
     } finally {
       if (pending.current === controller) pending.current = null;
     }
   }
+  const row = result?.refresh;
   const stateText: readonly [string, string, string] | null = row ? labels[row.state] : null;
+  const library = result && result.availability !== undefined ? result : null;
+  const limited = library?.availability === "limited";
+  const offerExpired = library?.availability === "offer_expired";
+  const canRequest = !!library?.offer || row?.state === "offered";
+  const canContinue = row?.state === "waiting" || row?.state === "received";
   return <section>
-    <Button ref={queryButton} type="button" aria-disabled={status === "busy"} onClick={() => void perform(false)}>
+    <Button ref={queryButton} type="button" aria-disabled={status === "busy"} onClick={() => void perform("status")}>
       {t("Check price update", "查看价格更新", "查看價格更新")}</Button>
     {status === "busy" && <p role="status">{t("Contacting the server…", "正在联系服务器…", "正在聯絡伺服器…")}</p>}
     {status === "unknown" && <p role="alert">{t("The update status is unknown. Check its status again.", "暂时无法确认更新状态。请再次查看。", "暫時無法確認更新狀態。請再次查看。")}</p>}
-    {status === "read" && <p role="status">{stateText ? strategyText(language, ...stateText) :
-      t("No price update is available for this selection.", "所选报告和范围目前没有可用的价格更新。", "所選報告和範圍目前沒有可用的價格更新。")}</p>}
-    {row && ["offered", "waiting", "received"].includes(row.state) && <Button type="button" onClick={() => void perform(true)}>
-      {row.state === "offered" ? t("Request one price update", "获取一次价格更新", "取得一次價格更新") :
-        t("Continue this update", "继续本次更新", "繼續本次更新")}</Button>}
+    {status === "read" && <div role="status">
+      {stateText ? <p>{strategyText(language, ...stateText)}</p> : !canRequest && !limited && !offerExpired &&
+        <p>{t("No price update is available for this selection.", "所选报告和范围目前没有可用的价格更新。", "所選報告和範圍目前沒有可用的價格更新。")}</p>}
+      {limited && <p>{row ? t("The allowance for a new price update is in use.", "新价格更新的额度已占用。", "新價格更新的額度已占用。") :
+        t("No new price update was accepted. The allowance is in use.", "未接纳新的价格更新，额度已占用。", "未接納新的價格更新，額度已占用。")}
+        {library.retry_at && <> {t("Check availability again at", "可再次查看额度的时间", "可再次查看額度的時間")} <LibraryTime value={library.retry_at} /></>}</p>}
+      {offerExpired && <p>{t("The offer has expired. Check availability before requesting an update.", "本次更新资格已过期。请重新查看可用额度。", "本次更新資格已過期。請重新查看可用額度。")}</p>}
+    </div>}
+    {canContinue && <Button type="button" onClick={() => void perform("start", library ? row.operation : undefined)}>
+      {t("Continue this update", "继续本次更新", "繼續本次更新")}</Button>}
+    {canRequest && !canContinue && <Button type="button" onClick={() => void perform("start", library?.offer ?? undefined)}>
+      {t("Request one price update", "获取一次价格更新", "取得一次價格更新")}</Button>}
+    {library && library.versions.length > 0 && <details><summary>{t("Recent price updates", "最近的价格更新", "最近的價格更新")}</summary>
+      <ul>{library.versions.map(version => <li key={version.operation}>
+        <Button type="button" onClick={() => void perform("open", version.operation)}>
+          {t("Open update from", "查看这次更新", "查看這次更新")} <LibraryTime value={version.observed_at} /></Button>
+      </li>)}</ul></details>}
     {row?.state === "saved" && <PriceReading reading={row.reading} />}
   </section>;
 }

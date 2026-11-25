@@ -78,8 +78,38 @@ it("can reopen a dispatched price update after a lost reply without requesting a
   expect(starts).toBe(1);
 });
 
+it("reopens an earlier price version and reports a competing claim without starting a second update", async () => {
+  const saved = priceRefreshFixture("saved").refresh;
+  const offer = "01234567-1234-4123-b123-123456789014";
+  const time = "2026-11-25T16:00:00Z";
+  const versions = [{ operation: saved.operation, observed_at: time }];
+  const calls = await library(async init => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "price_refresh_open") {
+      expect(body.operation).toBe(saved.operation);
+      return json({ refresh: saved, availability: "limited", retry_at: time, offer: null, versions });
+    }
+    if (body.action === "price_refresh_start") {
+      expect(body.operation).toBe(offer);
+      return json({ refresh: null, availability: "limited", retry_at: time, offer: null, versions });
+    }
+    expect(body).toEqual({ action: "price_refresh_status", scope: "chart", library: "versions" });
+    return json({ refresh: saved, availability: "eligible", retry_at: null, offer, versions });
+  });
+  fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "price_chart" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Check price update" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Request one price update" }));
+  expect(await screen.findByText(/No new price update was accepted/)).toBeVisible();
+  expect(screen.queryByText("Price update saved.")).toBeNull();
+  fireEvent.click(screen.getByText("Recent price updates"));
+  fireEvent.click(screen.getByRole("button", { name: /Open update from/ }));
+  expect(await screen.findByText("Price update saved.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Request one price update" })).toBeNull();
+  expect(calls).toHaveBeenCalledTimes(3);
+});
+
 it("reads the selected report pair and clears prices before showing reviewed events", async () => {
-  const requests = await library(async init => {
+  const requests = await library(async (init) => {
     expect(init.method).toBe("POST"); expect(init.cache).toBe("no-store");
     expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe("c1.test." + "a".repeat(43));
     const body = JSON.parse(String(init.body));

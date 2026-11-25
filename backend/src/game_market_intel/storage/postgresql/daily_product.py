@@ -378,6 +378,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v74-paired-report-trial",
                     "gml-security-v75-price-refresh",
                     "gml-security-v76-paired-followup",
+                    "gml-security-v77-eligible-price-refresh",
                 }
             ):
                 raise PersistenceValidationError()
@@ -524,6 +525,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v74-paired-report-trial",
             "gml-security-v75-price-refresh",
             "gml-security-v76-paired-followup",
+            "gml-security-v77-eligible-price-refresh",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -716,6 +718,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v74-paired-report-trial",
                         "gml-security-v75-price-refresh",
                         "gml-security-v76-paired-followup",
+                        "gml-security-v77-eligible-price-refresh",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -985,6 +988,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v74-paired-report-trial",
                     "gml-security-v75-price-refresh",
                     "gml-security-v76-paired-followup",
+                    "gml-security-v77-eligible-price-refresh",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1142,6 +1146,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v74-paired-report-trial",
             "gml-security-v75-price-refresh",
             "gml-security-v76-paired-followup",
+            "gml-security-v77-eligible-price-refresh",
         }:
             return None
         return self._product_change(

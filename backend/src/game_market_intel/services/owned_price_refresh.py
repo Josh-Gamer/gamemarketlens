@@ -50,12 +50,14 @@ class OwnedPriceRefresh:
         loop: asyncio.AbstractEventLoop,
         clock: Callable[[], datetime],
         expiry_changed: Callable[[], None],
+        library_enabled: bool = False,
     ) -> None:
         self._factory, self._strategy, self._gate = factory, strategy, gate
         self._executor, self._source = executor, source
         self._loop, self._clock, self._expiry_changed = loop, clock, expiry_changed
         self._tasks: dict[tuple[UUID, UUID], asyncio.Task[None]] = {}
         self._closed = False
+        self._library_enabled = library_enabled
 
     def select(
         self,
@@ -65,15 +67,33 @@ class OwnedPriceRefresh:
         *,
         start: bool,
         check: Callable[[], None],
+        library: bool = False,
+        operation: UUID | None = None,
     ) -> dict[str, object]:
+        reply: dict[str, object] = {}
         with self._factory(owner) as uow:
-            selection = uow.price_refresh.select(report, scope, start)
+            if self._library_enabled and library:
+                listing = uow.price_refresh.library(
+                    report,
+                    scope,
+                    "request" if start else "status" if operation is None else "open",
+                    operation,
+                )
+                reply = listing.model_dump(mode="json", exclude={"refresh"})
+                selection = listing.refresh
+            elif operation is not None:
+                raise MarketVersionUnavailable()
+            else:
+                selection = uow.price_refresh.select(report, scope, start)
             if start:
                 uow.commit()
             else:
                 uow.rollback()
+        check()
         if selection is None:
-            return {"refresh": None}
+            if operation is not None and not start:
+                raise MarketVersionUnavailable()
+            return {**reply, "refresh": None}
         if start and selection.state == "waiting":
             self._expiry_changed()
         op = selection.operation
@@ -93,7 +113,7 @@ class OwnedPriceRefresh:
             # Schedule under the authenticated context after committing the selection.
             check()
             self._loop.call_soon_threadsafe(self._schedule, owner, report, op)
-        return {"refresh": result}
+        return {**reply, "refresh": result}
 
     def _read(self, owner: UUID, op: UUID) -> PriceRefreshRecord:
         with self._factory(owner) as uow:

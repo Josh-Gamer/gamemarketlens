@@ -355,9 +355,11 @@ export function createReportWorkflow(account: AccountSession | null) {
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
     listReports,
-    priceRefresh: async (baseline: string, scope: RefreshScope, start: boolean, signal: AbortSignal) =>
+    priceRefresh: async (baseline: string, scope: RefreshScope, action: "status" | "start" | "open",
+      signal: AbortSignal, operation?: string) =>
       present(await request("marketComparison", envelopeGuard(priceRefreshGuard(baseline, scope), HISTORY_ERRORS),
-        { action: start ? "price_refresh_start" : "price_refresh_status", scope }, signal, baseline)),
+        { action: "price_refresh_" + action, scope, ...(action === "status" ? { library: "versions" } : {}),
+          ...(operation ? { operation } : {}) }, signal, baseline)),
     compareReports: async (baseline: string, update: string, scope: MarketScope, signal?: AbortSignal) =>
       present(await request("marketComparison", envelopeGuard(marketComparisonGuard(baseline, update, scope), HISTORY_ERRORS),
         { action: "preview", update_id: update, scope }, signal, baseline)),

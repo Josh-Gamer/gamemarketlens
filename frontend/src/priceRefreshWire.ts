@@ -12,7 +12,11 @@ type Chart = { baseline: HistoryFigure; updated: HistoryFigure; changes: { geome
 export type Reading = Sources & (Chart | { baseline: Summary; updated: Summary });
 type Selection = { operation: string; original: string; scope: RefreshScope; snapshot: string | null; version: string | null };
 export type Refresh = Selection & ({ state: Pending } | { state: "saved"; reading: Reading });
-type Reply = { refresh: Refresh | null };
+type PriceVersion = { operation: string; observed_at: string };
+type Availability = "eligible" | "limited" | "disabled" | "unavailable" | "offer_expired";
+export type PriceLibraryReply = { refresh: Refresh | null } & ({
+  availability: Availability; retry_at: string | null; offer: string | null; versions: PriceVersion[];
+} | { availability?: undefined });
 
 function boundChart(v: unknown, source: PriceSource): v is HistoryFigure {
   return historyFigure(v) && v.snapshot_sha256 === source.snapshot_sha256 && v.window_start === source.window_start &&
@@ -33,9 +37,18 @@ function summary(v: unknown, source: PriceSource): v is Summary {
     decimal(v.minimum) && decimal(v.maximum) && Number(v.minimum) >= 0 && Number(v.maximum) >= Number(v.minimum);
 }
 
-export function priceRefreshGuard(report: string, scope: RefreshScope): Guard<Reply> {
-  return (reply): reply is Reply => {
-    if (!reportId(report) || !keys(reply, ["refresh"])) return false;
+export function priceRefreshGuard(report: string, scope: RefreshScope): Guard<PriceLibraryReply> {
+  return (reply): reply is PriceLibraryReply => {
+    if (!reportId(report) || !record(reply)) return false;
+    if (Object.keys(reply).length !== 1 || !Object.hasOwn(reply, "refresh")) {
+      if (!keys(reply, ["refresh", "availability", "retry_at", "offer", "versions"]) ||
+        !one(reply.availability, ["eligible", "limited", "disabled", "unavailable", "offer_expired"] as const) ||
+        (reply.availability === "eligible" ? !uuid(reply.offer) : reply.offer !== null) ||
+        (reply.retry_at !== null && (!utc(reply.retry_at) || reply.availability !== "limited")) ||
+        !list(reply.versions, (v): v is PriceVersion => keys(v, ["operation", "observed_at"]) &&
+          uuid(v.operation) && utc(v.observed_at), 0, 9) ||
+        new Set(reply.versions.map(v => v.operation)).size !== reply.versions.length) return false;
+    }
     const row = reply.refresh;
     if (row === null) return true;
     if (!record(row)) return false;

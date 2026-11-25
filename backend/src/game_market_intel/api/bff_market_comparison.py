@@ -89,7 +89,17 @@ async def market_comparison_request(
         request,
         length,
         mutation=True,
-        fields=frozenset({"action", "update_id", "scope", "version_sha256", "after"}),
+        fields=frozenset(
+            {
+                "action",
+                "update_id",
+                "scope",
+                "version_sha256",
+                "after",
+                "operation",
+                "library",
+            }
+        ),
     )
     try:
         command = command_adapter.validate_python(

@@ -112,7 +112,23 @@ def test_normal_saved_read_rechecks_authority_before_release(
                         ({"action": "preview", **body}, 200),
                         ({"action": "versions"}, 200),
                         ({"action": "price_refresh_status", "scope": "chart"}, 200),
+                        (
+                            {
+                                "action": "price_refresh_status",
+                                "scope": "chart",
+                                "library": "versions",
+                            },
+                            200,
+                        ),
                         ({"action": "price_refresh_start", "scope": "chart"}, 409),
+                        (
+                            {
+                                "action": "price_refresh_open",
+                                "scope": "analysis",
+                                "operation": "31729e22-af0d-4991-bb0b-b5407267d7a7",
+                            },
+                            409,
+                        ),
                         ({"action": "reopen", "version_sha256": "a" * 64}, 409),
                         ({"action": "save", **body, "version_sha256": "a" * 64}, 409),
                     ):
