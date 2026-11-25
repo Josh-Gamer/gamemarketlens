@@ -38,8 +38,7 @@ are active. C saved a linked chart comparison, refreshed the library and
 reopened the same version. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
 records the SC72 startup failure and service recovery. Selective refresh and
 a comparison of two available hosted event reviews remain open. The existing
-quality comparison and final dependency review continue. A separate [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison)
-will exercise the current worker and LangGraph through library reopening.
+quality comparison and final dependency review continue. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
