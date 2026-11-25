@@ -18,6 +18,7 @@ import {
   useNavigationFocusRequest
 } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
+import QualityStudy from "./QualityStudy";
 import { AdministrationProvider } from "./AdministrationContext";
 import shellStyles from "./styles/app-shell.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
@@ -184,6 +185,8 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}
+    {destination === "account" && ready && account && location.search === "?quality-study=1" &&
+      <QualityStudy key={epoch} account={account} />}
     {destination === "methodology" && <MethodologyPage />}
     {destination === "not-found" && <NotFoundPage />}
     {destination === "administration" && account && <PrivateWorkspace label="Management center">

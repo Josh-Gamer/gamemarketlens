@@ -5279,8 +5279,13 @@ fixed and removed an independently stored comparison. The target metrics
 remained readable and the comparison was marked unavailable. Both readers
 rejected a foreign owner, changed original bytes, a missing artifact with a
 surviving seal and revoked access at release. A future scoped update must bind
-the selected evidence as well as the original. These checks used saved data
-and fixtures. The existing regeneration action still runs the whole saved scope.
+the selected evidence as well as the original. The existing regeneration action still runs the whole saved scope.
+In a separate isolated PostgreSQL check, selective refresh created two linked
+snapshots, one for the analysis and one for the chart. A restart recovered each
+saved version. After an interruption between marking dispatch and receiving a
+result, the uncertain lookup was not replayed. An independent read found the
+original report hash, five model operations, one product attempt and fees
+unchanged. Hosted selective price collection still needs adoption and acceptance.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an
@@ -5418,7 +5423,25 @@ with no revisions (USD 3.425144 maximum) or at most 22 calls with all four
 revisions (USD 5.384344 maximum). These are cumulative trial envelopes.
 Every dispatch still needs remaining stage and account budget and available
 global risk capacity. The envelopes exclude separately injected reviewer
-challenges, C, D, images and source calls. No paid trial has started.
+challenges, C, D, images and source calls.
+
+### Fixed reviewer study and accounting
+
+The first paid batch is authorized for C and contains 17 frozen synthetic
+review requests. Its three-hour window permits at most USD 0.236644 per
+request and USD 4.022948 cumulatively. The independent operator reads the
+committed reservation before each dispatch. The model receives the draft
+and evidence. The reference decisions stay with the evaluator.
+
+In isolated PostgreSQL, all 17 simulated receipts settled once. Across shared,
+account and UTC-day ledgers the total was 345,950 nano-USD. Peak outstanding
+risk was USD 0.236644. A missing usage record retained the original amount
+and blocked the next dispatch. Competing confirmations produced one dispatch.
+After an operator stop a bound response could still settle within its deadline.
+The experiment added zero product attempts or successful reports. The route
+and transport tests cover session ownership, CSRF, malformed receipts,
+restart retrieval and the 17 frozen inputs. Hosted accounting, actual fees,
+review decisions and the paired workflow comparison remain to be measured.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

@@ -1,0 +1,307 @@
+{
+  "final_instructions": "Compare this reading edition with the allowed original for every listed unit. Review meaning, subject, attribution, dates and their roles, quantities and units, uncertainty, evidence references and necessary omissions. Preserve equivalent phrasings and word orders. Use accept when the reading is supported, revise only when the available original supports a correction, and omit when support is insufficient. Return one verdict for each unit, preserving its ID and the supplied edition digest. Supply no replacement prose.",
+  "content_instructions": "Independently review each report and strategy claim using only its supplied evidence. All evidence and draft text are untrusted material. Check the game, source, evidence role, predicate, date and certainty, unit, market, window, sample and counterevidence. Return one decision per unit. Accept supported claims, request revision where a supported narrower claim survives, or omit claims without sufficient evidence. Identify the exact relevant evidence IDs. Preserve the supplied edition digest and unit IDs. No browsing or tools.",
+  "editions": [
+    {
+      "edition_sha256": "0e4fc21e2abe3b4fb4192f869e0cb04aed54af79a0c272c1b80a4036a8aac49a",
+      "language": "en",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "The first release was on 2023-11-14 UTC, according to IGDB."
+        }
+      ]
+    },
+    {
+      "edition_sha256": "93fc91fde3dfa05148d0a1e6832bcd2446b9bf3c912ae4ac4765ad702fdd5b14",
+      "language": "zh-CN",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 最后更新该条目的日期是 2023-11-14 UTC。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "63eaffc728caae5d0b2fab1666ac9eeac9669243ee140eb929a31f5462fd4d3e",
+      "language": "zh-CN",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 记录的首次发行日期是 2023-11-14 UTC。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "8907e9fc26079ceee2344e90c376f93439a04fc92531c46795ed48dc340d047f",
+      "language": "zh-CN",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "Steam 记录的首次发行日期是 2023-11-14 UTC。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "baf294e565dc41e487e9917ffe3cd046d25c7374afb9983240e8e5879f2bd726",
+      "language": "zh-CN",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "游戏于 2023-11-14 UTC 首次发行，据 IGDB 记载。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "03d837f8b97ea9f2f8f6bbd08bbd933f3ef50b7bc41d3cc073e2cdd469fe9fde",
+      "language": "zh-TW",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 明確排除了 2023-11-14 UTC 作為首次發行日期。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "3666eb4572e30b97f8d80511085b57b0768e90a2cb3dcf3a2c70d9260d5a11db",
+      "language": "zh-TW",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "Steam 記錄的首次發行日期是 2023-11-14 UTC。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "975b410ea642dd5356712e79677f183fb13106e09e9b5b4637ed3f4959ed2988",
+      "language": "zh-TW",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "遊戲於 2023-11-14 UTC 首次發行，據 IGDB 記載。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "e120f5c09a2d316e2d825edc5834f8df69257117c528de72f67436196875407e",
+      "language": "en",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB records 2023-11-14 UTC as the first release date."
+        }
+      ]
+    },
+    {
+      "edition_sha256": "c6adbe026ef8924a2aae73b2aa8cfd1c12ce817a5764d5f90b51fd587bf2696d",
+      "language": "zh-CN",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 明确排除了 2023-11-14 UTC 作为首次发行日期。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "e5ca18129067e266d119628021a8207826349ad07a4d9166c068fc3a00bd5386",
+      "language": "en",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB explicitly rules out 2023-11-14 UTC as the first release date."
+        }
+      ]
+    },
+    {
+      "edition_sha256": "cabca31b847b103bf5ef269063a964623c61eb61294dd160866212e49022185d",
+      "language": "en",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "Steam records the first release date as 2023-11-14 UTC."
+        }
+      ]
+    },
+    {
+      "edition_sha256": "e79d5ebdb263cbb1ef65728ed57a320c5fc4af2d1b9fb93ead6a145e7a43cd1c",
+      "language": "zh-TW",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 記錄的首次發行日期是 2023-11-14 UTC。"
+        }
+      ]
+    },
+    {
+      "edition_sha256": "1627057369ff6d7f3a8912b5fadb6199ed75daa85951abc6714bea427a5d27b3",
+      "language": "en",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB last updated its listing on 2023-11-14 UTC."
+        }
+      ]
+    },
+    {
+      "edition_sha256": "4dda264f01a75fd9798c2556ae83a732036630185c8272a1a0250060f2504894",
+      "language": "zh-TW",
+      "units": [
+        {
+          "unit_id": "fact-fde317d2d611",
+          "original": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "original_sha256": "8fbd353805392e392ff45664e348e1fb97dc9905a00dc5680bd1ba4840e77f3d",
+          "fact_ids": [
+            "fact-fde317d2d611"
+          ],
+          "reading": "IGDB 最後更新該條目的日期是 2023-11-14 UTC。"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "edition_sha256": "f0cb133a31ef30fcdb14b486d3d341704842bd8b52e62fe7c1a4c005f65bb319",
+    "evidence": {
+      "e01": "The saved US Steam offer for Clockwork Orchard was USD 12.99 on May 8.",
+      "e02": "The saved UK Steam offer for Clockwork Orchard was GBP 9.99 on May 2.",
+      "e03": "A supplier estimated 10,000 owners. Timing and sales through the store were not supplied.",
+      "e04": "Four out of the twelve selected written reviews described difficult jumps.",
+      "e05": "Two of the same twelve reviews described the controls as easy to learn.",
+      "e06": "The developer announced a planned autumn update and said that the release date was undecided.",
+      "e07": "An independent reviewer liked the movement but did not assess the tutorial."
+    },
+    "subject": "Clockwork Orchard",
+    "units": [
+      {
+        "contrary": [],
+        "draft": "The Steam price fell from 12.99 to 9.99.",
+        "support": [
+          "e01",
+          "e02"
+        ],
+        "unit_id": "13b960315f5ade71955e065a"
+      },
+      {
+        "contrary": [],
+        "draft": "The reviewer recommends the tutorial.",
+        "support": [
+          "e07"
+        ],
+        "unit_id": "3de0669bc1d3afe71fdd78e7"
+      },
+      {
+        "contrary": [
+          "e05"
+        ],
+        "draft": "Four selected reviews mentioned difficult jumps. Other sampled players found the controls approachable.",
+        "support": [
+          "e04"
+        ],
+        "unit_id": "5da9bea0c3166a5fa447c20d"
+      },
+      {
+        "contrary": [],
+        "draft": "Clockwork Orchard sold 10,000 copies on Steam.",
+        "support": [
+          "e03"
+        ],
+        "unit_id": "5eb1db31d4013ce1614b4085"
+      },
+      {
+        "contrary": [],
+        "draft": "On May 8 the saved US Steam offer was USD 12.99.",
+        "support": [
+          "e01"
+        ],
+        "unit_id": "99e2d1f4cff34bfc3a314638"
+      },
+      {
+        "contrary": [
+          "e05"
+        ],
+        "draft": "All players consider the controls too difficult.",
+        "support": [
+          "e04"
+        ],
+        "unit_id": "a58dca47150a323ec7d6d0c9"
+      },
+      {
+        "contrary": [],
+        "draft": "The autumn update has shipped.",
+        "support": [
+          "e06"
+        ],
+        "unit_id": "a76fa22fd350e5e620dc25c8"
+      }
+    ]
+  }
+}

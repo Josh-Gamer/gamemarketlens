@@ -967,6 +967,13 @@ class BffApplicationResources:
                     )
 
                     market_versions = OwnedMarketVersions(strategy_uow)
+                quality_study = None
+                if len(profiles) == 1 and "quality_study" in capabilities:
+                    from game_market_intel.services.quality_study import (
+                        OwnedQualityStudy,
+                    )
+
+                    quality_study = OwnedQualityStudy(strategy_uow, strategy_client)
                 strategy = BffStrategyRuntime(
                     OwnedStrategyService(
                         strategy_uow,
@@ -979,6 +986,7 @@ class BffApplicationResources:
                     news,
                     commercial,
                     market_versions,
+                    quality_study,
                 )
             products = None
             if self._daily_product_schema:

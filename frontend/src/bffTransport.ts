@@ -102,6 +102,7 @@ const specs = {
   administrationReauthenticate: ["POST", "/api/v1/administration/reauthenticate", SMALL, 1024, false],
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
+  qualityStudy: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   productStatus: ["GET", "/api/v1/research-products/", SMALL, 0, false],
   productJobs: ["GET", "/api/v1/research-products", CONTROL, 0, false],

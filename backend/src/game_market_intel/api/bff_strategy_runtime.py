@@ -14,6 +14,7 @@ from game_market_intel.services.owned_competition_product import OwnedCompetitio
 from game_market_intel.services.owned_market_versions import OwnedMarketVersions
 from game_market_intel.services.owned_news import OwnedNewsService
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
+from game_market_intel.services.quality_study import OwnedQualityStudy
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -24,6 +25,7 @@ class BffStrategyRuntime:
     news: OwnedNewsService | None = None
     commercial: OwnedCommercialService | None = None
     market_versions: OwnedMarketVersions | None = None
+    quality_study: OwnedQualityStudy | None = None
 
     def execute(
         self,

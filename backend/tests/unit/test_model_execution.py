@@ -96,6 +96,7 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
         ("gml-security-v70-verified-official-sites", True),
         ("gml-security-v71-request-site-refresh", True),
         ("gml-security-v72-market-differences", True),
+        ("gml-security-v73-quality-study", True),
     ],
 )
 def test_truncated_event_receipt_matches_admitted_schema(

@@ -81,6 +81,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}/commercial"),
     ("POST", "/api/v1/reports/{report_id}/news/review"),
     ("POST", "/api/v1/reports/{report_id}/market-comparison"),
+    ("POST", "/api/v1/quality-study"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -107,6 +108,7 @@ type Operation = Literal[
     "commercial_read",
     "saved_event_review",
     "market_comparison",
+    "quality_study",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -205,7 +207,9 @@ def _metadata(
     report_id = None
     kind: Literal["markdown", "json"] | None = None
     expected_path = "/api/v1/reports"
-    if operation != "list":
+    if operation == "quality_study":
+        expected_path = "/api/v1/quality-study"
+    elif operation != "list":
         report_id = request.path_params.get("report_id")
         try:
             if type(report_id) is not str:
@@ -267,6 +271,7 @@ def _metadata(
         "artwork_prepare",
         "saved_event_review",
         "market_comparison",
+        "quality_study",
     )
     if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
@@ -506,6 +511,14 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
+                    if operation == "quality_study":
+                        from game_market_intel.api.bff_quality_study import (
+                            quality_study_request,
+                        )
+
+                        return await quality_study_request(
+                            request, runtime, value.metadata, value.content_length
+                        )
                     if operation == "commercial_read":
                         from game_market_intel.api.bff_commercial import (
                             commercial_request,
@@ -673,6 +686,7 @@ def build_report_history_router(
         "commercial_read",
         "saved_event_review",
         "market_comparison",
+        "quality_study",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

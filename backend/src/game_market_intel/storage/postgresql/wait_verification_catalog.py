@@ -42,6 +42,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         news_recovery_catalog,
         official_site_catalog,
         password_probe_catalog,
+        quality_study_catalog,
         report_stage_recovery_catalog,
         request_site_catalog,
         root_wait_catalog,
@@ -63,7 +64,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == market_version_catalog.CONTRACT:
+    if profile == quality_study_catalog.CONTRACT:
+        quality_study_catalog.admit_catalog(connection)
+    elif profile == market_version_catalog.CONTRACT:
         market_version_catalog.admit_catalog(connection)
     elif profile == request_site_catalog.CONTRACT:
         request_site_catalog.admit_catalog(connection)

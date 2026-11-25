@@ -107,6 +107,7 @@ from game_market_intel.storage.postgresql.pre_auth_resolver import (
 from game_market_intel.storage.postgresql.product_job_repository import (
     PostgresqlProductJobRepository,
 )
+from game_market_intel.storage.postgresql.quality_study import PostgresqlQualityStudy
 from game_market_intel.storage.postgresql.report_history_repositories import (
     PostgresqlAutomaticReportRepository,
 )
@@ -608,6 +609,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         assert self._session is not None
         return PostgresqlReportTranslationRepository(
             self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def quality_study(self) -> PostgresqlQualityStudy:
+        return PostgresqlQualityStudy(
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
         )
 
     @property

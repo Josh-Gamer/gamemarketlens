@@ -234,6 +234,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v70-verified-official-sites",
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
+        "gml-security-v73-quality-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

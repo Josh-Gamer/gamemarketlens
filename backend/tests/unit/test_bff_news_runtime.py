@@ -250,6 +250,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v70-verified-official-sites",
         "gml-security-v71-request-site-refresh",
         "gml-security-v72-market-differences",
+        "gml-security-v73-quality-study",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

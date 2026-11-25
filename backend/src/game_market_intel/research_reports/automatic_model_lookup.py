@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import Iterable
 
 from openai import APIStatusError, OpenAI
 
@@ -28,6 +29,23 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 def _no_nonfinite(value: str) -> object:
     raise ResponseLookupInvalid()
+
+
+def read_bounded_response(chunks: Iterable[bytes], deadline: float) -> object:
+    """Read the provider's original JSON, including exact numeric usage fields."""
+    content = bytearray()
+    for chunk in chunks:
+        if (
+            time.monotonic() >= deadline
+            or len(content) + len(chunk) > RECOVERY_RESPONSE_BYTES
+        ):
+            raise ResponseLookupInvalid()
+        content.extend(chunk)
+    if time.monotonic() >= deadline:
+        raise ResponseLookupInvalid()
+    return json.loads(
+        content, object_pairs_hook=_unique_object, parse_constant=_no_nonfinite
+    )
 
 
 class OpenAIResponseLookup:
@@ -76,20 +94,8 @@ class OpenAIResponseLookup:
                     extra_headers=headers,
                 )
             with wire as response:
-                content = bytearray()
-                for chunk in response.iter_bytes(chunk_size=16384):
-                    if (
-                        time.monotonic() >= deadline
-                        or len(content) + len(chunk) > RECOVERY_RESPONSE_BYTES
-                    ):
-                        raise ResponseLookupInvalid()
-                    content.extend(chunk)
-                if time.monotonic() >= deadline:
-                    raise ResponseLookupInvalid()
-                return json.loads(
-                    content,
-                    object_pairs_hook=_unique_object,
-                    parse_constant=_no_nonfinite,
+                return read_bounded_response(
+                    response.iter_bytes(chunk_size=16384), deadline
                 )
         except APIStatusError as error:
             if error.status_code == 404:
