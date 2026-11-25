@@ -5672,9 +5672,51 @@ six-stage report from these totals.
 **Decision.** Keep five stages in production. On this synthetic game the
 candidate removed genuine repetition, preserved the eight body observations
 and lost three narrower, useful readings. This single receipt-linked test
-does not establish a quality or time advantage across games. The next Python
-and LangGraph maintenance comparison awaits a real change to the selected
-workflow.
+does not establish a quality or time advantage across games. A change to the
+selected workflow would also trigger the Python and LangGraph maintenance
+comparison.
+
+### One revision after independent content review, offline comparison
+
+The same 19 synthetic units, three five-stage editions and original decisions
+were matched to the saved projections by digest. The first independent review
+selected three repairable units. The experiment gave only those units one
+revision, checked the revised content against each unit's assigned evidence,
+and admitted accepted repairs to each language edition. A second return ends
+that unit with its exclusion reason. The 11 previously accepted readings were
+reused verbatim in each language.
+
+| Outcome per edition (en, zh-CN, zh-TW) | Five stages, hosted | Earlier follow-up, hosted | Revision after review, offline |
+| --- | ---: | ---: | ---: |
+| Readings available from the 19 inputs | 19 | 11 | 14 |
+| Distinct body observations preserved | 8/8 | 8/8 | 8/8 |
+| Verified summary duplicates removed | 0/5 | 5/5 | 5/5 |
+| Narrower readings of the three returned units | 0 | 0 | 3 |
+
+The Steam and GOG observations each kept their own dated US Windows quote,
+currency and original evidence ID. In each record the offer's decimal field
+was 89.123456789012 and its integer field was 7. The corresponding regular
+price fields were 100 and 3. The readings disclose the disagreement and make
+no inference about the payable price. The recommendation now limits the
+missing comparable price for Silver Meadow to the materials in this report.
+
+Three fixture-authored repairs received three accepts from a separate
+deterministic check of the evidence, wording and scope. Each edition then
+retained 14 readings with zero observed unsupported assertions and excluded
+only the five duplicates identified above. Checks rejected a swapped shop
+reference, a new price, an undisclosed field conflict and a claim that no
+comparable price exists anywhere. A second return in the failure case kept
+13 readings and ended the returned unit without another revision.
+
+The offline comparison made zero model calls and incurred USD 0. Its
+fixture decisions do not establish that a model would write or accept these
+changes. A separate paid comparison reusing the saved first decision could
+require one revision, one independent content recheck, up to three changed
+language editions and up to three language-specific final reviews. That is
+up to eight calls and USD 1.959200 in cumulative reservations under the
+study's existing per-stage ceilings, three more calls than the five used by
+the hosted follow-up. Supplier latency and actual cost for the new ordering
+are unmeasured. Five stages remain the production choice.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

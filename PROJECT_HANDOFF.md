@@ -48,8 +48,13 @@ closed on SC74 when the six-stage arm stopped at content review. Its
 on SC76 reused the original input and five-stage editions. It retained all
 eight distinct body observations and removed five verified summary duplicates
 in all three languages. Two dated shop records and one actionable
-recommendation still needed a narrower reading and were absent. Five stages
-remain in production. The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+recommendation still needed a narrower reading and were absent. An
+[offline review-first replay](docs/project/evidence-grounded-strategic-research.md#one-revision-after-independent-content-review-offline-comparison)
+recovered all three in each language using fixture-authored wording and
+scoped evidence checks. Five stages remain in production. The
+[dependency review](docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies)
+records the patched report image decoder, trust bundle and verification tools.
+The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
