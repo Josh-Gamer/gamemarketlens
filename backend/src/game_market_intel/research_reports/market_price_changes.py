@@ -96,7 +96,7 @@ def target_history(saved: SavedResearch) -> HistorySnapshot | None:
     return None
 
 
-def _source(
+def price_history_source(
     snapshot: HistorySnapshot | None, now: datetime
 ) -> PriceHistorySource | None:
     if snapshot is None:
@@ -177,7 +177,8 @@ def price_comparison_scope(
     utc(now)
     if baseline.selection == update.selection:
         raise ValueError("Select two distinct saved versions.")
-    left, right = _source(before, now), _source(after, now)
+    left = price_history_source(before, now)
+    right = price_history_source(after, now)
     status: HistoryStatus
     if before is None or after is None:
         status = "missing_history"
