@@ -5207,16 +5207,31 @@ report or source text and uses no additional report slot. Removing either JSON
 original removes the link. A repeated save returns the same version, including
 when the first reply was lost.
 
-The SC72 rehearsal on PostgreSQL 18.7 independently checked both catalog
-fingerprints, the two new runtime operations, three application logins and
-unchanged contents of 145 predecessor tables (108 synthetic rows). The
-password checker reads the catalog and a separate migration connection reads
-the Alembic revision. The initial readback attempts recorded the checker's
-permission denial. Concurrent saves, deletion of either original and owner
-isolation were exercised with synthetic reports. The library was exercised
-in Chrome at 100% with keyboard save/list/reopen, three interface languages and
-viewport settings of 320, 390 and 640 CSS pixels. Hosted adoption and checks
-on C's two saved Stardew Valley reports remain outstanding.
+The SC72 rehearsal on PostgreSQL 18.7 checked both catalog fingerprints, the
+two new operations, three application roles and 145 predecessor tables (108
+synthetic rows). The password checker read the catalog. A separate migration
+connection read the Alembic revision after the checker was denied. This
+rehearsal missed the password receiver’s full startup sequence. On the
+committed schema, production startup refused admission after the matching
+SC72 fingerprint fell through to an older allowlist. Both the old failure
+and successful startup with the two restricted login roles were reproduced
+in isolation. A regression also checks rejection of an incorrect digest.
+The [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+records production recovery. CI1029’s outdated query expectations and the
+failed first service resume remain recorded separately.
+
+Concurrent saves, removal of either original and owner isolation passed with
+synthetic reports. Chrome checks covered keyboard save/list/reopen, three
+languages and widths of 320, 390 and 640 CSS pixels at 100% zoom. In the
+hosted C library, the first chart comparison reported a read failure. Its
+cause was not established. A subsequent normal read returned HTTP 200. C
+saved one Stardew Valley chart comparison and reopened it after refreshing
+the library. The changes to chart geometry and preceding observations matched
+the preview. Each chart source linked to its own report, analysis and snapshot.
+Database reads before and after found exactly one new `saved-price-chart-v1`
+row with the expected original hashes and both analysis IDs. The two originals,
+report and attempt counts, source and model counts and fee totals matched.
+The library still showed nine saved reports.
 
 ### Comparing reviewed events in saved reports
 

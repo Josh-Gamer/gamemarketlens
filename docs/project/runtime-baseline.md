@@ -4,7 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 24, 18:40 UTC.** The original Render service resumed on
+**November 25, 00:55 UTC.** SC72 (`r6md0103`) is active. A separate connection
+verified the full catalog and unchanged digests for the 116 tables readable
+before migration. Row-level permissions excluded 29 others. The initial
+resume failed during password database admission. After CI1031 passed, Render
+automatically deployed `1757f9be` as `dep-dc3328m8bjmc73bbg640`. The service
+went live at 00:53 UTC and public readiness returned HTTP 204. Queue revision
+114 restored acceptance and claiming. The independent operator read matched
+all prior control values, including capacity for 20 unfinished jobs, six in
+progress, a 30-minute wait and three model permits. Active executions were
+zero. Recorded spending was USD 1.015230430, held risk USD 0.072 and conservative
+spending USD 0.080, matching preflight. Independent confirmation took 33 minutes
+36 seconds from the start of the 30-minute window. The [library acceptance](evidence-grounded-strategic-research.md#linked-difference-versions)
+covers the two new operations.
+
+**November 24, 18:40 UTC.** Render resumed the original service on
 `17d2c3b2` as `dep-dc2tis17lnhs73femh20` and readiness returned HTTP 204.
 CI1023 passed after two tests were updated to include SC71 in the existing
 news and official-web capability profiles. The SC69 → SC70 → SC71 migration

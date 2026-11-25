@@ -34,10 +34,11 @@ events. In production, two saved Stardew Valley reports had ten matching
 offers and different chart windows. The comparison reader now pins source
 links to each saved analysis and snapshot. The two owner-scoped operations for
 [linked difference versions](docs/project/evidence-grounded-strategic-research.md#linked-difference-versions)
-are approved and have passed isolated migration and library checks. Production
-adoption, selective refresh and a comparison of two available hosted event
-reviews remain open. The existing quality comparison and final dependency
-review continue. A separate [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison)
+are active. C saved a linked chart comparison, refreshed the library and
+reopened the same version. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records the SC72 startup failure and service recovery. Selective refresh and
+a comparison of two available hosted event reviews remain open. The existing
+quality comparison and final dependency review continue. A separate [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison)
 will exercise the current worker and LangGraph through library reopening.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
