@@ -176,7 +176,9 @@ def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
     monkeypatch.setenv("GMI_RENDER_PROVIDER_ACCESS", "enabled")
     for _ in range(2):
         app = prepare_render_app(values, factories=probe.factories())
-        assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 27
+        paths = app.openapi()["paths"]
+        assert set(paths["/api/v1/quality-study"]) == {"post"}
+        assert sum(len(methods) for methods in paths.values()) == 28
         assert set(
             app.openapi()["paths"]["/api/v1/reports/{report_id}/news/review"]
         ) == {"post"}

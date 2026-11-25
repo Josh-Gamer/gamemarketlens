@@ -52,7 +52,8 @@ def test_public_shell_resources_and_exact_bff_operations(
     api = create_protected_app(synthetic_configuration())
     assert app.openapi()["paths"] == api.openapi()["paths"]
     paths = app.openapi()["paths"]
-    assert sum(len(methods) for methods in paths.values()) == 47
+    assert set(paths["/api/v1/quality-study"]) == {"post"}
+    assert sum(len(methods) for methods in paths.values()) == 48
     assert set(paths["/api/v1/reports/{report_id}/market-comparison"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/news/review"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/commercial"]) == {"get"}
