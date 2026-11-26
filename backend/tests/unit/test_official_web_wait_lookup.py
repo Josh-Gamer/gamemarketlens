@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 from uuid import UUID
@@ -194,6 +195,49 @@ def test_missing_log_does_not_settle_sibling_or_retry(present: int) -> None:
             assert row.held_usd_nano > 0 and row.budget_assessment is None
     assert result.next_lookup_at is not None
     assert result.next_lookup_at >= fees.now + timedelta(seconds=300)
+
+
+@pytest.mark.parametrize("first", ["search", "extract", "both"])
+def test_restart_only_reads_the_unmatched_endpoint(first: str) -> None:
+    fees = Store()
+    by_endpoint = {
+        "search"
+        if isinstance(row.binding.request, OfficialWebSearch)
+        else "extract": row.binding.operation_id
+        for row in fees.rows.values()
+    }
+    service = Lookup(fees)
+    service.include = set(fees.rows) if first == "both" else {by_endpoint[first]}
+    initial = asyncio.run(service.run())
+    due = initial.next_lookup_at
+    assert due is not None
+    data = initial.model_dump()
+    data["lookups"] += (
+        {
+            "ordinal": 2,
+            "lookup_id": UUID(int=953),
+            "worker_id": UUID(int=954),
+            "claimed_at": due,
+            "lease_expires_at": due + timedelta(seconds=120),
+        },
+    )
+    fees.claim = WebAccountingClaim.model_validate(
+        {"wait": data, "journals": tuple(fees.rows.values())}
+    )
+    fees.now = due + timedelta(seconds=1)
+    recovered = Lookup(fees)
+    result = asyncio.run(recovered.run())
+
+    remaining = set() if first == "both" else set(by_endpoint) - {first}
+    assert len(recovered.sent) == recovered.key_reads == int(bool(remaining))
+    if remaining:
+        assert set(json.loads(recovered.sent[0].content)["endpoints"]) == remaining
+        assert set(result.lookups[-1].matched_operations) == {
+            by_endpoint[k] for k in remaining
+        }
+    assert fees.actions == ["credits", "assessment", "credits", "assessment"]
+    assert all(r.held_usd_nano == 0 for r in fees.rows.values())
+    assert not fees.attempt.successful_report
 
 
 def test_source_cleanup_error_preserves_receipts_and_the_error() -> None:

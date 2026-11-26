@@ -95,6 +95,19 @@ async def run_official_web_wait_lookup(
         checked.require_live(checked.lookup.worker_id, now=clock())
         scheduler.require_dispatch(work.owner, "tavily", requests=(work.request,))
 
+    acknowledged = {
+        operation
+        for prior in checked.wait.lookups[:-1]
+        for operation in prior.matched_operations
+    }
+    journals = tuple(
+        row for row in checked.journals if row.binding.operation_id not in acknowledged
+    )
+    if not journals:
+        # This claim adds no evidence. SQL checks the prior receipts and balances.
+        await executor.run(lambda: store.check(checked))
+        return await executor.run(lambda: store.finish(checked, "unavailable"))
+
     receipts: tuple[WebCreditVerification | None, ...] | None = None
     source_error: BaseException | None = None
     try:
@@ -103,7 +116,7 @@ async def run_official_web_wait_lookup(
             await executor.run(lambda: store.source_command(checked, work, "dispatch"))
             current()
             reader = OfficialWebLogRead(
-                checked.journals,
+                journals,
                 authenticated_account_sha256=authenticated_account_sha256,
                 api_key=api_key,
                 check=current,
@@ -122,7 +135,7 @@ async def run_official_web_wait_lookup(
         errors: list[Exception] = []
         response: str | None = None
         if receipts is not None:
-            for original, verification in zip(checked.journals, receipts, strict=True):
+            for original, verification in zip(journals, receipts, strict=True):
                 if verification is None:
                     continue
                 operation = original.binding.operation_id
