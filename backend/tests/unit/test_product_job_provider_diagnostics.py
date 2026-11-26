@@ -55,6 +55,18 @@ PRIVATE = "PRIVATE_INPUT_COOKIE_OR_ERROR"
             "read_saved_news_outcome",
             "P0001",
         ),
+        (
+            "SELECT gmi.source_turn_command(:private)",
+            "P0001",
+            "source_turn_command",
+            "P0001",
+        ),
+        (
+            "SELECT gmi.request_site_check(:private)",
+            "P0001",
+            "request_site_check",
+            "P0001",
+        ),
         ("SELECT gmi.private_name(:private)", "TOKEN", "unclassified", None),
     ],
 )
@@ -86,6 +98,34 @@ def test_product_database_receipt_is_finite_and_preserves_error(
         code,
     )
     assert "reason" not in record
+
+
+def test_source_lease_rejection_reports_only_the_known_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    class LeaseError(Exception):
+        sqlstate = "P0001"
+        diag = SimpleNamespace(
+            message_primary="Product job execution lease unavailable.",
+            message_detail=PRIVATE,
+        )
+
+    rows: list[str] = []
+    monkeypatch.setattr(diagnostics, "_stderr", rows.append)
+    error = ProgrammingError(
+        "SELECT gmi.source_turn_command(:private)", {}, LeaseError()
+    )
+    with (
+        diagnostics.product_job_diagnostics(UUID(int=1), UUID(int=2), 1),
+        pytest.raises(ProgrammingError) as caught,
+        diagnostics.observe_product_database("execute"),
+    ):
+        raise error
+    assert caught.value is error
+    assert json.loads(rows[0])["reason"] == "execution_lease_unavailable"
+    assert PRIVATE not in rows[0]
 
 
 def test_capture_guard_reasons_distinguish_failures_for_one_request(

@@ -76,6 +76,8 @@ _PRODUCT_SQL = frozenset(
         "lock_daily_product_execution",
         "synchronize_closed_daily_product",
         "daily_product_operation",
+        "source_turn_command",
+        "request_site_check",
     }
 )
 
@@ -121,6 +123,12 @@ def observe_product_database(
                     )
 
                     detail["reason"] = event_capture_reason(cause.orig)
+                elif operation == "source_turn_command" and state == "P0001":
+                    diagnostic = getattr(cause.orig, "diag", None)
+                    if getattr(diagnostic, "message_primary", None) == (
+                        "Product job execution lease unavailable."
+                    ):
+                        detail["reason"] = "execution_lease_unavailable"
                 trace.emit(
                     "database_failure",
                     phase=phase,

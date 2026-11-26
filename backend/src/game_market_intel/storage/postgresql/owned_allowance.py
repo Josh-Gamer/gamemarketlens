@@ -72,6 +72,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v75-price-refresh",
         "gml-security-v76-paired-followup",
         "gml-security-v77-eligible-price-refresh",
+        "gml-security-v78-site-claim-binding",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

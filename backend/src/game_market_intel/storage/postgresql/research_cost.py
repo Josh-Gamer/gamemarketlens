@@ -115,6 +115,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v75-price-refresh",
             "gml-security-v76-paired-followup",
             "gml-security-v77-eligible-price-refresh",
+            "gml-security-v78-site-claim-binding",
         )
 
     def retain_root_input(

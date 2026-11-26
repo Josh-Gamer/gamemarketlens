@@ -33,7 +33,7 @@ class PostgresqlOfficialWebRegistrationRepository(InternalOfficialWebProductRepo
     )
 
     def revision_for(self, expected: ProductAttempt) -> int:
-        """Read the exact saved product before CAS; this acquires no write lock."""
+        """Read the expected revision under the row policy's shared session guard."""
         self._active()
         transaction = self._session.get_transaction()
         if (

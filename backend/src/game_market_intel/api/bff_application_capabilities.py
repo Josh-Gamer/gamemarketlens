@@ -141,6 +141,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v75-price-refresh", ("price_refresh",)),
     ("gml-security-v76-paired-followup", ("paired_followup",)),
     ("gml-security-v77-eligible-price-refresh", ("eligible_price_refresh",)),
+    ("gml-security-v78-site-claim-binding", ()),
 )
 
 

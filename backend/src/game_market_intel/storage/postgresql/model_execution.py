@@ -70,6 +70,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v75-price-refresh",
                 "gml-security-v76-paired-followup",
                 "gml-security-v77-eligible-price-refresh",
+                "gml-security-v78-site-claim-binding",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

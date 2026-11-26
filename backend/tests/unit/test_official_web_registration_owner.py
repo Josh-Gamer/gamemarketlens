@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import Mock
+from uuid import UUID
 
 import pytest
 from sqlalchemy.orm import Session, sessionmaker
@@ -35,7 +36,7 @@ else:
     from tests.unit.test_official_web_daily import product
 
 
-@pytest.mark.parametrize("fault", [None, "snapshot", "ack", "commit"])
+@pytest.mark.parametrize("fault", [None, "snapshot", "stale", "ack", "commit"])
 def test_owner_publishes_sender_only_after_owned_registration_commit(
     fault: str | None,
 ) -> None:
@@ -61,6 +62,9 @@ def test_owner_publishes_sender_only_after_owned_registration_commit(
             assert values["owner"] == probe.binding.owner_user_id
             assert values["product_revision"] == 1
             assert values["before"] == canonical(before)
+            if fault == "stale":
+                # The compare-and-set rejects a changed revision after the read closes.
+                raise ResearchCostUnavailable()
             assert values["after"] == canonical(probe.attempt)
             acknowledgement = b"{}" if fault == "ack" else canonical(probe.journal)
             return Mock(scalar_one=Mock(return_value=acknowledgement))
@@ -73,18 +77,20 @@ def test_owner_publishes_sender_only_after_owned_registration_commit(
 
     session.execute.side_effect = query
     session.commit.side_effect = commit
+    session.close.side_effect = lambda: trace.append("closed")
     factory = AuthenticatedPostgresqlSessionFactory(
         cast(sessionmaker[Session], Mock(return_value=session))
     )
-    unit = PostgresqlAuthenticatedPersistenceUnitOfWork(
-        factory,
-        owner_user_id=probe.binding.owner_user_id,
-        revalidate=Mock(),
-    )
+
+    def unit(owner: UUID) -> PostgresqlAuthenticatedPersistenceUnitOfWork:
+        assert owner == probe.binding.owner_user_id
+        return PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory, owner_user_id=owner, revalidate=Mock()
+        )
 
     async def register() -> object:
         return await register_official_web_collection(
-            Mock(return_value=unit),
+            unit,
             InlineResearchReportExecutor(),
             before,
             probe.binding,
@@ -96,7 +102,7 @@ def test_owner_publishes_sender_only_after_owned_registration_commit(
         if fault is None:
             result = asyncio.run(register())
             assert result is not None
-            assert trace == ["snapshot", "register", "commit"]
+            assert trace == ["snapshot", "closed", "register", "commit", "closed"]
         else:
             expected = (
                 ResearchCostUncertain if fault == "commit" else ResearchCostUnavailable
@@ -104,5 +110,5 @@ def test_owner_publishes_sender_only_after_owned_registration_commit(
             with pytest.raises(expected):
                 asyncio.run(register())
             assert trace.count("commit") == int(fault == "commit")
-    session.close.assert_called_once()
+    assert session.close.call_count == (1 if fault == "snapshot" else 2)
     assert probe.events == []

@@ -5273,8 +5273,65 @@ the filter. Each affected route inventory checks the specific POST method.
 In the hosted library both the Celeste and OpenTTD pairs had one missing
 review and one with incomplete coverage. The Stardew Valley pair combined
 a result with no usable evidence and one with incomplete coverage. Neither
-Hollow Knight report had a saved review. The remaining hosted event check
-requires two available reviews for the same game and edition under one owner.
+Hollow Knight report had a saved review.
+
+On November 26, an eligible owner generated one more English Stardew Valley
+report from the library workflow. The new report was saved and reopened.
+The earlier report had a review with incomplete coverage. The new report
+stopped before the event draft and independent review were dispatched. The
+comparison correctly explained that both reports need a readable review.
+Extraction and synthesis settled for USD 0.001424100 combined. The account
+and shared ledgers agreed on one attempt, zero full successes and no remaining
+reservation. A hosted comparison of two reviewed results remains open.
+
+The last saved official-site check was the claim to read robots.txt. No
+scheduler turn or observation was recorded. Render logged SQLSTATE P0001.
+In isolated PostgreSQL, two normal submissions by the same owner reproduced
+the sequence. The first completed. For the second, the scheduler evaluated
+the execution check on the earlier, closed job before matching the current
+operation. The production query plan also allowed that evaluation order.
+
+SC78 binds the owner, operation, policy, worker, fence and digests before
+checking the selected job's execution right. In the corrected isolated run,
+both reports completed all seven stages, retained verified site receipts and
+settled against both ledgers. The second report reopened with reviewed
+events. Replaying the submission caused no additional dispatch, and a different
+owner received HTTP 404. A separate transaction against the same retained
+fixture confirmed three denials for the closed claim, another owner and the
+wrong source family. Catalog readback after rollback and commit found the
+same grants and owners on all 492 functions.
+
+Two isolated runs recorded a user-row lock timeout (55P03), one during
+account authentication for a status read and the other during collection.
+The earlier logs identify the waiting statement but do not identify its
+blocker. In a later run with lock observation enabled, PostgreSQL recorded
+a cycle between Steam news publication and Tavily registration. The version
+read for registration took a shared account lock through the row policy. The
+publisher held the fee control and waited for the account, while registration
+waited for the fee control. PostgreSQL reported a deadlock (40P01).
+
+The SC78 candidate finishes the revision read before registration takes the
+fee lock. The write obtains the same configuration lock first as publication
+and checks the original revision, owner, worker and lease again. A second
+change removes one duplicate evidence reconstruction from each fresh event
+model reservation. Each input path still verifies the evidence, current
+model phase, account, time and budget in the transaction that reserves money.
+
+Two isolated runs used the same two fictional reports, 1 CPU and 2 GiB for
+the application, and status polling at 0.5-second intervals. With function
+timing enabled in both runs, the two reservations per run averaged 470 ms
+before removing the duplicate read and 212 ms afterwards. The number of
+event-input reconstructions fell from 46 to 44. The final run had no
+deadlock or failed status poll. Both reports settled seven distinct model
+responses each. An independent connection found one claim per report, no
+expiry or takeover, both leases released, and matching fee checks.
+
+The final run still recorded two 250 ms heartbeat timeouts on the same
+account row during active work. PostgreSQL sampled waits during a product
+operation and an authorization check. Neither timeout cancelled the job.
+These two reports do not establish a production timeout rate. The historical
+503 and collection timeout still lack their original blocker IDs.
+
 The [linked version](#linked-difference-versions) and [price update](#requesting-a-fresh-library-price-observation)
 sections record the production checks for those paths.
 

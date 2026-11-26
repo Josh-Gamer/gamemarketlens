@@ -100,6 +100,7 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
         ("gml-security-v75-price-refresh", True),
         ("gml-security-v76-paired-followup", True),
         ("gml-security-v77-eligible-price-refresh", True),
+        ("gml-security-v78-site-claim-binding", True),
         ("gml-security-v73-quality-study", True),
     ],
 )

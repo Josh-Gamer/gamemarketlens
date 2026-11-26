@@ -95,12 +95,20 @@ async def register_official_web_collection(
         active()
         committing = False
         try:
+            # The revision read takes shared account/session locks through RLS.
+            # Release them before the writer takes the shared fee control lock.
+            with (
+                authorization_scope(worker.authorization),
+                completion_scope(False),
+                factory(binding.owner_user_id) as reader,
+            ):
+                revision = reader.official_web_registration.revision_for(before)
+            active()
             with (
                 authorization_scope(worker.authorization),
                 completion_scope(False),
                 factory(binding.owner_user_id) as uow,
             ):
-                revision = uow.official_web_registration.revision_for(before)
                 saved = uow.official_web_registration.write(
                     before,
                     revision,

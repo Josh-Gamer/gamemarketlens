@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v77-eligible-price-refresh":
+    if profile == "gml-security-v78-site-claim-binding":
+        from game_market_intel.storage.postgresql import site_claim_catalog
+
+        site_claim_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v77-eligible-price-refresh":
         from game_market_intel.storage.postgresql import formal_price_refresh_catalog
 
         formal_price_refresh_catalog.admit_catalog(connection)

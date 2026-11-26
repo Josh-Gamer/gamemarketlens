@@ -54,6 +54,7 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         saved_read_lock_catalog,
         saved_review_budget_catalog,
         site_accounting_catalog,
+        site_claim_catalog,
         strategic_wait_catalog,
         verified_site_catalog,
     )
@@ -68,7 +69,9 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == formal_price_refresh_catalog.CONTRACT:
+    if profile == site_claim_catalog.CONTRACT:
+        site_claim_catalog.admit_catalog(connection)
+    elif profile == formal_price_refresh_catalog.CONTRACT:
         formal_price_refresh_catalog.admit_catalog(connection)
     elif profile == paired_followup_catalog.CONTRACT:
         paired_followup_catalog.admit_catalog(connection)

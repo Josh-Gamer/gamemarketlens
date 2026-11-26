@@ -42,8 +42,13 @@ The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-obse
 records adoption of continuing price updates. The price chart has hosted
 reader evidence. The outstanding price check is to request a summary from
 an eligible owner's library, reopen its saved version and independently match
-the source request, both snapshots and the fee ledger. A pair of hosted
-reports with available event reviews also remains to be verified.
+the source request, both snapshots and the fee ledger. C's November 26 Stardew
+Valley sample saved its original but stopped before event review. The
+[comparison record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
+records the official-site scheduling failure and an independent source
+registration deadlock. The SC78 candidate passed the two-report lock and fee
+readback. Two transient lease-renewal timeouts remained in the final isolated
+run. Comparing two hosted reviews remains open.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
