@@ -112,8 +112,12 @@ class NewsModelAdmission:
                 raise ResearchCostUnavailable()
             with self._factory(context.owner_user_id) as uow:
                 uow.daily_products.lock_execution(required=True)
-                uow.daily_products.operation(context, "news", operation_id)
                 binding = uow.news_model_cost.reserve(prepared, operation_id)
+                if binding.context != context or binding.operation_id != operation_id:
+                    raise ResearchCostUnavailable()
+                # SQL has checked the operation, lease and exact saved evidence.
+                # A failed budget check rolls the provisional reservation back.
+                uow.daily_products.validate_news_execution_budget(context)
                 recorder = BoundModelExecution(
                     self._factory,
                     "news",

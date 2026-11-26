@@ -5329,8 +5329,75 @@ expiry or takeover, both leases released, and matching fee checks.
 The final run still recorded two 250 ms heartbeat timeouts on the same
 account row during active work. PostgreSQL sampled waits during a product
 operation and an authorization check. Neither timeout cancelled the job.
-These two reports do not establish a production timeout rate. The historical
-503 and collection timeout still lack their original blocker IDs.
+The production timeout rate and the blockers for the two historical timeouts
+remain unknown.
+
+A separate fault test held three rejected fee proposals inside one transaction.
+A status read waited 987 ms on the event fee reservation in the last lock sample
+and returned HTTP 503. Isolating the rejection checks from status polling
+confirmed that a wrong owner, missing operation, changed evidence digest and
+duplicate proposal all failed. Both ledgers matched, and each of two reports
+had one claim and seven distinct model responses.
+
+Removing a second evidence read from fresh reservation alone left contention
+during dispatch. With the isolated test polling every half second, the status endpoint returned a
+503 while its model dispatch transaction held the same account row. At the last
+sample the status read had waited 984 ms and the writing transaction had been
+open for 1,311 ms. It was checking the product checkpoint after the fee command
+and a second product-operation guard. The first report and its verified ledger
+from that run remain valid. The second report's run stopped at that assertion.
+
+The application now uses the database's binding verification for both the
+fresh reservation and each dispatch. It still checks the original worker,
+checkpoint and remaining session and execution budget before committing.
+The changes removed six evidence reconstructions across two reports (44 to
+38). The second report had 43 HTTP 202 reads and one final HTTP 200. The
+longest sampled wait for a session-status read was 643 ms. Four renewals hit
+the existing 250 ms account-row deadline, compared with two on the preceding
+SC78 build. Each report had one claim, seven distinct model responses, a
+normal lease release, matching fee ledgers and no recovery or duplicate
+dispatch. The PostgreSQL error log and 40 ms blocker samples place all four
+failed renewals at the first account-row lock in `renew_product_job`.
+
+| UTC, November 26 | Task and last recorded phase | Waiting PID → blocking PID | Last sampled work in the holding transaction | Transaction age |
+| --- | --- | --- | --- | --- |
+| 10:01:00.231 | First, synthesis | 223 → 218 | Event model reservation | 646 ms |
+| 10:01:12.451 | First, synthesis | 344 → 220 | Research session state | 549 ms |
+| 10:01:19.316 | First, strategy | 226 → 347 | Translation version, followed by the product operation check | 702 ms |
+| 10:01:56.037 | Second, synthesis | 347 → 223 | Password business guard | 574 ms |
+
+These ages include work before the observed statement. The durable events
+place the next phase update 0.65–3.46 seconds after each failure. That run
+did not record successful heartbeats or their expiry timestamps, so the
+precise lease headroom and next renewal for each miss remain unknown.
+
+The news queue entry and claim now reuse the operation verification in the
+same queue transaction and check the remaining budget before commit. This
+reduced evidence reconstructions to 36. Both report and fee checks passed,
+but three account-row timeouts remained. The worker now gives already-active
+local transactions for the same account a bounded opportunity to finish
+before opening the renewal transaction. New transactions cannot extend that
+wait. Only a committed PostgreSQL renewal updates the worker's confirmed
+expiry. The local wait is capped at one second and leaves the last two seconds
+before the confirmed expiry or authentication deadline to the existing guard.
+
+In the matched replay, all 15 renewal receipts advanced the same fence's expiry.
+The shortest confirmed headroom at entry was 24.91 s and the longest local
+handoff took 303 ms. All 44 status reads succeeded, with zero PostgreSQL lock
+timeouts or deadlocks. Each report had one claim and seven distinct model
+responses. Both ledgers matched and duplicate submission reused the saved
+result. This measures a two-report isolated workload.
+
+In a second run one renewal still timed out against an event model reservation
+after the local wait had drained. The previous expiry was still 24.99 s away
+at entry. The next renewal committed on the same fence 1.34 s after the error,
+with 23.05 s left before the old expiry. All other renewals succeeded. A
+separate injected row lock made one status read return 503 without data.
+After release, the same request returned 202 without resubmission. Both
+reports completed once, their two ledgers matched and neither lease expired.
+Local coordination cannot exclude later reservations or external writers.
+Serializing new fee and session transactions behind heartbeats would delay
+those operations. The recorded miss recovered within the existing lease.
 
 The [linked version](#linked-difference-versions) and [price update](#requesting-a-fresh-library-price-observation)
 sections record the production checks for those paths.

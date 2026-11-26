@@ -14,6 +14,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from contextvars import Context
+from dataclasses import replace
 from datetime import UTC, datetime
 from functools import partial
 from threading import Event
@@ -57,6 +58,9 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceNotFoundError,
     PersistenceUnavailableError,
     PersistenceValidationError,
+)
+from game_market_intel.storage.postgresql.owner_transaction_activity import (
+    wait_for_owner_transactions,
 )
 from game_market_intel.storage.postgresql.product_job_worker import (
     PostgresqlProductJobWorkerStore,
@@ -204,9 +208,17 @@ class BffProductJobWorker:
             _LOG.warning("Product task awaits authentication verification.")
 
     def _renew(self, claim: ProductJobClaim) -> ProductJobLease | None:
-        # Supplier I/O precedes the short renewal transaction. No SQL lock is
-        # retained while checking; the existing gateway owns its finite budget.
+        # Neither the password check nor the local handoff holds a connection
+        # across the two operations or grants a lease extension.
         self._check_password(claim.authorization)
+        lease = claim.lease
+        deadline = min(lease.expires_at, claim.authorization.admission_deadline)
+        slack = (deadline - self._clock()).total_seconds()
+        if slack > 2.0:
+            # Leave the final two seconds for the existing SQL statement budget.
+            wait_for_owner_transactions(lease.owner_user_id, min(1.0, slack - 2.0))
+        if self._clock() >= deadline:
+            return None
         return self._store.renew(claim)
 
     async def _heartbeat(
@@ -256,6 +268,7 @@ class BffProductJobWorker:
                     execution.cancel()
                 return
             lease = renewed
+            claim = replace(claim, lease=renewed)
             delay = min(5.0, (lease.expires_at - self._clock()).total_seconds() / 3)
 
     async def _reject_unused(

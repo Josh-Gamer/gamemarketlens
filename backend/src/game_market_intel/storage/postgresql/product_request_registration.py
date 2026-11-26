@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql.model_execution import (
 )
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
     from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 
@@ -96,8 +97,19 @@ def register_product_request(
         )
     else:
         uow.daily_products.operation(product, kind, operation.operation_id)
+    record_product_dispatch(uow, product, kind, binding, operation.policy)
+
+
+def record_product_dispatch(
+    uow: ProductRegistrationUnitOfWork,
+    product: ProductExecutionContext,
+    kind: ExecutionKind,
+    binding: ModelRequestBinding,
+    policy: ResearchCostPolicy,
+) -> None:
+    """Journal the bound execution and product charge in the caller's transaction."""
     uow.model_executions.record(kind, binding, None)
-    uow.daily_products.claim_bound(product, kind, binding, operation.policy)
+    uow.daily_products.claim_bound(product, kind, binding, policy)
 
 
 def confirm_product_registration(

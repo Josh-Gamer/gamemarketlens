@@ -77,7 +77,7 @@ def setup() -> tuple[Any, ...]:
 
 @pytest.mark.parametrize("stage", ["extraction", "synthesis"])
 @pytest.mark.parametrize(
-    "fault", ["none", "lock", "fee", "record", "journal", "commit"]
+    "fault", ["none", "lock", "fee", "budget", "record", "journal", "commit"]
 )
 def test_atomic_dispatch_gives_no_permit_before_known_commit(
     stage: CostStage, fault: str
@@ -92,6 +92,7 @@ def test_atomic_dispatch_gives_no_permit_before_known_commit(
     targets = {
         "lock": unit.daily_products.lock_execution,
         "fee": unit.news_model_cost.command,
+        "budget": unit.daily_products.validate_news_execution_budget,
         "record": unit.model_executions.record,
         "journal": unit.daily_products.claim_bound,
         "commit": unit.commit,
@@ -117,6 +118,9 @@ def test_atomic_dispatch_gives_no_permit_before_known_commit(
         calls = unit.mock_calls
         assert (
             calls.index(call.news_model_cost.command(frozen, "dispatch", stage, None))
+            < calls.index(
+                call.daily_products.validate_news_execution_budget(frozen.context)
+            )
             < calls.index(call.model_executions.record("news", request, None))
             < calls.index(
                 call.daily_products.claim_bound(

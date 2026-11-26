@@ -27,6 +27,9 @@ from game_market_intel.storage.auth import (
     VerifiedSelfRegistrationActivationResult,
 )
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.postgresql.owner_transaction_activity import (
+    note_owner_transaction,
+)
 
 
 def revocation_intent_command(
@@ -167,6 +170,7 @@ def resolve_research_session(
         if request.business_activity:
             raise PersistenceValidationError()
         statement = "SELECT gmi.password_logout_state(:owner,:session,:digest)"
+    note_owner_transaction(session, request.expected_user_id)
     value = session.execute(
         text(statement),
         {

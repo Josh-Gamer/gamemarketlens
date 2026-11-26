@@ -35,7 +35,7 @@ from game_market_intel.storage.postgresql.automatic_collection import canonical
 from game_market_intel.storage.postgresql.product_request_registration import (
     ProductRegistrationUnitOfWork,
     confirm_product_registration,
-    register_product_request,
+    record_product_dispatch,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
@@ -216,7 +216,18 @@ class NewsModelCostExecution:
                 uow.daily_products.lock_execution(required=True)
                 uow.news_model_cost.command(self._binding, action, stage, amount)
                 if registration is not None:
-                    register_product_request(uow, operation, "news", registration)
+                    # The dispatch command verified the original operation, live
+                    # worker and complete saved input in this transaction.
+                    uow.daily_products.validate_news_execution_budget(
+                        self._binding.context
+                    )
+                    record_product_dispatch(
+                        uow,
+                        self._binding.context,
+                        "news",
+                        registration,
+                        operation.policy,
+                    )
                 if action == "settle":
                     if stage is None or amount is None:
                         raise ResearchCostUnavailable()

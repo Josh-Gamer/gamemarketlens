@@ -82,7 +82,12 @@ class PostgresqlModelQueue:
                 and action in {"enter", "claim"}
                 and result in {"ready", "waiting"}
             ):
-                uow.daily_products.operation(product, kind, operation)
+                if kind == "news":
+                    # Enter and claim already verified the bound operation,
+                    # live worker and saved evidence in the queue command.
+                    uow.daily_products.validate_news_execution_budget(product)
+                else:
+                    uow.daily_products.operation(product, kind, operation)
             uow.commit()
         if action in {"enter", "cancel"}:
             try:

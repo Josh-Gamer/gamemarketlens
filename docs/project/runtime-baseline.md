@@ -4,6 +4,16 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 26, 09:48 UTC.** SC78 (`r6ob0109`) is active. [CI1046](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45790885023)
+passed for `fd154feb`. After migration the original Render service resumed on
+that commit as `dep-dc3vvcuq1p3s73cgo1g0` and readiness returned HTTP 204.
+Independent database reads matched 123 table digests. Existing row permissions
+excluded 30 other tables. Queue revision 124 restored admission and claiming,
+with six product tasks and three model executions allowed concurrently. Shared
+fee balances and limits matched the preflight, with no active executions. C
+reopened its existing Stardew Valley report. The [contention investigation](evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
+records the scope of the isolated lock and fee checks.
+
 **November 25, 21:19 UTC.** SC77 (`r6fp0108`) and continuing library price
 updates are active. An independent read confirmed the policy enabled, with one
 of three rolling 24-hour places already used by the earlier chart and no pending

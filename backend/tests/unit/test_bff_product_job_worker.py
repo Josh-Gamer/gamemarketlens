@@ -347,6 +347,44 @@ def test_transient_renewal_failure_keeps_only_the_last_confirmed_lease() -> None
     asyncio.run(run())
 
 
+@pytest.mark.parametrize(
+    "remaining,waited,expires", [(1, 0, False), (3, 1, False), (3, 1, True)]
+)
+def test_renewal_handoff_respects_last_confirmed_deadline(
+    monkeypatch: pytest.MonkeyPatch, remaining: int, waited: int, expires: bool
+) -> None:
+    async def run() -> None:
+        worker, store, _, _, _, claim, _ = setup()
+        expiry = NOW + timedelta(seconds=remaining)
+        claim = replace(
+            claim, lease=claim.lease.model_copy(update={"expires_at": expiry})
+        )
+
+        def during_wait(owner: UUID, seconds: float) -> bool:
+            assert owner == claim.lease.owner_user_id and seconds == 1.0
+            store.renew.assert_not_called()
+            if expires:
+                worker._clock = lambda: expiry
+            return False
+
+        wait = Mock(side_effect=during_wait)
+        monkeypatch.setattr(
+            "game_market_intel.api.bff_product_job_worker.wait_for_owner_transactions",
+            wait,
+        )
+        result = worker._renew(claim)
+        assert wait.call_count == waited
+        if expires:
+            assert result is None
+            store.renew.assert_not_called()
+        else:
+            store.renew.assert_called_once_with(claim)
+            assert result == store.renew.return_value
+        await worker.aclose()
+
+    asyncio.run(run())
+
+
 def test_shutdown_during_claim_preserves_unused_lease_without_dispatch() -> None:
     async def run() -> None:
         worker, store, jobs, requests, operation, claim, _start = setup()

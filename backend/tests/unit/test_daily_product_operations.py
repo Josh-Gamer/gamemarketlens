@@ -86,8 +86,26 @@ def test_research_cannot_reach_queue_or_fees_after_failed_binding(fault: str) ->
     factory.assert_called_once_with(context().owner_user_id)
 
 
-@pytest.mark.parametrize("kind", ["research", "translation", "strategy"])
 @pytest.mark.parametrize("action", ["enter", "claim"])
+@pytest.mark.parametrize("result", ["ready", "waiting"])
+def test_news_queue_requires_execution_budget_before_commit(
+    action: str, result: str
+) -> None:
+    unit = transaction()
+    unit.model_queue.command.return_value = result
+    budget = unit.daily_products.validate_news_execution_budget
+    budget.side_effect = ResearchCostUnavailable()
+    queue = PostgresqlModelQueue(Mock(return_value=unit))
+    with product_execution_scope(context()), pytest.raises(ResearchCostUnavailable):
+        queue._command(context().owner_user_id, "news", UUID(int=979), action)
+    unit.model_queue.command.assert_called_once_with("news", UUID(int=979), action)
+    budget.assert_called_once_with(context())
+    unit.daily_products.operation.assert_not_called()
+    unit.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("action", ["enter", "claim"])
+@pytest.mark.parametrize("kind", ["research", "translation", "strategy"])
 def test_closed_product_rolls_back_queue_admission(
     kind: ExecutionKind, action: str
 ) -> None:

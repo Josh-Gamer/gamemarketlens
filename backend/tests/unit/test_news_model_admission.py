@@ -108,10 +108,11 @@ def test_wait_has_no_transaction_or_fee_and_only_confirmed_commit_returns(
     assert result.operation.policy == result.binding.cost
     assert result.operation.operation_id == result.binding.operation_id
     assert unit.commit.call_count == 2
-    assert unit.daily_products.operation.call_args.args == (
-        context(),
-        "news",
-        result.binding.operation_id,
+    unit.daily_products.operation.assert_called_once_with(
+        context(), "news", result.binding.operation_id, bind=True
+    )
+    unit.daily_products.validate_news_execution_budget.assert_called_once_with(
+        context()
     )
     queue.cancel.assert_not_called()
     unit.model_executions.record.assert_not_called()
@@ -130,13 +131,20 @@ def test_queue_refusal_returns_no_reservation_or_retry(reason: Any) -> None:
     queue.cancel.assert_not_called()  # The shared acquire owns its own cleanup.
 
 
-@pytest.mark.parametrize("fault", ["lock", "reserve", "commit"])
+@pytest.mark.parametrize("fault", ["lock", "reserve", "budget", "commit"])
 def test_reservation_fault_cannot_return_a_call_capability(fault: str) -> None:
     prepared, now, unit, factory, queue, proof, lease = setup()
     if fault == "lock":
         unit.daily_products.lock_execution.side_effect = RuntimeError("locked")
     elif fault == "reserve":
         unit.news_model_cost.reserve.side_effect = RuntimeError("write failed")
+    elif fault == "budget":
+
+        def reject_budget(_context: object) -> None:
+            unit.news_model_cost.reserve.assert_called_once()
+            raise ResearchCostUnavailable()
+
+        unit.daily_products.validate_news_execution_budget.side_effect = reject_budget
     else:
         unit.commit.side_effect = [None, RuntimeError("acknowledgement lost")]
     expected = ResearchCostUncertain if fault == "commit" else ResearchCostUnavailable
@@ -146,7 +154,24 @@ def test_reservation_fault_cannot_return_a_call_capability(fault: str) -> None:
     if fault == "commit":
         queue.cancel.assert_not_called()
     else:
+        assert unit.commit.call_count == 1  # Only the operation link committed.
         queue.cancel.assert_called_once()
+    unit.model_executions.record.assert_not_called()
+
+
+def test_wrong_operation_in_reservation_receipt_rolls_back_before_commit() -> None:
+    prepared, now, unit, factory, queue, proof, lease = setup()
+    unit.news_model_cost.reserve.side_effect = lambda value, _: value.model_binding(
+        UUID(int=770), now=now
+    )
+    with (
+        product_job_execution_scope(lease, proof, now=now),
+        pytest.raises(ResearchCostUnavailable),
+    ):
+        NewsModelAdmission(factory, queue, clock=lambda: now).reserve(prepared)
+    assert unit.commit.call_count == 1
+    unit.daily_products.validate_news_execution_budget.assert_not_called()
+    queue.cancel.assert_called_once()
     unit.model_executions.record.assert_not_called()
 
 

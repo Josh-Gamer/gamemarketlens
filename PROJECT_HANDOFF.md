@@ -46,9 +46,14 @@ the source request, both snapshots and the fee ledger. C's November 26 Stardew
 Valley sample saved its original but stopped before event review. The
 [comparison record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
 records the official-site scheduling failure and an independent source
-registration deadlock. The SC78 candidate passed the two-report lock and fee
-readback. Two transient lease-renewal timeouts remained in the final isolated
-run. Comparing two hosted reviews remains open.
+registration deadlock. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records SC78 adoption and recovery. Four isolated lease-renewal timeouts were
+traced to the same account row. After shortening the event-model transactions
+and coordinating same-account renewal, the matched two-report run completed
+15 of 15 renewals and 44 status reads with verified fees. A second run
+retained one renewal timeout and confirmed recovery on the same fence;
+the injected unavailable status read recovered the original request. Comparing
+two hosted reviews remains open.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims

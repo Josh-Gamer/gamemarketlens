@@ -773,45 +773,62 @@ class PostgresqlDailyProductRepository:
                 )
                 if accepted is not True:
                     raise PersistenceConflictError()
-                retained = self._read(context.attempt_id)
-                if (
-                    retained is None
-                    or retained[0].request_sha256 != context.request_sha256
-                ):
-                    raise PersistenceConflictError()
-                checkpoint = None
-                budget = retained[0].execution_budget
-                if isinstance(budget, AutomaticProductBudget) and budget.version in {
-                    "automatic-product-v4",
-                    "automatic-product-v5",
-                    "automatic-product-v6",
-                }:
-                    # The preceding SQL operation gate proves the current lease.
-                    # This restricted read validates exact plan/quote/custody in
-                    # the same transaction; no caller-supplied receipt is used.
-                    raw = self._session.scalar(
-                        text("SELECT gmi.read_product_job_checkpoint(:owner,:request)"),
-                        {"owner": self._owner, "request": context.attempt_id},
-                    )
-                    if not isinstance(raw, (bytes, memoryview)):
-                        raise PersistenceValidationError()
-                    try:
-                        checkpoint = ProductJobCheckpoint.model_validate_json(
-                            bytes(raw)
-                        )
-                    except ValueError:
-                        raise PersistenceValidationError() from None
-                require_product_execution_budget(
-                    retained[0],
-                    kind,
-                    self._now(),
-                    current_authorization(),
-                    checkpoint=checkpoint,
-                    synthesis_window=synthesis_window,
-                )
-                return budget if isinstance(budget, AutomaticProductBudget) else None
+                return self._operation_budget(context, kind, synthesis_window)
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
+
+    def validate_news_execution_budget(self, context: ProductExecutionContext) -> None:
+        """Check the remaining schedule after SQL authorizes a news operation."""
+        self._assert_active()
+        worker = current_product_job_execution(self._owner)
+        if (
+            context.owner_user_id != self._owner
+            or worker is None
+            or worker.product != context
+        ):
+            raise PersistenceConflictError()
+        try:
+            self._operation_budget(context, "news", None)
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def _operation_budget(
+        self,
+        context: ProductExecutionContext,
+        kind: ExecutionKind,
+        synthesis_window: RootExecutionWindow | None,
+    ) -> AutomaticProductBudget | None:
+        retained = self._read(context.attempt_id)
+        if retained is None or retained[0].request_sha256 != context.request_sha256:
+            raise PersistenceConflictError()
+        checkpoint = None
+        budget = retained[0].execution_budget
+        if isinstance(budget, AutomaticProductBudget) and budget.version in {
+            "automatic-product-v4",
+            "automatic-product-v5",
+            "automatic-product-v6",
+        }:
+            # Validate the saved plan, quote and custody under the same
+            # transaction that authorized the operation or fresh reservation.
+            raw = self._session.scalar(
+                text("SELECT gmi.read_product_job_checkpoint(:owner,:request)"),
+                {"owner": self._owner, "request": context.attempt_id},
+            )
+            if not isinstance(raw, (bytes, memoryview)):
+                raise PersistenceValidationError()
+            try:
+                checkpoint = ProductJobCheckpoint.model_validate_json(bytes(raw))
+            except ValueError:
+                raise PersistenceValidationError() from None
+        require_product_execution_budget(
+            retained[0],
+            kind,
+            self._now(),
+            current_authorization(),
+            checkpoint=checkpoint,
+            synthesis_window=synthesis_window,
+        )
+        return budget if isinstance(budget, AutomaticProductBudget) else None
 
     def collection_operation(
         self,

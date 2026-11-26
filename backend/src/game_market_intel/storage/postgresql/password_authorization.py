@@ -12,6 +12,9 @@ from game_market_intel.authentication.business_session import (
     current_authorization,
 )
 from game_market_intel.product_job_execution import current_product_job_execution
+from game_market_intel.storage.postgresql.owner_transaction_activity import (
+    note_owner_transaction,
+)
 
 
 def bind_transaction_authorization(session: Session, owner: UUID) -> None:
@@ -46,6 +49,7 @@ def bind_transaction_authorization(session: Session, owner: UUID) -> None:
             "fence": str(execution.fence) if execution else "",
         },
     )
+    note_owner_transaction(session, owner)
 
 
 def require_transaction_authorization(session: Session, owner: UUID) -> None:
