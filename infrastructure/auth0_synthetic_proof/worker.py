@@ -227,8 +227,15 @@ def inspect_engine_document(command: str, data: bytes) -> None:
 
 def run_engine(configuration: Record) -> int:
     """Private fixed command and exact selected environment, then tracing."""
-    from contract import C5_CASES, c5_command, lifecycle_command, packet_suite
+    from contract import (
+        C5_CASES,
+        c5_command,
+        lifecycle_command,
+        packet_suite,
+        require_native_provider,
+    )
 
+    require_native_provider()
     suite = packet_suite(configuration)
     case = choice(configuration["case_id"], suite.cases)
     command = choice(

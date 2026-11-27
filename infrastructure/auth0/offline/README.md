@@ -1,11 +1,13 @@
 # G17Y offline Auth0 contract
 
-This root models one undeployed post-login Action using Terraform 1.15.9 and
-auth0/auth0 1.56.0. It creates no actual resource. Its only executable acceptance
-is the fixed verifier and six native mocked command=plan runs.
+Native execution with Auth0 provider 1.56.0 is paused. The fixed verifier
+rejects this version before opening a mirror or starting Terraform. The
+original pins and results remain available for historical review.
+[Dependency decision](../../../docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies)
 
-Run the current worktree backend-local Python interpreter, from backend, through
-the approved native Windows elevated offline workspace sandbox:
+This root models one undeployed post-login Action. The historical verification
+used Terraform 1.15.9 and six native mocked plan runs. Its original invocation
+from the backend directory was
 
 ```text
 .venv/Scripts/python.exe tools/verify_auth0_iac_contract.py

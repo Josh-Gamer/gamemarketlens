@@ -5129,7 +5129,7 @@ above retain their original dates and do not undo later A/B acceptance.
 | A — strategic synthesis and chart vertical slice | Formally adopted with B under continuing all-admitted policy; [normal-flow acceptance](competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) owns the real sample scope, fees and limits. Subsequent queue-path gaps remain separate. |
 | B — multi-subject acquisition and price history | Formally adopted and normal-flow accepted within the same dated scope. [Current capacity checkpoint](queue-fairness-capacity.md#october21-capacity-adoption-and-reader-outcome-checkpoint) retains incomplete new queue-path and hosted-overlap acceptance; do not relabel all B adoption as pending. |
 | C — events, official webpages and commercial data | The [runtime baseline](runtime-baseline.md) records continuing eligibility for all admitted accounts. [B’s completed Celeste report](report-content-and-source-capabilities.md#november-14-completed-b-report-and-saved-content) verifies commercial estimates, regional shares, game-level language support and a saved event timeline. After a supplemental review of the OpenTTD report saved by account C, four English body citations led to the same official passages in the reopened Web report and downloaded PDF. [Stardew Valley](report-content-and-source-capabilities.md#november-24-stardew-valley-official-site) supplies the hosted normal-flow evidence for a Steam-declared HTTP site. |
-| D — explicit on-demand changes | Two existing Celeste reports provide saved baselines. [Price-history comparison](#comparing-two-saved-price-histories) has offline service coverage. User-selected updates and version publication remain open. |
+| D — explicit on-demand changes | C saved, refreshed and reopened both the price chart and price summary from the library, with one ITAD request per update. Two saved Stardew Valley reports also yielded a nine-row reviewed-event comparison that reopened from its linked version. [Price updates](#requesting-a-fresh-library-price-observation) · [Event comparisons](#comparing-reviewed-events-in-saved-reports) |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 
 On November 22, two independently saved Celeste reports from November 13 and 14
@@ -5442,6 +5442,54 @@ takeovers, deadlocks or status 503s. Both reports reopened, and independent
 account and shared ledgers agreed with zero activity remaining. These
 samples establish recovery and a smaller query planning cost. Reservation
 durations varied across runs, so a general throughput gain is unmeasured.
+
+#### Time under the event reservation account lock
+
+A second isolated comparison held the SC81 planner, input, two-report workload,
+500 ms polling interval, 30-second lease and 250 ms renewal lock timeout fixed.
+One group restored only the old outer phase check. PostgreSQL timestamps bracketed
+account lock acquisition and identified the actual commit. Both groups used the
+same timing probes. Each cell below gives milliseconds for the first and second
+report in run order. The nested measurements are within the input reader.
+
+| Measured interval | Old check restored | Adopted SC81 |
+| --- | ---: | ---: |
+| Account row held through commit, including acquisition uncertainty | 279.6–280.3 / 450.8–451.6 | 991.7–993.1 / 268.8–269.6 |
+| After acquisition to reservation function entry | 35.7 / 85.7 | 83.4 / 19.6 |
+| Owner and operation checks before input reader | 24.3 / 35.4 | 1.1 / 0.4 |
+| Input reader, including execution rights, evidence and checkpoint validation | 189.7 / 296.2 | 861.6 / 224.7 |
+| ↳ Checkpoint validation, inclusive | 137.5 / 172.2 | 652.5 / 171.5 |
+| ↳ JSON decoding of checkpoint bytes | 0.27 / 0.33 | 0.58 / 0.29 |
+| ↳ Reading the stored plan, attempt and policy | 0.37 / 0.62 | 0.84 / 0.45 |
+| Input binding reconstruction and check | 1.4 / 1.6 | 2.7 / 1.3 |
+| Fee-control locks, eligibility, duplicate and budget checks | 0.55 / 0.66 | 1.32 / 0.55 |
+| Reservation insert and both ledger updates | 5.4 / 2.9 | 7.4 / 2.7 |
+| After writes to precommit, including final execution-budget check | 22.3 / 28.1 | 33.9 / 19.4 |
+| Precommit observation to PostgreSQL commit | 0.21 / 0.22 | 0.32 / 0.17 |
+
+SC81 removed two validations per reservation (14 to 12). The removed
+validations directly accounted for 22.1 and 32.0 ms in the comparator.
+Both groups also checked the checkpoint once before commit. In each
+transaction every observed decode used the same checkpoint digest. The
+direct decode cost was below 0.7 ms per transaction. Full validation also
+reads the execution journal, permitted evidence and saved references. The
+measurements support keeping those checks. They do not establish that all
+nested checks could safely share a result.
+
+The comparator recorded one lock timeout in 20 renewal attempts. Six samples
+placed the waiter behind reviewed-event publication. The next renewal held
+the same fence with 22.68 s remaining. A separate renewal overlapped terminal
+closure and was refused; 18 renewed. SC81 renewed 17 of 17. Owner status
+reads (comparator / SC81) numbered 103 / 101, with median 507 / 460 ms,
+P95 1,288 / 1,588 ms and maximum 1,641 / 2,202 ms. Neither group returned
+a status 503 or recorded a deadlock. Across both groups every report reopened,
+every job had one claim and seven distinct responses, and the two ledgers
+matched. Owner-only reads and duplicate submission also passed. Timings
+varied in both directions, including a slower maximum on SC81. These four
+reports leave production latency and the renewal failure rate unmeasured.
+Reopen this investigation if near-one-second holds recur, a status request
+returns 503, or consecutive renewals fail. Correlate individual HTTP start and
+end times with the database transaction, blocked statement and lock holder.
 
 The [linked version](#linked-difference-versions) and [price update](#requesting-a-fresh-library-price-observation)
 sections record the production checks for those paths.

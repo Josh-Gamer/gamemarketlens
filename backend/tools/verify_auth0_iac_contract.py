@@ -651,6 +651,7 @@ def _check_schema(data: bytes) -> None:
 
 
 def _execute(options: argparse.Namespace) -> dict[str, object]:
+    _require(_PROVIDER != "1.56.0", "native-provider-archived")
     _environment_keys(tuple(os.environ))
     _require(options.mode == "offline", "mode")
     for digest in (options.engine_sha256, options.provider_sha256):

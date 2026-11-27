@@ -34,8 +34,33 @@ module itself returned zero advisories. A separate November 25 OSV inventory
 matched six of the 95 dependency versions declared in the tagged go.mod.
 The 22 matched records include aliases. Two gRPC advisories carry an explicit
 high severity rating. These fixtures run in an isolated local verifier. GML's
-CI and hosted report service do not load the provider. The installed native
-binary and the reachability of the affected functions remain unverified.
+CI and hosted report service do not load the provider. The initial comparison used the upstream module manifest.
+
+On November 27 the review of deployed commit `16d49f92` covered 259 frontend
+and 144 extension package names from the exact locks. The registry reported
+no advisories for these versions. Per-version PyPI metadata covered 57
+Windows distributions, 55 Linux CI distributions and all 38 external
+distributions in the resumed Render install log. The Linux and Render
+installs resolved HTTPX 0.29.0, checked separately from the Windows version.
+All returned empty advisory lists. Base images and transient build tools
+remain outside that installed-package comparison.
+[CI1051 install](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46073603317/job/140756141407)
+· [HTTPX version metadata](https://pypi.org/pypi/httpx/0.29.0/json)
+
+The exact Windows and Linux provider archives and extracted executables
+matched the verifier's SHA-256 pins. Static Go build metadata identified
+the linked dependencies. OSV matched five of the 54 checked module/version
+and standard-library entries, including gRPC 1.82.1 and Go 1.25.8.
+The two gRPC high-severity matches apply to the linked version. The native
+provider serves the offline verifier only. Its vulnerable functions have
+no demonstrated path from hosted research. The owner accepted retaining these fixed binaries as historical evidence
+and paused native execution pending review and update. The Windows verifier,
+Linux proof runner and Linux engine worker reject the archived version.
+Windows passed 107 verifier tests. Two isolated Linux tests checked the
+parent, worker and ambient-authority checks, and the public CLI returned
+blocked before opening its evidence or launching Terraform. Existing mirrors,
+hashes, results and the omitted regression retain their original status.
+Any future execution needs a reviewed replacement and compatibility evidence.
 [Tagged module manifest](https://proxy.golang.org/github.com/auth0/terraform-provider-auth0/@v/v1.56.0.mod)
 · [gRPC advisory](https://github.com/advisories/GHSA-2v4p-qf9q-27wj)
 · [gRPC advisory](https://github.com/advisories/GHSA-vp52-pcj8-j9qc)

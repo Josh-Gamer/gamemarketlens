@@ -1,8 +1,12 @@
 # Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
 
+The Linux native runner and engine worker reject the archived Auth0 1.56.0
+provider. Historical inputs, hashes and proof results remain available.
+[Dependency decision](../../docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies)
+
 ## G17AG scope, authority and conditional predecessor review
 
-This approved slice implements exactly B2UP (public configured material) and
+The historical slice implemented exactly B2UP (public configured material) and
 B2UH (forbidden configured-hazard control), each fresh B/N/U/V and nonempty
 configured encryption -> null. Native acceptance and delivery are recorded only
 from this slice's actual results. Independent G17AG post-delivery closure and

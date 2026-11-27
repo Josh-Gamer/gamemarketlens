@@ -5754,6 +5754,9 @@ if __name__ == "__main__":
 
     try:
         sys.exit(main())
-    except (Invalid, OSError, ValueError, RuntimeError, TypeError, KeyError):
-        print("P0-BB Invalid: admission rejected.")
+    except (Invalid, OSError, ValueError, RuntimeError, TypeError, KeyError) as exc:
+        if isinstance(exc, Invalid) and str(exc) == "native_provider_archived":
+            print("P0-BB blocked: Auth0 provider 1.56.0 is archived.")
+        else:
+            print("P0-BB Invalid: admission rejected.")
         sys.exit(2)

@@ -61,8 +61,10 @@ no observed sample yet. SC81 reduces repeated checkpoint validation and
 the time spent planning a collection reference lookup. Both reports reopened
 in its revised isolated rehearsal. One of 15 lease renewals timed out behind
 a fee reservation and recovered on the original fence. The [contention record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
-retains the earlier status 503, measured lock times and independent fee checks.
-Production adoption of SC81 is pending.
+records the two validations removed per reservation, the earlier status 503
+and the remaining long-tail status latency.
+The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
+records SC81 adoption and restoration of the queue and fee controls.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
@@ -77,7 +79,8 @@ recommendation still needed a narrower reading and were absent. An
 recovered all three in each language using fixture-authored wording and
 scoped evidence checks. Five stages remain in production. The
 [dependency review](docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies)
-records the patched report image decoder, trust bundle and verification tools.
+records the reviewed production dependencies and the archive-only decision
+for the old native Auth0 verification tools.
 The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)

@@ -5480,8 +5480,12 @@ def validate_c5_terminal(raw: JSON) -> Record:
 
 
 # Ambient-authority rejection is shared by the three closed suite profiles.
+def require_native_provider() -> None:
+    require(PROVIDER_VERSION != "1.56.0", "native_provider_archived")
+
+
 def check_environment(environment: dict[str, str]) -> None:
-    """Reject ambient authority by name without exposing any value."""
+    """Check ambient authority and native admission before opening the evidence."""
     forbidden_prefixes = (
         "AUTH0_",
         "AWS_",
@@ -5524,6 +5528,7 @@ def check_environment(environment: dict[str, str]) -> None:
             upper not in forbidden and not upper.startswith(forbidden_prefixes),
             "forbidden_environment_present",
         )
+    require_native_provider()
 
 
 def sync_directory(path: Path) -> None:

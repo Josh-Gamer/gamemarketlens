@@ -127,7 +127,25 @@ class ContractTests(unittest.TestCase):
                 self.assertRaisesRegex(c.Invalid, "^forbidden_environment_present$"),
             ):
                 c.check_environment({key: ""})
-        c.check_environment({"PATH": "/qualified", "HOME": "/owned"})
+        with self.assertRaisesRegex(c.Invalid, "^native_provider_archived$"):
+            c.check_environment({})
+
+    def test_archived_provider_stops_parent_and_worker_before_dispatch(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        import run_proof
+        import worker
+
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(c, "parse_cli", side_effect=AssertionError("opened bundle")),
+            patch.object(os, "execve", side_effect=AssertionError("started provider")),
+        ):
+            with self.assertRaisesRegex(c.Invalid, "^native_provider_archived$"):
+                run_proof.main()
+            with self.assertRaisesRegex(c.Invalid, "^native_provider_archived$"):
+                worker.run_engine({})
 
     def test_client_unknown_is_not_server_zero(self) -> None:
         import contract as c

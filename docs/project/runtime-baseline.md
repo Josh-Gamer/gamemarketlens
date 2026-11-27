@@ -4,7 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 27, 02:07 UTC.** SC80 (`r6cf0111`) is active. All newly
+**November 27, 22:24 UTC.** SC81 (`r6er0112`) is active. After
+[CI1051](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46073603317)
+passed for `16d49f92`, the original Render service deployed that commit and
+resumed after migration as `dep-dc504me1egvs73a35jn0`. Readiness returned
+HTTP 204. Independent reads matched the catalog and the contents of all
+127 readable predecessor tables. Existing permissions excluded 30 tables.
+Queue revision 128 restored admission and claiming, with six product tasks,
+three model executions, 20 unfinished requests and a 30-minute initial wait.
+The fee controls and balances matched the preflight, with zero active or held
+risk. Policy revision 39 and automatic fee reconciliation for closed reports
+were both enabled after restoration.
+
+**November 27, 02:07 UTC.** The original service adopted SC80 (`r6cf0111`). All newly
 admitted reports use policy revision 39. When a report waits for Tavily usage,
 it checks at minutes 0, 15, 25 and 40 while its original deadlines allow.
 Closed reports have a separate automatic fee follow-up. The [late usage

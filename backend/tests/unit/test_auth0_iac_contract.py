@@ -74,8 +74,22 @@ def test_exact_cli(
     assert _SENTINEL not in result.out + result.err
 
 
+def test_archived_native_provider_stops_before_io(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def forbidden(*_args: object) -> None:
+        pytest.fail("Archived provider reached file or process admission")
+
+    monkeypatch.setattr(v, "_path", forbidden)
+    monkeypatch.setattr(v, "_run", forbidden)
+    assert v.main(_argv(tmp_path)) == 1
+    assert json.loads(capsys.readouterr().out)["check"] == "native-provider-archived"
+    assert not list(tmp_path.iterdir())
+
+
 def test_cli_accepts_only_declared_fields(tmp_path: Path) -> None:
-    parsed = v._parse(_argv(tmp_path))
+    argv = _argv(tmp_path)
+    parsed = v._parse(argv)
     assert set(vars(parsed)) == {
         "mode",
         "terraform_executable",
@@ -398,6 +412,7 @@ def admitted(
             monkeypatch.delenv(key)
     exe = tmp_path / "terraform.exe"
     exe.write_bytes(b"synthetic-engine")
+    monkeypatch.setattr(v, "_PROVIDER", "synthetic")
     (tmp_path / "mirror").mkdir()
     (tmp_path / "scratch").mkdir()
     monkeypatch.setattr(v, "_ENGINE_HASH", v._sha(exe.read_bytes()))
