@@ -89,8 +89,10 @@ class SourceWork:
             or (
                 self.purpose == "fee_read"
                 and (
-                    self.provider != "tavily" or self.step != "official-web-logs"
-                    or self.service_seconds != 10 or self.operation != self.request
+                    self.provider != "tavily"
+                    or self.step != "official-web-logs"
+                    or self.service_seconds != 10
+                    or self.operation != self.request
                 )
             )
             or (

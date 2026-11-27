@@ -23,9 +23,11 @@ from game_market_intel.storage.postgresql.closed_web_fee_store import (
 )
 
 if TYPE_CHECKING:
-    from test_official_web_reconciliation import NOW, journal, logs
+    from test_official_web_projection import NOW
+    from test_official_web_reconciliation import journal, logs
 else:
-    from tests.unit.test_official_web_reconciliation import NOW, journal, logs
+    from tests.unit.test_official_web_projection import NOW
+    from tests.unit.test_official_web_reconciliation import journal, logs
 
 
 @pytest.mark.parametrize(
