@@ -198,11 +198,11 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace preserveReading>
-    {privateVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
+    {privateVisited && !reportPage ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
       active={privateActive} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"
     >
-      <CapacityEntry active={privateActive} showCapacity={!reportPage} managing={libraryManagement} onManage={() => {
+      <CapacityEntry active={privateActive} managing={libraryManagement} onManage={() => {
         if (location.pathname === "/library") setManagingReports(value => !value);
         else openRecentReports();
       }} />

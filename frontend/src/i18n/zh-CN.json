@@ -2196,6 +2196,7 @@
   "Checking recent requests…": "正在查询近期请求…",
   "No recent requests were found.": "未找到近期请求。",
   "View request status": "查看请求状态",
+  "Hide request details": "收起请求详情",
   "Last confirmed status:": "上次确认的状态：",
   "Processing": "处理中",
   "Confirmation needed": "需要确认",

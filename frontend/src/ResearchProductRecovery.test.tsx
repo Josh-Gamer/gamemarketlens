@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
@@ -32,7 +32,8 @@ afterEach(() => {
   sessionStorage.removeItem(PRODUCT_JOURNAL_KEY); vi.restoreAllMocks();
 });
 function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en", enabled = true, cached = true,
-  action?: (path: string, init?: RequestInit) => Promise<Response>, list?: () => Promise<Response>) {
+  action?: (path: string, init?: RequestInit) => Promise<Response>, list?: () => Promise<Response>,
+  readerReports?: readonly { id: string; title: string }[]) {
   if (cached) sessionStorage.setItem(PRODUCT_JOURNAL_KEY, JSON.stringify([ID]));
   const fetcher = vi.fn((path: string, _init?: RequestInit) => {
     if (path === "/api/v1/session") return Promise.resolve(response(active));
@@ -55,7 +56,7 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
     <AccountSessionProvider account={account}>
       <section hidden><h1 id="research-heading" tabIndex={-1}>Research</h1></section>
       <h1 id="recent-reports-heading" tabIndex={-1}>Library</h1>
-      <ResearchProductRecovery active={enabled} />
+      <ResearchProductRecovery active={enabled} readerReports={readerReports} />
     </AccountSessionProvider>
   </InterfaceLanguageProvider></MemoryRouter>);
   return { account, fetcher };
@@ -123,7 +124,51 @@ it.each([
   expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
 });
 
-it("keeps a finished server task out of banners until a deliberate inspection", async () => {
+it("keeps recovered requests inside the reader disclosure and reveals only the selected request", async () => {
+  const secondReport = "report-0123456789ac";
+  const otherId = "20000000-0000-4000-8000-000000000002";
+  const { operation, status_url, ...saved } = syntheticJob("completed");
+  const past = { ...saved, request_id: otherId, report_id: secondReport };
+  const list = async () => response({ operation: "research_job_list", available: true, jobs: [saved, past] });
+  const { fetcher } = setup(async () => response({ ...saved, operation, status_url }), "en", true, true,
+    undefined, list, [{ id: REPORT, title: "OpenTTD" }, { id: secondReport, title: "Stardew Valley" }]);
+  const summary = await screen.findByText("Recent requests");
+  const disclosure = summary.closest("details")!;
+  await within(disclosure).findByText(/Stardew Valley/);
+  expect(disclosure.open).toBe(false);
+  expect(screen.queryByText(completedCopy)).toBeNull();
+  fireEvent.click(summary);
+  const items = within(disclosure).getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  expect(items[0]).toHaveTextContent("OpenTTD");
+  expect(items[1]).toHaveTextContent("Stardew Valley");
+  const show = within(items[0]).getByRole("button");
+  fireEvent.click(show);
+  expect(show).toHaveAttribute("aria-expanded", "true");
+  expect(await within(items[0]).findByText(completedCopy)).toBeVisible();
+  expect(within(items[0]).getByText(ID, { exact: false })).toBeVisible();
+  expect(items[1]).not.toHaveTextContent(otherId);
+  fireEvent.click(show);
+  expect(show).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText(completedCopy)).toBeNull();
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
+it("keeps an unconfirmed local request inspectable on the reader if discovery is unavailable", async () => {
+  setup(async () => product(), "en", true, true, undefined,
+    async () => response(null, 503, [{ code: "research_product_unavailable" }]), []);
+  const summary = await screen.findByText("Recent requests");
+  const disclosure = summary.closest("details")!;
+  const failure = await within(disclosure).findByText(/Recent requests could not be checked/);
+  expect(failure).not.toBeVisible();
+  fireEvent.click(summary);
+  expect(failure).toBeVisible();
+  expect(within(disclosure).getAllByRole("button", { name: "Check recent requests" })).toHaveLength(1);
+  fireEvent.click(within(disclosure).getByRole("button", { name: "View request status" }));
+  expect(within(disclosure).getByText(ID, { exact: false })).toBeVisible();
+});
+
+it("keeps a finished server task out of banners until explicitly inspected", async () => {
   const { operation: _op, status_url: _url, ...job } = syntheticJob("completed");
   setup(async () => response(syntheticJob("completed")), "en", true, false, undefined,
     async () => response({ operation: "research_job_list", available: true, jobs: [job] }));

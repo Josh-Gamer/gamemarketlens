@@ -2196,6 +2196,7 @@
   "Checking recent requests…": "正在查詢近期請求…",
   "No recent requests were found.": "未找到近期請求。",
   "View request status": "查看請求狀態",
+  "Hide request details": "收起請求詳情",
   "Last confirmed status:": "上次確認的狀態：",
   "Processing": "處理中",
   "Confirmation needed": "需要確認",

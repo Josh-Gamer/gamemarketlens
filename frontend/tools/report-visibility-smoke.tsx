@@ -1,5 +1,6 @@
 // Synthetic UI acceptance only; no production identity, provider or network transport.
 import { StrictMode, useSyncExternalStore } from "react";
+import { InterfaceLanguageProvider } from "../src/i18n/InterfaceLanguage";
 import { createRoot } from "react-dom/client";
 import App from "../src/App";
 import { AccountSession } from "../src/accountSession";
@@ -8,6 +9,7 @@ import { AppearanceProvider } from "../src/appearance/Appearance";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import { jointDetail, jointFixture } from "../src/test/jointFixture";
+import { syntheticJob } from "../src/test/researchProductJobFixture";
 import "../src/styles/game-market-lens.css";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
@@ -20,6 +22,11 @@ const rows = [saved.summary, ...[1, 2, 3, 4].map(index => ({
   research_object_title: "Synthetic saved row " + index
 }))];
 let held = false, active = 0, peak = 0;
+const jobs = (["partial", "completed", "recovering"] as const).map((state, i) => {
+  const request_id = "10000000-0000-4000-8000-00000000000" + (i + 1);
+  return { ...syntheticJob(state), request_id, report_id: rows[i].report_id,
+    status_url: "/api/v1/research-products/" + request_id };
+});
 const releases: Array<() => void> = [];
 const calls: string[] = [], listeners = new Set<() => void>();
 const notify = () => listeners.forEach(listener => listener());
@@ -47,6 +54,9 @@ class FixtureTransport extends BffTransport {
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false }
     };
     else if (operation === "detail" && options.id === id) data = saved;
+    else if (operation === "productJobs") data = { operation: "research_job_list", available: true,
+      jobs: jobs.map(({ operation: _op, status_url: _url, ...job }) => job) };
+    else if (operation === "productStatus") data = jobs.find(job => job.request_id === options.id);
     else if (operation === "capabilities") data = { public_signup: "disabled" };
     else return { ok: false, failure: { code: "report_not_found", status: 404, outcomeUncertain: false } };
     const envelope = { data, warnings: [], errors: [] };
@@ -88,5 +98,7 @@ function Controls() {
 window.history.replaceState(null, "", "/reports/" + id);
 createRoot(document.getElementById("fixture")!).render(<Controls />);
 createRoot(document.getElementById("root")!).render(<StrictMode><AppearanceProvider>
-  <AccountSessionProvider account={account}><App /></AccountSessionProvider>
+  <InterfaceLanguageProvider initialLanguage="en">
+    <AccountSessionProvider account={account}><App /></AccountSessionProvider>
+  </InterfaceLanguageProvider>
 </AppearanceProvider></StrictMode>);

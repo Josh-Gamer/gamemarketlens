@@ -28,6 +28,7 @@ import cardStyles from "./styles/shared/card.module.css";
 import { UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
 import { LibraryTime } from "./presentation/ReportTime";
+import { ResearchProductRecovery } from "./ResearchProductRecovery";
 
 function CleanupPendingNotice() {
   return <div className={styles.cleanupNotice} role="status"><UiText text={"The active history state is available, but filesystem cleanup remains pending."} /></div>;
@@ -413,6 +414,8 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   >
     {reportPage && <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation}>
       <Button onClick={backToList} type="button" variant="outlined"><UiText text={"Return to report library"} /></Button>
+      {kind === "protected" && <ResearchProductRecovery key={requestedReportId} active={active}
+        readerReports={selectedSummary ? [selectedSummary, ...reports] : reports} />}
     </UiElement>}
     <div className={styles.workspaceHeading} hidden={reportPage}>
       <div>

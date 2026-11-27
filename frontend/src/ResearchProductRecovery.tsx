@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
@@ -59,7 +59,10 @@ const STATE_LABELS: Readonly<Record<ProductJobState, string>> = {
 };
 const KIND_LABELS = { report: "Report research", translation: "Report translation", strategy: "Strategic analysis" };
 /** Only interrupted/background execution notices; never an export prerequisite. */
-export function ResearchProductRecovery({ active = true }: { active?: boolean }) {
+export function ResearchProductRecovery({ active = true, readerReports }: {
+  active?: boolean; readerReports?: readonly { id: string; title: string }[];
+}) {
+  const [expandedRequest, setExpandedRequest] = useState<string | null>(null);
   const workflow = useReportWorkflow(), store = workflow.products;
   const rows = useSyncExternalStore(store.subscribe, store.snapshot), ready = workflow.current();
   const discovery = useSyncExternalStore(store.subscribe, store.discoverySnapshot);
@@ -76,34 +79,51 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
   }, [active, ready, store, workflow.kind]);
   const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
   if (workflow.kind !== "protected" || !visible.length && !discovery.available && discovery.phase !== "unavailable") return null;
+  const requestIds = new Set(discovery.jobs.map(job => job.request_id));
+  if (readerReports) for (const row of visible) requestIds.add(row.requestId);
+  const discoveryError = discovery.phase === "unavailable" && <ActivityStatus busy={false}>
+    <p><UiText text="Recent requests could not be checked. An accepted task may still be waiting or processing; do not resubmit to find it." /></p>
+    {!readerReports && <Button type="button" disabled={!ready} onClick={() => void store.discover(true)}>
+      <UiText text="Check recent requests" />
+    </Button>}
+  </ActivityStatus>;
   return <div className={styles.notices}>
-    {discovery.phase === "unavailable" && <ActivityStatus busy={false}>
-      <p><UiText text="Recent requests could not be checked. An accepted task may still be waiting or processing; do not resubmit to find it." /></p>
-      <Button type="button" disabled={!ready} onClick={() => void store.discover(true)}>
-        <UiText text="Check recent requests" />
-      </Button>
-    </ActivityStatus>}
-    {visible.map(row => <ResearchProductNotice key={row.requestId} row={row} noticeId={"product-request-" + row.requestId} />)}
-    {discovery.available && <details className={styles.recent}>
+    {!readerReports && <>{discoveryError}
+      {visible.map(row => <ResearchProductNotice key={row.requestId} row={row} noticeId={"product-request-" + row.requestId} />)}
+    </>}
+    {(readerReports || discovery.available) && <details className={styles.recent}>
       <summary><UiText text="Recent requests" /></summary>
-      <p><UiText text="Up to 20 recent requests for this account. Status checks do not restart work or extend your session." /></p>
-      <Button type="button" disabled={!ready || discovery.phase === "loading"} onClick={() => void store.discover(true)}>
-        <UiText text={discovery.phase === "loading" ? "Checking recent requests…" : "Check recent requests"} />
-      </Button>
-      {!discovery.jobs.length && discovery.phase === "ready" && <p><UiText text="No recent requests were found." /></p>}
-      <ul>{discovery.jobs.map(saved => {
-        const row = rows.find(item => item.requestId === saved.request_id);
-        const job = row?.status?.operation === "research_job_status" && row.status.revision >= saved.revision ? row.status : saved;
+      {readerReports && discoveryError}
+      {(discovery.available || discovery.phase === "unavailable") && <>
+        {!readerReports && <p><UiText text="Up to 20 recent requests for this account. Status checks do not restart work or extend your session." /></p>}
+        <Button type="button" disabled={!ready || discovery.phase === "loading"} onClick={() => void store.discover(true)}>
+          <UiText text={discovery.phase === "loading" ? "Checking recent requests…" : "Check recent requests"} />
+        </Button>
+      </>}
+      {!requestIds.size && discovery.phase === "ready" && <p><UiText text="No recent requests were found." /></p>}
+      <ul>{Array.from(requestIds, id => {
+        const row = rows.find(item => item.requestId === id);
+        const saved = discovery.jobs.find(job => job.request_id === id);
+        const checked = row?.status;
+        const job = checked?.operation === "research_job_status" && (!saved || checked.revision >= saved.revision) ? checked : saved;
+        const status = job ?? checked;
+        const title = readerReports?.find(report => report.id === status?.report_id)?.title;
+        const date = job?.accepted_at ?? (checked?.operation === "research_product_status" ? checked.created_at : null);
         const unconfirmed = discovery.phase === "unavailable" || row?.phase === "unavailable";
-        return <li key={job.request_id}>
-          <strong><UiText text={KIND_LABELS[job.kind]} /> · {unconfirmed &&
-            <><UiText text="Last confirmed status:" /> </>}<UiText text={job.evidence_refusal ? "No usable evidence" :
-              job.waiting_for === "source_accounting" ? "Waiting for source usage confirmation" : STATE_LABELS[job.state]} /></strong>
-          <time dateTime={job.accepted_at}>{libraryTimeLabel(job.accepted_at, language, true)}</time>
-          <Button type="button" disabled={!ready} onClick={() => {
-            store.inspect(job.request_id);
-            window.requestAnimationFrame(() => document.getElementById("product-request-" + job.request_id)?.focus());
-          }}><UiText text="View request status" /></Button>
+        const label = job?.evidence_refusal ? "No usable evidence" : job?.waiting_for === "source_accounting" ?
+          "Waiting for source usage confirmation" : status ? STATE_LABELS[status.state === "running" ? "processing" : status.state] : "Unknown";
+        const detailId = "product-request-" + id;
+        return <li key={id}>
+          <strong>{title && <>{title} · </>}{job && <><UiText text={KIND_LABELS[job.kind]} /> · </>}
+            {unconfirmed && status && <><UiText text="Last confirmed status:" /> </>}<UiText text={label} /></strong>
+          {date && <time dateTime={date}>{libraryTimeLabel(date, language, true)}</time>}
+          <Button type="button" disabled={!ready} aria-expanded={readerReports ? expandedRequest === id : undefined}
+            onClick={() => {
+              if (readerReports) setExpandedRequest(expandedRequest === id ? null : id);
+              store.inspect(id);
+              if (!readerReports) window.requestAnimationFrame(() => document.getElementById(detailId)?.focus());
+            }}><UiText text={readerReports && expandedRequest === id ? "Hide request details" : "View request status"} /></Button>
+          {readerReports && expandedRequest === id && row && <ResearchProductNotice row={row} noticeId={detailId} dismissible={false} />}
         </li>;
       })}</ul>
     </details>}

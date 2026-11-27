@@ -6,82 +6,25 @@ This is a rolling snapshot, not an append-only history. Use [AGENTS](AGENTS.md) 
 
 ## Current work
 
-B selected the seven-day sign-in and confirmed that reopening the ordinary
-Chrome profile returned to B's library. The [session checks](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks)
-distinguish the hosted user path from the isolated expiry and revocation
-checks. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records the production migration and device sign-in setting.
+### Acceptance by workstream
 
-The [SC69 recovery checks](docs/project/automatic-model-recovery.md#sc69-report-recovery-and-selected-language-in-isolation)
-cover a worker restart before the original is saved and recovery of the selected
-language after a truncated event review. SC69 has been adopted. The
-[production readback](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records service restoration, retained rows, fees and C reopening OpenTTD.
-The [Tavily liability review](docs/project/automatic-model-recovery.md)
-records the completed financial disposition. The original search ID and actual
-dollars remain unknown.
+| Goal item | Hosted acceptance | Offline evidence, limits and follow-up |
+| --- | --- | --- |
+| A/B and accounts | Ordinary B generated and reopened Celeste through the shared policy for eligible accounts. The [adoption record](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18) covers images, Evidence, downloaded PDFs, fees and owner isolation. | Public registration and general-release gates remain closed. |
+| C sources and reading | Four OpenTTD body citations reached the same reviewed wording and official URLs in the saved English Web report and downloaded original PDF. Two [Stardew Valley citations](docs/project/report-content-and-source-capabilities.md#november-24-stardew-valley-official-site) exercised Steam's HTTP declaration through HTTPS. The [reader checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow) cover limited Steam access, saved artwork and PDF. | IGDB and Wikidata official-site declarations have isolated coverage. The [source matrix](docs/project/report-content-and-source-capabilities.md#capability-to-report-matrix) identifies the supported metrics, deferred sources and their limits. OpenTTD's original selected translation was absent. |
+| Event isolation and saved results | C reopened Hollow Knight with no event review. No draft, review or publication ran. A later Stardew Valley report saved seven reviewed events. | [SC66 tests](docs/project/report-content-and-source-capabilities.md#event-analysis-while-source-receipts-are-pending) replayed the seven permitted Steam items through draft and independent review with unusable Tavily content excluded. The original malformed field, earlier ProgrammingError and historical P0001 remain unresolved. |
+| Login and recovery | B opted into seven-day sign-in, closed its ordinary browser profile and reopened B's library. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate) records adopted controls. | [Session expiry and revocation](docs/project/session-idle60-recovery.md#november-24-isolated-seven-day-login-checks), [pre-save worker restart and selected-language continuation](docs/project/automatic-model-recovery.md#sc69-report-recovery-and-selected-language-in-isolation) were exercised in isolation. |
+| D tracking | C refreshed its library and reopened the [linked price chart and summary](docs/project/evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation), each with one ITAD request. Two saved reports produced a [nine-row reviewed event comparison](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports). | Baseline identity, amendments, permission changes, empty inputs and incomparable windows have [isolated comparison checks](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories). Earlier failed samples retain their original outcomes. |
+| Queue, fees and lock contention | The [late-usage record](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations) reconciles nine unattended postings of USD 0.072 and two separate manual postings. Each hold released once. Actual supplier dollars remain unknown. SC81 restored the queue and fee controls. | The adopted 0/15/25/40-minute schedule resumed the original checkpoint in isolation. A naturally delayed hosted resume at minute 40 and [three-way provider-call overlap](docs/project/queue-fairness-capacity.md) await observation. SC81 removed two repeated validations per reservation. One of 15 renewals timed out and recovered on the same fence. Revisit the [lock measurements](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports) on recurring near-second holds, a new status 503 or successive renewal failures. |
+| Report quality | The [17-call study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting) and [paired hosted follow-up](docs/project/evidence-grounded-strategic-research.md#hosted-targeted-content-review) support keeping five stages. The six-stage follow-up retained eight distinct observations and removed five duplicates in three languages. Three narrower claims were still missing. | The [review-first replay](docs/project/evidence-grounded-strategic-research.md#one-revision-after-independent-content-review-offline-comparison) recovered the three with simulated wording. |
+| Architecture and dependencies | Production retains the Python worker. The [dependency review](docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies) covers production and development locks and the archive-only decision on both old Auth0 binaries. | The [runnable Python/LangGraph comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers citations, costs, transitions and fenced recovery. Reassess maintenance on a real workflow change. |
+| Later pilot E | The [pilot checklist](docs/project/evidence-grounded-strategic-research.md#preparing-the-later-finite-strategic-pilot-e) records the proposed question, peers, checks and stopping conditions. | Verify identities, source rights, comparable periods and the deployed quote before seeking separate one-sample approval. The pilot and general public release remain pending. |
 
-SC71 and the uniform rule for licensed official-site checks are active. The
-[Stardew Valley acceptance](docs/project/report-content-and-source-capabilities.md#november-24-stardew-valley-official-site)
-records two reviewed English citations traced from the saved Web and PDF
-reports. Steam supplied the HTTP declaration in this hosted sample. IGDB and
-Wikidata have isolated verification evidence. The source matrix also records
-the earlier hosted [Steam age-gate reader and artwork checks](docs/project/report-content-and-source-capabilities.md#required-steam-age-gate-limited-coverage-workflow).
-D has offline backend checks for [saved price histories](docs/project/evidence-grounded-strategic-research.md#comparing-two-saved-price-histories)
-and [reviewed event changes](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports).
-The library can compare saved prices, the target game’s price chart and reviewed
-events. In production, two saved Stardew Valley reports had ten matching
-offers and different chart windows. The comparison reader now pins source
-links to each saved analysis and snapshot. The two owner-scoped operations for
-[linked difference versions](docs/project/evidence-grounded-strategic-research.md#linked-difference-versions)
-are active. C saved a linked chart comparison, refreshed the library and
-reopened the same version. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records the SC72 startup failure and service recovery. C reopened the
-[hosted Stardew Valley price update](docs/project/evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation).
-The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records adoption of continuing price updates. C reopened the chart and the
-summary from the production library. Each matched its two snapshots, the
-single ITAD request and the fee ledger. C's November 26 Stardew
-Valley sample saved its original but stopped before event review. The
-[comparison record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
-records the official-site scheduling failure and an independent source
-registration deadlock. The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records SC78 adoption and recovery. Four isolated lease-renewal timeouts were
-traced to the same account row. After shortening the event-model transactions
-and coordinating same-account renewal, the matched two-report run completed
-15 of 15 renewals and 44 status reads with verified fees. A second run
-retained one renewal timeout and confirmed recovery on the same fence;
-the injected unavailable status read recovered the original request. A later
-Stardew Valley report retained seven reviewed events. C saved and reopened a
-nine-row event comparison. The
-[late-usage recovery and terminal fee checks](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations)
-cover the original checkpoint in isolation and all nine older reservations
-through unattended production accounting. Hosted recovery at minute 40 has
-no observed sample yet. SC81 reduces repeated checkpoint validation and
-the time spent planning a collection reference lookup. Both reports reopened
-in its revised isolated rehearsal. One of 15 lease renewals timed out behind
-a fee reservation and recovered on the original fence. The [contention record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
-records the two validations removed per reservation, the earlier status 503
-and the remaining long-tail status latency.
-The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records SC81 adoption and restoration of the queue and fee controls.
-The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
-closed after all 17 hosted responses settled. The final reviewer identified
-all nine changes of meaning. The content reviewer omitted repairable claims
-on both input lengths. The [paired full-report trial](docs/project/evidence-grounded-strategic-research.md#paired-full-report-trial)
-closed on SC74 when the six-stage arm stopped at content review. Its
-[hosted follow-up](docs/project/evidence-grounded-strategic-research.md#hosted-targeted-content-review)
-on SC76 reused the original input and five-stage editions. It retained all
-eight distinct body observations and removed five verified summary duplicates
-in all three languages. Two dated shop records and one actionable
-recommendation still needed a narrower reading and were absent. An
-[offline review-first replay](docs/project/evidence-grounded-strategic-research.md#one-revision-after-independent-content-review-offline-comparison)
-recovered all three in each language using fixture-authored wording and
-scoped evidence checks. Five stages remain in production. The
-[dependency review](docs/project/dependency-security-repair.md#november-25-review-of-the-report-and-comparison-dependencies)
-records the reviewed production dependencies and the archive-only decision
-for the old native Auth0 verification tools.
-The [offline orchestration comparison](docs/architecture/research-orchestration.md#full-report-offline-comparison) covers saved results, citations, costs and fenced process recovery in Python and LangGraph. Its recommendation is to keep the Python worker and make its transitions explicit.
+On a saved report, recent task statuses and request references are available
+through one collapsed **Recent requests** control. Opening the report keeps
+focus on its title. Reader notes continue to describe omissions or missing
+editions from this report's saved result. Jobs with a matching saved report
+show its title. Other jobs show the available task type, time and status.
 
 The [formal A/B adoption and acceptance](docs/project/competition-product-integration.md#sc38-adoption-and-live-acceptance--october18)
 has reached its safe checkpoint: corrected complete CI, automatic deployment,
