@@ -119,7 +119,9 @@ def check_pending_guards(admin, owner, request):
         transaction.rollback()
 
 
-def reviewed_boundary(admin, owner, *, before_accounting):
+def reviewed_boundary(
+    admin, owner, *, before_accounting, version="reviewed-event-accounting-wait-v1"
+):
     """Reconcile the task, immutable news, two source holds, and both model stages."""
     with admin.connect() as connection:
         connection.exec_driver_sql("SET TRANSACTION READ ONLY")
@@ -150,7 +152,7 @@ def reviewed_boundary(admin, owner, *, before_accounting):
             dict(owner=owner, request=row["scope"]["request_id"]),
         ).all()
     assert row["sha256"] == row["observed"]
-    assert row["scope"]["version"] == "reviewed-event-accounting-wait-v1"
+    assert row["scope"]["version"] == version
     web = row["saved"]["web"]
     assert {source["kind"] for source in web} == {"search", "extract"} and len(web) == 2
     assert all(

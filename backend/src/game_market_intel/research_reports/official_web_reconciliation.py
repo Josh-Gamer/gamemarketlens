@@ -24,6 +24,7 @@ from game_market_intel.research_reports.official_web_accounting import (
     WebCreditEvidence,
 )
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
+from game_market_intel.research_reports.web_log_identity import WebLogIdentity
 from game_market_intel.sources.itad_prices import bounded_json
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.sources.official_web_request import OfficialWebSearch
@@ -39,7 +40,11 @@ class WebLogUnavailable(ValueError):
 
 
 class WebLogMissing(WebLogUnavailable):
-    """The bounded, well-formed log page has no row for this request."""
+    """The complete returned page contains no row for the original request."""
+
+
+class WebLogPageIncomplete(WebLogUnavailable):
+    """The bounded page cannot establish absence or a unique match."""
 
 
 class WebRequestLogReceipt(Closed):
@@ -195,12 +200,48 @@ def verify_official_web_credit_log(
     than clamped to the quote. Re-reading an identical row reuses the original
     verification timestamp; it cannot rewrite an existing settlement.
     """
+    return verify_web_log_identity(
+        web_log_identity(journal),
+        body,
+        authenticated_account_sha256=authenticated_account_sha256,
+        retrieved_at=retrieved_at,
+    )
+
+
+def web_log_identity(journal: OfficialWebCollectionRecord) -> WebLogIdentity:
+    checked, observation = _call(journal)
+    assert checked.dispatched_at is not None
+    assert observation.receipt.request_id is not None
+    return WebLogIdentity(
+        binding_sha256=checked.binding.sha256,
+        account_sha256=checked.binding.supplier_quote.account_sha256,
+        source_response_sha256=observation.receipt.response_sha256,
+        supplier_request_id=observation.receipt.request_id,
+        endpoint=(
+            "search"
+            if isinstance(checked.binding.request, OfficialWebSearch)
+            else "extract"
+        ),
+        synthetic=checked.binding.supplier_quote.synthetic,
+        updated_at=checked.updated_at,
+        dispatched_at=checked.dispatched_at,
+        completed_at=checked.completed_at or checked.updated_at,
+        credits=checked.credits,
+        reported_credits=observation.receipt.usage.reported_credits,
+    )
+
+
+def verify_web_log_identity(
+    identity: WebLogIdentity,
+    body: bytes,
+    *,
+    authenticated_account_sha256: str,
+    retrieved_at: datetime,
+) -> WebCreditVerification:
     try:
-        checked, observation = _call(journal)
-        binding = checked.binding
         if (
-            authenticated_account_sha256 != binding.supplier_quote.account_sha256
-            or utc(retrieved_at) < checked.updated_at
+            authenticated_account_sha256 != identity.account_sha256
+            or utc(retrieved_at) < identity.updated_at
             or type(body) is not bytes
             or not 0 < len(body) <= WEB_LOG_BYTES
         ):
@@ -222,17 +263,25 @@ def verify_official_web_credit_log(
             type(rows) is not list
             or len(rows) > WEB_LOG_ROWS
             or type(count) is not int
-            or count != len(rows)
+            or count < len(rows)
             or type(log_id) is not str
             or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", log_id) is None
-            or log_id == observation.receipt.request_id
+            or log_id == identity.supplier_request_id
         ):
             raise WebLogUnavailable()
+        if (
+            count > len(rows)
+            or len(rows) == WEB_LOG_ROWS
+            or payload.get("has_more") not in (None, False)
+            or payload.get("next_cursor") not in (None, "")
+            or payload.get("next_page") not in (None, False)
+        ):
+            raise WebLogPageIncomplete()
         matches = [
-            row
-            for row in rows
-            if type(row) is dict
-            and row.get("request_id") == observation.receipt.request_id
+            entry
+            for entry in rows
+            if type(entry) is dict
+            and entry.get("request_id") == identity.supplier_request_id
         ]
         if not matches and all(
             isinstance(item, dict)
@@ -244,9 +293,7 @@ def verify_official_web_credit_log(
         if len(matches) != 1:
             raise WebLogUnavailable()
         row = matches[0]
-        endpoint: Literal["search", "extract"] = (
-            "search" if isinstance(binding.request, OfficialWebSearch) else "extract"
-        )
+        endpoint = identity.endpoint
         amount, stamp = row.get("credits"), row.get("timestamp")
         if (
             row.get("endpoint") != endpoint
@@ -256,47 +303,44 @@ def verify_official_web_credit_log(
         ):
             raise WebLogUnavailable()
         logged_at = utc(datetime.fromisoformat(stamp))
-        assert checked.dispatched_at is not None
         # Supplier log timestamps can follow the local HTTP completion. Match
         # the exact dispatch identity above and bound both clocks by retrieval.
         if not (
-            checked.dispatched_at
-            <= (checked.completed_at or checked.updated_at)
-            <= retrieved_at
-            and checked.dispatched_at <= logged_at <= retrieved_at
+            identity.dispatched_at <= identity.completed_at <= retrieved_at
+            and identity.dispatched_at <= logged_at <= retrieved_at
         ):
             raise WebLogUnavailable()
         receipt = WebRequestLogReceipt(
-            binding_sha256=binding.sha256,
+            binding_sha256=identity.binding_sha256,
             account_sha256=authenticated_account_sha256,
-            source_response_sha256=observation.receipt.response_sha256,
-            supplier_request_id=cast(str, observation.receipt.request_id),
+            source_response_sha256=identity.source_response_sha256,
+            supplier_request_id=identity.supplier_request_id,
             endpoint=endpoint,
             logged_at=logged_at,
             charged_credits=Decimal(cast(int | Decimal, amount)).normalize(),
         )
         evidence = WebCreditEvidence(
-            binding_sha256=binding.sha256,
+            binding_sha256=identity.binding_sha256,
             evidence_sha256=receipt.sha256,
             charged_credits=receipt.charged_credits,
             verified_at=retrieved_at,
         )
-        if checked.credits is not None:
-            previous = checked.credits
+        if identity.credits is not None:
+            previous = identity.credits
             if (
                 previous.evidence_sha256 != evidence.evidence_sha256
                 or previous.charged_credits != evidence.charged_credits
             ):
                 raise WebLogUnavailable()
             evidence = previous
-        reported = observation.receipt.usage.reported_credits
+        reported = identity.reported_credits
         return WebCreditVerification(
             receipt,
             evidence,
             hashlib.sha256(body).hexdigest(),
             None if reported is None else reported == receipt.charged_credits,
         )
-    except WebLogMissing:
+    except (WebLogMissing, WebLogPageIncomplete):
         raise
     except (ValueError, TypeError, OverflowError):
         raise WebLogUnavailable() from None

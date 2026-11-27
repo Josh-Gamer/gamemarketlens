@@ -21,13 +21,17 @@ from game_market_intel.research_reports.official_web_accounting import (
 )
 from game_market_intel.research_reports.official_web_reconciliation import (
     WEB_LOG_BYTES,
+    WEB_LOG_ROWS,
     WebCreditVerification,
     WebLogMissing,
     WebLogUnavailable,
     official_web_log_batch_parameters,
+    official_web_log_dates,
     official_web_log_parameters,
-    verify_official_web_credit_log,
+    verify_web_log_identity,
+    web_log_identity,
 )
+from game_market_intel.research_reports.web_log_identity import WebLogIdentity
 
 WEB_LOG_SECONDS = 10.0
 
@@ -42,7 +46,9 @@ class OfficialWebLogRead:
 
     def __init__(
         self,
-        journal: OfficialWebCollectionRecord | tuple[OfficialWebCollectionRecord, ...],
+        journal: OfficialWebCollectionRecord
+        | tuple[OfficialWebCollectionRecord, ...]
+        | WebLogIdentity,
         *,
         authenticated_account_sha256: str,
         api_key: Callable[[], SecretStr],
@@ -52,25 +58,33 @@ class OfficialWebLogRead:
         clock: Callable[[], float] = time.monotonic,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        originals = journal if isinstance(journal, tuple) else (journal,)
-        if not 1 <= len(originals) <= 2:
-            raise WebLogUnavailable()
-        self._journals = tuple(
-            OfficialWebCollectionRecord.model_validate_json(row.model_dump_json())
-            for row in originals
-        )
-        self._parameters = (
-            official_web_log_batch_parameters(self._journals)
-            if isinstance(journal, tuple)
-            else official_web_log_parameters(self._journals[0])
-        )
-        if not math.isfinite(deadline) or any(
-            row.binding.supplier_quote.account_sha256 != authenticated_account_sha256
-            or (
-                row.binding.supplier_quote.synthetic
-                and not isinstance(transport, httpx.MockTransport)
+        if isinstance(journal, WebLogIdentity):
+            identity = WebLogIdentity.model_validate_json(journal.model_dump_json())
+            self._identities: tuple[WebLogIdentity, ...] = (identity,)
+            first, last = official_web_log_dates(
+                identity.dispatched_at, identity.completed_at
             )
-            for row in self._journals
+            self._parameters: dict[str, object] = {
+                "limit": WEB_LOG_ROWS,
+                "start_date": first,
+                "end_date": last,
+                "endpoints": [identity.endpoint],
+                "filter_by_api_key": True,
+            }
+        else:
+            originals = journal if isinstance(journal, tuple) else (journal,)
+            if not 1 <= len(originals) <= 2:
+                raise WebLogUnavailable()
+            self._parameters = (
+                official_web_log_batch_parameters(originals)
+                if isinstance(journal, tuple)
+                else official_web_log_parameters(journal)
+            )
+            self._identities = tuple(web_log_identity(row) for row in originals)
+        if not math.isfinite(deadline) or any(
+            row.account_sha256 != authenticated_account_sha256
+            or (row.synthetic and not isinstance(transport, httpx.MockTransport))
+            for row in self._identities
         ):
             raise WebLogUnavailable()
         self._account = authenticated_account_sha256
@@ -94,11 +108,11 @@ class OfficialWebLogRead:
         return min(WEB_LOG_SECONDS, remaining)
 
     async def read(self) -> WebCreditVerification:
-        if len(self._journals) != 1:
+        if len(self._identities) != 1:
             raise WebLogUnavailable()
         body = await self._body()
-        result = verify_official_web_credit_log(
-            self._journals[0],
+        result = verify_web_log_identity(
+            self._identities[0],
             body,
             authenticated_account_sha256=self._account,
             retrieved_at=self._utc(),
@@ -116,10 +130,10 @@ class OfficialWebLogRead:
         retrieved_at = self._utc()
         invalid = False
         results: list[WebCreditVerification | None] = []
-        for journal in self._journals:
+        for journal in self._identities:
             self._current()
             try:
-                result = verify_official_web_credit_log(
+                result = verify_web_log_identity(
                     journal,
                     body,
                     authenticated_account_sha256=self._account,

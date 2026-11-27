@@ -201,7 +201,9 @@ def crash(resources, output, *, funded=False):
     raise AssertionError("Expected whole-process loss was not reached.")
 
 
-async def resume(admin, context, output):
+async def resume(
+    admin, context, output, *, observation_seconds=540, management_transport=None
+):
     owner = UUID(context["owner"])
     funded = context["version"] == "synthetic-sc62-restart-v1"
     if funded:
@@ -276,7 +278,9 @@ async def resume(admin, context, output):
         closed_factories(),
         model_client=model,
         joint_synthetic=False,
-        management_transport=lambda: httpx.MockTransport(deny),
+        management_transport=(
+            management_transport or (lambda: httpx.MockTransport(deny))
+        ),
         private_visual_transport=lambda: httpx.MockTransport(deny),
     )
     app = create_protected_app(
@@ -299,7 +303,7 @@ async def resume(admin, context, output):
             # transient status read is recorded and still fails its own gate,
             # after independent execution/readback has had a chance to finish.
             unavailable_reads = []
-            async with asyncio.timeout(540):
+            async with asyncio.timeout(observation_seconds):
                 while True:
                     response = await browser.get(path, headers=headers[1])
                     if funded and response.status_code == 503:

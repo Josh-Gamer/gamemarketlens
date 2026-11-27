@@ -116,7 +116,7 @@ def test_continuing_policy_new_wait_is_finite_and_owner_bound(owner: int) -> Non
 
 
 @pytest.mark.parametrize(
-    "bad", [True, 1800, "1800", "official-web-accounting-wait-v2", {}]
+    "bad", [True, 1800, "1800", "official-web-accounting-wait-v3", {}]
 )
 def test_wait_cannot_be_an_unversioned_or_caller_selected_duration(bad: Any) -> None:
     raw = web_policy().model_dump()

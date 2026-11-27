@@ -239,7 +239,7 @@ class PostgresqlNewsOutcomeRepository:
             )
             if (
                 kind != "reviewed"
-                or wait.version != "reviewed-event-accounting-wait-v1"
+                or not wait.after_event_review
                 or wait.context != context
                 or wait.news_run_id != journal.run_id
                 or wait.closed_at is not None

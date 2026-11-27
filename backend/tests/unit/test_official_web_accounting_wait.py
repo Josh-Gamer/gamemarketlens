@@ -133,8 +133,67 @@ def test_unacknowledged_lookup_consumes_slot_and_cannot_be_reissued() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "version", ["official-web-accounting-wait-v2", "reviewed-event-accounting-wait-v2"]
+)
+def test_new_plan_can_claim_fourth_lookup_at_40_minutes(version: str) -> None:
+    value = OfficialWebAccountingWait.model_validate(
+        {
+            **waiting().model_dump(),
+            "version": version,
+            "deadline_at": NOW + timedelta(minutes=42),
+        }
+    )
+    assert value.policy == "official-web-accounting-wait-v2"
+    assert value.after_event_review == version.startswith("reviewed-event-")
+    for ordinal, seconds in enumerate((0, 900, 1500, 2400), 1):
+        assert value.next_lookup_at == NOW + timedelta(seconds=seconds)
+        # Read the committed capsule back before each claim, as on worker restart.
+        original = OfficialWebAccountingWait.model_validate_json(
+            value.model_dump_json()
+        )
+        matched = (UUID(int=4), UUID(int=5)) if ordinal == 4 else ()
+        value = with_lookups(
+            original, original.lookups + (lookup(ordinal, seconds, matched=matched),)
+        )
+        value.require_continuation(original)
+    done = OfficialWebAccountingWait.model_validate(
+        {
+            **value.model_dump(),
+            "closed_at": NOW + timedelta(seconds=2402),
+            "close_reason": "ready",
+        }
+    )
+    done.require_continuation(value)
+    assert done.next_lookup_at is None
+
+
+def test_late_policy_does_not_extend_original_deadlines_or_retime_old_waits() -> None:
+    old = waiting()
+    shorter = OfficialWebAccountingWait.model_validate(
+        {**old.model_dump(), "version": "official-web-accounting-wait-v2"}
+    )
+    with pytest.raises(ValueError, match="original scope"):
+        shorter.require_continuation(old)
+    for ordinal, seconds in enumerate((0, 900, 1500), 1):
+        shorter = with_lookups(shorter, shorter.lookups + (lookup(ordinal, seconds),))
+    assert shorter.next_lookup_at is None
+    with pytest.raises(ValueError):
+        with_lookups(shorter, shorter.lookups + (lookup(4, 2400),))
+    for version, minutes in ((old.version, 31), (shorter.version, 43)):
+        with pytest.raises(ValueError, match="deadline"):
+            OfficialWebAccountingWait.model_validate(
+                {
+                    **old.model_dump(),
+                    "version": version,
+                    "deadline_at": NOW + timedelta(minutes=minutes),
+                }
+            )
+
+
 def test_delayed_restart_does_not_catch_up_with_a_burst_of_reads() -> None:
-    value = with_lookups(waiting(), (lookup(1, 1000),))
+    late_first = lookup(1, 1000)
+    value = with_lookups(waiting(), (late_first,))
     assert value.next_lookup_at == NOW + timedelta(seconds=1301)
     with pytest.raises(ValueError):
         with_lookups(value, value.lookups + (lookup(2, 1002),))

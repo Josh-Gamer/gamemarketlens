@@ -94,6 +94,8 @@ def prepare_retained_event_input(
         raise SessionAuthorizationRequired()
     if (
         execution.budget.official_web_accounting_seconds != WEB_ACCOUNTING_WAIT_SECONDS
+        or waiting.policy != execution.budget.official_web_accounting_wait
+        or waiting.after_event_review
         or waiting.context != context
         or waiting.close_reason != "ready"
         or waiting.closed_at is None

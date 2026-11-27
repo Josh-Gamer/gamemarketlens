@@ -12,6 +12,7 @@ from game_market_intel.research_reports.competition_budget import (
 )
 from game_market_intel.research_reports.official_web_accounting_wait import (
     WEB_ACCOUNTING_WAIT_SECONDS,
+    WebAccountingPolicy,
 )
 from game_market_intel.research_reports.root_wait_budget import (
     ROOT_OPERATION_SECONDS,
@@ -50,8 +51,8 @@ class AutomaticProductBudget(BaseModel):
     source_reservations: tuple[ProductSourceReservation, ...] = Field(
         default=(), max_length=2, exclude_if=lambda value: not value
     )
-    official_web_accounting_wait: Literal["official-web-accounting-wait-v1"] | None = (
-        Field(default=None, exclude_if=lambda value: value is None)
+    official_web_accounting_wait: WebAccountingPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
     strategic_wait: StrategyWaitProfile | None = Field(

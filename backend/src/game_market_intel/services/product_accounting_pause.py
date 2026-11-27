@@ -35,7 +35,7 @@ class ProductAccountingPause:
         self, claim: ProductJobClaim, started: AutomaticResearchPlan
     ) -> None:
         phase = self.checkpoint.current
-        if self.waiting.version == "reviewed-event-accounting-wait-v1":
+        if self.waiting.after_event_review:
             completed = self.checkpoint.completed
             if (
                 phase is not None
@@ -55,6 +55,7 @@ class ProductAccountingPause:
         if (
             self.execution != started
             or self.waiting.context != claim.context
+            or self.waiting.policy != started.budget.official_web_accounting_wait
             or self.waiting.plan_sha256 != started.sha256
             or self.waiting.checkpoint_sha256
             != fingerprint(self.checkpoint.model_dump(mode="json"))

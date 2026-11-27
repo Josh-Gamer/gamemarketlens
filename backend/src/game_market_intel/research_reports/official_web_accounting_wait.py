@@ -18,12 +18,35 @@ from game_market_intel.research_reports.product_execution import ProductExecutio
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.sources.itad_projection import Closed
 
+type WebAccountingPolicy = Literal[
+    "official-web-accounting-wait-v1", "official-web-accounting-wait-v2"
+]
+type WebAccountingVersion = Literal[
+    "official-web-accounting-wait-v1",
+    "reviewed-event-accounting-wait-v1",
+    "official-web-accounting-wait-v2",
+    "reviewed-event-accounting-wait-v2",
+]
+
+# The execution plan allocates the same time to the news phase in both policies.
 WEB_ACCOUNTING_WAIT_SECONDS = 1800
-WEB_ACCOUNTING_READ_OFFSETS = (0, 300, 900, 1500)
+# A lookup lease covers source-queue waiting, the Logs request and acknowledgement.
 WEB_ACCOUNTING_LOOKUP_LEASE_SECONDS = 120
-# Includes the existing shared source queue wait (90s), a 10s Logs request and
-# short durable acknowledgement. It is not a source or model execution extension.
 WEB_ACCOUNTING_MIN_READ_INTERVAL = 300
+WEB_ACCOUNTING_READ_OFFSETS = (0, 300, 900, 1500)
+LATE_LOG_READ_OFFSETS = (0, 900, 1500, 2400)
+
+
+def lookup_offsets(version: WebAccountingVersion) -> tuple[int, ...]:
+    if version.endswith("-v2"):
+        return LATE_LOG_READ_OFFSETS
+    return WEB_ACCOUNTING_READ_OFFSETS
+
+
+def accounting_window_seconds(version: WebAccountingVersion) -> int:
+    if version.endswith("-v2"):
+        return LATE_LOG_READ_OFFSETS[-1] + WEB_ACCOUNTING_LOOKUP_LEASE_SECONDS
+    return WEB_ACCOUNTING_WAIT_SECONDS
 
 
 class WebAccountingReference(Closed):
@@ -81,9 +104,7 @@ class WebAccountingLookup(Closed):
 
 
 class OfficialWebAccountingWait(Closed):
-    version: Literal[
-        "official-web-accounting-wait-v1", "reviewed-event-accounting-wait-v1"
-    ] = "official-web-accounting-wait-v1"
+    version: WebAccountingVersion = "official-web-accounting-wait-v1"
     owner_user_id: UUID
     request_id: UUID
     request_sha256: Hash
@@ -100,6 +121,16 @@ class OfficialWebAccountingWait(Closed):
     _utc = field_validator("opened_at", "deadline_at")(utc)
 
     @property
+    def policy(self) -> WebAccountingPolicy:
+        if self.version.endswith("-v2"):
+            return "official-web-accounting-wait-v2"
+        return "official-web-accounting-wait-v1"
+
+    @property
+    def after_event_review(self) -> bool:
+        return self.version.startswith("reviewed-event-")
+
+    @property
     def context(self) -> ProductExecutionContext:
         return ProductExecutionContext(
             self.owner_user_id, self.request_id, self.request_sha256
@@ -110,11 +141,10 @@ class OfficialWebAccountingWait(Closed):
         return fingerprint(self.model_dump(mode="json"))
 
     def _due_after(self, previous: tuple[WebAccountingLookup, ...]) -> datetime | None:
-        if len(previous) >= len(WEB_ACCOUNTING_READ_OFFSETS):
+        offsets = lookup_offsets(self.version)
+        if len(previous) >= len(offsets):
             return None
-        due = self.opened_at + timedelta(
-            seconds=WEB_ACCOUNTING_READ_OFFSETS[len(previous)]
-        )
+        due = self.opened_at + timedelta(seconds=offsets[len(previous)])
         if previous:
             ended = previous[-1].finished_at
             if ended is None:
@@ -138,7 +168,8 @@ class OfficialWebAccountingWait(Closed):
             or len({row.binding_sha256 for row in self.sources}) != len(self.sources)
             or not self.opened_at
             < self.deadline_at
-            <= self.opened_at + timedelta(seconds=WEB_ACCOUNTING_WAIT_SECONDS)
+            <= self.opened_at
+            + timedelta(seconds=accounting_window_seconds(self.version))
             or (self.closed_at is None) != (self.close_reason is None)
         ):
             raise ValueError("Web accounting wait scope or fixed deadline differs.")

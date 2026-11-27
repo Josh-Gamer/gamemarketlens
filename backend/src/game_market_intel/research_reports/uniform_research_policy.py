@@ -23,6 +23,9 @@ from game_market_intel.research_reports.official_site_verification import (
     ReviewedGamePage,
     VerifiedOfficialSite,
 )
+from game_market_intel.research_reports.official_web_accounting_wait import (
+    WebAccountingPolicy,
+)
 from game_market_intel.research_reports.official_web_quote import WebSupplierQuote
 from game_market_intel.research_reports.root_wait_budget import RootWaitProfile
 from game_market_intel.research_reports.standing_source_permission import (
@@ -245,7 +248,7 @@ class UniformOfficialWebPolicy(Closed):
     origin_verifications: tuple[VerifiedOfficialSite, ...] = Field(
         default=(), max_length=32, exclude_if=lambda value: not value
     )
-    accounting_wait: Literal["official-web-accounting-wait-v1"] | None = Field(
+    accounting_wait: WebAccountingPolicy | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from sqlalchemy.engine import Engine
+
 from game_market_intel.api.bff_http_common import BffWorkerExecutor
 from game_market_intel.research_reports.official_web_accounting_wait import (
     OfficialWebAccountingWait,
@@ -11,12 +13,14 @@ from game_market_intel.research_reports.official_web_accounting_wait import (
 from game_market_intel.research_reports.official_web_wait_claim import (
     WebAccountingClaim,
 )
+from game_market_intel.services.closed_web_fee_background import ClosedWebFeeBackground
 from game_market_intel.services.official_web_wait_background import (
     OfficialWebWaitBackground,
 )
 from game_market_intel.services.official_web_wait_lookup import (
     run_official_web_wait_lookup,
 )
+from game_market_intel.storage.postgresql.closed_web_fee_store import ClosedWebFeeStore
 from game_market_intel.storage.postgresql.official_web_wait_fee_store import (
     PostgresqlOfficialWebWaitFeeStore,
 )
@@ -27,6 +31,29 @@ from game_market_intel.storage.postgresql.official_web_wait_store import (
 if TYPE_CHECKING:
     from game_market_intel.api.bff_application_config import BffApplicationConfiguration
     from game_market_intel.api.bff_application_resources import BffApplicationFactories
+
+
+def build_closed_fee_background(
+    config: BffApplicationConfiguration,
+    factories: BffApplicationFactories,
+    engine: Engine,
+) -> ClosedWebFeeBackground:
+    keys, account = config.joint_key_source, config.official_web_log_account_sha256
+    transport = factories.official_web_transport
+    if (
+        keys is None
+        or account is None
+        or factories.joint_synthetic != (transport is not None)
+    ):
+        raise RuntimeError("Closed source fee lookup resources are unavailable.")
+    return ClosedWebFeeBackground(
+        ClosedWebFeeStore(engine),
+        BffWorkerExecutor(),
+        account,
+        keys.official_web,
+        factories.utc_clock,
+        transport,
+    )
 
 
 def build_web_accounting_background(

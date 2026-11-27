@@ -52,8 +52,11 @@ traced to the same account row. After shortening the event-model transactions
 and coordinating same-account renewal, the matched two-report run completed
 15 of 15 renewals and 44 status reads with verified fees. A second run
 retained one renewal timeout and confirmed recovery on the same fence;
-the injected unavailable status read recovered the original request. Comparing
-two hosted reviews remains open.
+the injected unavailable status read recovered the original request. A later
+Stardew Valley report retained seven reviewed events. C saved and reopened a
+nine-row event comparison. The current work covers the
+[late-usage checkpoint and closed-report fee follow-up](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations).
+The hosted price-summary check follows those two acceptance checks.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims

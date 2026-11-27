@@ -25,6 +25,7 @@ from game_market_intel.research_reports.official_web_accounting_wait import (
     WEB_ACCOUNTING_WAIT_SECONDS,
     OfficialWebAccountingWait,
     WebAccountingReference,
+    accounting_window_seconds,
 )
 from game_market_intel.research_reports.official_web_reconciliation import (
     official_web_log_batch_parameters,
@@ -79,13 +80,17 @@ def prepare_event_accounting_wait(
     # An absent provider response ID remains unresolved; it is not free usage.
     official_web_log_batch_parameters(pending)
     headroom = QUEUE_WAIT_SECONDS + MODEL_OPERATION_SECONDS + COMPLETION_SECONDS
+    mode = execution.budget.official_web_accounting_wait
+    if mode is None:
+        raise ValueError("The original plan did not authorize accounting lookups.")
     deadline = min(
-        now + timedelta(seconds=WEB_ACCOUNTING_WAIT_SECONDS),
+        now + timedelta(seconds=accounting_window_seconds(mode)),
         phase.deadline_at - timedelta(seconds=headroom),
     )
     if deadline <= now:
         raise ValueError("Receipt waiting cannot consume remaining model headroom.")
     return OfficialWebAccountingWait(
+        version=mode,
         owner_user_id=execution.owner_user_id,
         request_id=execution.attempt_id,
         request_sha256=execution.request_sha256,

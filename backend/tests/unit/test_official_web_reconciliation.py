@@ -17,6 +17,8 @@ from game_market_intel.research_reports.official_web_reconciliation import (
     WEB_LOG_BYTES,
     WEB_LOG_ROWS,
     WebCreditVerification,
+    WebLogMissing,
+    WebLogPageIncomplete,
     WebLogUnavailable,
     official_web_log_parameters,
     verify_official_web_credit_log,
@@ -269,6 +271,25 @@ def test_untrusted_or_mismatched_row_cannot_release_unknown_hold(
 def test_missing_duplicate_truncated_or_invalid_logs_are_not_zero(raw: bytes) -> None:
     with pytest.raises(WebLogUnavailable):
         verify(journal(), raw)
+
+
+@pytest.mark.parametrize(
+    ("page", "error"),
+    [
+        (logs([]), WebLogMissing),
+        (logs([], count=2), WebLogPageIncomplete),
+        (logs(has_more=True), WebLogPageIncomplete),
+        (logs(next_cursor="next"), WebLogPageIncomplete),
+        (logs([log_row()] * WEB_LOG_ROWS), WebLogPageIncomplete),
+        (logs(count=0), WebLogUnavailable),
+    ],
+)
+def test_readback_distinguishes_absence_from_partial_page(
+    page: bytes, error: type[WebLogUnavailable]
+) -> None:
+    with pytest.raises(error) as caught:
+        verify(journal(), page)
+    assert type(caught.value) is error
 
 
 def test_wrong_account_or_stale_observation_is_refused() -> None:

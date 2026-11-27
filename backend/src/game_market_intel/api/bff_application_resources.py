@@ -8,6 +8,7 @@ import os
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from contextvars import Context
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from time import monotonic
@@ -412,6 +413,7 @@ class BffApplicationResources:
         failed = False
         stage = "database acquisition"
         automatic_recovery: AutomaticModelRecovery | None = None
+        closed_fee_engine: Engine | None = None
         application_loop = asyncio.get_running_loop()
 
         def recovery_changed() -> None:
@@ -465,6 +467,8 @@ class BffApplicationResources:
                 ):
                     raise RuntimeError("Device login is unavailable on this database.")
                 if category == "authenticated":
+                    if "closed_web_fees" in capabilities:
+                        closed_fee_engine = engine
                     self._product_queue_schema = "product_queue" in capabilities
                     self._durable_artwork_schema = "durable_artwork" in capabilities
                     self._saved_event_review_schema = (
@@ -1175,6 +1179,25 @@ class BffApplicationResources:
                 )
                 owned.own_client(automatic_recovery, required=True)
             stage = "application lifespan"
+            if closed_fee_engine is not None and config.official_web_log_account_sha256:
+                from game_market_intel.api.bff_web_accounting_runtime import (
+                    build_closed_fee_background,
+                )
+
+                closed_fees = build_closed_fee_background(
+                    config, self._factories, closed_fee_engine
+                )
+                runner = asyncio.create_task(closed_fees.run(), context=Context())
+
+                async def stop_closed_fees() -> None:
+                    runner.cancel()
+                    try:
+                        await runner
+                    except asyncio.CancelledError:
+                        if not runner.cancelled():
+                            raise
+
+                owned.own(stop_closed_fees)
             yield runtime
         except BaseException:
             failed = True

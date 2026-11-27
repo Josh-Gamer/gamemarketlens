@@ -172,6 +172,9 @@ def workflow(
     assert len(instances) == len(observed) == 1
     assert instances[0].log_requests == 1 and not instances[0].receipt_reads
     with admin.connect() as connection:
+        observed_schema = connection.scalar(
+            text("SELECT gmi.security_contract_version()")
+        )
         row = connection.execute(
             text(
                 "SELECT j.state,j.fence,w.original_fence,w.close_reason,"
@@ -203,17 +206,7 @@ def workflow(
         "wait-workflow-result.json",
         dict(
             passed=True,
-            native_schema=(
-                "gml-security-v53-event-semantics"
-                if event_semantics
-                else "gml-security-v52-strategic-wait"
-                if strategic_wait
-                else "gml-security-v51-news-recovery"
-                if news_recovery
-                else "gml-security-v50-wait-verification"
-                if wait_verification
-                else "gml-security-v49-web-wait"
-            ),
+            native_schema=observed_schema,
             pause_without_model_permission=True,
             receipts_before_resume=True,
             fresh_worker_fence=True,

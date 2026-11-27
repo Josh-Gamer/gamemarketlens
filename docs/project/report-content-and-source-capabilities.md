@@ -2737,8 +2737,77 @@ SAVED-READER-REPAIR-CHECKS.json. They retain exact candidate hashes, failures an
 counts without raw saved/provider content. Reuse the actual saved report for
 reader/PDF completion; do not regenerate it to repair its presentation.
 
-### Source-wait recovery — November5
+### Late Tavily usage and terminal source reservations
 
+On November 26 the saved Stardew Valley report retained seven reviewed events.
+The four automatic Logs requests found neither original supplier ID at 9.2,
+310.9, 900.3 and 1,500.2 seconds after the accounting wait opened. A separate
+read at 2,209.6 seconds matched both IDs and one credit each. The first time
+either record appeared and the result at minute 40 remain unknown. The
+original task closed partial and its complete-success count stayed at zero.
+
+The two finite schedules give the following results on simulated arrivals.
+Times below are minutes from the saved checkpoint. Each number in parentheses
+counts read-only Logs requests. Once a charge has matched, later checks cover
+only its outstanding sibling.
+
+| Simulated visibility of the two receipts | 0, 5, 15, 25 | 0, 15, 25, 40 |
+| --- | --- | --- |
+| Both by minute 4 | Resume at 5 (2) | Resume at 15 (2) |
+| Both by minute 24 | Resume at 25 (4) | Resume at 25 (3) |
+| Minutes 4 and 36, or both by 39 | End the wait at 25 (4) | Resume at 40 (4) |
+| Neither becomes visible | End the wait at 25 (4) | End the wait at 40 (4) |
+
+The candidate's 42-minute checkpoint window includes two minutes for the
+final lookup. The original event deadline and the time reserved for remaining
+phases can shorten it. On the actual saved timeline the fourth check would
+have fallen at 19:44:33 Beijing time, before the candidate cutoff of 19:46:33.
+The original event and product deadlines both allowed that check. This
+calculation does not establish that the supplier would have returned a row.
+
+In isolated PostgreSQL, a worker was terminated after committing its first
+lookup lease. A fresh process used the same original task, report and source
+bindings. It revalidated the original session, matched the two simulated
+receipts at minute 15 and ran only the three remaining model stages. The
+four pre-checkpoint model stages and the original collections each ran once.
+Account and shared totals agreed, with zero active risk and USD 0.016 of
+conservative budget. An unavailable identity verifier instead left the task
+awaiting authentication. In a separate elapsed 42-minute test the wait closed
+as expired, another lookup was denied, and the saved event content digest
+and USD 0.016 reservation were preserved. These are isolated runs.
+
+The November 27 independent account and shared-ledger check found the
+Stardew Valley search and extract each assessed once for USD 0.008 with
+zero remaining activity. Actual supplier dollars were unknown. Nine other
+charges on five closed reports still held USD 0.072 against shared capacity
+of USD 4.000, leaving USD 3.928 available at 06:52 Beijing time. Five were
+searches and four extractions. All nine retained their original request IDs
+and response digests. Each lacked independent usage evidence, an attributable
+invoice and a scheduled per-operation follow-up in the adopted version.
+
+The terminal-fee candidate starts disabled. When enabled, the application
+checks for earlier and newly closed tasks every five minutes, registering at
+most 32 charges per pass. A full batch schedules another scan in five seconds.
+An outstanding charge uses its original account fingerprint, endpoint, dispatch
+dates and supplier request ID. A missing, incomplete or unavailable page keeps
+the full reservation and schedules another read in 15 minutes, then one hour,
+six hours and daily. A received proof is committed before a separate posting
+transaction. When a final attributable invoice is absent, actual USD stays
+unknown. A financial follow-up cannot dispatch a product stage.
+
+Two isolated application starts discovered five searches and four extractions
+on five previously closed reports. With no administrator submissions, eight
+became provable and were assessed once each (USD 0.064). One search with no
+matching proof kept USD 0.008. The account and shared ledgers agreed after
+17 simulated Logs reads. A separate one-charge test overlapped the normal
+administrator review and the background posting for 84 ms, then replayed
+both requests. Independent reads found one posting, one release of USD 0.008
+and no further Logs read or change to the closed report. Actual dollars
+remained unknown. The SC78 to SC80 migration was also rolled back, reapplied
+and independently checked against the contents of 123 existing tables.
+The production inventory above retains its own timestamps and evidence.
+
+### Source-wait recovery — November5
 CI928/run41898009257 at1454c6b7 passed and deployed automatically. The actual
 A saved-report export is64 A4 pages,1557917 bytes, SHA
 06f5d34c173178019340ac176fa3b267e3bfb38e273354628ef065cdbf4c260b.

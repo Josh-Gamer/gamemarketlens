@@ -53,6 +53,8 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v76-paired-followup",
         "gml-security-v77-eligible-price-refresh",
         "gml-security-v78-site-claim-binding",
+        "gml-security-v79-late-usage-wait",
+        "gml-security-v80-closed-source-fees",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -71,7 +73,15 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v78-site-claim-binding":
+    if profile == "gml-security-v80-closed-source-fees":
+        from game_market_intel.storage.postgresql import closed_web_fee_catalog
+
+        closed_web_fee_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v79-late-usage-wait":
+        from game_market_intel.storage.postgresql import late_usage_wait_catalog
+
+        late_usage_wait_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v78-site-claim-binding":
         from game_market_intel.storage.postgresql import site_claim_catalog
 
         site_claim_catalog.admit_catalog(connection)

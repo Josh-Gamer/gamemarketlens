@@ -69,7 +69,15 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == site_claim_catalog.CONTRACT:
+    if profile == "gml-security-v80-closed-source-fees":
+        from game_market_intel.storage.postgresql import closed_web_fee_catalog
+
+        closed_web_fee_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v79-late-usage-wait":
+        from game_market_intel.storage.postgresql import late_usage_wait_catalog
+
+        late_usage_wait_catalog.admit_catalog(connection)
+    elif profile == site_claim_catalog.CONTRACT:
         site_claim_catalog.admit_catalog(connection)
     elif profile == formal_price_refresh_catalog.CONTRACT:
         formal_price_refresh_catalog.admit_catalog(connection)
