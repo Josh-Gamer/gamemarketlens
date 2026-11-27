@@ -2805,7 +2805,21 @@ both requests. Independent reads found one posting, one release of USD 0.008
 and no further Logs read or change to the closed report. Actual dollars
 remained unknown. The SC78 to SC80 migration was also rolled back, reapplied
 and independently checked against the contents of 123 existing tables.
-The production inventory above retains its own timestamps and evidence.
+At 10:07 Beijing time, the production worker independently discovered all
+nine earlier charges across the five closed reports. It issued one read-only
+Logs lookup per charge. All five searches used one credit each. Three
+extractions used one credit each and the fourth used zero. Each original
+USD 0.008 reservation posted once as conservative budget. No attributable
+dollar invoice was available. Independent reads at 10:07:53 and 10:13:35
+found nine automatic postings, USD 0.072 assessed, zero remaining activity
+and no further lookup due for those charges. C's account and the shared
+ledger agreed. The full USD 4.000 shared risk capacity was available. The
+two earlier manual postings stayed separate. All five jobs retained their
+terminal outcomes, reports, model dispatches and complete-success counts.
+
+The [runtime baseline](runtime-baseline.md#code-deployment-and-observation-are-separate)
+records formal adoption for new reports. Recovery at the last scheduled
+lookup still awaits a naturally occurring hosted sample.
 
 ### Source-wait recovery — November5
 CI928/run41898009257 at1454c6b7 passed and deployed automatically. The actual

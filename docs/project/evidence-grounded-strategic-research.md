@@ -5467,8 +5467,18 @@ display the panel even though a price update accepts one baseline. The repaired
 list offers eligibility lookup with a single joint report. Comparison still
 requires two selections. Isolated tests cover both an offer and an unavailable
 baseline. B's saved Hollow Knight original has neither a completed strategy
-artifact nor a retained competition collection for that strategy. The remaining
-hosted success check needs a report with a permitted price history.
+artifact nor a retained competition collection for that strategy.
+
+On November 27, C selected the November 25 Stardew Valley baseline in the
+production library and requested its price summary. After a full refresh,
+C reopened the update from the saved list. The original and updated US Steam
+Windows/USD snapshots both showed ten observations, no missing prices and
+a USD 7.49–14.99 range. The new collection time was 10:13:45 Beijing time.
+An independent read matched both displayed snapshot hashes, the distinct
+365-day windows, the derived summary and the original analysis. One ITAD
+request returned 2,319 bytes. The account and shared fee balances, report
+count and model execution count matched the preflight. The updated snapshot
+expires by December 4 at 10:13:44 Beijing time.
 
 A's initial protected HTTP, isolated PostgreSQL, PDF and browser/download checks
 above remain local synthetic evidence. Its SC12 closed-by-default state was an

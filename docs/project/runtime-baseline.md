@@ -4,7 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 26, 09:48 UTC.** SC78 (`r6ob0109`) is active. [CI1046](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45790885023)
+**November 27, 02:07 UTC.** SC80 (`r6cf0111`) is active. All newly
+admitted reports use policy revision 39. When a report waits for Tavily usage,
+it checks at minutes 0, 15, 25 and 40 while its original deadlines allow.
+Closed reports have a separate automatic fee follow-up. The [late usage
+record](report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations)
+covers both checks. [CI1049](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45923282122)
+passed for `8855721e`. The original service resumed on this commit as
+`dep-dc4e8jl6e07s73evtuig` and readiness returned HTTP 204. Independent
+reads matched the contents of 123 readable predecessor tables. Queue revision
+126 restored admission and claiming with six product tasks and three model
+executions allowed concurrently. The initial queue wait remains 30 minutes.
+
+**November 26, 09:48 UTC.** The original service adopted SC78 (`r6ob0109`). [CI1046](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/45790885023)
 passed for `fd154feb`. After migration the original Render service resumed on
 that commit as `dep-dc3vvcuq1p3s73cgo1g0` and readiness returned HTTP 204.
 Independent database reads matched 123 table digests. Existing row permissions

@@ -39,10 +39,9 @@ reopened the same version. The [runtime baseline](docs/project/runtime-baseline.
 records the SC72 startup failure and service recovery. C reopened the
 [hosted Stardew Valley price update](docs/project/evidence-grounded-strategic-research.md#requesting-a-fresh-library-price-observation).
 The [runtime baseline](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-records adoption of continuing price updates. The price chart has hosted
-reader evidence. The outstanding price check is to request a summary from
-an eligible owner's library, reopen its saved version and independently match
-the source request, both snapshots and the fee ledger. C's November 26 Stardew
+records adoption of continuing price updates. C reopened the chart and the
+summary from the production library. Each matched its two snapshots, the
+single ITAD request and the fee ledger. C's November 26 Stardew
 Valley sample saved its original but stopped before event review. The
 [comparison record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
 records the official-site scheduling failure and an independent source
@@ -54,9 +53,12 @@ and coordinating same-account renewal, the matched two-report run completed
 retained one renewal timeout and confirmed recovery on the same fence;
 the injected unavailable status read recovered the original request. A later
 Stardew Valley report retained seven reviewed events. C saved and reopened a
-nine-row event comparison. The current work covers the
-[late-usage checkpoint and closed-report fee follow-up](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations).
-The hosted price-summary check follows those two acceptance checks.
+nine-row event comparison. The
+[late-usage recovery and terminal fee checks](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations)
+cover the original checkpoint in isolation and all nine older reservations
+through unattended production accounting. Hosted recovery at minute 40 has
+no observed sample yet. The remaining contention check concerns repeated
+checkpoint validation within the event fee reservation transaction.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims
