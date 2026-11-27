@@ -262,4 +262,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v78-site-claim-binding",
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
+        "gml-security-v81-event-reservation",
     }

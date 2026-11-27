@@ -151,6 +151,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v78-site-claim-binding",
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
+        "gml-security-v81-event-reservation",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -218,6 +219,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 site_claim_binding=revision == "gml-security-v78-site-claim-binding",
                 late_usage_wait=revision == "gml-security-v79-late-usage-wait",
                 closed_source_fees=revision == "gml-security-v80-closed-source-fees",
+                event_reservation=revision == "gml-security-v81-event-reservation",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -921,6 +923,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v78-site-claim-binding",
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
+        "gml-security-v81-event-reservation",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

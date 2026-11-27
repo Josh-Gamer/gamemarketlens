@@ -103,6 +103,7 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
         ("gml-security-v78-site-claim-binding", True),
         ("gml-security-v79-late-usage-wait", True),
         ("gml-security-v80-closed-source-fees", True),
+        ("gml-security-v81-event-reservation", True),
         ("gml-security-v73-quality-study", True),
     ],
 )

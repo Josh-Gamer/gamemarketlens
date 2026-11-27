@@ -92,6 +92,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v78-site-claim-binding'::text",
         "SELECT 'gml-security-v79-late-usage-wait'::text",
         "SELECT 'gml-security-v80-closed-source-fees'::text",
+        "SELECT 'gml-security-v81-event-reservation'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

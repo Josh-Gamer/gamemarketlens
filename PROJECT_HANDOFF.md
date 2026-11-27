@@ -57,8 +57,12 @@ nine-row event comparison. The
 [late-usage recovery and terminal fee checks](docs/project/report-content-and-source-capabilities.md#late-tavily-usage-and-terminal-source-reservations)
 cover the original checkpoint in isolation and all nine older reservations
 through unattended production accounting. Hosted recovery at minute 40 has
-no observed sample yet. The remaining contention check concerns repeated
-checkpoint validation within the event fee reservation transaction.
+no observed sample yet. SC81 reduces repeated checkpoint validation and
+the time spent planning a collection reference lookup. Both reports reopened
+in its revised isolated rehearsal. One of 15 lease renewals timed out behind
+a fee reservation and recovered on the original fence. The [contention record](docs/project/evidence-grounded-strategic-research.md#comparing-reviewed-events-in-saved-reports)
+retains the earlier status 503, measured lock times and independent fee checks.
+Production adoption of SC81 is pending.
 The [reviewer study](docs/project/evidence-grounded-strategic-research.md#fixed-reviewer-study-and-accounting)
 closed after all 17 hosted responses settled. The final reviewer identified
 all nine changes of meaning. The content reviewer omitted repairable claims

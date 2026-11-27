@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v80-closed-source-fees":
+    if profile == "gml-security-v81-event-reservation":
+        from game_market_intel.storage.postgresql import event_reservation_catalog
+
+        event_reservation_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v80-closed-source-fees":
         from game_market_intel.storage.postgresql import closed_web_fee_catalog
 
         closed_web_fee_catalog.admit_catalog(connection)

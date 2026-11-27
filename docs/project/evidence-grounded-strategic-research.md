@@ -5399,6 +5399,50 @@ Local coordination cannot exclude later reservations or external writers.
 Serializing new fee and session transactions behind heartbeats would delay
 those operations. The recorded miss recovered within the existing lease.
 
+A matched isolated comparison measured the account-row lock from acquisition
+to PostgreSQL commit during event fee reservation. Two reports per group ran
+with the same workload, polling and lock deadlines. Moving the phase check to
+the existing input readers reduced checkpoint validations from 14 to 12 per
+reservation. Lock time for the first report fell from 298–299 ms to 253–254 ms
+and for the second from 383–385 ms to 327–329 ms. Both groups completed 15 of
+15 renewals, both reports reopened, and the account and shared ledgers matched.
+Six separate probes rejected a wrong owner, an unknown operation, changed
+evidence, a stale worker or fence, and a duplicate reservation.
+
+The first SC81 migration rehearsal changed six function bodies and passed
+rollback and an independent committed catalog read in PostgreSQL 18.7.
+In the subsequent release rehearsal, one renewal timed out behind a transaction
+reading the job checkpoint. The next renewal used the same fence with 21.4 s
+remaining. A status read later returned HTTP 503 while another transaction
+recorded model execution and updated a row. Both timeouts occurred outside
+the measured event reservation. That reservation held the row for 900–903 ms.
+The rehearsal stopped with one saved report, one claim and six distinct
+simulated responses. The task remained in its strategy phase. Account and
+shared books each showed 119,700 units spent, 16,000,000 assessed and zero
+held. The second report did not start.
+
+On the checkpoint retained by that rehearsal, the collection reference query
+joined eight relations. The default planner spent 16–27 ms choosing a plan
+and about 1–2 ms running it. Following the written join order took 0.7–0.8 ms
+to plan. Across 16 successful calls to the actual reference function, its
+own execution time totalled 321 ms with the default, 41 ms with fixed join
+order and 294 ms after restoring the default. All three runs returned the
+same checkpoint and rejected both the foreign owner and changed request
+hash. The revised migration limits the setting to that function. Rollback and
+an independent post-commit read matched both predicted catalog fingerprints,
+including the one planner setting. Function privileges matched the predecessor
+in both catalog reads.
+
+The revised two-report rehearsal used the original polling and lock deadlines.
+The event reservations held the account row for 302–303 and 526–528 ms.
+One of 15 renewal attempts timed out behind the first reservation. The next
+renewal kept the same fence with 22.46 s remaining. Both tasks completed
+with one claim and seven distinct model responses each. There were no
+takeovers, deadlocks or status 503s. Both reports reopened, and independent
+account and shared ledgers agreed with zero activity remaining. These
+samples establish recovery and a smaller query planning cost. Reservation
+durations varied across runs, so a general throughput gain is unmeasured.
+
 The [linked version](#linked-difference-versions) and [price update](#requesting-a-fresh-library-price-observation)
 sections record the production checks for those paths.
 
