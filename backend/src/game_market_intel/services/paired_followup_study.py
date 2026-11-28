@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from typing import cast
 from uuid import UUID
 
@@ -10,12 +11,28 @@ from openai import OpenAI
 from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
-from game_market_intel.research_reports.quality_pair import postreview
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.quality_pair import (
+    postreview,
+    saved_manifest,
+    saved_trial,
+)
 from game_market_intel.research_reports.quality_pair.followup import (
     FOLLOWUP,
     continuation,
 )
 from game_market_intel.research_reports.quality_pair.graph import NODES
+from game_market_intel.research_reports.quality_pair.saved_estimate import (
+    EstimateReviewGrant,
+)
+from game_market_intel.research_reports.strategy_semantic_artifact import (
+    SavedSemanticResearch,
+)
+from game_market_intel.services.owned_report_translation import TranslationUnitOfWork
+from game_market_intel.services.owned_strategy import (
+    OwnedStrategyService,
+    StrategyUnitOfWork,
+)
 from game_market_intel.services.paired_report_study import (
     Flow,
     PairedReportStudy,
@@ -28,7 +45,7 @@ PARENT_LINEAGE = "18bb245b4c6078c0835526350e689067f8a7811262d70c222d5c2644ca8ae3
 
 
 class PairedFollowupStudy(PairedReportStudy):
-    nodes = (*FOLLOWUP, *postreview.NODES)
+    nodes = (*FOLLOWUP, *postreview.NODES, *saved_manifest.NODES)
     followup = True
 
     @staticmethod
@@ -46,6 +63,49 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if ordinal >= 11:
+            with self.factory(owner) as tx:
+                authorization = tx.paired_followup.history(saved_manifest.NODES[0])
+            report = authorization.report_id
+            if (
+                not report
+                or authorization.owner != owner
+                or authorization.stopped
+                or deadline != authorization.deadline
+            ):
+                raise ValueError("Saved report study unavailable.")
+            service = OwnedStrategyService(
+                cast(Callable[[UUID], StrategyUnitOfWork], self.factory)
+            )
+            view = service.read(owner, report)
+            if (
+                sha256(view.original).hexdigest() != saved_manifest.ORIGINAL
+                or not isinstance(view.saved, SavedSemanticResearch)
+                or view.saved_receipt is None
+                or view.saved_receipt.artifact_sha256 != saved_manifest.ANALYSIS
+            ):
+                raise ValueError("Saved study source no longer matches.")
+            with self.factory(owner) as tx:
+                english = cast(
+                    TranslationUnitOfWork, tx
+                ).report_translation.read_snapshot(
+                    report, language="en", shared_read=True
+                )
+            if (
+                english is None
+                or sha256(english.payload).hexdigest() != saved_manifest.ENGLISH
+            ):
+                raise ValueError("Different English edition.")
+            version = english.validate(view.original)
+            authorize()
+            return saved_trial.run(
+                JointReportExport.model_validate_json(view.original),
+                view.saved.artifact,
+                version.presentation,
+                datetime.now(UTC),
+                editions,
+                EstimateReviewGrant(owner, report, deadline),
+            )
         if ordinal in (9, 10):
             return postreview.run()
         with self.factory(owner) as tx:

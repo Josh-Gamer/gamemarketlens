@@ -9,6 +9,14 @@ const edition = (language: string) => ({ language, edition_sha256: h, units: [] 
 const arm = { en: edition("en"), "zh-CN": edition("zh-CN"), "zh-TW": edition("zh-TW") };
 
 describe("paired trial outcomes", () => {
+  it("binds each saved-report stage to its operation, branch and fee ceiling", () => {
+    const review = { ...settled, ordinal: 13, operation: "9de92f27-67fe-500c-a09e-5712dc7914da", verdict: "usable", next_ordinal: 14 };
+    expect(followupOutcome(review)).toBe(true);
+    expect(followupOutcome({ ...review, next_ordinal: 16 })).toBe(true);
+    expect(followupOutcome({ ...review, next_ordinal: 18 })).toBe(false);
+    expect(followupOutcome({ ...review, operation: common.operation })).toBe(false);
+    expect(followupOutcome({ ...review, actual_nano_usd: 236_644_001 })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

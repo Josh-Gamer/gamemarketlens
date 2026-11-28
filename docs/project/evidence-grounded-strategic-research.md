@@ -6000,6 +6000,12 @@ unchanged. These timings include retrieval and settlement. The study reused
 three editions and made no calls for new reports, translations or per-language
 final reviews. Production continues to use five stages.
 
+### One saved report from a second game
+
+The next pilot uses one existing Stardew Valley report owned by C. Both arms share 23 body observations and six previously reviewed strategic findings. One finding cites two saved Gamalytic estimates. The original model-use period ended on November 22 at 16:08:46 UTC. On November 28 the user confirmed separate permission to submit those estimates for this comparison. The pilot checks the owner, original report, analysis, retained evidence and study deadline on reuse. The previous permission record keeps its original expiry.
+
+The shared work includes the existing English edition and two bounded translations. The candidate can request one targeted trilingual revision after content review, followed by one independent recheck and three language-specific final reviews. The maximum cumulative reservation is USD 1.940768 across eight calls within three hours. Each dispatch requires an independent read of its reservation. The production workflow uses five stages throughout this study.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

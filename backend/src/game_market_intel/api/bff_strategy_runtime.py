@@ -31,6 +31,7 @@ class BffStrategyRuntime:
     paired_report: PairedReportStudy | None = None
     paired_followup: PairedReportStudy | None = None
     price_refresh: OwnedPriceRefresh | None = None
+    saved_quality_study: bool = False
 
     def execute(
         self,

@@ -258,7 +258,7 @@ class PairedReportStudy:
                     nxt.ordinal if self.followup and nxt else None,
                 )
                 tx.commit()
-            if checked is not None:
+            if checked is not None and not (self.followup and node.ordinal >= 11):
                 with self._lock:
                     self._answers[
                         node.operation, obs.response_id, obs.response_sha256, parsed
@@ -340,8 +340,9 @@ class PairedReportStudy:
         )
         if parsed != row.parsed:
             raise ValueError("Saved parsed study output differs.")
-        with self._lock:
-            self._answers[key] = answer
+        if not (self.followup and node.ordinal >= 11):
+            with self._lock:
+                self._answers[key] = answer
         return answer
 
     def _restore(

@@ -27,7 +27,7 @@ class Parent(BaseModel):
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
-    next_ordinal: int | None = Field(default=None, ge=2, le=10)
+    next_ordinal: int | None = Field(default=None, ge=2, le=18)
 
 
 class History(BaseModel):
@@ -36,6 +36,7 @@ class History(BaseModel):
     deadline: datetime
     stopped: bool
     response_bound: bool
+    report_id: str | None = Field(default=None, pattern=r"^report-[0-9a-f]{12}$")
     lineage: str = Field(pattern=r"^[a-f0-9]{64}$")
     parents: tuple[Parent, ...] = Field(max_length=21)
 
@@ -120,7 +121,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 class FollowupLedger(PairedReportLedger):
     def policy_for_node(self, node: Node) -> ResearchCostPolicy:
-        if node.ordinal in (9, 10):
+        if 9 <= node.ordinal <= 18:
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
 

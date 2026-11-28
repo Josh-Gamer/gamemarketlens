@@ -46,6 +46,7 @@ ApplicationCapability = Literal[
     "eligible_price_refresh",
     "paired_followup",
     "closed_web_fees",
+    "saved_quality_study",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -147,6 +148,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v80-closed-source-fees", ("closed_web_fees",)),
     ("gml-security-v81-event-reservation", ()),
     ("gml-security-v82-post-review-study", ()),
+    ("gml-security-v83-saved-quality-study", ("saved_quality_study",)),
 )
 
 

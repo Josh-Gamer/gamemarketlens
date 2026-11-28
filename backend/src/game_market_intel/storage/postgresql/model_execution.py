@@ -75,6 +75,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v80-closed-source-fees",
                 "gml-security-v81-event-reservation",
                 "gml-security-v82-post-review-study",
+                "gml-security-v83-saved-quality-study",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

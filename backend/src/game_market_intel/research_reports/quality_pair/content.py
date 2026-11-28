@@ -92,6 +92,8 @@ def input_packet(
     synthesis: PreparedSynthesis,
     now: datetime,
     lineage: list[list[Any]],
+    *,
+    finding_ids: frozenset[str] | None = None,
 ) -> tuple[Row, list[str]]:
     facts = {f.fact_id: f for f in original.report.structured_facts}
     sources = {s.source_id: s for s in original.report.source_records}
@@ -139,6 +141,9 @@ def input_packet(
     excluded.extend(draft["excluded"])
     for proposal in draft["findings"]:
         key = proposal["finding_id"]
+        if finding_ids is not None and key not in finding_ids:
+            excluded.append(key)
+            continue
         cited = proposal["supports"] + proposal["counterevidence"]
         if not cited or any(not refs[r]["model_allowed"] for r in cited):
             excluded.append(key)

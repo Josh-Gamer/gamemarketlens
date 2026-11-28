@@ -203,7 +203,7 @@ def make_reading(
             else:
                 reference = english[key]
                 display = localized[key]
-                if language_request is not None:
+                if language_request is not None or failures:
                     slot = (
                         c.claim_id
                         if c.classification == "analysis_inference"

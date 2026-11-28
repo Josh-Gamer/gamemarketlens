@@ -1035,6 +1035,7 @@ class BffApplicationResources:
                     paired_report,
                     paired_followup,
                     price_refresh=price_refresh,
+                    saved_quality_study="saved_quality_study" in capabilities,
                 )
             products = None
             if self._daily_product_schema:
