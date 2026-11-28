@@ -6128,6 +6128,12 @@ This was a checked offline editorial correction, with no additional model calls
 or changes to the hosted study, its receipts, or the saved owner report.
 Production uses the five-stage workflow.
 
+The corrected first-pass comparison reuses the same 28 items and three baseline
+editions. Its four authorized operations cover one content review and one final
+review per language, with an aggregate reservation of USD 0.946576. The study
+counts a merged pair only when its remaining body paragraph retains the original
+evidence. The earlier editorial replay and first hosted trial keep their own results.
+
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`

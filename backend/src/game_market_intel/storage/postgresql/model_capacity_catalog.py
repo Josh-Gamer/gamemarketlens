@@ -61,6 +61,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v84-reader-final-study",
         "gml-security-v85-reader-item-study",
         "gml-security-v86-second-game-study",
+        "gml-security-v87-corrected-game-study",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -79,7 +80,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v86-second-game-study":
+    if profile == "gml-security-v87-corrected-game-study":
+        from game_market_intel.storage.postgresql import corrected_game_study_catalog
+
+        corrected_game_study_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v86-second-game-study":
         from game_market_intel.storage.postgresql import second_game_study_catalog
 
         second_game_study_catalog.admit_catalog(connection)

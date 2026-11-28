@@ -26,6 +26,16 @@ describe("paired trial outcomes", () => {
     const value = { ...settled, ordinal: 33, operation: "3293cce3-d174-54b7-aaeb-d612c4074381",
       verdict: "usable", editions: { baseline, candidate: { en: {}, "zh-CN": {}, "zh-TW": {} } }, review };
     expect(followupOutcome(value)).toBe(true);
+    const corrected = { ...value, ordinal: 37, operation: "a8f63488-eb67-55f2-8268-cfef8f27081e" };
+    expect(followupOutcome(corrected)).toBe(true);
+    expect(followupOutcome({ ...corrected, actual_nano_usd: 236_644_001 })).toBe(false);
+    expect(followupOutcome({ ...corrected, review: { ...review, final: { en: final } } })).toBe(false);
+    const first = { ...settled, ordinal: 34, operation: "9a1c65dd-3b3f-5709-bed5-5440c38a264f",
+      request_sha256: "c9ffee479c528ef02a342094790d578312f20e3fe88600589ed6155f972e8afd",
+      verdict: "usable", next_ordinal: 35 };
+    expect(followupOutcome(first)).toBe(true);
+    expect(followupOutcome({ ...first, next_ordinal: 36 })).toBe(false);
+    expect(followupOutcome({ ...first, request_sha256: h })).toBe(false);
     expect(followupOutcome({ ...value, operation: common.operation })).toBe(false);
     expect(followupOutcome({ ...value, review: { ...review, final: { ...review.final, "zh-TW": { locations: {} } } } })).toBe(false);
     expect(followupOutcome({ ...value, actual_nano_usd: 236_644_001 })).toBe(false);

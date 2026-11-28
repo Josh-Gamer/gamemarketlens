@@ -182,6 +182,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v84-reader-final-study",
             "gml-security-v85-reader-item-study",
             "gml-security-v86-second-game-study",
+            "gml-security-v87-corrected-game-study",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

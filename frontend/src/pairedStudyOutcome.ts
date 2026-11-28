@@ -76,6 +76,10 @@ const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: numb
   { operation: "2d47e69d-c268-54fa-8017-e642fc74c6ed", maximum: 236_644_000, next: [32, 33] },
   { operation: "fb8f0f19-d44c-5c68-b85c-bda4a764eb00", maximum: 236_644_000, next: [33] },
   { operation: "3293cce3-d174-54b7-aaeb-d612c4074381", maximum: 236_644_000, next: [] },
+  { operation: "9a1c65dd-3b3f-5709-bed5-5440c38a264f", maximum: 236_644_000, next: [35], request: "c9ffee479c528ef02a342094790d578312f20e3fe88600589ed6155f972e8afd" },
+  { operation: "8194e372-53f1-51a0-b89a-0a23f5dd66f2", maximum: 236_644_000, next: [36] },
+  { operation: "6ff40a90-c0f6-51da-8c37-d03e6999badb", maximum: 236_644_000, next: [37] },
+  { operation: "a8f63488-eb67-55f2-8268-cfef8f27081e", maximum: 236_644_000, next: [] },
 ];
 
 function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string, count = 29) {
@@ -130,7 +134,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (saved && value.ordinal >= 24) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
       Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
-    if (![28, 30, 31, 32, 33].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+    if (![28, 30, 31, 32, 33, 34, 37].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
         !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
         !record(value.review.first_review.errors) || !record(value.review.final) ||
         !record(arms.baseline) || !record(arms.candidate)) return false;

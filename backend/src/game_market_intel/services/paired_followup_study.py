@@ -13,6 +13,8 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
+    corrected_game_manifest,
+    corrected_game_trial,
     openttd_manifest,
     openttd_trial,
     postreview,
@@ -68,6 +70,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *reader_manifest.NODES,
         *reader_row_manifest.NODES,
         *openttd_manifest.NODES,
+        *corrected_game_manifest.NODES,
     )
     followup = True
 
@@ -155,7 +158,29 @@ class PairedFollowupStudy(PairedReportStudy):
                     "Study source grants no longer cover its approved inputs."
                 )
             authorize()
-            return openttd_trial.run(original, bundle, presentation, now, editions)
+            old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
+            if ordinal >= 34:
+                # The closed baseline supplies four immutable inputs. Its old
+                # content and language verdicts do not enter the corrected reviews.
+                with self.factory(owner) as tx:
+                    baseline = tx.paired_followup.history(openttd_manifest.NODES[4])
+                if (
+                    baseline.owner != owner
+                    or not baseline.stopped
+                    or baseline.report_id != report
+                    or tuple(p.ordinal for p in baseline.parents) != (24, 25, 26, 27)
+                    or any(p.verdict != "usable" for p in baseline.parents)
+                ):
+                    raise ValueError("The settled OpenTTD baseline is unavailable.")
+                answers = [
+                    self.receipt_answer(n, row, deadline, lookup, authorize)
+                    for n, row in zip(
+                        openttd_manifest.NODES[:4], baseline.parents, strict=True
+                    )
+                ]
+                authorize()
+                return corrected_game_trial.run(old_flow, answers, editions)
+            return old_flow
         if ordinal >= 11:
             with self.factory(owner) as tx:
                 authorization = tx.paired_followup.history(
