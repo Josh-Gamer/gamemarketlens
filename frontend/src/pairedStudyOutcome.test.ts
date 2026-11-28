@@ -29,7 +29,20 @@ describe("paired trial outcomes", () => {
     expect(pairedOutcome({ ...settled, verdict: "invalid", partial_editions: { baseline: arm, candidate: {} } })).toBe(true);
     expect(pairedOutcome({ ...settled, verdict: "usable", review: {}, editions: { baseline: arm, candidate: arm } })).toBe(true);
   });
-  it("rejects wrong language, excessive exposure and legacy receipt shape", () => {
+  it("keeps the two post-review operations and their budgets distinct", () => {
+    const rewrite = { ...settled, ordinal: 9, verdict: "usable", next_ordinal: 10,
+      request_sha256: "06f789dd113f4a04f14135c2cd97ff9ab049175161e38dde49e2a667f929535d",
+      operation: "d5bbefae-ee82-5a70-9b74-64c4aebada78" };
+    expect(followupOutcome(rewrite)).toBe(true);
+    expect(followupOutcome({ ...rewrite, actual_nano_usd: 247_396_001 })).toBe(false);
+    expect(followupOutcome({ ...rewrite, request_sha256: h })).toBe(false);
+    expect(followupOutcome({ ...rewrite, next_ordinal: 11 })).toBe(false);
+    const review = { ...settled, ordinal: 10, verdict: "usable",
+      operation: "0b6a24ee-b0c9-5420-b8d2-0ffc02f59caf", editions: {}, review: {} };
+    expect(followupOutcome(review)).toBe(false);
+    expect(followupOutcome({ ...review, state: "reserved" })).toBe(true);
+  });
+  it("rejects malformed editions, excessive exposure and legacy receipt shape", () => {
     expect(pairedOutcome({ ...settled, verdict: "usable", review: {},
       editions: { baseline: arm, candidate: { ...arm, en: arm["zh-CN"] } } })).toBe(false);
     expect(pairedOutcome({ ...settled, verdict: "usable", next_ordinal: 22, actual_nano_usd: 255076001 })).toBe(false);

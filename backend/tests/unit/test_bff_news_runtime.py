@@ -259,6 +259,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

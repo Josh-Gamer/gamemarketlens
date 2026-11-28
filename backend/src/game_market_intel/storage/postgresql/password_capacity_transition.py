@@ -108,6 +108,7 @@ def expand_password_revalidation(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

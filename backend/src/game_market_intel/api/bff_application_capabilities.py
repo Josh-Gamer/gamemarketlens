@@ -146,6 +146,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v79-late-usage-wait", ()),
     ("gml-security-v80-closed-source-fees", ("closed_web_fees",)),
     ("gml-security-v81-event-reservation", ()),
+    ("gml-security-v82-post-review-study", ()),
 )
 
 

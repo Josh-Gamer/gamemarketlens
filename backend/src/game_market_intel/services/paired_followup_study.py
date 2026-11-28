@@ -10,6 +10,7 @@ from openai import OpenAI
 from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
+from game_market_intel.research_reports.quality_pair import postreview
 from game_market_intel.research_reports.quality_pair.followup import (
     FOLLOWUP,
     continuation,
@@ -27,7 +28,7 @@ PARENT_LINEAGE = "18bb245b4c6078c0835526350e689067f8a7811262d70c222d5c2644ca8ae3
 
 
 class PairedFollowupStudy(PairedReportStudy):
-    nodes = FOLLOWUP
+    nodes = (*FOLLOWUP, *postreview.NODES)
     followup = True
 
     @staticmethod
@@ -41,8 +42,12 @@ class PairedFollowupStudy(PairedReportStudy):
         lookup: OpenAIResponseLookup,
         authorize: Callable[[], None],
         editions: ReportData,
+        *,
+        ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if ordinal in (9, 10):
+            return postreview.run()
         with self.factory(owner) as tx:
             # The ninth original study row exposes its eight settled predecessors.
             prior = tx.paired_report.history(NODES[8])

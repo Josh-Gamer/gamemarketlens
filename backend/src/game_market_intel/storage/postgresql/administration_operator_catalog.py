@@ -119,6 +119,7 @@ def admit_operator_administration_catalog(
     late_usage_wait: bool = False,
     closed_source_fees: bool = False,
     event_reservation: bool = False,
+    postreview_study: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -178,12 +179,21 @@ def admit_operator_administration_catalog(
                 late_usage_wait,
                 closed_source_fees,
                 event_reservation,
+                postreview_study,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if event_reservation:
+    if postreview_study:
+        from game_market_intel.storage.postgresql import (
+            closed_web_fee_catalog,
+            postreview_catalog,
+        )
+
+        catalog = closed_web_fee_catalog
+        expected = postreview_catalog.FULL_SHA256
+    elif event_reservation:
         from game_market_intel.storage.postgresql import (
             closed_web_fee_catalog,
             event_reservation_catalog,

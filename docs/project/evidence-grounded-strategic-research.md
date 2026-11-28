@@ -5970,8 +5970,17 @@ require one revision, one independent content recheck, up to three changed
 language editions and up to three language-specific final reviews. That is
 up to eight calls and USD 1.959200 in cumulative reservations under the
 study's existing per-stage ceilings, three more calls than the five used by
-the hosted follow-up. Supplier latency and actual cost for the new ordering
-are unmeasured. Five stages remain the production choice.
+the hosted follow-up. Five stages remain the production choice.
+
+The approved two-call comparison uses the original independent decisions
+and the 11 accepted readings per language. C may dispatch one trilingual
+revision of the three returned units (USD 0.247396 maximum), then one
+independent review of those nine readings (USD 0.236644 maximum). Each
+accepted reading can rejoin its edition. An exclusion remains specific to
+its unit and language. The two operations bind separate receipts and the
+current formal policy. Their combined reservation ceiling is USD 0.484040.
+Only the closed experimental batch can be extended in this way. This
+comparison does not generate another research report.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

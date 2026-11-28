@@ -76,6 +76,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

@@ -132,6 +132,7 @@ def admit_administration_principal(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -188,6 +189,7 @@ def admit_administration_principal(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -214,6 +216,7 @@ def admit_administration_principal(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

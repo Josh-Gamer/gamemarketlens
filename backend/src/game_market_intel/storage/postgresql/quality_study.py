@@ -46,6 +46,9 @@ class PostgresqlQualityStudy:
         self._session, self._owner, self._active = session, owner, active
 
     def policy(self) -> ResearchCostPolicy:
+        return self._fixed_policy(38, POLICY_SHA256)
+
+    def _fixed_policy(self, revision: int, digest: str) -> ResearchCostPolicy:
         self._active()
         raw = self._session.scalar(
             text("SELECT gmi.read_uniform_research_policy(:owner)"),
@@ -54,7 +57,7 @@ class PostgresqlQualityStudy:
         if type(raw) is not bytes or not 1 <= len(raw) <= 65536:
             raise ValueError("Review pricing unavailable.")
         policy = UniformResearchPolicy.model_validate_json(raw)
-        if policy.revision != 38 or policy.sha256 != POLICY_SHA256:
+        if policy.revision != revision or policy.sha256 != digest:
             raise ValueError("Review pricing differs from the fixed batch.")
         return policy.strategy_cost
 

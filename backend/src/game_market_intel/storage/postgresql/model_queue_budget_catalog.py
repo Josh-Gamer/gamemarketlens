@@ -78,6 +78,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -174,6 +175,7 @@ def admit_product_execution_catalog(connection: Connection) -> str:
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

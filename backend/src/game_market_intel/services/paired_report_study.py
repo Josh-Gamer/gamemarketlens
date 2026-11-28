@@ -147,7 +147,7 @@ class PairedReportStudy:
         with self.factory(owner) as tx:
             ledger = self.ledger(tx)
             history = ledger.history(node)
-            policy = ledger.policy()
+            policy = ledger.policy_for_node(node)
         if history.owner != owner:
             raise ValueError("Different study owner.")
         if history.deadline <= datetime.now(UTC) or (
@@ -164,7 +164,7 @@ class PairedReportStudy:
         try:
             lookup = OpenAIResponseLookup(client)
             editions: ReportData = {}
-            flow, req = self._restore(history, lookup, authorize, editions)
+            flow, req = self._restore(node, history, lookup, authorize, editions)
             if req.ordinal != ordinal:
                 raise ValueError("Wrong graph transition.")
             p = req.packet
@@ -303,6 +303,8 @@ class PairedReportStudy:
         lookup: OpenAIResponseLookup,
         authorize: Callable[[], None],
         editions: ReportData,
+        *,
+        ordinal: int = 1,
     ) -> Flow:
         fixed = material()
         return process(
@@ -344,13 +346,19 @@ class PairedReportStudy:
 
     def _restore(
         self,
+        node: Node,
         history: History,
         lookup: OpenAIResponseLookup,
         authorize: Callable[[], None],
         editions: ReportData,
     ) -> tuple[Flow, Awaiting]:
         flow = self.initial_flow(
-            history.owner, history.deadline, lookup, authorize, editions
+            history.owner,
+            history.deadline,
+            lookup,
+            authorize,
+            editions,
+            ordinal=node.ordinal,
         )
         pending: Awaiting | None = next(flow)
         for row in history.parents:

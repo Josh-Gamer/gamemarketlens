@@ -48,7 +48,7 @@ async def quality_study_request(
     )
     try:
         command = StudyCommand.model_validate(body)
-        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 8)}[
+        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 10)}[
             command.experiment
         ]
         if not first <= int(command.ordinal) <= last or (

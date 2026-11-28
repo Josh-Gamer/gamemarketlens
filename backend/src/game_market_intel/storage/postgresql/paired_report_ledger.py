@@ -8,8 +8,10 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.quality_pair.graph import Node
+from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
 from game_market_intel.storage.postgresql.quality_study import (
     PostgresqlQualityStudy,
     StudyClaim,
@@ -25,7 +27,7 @@ class Parent(BaseModel):
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
-    next_ordinal: int | None = Field(default=None, ge=2, le=8)
+    next_ordinal: int | None = Field(default=None, ge=2, le=10)
 
 
 class History(BaseModel):
@@ -47,8 +49,15 @@ class PairedReportLedger(PostgresqlQualityStudy):
         "CAST(:billing AS jsonb),:verdict,:parsed)"
     )
 
+    def policy_for_node(self, node: Node) -> ResearchCostPolicy:
+        return self.policy()
+
     def _invoke(
-        self, node: Node, digest: str | None, lineage: str | None, ticket: UUID | None
+        self,
+        node: Node,
+        digest: str | None,
+        lineage: str | None,
+        ticket: UUID | None,
     ) -> str:
         self._active()
         result = self._session.scalar(
@@ -110,6 +119,11 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 
 class FollowupLedger(PairedReportLedger):
+    def policy_for_node(self, node: Node) -> ResearchCostPolicy:
+        if node.ordinal in (9, 10):
+            return self._fixed_policy(39, POSTREVIEW_POLICY)
+        return self.policy()
+
     claim_statement = (
         "SELECT gmi.paired_followup_claim(:owner,:op,:hash,:lineage,:ticket)"
     )

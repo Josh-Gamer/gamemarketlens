@@ -176,6 +176,7 @@ def password_catalog_snapshot(
         "gml-security-v79-late-usage-wait",
         "gml-security-v80-closed-source-fees",
         "gml-security-v81-event-reservation",
+        "gml-security-v82-post-review-study",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -530,7 +531,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v81-event-reservation":
+    if revision == "gml-security-v82-post-review-study":
+        from game_market_intel.storage.postgresql import postreview_catalog
+
+        postreview_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v81-event-reservation":
         from game_market_intel.storage.postgresql import event_reservation_catalog
 
         event_reservation_catalog.admit_catalog(connection)

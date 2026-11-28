@@ -383,6 +383,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v79-late-usage-wait",
                     "gml-security-v80-closed-source-fees",
                     "gml-security-v81-event-reservation",
+                    "gml-security-v82-post-review-study",
                 }
             ):
                 raise PersistenceValidationError()
@@ -534,6 +535,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v79-late-usage-wait",
             "gml-security-v80-closed-source-fees",
             "gml-security-v81-event-reservation",
+            "gml-security-v82-post-review-study",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -731,6 +733,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v79-late-usage-wait",
                         "gml-security-v80-closed-source-fees",
                         "gml-security-v81-event-reservation",
+                        "gml-security-v82-post-review-study",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1022,6 +1025,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v79-late-usage-wait",
                     "gml-security-v80-closed-source-fees",
                     "gml-security-v81-event-reservation",
+                    "gml-security-v82-post-review-study",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1184,6 +1188,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v79-late-usage-wait",
             "gml-security-v80-closed-source-fees",
             "gml-security-v81-event-reservation",
+            "gml-security-v82-post-review-study",
         }:
             return None
         return self._product_change(
