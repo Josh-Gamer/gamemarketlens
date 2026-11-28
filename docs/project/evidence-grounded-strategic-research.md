@@ -6002,9 +6002,46 @@ final reviews. Production continues to use five stages.
 
 ### One saved report from a second game
 
-The next pilot uses one existing Stardew Valley report owned by C. Both arms share 23 body observations and six previously reviewed strategic findings. One finding cites two saved Gamalytic estimates. The original model-use period ended on November 22 at 16:08:46 UTC. On November 28 the user confirmed separate permission to submit those estimates for this comparison. The pilot checks the owner, original report, analysis, retained evidence and study deadline on reuse. The previous permission record keeps its original expiry.
+The hosted pilot used one existing Stardew Valley report owned by C. Both arms share 23 body observations and six previously reviewed strategic findings. One finding cites two saved Gamalytic estimates. The original model-use period ended on November 22 at 16:08:46 UTC. On November 28 the user confirmed separate permission to submit those estimates for this comparison. The pilot checks the owner, original report, analysis, retained evidence and study deadline on reuse. The previous permission record keeps its original expiry.
 
-The shared work includes the existing English edition and two bounded translations. The candidate can request one targeted trilingual revision after content review, followed by one independent recheck and three language-specific final reviews. The maximum cumulative reservation is USD 1.940768 across eight calls within three hours. Each dispatch requires an independent read of its reservation. The production workflow uses five stages throughout this study.
+The shared work includes the existing English edition and two bounded translations. The candidate can request one targeted trilingual revision after content review, followed by one independent recheck and three language-specific final reviews. The maximum cumulative reservation is USD 1.940768 across eight calls within three hours. Each dispatch requires an independent read of its reservation. Seven calls settled for USD 0.018908725. The two shared Chinese translations
+cost USD 0.001696975 and took 49.487 s from dispatch through settlement in
+total. All three baseline editions contained 29 items. The five additional
+six-stage calls cost USD 0.017211750 and took 294.683 s on the same basis.
+Two connection failures during independent readback of the English final
+reservation preceded successful verification of the same reservation and
+one dispatch. The closed batch has zero outstanding risk.
+
+Content review accepted 19 items, removed eight repetitions of seven original
+observations across chapters, and returned two. A Steam quotation with conflicting
+language metadata stayed excluded. One trilingual revision narrowed a player
+feedback finding to the selected testimonials and passed independent review.
+English final review accepted 13 of the 20 remaining items, including the
+Gamalytic estimate with both original references and its limitations. Six
+supported translated comments lacked explicit attribution as translated
+individual opinions. One multiplayer recommendation lacked its condition.
+Two distinct comments lost both their main occurrence and their summary.
+No unsupported addition was identified among the 13 accepted readings.
+
+The Simplified Chinese final returned a decision for every item, but equated
+a strategic positioning finding with a body observation whose text and evidence
+differed. Validation rejected the final. The Traditional Chinese final did
+not run. This sample supports keeping the five-stage production workflow.
+The evidence for expanding the six-stage candidate remains insufficient.
+
+After the pilot, an owner-scoped catalog read verified the original hashes for
+19 active test reports. A had zero, B one, C ten and the earlier test account
+eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`
+and metadata/lineage 2. None qualified for removal. The legacy metadata
+validator also serves local JSON archives. The strategic reader still has
+matching writers. The restricted study endpoint shares receipt retrieval and
+dispatch, and the successor study reads its predecessor's history. The audit
+found no reader exclusive to a retired format in these reports.
+
+C reopened an existing Stardew Valley report from the library. Selecting
+Simplified Chinese showed the saved original and explained that the translation
+was absent. Switching back restored the saved English edition. Its downloaded
+PDF had 32 readable pages. No inspected report held two saved translations.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

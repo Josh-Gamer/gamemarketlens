@@ -4,7 +4,9 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 28, 07:02 UTC.** SC82 (`r6pr0113`) is active. The original service
+**November 28, 08:29 UTC.** SC83 (`r6sq0114`) was adopted after [CI1056](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46123754325) passed for `02557ea2`. The original Render service resumed as `dep-dc58va97lnhs73b3sg7g`. Readiness returned HTTP 204. The independent catalog read matched. Migration conservation covered 127 readable predecessor tables. Queue revision 132 restored admission and claiming. Policy 39 and automatic fee follow-up were confirmed after restoration. The [Stardew Valley pilot](evidence-grounded-strategic-research.md#one-saved-report-from-a-second-game) closed with all seven calls settled.
+
+**November 28, 07:02 UTC.** SC82 (`r6pr0113`) was adopted. The original service
 resumed on `315eeaa8` as `dep-dc57md49v7es739go8rg` after
 [CI1054](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46117410069).
 Readiness returned HTTP 204. Queue revision 130 restored the original admission

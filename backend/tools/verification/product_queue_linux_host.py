@@ -426,8 +426,8 @@ class Controller:
 def retire_network(container: str, completion_manifest: Path) -> dict[str, Any]:
     """Final lifecycle step, after independent readback and database shutdown.
 
-    An ended marker confirms this batch will not be reused. Retain all containers
-    and logs; remove only its empty internal network after independent inspection.
+    An ended marker confirms this batch will not be reused. Failed runs retain
+    their containers. Successful fixtures can retire after logs are archived.
     """
     manifest_path = completion_manifest.resolve(strict=True)
     marker_bytes = manifest_path.read_bytes()
@@ -499,7 +499,21 @@ def retire_network(container: str, completion_manifest: Path) -> dict[str, Any]:
     if any(row.split()[-1] == name for row in remaining.splitlines()):
         raise RuntimeError("Network removal did not independently read back.")
     receipt["removed"] = True
+    if marker["exit"] == 0:
+        del receipt["containers_and_logs_retained"]
+        receipt["fixture_retirement"] = {"state": "pending"}
     destination.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    if marker["exit"] == 0:
+        from tools.verification.product_queue_retirement import (
+            retire_successful_fixture,
+        )
+
+        retirement = retire_successful_fixture(
+            states, container, labels, manifest_path, docker
+        )
+        receipt["fixture_retirement"] = retirement
+        receipt["containers_and_logs_retained"] = not retirement["removed"]
+        destination.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt
 
 

@@ -1631,6 +1631,17 @@ The task finalizer now calls it after database readback/log capture/shutdown;
 run838b108a26ff exercised that completion path. No pool or Docker global setting
 changed. Lock diagnosis retains bounded SQL timing without query parameters.
 
+On November 28, 77 archived offline batches matched their task IDs, images,
+completed receipts and saved workload logs. The inventory after retirement
+confirmed removal of 111 stopped containers and 34 private database volumes.
+The other 43 databases retained diagnostic logs. No image was removed. The
+first final inventory query timed out. A separate read matched every remaining
+container, volume and image to the original inventory less those exact IDs.
+The queue finalizer now archives clean, successful fixtures before removing
+private anonymous storage. Failed runs, shared volumes and diagnostics remain
+available. A Docker smoke check observed one container, one volume and the
+owned network disappear after log capture.
+
 The fee-aligned309dd3d05907 burst reproduced contention independently of saved
 capacity:18 accepted and two503s on the daily-execution mutex; no dispatch,
 attempt or fee. Timing showed candidate reads/compilation inside that global
