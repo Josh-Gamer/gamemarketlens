@@ -15,6 +15,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     corrected_game_manifest,
     corrected_game_trial,
+    factorio_manifest,
     openttd_manifest,
     openttd_trial,
     postreview,
@@ -71,6 +72,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *reader_row_manifest.NODES,
         *openttd_manifest.NODES,
         *corrected_game_manifest.NODES,
+        *factorio_manifest.NODES,
     )
     followup = True
 
@@ -90,19 +92,24 @@ class PairedFollowupStudy(PairedReportStudy):
     ) -> Flow:
         authorize()
         if ordinal >= 24:
+            factorio = ordinal >= 38
+            expected_report = (
+                "report-463fab0a2339" if factorio else "report-cb609f31f15f"
+            )
+            plan = factorio_manifest if factorio else openttd_manifest
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
                 authorization = ledger.history(self.nodes[ordinal - 1])
                 report = authorization.report_id
                 if (
-                    report != "report-cb609f31f15f"
+                    report != expected_report
                     or authorization.owner != owner
                     or authorization.stopped
                     or authorization.deadline != deadline
                     or now >= deadline
                 ):
-                    raise ValueError("Saved OpenTTD study unavailable.")
+                    raise ValueError("Saved game study unavailable.")
                 sources = (
                     ledger.fixed_research_policy(39, POSTREVIEW_POLICY)
                     .model_plan(owner, now)
@@ -112,22 +119,29 @@ class PairedFollowupStudy(PairedReportStudy):
                 snapshot = data.automatic_reports.read_active_snapshot(
                     report, shared_read=True
                 )
-                english = data.report_translation.read_snapshot(
-                    report, language="en", shared_read=True
+                english = (
+                    None
+                    if factorio
+                    else data.report_translation.read_snapshot(
+                        report, language="en", shared_read=True
+                    )
                 )
             raw = snapshot.validate().report_json_bytes
-            if (
-                sha256(raw).hexdigest() != openttd_manifest.ORIGINAL
-                or english is None
-                or sha256(english.payload).hexdigest() != openttd_manifest.ENGLISH
-            ):
+            if sha256(raw).hexdigest() != plan.ORIGINAL:
                 raise ValueError("Saved comparison input differs.")
+            presentation = None
+            if not factorio:
+                if (
+                    english is None
+                    or sha256(english.payload).hexdigest() != openttd_manifest.ENGLISH
+                ):
+                    raise ValueError("Saved English edition differs.")
+                presentation = english.validate(raw).presentation
             original = JointReportExport.model_validate_json(raw)
-            presentation = english.validate(raw).presentation
             request = StrategyRequest(
                 purpose=(
-                    "Evaluate supported content and repetition in OpenTTD "
-                    "reader editions"
+                    "Evaluate supported content and repetition in "
+                    f"{original.report.research_object.title} reader editions"
                 ),
                 platform="Windows",
                 region="US",
@@ -135,7 +149,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 selections=(
                     StrategySelection(
                         report_id=report,
-                        original_sha256=openttd_manifest.ORIGINAL,
+                        original_sha256=plan.ORIGINAL,
                         role="target",
                         selection_reason=(
                             "Same saved game and source evidence for both workflows"
@@ -149,7 +163,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 for e in bundle.evidence
                 if e.model_allowed and e.web_allowed and e.pdf_allowed
             }
-            if len(allowed) != 26 or any(
+            if len(allowed) != (38 if factorio else 26) or any(
                 f"e-0-{fact.fact_id}" not in allowed
                 for fact in original.report.structured_facts
                 if fact.model_eligible
@@ -158,6 +172,10 @@ class PairedFollowupStudy(PairedReportStudy):
                     "Study source grants no longer cover its approved inputs."
                 )
             authorize()
+            if factorio:
+                return openttd_trial.run(
+                    original, bundle, None, now, editions, factorio=True
+                )
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
             if ordinal >= 34:
                 # The closed baseline supplies four immutable inputs. Its old

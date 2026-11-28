@@ -6154,6 +6154,20 @@ records in a local browser check. All other body items matched the first-pass
 editions. The saved owner report and first verdicts were preserved. Production
 continues to use five stages.
 
+The next bounded comparison uses C's saved Factorio original. The common
+input has 35 body positions and 38 permitted facts. Seven pairs share wording
+and citations, including two pairs drawn from player reviews. Eight positions
+quote players. The original has no saved language edition or independent
+strategic review. Both arms share the strategy draft and three language
+editions. Five stages add one strategic review. Six stages add one content
+review and independent English, Simplified Chinese and Traditional Chinese
+finals. Only evidence-supported, fixable returns may receive one revision
+and one independent re-review. The nine ordinary operations can reserve up
+to USD 2.191236 in total. The eleven-operation maximum is USD 2.675276 over
+three hours. The separate manifest binds the owner, original and four common
+request digests. This experiment records first-pass outcomes separately from
+any revisions and leaves production research on five stages.
+
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`

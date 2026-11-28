@@ -269,4 +269,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v85-reader-item-study",
         "gml-security-v86-second-game-study",
         "gml-security-v87-corrected-game-study",
+        "gml-security-v88-factorio-study",
     }

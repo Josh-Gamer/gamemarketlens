@@ -40,6 +40,15 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...value, review: { ...review, final: { ...review.final, "zh-TW": { locations: {} } } } })).toBe(false);
     expect(followupOutcome({ ...value, actual_nano_usd: 236_644_001 })).toBe(false);
   });
+  it("binds Factorio reservations and the optional rewrite to their own stage", () => {
+    const start = { ...settled, ordinal: 38, operation: "142a1c3b-5c84-53dd-821c-d3cdce5bb406",
+      request_sha256: "7b3272f72544a59141f0f8941cd90a01ddbf76cb3011e2a82ef4f1122665bc22", verdict: "usable", next_ordinal: 39 };
+    expect(followupOutcome(start)).toBe(true);
+    expect(followupOutcome({ ...start, request_sha256: h })).toBe(false);
+    const review = { ...settled, ordinal: 43, operation: "1acf7e15-4ad1-5041-9f7a-4b08916a14a2", verdict: "usable" };
+    for (const next_ordinal of [44, 46, 47, 48]) expect(followupOutcome({ ...review, next_ordinal })).toBe(true);
+    expect(followupOutcome({ ...review, next_ordinal: 45 })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

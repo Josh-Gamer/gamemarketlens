@@ -36,6 +36,7 @@ class BffStrategyRuntime:
     reader_row_study: bool = False
     second_game_study: bool = False
     corrected_game_study: bool = False
+    factorio_study: bool = False
 
     def execute(
         self,

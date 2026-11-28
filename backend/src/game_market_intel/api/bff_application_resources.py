@@ -1040,6 +1040,7 @@ class BffApplicationResources:
                     reader_row_study="reader_row_study" in capabilities,
                     second_game_study="second_game_study" in capabilities,
                     corrected_game_study="corrected_game_study" in capabilities,
+                    factorio_study="factorio_study" in capabilities,
                 )
             products = None
             if self._daily_product_schema:
