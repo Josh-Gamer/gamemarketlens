@@ -6128,11 +6128,31 @@ This was a checked offline editorial correction, with no additional model calls
 or changes to the hosted study, its receipts, or the saved owner report.
 Production uses the five-stage workflow.
 
-The corrected first-pass comparison reuses the same 28 items and three baseline
-editions. Its four authorized operations cover one content review and one final
-review per language, with an aggregate reservation of USD 0.946576. The study
-counts a merged pair only when its remaining body paragraph retains the original
-evidence. The earlier editorial replay and first hosted trial keep their own results.
+The corrected hosted first pass reused the same 28 items and baseline editions.
+English, Simplified Chinese and Traditional Chinese retained 20, 19 and 17
+positions, with 7/7, 6/7 and 7/7 cited merges. The airport anecdote stayed in
+Strengths in all three. The save-file and low-spec comments kept their original
+references in all three. The chat suggestion survived only in English and
+Simplified Chinese. Simplified Chinese also lost both platform-list positions.
+Its GOG offer was accepted twice and merged by matching wording and citations.
+
+All four new reviews settled once, for USD 0.019599950 and 214.15 seconds
+summed from dispatch to settlement. With shared work counted once per arm,
+five stages cost USD 0.007005575 over 172.25 seconds and six stages cost
+USD 0.024104725 over 343.63 seconds. The increase was USD 0.017099150 and
+171.37 seconds. The study closed with no unresolved reservation.
+
+A separate, unpaid editorial check repaired only two readings. The Simplified
+Chinese reviewer agreed with the platform list but requested explicit IGDB
+attribution in the paragraph. The summary could no longer point to an accepted
+body item. Game profile now identifies the four platforms as IGDB catalogue
+entries in the checked edition. The Traditional Chinese reviewer described the
+translated chat comment as Simplified Chinese. The displayed translation was
+already Traditional Chinese. The corrected reader distinguished it from the
+Simplified Chinese original. Both body links reached the respective saved
+records in a local browser check. All other body items matched the first-pass
+editions. The saved owner report and first verdicts were preserved. Production
+continues to use five stages.
 
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
