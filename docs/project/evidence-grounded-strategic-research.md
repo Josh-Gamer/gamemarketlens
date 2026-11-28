@@ -6085,7 +6085,48 @@ five-stage arm has its own strategy review. The six-stage arm uses content
 review, up to one targeted revision and independent recheck, and final review
 by language. The C manifest admits at most ten model calls and cumulative
 reservations of USD 2.420200 within three hours. No new collection is required.
-The outcome depends on independently checked receipts and the final readings.
+The closed OpenTTD comparison used eight calls and settled USD 0.025092775.
+Each baseline contained 23 claim positions and five strategic findings. The
+first six-stage finals retained 15 English positions and eight in each Chinese
+edition. Five English copies had retained destinations. Both Chinese editions
+lost every destination in the seven duplicate groups.
+
+#### Offline OpenTTD editorial replay
+
+The offline reader replay reuses the exact saved language editions and the
+first and final review decisions. A checked editorial plan binds the original,
+edition, claim metadata and decision digests. It supplies a source credit or
+the mixed review’s section correction while preserving the reading and its
+citations. It resolves each duplicate against a retained location in the same
+language after those corrections. A missing destination or a mismatch in the
+source, wording or citations stops the merge.
+
+Each rendered edition had 21 cited body positions and seven single-destination
+merges. English, Simplified Chinese and Traditional Chinese agreed on all seven.
+
+| Content in both original positions | Final body section |
+| --- | --- |
+| Dated GOG offer recorded by IsThereAnyDeal | Pricing and promotions |
+| IGDB platforms | Game profile |
+| IGDB genres and game type | Game profile |
+| IGDB game modes | Core experience and differentiation |
+| Steam store description of the game | Product positioning |
+| An individual player's airport anecdote | Player feedback themes |
+| An individual player's missing Steam saves | Weaknesses and player pain points |
+
+The Steam chat improvement suggestion also appeared in weaknesses and player
+pain points. The mixed review about the learning curve, lack of a tutorial,
+enjoyment after learning and running on a low-spec PC appeared in player
+feedback themes. Each edition retained all three original comment references.
+Credits identify individual testimony and distinguish original wording from a
+saved translation. The Simplified Chinese positioning reviewer correctly
+requested attribution to the Steam description, but the exact reviewed prose
+already named Transport Tycoon Deluxe, Chris Sawyer and 1995. The replay
+preserved that sentence and added its source.
+
+This was a checked offline editorial correction, with no additional model calls
+or changes to the hosted study, its receipts, or the saved owner report.
+Production uses the five-stage workflow.
 
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
