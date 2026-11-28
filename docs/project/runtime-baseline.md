@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 27, 22:24 UTC.** SC81 (`r6er0112`) is active. After
+**November 28, 07:02 UTC.** SC82 (`r6pr0113`) is active. The original service
+resumed on `315eeaa8` as `dep-dc57md49v7es739go8rg` after
+[CI1054](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46117410069).
+Readiness returned HTTP 204. Queue revision 130 restored the original admission
+and claiming settings. Policy 39 and automatic fee follow-up remained enabled.
+All 127 readable table digests matched inside the migration. The independent
+catalog check passed, but the first post-commit table check failed. A separate
+comparison matched 126 tables,
+including the ledgers and configuration audit. The sole changing field was
+the automatic fee scanner's next scheduled time. Its prior value was retained
+only as a digest. The [two-call C study](evidence-grounded-strategic-research.md#hosted-trilingual-revision-after-review)
+used the new accounting operations. Production research retains five stages.
+
+**November 27, 22:24 UTC.** SC81 (`r6er0112`) was adopted. After
 [CI1051](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46073603317)
 passed for `16d49f92`, the original Render service deployed that commit and
 resumed after migration as `dep-dc504me1egvs73a35jn0`. Readiness returned

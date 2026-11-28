@@ -5972,15 +5972,33 @@ up to eight calls and USD 1.959200 in cumulative reservations under the
 study's existing per-stage ceilings, three more calls than the five used by
 the hosted follow-up. Five stages remain the production choice.
 
-The approved two-call comparison uses the original independent decisions
-and the 11 accepted readings per language. C may dispatch one trilingual
-revision of the three returned units (USD 0.247396 maximum), then one
-independent review of those nine readings (USD 0.236644 maximum). Each
-accepted reading can rejoin its edition. An exclusion remains specific to
-its unit and language. The two operations bind separate receipts and the
-current formal policy. Their combined reservation ceiling is USD 0.484040.
-Only the closed experimental batch can be extended in this way. This
-comparison does not generate another research report.
+### Hosted trilingual revision after review
+
+On November 28, account C used the saved synthetic inputs and original
+independent decisions. One model call rewrote only the three returned units in
+English, Simplified Chinese and Traditional Chinese. A separate call accepted
+all nine readings against their assigned evidence. Each edition added the dated
+Steam quote, the dated GOG quote and the recommendation to verify comparable
+prices before using them for positioning. Both quotes disclosed the conflicts
+in the offer and regular price fields. The recommendation limited the missing
+Silver Meadow price to this report's materials.
+
+Each reconstructed edition contained 14 of the original 19 units. All 11
+previously accepted readings were identical, including the eight distinct body
+observations. The five duplicate summaries stayed excluded in every language.
+No unsupported addition was identified in the nine changed readings.
+
+| C operation | Maximum reservation (USD) | Settled cost (USD) | Dispatch to settlement |
+| --- | ---: | ---: | ---: |
+| Trilingual revision | 0.247396 | 0.001298800 | 49.39 s |
+| Independent review | 0.236644 | 0.001439925 | 20.54 s |
+
+Each original provider receipt, usage and price matched its single posting to
+the account, site and UTC day. The batch closed with total spend of USD
+0.002738725 and zero active reservation. Product attempts and successes were
+unchanged. These timings include retrieval and settlement. The study reused
+three editions and made no calls for new reports, translations or per-language
+final reviews. Production continues to use five stages.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
