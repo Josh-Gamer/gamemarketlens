@@ -6203,6 +6203,22 @@ counts. The original was preserved. This sample supports retaining five
 stages and deferring expansion until duplicate destinations, metric-specific
 citations and visible attribution survive final review.
 
+A separate offline editorial check reopened the saved original and reused the
+settled editions. It restored a single cited platform list to the Simplified
+Chinese game profile and both attributed media excerpts to the English critic
+section. The two English rewrites matched the independent review verbatim.
+The SECTOR.sk credit identifies the English excerpt displayed by OpenCritic
+and the recorded Slovak source language. Each edition now reports the
+81.83/100 top critic average and the 92.31% recommendation rate in separate
+critic paragraphs. Each cites its own saved field and discloses mixed-platform
+coverage and its unknown denominator. Nine browser citation round trips
+reached the matching saved record and returned to the same paragraph. The
+corrected English, Simplified Chinese and Traditional Chinese editions had
+26, 26 and 28 readable items. All six distinct player comments per edition
+kept their previous wording, section, credit and citation. These counts
+describe the editorial replay. The hosted first-pass counts remain above.
+The check made no model or source calls and added no cost.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.
