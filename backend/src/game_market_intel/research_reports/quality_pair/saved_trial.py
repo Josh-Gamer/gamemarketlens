@@ -240,6 +240,8 @@ def run(
     grant: EstimateReviewGrant,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     full, words = scoped_input(original, strategy, now, grant)
+    if full["edition_sha256"] != manifest.COMMON_EDITION:
+        raise ValueError("Saved inputs differ from the independently verified edition.")
     units = {u["unit_id"]: u for u in full["units"]}
     versions = {"en": english}
     requests: dict[str, Packet] = {}
