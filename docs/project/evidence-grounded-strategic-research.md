@@ -6154,20 +6154,6 @@ records in a local browser check. All other body items matched the first-pass
 editions. The saved owner report and first verdicts were preserved. Production
 continues to use five stages.
 
-The next bounded comparison uses C's saved Factorio original. The common
-input has 35 body positions and 38 permitted facts. Seven pairs share wording
-and citations, including two pairs drawn from player reviews. Eight positions
-quote players. The original has no saved language edition or independent
-strategic review. Both arms share the strategy draft and three language
-editions. Five stages add one strategic review. Six stages add one content
-review and independent English, Simplified Chinese and Traditional Chinese
-finals. Only evidence-supported, fixable returns may receive one revision
-and one independent re-review. The nine ordinary operations can reserve up
-to USD 2.191236 in total. The eleven-operation maximum is USD 2.675276 over
-three hours. The separate manifest binds the owner, original and four common
-request digests. This experiment records first-pass outcomes separately from
-any revisions and leaves production research on five stages.
-
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`
@@ -6181,6 +6167,41 @@ C reopened an existing Stardew Valley report from the library. Selecting
 Simplified Chinese showed the saved original and explained that the translation
 was absent. Switching back restored the saved English edition. Its downloaded
 PDF had 32 readable pages. No inspected report held two saved translations.
+
+### Three-language Factorio trial
+
+Both arms used 35 body positions, 38 permitted facts, the same strategy draft
+and the same three language editions. Adding five strategic findings gave the
+five-stage baseline 40 readable items per language, including repeated positions.
+The six-stage content review accepted 30, marked seven as duplicates and sent
+three for one targeted rewrite. Independent re-review accepted two rewrites.
+The first final for each language produced the following reader-visible results.
+
+| Reader outcome | English | Simplified Chinese | Traditional Chinese |
+|---|---:|---:|---:|
+| Body items plus strategic findings | 18 + 4 | 19 + 4 | 21 + 5 |
+| Repeated groups with one surviving, cited location out of seven | 4 | 3 | 5 |
+| Distinct player comments traceable to the original six | 6 | 6 | 6 |
+
+All editions kept the cited gameplay description and both repeated player
+comments. Simplified Chinese lost both copies of the supported IGDB platform
+list. Only Traditional Chinese kept the PC Gamer comment and score. Each
+OpenCritic paragraph combined metrics beyond its single citation. All finals
+excluded both paragraphs, losing the average and recommendation rate that
+their respective facts could support separately. English also excluded two
+independently accepted rewrites for missing outlet names that were already
+visible. All editions excluded a Paste inference whose rewrite omitted a
+qualification. No further edits or paid retries contributed to the counts.
+
+The eleven distinct calls settled for USD 0.040556925, counting the four shared
+calls once. Including shared work, five stages cost USD 0.010641625 and six
+cost USD 0.037003250. Cumulative dispatch-to-settlement time was 139.704 and
+387.994 seconds respectively. The six-stage increment was USD 0.026361625
+and 248.291 seconds. Independent readback matched account, global and day
+ledgers with no residual reservation or change to product attempt and success
+counts. The original was preserved. This sample supports retaining five
+stages and deferring expansion until duplicate destinations, metric-specific
+citations and visible attribution survive final review.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

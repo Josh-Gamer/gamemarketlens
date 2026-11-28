@@ -4,6 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 28, 20:14 UTC.** The original service resumed on `cae55fe4` as
+`dep-dc5iun56e07s73auuma0` after [CI1065](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46180432650).
+SC88 (`r6fg0119`) passed independent catalog verification and comparison of
+127 readable tables. Readiness returned HTTP 204. Queue revision 144 restored
+admission and claiming. Policy 39 and automatic fee reconciliation were
+verified. The [Factorio trial](evidence-grounded-strategic-research.md#three-language-factorio-trial)
+closed with eleven settled calls and zero residual reservation. Production
+research continues to use five stages.
+
 **November 28, 18:34 UTC.** The original service resumed on `b397a582` as
 `dep-dc5hrpe1egvs73c0j12g` after [CI1063](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46174369017).
 SC87 (`r6cg0118`) passed its independent catalog and 127 readable table checks.
