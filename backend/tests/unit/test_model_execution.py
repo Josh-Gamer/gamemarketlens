@@ -106,6 +106,7 @@ def test_unbound_or_unknown_response_is_not_terminal_evidence(fault: str) -> Non
         ("gml-security-v81-event-reservation", True),
         ("gml-security-v82-post-review-study", True),
         ("gml-security-v83-saved-quality-study", True),
+        ("gml-security-v84-reader-final-study", True),
         ("gml-security-v73-quality-study", True),
     ],
 )

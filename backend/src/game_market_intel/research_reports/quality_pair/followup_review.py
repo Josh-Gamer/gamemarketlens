@@ -97,7 +97,46 @@ def scoped_content_review(packet: Row) -> tuple[Packet, Row]:
     return wire(REVIEW, encoded(material), _vote_table(items), 8192), material
 
 
-def scope_checked_votes(response: BaseModel, material: Row) -> dict[str, Row]:
+def _validate_vote(key: str, vote: Row, votes: dict[str, Row], units: Row) -> None:
+    unit = units[key]
+    refs = vote["evidence_ids"]
+    allowed = set(unit["support"] + unit["contrary"])
+    if not refs or len(set(refs)) != len(refs) or not set(refs) <= allowed:
+        raise ValueError("Review reference outside the unit.")
+    if vote["action"] == "accept":
+        if vote["reason"] != "supported" or set(refs) != allowed:
+            raise ValueError(
+                "Acceptance requires the checked support and counterevidence."
+            )
+    elif vote["reason"] == "supported":
+        raise ValueError("Disposition and reason differ.")
+    if vote["reason"] == "duplicate":
+        other = vote["duplicate_of"]
+        if (
+            vote["action"] != "omit"
+            or other == key
+            or other not in votes
+            or votes[other]["action"] != "accept"
+            or any(
+                unit.get(field) != units[other].get(field)
+                for field in (
+                    "classification",
+                    "draft",
+                    "subject_ids",
+                    "support",
+                    "contrary",
+                )
+            )
+        ):
+            raise ValueError("No retained matching duplicate.")
+    elif vote["duplicate_of"] is not None:
+        raise ValueError("Unexpected duplicate target.")
+
+
+def partition_checked_votes(
+    response: BaseModel, material: Row
+) -> tuple[dict[str, Row], dict[str, str]]:
+    """Keep valid decisions from an attributable, fully covered review."""
     result = response.model_dump(mode="json", by_alias=True)
     votes: dict[str, Row] = result["decisions"]
     units = {u["unit_id"]: u for u in material["units"]}
@@ -106,38 +145,20 @@ def scope_checked_votes(response: BaseModel, material: Row) -> dict[str, Row]:
         or votes.keys() != units.keys()
     ):
         raise ValueError("Review edition or coverage differs.")
+    errors: dict[str, str] = {}
     for key, vote in votes.items():
-        unit = units[key]
-        refs = vote["evidence_ids"]
-        allowed = set(unit["support"] + unit["contrary"])
-        if not refs or len(set(refs)) != len(refs) or not set(refs) <= allowed:
-            raise ValueError("Review reference outside the unit.")
-        if vote["action"] == "accept":
-            if vote["reason"] != "supported" or set(refs) != allowed:
-                raise ValueError(
-                    "Acceptance requires the checked support and counterevidence."
-                )
-        elif vote["reason"] == "supported":
-            raise ValueError("Disposition and reason differ.")
-        if vote["reason"] == "duplicate":
-            other = vote["duplicate_of"]
-            if (
-                vote["action"] != "omit"
-                or other == key
-                or other not in votes
-                or votes[other]["action"] != "accept"
-                or any(
-                    unit.get(field) != units[other].get(field)
-                    for field in (
-                        "classification",
-                        "draft",
-                        "subject_ids",
-                        "support",
-                        "contrary",
-                    )
-                )
-            ):
-                raise ValueError("No retained matching duplicate.")
-        elif vote["duplicate_of"] is not None:
-            raise ValueError("Unexpected duplicate target.")
+        try:
+            _validate_vote(key, vote, votes, units)
+        except ValueError as exc:
+            errors[key] = str(exc)
+    for key, vote in votes.items():
+        if vote["duplicate_of"] in errors:
+            errors[key] = "No retained matching duplicate."
+    return {k: v for k, v in votes.items() if k not in errors}, errors
+
+
+def scope_checked_votes(response: BaseModel, material: Row) -> dict[str, Row]:
+    votes, errors = partition_checked_votes(response, material)
+    if errors:
+        raise ValueError(next(iter(errors.values())))
     return votes

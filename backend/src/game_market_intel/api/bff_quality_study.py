@@ -48,7 +48,7 @@ async def quality_study_request(
     )
     try:
         command = StudyCommand.model_validate(body)
-        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 18)}[
+        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 21)}[
             command.experiment
         ]
         if not first <= int(command.ordinal) <= last or (
@@ -68,8 +68,12 @@ async def quality_study_request(
             strategy = runtime.strategy
             if strategy is None or (
                 command.experiment == "followup"
-                and int(command.ordinal) >= 11
-                and not strategy.saved_quality_study
+                and (
+                    (int(command.ordinal) >= 11 and not strategy.saved_quality_study)
+                    or (
+                        int(command.ordinal) >= 19 and not strategy.reader_quality_study
+                    )
+                )
             ):
                 return safe_report_error(403, "forbidden")
             service = (

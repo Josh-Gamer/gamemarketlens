@@ -110,6 +110,7 @@ def expand_password_revalidation(
         "gml-security-v81-event-reservation",
         "gml-security-v82-post-review-study",
         "gml-security-v83-saved-quality-study",
+        "gml-security-v84-reader-final-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

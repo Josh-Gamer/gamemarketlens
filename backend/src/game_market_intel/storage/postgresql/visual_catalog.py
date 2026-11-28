@@ -118,6 +118,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v81-event-reservation'::text",
         "SELECT 'gml-security-v82-post-review-study'::text",
         "SELECT 'gml-security-v83-saved-quality-study'::text",
+        "SELECT 'gml-security-v84-reader-final-study'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -153,6 +154,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v81-event-reservation'::text",
                 "SELECT 'gml-security-v82-post-review-study'::text",
                 "SELECT 'gml-security-v83-saved-quality-study'::text",
+                "SELECT 'gml-security-v84-reader-final-study'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

@@ -179,6 +179,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v81-event-reservation",
             "gml-security-v82-post-review-study",
             "gml-security-v83-saved-quality-study",
+            "gml-security-v84-reader-final-study",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

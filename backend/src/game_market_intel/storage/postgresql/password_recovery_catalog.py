@@ -178,6 +178,7 @@ def password_catalog_snapshot(
         "gml-security-v81-event-reservation",
         "gml-security-v82-post-review-study",
         "gml-security-v83-saved-quality-study",
+        "gml-security-v84-reader-final-study",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -532,7 +533,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v83-saved-quality-study":
+    if revision == "gml-security-v84-reader-final-study":
+        from game_market_intel.storage.postgresql import reader_study_catalog
+
+        reader_study_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v83-saved-quality-study":
         from game_market_intel.storage.postgresql import saved_study_catalog
 
         saved_study_catalog.admit_catalog(connection)

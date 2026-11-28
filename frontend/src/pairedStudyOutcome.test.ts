@@ -37,6 +37,21 @@ describe("paired trial outcomes", () => {
     expect(pairedOutcome({ ...settled, verdict: "invalid", partial_editions: { baseline: arm, candidate: {} } })).toBe(true);
     expect(pairedOutcome({ ...settled, verdict: "usable", review: {}, editions: { baseline: arm, candidate: arm } })).toBe(true);
   });
+  it("requires a settled location for every retained or duplicate reader item", () => {
+    const original = { unit_id: "original", section: "feedback", support: ["fact"], contrary: [], draft: "One player" };
+    const locations = Object.fromEntries(Array.from({ length: 27 }, (_, i) =>
+      ["excluded" + i, { action: "exclude", reason: "outside section" }]));
+    const review = { en: { ...locations, original: { action: "retain", section: "feedback" },
+      alternate: { action: "duplicate", section: "feedback", retained: "original" } } };
+    const value = { ...settled, ordinal: 19, operation: "6d10aa30-574f-5dab-8aca-c3ee8473f483",
+      request_sha256: "4e14cb35f9cb6d7e201f698e06a4ab48b603e8f803d4d3f5e9735c181462d6d1",
+      verdict: "usable", review, editions: { en: { original } } };
+    expect(followupOutcome(value)).toBe(true);
+    expect(followupOutcome({ ...value, editions: { en: {} } })).toBe(false);
+    expect(followupOutcome({ ...value, review: { "zh-CN": review.en } })).toBe(false);
+    expect(followupOutcome({ ...value, request_sha256: h })).toBe(false);
+    expect(followupOutcome({ ...value, next_ordinal: 20 })).toBe(false);
+  });
   it("keeps the two post-review operations and their budgets distinct", () => {
     const rewrite = { ...settled, ordinal: 9, verdict: "usable", next_ordinal: 10,
       request_sha256: "06f789dd113f4a04f14135c2cd97ff9ab049175161e38dde49e2a667f929535d",

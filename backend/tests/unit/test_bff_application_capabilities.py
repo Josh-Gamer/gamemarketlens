@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 97
+    assert len(profiles) == 98
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -37,6 +37,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     event_reservation = "gml-security-v81-event-reservation"
     postreview_study = "gml-security-v82-post-review-study"
     saved_study = "gml-security-v83-saved-quality-study"
+    reader_study = "gml-security-v84-reader-final-study"
+    assert application_capabilities(reader_study) == application_capabilities(
+        saved_study
+    ) | {"reader_quality_study"}
     assert application_capabilities(saved_study) == application_capabilities(
         postreview_study
     ) | {"saved_quality_study"}
@@ -126,6 +130,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         event_reservation,
         postreview_study,
         saved_study,
+        reader_study,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -149,6 +154,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 event_reservation,
                 postreview_study,
                 saved_study,
+                reader_study,
             }
         )
         assert ("model_followup" in selected) == (profile in followup_profiles)

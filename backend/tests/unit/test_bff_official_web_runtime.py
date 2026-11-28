@@ -265,4 +265,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v81-event-reservation",
         "gml-security-v82-post-review-study",
         "gml-security-v83-saved-quality-study",
+        "gml-security-v84-reader-final-study",
     }

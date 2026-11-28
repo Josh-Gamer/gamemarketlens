@@ -6029,6 +6029,25 @@ differed. Validation rejected the final. The Traditional Chinese final did
 not run. This sample supports keeping the five-stage production workflow.
 The evidence for expanding the six-stage candidate remains insufficient.
 
+The reader follow-up reconstructs the same 29 inputs and all seven bound
+receipts. For English it reuses 13 unchanged decisions and submits nine
+locations for review. For Simplified Chinese it reuses 11 and submits eleven,
+including the positioning finding and the two separately dated shop snapshots.
+Traditional Chinese requires independent decisions for all 28 eligible locations.
+The conflicting language tag excludes one quotation in each edition. Six
+individual testimonials carry attribution. The multiplayer finding preserves
+the original player's recommendation condition.
+
+Offline replay tested three final outcomes for the two comments that disappeared
+in English. Each had a checked location when its preferred section was accepted
+or when only its alternate was accepted. Independent rejection at both locations
+retained both reasons. The complete edition check reconciles all 29 locations,
+their wording and their permitted references, including both estimate citations.
+One authenticated, three-hour manifest for C binds a maximum of three final
+reviews to these requests, at most USD 0.236644 each. The isolated database
+preserved all previous cases and reconciled each simulated settlement to the
+account, shared and daily ledgers, including a rejected language verdict.
+
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`

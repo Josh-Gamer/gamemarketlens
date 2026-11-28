@@ -44,7 +44,7 @@ export function followupOutcome(value: unknown): value is PairedStatus {
   return checkPaired(value, true);
 }
 
-const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: number[] }> = [
+const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: number[]; request?: string }> = [
   { operation: "9edd4081-cc23-5a24-b3b0-a71b1458e388", maximum: 255_076_000, next: [12] },
   { operation: "fb474921-0993-5133-9c7a-2d0e653ffb36", maximum: 255_076_000, next: [13] },
   { operation: "9de92f27-67fe-500c-a09e-5712dc7914da", maximum: 236_644_000, next: [14, 16] },
@@ -53,7 +53,31 @@ const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: numb
   { operation: "7f637483-7521-555a-bd34-9148fdc6e572", maximum: 236_644_000, next: [17] },
   { operation: "69ed0339-d0d9-5e80-b8bd-50d3b9cf1cf6", maximum: 236_644_000, next: [18] },
   { operation: "3f2e7a9b-0f86-5305-abb0-379dc934a3cc", maximum: 236_644_000, next: [] },
+  { operation: "6d10aa30-574f-5dab-8aca-c3ee8473f483", maximum: 236_644_000, next: [],
+    request: "4e14cb35f9cb6d7e201f698e06a4ab48b603e8f803d4d3f5e9735c181462d6d1" },
+  { operation: "ef4b689c-3309-5556-ae97-1344c2bbc19f", maximum: 236_644_000, next: [],
+    request: "28d898e8441989bb93fbae1fa659588b1323c3a998dce89ad551f4c16108db20" },
+  { operation: "fd32d1c1-4ee1-5709-ba86-3b1b5f821a17", maximum: 236_644_000, next: [],
+    request: "7e1d3c2dc71272db906e49bb945ce09817634e556c901e52891eb8bf1f420d46" },
 ];
+
+function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string) {
+  if (!record(review) || Object.keys(arms).length !== 1 || Object.keys(review).length !== 1) return false;
+  const rows = arms[lang], locations = review[lang];
+  if (!record(rows) || !record(locations) || Object.keys(locations).length !== 29) return false;
+  const retained = Object.entries(locations).filter(([, v]) => record(v) && v.action === "retain");
+  if (retained.length !== Object.keys(rows).length) return false;
+  return Object.entries(locations).every(([key, item]) => {
+    if (!record(item)) return false;
+    if (item.action === "exclude") return !(key in rows) && typeof item.reason === "string" && item.reason.length > 0;
+    const target = item.action === "retain" ? key : item.retained;
+    if (typeof target !== "string" || typeof item.section !== "string" ||
+        (item.action !== "retain" && (item.action !== "duplicate" || key in rows))) return false;
+    const row = rows[target];
+    return record(row) && row.unit_id === target && row.section === item.section &&
+      Array.isArray(row.support) && Array.isArray(row.contrary) && (typeof row.draft === "string" || record(row.draft));
+  });
+}
 
 function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   const limit = followup ? 10 + savedNodes.length : 22;
@@ -64,7 +88,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   const postReview = followup && value.ordinal >= 9 && value.ordinal <= 10;
   if (postReview && value.operation !== (value.ordinal === 9 ? "d5bbefae-ee82-5a70-9b74-64c4aebada78" : "0b6a24ee-b0c9-5420-b8d2-0ffc02f59caf")) return false;
   if (value.state === "closed") return true;
-  if (!hash(value.request_sha256) || (value.ordinal === 9 && postReview &&
+  if (!hash(value.request_sha256) || (saved?.request && saved.request !== value.request_sha256) || (value.ordinal === 9 && postReview &&
     value.request_sha256 !== "06f789dd113f4a04f14135c2cd97ff9ab049175161e38dde49e2a667f929535d")) return false;
   if (value.state !== "settled") return ["reserved", "bound", "already_invoked",
     "unknown_dispatch", "usage_unknown", "unattributed_response"].includes(String(value.state));
@@ -86,6 +110,10 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (partial && ("editions" in value || "review" in value)) return false;
   if (!partial && (!record(value.review) || "partial_editions" in value)) return false;
   if (!record(arms)) return false;
+  if (saved?.request) {
+    if (partial) return Object.keys(arms).length === 0;
+    return value.verdict === "usable" && readerEdition(arms, value.review, locales[value.ordinal - 19]);
+  }
   if (saved) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) && Object.entries(arms.baseline)
       .every(([language, v]) => locales.some(l => l === language) && edition(v, language)));

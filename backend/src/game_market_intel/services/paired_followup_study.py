@@ -14,17 +14,20 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     postreview,
+    reader_manifest,
     saved_manifest,
+    saved_reader_flow,
     saved_trial,
 )
 from game_market_intel.research_reports.quality_pair.followup import (
     FOLLOWUP,
     continuation,
 )
-from game_market_intel.research_reports.quality_pair.graph import NODES
+from game_market_intel.research_reports.quality_pair.graph import NODES, Node
 from game_market_intel.research_reports.quality_pair.saved_estimate import (
     EstimateReviewGrant,
 )
+from game_market_intel.research_reports.quality_pair.workflow import Awaiting
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
@@ -39,13 +42,21 @@ from game_market_intel.services.paired_report_study import (
     ReportData,
     TrialTransaction,
 )
-from game_market_intel.storage.postgresql.paired_report_ledger import PairedReportLedger
+from game_market_intel.storage.postgresql.paired_report_ledger import (
+    History,
+    PairedReportLedger,
+)
 
 PARENT_LINEAGE = "18bb245b4c6078c0835526350e689067f8a7811262d70c222d5c2644ca8ae387"
 
 
 class PairedFollowupStudy(PairedReportStudy):
-    nodes = (*FOLLOWUP, *postreview.NODES, *saved_manifest.NODES)
+    nodes = (
+        *FOLLOWUP,
+        *postreview.NODES,
+        *saved_manifest.NODES,
+        *reader_manifest.NODES,
+    )
     followup = True
 
     @staticmethod
@@ -65,7 +76,11 @@ class PairedFollowupStudy(PairedReportStudy):
         authorize()
         if ordinal >= 11:
             with self.factory(owner) as tx:
-                authorization = tx.paired_followup.history(saved_manifest.NODES[0])
+                authorization = tx.paired_followup.history(
+                    self.nodes[ordinal - 1]
+                    if ordinal >= 19
+                    else saved_manifest.NODES[0]
+                )
             report = authorization.report_id
             if (
                 not report
@@ -98,6 +113,35 @@ class PairedFollowupStudy(PairedReportStudy):
                 raise ValueError("Different English edition.")
             version = english.validate(view.original)
             authorize()
+            if ordinal >= 19:
+                with self.factory(owner) as tx:
+                    old = tx.paired_followup.history(saved_manifest.NODES[-1])
+                if (
+                    old.owner != owner
+                    or old.report_id != report
+                    or not old.stopped
+                    or old.lineage != reader_manifest.PARENT
+                    or tuple(r.ordinal for r in old.parents) != tuple(range(11, 18))
+                    or tuple(r.verdict for r in old.parents)
+                    != ("usable",) * 6 + ("invalid",)
+                ):
+                    raise ValueError("Different closed reader pilot.")
+                answers = [
+                    self.receipt_answer(node, row, deadline, lookup, authorize)
+                    for node, row in zip(
+                        saved_manifest.NODES[:7], old.parents, strict=True
+                    )
+                ]
+                authorize()
+                reviews = saved_reader_flow.plans(
+                    JointReportExport.model_validate_json(view.original),
+                    view.saved.artifact,
+                    version.presentation,
+                    datetime.now(UTC),
+                    EstimateReviewGrant(owner, report, deadline),
+                    answers,
+                )
+                return saved_reader_flow.run(reviews[ordinal - 19], ordinal)
             return saved_trial.run(
                 JointReportExport.model_validate_json(view.original),
                 view.saved.artifact,
@@ -124,6 +168,44 @@ class PairedFollowupStudy(PairedReportStudy):
             for n, p in zip(NODES[:8], prior.parents, strict=True)
         ]
         return continuation(history, editions=editions)
+
+    def _restore(
+        self,
+        node: Node,
+        history: History,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+        editions: ReportData,
+    ) -> tuple[Flow, Awaiting]:
+        if node.ordinal >= 19:
+            # Previous languages have separate final verdicts. A settled rejection
+            # still permits the next language. The ledger checks the cumulative
+            # lineage, fees and original session on each reservation and dispatch.
+            earlier = reader_manifest.NODES[: node.ordinal - 19]
+            if len(history.parents) != len(earlier) or any(
+                r.operation != n.operation
+                or r.ordinal != n.ordinal
+                or r.request != request
+                or r.next_ordinal is not None
+                or r.verdict not in {"usable", "invalid"}
+                for n, r, request in zip(
+                    earlier,
+                    history.parents,
+                    reader_manifest.REQUESTS[: len(earlier)],
+                    strict=True,
+                )
+            ):
+                raise ValueError("Independent language predecessors differ.")
+            flow = self.initial_flow(
+                history.owner,
+                history.deadline,
+                lookup,
+                authorize,
+                editions,
+                ordinal=node.ordinal,
+            )
+            return flow, next(flow)
+        return super()._restore(node, history, lookup, authorize, editions)
 
     def run(
         self,
