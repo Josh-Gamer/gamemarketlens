@@ -6064,6 +6064,29 @@ reconciled reserves and settlements to the account, site and day, with zero
 repeat dispatches or charges. The approved maximum is USD 0.473288 across two
 calls. Ordinary reports continue to use five stages.
 
+Both follow-up receipts settled on C. The Simplified Chinese review cost
+USD 0.000474925 and took 21.819 seconds from dispatch to settlement. The
+Traditional Chinese review cost USD 0.000360200 and took 13.118 seconds.
+After combining these two decisions with the 46 previously validated decisions,
+all three complete editions passed. English and Simplified Chinese each kept
+19 locations and withheld two. Traditional Chinese kept 18 and withheld three.
+Each edition linked eight duplicates to a retained location. Exam/life remained
+in strengths in English and in player feedback in both Chinese editions.
+Beginner pacing remained in weaknesses in English and Simplified Chinese and
+in player feedback in Traditional Chinese. Simplified Chinese withheld the
+positioning finding; Traditional Chinese withheld the reviewed testimonial.
+All three retained the Gamalytic estimate, its two citations and its supplier,
+platform, estimate, time and geography qualifications.
+
+The next authorized comparison uses one saved English OpenTTD report with
+23 observations and 26 permitted evidence records. The two arms share the
+source, one strategy draft and the two Chinese baseline translations. The
+five-stage arm has its own strategy review. The six-stage arm uses content
+review, up to one targeted revision and independent recheck, and final review
+by language. The C manifest admits at most ten model calls and cumulative
+reservations of USD 2.420200 within three hours. No new collection is required.
+The outcome depends on independently checked receipts and the final readings.
+
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`

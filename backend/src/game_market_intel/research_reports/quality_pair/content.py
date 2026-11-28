@@ -20,6 +20,7 @@ from game_market_intel.research_reports.report_language import (
     NUMERIC_ANCHOR_PATTERN,
     SOURCE_LINK_PATTERN,
 )
+from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_contract import fingerprint as sha
 from game_market_intel.research_reports.strategy_numeric_facts import NumericTemplate
 from game_market_intel.research_reports.strategy_semantic_artifact import (
@@ -88,7 +89,7 @@ def word_fields(proposal: Row) -> Row:
 
 def input_packet(
     original: JointReportExport,
-    bundle: CompetitionBundle,
+    bundle: StrategyBundle | CompetitionBundle,
     synthesis: PreparedSynthesis,
     now: datetime,
     lineage: list[list[Any]],

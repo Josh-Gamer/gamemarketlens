@@ -123,6 +123,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v83-saved-quality-study",
             "gml-security-v84-reader-final-study",
             "gml-security-v85-reader-item-study",
+            "gml-security-v86-second-game-study",
         )
 
     def retain_root_input(

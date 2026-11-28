@@ -13,6 +13,8 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
+    openttd_manifest,
+    openttd_trial,
     postreview,
     reader_manifest,
     reader_row_manifest,
@@ -30,6 +32,12 @@ from game_market_intel.research_reports.quality_pair.saved_estimate import (
     EstimateReviewGrant,
 )
 from game_market_intel.research_reports.quality_pair.workflow import Awaiting
+from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
+from game_market_intel.research_reports.strategy_inputs import (
+    StrategyRequest,
+    StrategySelection,
+    build_bundle,
+)
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
@@ -59,6 +67,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *saved_manifest.NODES,
         *reader_manifest.NODES,
         *reader_row_manifest.NODES,
+        *openttd_manifest.NODES,
     )
     followup = True
 
@@ -77,6 +86,76 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if ordinal >= 24:
+            now = datetime.now(UTC)
+            with self.factory(owner) as tx:
+                ledger = tx.paired_followup
+                authorization = ledger.history(self.nodes[ordinal - 1])
+                report = authorization.report_id
+                if (
+                    report != "report-cb609f31f15f"
+                    or authorization.owner != owner
+                    or authorization.stopped
+                    or authorization.deadline != deadline
+                    or now >= deadline
+                ):
+                    raise ValueError("Saved OpenTTD study unavailable.")
+                sources = (
+                    ledger.fixed_research_policy(39, POSTREVIEW_POLICY)
+                    .model_plan(owner, now)
+                    .source_grants
+                )
+                data = cast(TranslationUnitOfWork, tx)
+                snapshot = data.automatic_reports.read_active_snapshot(
+                    report, shared_read=True
+                )
+                english = data.report_translation.read_snapshot(
+                    report, language="en", shared_read=True
+                )
+            raw = snapshot.validate().report_json_bytes
+            if (
+                sha256(raw).hexdigest() != openttd_manifest.ORIGINAL
+                or english is None
+                or sha256(english.payload).hexdigest() != openttd_manifest.ENGLISH
+            ):
+                raise ValueError("Saved comparison input differs.")
+            original = JointReportExport.model_validate_json(raw)
+            presentation = english.validate(raw).presentation
+            request = StrategyRequest(
+                purpose=(
+                    "Evaluate supported content and repetition in OpenTTD "
+                    "reader editions"
+                ),
+                platform="Windows",
+                region="US",
+                as_of=original.report.generated_at,
+                selections=(
+                    StrategySelection(
+                        report_id=report,
+                        original_sha256=openttd_manifest.ORIGINAL,
+                        role="target",
+                        selection_reason=(
+                            "Same saved game and source evidence for both workflows"
+                        ),
+                    ),
+                ),
+            )
+            bundle = build_bundle(request, {report: raw}, tuple(sources), now=now)
+            allowed = {
+                e.evidence_id
+                for e in bundle.evidence
+                if e.model_allowed and e.web_allowed and e.pdf_allowed
+            }
+            if len(allowed) != 26 or any(
+                f"e-0-{fact.fact_id}" not in allowed
+                for fact in original.report.structured_facts
+                if fact.model_eligible
+            ):
+                raise ValueError(
+                    "Study source grants no longer cover its approved inputs."
+                )
+            authorize()
+            return openttd_trial.run(original, bundle, presentation, now, editions)
         if ordinal >= 11:
             with self.factory(owner) as tx:
                 authorization = tx.paired_followup.history(
@@ -199,7 +278,7 @@ class PairedFollowupStudy(PairedReportStudy):
         authorize: Callable[[], None],
         editions: ReportData,
     ) -> tuple[Flow, Awaiting]:
-        if node.ordinal >= 19:
+        if 19 <= node.ordinal <= 23:
             # Previous languages have separate final verdicts. A settled rejection
             # still permits the next language. The ledger checks the cumulative
             # lineage, fees and original session on each reservation and dispatch.

@@ -159,6 +159,7 @@ def install(connection: Connection) -> None:
         "gml-security-v83-saved-quality-study",
         "gml-security-v84-reader-final-study",
         "gml-security-v85-reader-item-study",
+        "gml-security-v86-second-game-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

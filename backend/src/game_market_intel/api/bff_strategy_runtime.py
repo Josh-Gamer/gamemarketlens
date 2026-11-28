@@ -34,6 +34,7 @@ class BffStrategyRuntime:
     saved_quality_study: bool = False
     reader_quality_study: bool = False
     reader_row_study: bool = False
+    second_game_study: bool = False
 
     def execute(
         self,

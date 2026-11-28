@@ -17,6 +17,19 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...review, operation: common.operation })).toBe(false);
     expect(followupOutcome({ ...review, actual_nano_usd: 236_644_001 })).toBe(false);
   });
+  it("requires an attributable second-game result and the original locations in every language", () => {
+    const locations = Object.fromEntries(Array.from({ length: 23 }, (_, index) =>
+      ["claim-" + index, { action: "exclude", reason: "outside scope" }]));
+    const final = { locations };
+    const baseline = arm;
+    const review = { first_review: { decisions: locations, errors: {} }, final: { en: final, "zh-CN": final, "zh-TW": final } };
+    const value = { ...settled, ordinal: 33, operation: "3293cce3-d174-54b7-aaeb-d612c4074381",
+      verdict: "usable", editions: { baseline, candidate: { en: {}, "zh-CN": {}, "zh-TW": {} } }, review };
+    expect(followupOutcome(value)).toBe(true);
+    expect(followupOutcome({ ...value, operation: common.operation })).toBe(false);
+    expect(followupOutcome({ ...value, review: { ...review, final: { ...review.final, "zh-TW": { locations: {} } } } })).toBe(false);
+    expect(followupOutcome({ ...value, actual_nano_usd: 236_644_001 })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

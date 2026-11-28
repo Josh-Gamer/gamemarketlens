@@ -82,7 +82,7 @@ def test_study_requires_account_csrf_and_fixed_command(
             assert (
                 await client.post(endpoint, json=reader, headers=headers)
             ).status_code == 403
-            for ordinal in ("22", "23"):
+            for ordinal in ("22", "23", "24", "33"):
                 assert (
                     await client.post(
                         endpoint,
@@ -91,7 +91,7 @@ def test_study_requires_account_csrf_and_fixed_command(
                     )
                 ).status_code == 403
             for invalid in (
-                {"ordinal": "24", "experiment": "followup"},
+                {"ordinal": "34", "experiment": "followup"},
                 {"ordinal": "18"},
                 {"ordinal": "23", "experiment": "paired"},
                 {**paired_body, "model": "arbitrary"},

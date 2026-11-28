@@ -63,12 +63,25 @@ const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: numb
     request: "7fae8e74de358e61fb57b90f2c06db9fd0355a97b7ec97fe77425008e2f14e23" },
   { operation: "aea42a76-501b-5b66-929c-6375670ea65f", maximum: 236_644_000, next: [],
     request: "654c6549f38b4d98e9f03adb59843275a1442246c26c346f76685d430fc0973c" },
+  { operation: "c3fc0032-c3aa-5778-b9b5-355e6f4453f8", maximum: 242_788_000, next: [25],
+    request: "dd9a8178b6505d70d81b8798fa50fc9ded94f9d1645304a90d505f93d3828e69" },
+  { operation: "63a414f9-8e70-5755-974b-b950242b8054", maximum: 236_644_000, next: [26] },
+  { operation: "e45c294c-0583-53e2-a7df-302e4c151a5f", maximum: 255_076_000, next: [27],
+    request: "5c42472efedc9b932f782ae748821a39d90c6768c4af932ec168d0611e2b002f" },
+  { operation: "e4c3e526-4239-524e-81f1-de3850c3eb76", maximum: 255_076_000, next: [28],
+    request: "6321013426fb68f267d255747490da9cac186e6edee38b27b389ef3f9766018b" },
+  { operation: "ed28c27e-08ed-590d-b056-760fc1dfba19", maximum: 236_644_000, next: [29, 31, 32, 33] },
+  { operation: "40f1ff7d-41c8-5e0d-9afb-22d19f930be9", maximum: 247_396_000, next: [30] },
+  { operation: "60f7220c-3e86-525b-ae76-020e695981d9", maximum: 236_644_000, next: [31, 32, 33] },
+  { operation: "2d47e69d-c268-54fa-8017-e642fc74c6ed", maximum: 236_644_000, next: [32, 33] },
+  { operation: "fb8f0f19-d44c-5c68-b85c-bda4a764eb00", maximum: 236_644_000, next: [33] },
+  { operation: "3293cce3-d174-54b7-aaeb-d612c4074381", maximum: 236_644_000, next: [] },
 ];
 
-function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string) {
+function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string, count = 29) {
   if (!record(review) || Object.keys(arms).length !== 1 || Object.keys(review).length !== 1) return false;
   const rows = arms[lang], locations = review[lang];
-  if (!record(rows) || !record(locations) || Object.keys(locations).length !== 29) return false;
+  if (!record(rows) || !record(locations) || Object.keys(locations).length !== count) return false;
   const retained = Object.entries(locations).filter(([, v]) => record(v) && v.action === "retain");
   if (retained.length !== Object.keys(rows).length) return false;
   return Object.entries(locations).every(([key, item]) => {
@@ -114,6 +127,23 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (partial && ("editions" in value || "review" in value)) return false;
   if (!partial && (!record(value.review) || "partial_editions" in value)) return false;
   if (!record(arms)) return false;
+  if (saved && value.ordinal >= 24) {
+    if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
+      Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
+    if (![28, 30, 31, 32, 33].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+        !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
+        !record(value.review.first_review.errors) || !record(value.review.final) ||
+        !record(arms.baseline) || !record(arms.candidate)) return false;
+    const { baseline, candidate } = arms, finals = value.review.final;
+    const keys = [...Object.keys(value.review.first_review.decisions), ...Object.keys(value.review.first_review.errors)];
+    if (keys.length < 23 || keys.length > 39 || new Set(keys).size !== keys.length) return false;
+    return locales.every(lang => {
+      const final = finals[lang];
+      return edition(baseline[lang], lang) && record(final) && record(final.locations) &&
+        keys.every(k => k in (final.locations as Record<string, unknown>)) &&
+        readerEdition({ [lang]: candidate[lang] }, { [lang]: final.locations }, lang, keys.length);
+    });
+  }
   if (saved?.request) {
     if (partial) return Object.keys(arms).length === 0;
     return value.verdict === "usable" && readerEdition(arms, value.review, locales[value.ordinal >= 22 ? value.ordinal - 21 : value.ordinal - 19]);

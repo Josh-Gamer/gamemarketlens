@@ -49,6 +49,11 @@ class PostgresqlQualityStudy:
         return self._fixed_policy(38, POLICY_SHA256)
 
     def _fixed_policy(self, revision: int, digest: str) -> ResearchCostPolicy:
+        return self.fixed_research_policy(revision, digest).strategy_cost
+
+    def fixed_research_policy(
+        self, revision: int, digest: str
+    ) -> UniformResearchPolicy:
         self._active()
         raw = self._session.scalar(
             text("SELECT gmi.read_uniform_research_policy(:owner)"),
@@ -59,7 +64,7 @@ class PostgresqlQualityStudy:
         policy = UniformResearchPolicy.model_validate_json(raw)
         if policy.revision != revision or policy.sha256 != digest:
             raise ValueError("Review pricing differs from the fixed batch.")
-        return policy.strategy_cost
+        return policy
 
     def claim(self, case: ReviewCase, confirmation: UUID | None) -> StudyClaim:
         self._active()
