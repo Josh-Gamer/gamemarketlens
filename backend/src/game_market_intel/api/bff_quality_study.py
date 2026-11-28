@@ -26,7 +26,7 @@ from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[0-9]|1[0-9]|2[0-2])$")
+    ordinal: str = Field(pattern=r"^(?:[0-9]|1[0-9]|2[0-3])$")
     experiment: Literal["paired", "followup"] | None = None
     confirmation: str | None = Field(
         default=None,
@@ -48,7 +48,7 @@ async def quality_study_request(
     )
     try:
         command = StudyCommand.model_validate(body)
-        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 21)}[
+        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 23)}[
             command.experiment
         ]
         if not first <= int(command.ordinal) <= last or (
@@ -73,6 +73,7 @@ async def quality_study_request(
                     or (
                         int(command.ordinal) >= 19 and not strategy.reader_quality_study
                     )
+                    or (int(command.ordinal) >= 22 and not strategy.reader_row_study)
                 )
             ):
                 return safe_report_error(403, "forbidden")

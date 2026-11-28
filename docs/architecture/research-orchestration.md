@@ -75,6 +75,19 @@ Restart timing includes cross-account denial checks and replay after the edition
 
 **Changing a review rule.** A separate executable rule used one real fixture finding from the reopened report. Both adapters shared the eligibility, budget, journal and publication code. One invoked it from a bounded Python dispatcher. The graph registered four operation nodes and conditional edges through a decision node. Ten cases per adapter matched, covering initial acceptance, successful revision, rejection after one revision, inadequate budget, foreign owner, revocation, stale worker, two committed-receipt interruptions and revocation after correction. Reinvocation did not repeat a simulated charge. Updating the operation-to-edge map is extra graph work. Rechecking the fence between correction and independent re-review and recovering after a committed receipt are obligations in both implementations. This maintenance exercise used its own SQLite journal, synthetic accounting units and predetermined reviewer decisions. The five/six-stage quality trial retains its separate acceptance criteria.
 
+
+
+The reader-rule comparison used the 29-item Stardew Valley pilot and its three
+settled final-review receipts. Two old adapters missed the new branch. The
+imperative runner exhausted its step bound, while the graph reported its
+unregistered isolation transition. Updating the imperative limit and the graph
+nodes, edges and recursion limit produced the same dispositions across 42
+offline executions, including corrected decisions rejected on complete
+validation, recovery after settlement, and withheld publication. Both
+implementations reused one set of receipts. The graph exposed the missing edge
+earlier. Human maintenance time was unmeasured. The production orchestrator
+continues to be the Python worker.
+
 ## Bounded autonomy and a decision test
 
 A model may suggest a missing comparison or identify a weak claim in its already planned output. Deterministic code must select admissible source families, enforce game and purpose scope, check remaining time and money, validate evidence and decide whether to publish. An external page or a model suggestion cannot add instructions to the execution plan.

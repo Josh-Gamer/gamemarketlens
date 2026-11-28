@@ -59,6 +59,10 @@ const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: numb
     request: "28d898e8441989bb93fbae1fa659588b1323c3a998dce89ad551f4c16108db20" },
   { operation: "fd32d1c1-4ee1-5709-ba86-3b1b5f821a17", maximum: 236_644_000, next: [],
     request: "7e1d3c2dc71272db906e49bb945ce09817634e556c901e52891eb8bf1f420d46" },
+  { operation: "c9a8ca0b-ecbb-544c-8fe2-c85bd8b08552", maximum: 236_644_000, next: [],
+    request: "7fae8e74de358e61fb57b90f2c06db9fd0355a97b7ec97fe77425008e2f14e23" },
+  { operation: "aea42a76-501b-5b66-929c-6375670ea65f", maximum: 236_644_000, next: [],
+    request: "654c6549f38b4d98e9f03adb59843275a1442246c26c346f76685d430fc0973c" },
 ];
 
 function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string) {
@@ -112,7 +116,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (!record(arms)) return false;
   if (saved?.request) {
     if (partial) return Object.keys(arms).length === 0;
-    return value.verdict === "usable" && readerEdition(arms, value.review, locales[value.ordinal - 19]);
+    return value.verdict === "usable" && readerEdition(arms, value.review, locales[value.ordinal >= 22 ? value.ordinal - 21 : value.ordinal - 19]);
   }
   if (saved) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) && Object.entries(arms.baseline)

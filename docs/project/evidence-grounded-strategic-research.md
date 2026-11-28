@@ -6048,6 +6048,22 @@ reviews to these requests, at most USD 0.236644 each. The isolated database
 preserved all previous cases and reconciled each simulated settlement to the
 account, shared and daily ledgers, including a rejected language verdict.
 
+C's three hosted reader reviews settled at USD 0.009918650 with no remaining
+hold. English retained 19 of 29 locations, linked eight duplicates and withheld
+two items. The exam/life comment appeared in strengths and beginner pacing in
+weaknesses. Simplified Chinese had 10 usable decisions out of 11, Traditional
+Chinese 27 out of 28. Each reviewer assigned one item to a different quotation
+as a duplicate. Neither complete Chinese candidate passed at that point.
+
+The two-item follow-up binds just those conflicting decisions to the same
+saved editions. It keeps 46 usable votes across languages. Neither target had a
+verified duplicate with matching words and references, so neither response
+schema offers a duplicate choice. A replacement is checked together with all
+other decisions and all 29 final locations. C's isolated two-case ledger
+reconciled reserves and settlements to the account, site and day, with zero
+repeat dispatches or charges. The approved maximum is USD 0.473288 across two
+calls. Ordinary reports continue to use five stages.
+
 After the pilot, an owner-scoped catalog read verified the original hashes for
 19 active test reports. A had zero, B one, C ten and the earlier test account
 eight. All used `selected_joint_game_evidence_v1`, `automatic_joint_game_report_v1`

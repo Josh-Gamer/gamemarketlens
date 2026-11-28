@@ -105,7 +105,9 @@ class FinalReview:
             raise ValueError(
                 "Unresolved final decisions: " + ", ".join(sorted(invalid))
             )
-        votes = checked
+        return self.finish_checked(checked)
+
+    def finish_checked(self, votes: Row) -> Row:
         if votes.keys() != self.pending.keys() or votes.keys() & self.reused.keys():
             raise ValueError("New final decisions do not match the pending scope.")
         all_votes = {**self.reused, **votes}

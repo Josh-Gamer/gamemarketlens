@@ -1037,6 +1037,7 @@ class BffApplicationResources:
                     price_refresh=price_refresh,
                     saved_quality_study="saved_quality_study" in capabilities,
                     reader_quality_study="reader_quality_study" in capabilities,
+                    reader_row_study="reader_row_study" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

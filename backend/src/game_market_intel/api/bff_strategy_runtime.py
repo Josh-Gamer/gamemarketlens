@@ -33,6 +33,7 @@ class BffStrategyRuntime:
     price_refresh: OwnedPriceRefresh | None = None
     saved_quality_study: bool = False
     reader_quality_study: bool = False
+    reader_row_study: bool = False
 
     def execute(
         self,

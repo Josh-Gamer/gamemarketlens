@@ -51,6 +51,15 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...value, review: { "zh-CN": review.en } })).toBe(false);
     expect(followupOutcome({ ...value, request_sha256: h })).toBe(false);
     expect(followupOutcome({ ...value, next_ordinal: 20 })).toBe(false);
+    for (const [ordinal, operation, request, lang] of [
+      [22, "c9a8ca0b-ecbb-544c-8fe2-c85bd8b08552", "7fae8e74de358e61fb57b90f2c06db9fd0355a97b7ec97fe77425008e2f14e23", "zh-CN"],
+      [23, "aea42a76-501b-5b66-929c-6375670ea65f", "654c6549f38b4d98e9f03adb59843275a1442246c26c346f76685d430fc0973c", "zh-TW"],
+    ] as const) {
+      const item = { ...value, ordinal, operation, request_sha256: request,
+        review: { [lang]: review.en }, editions: { [lang]: { original } } };
+      expect(followupOutcome(item)).toBe(true);
+      expect(followupOutcome({ ...item, review })).toBe(false);
+    }
   });
   it("keeps the two post-review operations and their budgets distinct", () => {
     const rewrite = { ...settled, ordinal: 9, verdict: "usable", next_ordinal: 10,

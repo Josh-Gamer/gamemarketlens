@@ -96,6 +96,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v82-post-review-study'::text",
         "SELECT 'gml-security-v83-saved-quality-study'::text",
         "SELECT 'gml-security-v84-reader-final-study'::text",
+        "SELECT 'gml-security-v85-reader-item-study'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

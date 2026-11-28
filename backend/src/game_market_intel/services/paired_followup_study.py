@@ -15,6 +15,8 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     postreview,
     reader_manifest,
+    reader_row_manifest,
+    reader_row_review,
     saved_manifest,
     saved_reader_flow,
     saved_trial,
@@ -56,6 +58,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *postreview.NODES,
         *saved_manifest.NODES,
         *reader_manifest.NODES,
+        *reader_row_manifest.NODES,
     )
     followup = True
 
@@ -141,6 +144,25 @@ class PairedFollowupStudy(PairedReportStudy):
                     EstimateReviewGrant(owner, report, deadline),
                     answers,
                 )
+                if ordinal >= 22:
+                    original_final = reader_manifest.NODES[ordinal - 21]
+                    record = next(
+                        r
+                        for r in authorization.parents
+                        if r.ordinal == original_final.ordinal
+                    )
+                    if (
+                        record.operation != original_final.operation
+                        or record.verdict != "invalid"
+                    ):
+                        raise ValueError("Different predecessor reader decision.")
+                    prior_final = self.receipt_answer(
+                        original_final, record, deadline, lookup, authorize
+                    )
+                    authorize()
+                    return reader_row_review.run(
+                        reviews[ordinal - 21], prior_final, ordinal
+                    )
                 return saved_reader_flow.run(reviews[ordinal - 19], ordinal)
             return saved_trial.run(
                 JointReportExport.model_validate_json(view.original),
@@ -181,7 +203,9 @@ class PairedFollowupStudy(PairedReportStudy):
             # Previous languages have separate final verdicts. A settled rejection
             # still permits the next language. The ledger checks the cumulative
             # lineage, fees and original session on each reservation and dispatch.
-            earlier = reader_manifest.NODES[: node.ordinal - 19]
+            reader_nodes = (*reader_manifest.NODES, *reader_row_manifest.NODES)
+            requests = (*reader_manifest.REQUESTS, *reader_row_manifest.REQUESTS)
+            earlier = reader_nodes[: node.ordinal - 19]
             if len(history.parents) != len(earlier) or any(
                 r.operation != n.operation
                 or r.ordinal != n.ordinal
@@ -191,7 +215,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 for n, r, request in zip(
                     earlier,
                     history.parents,
-                    reader_manifest.REQUESTS[: len(earlier)],
+                    requests[: len(earlier)],
                     strict=True,
                 )
             ):

@@ -37,6 +37,35 @@ def test_final_manifests_share_no_operations_and_have_three_fixed_reservations()
     )
 
 
+@pytest.mark.parametrize("has_twin", [False, True])
+def test_item_review_limits_duplicate_choices_to_checked_matching_text_and_evidence(
+    monkeypatch: pytest.MonkeyPatch, has_twin: bool
+) -> None:
+    from game_market_intel.research_reports.quality_pair import reader_row_review
+
+    plan = review()
+    plan.language = "zh-CN"
+    target = "alternate" if has_twin else "different"
+    monkeypatch.setitem(reader_row_review.TARGETS, "zh-CN", target)
+    parent = decisions(plan)
+    parent.value["decisions"][target].update(
+        action="revise", reason="duplicate", duplicate_of="original"
+    )
+    monkeypatch.setattr(reader_manifest, "REQUESTS", ("", parent.request_hash, ""))
+    packet, valid = reader_row_review.prepare(plan, parent)
+    assert len(valid) == 2 and target not in valid
+    vote = {**parent.value["decisions"][target], "action": "omit"}
+    raw = {"edition_sha256": parent.value["edition_sha256"], "decision": vote}
+    if has_twin:
+        assert packet.validate(raw)
+    else:
+        with pytest.raises(ValueError):
+            packet.validate(raw)
+    vote["duplicate_of"] = target
+    with pytest.raises(ValueError):
+        packet.validate(raw)
+
+
 def review() -> FinalReview:
     def unit(key: str, loc: str, wording: str, ref: str) -> dict[str, Any]:
         return dict(
