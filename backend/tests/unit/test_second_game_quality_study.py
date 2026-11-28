@@ -6,7 +6,7 @@ from copy import deepcopy
 import pytest
 
 from game_market_intel.research_reports.quality_pair import openttd_manifest as study
-from game_market_intel.research_reports.quality_pair.content import edition
+from game_market_intel.research_reports.quality_pair.content import Row, edition
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.edition_review import (
     final_locations,
@@ -26,7 +26,7 @@ def test_separate_manifest_bounds_shared_and_incremental_fees() -> None:
 def test_final_vote_conserves_an_independent_verified_reader_location(
     retained: str,
 ) -> None:
-    data = [
+    data: list[Row] = [
         dict(
             unit_id=k,
             section=s,
