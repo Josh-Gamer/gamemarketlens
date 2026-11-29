@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v88-factorio-study":
+    if profile == "gml-security-v89-hollow-knight-study":
+        from game_market_intel.storage.postgresql import hollow_knight_study_catalog
+
+        hollow_knight_study_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v88-factorio-study":
         from game_market_intel.storage.postgresql import factorio_study_catalog
 
         factorio_study_catalog.admit_catalog(connection)

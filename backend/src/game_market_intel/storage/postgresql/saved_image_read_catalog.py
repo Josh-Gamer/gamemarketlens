@@ -162,6 +162,7 @@ def install(connection: Connection) -> None:
         "gml-security-v86-second-game-study",
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
+        "gml-security-v89-hollow-knight-study",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

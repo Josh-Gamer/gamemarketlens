@@ -16,6 +16,7 @@ from game_market_intel.research_reports.quality_pair import (
     corrected_game_manifest,
     corrected_game_trial,
     factorio_manifest,
+    hollow_knight_manifest,
     openttd_manifest,
     openttd_trial,
     postreview,
@@ -73,6 +74,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *openttd_manifest.NODES,
         *corrected_game_manifest.NODES,
         *factorio_manifest.NODES,
+        *hollow_knight_manifest.NODES,
     )
     followup = True
 
@@ -92,11 +94,22 @@ class PairedFollowupStudy(PairedReportStudy):
     ) -> Flow:
         authorize()
         if ordinal >= 24:
-            factorio = ordinal >= 38
-            expected_report = (
-                "report-463fab0a2339" if factorio else "report-cb609f31f15f"
-            )
-            plan = factorio_manifest if factorio else openttd_manifest
+            if ordinal >= 49:
+                original_hash, expected_report = (
+                    hollow_knight_manifest.ORIGINAL,
+                    "report-3288a4cebab2",
+                )
+            elif ordinal >= 38:
+                original_hash, expected_report = (
+                    factorio_manifest.ORIGINAL,
+                    "report-463fab0a2339",
+                )
+            else:
+                original_hash, expected_report = (
+                    openttd_manifest.ORIGINAL,
+                    "report-cb609f31f15f",
+                )
+            translated = ordinal >= 38
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
@@ -121,16 +134,16 @@ class PairedFollowupStudy(PairedReportStudy):
                 )
                 english = (
                     None
-                    if factorio
+                    if translated
                     else data.report_translation.read_snapshot(
                         report, language="en", shared_read=True
                     )
                 )
             raw = snapshot.validate().report_json_bytes
-            if sha256(raw).hexdigest() != plan.ORIGINAL:
+            if sha256(raw).hexdigest() != original_hash:
                 raise ValueError("Saved comparison input differs.")
             presentation = None
-            if not factorio:
+            if not translated:
                 if (
                     english is None
                     or sha256(english.payload).hexdigest() != openttd_manifest.ENGLISH
@@ -149,7 +162,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 selections=(
                     StrategySelection(
                         report_id=report,
-                        original_sha256=plan.ORIGINAL,
+                        original_sha256=original_hash,
                         role="target",
                         selection_reason=(
                             "Same saved game and source evidence for both workflows"
@@ -163,7 +176,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 for e in bundle.evidence
                 if e.model_allowed and e.web_allowed and e.pdf_allowed
             }
-            if len(allowed) != (38 if factorio else 26) or any(
+            if len(allowed) != (38 if translated else 26) or any(
                 f"e-0-{fact.fact_id}" not in allowed
                 for fact in original.report.structured_facts
                 if fact.model_eligible
@@ -172,9 +185,15 @@ class PairedFollowupStudy(PairedReportStudy):
                     "Study source grants no longer cover its approved inputs."
                 )
             authorize()
-            if factorio:
+            if translated:
                 return openttd_trial.run(
-                    original, bundle, None, now, editions, factorio=True
+                    original,
+                    bundle,
+                    None,
+                    now,
+                    editions,
+                    factorio=38 <= ordinal < 49,
+                    hollow_knight=ordinal >= 49,
                 )
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
             if ordinal >= 34:

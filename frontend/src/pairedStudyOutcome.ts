@@ -91,6 +91,17 @@ const savedNodes: ReadonlyArray<{ operation: string; maximum: number; next: numb
   { operation: "8f4923ee-2acd-543d-ac8c-b1bfe611694a", maximum: 236_644_000, next: [47, 48] },
   { operation: "1bfd40cf-4a23-5bb7-bdd3-b88c5dd94563", maximum: 236_644_000, next: [48] },
   { operation: "ee33e53d-5e2d-5f88-9081-4b67a0789bc5", maximum: 236_644_000, next: [] },
+  { operation: "5306b3bc-9fe6-5706-948a-2dc578aa22d3", maximum: 242_788_000, next: [50], request: "ffa3a960200d5c76ca5865940dc8d5611d24111e19ad434bcf12c8aa21a5a68a" },
+  { operation: "0c017c9c-f8ff-5b09-8b14-35c4216c6dda", maximum: 236_644_000, next: [51] },
+  { operation: "62ae1518-e0bd-5ed9-b3a4-e37938531714", maximum: 255_076_000, next: [52], request: "5af05850348bfb442348fdef3284c7a9a07733ffd23ad898154ab8b84e5c999b" },
+  { operation: "117b41ed-19b9-5a3e-91bd-9bf5c696bae6", maximum: 255_076_000, next: [53], request: "c57ee96c2439835df2b5a4ba2b0f0eecc83b2f849bdf03f35d5031a6dbf7dae1" },
+  { operation: "7442c6ea-c1a3-5332-8f1c-8876278b549c", maximum: 255_076_000, next: [54], request: "900a0c76339e99eb5e660e65f140271bf4df5fb92ef34f4b2546dd8d3447ef85" },
+  { operation: "142a1e19-e626-5ff0-b8bc-ad24d9009831", maximum: 236_644_000, next: [55, 57, 58, 59] },
+  { operation: "4754f7f2-aad0-5d73-8458-9dd5446e252f", maximum: 247_396_000, next: [56] },
+  { operation: "1a9a1f98-4cc5-580a-84b7-8470ce3333a9", maximum: 236_644_000, next: [57, 58, 59] },
+  { operation: "918fb616-722d-538a-b796-96f3287b23b3", maximum: 236_644_000, next: [58, 59] },
+  { operation: "634e45df-d866-5f5f-90ee-0bf189b522d2", maximum: 236_644_000, next: [59] },
+  { operation: "705599d7-f3c6-5409-953a-a6a2838a4624", maximum: 236_644_000, next: [] },
 ];
 
 function readerEdition(arms: Record<string, unknown>, review: unknown, lang: string, count = 29) {
@@ -145,13 +156,13 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (saved && value.ordinal >= 24) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
       Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
-    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
         !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
         !record(value.review.first_review.errors) || !record(value.review.final) ||
         !record(arms.baseline) || !record(arms.candidate)) return false;
     const { baseline, candidate } = arms, finals = value.review.final;
     const keys = [...Object.keys(value.review.first_review.decisions), ...Object.keys(value.review.first_review.errors)];
-    const claimCount = value.ordinal >= 38 ? 35 : 23;
+    const claimCount = value.ordinal >= 49 ? 37 : value.ordinal >= 38 ? 35 : 23;
     if (keys.length < claimCount || keys.length > claimCount + 16 || new Set(keys).size !== keys.length) return false;
     return locales.every(lang => {
       const final = finals[lang];

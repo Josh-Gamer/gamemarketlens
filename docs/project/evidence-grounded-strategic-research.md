@@ -6219,6 +6219,24 @@ kept their previous wording, section, credit and citation. These counts
 describe the editorial replay. The hosted first-pass counts remain above.
 The check made no model or source calls and added no cost.
 
+### Three-language Hollow Knight trial
+
+The designated account's saved Hollow Knight report supplies 37 body positions
+and 38 eligible facts to both study arms. Eight repeated groups, seven distinct
+Steam comments and seven credited media entries are identified before dispatch.
+The platform fact names eight of ten projected IGDB platforms. The two
+OpenCritic aggregate fields and the two dated store offers have separate
+references. Verify the first completed reader editions in each language against
+those original locations and the scope of the evidence.
+
+SC89 binds stages 49–59 to this one original. The study shares a strategy draft
+and three language editions. Five stages use one independent strategy review.
+Six stages use a content review and up to three language finals, with one
+conditional revision and independent re-review. The three-hour study can
+reserve up to USD 2.675276 for eleven calls. Independent ledger readbacks
+precede dispatch and follow settlement. The production report default is five
+stages.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

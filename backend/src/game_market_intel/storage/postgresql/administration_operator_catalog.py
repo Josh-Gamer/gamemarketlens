@@ -126,6 +126,7 @@ def admit_operator_administration_catalog(
     game_study: bool = False,
     corrected_game: bool = False,
     factorio: bool = False,
+    hollow_knight: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -192,12 +193,21 @@ def admit_operator_administration_catalog(
                 game_study,
                 corrected_game,
                 factorio,
+                hollow_knight,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if factorio:
+    if hollow_knight:
+        from game_market_intel.storage.postgresql import (
+            closed_web_fee_catalog,
+            hollow_knight_study_catalog,
+        )
+
+        catalog = closed_web_fee_catalog
+        expected = hollow_knight_study_catalog.FULL_SHA256
+    elif factorio:
         from game_market_intel.storage.postgresql import (
             closed_web_fee_catalog,
             factorio_study_catalog,

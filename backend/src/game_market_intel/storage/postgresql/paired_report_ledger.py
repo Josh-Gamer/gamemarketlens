@@ -20,14 +20,14 @@ from game_market_intel.storage.postgresql.quality_study import (
 
 class Parent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    ordinal: int = Field(ge=1, le=47)
+    ordinal: int = Field(ge=1, le=58)
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
     response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
-    next_ordinal: int | None = Field(default=None, ge=2, le=48)
+    next_ordinal: int | None = Field(default=None, ge=2, le=59)
 
 
 class History(BaseModel):
@@ -121,7 +121,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 class FollowupLedger(PairedReportLedger):
     def policy_for_node(self, node: Node) -> ResearchCostPolicy:
-        if 9 <= node.ordinal <= 48:
+        if 9 <= node.ordinal <= 59:
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
 

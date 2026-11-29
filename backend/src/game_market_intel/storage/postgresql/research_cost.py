@@ -126,6 +126,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v86-second-game-study",
             "gml-security-v87-corrected-game-study",
             "gml-security-v88-factorio-study",
+            "gml-security-v89-hollow-knight-study",
         )
 
     def retain_root_input(

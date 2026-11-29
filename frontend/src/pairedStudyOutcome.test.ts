@@ -49,6 +49,15 @@ describe("paired trial outcomes", () => {
     for (const next_ordinal of [44, 46, 47, 48]) expect(followupOutcome({ ...review, next_ordinal })).toBe(true);
     expect(followupOutcome({ ...review, next_ordinal: 45 })).toBe(false);
   });
+  it("pins the Hollow Knight original and permits one optional rewrite", () => {
+    const start = { ...settled, ordinal: 49, operation: "5306b3bc-9fe6-5706-948a-2dc578aa22d3",
+      request_sha256: "ffa3a960200d5c76ca5865940dc8d5611d24111e19ad434bcf12c8aa21a5a68a", verdict: "usable", next_ordinal: 50 };
+    expect(followupOutcome(start)).toBe(true);
+    expect(followupOutcome({ ...start, request_sha256: h })).toBe(false);
+    const review = { ...settled, ordinal: 54, operation: "142a1e19-e626-5ff0-b8bc-ad24d9009831", verdict: "usable" };
+    for (const next_ordinal of [55, 57, 58, 59]) expect(followupOutcome({ ...review, next_ordinal })).toBe(true);
+    expect(followupOutcome({ ...review, next_ordinal: 56 })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

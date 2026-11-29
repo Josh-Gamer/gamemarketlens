@@ -37,6 +37,7 @@ class BffStrategyRuntime:
     second_game_study: bool = False
     corrected_game_study: bool = False
     factorio_study: bool = False
+    hollow_knight_study: bool = False
 
     def execute(
         self,
