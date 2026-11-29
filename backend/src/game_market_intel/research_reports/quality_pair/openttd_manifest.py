@@ -4,7 +4,7 @@ English edition.
 
 from uuid import UUID, uuid5
 
-from .graph import Node
+from .graph import HistoricalNode
 
 ORIGINAL = "078cc973fa7916edea10be5e193a8ee18b33341fed4e3b18d3bc5f2a17f0973f"
 ENGLISH = "4b4bd88071940f60aefdefae4adddc8581ba3daaadb6a13fb89e062c210e878c"
@@ -19,7 +19,7 @@ MAXIMUM_NANO_USD = 2_420_200_000
 _NAMESPACE = UUID("903cf94f-c830-4da5-b183-4acec96aa60c")
 
 
-class OpenTTDNode(Node):
+class OpenTTDNode(HistoricalNode):
     @property
     def operation(self) -> UUID:
         return uuid5(

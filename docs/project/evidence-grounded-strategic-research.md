@@ -6237,6 +6237,22 @@ reserve up to USD 2.675276 for eleven calls. Independent ledger readbacks
 precede dispatch and follow settlement. The production report default is five
 stages.
 
+The first seven hosted calls settled for USD 0.024705850. The English final
+used its full 8,192 output tokens, including 4,561 reasoning tokens. Its 38th
+decision ended mid-explanation and the receipt was incomplete. The first six
+receipts remain usable. The English attempt cost USD 0.007407425 over 82.821787
+seconds from dispatch to settlement. Both Chinese finals remained uninvoked.
+
+New independent language finals use a 16,384-token output allowance in all
+three languages, reserving USD 0.242788 each at the study rate. SC90 binds
+three successor operations to the original and its settled receipt chain.
+The English retry requires exactly one validated decision for each of the 38
+original candidates. Each decision retains its candidate-specific evidence
+and any duplicate destination. Simplified and Traditional Chinese can
+proceed in order after a usable English receipt. A reader's language, the
+operation identity, the original receipt and each newly settled charge
+remain distinguishable. The supplemental window reserves at most USD 0.728364.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

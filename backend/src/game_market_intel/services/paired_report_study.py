@@ -31,7 +31,7 @@ from game_market_intel.research_reports.model_execution import (
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair.core import MODEL, Answer
-from game_market_intel.research_reports.quality_pair.graph import NODES, OUTPUT, Node
+from game_market_intel.research_reports.quality_pair.graph import NODES, Node
 from game_market_intel.research_reports.quality_pair.material import material
 from game_market_intel.research_reports.quality_pair.workflow import Awaiting, process
 from game_market_intel.services.quality_study import _submit
@@ -169,9 +169,12 @@ class PairedReportStudy:
                 raise ValueError("Wrong graph transition.")
             p = req.packet
             cost = ResearchCostPolicy.model_validate(
-                {**policy.model_dump(), "synthesis_output": OUTPUT[node.role]}
+                {**policy.model_dump(), "synthesis_output": node.output_cap}
             )
-            if cost.reserve("synthesis") != node.reserve:
+            if (
+                p.wire["max_output_tokens"] != node.output_cap
+                or cost.reserve("synthesis") != node.reserve
+            ):
                 raise ValueError("Paired reservation schedule differs.")
             meta = dict(
                 gml_operation_id=str(node.operation),
@@ -236,6 +239,13 @@ class PairedReportStudy:
                 verdict, nxt, result = advance(
                     flow, req, checked, followup=self.followup
                 )
+                if self.followup and 60 <= ordinal <= 62 and nxt is not None:
+                    result = {
+                        "language_final": editions["review_progress"]["final"][
+                            node.language
+                        ],
+                        "published": editions["candidate"][node.language],
+                    }
                 parsed = canonical_sha256(checked.value)
             except (
                 ValueError,

@@ -29,7 +29,7 @@ from .content import (
 from .core import Answer, Packet, encoded, report, strategy_bundle, wire
 from .editions import LOCALE, candidate_language, decode_language, make_reading
 from .followup_review import scope_checked_votes, scoped_content_review
-from .graph import NODES, Node
+from .graph import NODES, HistoricalNode
 from .material import material
 from .workflow import Awaiting, process
 
@@ -40,7 +40,7 @@ _PARENT_ORDINALS = (9, 10, 11, 12, 15, 16, 19, 20)
 
 
 @dataclass(frozen=True)
-class FollowupNode(Node):
+class FollowupNode(HistoricalNode):
     @property
     def operation(self) -> UUID:
         return uuid5(_NAMESPACE, f"{self.ordinal}/{self.role}/{self.language}")

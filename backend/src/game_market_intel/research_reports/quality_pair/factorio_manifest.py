@@ -2,7 +2,7 @@
 
 from uuid import UUID, uuid5
 
-from .graph import Node
+from .graph import HistoricalNode
 
 ORIGINAL = "7e9df9f18546e3ced4f4129895673878570e091f9eb2823489d6343649c7a67c"
 REPORT_HASH = "e8c9026a1b8f98412315152121bc235f602f960894d59275941b61dd99acc127"
@@ -17,7 +17,7 @@ MAXIMUM_NANO_USD = 2_675_276_000
 _NAMESPACE = UUID("903cf94f-c830-4da5-b183-4acec96aa60c")
 
 
-class FactorioNode(Node):
+class FactorioNode(HistoricalNode):
     @property
     def operation(self) -> UUID:
         return uuid5(

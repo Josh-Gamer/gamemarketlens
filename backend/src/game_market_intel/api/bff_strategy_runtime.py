@@ -38,6 +38,7 @@ class BffStrategyRuntime:
     corrected_game_study: bool = False
     factorio_study: bool = False
     hollow_knight_study: bool = False
+    language_finals: bool = False
 
     def execute(
         self,

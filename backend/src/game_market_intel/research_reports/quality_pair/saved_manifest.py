@@ -2,7 +2,7 @@
 
 from uuid import UUID, uuid5
 
-from .graph import Node
+from .graph import HistoricalNode
 
 REPORT_HASH = "79778ed12d7c3e8aad0c6284c03f175585e7a178726b67e9164e2a1d7f9fc12f"
 ORIGINAL = "2b2d922e2a6c83ed48f7a24aaa3e215fd781b119f021c97198b356af4284ebca"
@@ -15,7 +15,7 @@ MAXIMUM_NANO_USD = 1_940_768_000
 NAMESPACE = UUID("f9a112b4-04e1-4f8d-afca-7feab41486b8")
 
 
-class SavedNode(Node):
+class SavedNode(HistoricalNode):
     @property
     def operation(self) -> UUID:
         return uuid5(

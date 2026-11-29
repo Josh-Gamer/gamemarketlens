@@ -58,6 +58,22 @@ describe("paired trial outcomes", () => {
     for (const next_ordinal of [55, 57, 58, 59]) expect(followupOutcome({ ...review, next_ordinal })).toBe(true);
     expect(followupOutcome({ ...review, next_ordinal: 56 })).toBe(false);
   });
+  it("binds the new English preview and refuses to advance with missing decisions", () => {
+    const operation = "65c119e0-c777-5e17-a75c-49314f40e9a1";
+    const preview = { state: "prepared", ordinal: 63, operation, request_sha256: h,
+      parent_sha256: "d06c5fb7ddf028151801b18d8cfc1ff5ce6178299db2cdf9bf9be5853721941a" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, parent_sha256: h })).toBe(false);
+    const locations = Object.fromEntries(Array.from({ length: 40 }, (_, i) =>
+      [String(i), { action: "exclude", reason: "outside section" }]));
+    const decisions = Object.fromEntries(Object.keys(locations).slice(0, 38).map(k => [k, { action: "omit" }]));
+    const value = { ...settled, operation, ordinal: 60, next_ordinal: 61, verdict: "usable",
+      actual_nano_usd: 242_788_000, language_final: { locations, decisions, invalid: {} }, published: {} };
+    expect(followupOutcome(value)).toBe(true);
+    expect(followupOutcome({ ...value, actual_nano_usd: 242_788_001 })).toBe(false);
+    expect(followupOutcome({ ...value, next_ordinal: 62 })).toBe(false);
+    expect(followupOutcome({ ...value, language_final: { locations, decisions: {}, invalid: {} } })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

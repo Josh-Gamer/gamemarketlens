@@ -140,6 +140,7 @@ def admit_administration_principal(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -204,6 +205,7 @@ def admit_administration_principal(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -238,6 +240,7 @@ def admit_administration_principal(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

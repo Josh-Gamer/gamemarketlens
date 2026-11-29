@@ -16,6 +16,7 @@ from game_market_intel.research_reports.quality_pair import (
     corrected_game_manifest,
     corrected_game_trial,
     factorio_manifest,
+    hollow_final_manifest,
     hollow_knight_manifest,
     openttd_manifest,
     openttd_trial,
@@ -75,6 +76,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *corrected_game_manifest.NODES,
         *factorio_manifest.NODES,
         *hollow_knight_manifest.NODES,
+        *hollow_final_manifest.NODES,
     )
     followup = True
 
@@ -113,13 +115,16 @@ class PairedFollowupStudy(PairedReportStudy):
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
-                authorization = ledger.history(self.nodes[ordinal - 1])
+                preview = ordinal == 63
+                authorization = ledger.history(
+                    self.nodes[58 if preview else ordinal - 1]
+                )
                 report = authorization.report_id
                 if (
                     report != expected_report
                     or authorization.owner != owner
-                    or authorization.stopped
-                    or authorization.deadline != deadline
+                    or authorization.stopped != preview
+                    or (not preview and authorization.deadline != deadline)
                     or now >= deadline
                 ):
                     raise ValueError("Saved game study unavailable.")
@@ -186,7 +191,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 )
             authorize()
             if translated:
-                return openttd_trial.run(
+                flow = openttd_trial.run(
                     original,
                     bundle,
                     None,
@@ -194,7 +199,13 @@ class PairedFollowupStudy(PairedReportStudy):
                     editions,
                     factorio=38 <= ordinal < 49,
                     hollow_knight=ordinal >= 49,
+                    resumed_language_finals=ordinal >= 60,
                 )
+                if ordinal >= 60:
+                    return self._resume_hollow_finals(
+                        owner, deadline, lookup, authorize, flow, report
+                    )
+                return flow
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
             if ordinal >= 34:
                 # The closed baseline supplies four immutable inputs. Its old
@@ -332,6 +343,55 @@ class PairedFollowupStudy(PairedReportStudy):
         ]
         return continuation(history, editions=editions)
 
+    def _resume_hollow_finals(
+        self,
+        owner: UUID,
+        deadline: datetime,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+        flow: Flow,
+        report: str,
+    ) -> Flow:
+        with self.factory(owner) as tx:
+            parent = tx.paired_followup.history(hollow_knight_manifest.NODES[-1])
+        if (
+            parent.owner != owner
+            or parent.report_id != report
+            or not parent.stopped
+            or parent.lineage != hollow_final_manifest.PARENT
+            or tuple(row.ordinal for row in parent.parents)
+            != (49, 50, 51, 52, 53, 54, 57)
+            or tuple(row.verdict for row in parent.parents)
+            != ("usable",) * 6 + ("invalid",)
+            or parent.parents[-1].request
+            != hollow_final_manifest.ORIGINAL_ENGLISH_REQUEST
+        ):
+            raise ValueError("The settled Hollow Knight predecessor differs.")
+        try:
+            step = next(flow)
+            for node, row in zip(
+                hollow_knight_manifest.NODES[:6], parent.parents[:6], strict=True
+            ):
+                if (
+                    step.ordinal != row.ordinal
+                    or step.packet.fingerprint != row.request
+                ):
+                    raise ValueError("The saved upstream request differs.")
+                answer = self.receipt_answer(node, row, deadline, lookup, authorize)
+                step = flow.send(answer)
+                if row.next_ordinal != (57 if step.ordinal == 60 else step.ordinal):
+                    raise ValueError("The saved upstream transition differs.")
+            if step.ordinal != 60:
+                raise ValueError("English final must be reviewed first.")
+            while True:
+                answer = yield step
+                try:
+                    step = flow.send(answer)
+                except StopIteration as done:
+                    return cast(tuple[ReportData, ReportData], done.value)
+        finally:
+            flow.close()
+
     def _restore(
         self,
         node: Node,
@@ -379,6 +439,33 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
+        if ordinal == 63:
+            if ticket is not None:
+                raise ValueError("A fee preview cannot dispatch.")
+            authorize()
+            with cast(OpenAI, self.client_factory()) as client:
+                flow = self.initial_flow(
+                    owner,
+                    datetime.now(UTC) + timedelta(seconds=90),
+                    OpenAIResponseLookup(client),
+                    authorize,
+                    {},
+                    ordinal=63,
+                )
+                try:
+                    step = next(flow)
+                    if step.ordinal != 60:
+                        raise ValueError("Unexpected first final.")
+                    authorize()
+                    return {
+                        "state": "prepared",
+                        "ordinal": 63,
+                        "operation": str(hollow_final_manifest.NODES[0].operation),
+                        "request_sha256": step.packet.fingerprint,
+                        "parent_sha256": hollow_final_manifest.PARENT,
+                    }
+                finally:
+                    flow.close()
         if ordinal:
             return super().run(owner, ordinal, ticket, authorize)
         if ticket is not None:

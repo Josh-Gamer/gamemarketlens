@@ -64,6 +64,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -82,7 +83,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v89-hollow-knight-study":
+    if profile == "gml-security-v90-language-finals":
+        from game_market_intel.storage.postgresql import hollow_final_study_catalog
+
+        hollow_final_study_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v89-hollow-knight-study":
         from game_market_intel.storage.postgresql import hollow_knight_study_catalog
 
         hollow_knight_study_catalog.admit_catalog(connection)

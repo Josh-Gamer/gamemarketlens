@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from uuid import UUID, uuid5
 
 NAMESPACE = UUID("978a7b08-65c4-48aa-bf7c-cf13550afe57")
+# Frozen role caps for reproducing historical study requests and migrations.
+LANGUAGE_FINAL_OUTPUT_TOKENS = 16_384
 OUTPUT = {
     "extraction": 4096,
     "synthesis": 6144,
@@ -38,8 +40,22 @@ class Node:
         )
 
     @property
+    def output_cap(self) -> int:
+        if self.role == "final_review":
+            return LANGUAGE_FINAL_OUTPUT_TOKENS
+        return OUTPUT[self.role]
+
+    @property
     def reserve(self) -> int:
-        return 922000 * 250 + OUTPUT[self.role] * 750
+        return 922000 * 250 + self.output_cap * 750
+
+
+class HistoricalNode(Node):
+    """Earlier ledgers keep their original wire hashes and reserves."""
+
+    @property
+    def output_cap(self) -> int:
+        return OUTPUT[self.role]
 
 
 def nodes() -> tuple[Node, ...]:
@@ -52,7 +68,7 @@ def nodes() -> tuple[Node, ...]:
         gate: int | None = None,
         trigger: str | None = None,
     ) -> int:
-        row = Node(len(result) + 1, arm, role, language, gate, trigger)
+        row = HistoricalNode(len(result) + 1, arm, role, language, gate, trigger)
         result.append(row)
         return row.ordinal
 

@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from game_market_intel.research_reports.strategy_contract import fingerprint
 
 from .core import Answer, Packet, encoded, wire
-from .graph import LANGUAGES, OUTPUT, Node
+from .graph import LANGUAGES, OUTPUT, HistoricalNode
 from .workflow import Awaiting
 
 type Row = dict[str, Any]
@@ -20,7 +20,7 @@ MATERIAL_SHA256 = "067f1e86a83932d02a7b0c09c06563f0bc525876cb50bb3b1005027d3a98b
 
 
 @dataclass(frozen=True)
-class ReviewNode(Node):
+class ReviewNode(HistoricalNode):
     operation_id: UUID
 
     @property

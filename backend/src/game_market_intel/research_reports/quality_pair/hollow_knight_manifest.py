@@ -2,7 +2,7 @@
 
 from uuid import UUID, uuid5
 
-from .graph import Node
+from .graph import HistoricalNode
 
 ORIGINAL = "2dcaeffde238bcd1919a8189c3a9afbeae5232d6953d46973e402dcb8184b20e"
 REPORT_HASH = "fba709de3e5d4839278f65b4215a503b6bfa73ff50cf45a1046386e2eaa26d0c"
@@ -17,7 +17,7 @@ MAXIMUM_NANO_USD = 2_675_276_000
 _NAMESPACE = UUID("903cf94f-c830-4da5-b183-4acec96aa60c")
 
 
-class HollowKnightNode(Node):
+class HollowKnightNode(HistoricalNode):
     @property
     def operation(self) -> UUID:
         return uuid5(

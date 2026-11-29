@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from pydantic import Field, create_model
 
+from . import language_final
 from .content import Row, edition, subset_evidence
 from .core import Answer, Packet, encoded, wire
 from .followup_review import _Closed, _Vote, partition_checked_votes
@@ -18,7 +19,11 @@ from .workflow import Awaiting
 
 
 def review_packet(
-    query: Row, options: dict[str, list[str]], instruction: str
+    query: Row,
+    options: dict[str, list[str]],
+    instruction: str,
+    *,
+    compact: bool = False,
 ) -> tuple[Packet, Row]:
     """Constrain both evidence and duplicate destinations independently for
     each item.
@@ -38,22 +43,31 @@ def review_packet(
         )
         single: Any = create_model(
             f"Single{index}",
-            __base__=IndividualVote,
-            evidence_ids=(list[evidence_enum], ...),
+            __base__=language_final.FinalVote if compact else IndividualVote,
+            evidence_ids=(list[evidence_enum], Field(alias="e") if compact else ...),
         )
         choices = options[key]
         if choices:
             targets = Enum(  # type: ignore[misc]  # Verified duplicate locations.
                 f"Targets{index}", {f"t{j}": v for j, v in enumerate(choices)}, type=str
             )
-            duplicate = create_model(
-                f"Duplicate{index}",
-                __base__=_Vote,
-                action=(Literal["omit"], ...),
-                reason=(Literal["duplicate"], ...),
-                duplicate_of=(targets, ...),
-                evidence_ids=(list[evidence_enum], ...),
-            )
+            duplicate: Any
+            if compact:
+                duplicate = create_model(
+                    f"Duplicate{index}",
+                    __base__=language_final.DuplicateVote,
+                    duplicate_of=(targets, Field(alias="d")),
+                    evidence_ids=(list[evidence_enum], Field(alias="e")),
+                )
+            else:
+                duplicate = create_model(
+                    f"Duplicate{index}",
+                    __base__=_Vote,
+                    action=(Literal["omit"], ...),
+                    reason=(Literal["duplicate"], ...),
+                    duplicate_of=(targets, ...),
+                    evidence_ids=(list[evidence_enum], ...),
+                )
             single = single | duplicate
         fields[f"item{index}"] = (single, Field(alias=key))
         bound.append(
@@ -85,11 +99,23 @@ def review_packet(
         "testimony as such. "
         "Copy the supplied edition digest. " + instruction
     )
-    return wire(prompt, encoded(material), schema, 8192), material
+    if compact:
+        prompt += (
+            " Use a for action, r for reason, x for a brief explanation, e for "
+            "the exact evidence IDs and d only for an offered duplicate target."
+        )
+    cap = language_final.OUTPUT_TOKENS if compact else 8192
+    return wire(prompt, encoded(material), schema, cap), material
 
 
 def review(
-    ordinal: int, query: Row, canonical: Row, instruction: str
+    ordinal: int,
+    query: Row,
+    canonical: Row,
+    instruction: str,
+    *,
+    language_final_review: bool = False,
+    predecessor_hash: str | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, dict[str, str]]]:
     options = {
         u["unit_id"]: [
@@ -102,6 +128,22 @@ def review(
         for u in query["units"]
     }
     packet, material = review_packet(query, options, instruction)
+    if predecessor_hash is not None and packet.fingerprint != predecessor_hash:
+        raise ValueError("The frozen final-review request differs.")
+    if language_final_review:
+        compact_packet, _ = review_packet(query, options, instruction, compact=True)
+        answer = yield from _ask(ordinal, compact_packet)
+        value = compact_packet.validate(answer.value).model_dump(
+            mode="json", by_alias=True
+        )
+        votes, errors = partition_checked_votes(
+            packet.validate(language_final.expand(value)), material
+        )
+        if errors:
+            raise ValueError(
+                "Final decisions conflict with their bound evidence or destination."
+            )
+        return votes, errors
     answer = yield from _ask(ordinal, packet)
     return partition_checked_votes(packet.validate(answer.value), material)
 

@@ -28,7 +28,12 @@ from game_market_intel.research_reports.strategy_semantic_units import (
     prepare_synthesis,
 )
 
-from . import factorio_manifest, hollow_knight_manifest, saved_game_credit
+from . import (
+    factorio_manifest,
+    hollow_final_manifest,
+    hollow_knight_manifest,
+    saved_game_credit,
+)
 from . import openttd_manifest as manifest
 from .content import Row, edition, input_packet, subset_evidence, word_fields
 from .core import Answer, Packet, encoded, translation, wire
@@ -59,8 +64,9 @@ def run(
     *,
     factorio: bool = False,
     hollow_knight: bool = False,
+    resumed_language_finals: bool = False,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
-    if hollow_knight and factorio:
+    if (hollow_knight and factorio) or (resumed_language_finals and not hollow_knight):
         raise ValueError("Expected one saved-game study.")
     translated = hollow_knight or factorio
     plan = (
@@ -310,6 +316,8 @@ def run(
         }
         votes: Row = {}
         invalid = {}
+        if resumed_language_finals and lang == "en" and len(possible) != 38:
+            raise ValueError("English final requires the original 38 candidates.")
         if possible:
             query = decision_input(
                 full["subject"],
@@ -318,7 +326,7 @@ def run(
                 full["evidence"],
             )
             votes, invalid = yield from review(
-                ordinal,
+                ordinal + 3 if resumed_language_finals else ordinal,
                 query,
                 units,
                 f"Review the {lang} edition independently, including attribution, "
@@ -333,6 +341,12 @@ def run(
                     else ""
                 )
                 + reading_checks,
+                language_final_review=resumed_language_finals,
+                predecessor_hash=(
+                    hollow_final_manifest.ORIGINAL_ENGLISH_REQUEST
+                    if resumed_language_finals and lang == "en"
+                    else None
+                ),
             )
         result = final_locations(
             units, localized, votes, {**excluded, **unavailable, **invalid}

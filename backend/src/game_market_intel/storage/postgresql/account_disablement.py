@@ -160,6 +160,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -236,6 +237,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 corrected_game=revision == "gml-security-v87-corrected-game-study",
                 factorio=revision == "gml-security-v88-factorio-study",
                 hollow_knight=revision == "gml-security-v89-hollow-knight-study",
+                language_finals=revision == "gml-security-v90-language-finals",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -948,6 +950,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

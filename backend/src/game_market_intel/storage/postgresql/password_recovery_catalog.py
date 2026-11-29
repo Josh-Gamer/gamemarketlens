@@ -184,6 +184,7 @@ def password_catalog_snapshot(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -538,7 +539,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v89-hollow-knight-study":
+    if revision == "gml-security-v90-language-finals":
+        from game_market_intel.storage.postgresql import hollow_final_study_catalog
+
+        hollow_final_study_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v89-hollow-knight-study":
         from game_market_intel.storage.postgresql import hollow_knight_study_catalog
 
         hollow_knight_study_catalog.admit_catalog(connection)

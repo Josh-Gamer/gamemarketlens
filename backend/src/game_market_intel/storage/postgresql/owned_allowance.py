@@ -84,6 +84,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v87-corrected-game-study",
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
+        "gml-security-v90-language-finals",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }
