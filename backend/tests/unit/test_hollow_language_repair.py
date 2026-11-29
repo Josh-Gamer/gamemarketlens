@@ -13,6 +13,17 @@ from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.edition_review import review
 
 
+def test_receipt_binding_reproduces_the_separately_settled_unusable_digest() -> None:
+    # The finance ledger stored this parsed-output digest even though the model
+    # completed. The edition digest belongs to a different field in the payload.
+    settled = "03ccd9d8f378a95c817b2301249b27440e522fdd34bb17ba02517b43bef44a44"
+    assert (
+        canonical_sha256(["completed", plan.LEDGER_RESPONSE_SHA256, "unusable"])
+        == settled
+    )
+    assert canonical_sha256(["completed", plan.OBSERVATION, "unusable"]) != settled
+
+
 @pytest.mark.parametrize("defect", ["", "wrong_ref", "cycle", "frozen", "digest"])
 def test_repair_reuses_every_verified_decision(
     defect: str, monkeypatch: pytest.MonkeyPatch

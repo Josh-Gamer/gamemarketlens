@@ -165,6 +165,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v89-hollow-knight-study", ("hollow_knight_study",)),
     ("gml-security-v90-language-finals", ("language_finals",)),
     ("gml-security-v91-final-repair", ("final_repair",)),
+    ("gml-security-v92-receipt-binding", ()),
 )
 
 

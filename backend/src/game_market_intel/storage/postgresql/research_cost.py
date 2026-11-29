@@ -129,6 +129,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v89-hollow-knight-study",
             "gml-security-v90-language-finals",
             "gml-security-v91-final-repair",
+            "gml-security-v92-receipt-binding",
         )
 
     def retain_root_input(

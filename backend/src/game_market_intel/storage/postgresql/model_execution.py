@@ -84,6 +84,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v89-hollow-knight-study",
                 "gml-security-v90-language-finals",
                 "gml-security-v91-final-repair",
+                "gml-security-v92-receipt-binding",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

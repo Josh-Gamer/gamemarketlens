@@ -6278,6 +6278,13 @@ point to an equivalent retained paragraph or, for the mutual pair, propose its
 player-feedback entry as the surviving copy. The program checks that the
 target was actually accepted, validates all 38 decisions and their citations
 together, then verifies the 34 unchanged decisions against the original receipt.
+The SC91 free preview stopped before reservation. Its manifest put the language
+edition digest in the field for the original provider observation. Three separate
+reads of operation 60 agree on the observation, which also reproduces the
+ledger's unusable-output digest. The SC92 correction pins that response field
+in both the application and the operator function. All 34 preserved decisions
+and the original 38-candidate validation remain required.
+
 A usable English verdict unlocks the Simplified Chinese first final. Its usable
 verdict unlocks the Traditional Chinese first final. Across all three manifests
 the sample can use eleven calls with gross reservations up to USD 2.689100.

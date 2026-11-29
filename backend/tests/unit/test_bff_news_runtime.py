@@ -269,6 +269,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v89-hollow-knight-study",
         "gml-security-v90-language-finals",
         "gml-security-v91-final-repair",
+        "gml-security-v92-receipt-binding",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

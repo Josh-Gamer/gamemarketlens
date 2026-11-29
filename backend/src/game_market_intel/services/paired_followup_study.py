@@ -210,7 +210,8 @@ class PairedFollowupStudy(PairedReportStudy):
                     if (
                         row.ordinal != 60
                         or row.verdict != "invalid"
-                        or row.observation != hollow_repair_manifest.OBSERVATION
+                        or row.observation
+                        != hollow_repair_manifest.LEDGER_RESPONSE_SHA256
                         or row.request != hollow_repair_manifest.REQUEST
                     ):
                         raise ValueError("The bound English receipt differs.")

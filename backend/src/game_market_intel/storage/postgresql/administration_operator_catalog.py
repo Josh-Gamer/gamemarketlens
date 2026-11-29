@@ -129,6 +129,7 @@ def admit_operator_administration_catalog(
     hollow_knight: bool = False,
     language_finals: bool = False,
     final_repair: bool = False,
+    receipt_binding: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -198,12 +199,21 @@ def admit_operator_administration_catalog(
                 hollow_knight,
                 language_finals,
                 final_repair,
+                receipt_binding,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if final_repair:
+    if receipt_binding:
+        from game_market_intel.storage.postgresql import (
+            closed_web_fee_catalog,
+            hollow_receipt_study_catalog,
+        )
+
+        catalog = closed_web_fee_catalog
+        expected = hollow_receipt_study_catalog.FULL_SHA256
+    elif final_repair:
         from game_market_intel.storage.postgresql import (
             closed_web_fee_catalog,
             hollow_repair_study_catalog,
