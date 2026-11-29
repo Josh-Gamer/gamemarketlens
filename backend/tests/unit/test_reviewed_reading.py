@@ -61,6 +61,8 @@ def test_pdf_uses_the_saved_wording_and_links_to_original_facts(
     reading.check_original(raw, language, now=NOW)
     pdf = from_joint(raw, exported_at=NOW, reviewed=reading)
     assert pdf.report_language == language
+    # A saved profile field may already be a cited reviewed paragraph.
+    assert pdf.metadata == (("Reviewed edition", pdf.title),)
     rendered = PdfReader(BytesIO(render_pdf(pdf, AssetBundle())))
     visible = "".join("".join(page.extract_text().split()) for page in rendered.pages)
     label = {"en": "Reviewededition", "zh-CN": "审查阅读版", "zh-TW": "審查閱讀版"}

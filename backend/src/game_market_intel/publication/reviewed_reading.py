@@ -94,7 +94,7 @@ def reviewed_publication(
             "sources": tuple(
                 source for source in original.sources if source.key in source_ids
             ),
-            "metadata": (*original.metadata, ("Reviewed edition", original.title)),
+            "metadata": (("Reviewed edition", original.title),),
             "highlights": (),
             "metrics": (),
             "critic_numbers": (),

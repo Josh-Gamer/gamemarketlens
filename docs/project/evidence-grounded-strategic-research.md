@@ -6421,6 +6421,10 @@ order were identical. The archive retains the original disposition. An actual
 render of the same saved material exposed a Chinese metadata-label lookup
 failure. The PDF now translates the edition label once at rendering time.
 All three languages have a regression check that reads text from a rendered PDF.
+The reviewed PDF uses its cited paragraphs for profile facts. Printing the
+original profile metadata again had repeated the first-release date in Simplified
+Chinese. Each of the eight body links resolved to the corresponding appendix
+entry and saved source excerpt in the offline PDF comparison.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
