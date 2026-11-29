@@ -277,4 +277,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v93-traditional-final",
         "gml-security-v94-simplified-repair",
         "gml-security-v95-traditional-repair",
+        "gml-security-v96-reviewed-reading",
     }

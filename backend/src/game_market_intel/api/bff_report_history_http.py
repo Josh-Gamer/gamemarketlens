@@ -56,6 +56,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 from game_market_intel.storage.report_history_page import ReportHistoryCursor
 from game_market_intel.storage.report_history_records import (
@@ -127,6 +128,7 @@ class _Input:
     artwork_use: Literal["web", "pdf"] | None = None
     image_section: BodyImageSlot | None = None
     original_pdf: bool = False
+    reviewed_language: ReportLanguage | None = None
 
 
 def _metadata(
@@ -152,11 +154,20 @@ def _metadata(
             image_section = "positioning"
         elif query == b"read=saved&view=experience":
             image_section = "experience"
+    reviewed_language: ReportLanguage | None = None
+    if operation in ("read", "pdf"):
+        selectors: dict[bytes, ReportLanguage] = {
+            b"reviewed=en": "en",
+            b"reviewed=zh-CN": "zh-CN",
+            b"reviewed=zh-TW": "zh-TW",
+        }
+        reviewed_language = selectors.get(query)
     selection = None
     original_pdf = operation == "pdf" and query == b"view=original"
     if (
         query
         and not original_pdf
+        and reviewed_language is None
         and operation in ("translation_read", "translation_execute", "pdf")
     ):
         selection = parse_selection(query, history=operation == "translation_read")
@@ -182,6 +193,7 @@ def _metadata(
                 or after is not None
                 or selection is not None
                 or original_pdf
+                or reviewed_language is not None
             )
         )
         or scope.get("scheme") != "https"
@@ -300,6 +312,7 @@ def _metadata(
         saved_image_only,
         image_section=image_section,
         original_pdf=original_pdf,
+        reviewed_language=reviewed_language,
     )
 
 
@@ -419,6 +432,25 @@ def _operation(
             return _response(BffReportDeletedData(report_id=value.report_id))
         detail = runtime.reports.read(owner, value.report_id)
         projected = report_detail(detail, owner, value.report_id)
+        if operation == "read" and value.reviewed_language is not None:
+            if runtime.strategy is None or not runtime.strategy.reviewed_reading:
+                return safe_report_error(404, "report_not_found")
+            edition = runtime.reports.reviewed_reading(
+                owner,
+                value.report_id,
+                value.reviewed_language,
+                detail.report_json_bytes,
+            )
+            payload = {
+                "data": edition.model_dump(mode="json", exclude_none=True),
+                "warnings": [],
+                "errors": [],
+            }
+            return Response(
+                json.dumps(payload, ensure_ascii=False).encode("utf8"),
+                media_type="application/json",
+                headers=dict(common.SECURITY_HEADERS),
+            )
         if operation == "read":
             return _response(projected, limit=MAX_DETAIL_RESPONSE_BYTES)
         if operation in ("artwork_read", "artwork_prepare"):
@@ -647,6 +679,7 @@ def build_report_history_router(
                             value.report_id,
                             selection=value.selection,
                             original=value.original_pdf,
+                            reviewed_language=value.reviewed_language,
                         )
                     if operation == "presentation":
                         from game_market_intel.api.bff_report_presentation import (

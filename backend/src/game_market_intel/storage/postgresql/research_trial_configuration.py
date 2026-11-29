@@ -191,6 +191,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v93-traditional-final",
             "gml-security-v94-simplified-repair",
             "gml-security-v95-traditional-repair",
+            "gml-security-v96-reviewed-reading",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

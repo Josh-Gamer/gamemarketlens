@@ -5,9 +5,12 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, localcontext
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field, model_validator
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.reviewed_reading import ReviewedReading
 
 from game_market_intel.public_links import public_link as public_link
 from game_market_intel.publication.appendix import validate_saved_evidence_url
@@ -560,6 +563,7 @@ def from_joint(
     exported_at: datetime,
     presentation: JointReportPresentation | None = None,
     reader_language: ReportLanguage | None = None,
+    reviewed: ReviewedReading | None = None,
     strategy: (
         StrategyPresentation | CompetitionPresentation | SemanticPresentation | None
     ) = None,
@@ -573,6 +577,13 @@ def from_joint(
     if exported_at.utcoffset() != timedelta(0):
         raise ValueError("PDF export time must be UTC.")
     value = JointReportExport.model_validate_json(canonical, strict=True)
+    if reviewed is not None:
+        if any(
+            item is not None
+            for item in (presentation, reader_language, strategy, news, commercial)
+        ):
+            raise ValueError("Conflicting publication versions.")
+        reviewed.check_original(canonical, reviewed.language, now=exported_at)
     if presentation is not None:
         if value.presentation is not None:
             raise ValueError("Canonical report already has a presentation.")
@@ -596,6 +607,8 @@ def from_joint(
     language = value.reader_language or (
         value.presentation.language if value.presentation else None
     )
+    if reviewed is not None:
+        language = reviewed.language
     facts = {f.fact_id: f for f in r.structured_facts}
     claims = {c.claim_id: c for c in r.report_claims}
     # Exact application-owned metadata templates use deterministic field labels.
@@ -1036,4 +1049,8 @@ def from_joint(
         + _critic_appendix(value),
     )
     # Validation bounds the complete projection without trimming any statement.
+    if reviewed is not None:
+        from game_market_intel.publication.reviewed_reading import reviewed_publication
+
+        return reviewed_publication(publication, reviewed)
     return publication

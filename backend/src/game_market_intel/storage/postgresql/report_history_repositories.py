@@ -111,6 +111,18 @@ class PostgresqlAutomaticReportRepository:
     def __repr__(self) -> str:
         return "PostgresqlAutomaticReportRepository()"
 
+    def read_reviewed_edition(self, report_id: str, language: str) -> bytes | None:
+        self._assert_active()
+        result = self._session.execute(
+            text("SELECT gmi.read_reviewed_report_edition(:owner,:report,:language)"),
+            {"owner": self._owner_user_id, "report": report_id, "language": language},
+        ).scalar_one()
+        if result is not None and (
+            type(result) is not bytes or not 0 < len(result) <= 32768
+        ):
+            raise PersistenceValidationError()
+        return result
+
     def _lock_owner(self) -> None:
         require_transaction_authorization(self._session, self._owner_user_id)
         available = self._session.execute(

@@ -16,8 +16,11 @@ from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
     require_utc,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.reviewed_reading import ReviewedReading
 from game_market_intel.storage.persistence_errors import (
     PersistenceError,
+    PersistenceNotFoundError,
     PersistenceOperationError,
     PersistenceValidationError,
 )
@@ -32,6 +35,7 @@ from game_market_intel.storage.report_history_page import (
 from game_market_intel.storage.report_history_ports import (
     AuthenticatedAutomaticReportRepository,
     AutomaticReportUnitOfWorkFactory,
+    ReviewedEditionReader,
 )
 from game_market_intel.storage.report_history_records import (
     AutomaticReportCapacityFullError,
@@ -142,6 +146,24 @@ class OwnedAutomaticReportHistoryService:
             write=True,
         )
         return replace(provisional, committed=True)
+
+    def reviewed_reading(
+        self, owner: UUID, report_id: str, language: ReportLanguage, original: bytes
+    ) -> ReviewedReading:
+        require_report_id(report_id)
+
+        def capture(repository: AuthenticatedAutomaticReportRepository) -> bytes:
+            if not isinstance(repository, ReviewedEditionReader):
+                raise PersistenceNotFoundError()
+            stored = repository.read_reviewed_edition(report_id, language)
+            if stored is None:
+                raise PersistenceNotFoundError()
+            return stored
+
+        raw = self._execute(owner, capture, write=False)
+        reading = ReviewedReading.model_validate_json(raw, strict=True)
+        reading.check_original(original, language, now=self._now())
+        return reading
 
     def list(self, owner_user_id: UUID) -> tuple[OwnedAutomaticReportSummary, ...]:
         return self._query(

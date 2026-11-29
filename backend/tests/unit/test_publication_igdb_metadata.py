@@ -68,8 +68,18 @@ def test_exact_owner_matches_real_bounded_projector(
     text = metadata_items(value, fact, language=language)
     assert text is not None and evidence_text(language, field) + ": " in text
     assert "🎮" * 79 + "…" in text and "🎮" * 80 not in text
-    assert reader_text(value, fact, exact=True) == fact.statement
+    qualified = metadata_items(
+        value, fact, language=language, describe_platform_selection=True
+    )
+    if field == "platforms":
+        # Seven long labels fit the character budget, even though the item cap is eight.
+        assert qualified == text + "\n" + evidence_text(
+            language, "platform_selection", shown="7", total="10"
+        )
+    else:
+        assert qualified == text
     assert value.model_dump_json() == before
+    assert reader_text(value, fact, exact=True) == fact.statement
     for change in (
         {"statement": fact.statement + " unrelated"},
         {"locator": "/unowned"},

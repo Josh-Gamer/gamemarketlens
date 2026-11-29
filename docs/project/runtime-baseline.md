@@ -4,7 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 29, 10:41 UTC.** The original service resumed on `0dfe209a` as
+**November 29, 13:00 UTC.** SC95 (`r6tr0126`) passed independent catalog and
+conservation checks on 127 tables. The service resumed on `761bf170` as
+`dep-dc621961egvs73dnfcm0` after [CI1080](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46262406628).
+Readiness returned HTTP 204. Queue revision 158 restored acceptance and
+claiming under policy 39. The [Hollow Knight follow-up](evidence-grounded-strategic-research.md#three-language-hollow-knight-trial)
+records the closed study and its settlement. Ordinary reports use the five-stage
+Python worker.
+
+**Earlier on November 29, at 10:41 UTC,** the original service resumed on `0dfe209a` as
 `dep-dc60084ipgvc73bbdohg` after [CI1078](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46250730356).
 SC94 (`r6sf0125`) passed the independent migration check. Readiness returned
 HTTP 204. Queue revision 156 restored acceptance and claiming, with six

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInRouterContext } from "react-router";
+import { AvailableReviewedEditionLinks, ReviewedEditionRoute } from "./ReviewedEditionRoute";
+import { reviewedOriginal } from "./reviewedReading";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
 import { ComparedEventRoute } from "./ComparedEventRoute";
 import { ComparedPriceRoute } from "./ComparedPriceRoute";
@@ -72,15 +74,19 @@ export function JointReportResult(props: JointReportResultProps) {
   const originalPdf = available &&
     entry?.data?.availability === "not_generated" && entry.data.state === "not_requested" &&
     !entry.busy && !entry.failure && !store.unconfirmed(original);
+  const hasReviewed = routed && available && props.saved?.artifacts.json.sha256 === reviewedOriginal;
   const notice = available ? <UiLanguageScope language={uiLanguage}>
+    {hasReviewed && <AvailableReviewedEditionLinks original={original} enabled={interactive} />}
     <ReportLanguagePanel original={original} store={store} enabled={interactive} idPrefix={props.idPrefix ?? "joint"} />
   </UiLanguageScope> : undefined;
-  return <UiLanguageScope language={entry?.data?.report ? language : original.descriptor.report_language}>
+  const report = <UiLanguageScope language={entry?.data?.report ? language : original.descriptor.report_language}>
     {available && routed && <ReportLanguageRoute original={original} store={store} enabled={interactive} />}
     <JointReportBody {...props} value={value} originalValue={original}
       translationNotice={notice} pdfSelection={originalPdf ? "original" : selection} originalPdf={originalPdf}
       pdfReady={!available || !!selection || originalPdf} />
   </UiLanguageScope>;
+  return hasReviewed && props.saved ? <ReviewedEditionRoute original={original} saved={props.saved} enabled={interactive}>
+    {report}</ReviewedEditionRoute> : report;
 }
 function JointReportBody({ value, originalValue = value, translationNotice, pdfSelection, pdfReady = true, originalPdf = false,
   saved, capture, enabled = true, idPrefix = "joint", before }:

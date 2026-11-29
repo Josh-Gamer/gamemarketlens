@@ -6364,9 +6364,8 @@ three-language check kept each number with its own fact. A separate offline
 replay used the 35 unchanged Traditional decisions and simulated acceptance
 or return for the other three, individually and in combination. All eight
 outcomes covered 38 candidates and every duplicate reached a retained passage
-with the same wording and evidence. The three new model decisions and the
-published Traditional edition are pending. Production continues to use the
-five-stage Python worker.
+with the same wording and evidence. The hosted follow-up below checked all
+three dispositions. Production continues to use the five-stage Python worker.
 
 The approved follow-up covers three passages in the same saved Hollow Knight
 report. It reserves at most USD 0.242788 for one Traditional Chinese final.
@@ -6379,6 +6378,40 @@ The operator's readback recovered the original receipt through the same
 owner-bound study. The first migration rehearsal stopped at a mismatched SQL
 fragment in the existing report history function. The corrected rehearsal
 verified rollback and independent catalog readback with all grants preserved.
+
+The Traditional Chinese follow-up (72) dispatched once and settled for
+USD 0.000456550 in 47.447202 seconds. It used 1,365 input and 572 output
+tokens. All three decisions accepted the passages. Independent comparison
+with receipt 68 verified 35 unchanged decisions and 38 validated decisions
+in total. The study produced 21 readable paragraphs. In its returned body,
+Weaknesses and player pain points, paragraph 3, retains the individual Steam
+comment in its original Simplified Chinese with an explicit credit
+(`fact-8e677493bfdf`). Executive summary, paragraphs 1 and 2, cite the
+separate OpenCritic fields for 89.46/100 (`fact-40fa47c8d97c`) and 97.30%
+(`fact-feea1419652c`). Both identify the cross-platform scope and the
+unavailable denominator. Individual chapter positions describe the study
+edition. The normal library reader and its three downloaded PDFs still need
+independent acceptance. All 13 calls across both arms cost USD 0.046661025.
+The account and shared ledgers had zero active reservations after closure.
+
+The approved private reading versions cover only the same saved C original.
+Replaying the saved decisions produced 26 English paragraphs, 20 Simplified
+Chinese paragraphs and 21 Traditional Chinese paragraphs. Each version binds
+its wording, section and evidence roles to the original digest. The English
+reader restores two individually attributed comments in Player feedback themes
+(1–2), a negative comment in Weaknesses and player pain points (1), and the
+eight-platform IGDB excerpt in Game profile (4). Five verified English merges
+survived. Game profile (2) carries the Simplified Chinese first-release date
+and the IGDB citation. The three Traditional Chinese locations appear above.
+
+The isolated database verified the owner-only read grant, transaction rollback
+and committed catalog through another connection. The synthetic Chrome reader
+opened all three languages, kept the report heading focused, and returned
+focus to the citation after closing its evidence. At 320, 390 and 640 CSS
+pixels, each language fit inside the reading area. The protected download
+checks the selected edition digest. Hosted acceptance still requires all
+three saved bodies and the eight citations in both the website and downloaded
+files. This work adds no paid stage to the original study.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

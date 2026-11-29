@@ -46,6 +46,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.strategy_presentation import present_strategy
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
@@ -65,6 +66,7 @@ def _pdf(
     news_hash: str | None = None,
     commercial_revision: str | None = None,
     original: bool = False,
+    reviewed_language: ReportLanguage | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -88,6 +90,18 @@ def _pdf(
             return safe_report_error(422, "pdf_unsupported")
         if original and selection is not None:
             raise ValueError("Original PDF cannot select a translation.")
+        reviewed = None
+        if reviewed_language is not None:
+            if (
+                original
+                or selection is not None
+                or runtime.strategy is None
+                or not runtime.strategy.reviewed_reading
+            ):
+                return safe_report_error(404, "report_not_found")
+            reviewed = runtime.reports.reviewed_reading(
+                context.user_id, report_id, reviewed_language, detail.report_json_bytes
+            )
         presentation = None
         translated = None
         if selection is not None:
@@ -105,6 +119,7 @@ def _pdf(
                 raise ValueError("PDF language has no saved reader version.")
         elif (
             not original
+            and reviewed is None
             and runtime.translation is not None
             and projected.json_export.descriptor.report_language is not None
         ):
@@ -115,7 +130,7 @@ def _pdf(
             presentation = translated.report.presentation
         strategic = (
             runtime.strategy.service.read(context.user_id, report_id)
-            if runtime.strategy is not None
+            if runtime.strategy is not None and reviewed is None
             else None
         )
         # Bind the complete versioned projection, including B source/history data.
@@ -130,7 +145,11 @@ def _pdf(
             and strategic.original != detail.report_json_bytes
         ):
             raise PdfCancelled()
-        news_service = runtime.strategy.news if runtime.strategy is not None else None
+        news_service = (
+            runtime.strategy.news
+            if runtime.strategy is not None and reviewed is None
+            else None
+        )
         news_view = (
             news_service.read(context.user_id, report_id)
             if news_service is not None
@@ -173,7 +192,9 @@ def _pdf(
             else None
         )
         commercial_service = (
-            runtime.strategy.commercial if runtime.strategy is not None else None
+            runtime.strategy.commercial
+            if runtime.strategy is not None and reviewed is None
+            else None
         )
         commercial_view = (
             commercial_service.read(
@@ -199,6 +220,7 @@ def _pdf(
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
+                reviewed=reviewed,
                 saved_evidence_url=saved_evidence_url(
                     runtime.config.expected_origin,
                     report_id,
@@ -258,6 +280,15 @@ def _pdf(
                     owner_user_id=context.user_id,
                     prepare_assets=saved_artwork.prepare,
                 )
+            elif reviewed is not None:
+                from game_market_intel.publication.assets import AssetBundle
+
+                data = runtime.pdf.render(
+                    publication,
+                    cancelled,
+                    owner_user_id=context.user_id,
+                    prepare_assets=AssetBundle,
+                )
             elif runtime.saved_visual is not None and publication.igdb_id is not None:
                 visual = visual_scope.enter_context(
                     runtime.saved_visual.lease(
@@ -301,6 +332,17 @@ def _pdf(
             bind_session(current)
             final = runtime.reports.read(current.user_id, report_id)
             report_detail(final, current.user_id, report_id)
+            if (
+                reviewed is not None
+                and runtime.reports.reviewed_reading(
+                    current.user_id,
+                    report_id,
+                    reviewed.language,
+                    final.report_json_bytes,
+                )
+                != reviewed
+            ):
+                raise PdfCancelled()
             if strategic is not None:
                 assert runtime.strategy is not None
                 current_strategy = runtime.strategy.service.read(
@@ -382,6 +424,8 @@ def _pdf(
                     ),
                 }
             )
+            if reviewed is not None:
+                headers["X-GML-Reviewed-Edition"] = reviewed.edition_sha256
             if visual is not None:
                 from game_market_intel.api.bff_visual_receipt import visual_headers
 
@@ -407,6 +451,7 @@ async def download_pdf(
     *,
     selection: LanguageSelection | None = None,
     original: bool = False,
+    reviewed_language: ReportLanguage | None = None,
 ) -> Response:
     commercial_revisions = request.headers.getlist("x-gml-commercial-selection")
     if len(commercial_revisions) > 1 or (
@@ -453,6 +498,7 @@ async def download_pdf(
                 news_hashes[0] if news_hashes else None,
                 commercial_revisions[0] if commercial_revisions else None,
                 original,
+                reviewed_language,
             ),
         )
     )

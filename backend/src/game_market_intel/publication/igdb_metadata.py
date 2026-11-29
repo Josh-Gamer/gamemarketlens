@@ -14,14 +14,14 @@ def _component(value: str) -> str:
     return value if len(value) <= 80 else value[:79] + "…"
 
 
-def _listed(values: tuple[str, ...], budget: int = 600) -> str:
+def _listed_components(values: tuple[str, ...], budget: int = 600) -> list[str]:
     represented: list[str] = []
     for value in values[:8]:
         shown = _component(value)
         if len(", ".join((*represented, shown))) > budget:
             break
         represented.append(shown)
-    return ", ".join(represented)
+    return represented
 
 
 def metadata_items(
@@ -29,6 +29,7 @@ def metadata_items(
     fact: JointFact,
     *,
     language: ReportLanguage | None = None,
+    describe_platform_selection: bool = False,
 ) -> str | None:
     if fact.stream != "igdb" or fact.kind != "metadata":
         return None
@@ -46,8 +47,9 @@ def metadata_items(
     }
     originals: list[str] = []
     rows: list[tuple[str, str]] = []
+    selection_note = ""
     if locator == "json:igdb_game_profile_source_v1#/genres" and projection.genres:
-        genres = _listed(projection.genres, 260)
+        genres = ", ".join(_listed_components(projection.genres, 260))
         originals.append(f"IGDB lists genres: {genres}.")
         rows.append(("genres", genres))
         for key, item in (
@@ -61,7 +63,19 @@ def metadata_items(
     else:
         for key in _LIST_FIELDS:
             if locator == f"json:igdb_game_profile_source_v1#/{key}" and fields[key]:
-                shown = _listed(fields[key])
+                selected = _listed_components(fields[key])
+                shown = ", ".join(selected)
+                if (
+                    key == "platforms"
+                    and describe_platform_selection
+                    and len(selected) < len(fields[key])
+                ):
+                    selection_note = evidence_text(
+                        language,
+                        "platform_selection",
+                        shown=str(len(selected)),
+                        total=str(len(fields[key])),
+                    )
                 originals.append(f"IGDB lists {key}: {shown}.")
                 rows.append((key, shown))
                 break
@@ -70,6 +84,8 @@ def metadata_items(
     rendered = "\n".join(
         evidence_text(language, key) + ": " + shown for key, shown in rows
     )
+    if selection_note:
+        rendered += "\n" + selection_note
     if base:
         rendered = (
             evidence_text(language, "base_metadata", title=projection.canonical_title)

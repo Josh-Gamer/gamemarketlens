@@ -1047,6 +1047,7 @@ class BffApplicationResources:
                     traditional_final="traditional_final" in capabilities,
                     simplified_repair="simplified_repair" in capabilities,
                     traditional_repair="traditional_repair" in capabilities,
+                    reviewed_reading="reviewed_reading" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

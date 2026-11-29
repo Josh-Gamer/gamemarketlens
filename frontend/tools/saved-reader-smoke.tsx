@@ -1,6 +1,7 @@
 // Synthetic SC45 saved-reader acceptance; every transport operation stays offline.
 import { useEffect, useMemo, useState } from "react";
 import { pendingLanguage } from "../src/test/reportLanguageVersionsFixture";
+import { reviewedOriginal } from "../src/reviewedReading";
 import type { ReportLanguageSelection } from "../src/reportLanguageSelection";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Link } from "react-router";
@@ -21,6 +22,12 @@ import "./news-reader-smoke.css";
 
 const original = jointFixture(), detail = jointDetail(original), id = original.report.report_id;
 const originalPdfMode = new URLSearchParams(location.search).get("originalPdf") === "1";
+const reviewedMode = new URLSearchParams(location.search).get("reviewed") === "1";
+const reviewedText = {
+  en: "One player described this experience.",
+  "zh-CN": "这是一位玩家描述的游玩体验。",
+  "zh-TW": "這是一位玩家描述的遊玩體驗。"
+};
 let recordPdf: (selection: string) => void = () => undefined;
 let mode = "shared";
 class FixtureTransport extends BffTransport {
@@ -33,7 +40,14 @@ class FixtureTransport extends BffTransport {
       session: { session_id: "00000000-0000-0000-0000-000000000001", created_at: new Date(now - 1000).toISOString(),
         last_seen_at: new Date(now).toISOString(), idle_expires_at: new Date(now + 3600000).toISOString(),
         absolute_expires_at: new Date(now + 14400000).toISOString() } };
-    else if (operation === "reportTranslation") {
+    else if (operation === "reviewedReading" && reviewedMode && options.selection) {
+      const language = options.selection.language;
+      const claim = original.report.report_claims.find(c => c.fact_ids.length)!;
+      data = { version: "reviewed-reading-v1", language, original_sha256: reviewedOriginal,
+        edition_sha256: "c".repeat(64), review_sha256: "d".repeat(64),
+        paragraphs: [{ unit_id: claim.claim_id, section: claim.section_id, credit: "",
+          text: reviewedText[language], supporting: claim.fact_ids, opposing: [] }] };
+    } else if (operation === "reportTranslation") {
       if (mode === "unknown") return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
       data = pendingLanguage(options.selection?.language ?? "en");
     } else if (operation === "reportCommercial") data = {
@@ -75,6 +89,7 @@ function Fixture() {
   useEffect(() => { recordPdf = setPdfSelection; return () => { recordPdf = () => undefined; }; }, []);
   const value = useMemo(() => {
     const value = jointFixture();
+    if (reviewedMode) return value;
     if (originalPdfMode) value.descriptor.report_language = language;
     else value.reader_language = language;
     const notes = {
@@ -90,6 +105,8 @@ function Fixture() {
     }
     return value;
   }, [language, revision]);
+  const saved = jointDetail(value);
+  if (reviewedMode) saved.artifacts.json.sha256 = reviewedOriginal;
   return <><aside className="news-fixture-controls" aria-label="Offline acceptance controls">
     <p>Fictional saved report · No live collection or model calls.</p>
     <label>Language <select value={language} onChange={e => setLanguage(e.target.value as InterfaceLanguage)}>
@@ -107,7 +124,7 @@ function Fixture() {
     <Link to={"/reports/" + id}>Report route</Link>
     {originalPdfMode && <p role="status">Last offline PDF selection: {pdfSelection}. No PDF request leaves this fixture.</p>}
   </aside><main className="news-fixture-main"><AccountSessionProvider account={account}>
-    <PrivateWorkspace preserveReading><JointReportResult key={revision + language} value={value} saved={jointDetail(value)} idPrefix="reader" /></PrivateWorkspace>
+    <PrivateWorkspace preserveReading><JointReportResult key={revision + language} value={value} saved={saved} idPrefix="reader" /></PrivateWorkspace>
   </AccountSessionProvider></main></>;
 }
 createRoot(document.getElementById("root")!).render(

@@ -7,11 +7,20 @@ Run with python -m ...quality_pair.reader_replay using a JSON object on stdin.
 
 import json
 import sys
+from hashlib import sha256
 from typing import Literal
+
+from pydantic import Field
 
 from game_market_intel.research_reports.strategy_contract import fingerprint
 
+from ..joint_report import JointReportExport
 from .content import Closed, Row, edition
+from .reader_source_edits import (
+    Correction,
+    accepted_release_date,
+    checked_english_readings,
+)
 
 
 class ReaderEdit(Closed):
@@ -32,6 +41,8 @@ class CheckedEdition(Closed):
     first_review_sha256: str
     final_review_sha256: str
     edits: list[ReaderEdit]
+    source_edits: dict[str, Correction] = Field(default_factory=dict)
+    release_date_pair: tuple[str, str] | None = None
     # Pairs are ordered as (copy, preferred final reader location).
     duplicates: list[tuple[str, str]]
 
@@ -68,7 +79,12 @@ def source_label(source: str, language: str, row: Row) -> str:
 
 
 def repair_edition(
-    baseline: Row, review: Row, canonical: Row, plan: CheckedEdition
+    baseline: Row,
+    review: Row,
+    canonical: Row,
+    plan: CheckedEdition,
+    *,
+    original_bytes: bytes | None = None,
 ) -> Row:
     """Keep checked prose and references intact; change only labels and placement."""
     lang = plan.language
@@ -92,8 +108,25 @@ def repair_edition(
     if len(rows) != len(baseline["units"]) or rows.keys() != previous.keys():
         raise ValueError("Incomplete original edition.")
 
+    reviewed = final.get("reviewed_readings", {})
+    if not reviewed.keys() <= rows.keys():
+        raise ValueError("Final wording refers to an unknown item.")
+    for key, item in reviewed.items():
+        if (
+            item["support"] + item["contrary"] != rows[key]["fact_ids"]
+            or item["draft"] is None
+        ):
+            raise ValueError("Final wording has different or unavailable evidence.")
+
+    def actual(key: str) -> Row:
+        return (
+            {**rows[key], "reading": reviewed[key]["draft"]}
+            if key in reviewed
+            else rows[key]
+        )
+
     def equivalent(a: str, b: str) -> bool:
-        left, right = rows[a], rows[b]
+        left, right = actual(a), actual(b)
         return (
             a in canonical
             and b in canonical
@@ -112,7 +145,7 @@ def repair_edition(
     for key, location in previous.items():
         if location["action"] == "retain":
             vote = final["decisions"][key]
-            row = rows[key]
+            row = actual(key)
             if (
                 vote["action"] != "accept"
                 or row["reading"] is None
@@ -122,7 +155,11 @@ def repair_edition(
                 raise ValueError(
                     "Existing location lost its accepted wording or evidence."
                 )
-            body[key] = {**row, "section": location["section"], "label": ""}
+            body[key] = {
+                **row,
+                "section": location["section"],
+                "label": row.get("reader_visible_source_credit", ""),
+            }
 
     changed: set[str] = set()
     for edit in plan.edits:
@@ -159,8 +196,45 @@ def repair_edition(
         credit = source_label(canonical[key]["credit"], lang, rows[key])
         body[key] = {**rows[key], "section": edit.section, "label": credit}
 
-    # Resolve only against a final, cited body location. Never mutate a target
-    # while it is serving as the verified destination of another copy.
+    reviewed_dates: dict[str, str] = {}
+    if plan.source_edits or plan.release_date_pair:
+        if (
+            original_bytes is None
+            or sha256(original_bytes).hexdigest() != plan.original_sha256
+        ):
+            raise ValueError("Source corrections require the same saved original.")
+        saved = JointReportExport.model_validate_json(original_bytes, strict=True)
+        if plan.release_date_pair:
+            copy, dest = plan.release_date_pair
+            if (
+                lang != "zh-CN"
+                or dest not in body
+                or (copy, dest) not in plan.duplicates
+            ):
+                raise ValueError(
+                    "The release date needs its retained Simplified Chinese location."
+                )
+            wording = accepted_release_date(
+                saved, copy, dest, final, final["reviewed_readings"]
+            )
+            body[dest] = {**body[dest], "reading": wording}
+            reviewed_dates = dict.fromkeys((copy, dest), wording)
+        scoped = (
+            checked_english_readings(saved, baseline, first, final, plan.source_edits)
+            if plan.source_edits
+            else {}
+        )
+        for key, row in scoped.items():
+            if key in changed or key in body or previous[key]["action"] != "exclude":
+                raise ValueError(
+                    "A source correction cannot displace retained content."
+                )
+            if any(item["fact_ids"] == row["fact_ids"] for item in body.values()):
+                raise ValueError("This source already has a readable location.")
+            body[key] = {**row, "label": row["reader_visible_source_credit"]}
+
+    # Only remove a copy after checking the actual final paragraph as well as both
+    # baseline readings. A later change of text or attribution can break equivalence.
     copies = dict(plan.duplicates)
     if len(copies) != len(plan.duplicates) or copies.keys() & set(copies.values()):
         raise ValueError(
@@ -168,7 +242,15 @@ def repair_edition(
         )
     locations: Row = {}
     for copy, target in copies.items():
-        if target not in body or not equivalent(copy, target):
+        if (
+            target not in body
+            or not equivalent(copy, target)
+            or body[target]["reading"]
+            != reviewed_dates.get(copy, actual(copy)["reading"])
+            or body[target]["fact_ids"] != rows[copy]["fact_ids"]
+            or body[target].get("reader_visible_source_credit")
+            != rows[copy].get("reader_visible_source_credit")
+        ):
             raise ValueError("Duplicate has no equivalent cited final destination.")
         locations[copy] = {
             "action": "duplicate",
@@ -197,6 +279,11 @@ def main() -> None:
             payload["review"],
             payload["canonical"],
             CheckedEdition.model_validate_json(json.dumps(plan)),
+            original_bytes=(
+                payload["original_json"].encode("utf-8")
+                if plan.get("source_edits") or plan.get("release_date_pair")
+                else None
+            ),
         )
         for lang, plan in payload["plans"].items()
     }

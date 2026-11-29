@@ -7,7 +7,7 @@ import { privateImageExpiry } from "./privateImageExpiry";
 import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
-import { languageQuery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
+import { isReportLanguage, languageQuery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -115,6 +115,7 @@ const specs = {
   reportNews: ["GET", "/api/v1/reports/", REPORT, 0, false],
   marketComparison: ["POST", "/api/v1/reports/", REPORT, 1024, false],
   continueEventReview: ["POST", "/api/v1/reports/", SMALL, 1024, false],
+  reviewedReading: ["GET", "/api/v1/reports/", CONTROL, 0, false],
   reportCommercial: ["GET", "/api/v1/reports/", REPORT, 0, false],
   artworkStatus: ["GET", "/api/v1/reports/", 1024, 0, false],
   prepareArtwork: ["POST", "/api/v1/reports/", 1024, 1024, false],
@@ -144,6 +145,11 @@ const PAID_OPERATIONS = new Set<BffOperation>(["igdb", "itad", "available", "wik
 export interface ArtifactBinding { reportId: string; kind: "markdown" | "json"; downloadPath: string; byteCount: number; sha256: string }
 
 function operationPath(operation: BffOperation, id?: string, selection?: ReportLanguageSelection): string {
+  if (operation === "reviewedReading") {
+    if (!reportId(id) || !selection || Object.keys(selection).length !== 1 || !isReportLanguage(selection.language))
+      throw new Error("Invalid reviewed reading selection.");
+    return specs[operation][1] + id + "?reviewed=" + selection.language;
+  }
   if (selection !== undefined && (operation !== "reportTranslation" && operation !== "translateReport" ||
       operation === "translateReport" && (selection.revision !== undefined || selection.before !== undefined))) {
     throw new Error("Unexpected report language selection.");
@@ -457,7 +463,11 @@ export class BffTransport {
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     if (strategyHash !== undefined && strategyHash !== null && !/^[0-9a-f]{64}$/.test(strategyHash)) throw new Error("Invalid strategic revision.");
     if (newsHash !== undefined && newsHash !== null && !/^[0-9a-f]{64}$/.test(newsHash)) throw new Error("Invalid saved news revision.");
-    const query = selection === "original" ? "?view=original" : languageQuery(selection);
+    const reviewed = typeof selection === "object" && "reviewed" in selection ? selection : null;
+    if (reviewed && (!isReportLanguage(reviewed.reviewed) || !/^[a-f0-9]{64}$/.test(reviewed.digest)))
+      throw new Error("Invalid reviewed PDF selection.");
+    const query = selection === "original" ? "?view=original"
+      : selection && "reviewed" in selection ? "?reviewed=" + selection.reviewed : languageQuery(selection);
     if (commercialRevision !== undefined && !validCommercialSelection(commercialRevision)) throw new Error("Invalid saved commercial selection.");
     try {
       return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {
@@ -475,7 +485,8 @@ export class BffTransport {
           return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
         }
         const disposition = response.headers.get("Content-Disposition");
-        if (strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
+        if (reviewed && response.headers.get("X-GML-Reviewed-Edition") !== reviewed.digest ||
+            strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
             newsHash !== undefined && response.headers.get("X-GML-News-SHA256") !== (newsHash ?? "none") ||
             commercialRevision !== undefined && response.headers.get("X-GML-Commercial-Selection") !== commercialRevision ||
             response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||

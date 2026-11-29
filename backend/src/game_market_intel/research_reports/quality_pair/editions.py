@@ -91,7 +91,7 @@ def base_readings(
     *,
     legacy_metric_blocks: bool = False,
 ) -> dict[str, str]:
-    """Use each metric observation's own cited field in every language."""
+    """Project each observation from its cited saved fact."""
     payload = original.model_dump_json().encode()
     publication = from_joint(
         payload,
@@ -121,6 +121,23 @@ def base_readings(
             and fact.locator in METRICS
         ):
             visible[claim.claim_id] = reader_text(read, fact)
+        if (
+            not legacy_metric_blocks
+            and claim.classification == "observation"
+            and claim.fact_ids == (fact.fact_id,)
+            and claim.statement == fact.statement
+            and fact.stream == "igdb"
+            and fact.locator.removeprefix("/edition_base/")
+            == "json:igdb_game_profile_source_v1#/platforms"
+        ):
+            selection = metadata_items(
+                read,
+                fact,
+                language=publication.report_language,
+                describe_platform_selection=True,
+            )
+            if selection is not None:
+                visible[claim.claim_id] = selection
         if claim.claim_id in visible:
             continue
         # Some prices are consolidated into a typed offer without a claim block.

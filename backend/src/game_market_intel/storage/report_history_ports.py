@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 from uuid import UUID
 
 from game_market_intel.storage.report_history_collection_snapshot import (
@@ -27,6 +27,11 @@ from game_market_intel.storage.report_history_snapshot import (
 from game_market_intel.storage.unit_of_work import (
     AuthenticatedPersistenceUnitOfWork,
 )
+
+
+@runtime_checkable
+class ReviewedEditionReader(Protocol):
+    def read_reviewed_edition(self, report_id: str, language: str) -> bytes | None: ...
 
 
 class AuthenticatedAutomaticReportRepository(Protocol):

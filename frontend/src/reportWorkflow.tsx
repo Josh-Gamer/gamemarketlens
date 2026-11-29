@@ -23,6 +23,8 @@ import type { SteamPurchaseSelection } from "./steamPurchaseSelection";
 import { pairingGuard, supplementSelection, supplementSubmission, type JointSupplementPairing } from "./jointSteamSupplement";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
+import { reviewedReadingGuard } from "./reviewedReading";
+import type { JointReportExport } from "./jointReport";
 import { useAccountSession } from "./AccountSessionBoundary";
 import type { AccountSession } from "./accountSession";
 import * as local from "./api";
@@ -372,6 +374,9 @@ export function createReportWorkflow(account: AccountSession | null) {
     reopenMarketVersion: async (row: SavedMarketVersion, signal: AbortSignal) =>
       present(await request("marketComparison", envelopeGuard(marketComparisonGuard(row.baseline_id, row.update_id, row.scope), HISTORY_ERRORS),
         { action: "reopen", version_sha256: row.version_sha256 }, signal, row.baseline_id)),
+    readReviewed: async (original: JointReportExport, language: ReportLanguage, signal: AbortSignal) =>
+      present(await request("reviewedReading", envelopeGuard(reviewedReadingGuard(original, language), HISTORY_ERRORS),
+        undefined, signal, original.report.report_id, { language })),
     readCommercial: async (id: string, originalSha256?: string, signal?: AbortSignal) =>
       present(await request("reportCommercial", envelopeGuard(commercialGuard(id, originalSha256), HISTORY_ERRORS), undefined, signal, id)),
     continueEventReview: async (id: string, signal?: AbortSignal) =>

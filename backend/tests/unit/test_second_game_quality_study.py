@@ -81,3 +81,14 @@ def test_final_vote_conserves_an_independent_verified_reader_location(
     }
     with pytest.raises(ValueError, match="exactly one"):
         final_locations(units, units, {retained: checked[retained]}, {})
+
+    # When the only accepted paragraph has a different attribution, it cannot
+    # stand in for the removed copy, even with identical prose and references.
+    localized = deepcopy(units)
+    localized[duplicate]["reader_visible_source_credit"] = "Translated player comment"
+    localized[retained]["reader_visible_source_credit"] = "Original player comment"
+    with pytest.raises(ValueError, match="no retained duplicate destination"):
+        final_locations(units, localized, checked, errors)
+    both = {**checked, duplicate: {**checked[retained], "duplicate_of": None}}
+    separate = final_locations(units, localized, both, errors)
+    assert set(separate["published"]) == set(units)

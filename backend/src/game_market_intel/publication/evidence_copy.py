@@ -61,6 +61,11 @@ COPY: dict[str, tuple[str, str, str]] = {
     "developers": ("Developers", "开发商", "開發商"),
     "publishers": ("Publishers", "发行商", "發行商"),
     "platforms": ("Platforms", "平台", "平台"),
+    "platform_selection": (
+        "This list shows {shown} of the {total} platforms in the saved IGDB record.",
+        "此处列出 IGDB 存档所载 {total} 个平台中的 {shown} 个。",
+        "此處列出 IGDB 存檔所載 {total} 個平台中的 {shown} 個。",
+    ),
     "genres": ("Genres", "类型", "類型"),
     "series": ("Series", "系列", "系列"),
     "game_modes": ("Game modes", "游戏模式", "遊戲模式"),

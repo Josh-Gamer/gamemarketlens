@@ -182,16 +182,32 @@ def repair_english(
     return checked
 
 
+def _equivalent_readings(
+    left: Row, right: Row, source_left: Row, source_right: Row
+) -> bool:
+    return (
+        left["draft"] is not None
+        and source_left["draft"] is not None
+        and _same_source(left, right)
+        and _same_source(source_left, source_right)
+        and left.get("reader_visible_source_credit")
+        == right.get("reader_visible_source_credit")
+        and source_left.get("confidence") == source_right.get("confidence")
+    )
+
+
 def duplicate_options(query: Row, canonical: Row) -> dict[str, list[str]]:
+    items = query["units"]
     return {
         u["unit_id"]: [
             v["unit_id"]
-            for v in query["units"]
+            for v in items
             if v["unit_id"] != u["unit_id"]
-            and _same_source(u, v)
-            and _same_source(canonical[u["unit_id"]], canonical[v["unit_id"]])
+            and _equivalent_readings(
+                u, v, canonical[u["unit_id"]], canonical[v["unit_id"]]
+            )
         ]
-        for u in query["units"]
+        for u in items
     }
 
 
@@ -234,8 +250,9 @@ def final_locations(
             (
                 g
                 for g in groups
-                if _same_source(units[g[0]], units[key])
-                and _same_source(localized[g[0]], localized[key])
+                if _equivalent_readings(
+                    localized[g[0]], localized[key], units[g[0]], units[key]
+                )
             ),
             None,
         )

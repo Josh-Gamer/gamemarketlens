@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { BffTransport } from "./bffTransport";
 import { envelopeGuard, HISTORY_ERRORS } from "./bffWire";
+import { reviewedOriginal, reviewedReadingGuard } from "./reviewedReading";
 import { reportLanguageGuard } from "./reportLanguageVersions";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { completedLanguage, languageOriginal, languageRevision } from "./test/reportLanguageVersionsFixture";
@@ -57,6 +58,43 @@ it.each([
   })).rejects.toThrow();
   await expect(transport.pdf(id, permit, undefined, selection as ReportLanguageSelection)).rejects.toThrow();
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("checks that the downloaded PDF matches the %s reading", async language => {
+  const original = languageOriginal(), id = original.report.report_id;
+  const claim = original.report.report_claims.find(c => c.fact_ids.length)!;
+  const paragraph = { unit_id: claim.claim_id, section: claim.section_id, text: "Source-backed reading",
+    credit: "", supporting: claim.fact_ids, opposing: [] };
+  const edition = { version: "reviewed-reading-v1", original_sha256: reviewedOriginal, language,
+    edition_sha256: "a".repeat(64), review_sha256: "b".repeat(64), paragraphs: [paragraph] };
+  const guard = reviewedReadingGuard(original, language);
+  expect(guard(edition)).toBe(true);
+  expect(guard({ ...edition, paragraphs: [{ ...paragraph, supporting: ["fact-ffffffffffff"] }] })).toBe(false);
+
+  const bytes = new TextEncoder().encode("%PDF-1.7 synthetic reviewed report");
+  let responseDigest = edition.edition_sha256;
+  const fetcher = vi.fn(async (input: RequestInfo | URL, init: RequestInit) => {
+    if (init.method === "GET") {
+      expect(input).toBe("/api/v1/reports/" + id + "?reviewed=" + language);
+      return new Response(JSON.stringify({ data: edition, errors: [], warnings: [] }), {
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    expect(input).toBe("/api/v1/reports/" + id + "/pdf?reviewed=" + language);
+    return new Response(bytes, { headers: {
+      "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+      "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
+      "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store",
+      "X-GML-Reviewed-Edition": responseDigest
+    } });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  expect((await transport.request("reviewedReading", envelopeGuard(guard, HISTORY_ERRORS), permit,
+    { id, selection: { language } })).ok).toBe(true);
+  const selection = { reviewed: language, digest: edition.edition_sha256 };
+  expect((await transport.pdf(id, permit, undefined, selection)).ok).toBe(true);
+  responseDigest = "c".repeat(64);
+  expect((await transport.pdf(id, permit, undefined, selection)).ok).toBe(false);
 });
 
 it("allows history paging only on a translation read", async () => {

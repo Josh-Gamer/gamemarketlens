@@ -184,6 +184,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v93-traditional-final", True),
         ("gml-security-v94-simplified-repair", True),
         ("gml-security-v95-traditional-repair", True),
+        ("gml-security-v96-reviewed-reading", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -199,6 +200,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "traditional_final",
         "simplified_repair",
         "traditional_repair",
+        "reviewed_reading",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -216,10 +218,18 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                 in (
                     "gml-security-v94-simplified-repair",
                     "gml-security-v95-traditional-repair",
+                    "gml-security-v96-reviewed-reading",
                 )
             )
             assert runtime.strategy.traditional_repair is (
-                profile == "gml-security-v95-traditional-repair"
+                profile
+                in (
+                    "gml-security-v95-traditional-repair",
+                    "gml-security-v96-reviewed-reading",
+                )
+            )
+            assert runtime.strategy.reviewed_reading is (
+                profile == "gml-security-v96-reviewed-reading"
             )
 
     asyncio.run(check())
