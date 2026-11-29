@@ -171,10 +171,11 @@ def run(
             units,
             words,
             lang,
-            base_readings(original, version, lang),
+            base_readings(original, version, lang, legacy_metric_blocks=True),
             {},
             packets.get(lang),
             version.untranslated_unit_ids,
+            legacy_metric_blocks=True,
         )
         for row in rendered["units"]:
             key = row["unit_id"]

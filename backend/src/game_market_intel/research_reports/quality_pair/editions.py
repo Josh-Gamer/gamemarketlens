@@ -9,7 +9,12 @@ from pydantic import Field
 
 from game_market_intel.publication.igdb_metadata import metadata_items
 from game_market_intel.publication.model import from_joint
-from game_market_intel.publication.reader import offer_owner, offer_text
+from game_market_intel.publication.reader import (
+    METRICS,
+    offer_owner,
+    offer_text,
+    reader_text,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import (
     JointTranslationContent,
@@ -83,7 +88,10 @@ def base_readings(
     original: JointReportExport,
     presentation: JointReportPresentation | None,
     lang: ReportLanguage | None,
+    *,
+    legacy_metric_blocks: bool = False,
 ) -> dict[str, str]:
+    """Use each metric observation's own cited field in every language."""
     payload = original.model_dump_json().encode()
     publication = from_joint(
         payload,
@@ -99,13 +107,23 @@ def base_readings(
         if ref.startswith("claim-")
     }
     facts = {f.fact_id: f for f in original.report.structured_facts}
-    read = original.model_copy(update={"reader_language": lang})
-    # Some price claims are consolidated into a typed offer rather than a prose claim
-    # block.
+    read = original.model_copy(update={"reader_language": publication.report_language})
     for claim in original.report.report_claims:
+        fact = facts[claim.fact_ids[0]]
+        # Old receipt-bound trials read the whole critic summary through every
+        # reference on it. A new reading must match the observation's own field.
+        if (
+            not legacy_metric_blocks
+            and claim.classification == "observation"
+            and len(claim.fact_ids) == 1
+            and fact.stream == "opencritic"
+            and fact.kind == "critic_metric"
+            and fact.locator in METRICS
+        ):
+            visible[claim.claim_id] = reader_text(read, fact)
         if claim.claim_id in visible:
             continue
-        fact = facts[claim.fact_ids[0]]
+        # Some prices are consolidated into a typed offer without a claim block.
         offer = offer_owner(read, fact)
         if claim.section_id != "pricing_and_promotions" or offer is None:
             raise ValueError("No attributable reader block for a report claim.")
@@ -186,9 +204,13 @@ def make_reading(
     translated: dict[str, str],
     language_request: Packet | None,
     failures: set[str] | tuple[str, ...] = (),
+    *,
+    legacy_metric_blocks: bool = False,
 ) -> Row:
     claims = {c.claim_id: c for c in original.report.report_claims}
-    english = base_readings(original, None, None)
+    english = base_readings(
+        original, None, None, legacy_metric_blocks=legacy_metric_blocks
+    )
     facts_by_id = {fact.fact_id: fact for fact in original.report.structured_facts}
     rows = []
     for key, u in accepted.items():

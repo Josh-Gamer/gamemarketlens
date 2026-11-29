@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 29, 10:41 UTC.** The original service resumed on `0dfe209a` as
+`dep-dc60084ipgvc73bbdohg` after [CI1078](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46250730356).
+SC94 (`r6sf0125`) passed the independent migration check. Readiness returned
+HTTP 204. Queue revision 156 restored acceptance and claiming, with six
+concurrent tasks and three model permits. Policy 39 and automatic fee
+reconciliation were verified. The [Hollow Knight study](evidence-grounded-strategic-research.md#three-language-hollow-knight-trial)
+records the language-specific review outcomes.
+
 **November 29, 05:34 UTC.** The original service resumed on `604aff31` as
 `dep-dc5rhat6e07s73brrskg` after [CI1070](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46227102430).
 SC90 (`r6lf0121`) passed independent catalog and conservation checks covering

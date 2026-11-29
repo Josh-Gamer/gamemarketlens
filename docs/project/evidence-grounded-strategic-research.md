@@ -6303,15 +6303,70 @@ calls across both arms cost USD 0.045518550, with no outstanding reservation.
 The startup fix in `c2ce3e36` passed CI1076 and C's hosted free preparation.
 The earlier failed preparation and all first-pass receipts remain recorded.
 
-The separately authorized Simplified Chinese follow-up is one call, at most
-USD 0.242788 over three hours. Four disputed decisions are bound to the
-closed response from case 65. The remaining 34 decisions must match in full.
-The two release-date passages draw from the same IGDB first-release record.
-The OpenCritic mean and recommendation rate each retain their own field,
-unit, mixed-platform scope and unknown denominator. A proposed duplicate
-needs a retained, equivalent passage with the same evidence. Gross
-reservations over twelve calls are capped at USD 2.931888. Production uses
-the five-stage Python worker during this quality comparison.
+The Simplified Chinese follow-up (70) settled once at USD 0.000685925 in
+42.128383 seconds. Independent readback found zero outstanding reservation.
+All 34 earlier valid decisions matched case 65, including explanations and
+ordered citations. Three revised readings passed. For the release-date
+summary the provider returned `omit` with `supported` and named the accepted
+game profile in its explanation. The application correctly rejected that
+combination. The hosted result remains invalid, with 37 of 38 decisions
+verified. The twelve calls across both arms cost USD 0.046204475.
+
+In the offline Simplified Chinese reading, the existing final-location rule
+linked both date passages to the accepted game profile. Both had identical
+wording and the same IGDB citation for February 24, 2017 UTC. With the profile
+returned for revision or the summary citation changed, the link was refused.
+The executive summary retained the OpenCritic top critic average (89.46/100)
+and recommendation rate (97.30%) in separate paragraphs. Each cited its own
+cross-platform measure and disclosed that its denominator was unavailable.
+
+The English editorial replay preserved all 22 readable rows from case 64
+and all five previously verified merges. Two verbatim Steam comments had
+already identified a single player. The final reviewer objected to presenting
+mixed experiences as wholly positive or negative. Both comments are readable
+in Player feedback themes with individual attribution. A third negative
+comment had lost both placements during content review, before the language
+final. Neither proposed copy had an accepted destination. Weaknesses and
+player pain points now includes the original comment once. Game profile lists
+the eight platforms shown in the baseline and identifies them as a selection
+from ten IGDB entries. All seven distinct Steam comments survived in the
+replay. Seven browser links from the changed Chinese and English paragraphs
+reached the matching source entries. These editorial readings have offline
+evidence. The 41-page original PDF downloaded before the trial contains the
+same eight-platform passage on page 4 and the three verified English source
+comments on pages 17–18. The negative comment appears twice with the same
+F17 reference. The original also prints the two OpenCritic measures with
+separate F28 and F29 links on page 3. The comment disputed in Traditional
+Chinese occurs on pages 17 and 18 with F26. In each case the body link lands
+on the corresponding evidence entry, which links to the matching source on
+page 33. The Steam URL identifies the review service; the saved fact and
+text digest identify the individual comment. Publication of the corrected
+six-stage readings in the saved Web report and its PDF remains open.
+
+In the Traditional Chinese first final, each of the three proposed targets
+had been returned for revision. None of the 35 verified decisions provides
+an accepted identical destination for those three passages. The saved Steam
+wording matched the player's Simplified Chinese source exactly.
+
+The quality comparison read the last PDF block referencing each claim. A
+combined critic overview referenced both measures and replaced the individual
+wording at four positions in all three study languages. Each position had
+only one of the two fact IDs. The saved report's English Web summary and page
+3 of the original PDF already separated the measures. New comparison inputs
+read each single-metric observation from its cited OpenCritic field in the
+chosen language, using the publication reader's units and qualifications.
+Historical runs explicitly replay their original projection.
+
+The saved Hollow Knight report matched 28 original source and fact digests.
+The corrected English projection changed four of its 37 claim readings.
+The two updated measures matched the original PDF summary text and the
+three-language check kept each number with its own fact. A separate offline
+replay used the 35 unchanged Traditional decisions and simulated acceptance
+or return for the other three, individually and in combination. All eight
+outcomes covered 38 candidates and every duplicate reached a retained passage
+with the same wording and evidence. The three new model decisions and the
+published Traditional edition are pending. Production continues to use the
+five-stage Python worker.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

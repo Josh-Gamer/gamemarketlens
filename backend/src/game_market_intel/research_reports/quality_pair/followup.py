@@ -219,6 +219,7 @@ def _compare(
             translations,
             p,
             set(sources) - translations.keys(),
+            legacy_metric_blocks=True,
         )
         by_unit = {u["unit_id"]: u for u in generated["units"]}
         by_unit.update({key: previous[key] for key in unchanged})

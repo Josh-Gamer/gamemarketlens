@@ -186,7 +186,7 @@ def process(
         p = required(lambda: translation(original, lang, []))
         a, _ = yield from submit(i, p)
         version = translation(original, lang, [a])
-        published = base_readings(original, version, lang)
+        published = base_readings(original, version, lang, legacy_metric_blocks=True)
         editions["baseline"][lang] = make_reading(
             original,
             control,
@@ -196,6 +196,7 @@ def process(
             {},
             p,
             version.untranslated_unit_ids,
+            legacy_metric_blocks=True,
         )
 
     def ask(
@@ -260,7 +261,10 @@ def process(
         _, typed = yield from submit(i, p)
         translated = decode_language(typed, sources)
         published = base_readings(
-            original, projection(original, lang, translated), lang
+            original,
+            projection(original, lang, translated),
+            lang,
+            legacy_metric_blocks=True,
         )
         first = make_reading(
             original,
@@ -271,6 +275,7 @@ def process(
             translated,
             p,
             set(sources) - translated.keys(),
+            legacy_metric_blocks=True,
         )
         _, checked = yield from ask(i + 1, first, protocol["final"], Review, 8192)
         verdicts = read_votes(checked, first)

@@ -68,6 +68,48 @@ def localized(
     return original.model_dump_json().encode(), presentation
 
 
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+def test_quality_readings_keep_each_critic_metric_bound_to_its_own_fact(
+    language: ReportLanguage,
+) -> None:
+    from game_market_intel.research_reports.quality_pair.editions import (
+        base_readings,
+        make_reading,
+    )
+
+    fixture = Path(__file__).parents[3] / "frontend/src/test/joint-root.json"
+    raw, presentation = localized(fixture.read_bytes(), language)
+    saved = JointReportExport.model_validate_json(raw)
+    fields = {fact.fact_id: fact for fact in saved.report.structured_facts}
+    scores = {
+        "/top_critic_average": "84.25 / 100",
+        "/all_numeric_review_average": "80.00 / 100",
+        "/critics_recommend_percent": "77.75%",
+    }
+    previous = base_readings(saved, presentation, language, legacy_metric_blocks=True)
+    current = base_readings(saved, presentation, None)
+    selected = {
+        c.claim_id: {"draft": c.statement, "support": list(c.fact_ids), "contrary": []}
+        for c in saved.report.report_claims
+        if c.classification == "observation" and fields[c.fact_ids[0]].locator in scores
+    }
+    assert len(selected) == 6
+    assert set(current) == set(previous)
+    assert {k for k in current if current[k] != previous[k]} == set(selected)
+    edition = make_reading(saved, selected, {}, language, current, {}, None)
+    for row in edition["units"]:
+        key = row["unit_id"]
+        assert row["fact_ids"] == selected[key]["support"]
+        (ref,) = row["fact_ids"]
+        metric = fields[ref].locator
+        assert all(value in previous[key] for value in scores.values())
+        assert evidence_text(language, metric[1:]) in row["reading"]
+        for text in (row["original"], row["reading"]):
+            assert {value for value in scores.values() if value in text} == {
+                scores[metric]
+            }
+
+
 @pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
 @pytest.mark.parametrize(
     "case", ["reader-boundaries", "reader-percent", "critic-without-excerpt"]

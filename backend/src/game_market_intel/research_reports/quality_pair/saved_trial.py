@@ -260,7 +260,7 @@ def run(
     readings: Row = {k: {} for k in units}
     for lang in LOCALE:
         version = versions[lang]
-        projected = base_readings(original, version, lang)
+        projected = base_readings(original, version, lang, legacy_metric_blocks=True)
         baseline = make_reading(
             original,
             units,
@@ -270,6 +270,7 @@ def run(
             {},
             requests.get(lang),
             version.untranslated_unit_ids,
+            legacy_metric_blocks=True,
         )
         editions["baseline"][lang] = baseline
         for row in baseline["units"]:
