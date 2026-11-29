@@ -73,6 +73,13 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...value, actual_nano_usd: 242_788_001 })).toBe(false);
     expect(followupOutcome({ ...value, next_ordinal: 62 })).toBe(false);
     expect(followupOutcome({ ...value, language_final: { locations, decisions: {}, invalid: {} } })).toBe(false);
+    const repair = { ...value, operation: "f5f8a4d7-abaa-5bcc-9aa9-bb367cf7f5a1", ordinal: 64, next_ordinal: 65 };
+    expect(followupOutcome(repair)).toBe(true);
+    expect(followupOutcome({ ...repair, next_ordinal: 66 })).toBe(false);
+    expect(followupOutcome({ ...repair, operation })).toBe(false);
+    expect(followupOutcome({ ...repair, language_final: { locations, decisions: {}, invalid: {} } })).toBe(false);
+    expect(followupOutcome({ ...preview, operation: repair.operation, ordinal: 67,
+      parent_sha256: "9bebed7de42ea1f536b79b3401776477423aa46a6bcd9af8646556aa76b55add" })).toBe(true);
   });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };

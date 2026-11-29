@@ -392,6 +392,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v88-factorio-study",
                     "gml-security-v89-hollow-knight-study",
                     "gml-security-v90-language-finals",
+                    "gml-security-v91-final-repair",
                 }
             ):
                 raise PersistenceValidationError()
@@ -552,6 +553,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v88-factorio-study",
             "gml-security-v89-hollow-knight-study",
             "gml-security-v90-language-finals",
+            "gml-security-v91-final-repair",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -758,6 +760,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v88-factorio-study",
                         "gml-security-v89-hollow-knight-study",
                         "gml-security-v90-language-finals",
+                        "gml-security-v91-final-repair",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1058,6 +1061,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v88-factorio-study",
                     "gml-security-v89-hollow-knight-study",
                     "gml-security-v90-language-finals",
+                    "gml-security-v91-final-repair",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1229,6 +1233,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v88-factorio-study",
             "gml-security-v89-hollow-knight-study",
             "gml-security-v90-language-finals",
+            "gml-security-v91-final-repair",
         }:
             return None
         return self._product_change(

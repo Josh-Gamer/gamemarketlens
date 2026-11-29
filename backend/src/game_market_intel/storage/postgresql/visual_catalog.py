@@ -125,6 +125,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v88-factorio-study'::text",
         "SELECT 'gml-security-v89-hollow-knight-study'::text",
         "SELECT 'gml-security-v90-language-finals'::text",
+        "SELECT 'gml-security-v91-final-repair'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -167,6 +168,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v88-factorio-study'::text",
                 "SELECT 'gml-security-v89-hollow-knight-study'::text",
                 "SELECT 'gml-security-v90-language-finals'::text",
+                "SELECT 'gml-security-v91-final-repair'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

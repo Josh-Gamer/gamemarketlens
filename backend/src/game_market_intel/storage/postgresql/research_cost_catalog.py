@@ -252,6 +252,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v88-factorio-study",
         "gml-security-v89-hollow-knight-study",
         "gml-security-v90-language-finals",
+        "gml-security-v91-final-repair",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

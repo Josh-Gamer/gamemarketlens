@@ -136,6 +136,12 @@ class PairedReportStudy:
         self._lock = Lock()
         self._answers: dict[tuple[UUID, str, str, str], Answer] = {}
 
+    def node_for(self, ordinal: int) -> Node:
+        for node in self.nodes:
+            if node.ordinal == ordinal:
+                return node
+        raise ValueError("Unknown study node.")
+
     def run(
         self,
         owner: UUID,
@@ -143,9 +149,7 @@ class PairedReportStudy:
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if not 1 <= ordinal <= len(self.nodes):
-            raise ValueError("Unknown study node.")
-        node = self.nodes[ordinal - 1]
+        node = self.node_for(ordinal)
         authorize()
         with self.factory(owner) as tx:
             ledger = self.ledger(tx)
@@ -242,7 +246,7 @@ class PairedReportStudy:
                 verdict, nxt, result = advance(
                     flow, req, checked, followup=self.followup
                 )
-                if self.followup and 60 <= ordinal <= 62 and nxt is not None:
+                if self.followup and ordinal >= 60 and nxt is not None:
                     result = {
                         "language_final": editions["review_progress"]["final"][
                             node.language
@@ -381,7 +385,7 @@ class PairedReportStudy:
         )
         pending: Awaiting | None = next(flow)
         for row in history.parents:
-            node = self.nodes[row.ordinal - 1]
+            node = self.node_for(row.ordinal)
             if (
                 row.verdict == "invalid"
                 or node.operation != row.operation

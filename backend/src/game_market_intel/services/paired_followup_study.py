@@ -18,6 +18,7 @@ from game_market_intel.research_reports.quality_pair import (
     factorio_manifest,
     hollow_final_manifest,
     hollow_knight_manifest,
+    hollow_repair_manifest,
     openttd_manifest,
     openttd_trial,
     postreview,
@@ -77,6 +78,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *factorio_manifest.NODES,
         *hollow_knight_manifest.NODES,
         *hollow_final_manifest.NODES,
+        *hollow_repair_manifest.NODES,
     )
     followup = True
 
@@ -115,10 +117,9 @@ class PairedFollowupStudy(PairedReportStudy):
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
-                preview = ordinal == 63
-                authorization = ledger.history(
-                    self.nodes[58 if preview else ordinal - 1]
-                )
+                preview = ordinal in (63, 67)
+                auth_ordinal = {63: 59, 67: 62}.get(ordinal, ordinal)
+                authorization = ledger.history(self.node_for(auth_ordinal))
                 report = authorization.report_id
                 if (
                     report != expected_report
@@ -191,6 +192,31 @@ class PairedFollowupStudy(PairedReportStudy):
                 )
             authorize()
             if translated:
+                prior_english = None
+                if ordinal >= 64:
+                    with self.factory(owner) as tx:
+                        closed = tx.paired_followup.history(
+                            hollow_final_manifest.NODES[-1]
+                        )
+                    if (
+                        closed.owner != owner
+                        or closed.report_id != report
+                        or not closed.stopped
+                        or closed.lineage != hollow_repair_manifest.PARENT
+                        or len(closed.parents) != 1
+                    ):
+                        raise ValueError("The closed English review differs.")
+                    row = closed.parents[0]
+                    if (
+                        row.ordinal != 60
+                        or row.verdict != "invalid"
+                        or row.observation != hollow_repair_manifest.OBSERVATION
+                        or row.request != hollow_repair_manifest.REQUEST
+                    ):
+                        raise ValueError("The bound English receipt differs.")
+                    prior_english = self.receipt_answer(
+                        hollow_final_manifest.NODES[0], row, deadline, lookup, authorize
+                    )
                 flow = openttd_trial.run(
                     original,
                     bundle,
@@ -200,10 +226,17 @@ class PairedFollowupStudy(PairedReportStudy):
                     factorio=38 <= ordinal < 49,
                     hollow_knight=ordinal >= 49,
                     resumed_language_finals=ordinal >= 60,
+                    prior_english=prior_english,
                 )
                 if ordinal >= 60:
                     return self._resume_hollow_finals(
-                        owner, deadline, lookup, authorize, flow, report
+                        owner,
+                        deadline,
+                        lookup,
+                        authorize,
+                        flow,
+                        report,
+                        64 if prior_english else 60,
                     )
                 return flow
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
@@ -351,6 +384,7 @@ class PairedFollowupStudy(PairedReportStudy):
         authorize: Callable[[], None],
         flow: Flow,
         report: str,
+        first_final: int,
     ) -> Flow:
         with self.factory(owner) as tx:
             parent = tx.paired_followup.history(hollow_knight_manifest.NODES[-1])
@@ -379,9 +413,11 @@ class PairedFollowupStudy(PairedReportStudy):
                     raise ValueError("The saved upstream request differs.")
                 answer = self.receipt_answer(node, row, deadline, lookup, authorize)
                 step = flow.send(answer)
-                if row.next_ordinal != (57 if step.ordinal == 60 else step.ordinal):
+                if row.next_ordinal != (
+                    57 if step.ordinal == first_final else step.ordinal
+                ):
                     raise ValueError("The saved upstream transition differs.")
-            if step.ordinal != 60:
+            if step.ordinal != first_final:
                 raise ValueError("English final must be reviewed first.")
             while True:
                 answer = yield step
@@ -439,7 +475,8 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if ordinal == 63:
+        if ordinal in (63, 67):
+            plan = hollow_final_manifest if ordinal == 63 else hollow_repair_manifest
             if ticket is not None:
                 raise ValueError("A fee preview cannot dispatch.")
             authorize()
@@ -450,19 +487,19 @@ class PairedFollowupStudy(PairedReportStudy):
                     OpenAIResponseLookup(client),
                     authorize,
                     {},
-                    ordinal=63,
+                    ordinal=ordinal,
                 )
                 try:
                     step = next(flow)
-                    if step.ordinal != 60:
+                    if step.ordinal != plan.NODES[0].ordinal:
                         raise ValueError("Unexpected first final.")
                     authorize()
                     return {
                         "state": "prepared",
-                        "ordinal": 63,
-                        "operation": str(hollow_final_manifest.NODES[0].operation),
+                        "ordinal": ordinal,
+                        "operation": str(plan.NODES[0].operation),
                         "request_sha256": step.packet.fingerprint,
-                        "parent_sha256": hollow_final_manifest.PARENT,
+                        "parent_sha256": plan.PARENT,
                     }
                 finally:
                     flow.close()

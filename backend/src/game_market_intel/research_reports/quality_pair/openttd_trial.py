@@ -65,6 +65,7 @@ def run(
     factorio: bool = False,
     hollow_knight: bool = False,
     resumed_language_finals: bool = False,
+    prior_english: Answer | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     if (hollow_knight and factorio) or (resumed_language_finals and not hollow_knight):
         raise ValueError("Expected one saved-game study.")
@@ -326,7 +327,9 @@ def run(
                 full["evidence"],
             )
             votes, invalid = yield from review(
-                ordinal + 3 if resumed_language_finals else ordinal,
+                ordinal + (7 if prior_english is not None else 3)
+                if resumed_language_finals
+                else ordinal,
                 query,
                 units,
                 f"Review the {lang} edition independently, including attribution, "
@@ -342,6 +345,7 @@ def run(
                 )
                 + reading_checks,
                 language_final_review=resumed_language_finals,
+                prior_english=prior_english if lang == "en" else None,
                 predecessor_hash=(
                     hollow_final_manifest.ORIGINAL_ENGLISH_REQUEST
                     if resumed_language_finals and lang == "en"

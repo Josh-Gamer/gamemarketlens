@@ -40,6 +40,8 @@ export function pairedOutcome(input: unknown): input is PairedStatus {
 
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!record(value) || !uuid(value.operation)) return false;
+  if (value.ordinal === 67) return value.state === "prepared" && value.operation === repairNodes[0].operation &&
+    hash(value.request_sha256) && value.parent_sha256 === "9bebed7de42ea1f536b79b3401776477423aa46a6bcd9af8646556aa76b55add";
   if (value.ordinal === 63) return value.state === "prepared" && value.operation === savedNodes[49].operation &&
     hash(value.request_sha256) && value.parent_sha256 === "d06c5fb7ddf028151801b18d8cfc1ff5ce6178299db2cdf9bf9be5853721941a";
   if (value.ordinal === 0) return value.state === "prepared" && hash(value.request_sha256) && hash(value.parent_sha256);
@@ -127,11 +129,19 @@ function readerEdition(arms: Record<string, unknown>, review: unknown, lang: str
   });
 }
 
+const repairNodes: typeof savedNodes = [
+  { operation: "f5f8a4d7-abaa-5bcc-9aa9-bb367cf7f5a1", maximum: 242_788_000, next: [65] },
+  { operation: "c499dbad-9804-5f05-baed-fc0fce7882f5", maximum: 242_788_000, next: [66] },
+  { operation: "aaf4cc4d-4932-58db-b00d-f8a4633b4bac", maximum: 242_788_000, next: [] },
+];
+
 function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
-  const limit = followup ? 10 + savedNodes.length : 22;
+  const limit = followup ? 66 : 22;
   if (!record(value) || !uuid(value.operation) || typeof value.ordinal !== "number" ||
       !Number.isInteger(value.ordinal) || value.ordinal < 1 || value.ordinal > limit) return false;
-  const saved = followup && value.ordinal >= 11 ? savedNodes[value.ordinal - 11] : undefined;
+  if (followup && value.ordinal === 63) return false;
+  const saved = followup && value.ordinal >= 64 ? repairNodes[value.ordinal - 64]
+    : followup && value.ordinal >= 11 ? savedNodes[value.ordinal - 11] : undefined;
   if (saved && value.operation !== saved.operation) return false;
   const postReview = followup && value.ordinal >= 9 && value.ordinal <= 10;
   if (postReview && value.operation !== (value.ordinal === 9 ? "d5bbefae-ee82-5a70-9b74-64c4aebada78" : "0b6a24ee-b0c9-5420-b8d2-0ffc02f59caf")) return false;
@@ -147,7 +157,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
       value.actual_nano_usd < 0 || value.actual_nano_usd > maximum) return false;
   if (value.next_ordinal !== null) {
     if (saved && value.ordinal >= 60) {
-      const lang = locales[value.ordinal - 60], final = value.language_final;
+      const lang = locales[value.ordinal - (value.ordinal >= 64 ? 64 : 60)], final = value.language_final;
       if (!record(final) || !record(final.decisions) || !record(final.locations) || !record(final.invalid) ||
           Object.keys(final.invalid).length || (lang === "en" && Object.keys(final.decisions).length !== 38) ||
           !readerEdition({ [lang]: value.published }, { [lang]: final.locations }, lang, 40)) return false;
@@ -167,7 +177,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (saved && value.ordinal >= 24) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
       Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
-    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62, 66].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
         !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
         !record(value.review.first_review.errors) || !record(value.review.final) ||
         !record(arms.baseline) || !record(arms.candidate)) return false;

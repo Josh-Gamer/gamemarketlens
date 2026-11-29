@@ -102,6 +102,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v88-factorio-study'::text",
         "SELECT 'gml-security-v89-hollow-knight-study'::text",
         "SELECT 'gml-security-v90-language-finals'::text",
+        "SELECT 'gml-security-v91-final-repair'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

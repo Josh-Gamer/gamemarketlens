@@ -1043,6 +1043,7 @@ class BffApplicationResources:
                     factorio_study="factorio_study" in capabilities,
                     hollow_knight_study="hollow_knight_study" in capabilities,
                     language_finals="language_finals" in capabilities,
+                    final_repair="final_repair" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

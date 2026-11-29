@@ -8,7 +8,8 @@ from typing import Any, Literal
 
 from pydantic import Field, create_model
 
-from . import language_final
+from ..model_recovery import canonical_sha256
+from . import hollow_repair_manifest, language_final
 from .content import Row, edition, subset_evidence
 from .core import Answer, Packet, encoded, wire
 from .followup_review import _Closed, _Vote, partition_checked_votes
@@ -120,6 +121,67 @@ def checked_language_final(
     return votes
 
 
+def repair_english(
+    prior: Answer,
+    ordinal: int,
+    query: Row,
+    options: dict[str, list[str]],
+    material: Row,
+    original: Packet,
+    compact: Packet,
+) -> Generator[Awaiting, Answer, Row]:
+    if (
+        prior.request_hash != compact.fingerprint
+        or prior.request_hash != hollow_repair_manifest.REQUEST
+        or canonical_sha256(prior.value) != hollow_repair_manifest.DECODED
+    ):
+        raise ValueError("The settled English receipt differs.")
+    try:
+        checked_language_final(prior.value, compact, original, material)
+    except language_final.UnusableLanguageFinal as rejected:
+        frozen = rejected.checked
+        failed = set(rejected.errors)
+    else:
+        raise ValueError("A usable final has no repair.")
+    if len(frozen) != 34 or failed != hollow_repair_manifest.TARGETS:
+        raise ValueError("Different English decisions require repair.")
+    units = {row["unit_id"]: row for row in query["units"]}
+    subset = [row for key, row in units.items() if key in failed]
+    choices = {
+        key: [
+            other
+            for other in options[key]
+            if frozen.get(other, {}).get("action") == "accept"
+            or (other in failed and units[other]["section"] == "player_feedback_themes")
+        ]
+        for key in failed
+    }
+    scope = decision_input(
+        query["subject"], material["edition_sha256"], subset, query["evidence"]
+    )
+    packet, bound = review_packet(
+        scope,
+        choices,
+        "Review only these four English readings. Choose a duplicate only when "
+        "its target is retained. Check media score and recommendation scope "
+        "individually. An equivalent paragraph returned for revision cannot "
+        "serve as the retained copy.",
+        compact=True,
+    )
+    reply = yield from _ask(ordinal, packet)
+    replacement = packet.validate(reply.value).model_dump(mode="json", by_alias=True)
+    if replacement["edition_sha256"] != bound["edition_sha256"]:
+        raise ValueError("Different four-item repair edition.")
+    combined = {
+        **prior.value,
+        "decisions": {**prior.value["decisions"], **replacement["decisions"]},
+    }
+    checked = checked_language_final(combined, compact, original, material)
+    if any(checked[key] != vote for key, vote in frozen.items()):
+        raise ValueError("A previously verified decision changed.")
+    return checked
+
+
 def review(
     ordinal: int,
     query: Row,
@@ -128,6 +190,7 @@ def review(
     *,
     language_final_review: bool = False,
     predecessor_hash: str | None = None,
+    prior_english: Answer | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, dict[str, str]]]:
     options = {
         u["unit_id"]: [
@@ -144,6 +207,11 @@ def review(
         raise ValueError("The frozen final-review request differs.")
     if language_final_review:
         compact_packet, _ = review_packet(query, options, instruction, compact=True)
+        if prior_english is not None:
+            repaired = yield from repair_english(
+                prior_english, ordinal, query, options, material, packet, compact_packet
+            )
+            return repaired, {}
         answer = yield from _ask(ordinal, compact_packet)
         votes = checked_language_final(answer.value, compact_packet, packet, material)
         return votes, {}

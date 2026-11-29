@@ -6271,6 +6271,17 @@ batch held zero after settlement. The language-final failure path now exposes
 the verified decisions and the individual errors together to the study owner.
 A targeted follow-up must validate the whole edition before continuing.
 
+The authorized successor reserves at most USD 0.728364 across three stages on
+the same original. Its first model request contains only the four disputed
+English items. The previous 34 verified decisions are frozen. The model can
+point to an equivalent retained paragraph or, for the mutual pair, propose its
+player-feedback entry as the surviving copy. The program checks that the
+target was actually accepted, validates all 38 decisions and their citations
+together, then verifies the 34 unchanged decisions against the original receipt.
+A usable English verdict unlocks the Simplified Chinese first final. Its usable
+verdict unlocks the Traditional Chinese first final. Across all three manifests
+the sample can use eleven calls with gross reservations up to USD 2.689100.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.
