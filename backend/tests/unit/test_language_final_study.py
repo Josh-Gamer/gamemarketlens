@@ -47,7 +47,7 @@ def test_new_language_final_defaults_and_old_incomplete_identity() -> None:
     ],
 )
 def test_all_decisions_and_each_evidence_binding(defect: str) -> None:
-    rows = [
+    rows: list[Row] = [
         dict(
             unit_id=f"claim-{i}",
             classification="observation",
