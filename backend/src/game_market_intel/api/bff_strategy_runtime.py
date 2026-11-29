@@ -42,6 +42,7 @@ class BffStrategyRuntime:
     final_repair: bool = False
     traditional_final: bool = False
     simplified_repair: bool = False
+    traditional_repair: bool = False
 
     def execute(
         self,

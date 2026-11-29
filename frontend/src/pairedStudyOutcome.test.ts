@@ -96,6 +96,14 @@ describe("paired trial outcomes", () => {
       review: { first_review: { decisions: locations, errors: {} },
         final: { [language]: { decisions, locations, invalid: {} } } } };
     expect(followupOutcome(value)).toBe(true);
+    if (language === "zh-TW") {
+      const repair = { ...value, ordinal: 72, operation: "30fcecf9-42b0-5a04-a948-6446c1640542",
+        request_sha256: "70d115c0ca75bffe6f8264ff21eb8c0f6a256edc294d501d3b7c139f65c0aba4" };
+      expect(followupOutcome(repair)).toBe(true);
+      expect(followupOutcome({ ...repair, request_sha256: h })).toBe(false);
+      expect(followupOutcome({ ...repair, next_ordinal: 73 })).toBe(false);
+      expect(followupOutcome({ ...repair, actual_nano_usd: 242_788_001 })).toBe(false);
+    }
     expect(followupOutcome({ ...value, next_ordinal: ordinal + 1 })).toBe(false);
     expect(followupOutcome({ ...value, actual_nano_usd: 242_788_001 })).toBe(false);
     expect(followupOutcome({ ...value, editions: { ...value.editions, candidate: { "zh-CN": {}, "zh-TW": {} } } })).toBe(false);

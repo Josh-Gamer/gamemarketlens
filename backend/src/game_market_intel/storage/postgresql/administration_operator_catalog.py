@@ -132,6 +132,7 @@ def admit_operator_administration_catalog(
     receipt_binding: bool = False,
     traditional_final: bool = False,
     simplified_repair: bool = False,
+    traditional_repair: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -204,12 +205,21 @@ def admit_operator_administration_catalog(
                 receipt_binding,
                 traditional_final,
                 simplified_repair,
+                traditional_repair,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if simplified_repair:
+    if traditional_repair:
+        from game_market_intel.storage.postgresql import (
+            closed_web_fee_catalog,
+            traditional_repair_catalog,
+        )
+
+        catalog = closed_web_fee_catalog
+        expected = traditional_repair_catalog.FULL_SHA256
+    elif simplified_repair:
         from game_market_intel.storage.postgresql import (
             closed_web_fee_catalog,
             hollow_simplified_study_catalog,

@@ -36,6 +36,7 @@ from . import (
     hollow_traditional_manifest,
     saved_game_credit,
     simplified_reader_repair,
+    traditional_reader_repair,
 )
 from . import openttd_manifest as manifest
 from .content import Row, edition, input_packet, subset_evidence, word_fields
@@ -71,11 +72,14 @@ def run(
     prior_english: Answer | None = None,
     traditional_only: bool = False,
     prior_simplified: Answer | None = None,
+    prior_traditional: Answer | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     if (hollow_knight and factorio) or (resumed_language_finals and not hollow_knight):
         raise ValueError("Expected one saved-game study.")
     if traditional_only and (not resumed_language_finals or prior_english is not None):
         raise ValueError("Expected the independent Traditional Chinese final.")
+    if prior_traditional is not None and not traditional_only:
+        raise ValueError("The Traditional repair requires its own final.")
     if prior_simplified is not None and (
         not resumed_language_finals or traditional_only or prior_english is not None
     ):
@@ -365,7 +369,12 @@ def run(
                 )
                 + reading_checks
             )
-            if prior_simplified is not None:
+            if prior_traditional is not None:
+                votes, qualified_rows = yield from traditional_reader_repair.run(
+                    original, prior_traditional, query, units, instruction
+                )
+                localized.update(qualified_rows)
+            elif prior_simplified is not None:
                 votes, qualified_rows = yield from simplified_reader_repair.run(
                     prior_simplified,
                     query,

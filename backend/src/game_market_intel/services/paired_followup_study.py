@@ -30,6 +30,7 @@ from game_market_intel.research_reports.quality_pair import (
     saved_manifest,
     saved_reader_flow,
     saved_trial,
+    traditional_repair_manifest,
 )
 from game_market_intel.research_reports.quality_pair.followup import (
     FOLLOWUP,
@@ -83,6 +84,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *hollow_repair_manifest.NODES,
         hollow_traditional_manifest.NODE,
         hollow_simplified_manifest.NODE,
+        traditional_repair_manifest.NODE,
     )
     followup = True
 
@@ -198,7 +200,8 @@ class PairedFollowupStudy(PairedReportStudy):
             if translated:
                 prior_english = None
                 prior_simplified = None
-                traditional = ordinal in (68, 69)
+                prior_traditional = None
+                traditional = ordinal in (68, 69, 72)
                 simplified = ordinal in (70, 71)
                 if traditional or simplified:
                     with self.factory(owner) as tx:
@@ -206,6 +209,31 @@ class PairedFollowupStudy(PairedReportStudy):
                             hollow_repair_manifest.NODES[-1]
                         )
                     self._require_traditional_parent(closed_reviews, owner, report)
+                    if ordinal == 72:
+                        reviewed_receipt = authorization.reviewed_parent
+                        if (
+                            reviewed_receipt is None
+                            or reviewed_receipt.operation
+                            != hollow_traditional_manifest.NODE.operation
+                            or reviewed_receipt.request
+                            != traditional_repair_manifest.ORIGINAL_REQUEST
+                            or reviewed_receipt.observation
+                            != traditional_repair_manifest.OBSERVATION
+                            or reviewed_receipt.parsed
+                            != hollow_simplified_manifest.TRADITIONAL_PARSED
+                            or reviewed_receipt.verdict != "invalid"
+                            or reviewed_receipt.next_ordinal is not None
+                        ):
+                            raise ValueError(
+                                "The settled Traditional Chinese final differs."
+                            )
+                        prior_traditional = self.receipt_answer(
+                            hollow_traditional_manifest.NODE,
+                            reviewed_receipt,
+                            deadline,
+                            lookup,
+                            authorize,
+                        )
                     if simplified:
                         row = closed_reviews.parents[1]
                         if (
@@ -259,6 +287,7 @@ class PairedFollowupStudy(PairedReportStudy):
                     prior_english=prior_english,
                     traditional_only=traditional,
                     prior_simplified=prior_simplified,
+                    prior_traditional=prior_traditional,
                 )
                 if ordinal >= 60:
                     return self._resume_hollow_finals(
@@ -268,7 +297,9 @@ class PairedFollowupStudy(PairedReportStudy):
                         authorize,
                         flow,
                         report,
-                        70
+                        72
+                        if prior_traditional
+                        else 70
                         if simplified
                         else 68
                         if traditional

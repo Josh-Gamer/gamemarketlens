@@ -30,6 +30,10 @@ class Parent(BaseModel):
     next_ordinal: int | None = Field(default=None, ge=2, le=66)
 
 
+class ReviewedParent(Parent):
+    ordinal: Literal[68]
+
+
 class History(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     owner: UUID
@@ -39,6 +43,7 @@ class History(BaseModel):
     report_id: str | None = Field(default=None, pattern=r"^report-[0-9a-f]{12}$")
     lineage: str = Field(pattern=r"^[a-f0-9]{64}$")
     parents: tuple[Parent, ...] = Field(max_length=21)
+    reviewed_parent: ReviewedParent | None = None
 
 
 class PairedReportLedger(PostgresqlQualityStudy):
@@ -121,7 +126,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 class FollowupLedger(PairedReportLedger):
     def policy_for_node(self, node: Node) -> ResearchCostPolicy:
-        if 9 <= node.ordinal <= 66 or node.ordinal in (68, 70):
+        if 9 <= node.ordinal <= 66 or node.ordinal in (68, 70, 72):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
 

@@ -183,6 +183,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v92-receipt-binding", False),
         ("gml-security-v93-traditional-final", True),
         ("gml-security-v94-simplified-repair", True),
+        ("gml-security-v95-traditional-repair", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -197,6 +198,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "final_repair",
         "traditional_final",
         "simplified_repair",
+        "traditional_repair",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -210,7 +212,14 @@ def test_traditional_final_capability_reaches_the_request_runtime(
             assert runtime.strategy.final_repair
             assert runtime.strategy.traditional_final is expected
             assert runtime.strategy.simplified_repair is (
-                profile == "gml-security-v94-simplified-repair"
+                profile
+                in (
+                    "gml-security-v94-simplified-repair",
+                    "gml-security-v95-traditional-repair",
+                )
+            )
+            assert runtime.strategy.traditional_repair is (
+                profile == "gml-security-v95-traditional-repair"
             )
 
     asyncio.run(check())

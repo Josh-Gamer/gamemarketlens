@@ -134,6 +134,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
         "gml-security-v94-simplified-repair",
+        "gml-security-v95-traditional-repair",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

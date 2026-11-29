@@ -6368,6 +6368,18 @@ with the same wording and evidence. The three new model decisions and the
 published Traditional edition are pending. Production continues to use the
 five-stage Python worker.
 
+The approved follow-up covers three passages in the same saved Hollow Knight
+report. It reserves at most USD 0.242788 for one Traditional Chinese final.
+The application verifies the original request and receipt before reusing the
+35 decisions. Each new choice binds one passage to its saved fact. The
+combined final checks all 38 decisions before producing the reading.
+The isolated database test verified the account, site and daily ledgers.
+Repeated confirmation and settlement produced one dispatch and one charge.
+The operator's readback recovered the original receipt through the same
+owner-bound study. The first migration rehearsal stopped at a mismatched SQL
+fragment in the existing report history function. The corrected rehearsal
+verified rollback and independent catalog readback with all grants preserved.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

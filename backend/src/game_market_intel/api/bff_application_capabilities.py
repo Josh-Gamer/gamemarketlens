@@ -57,6 +57,7 @@ ApplicationCapability = Literal[
     "final_repair",
     "traditional_final",
     "simplified_repair",
+    "traditional_repair",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -170,6 +171,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v92-receipt-binding", ()),
     ("gml-security-v93-traditional-final", ("traditional_final",)),
     ("gml-security-v94-simplified-repair", ("simplified_repair",)),
+    ("gml-security-v95-traditional-repair", ("traditional_repair",)),
 )
 
 

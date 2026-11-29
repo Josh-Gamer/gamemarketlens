@@ -143,16 +143,21 @@ const traditionalNode: typeof savedNodes[number] = {
   operation: "9c46a0a3-f7ab-5c4f-8cab-16d68494b9f1", maximum: 242_788_000, next: [],
 };
 
+const traditionalRepairNode: typeof savedNodes[number] = {
+  operation: "30fcecf9-42b0-5a04-a948-6446c1640542", maximum: 242_788_000, next: [],
+  request: "70d115c0ca75bffe6f8264ff21eb8c0f6a256edc294d501d3b7c139f65c0aba4",
+};
+
 const simplifiedNode: typeof savedNodes[number] = {
   operation: "b19eba7b-c110-5de5-98a8-88647caf46da", maximum: 242_788_000, next: [],
 };
 
 function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
-  const limit = followup ? 70 : 22;
+  const limit = followup ? 72 : 22;
   if (!record(value) || !uuid(value.operation) || typeof value.ordinal !== "number" ||
       !Number.isInteger(value.ordinal) || value.ordinal < 1 || value.ordinal > limit) return false;
-  if (followup && (value.ordinal === 63 || value.ordinal === 67 || value.ordinal === 69)) return false;
-  const saved = followup && value.ordinal === 70 ? simplifiedNode : followup && value.ordinal === 68 ? traditionalNode : followup && value.ordinal >= 64 ? repairNodes[value.ordinal - 64]
+  if (followup && (value.ordinal === 63 || value.ordinal === 67 || value.ordinal === 69 || value.ordinal === 71)) return false;
+  const saved = followup && value.ordinal === 72 ? traditionalRepairNode : followup && value.ordinal === 70 ? simplifiedNode : followup && value.ordinal === 68 ? traditionalNode : followup && value.ordinal >= 64 ? repairNodes[value.ordinal - 64]
     : followup && value.ordinal >= 11 ? savedNodes[value.ordinal - 11] : undefined;
   if (saved && value.operation !== saved.operation) return false;
   const postReview = followup && value.ordinal >= 9 && value.ordinal <= 10;
@@ -168,7 +173,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
       typeof value.actual_nano_usd !== "number" || !Number.isSafeInteger(value.actual_nano_usd) ||
       value.actual_nano_usd < 0 || value.actual_nano_usd > maximum) return false;
   if (value.next_ordinal !== null) {
-    if (saved === traditionalNode || saved === simplifiedNode) return false;
+    if (saved === traditionalNode || saved === simplifiedNode || saved === traditionalRepairNode) return false;
     if (saved && value.ordinal >= 60) {
       const lang = locales[value.ordinal - (value.ordinal >= 64 ? 64 : 60)], final = value.language_final;
       if (!record(final) || !record(final.decisions) || !record(final.locations) || !record(final.invalid) ||
@@ -190,7 +195,7 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (saved && value.ordinal >= 24) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
       Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
-    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62, 66, 68, 70].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62, 66, 68, 70, 72].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
         !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
         !record(value.review.first_review.errors) || !record(value.review.final) ||
         !record(arms.baseline) || !record(arms.candidate)) return false;
@@ -198,8 +203,8 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
     const keys = [...Object.keys(value.review.first_review.decisions), ...Object.keys(value.review.first_review.errors)];
     const claimCount = value.ordinal >= 49 ? 37 : value.ordinal >= 38 ? 35 : 23;
     if (keys.length < claimCount || keys.length > claimCount + 16 || new Set(keys).size !== keys.length) return false;
-    if (value.ordinal === 68 || value.ordinal === 70) {
-      const language = value.ordinal === 68 ? "zh-TW" : "zh-CN";
+    if (value.ordinal === 68 || value.ordinal === 70 || value.ordinal === 72) {
+      const language = value.ordinal === 70 ? "zh-CN" : "zh-TW";
       const final = finals[language];
       return keys.length === 40 && Object.keys(baseline).length === 3 &&
         locales.every(lang => edition(baseline[lang], lang)) &&

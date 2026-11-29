@@ -69,7 +69,13 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v94-simplified-repair":
+    if profile == "gml-security-v95-traditional-repair":
+        from game_market_intel.storage.postgresql import (
+            traditional_repair_catalog,
+        )
+
+        traditional_repair_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v94-simplified-repair":
         from game_market_intel.storage.postgresql import (
             hollow_simplified_study_catalog,
         )

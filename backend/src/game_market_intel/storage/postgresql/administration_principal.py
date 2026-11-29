@@ -145,6 +145,7 @@ def admit_administration_principal(
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
         "gml-security-v94-simplified-repair",
+        "gml-security-v95-traditional-repair",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -214,6 +215,7 @@ def admit_administration_principal(
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
         "gml-security-v94-simplified-repair",
+        "gml-security-v95-traditional-repair",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -253,6 +255,7 @@ def admit_administration_principal(
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
         "gml-security-v94-simplified-repair",
+        "gml-security-v95-traditional-repair",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",
