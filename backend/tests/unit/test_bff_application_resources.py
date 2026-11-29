@@ -177,6 +177,40 @@ def test_pre_adapter_failure_releases_transport(
     assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
 
 
+@pytest.mark.parametrize(
+    ("profile", "expected"),
+    [
+        ("gml-security-v92-receipt-binding", False),
+        ("gml-security-v93-traditional-final", True),
+    ],
+)
+def test_traditional_final_capability_reaches_the_request_runtime(
+    monkeypatch: pytest.MonkeyPatch, profile: str, expected: bool
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = load_bff_application_configuration(synthetic_configuration())
+    assert config is not None
+    capabilities = application_capabilities(profile) & {
+        "strategy",
+        "paired_followup",
+        "final_repair",
+        "traditional_final",
+    }
+    monkeypatch.setattr(
+        resources_module, "application_capabilities", lambda _: capabilities
+    )
+    owner = BffApplicationResources(config, probe.factories())
+
+    async def check() -> None:
+        async with owner.history() as runtime:
+            assert runtime.strategy is not None
+            assert runtime.strategy.paired_followup is not None
+            assert runtime.strategy.final_repair
+            assert runtime.strategy.traditional_final is expected
+
+    asyncio.run(check())
+
+
 @pytest.mark.parametrize("fail_close", [False, True])
 def test_complete_lifespan_releases_all_clients_before_engines(
     fail_close: bool,
