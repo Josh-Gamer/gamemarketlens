@@ -41,6 +41,7 @@ class BffStrategyRuntime:
     language_finals: bool = False
     final_repair: bool = False
     traditional_final: bool = False
+    simplified_repair: bool = False
 
     def execute(
         self,

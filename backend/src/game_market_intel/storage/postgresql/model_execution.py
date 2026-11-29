@@ -86,6 +86,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v91-final-repair",
                 "gml-security-v92-receipt-binding",
                 "gml-security-v93-traditional-final",
+                "gml-security-v94-simplified-repair",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

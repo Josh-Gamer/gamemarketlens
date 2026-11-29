@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair import (
     hollow_final_manifest,
     hollow_knight_manifest,
     hollow_repair_manifest,
+    hollow_simplified_manifest,
     hollow_traditional_manifest,
     openttd_manifest,
     openttd_trial,
@@ -81,6 +82,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *hollow_final_manifest.NODES,
         *hollow_repair_manifest.NODES,
         hollow_traditional_manifest.NODE,
+        hollow_simplified_manifest.NODE,
     )
     followup = True
 
@@ -119,8 +121,8 @@ class PairedFollowupStudy(PairedReportStudy):
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
-                preview = ordinal in (63, 67, 69)
-                auth_ordinal = {63: 59, 67: 62, 69: 66}.get(ordinal, ordinal)
+                preview = ordinal in (63, 67, 69, 71)
+                auth_ordinal = {63: 59, 67: 62, 69: 66, 71: 68}.get(ordinal, ordinal)
                 authorization = ledger.history(self.node_for(auth_ordinal))
                 report = authorization.report_id
                 if (
@@ -195,13 +197,31 @@ class PairedFollowupStudy(PairedReportStudy):
             authorize()
             if translated:
                 prior_english = None
+                prior_simplified = None
                 traditional = ordinal in (68, 69)
-                if traditional:
+                simplified = ordinal in (70, 71)
+                if traditional or simplified:
                     with self.factory(owner) as tx:
                         closed_reviews = tx.paired_followup.history(
                             hollow_repair_manifest.NODES[-1]
                         )
                     self._require_traditional_parent(closed_reviews, owner, report)
+                    if simplified:
+                        row = closed_reviews.parents[1]
+                        if (
+                            row.request != hollow_simplified_manifest.REQUEST
+                            or row.observation != hollow_simplified_manifest.OBSERVATION
+                        ):
+                            raise ValueError(
+                                "The settled Simplified Chinese receipt differs."
+                            )
+                        prior_simplified = self.receipt_answer(
+                            hollow_repair_manifest.NODES[1],
+                            row,
+                            deadline,
+                            lookup,
+                            authorize,
+                        )
                 elif ordinal >= 64:
                     with self.factory(owner) as tx:
                         closed = tx.paired_followup.history(
@@ -238,6 +258,7 @@ class PairedFollowupStudy(PairedReportStudy):
                     resumed_language_finals=ordinal >= 60,
                     prior_english=prior_english,
                     traditional_only=traditional,
+                    prior_simplified=prior_simplified,
                 )
                 if ordinal >= 60:
                     return self._resume_hollow_finals(
@@ -247,7 +268,13 @@ class PairedFollowupStudy(PairedReportStudy):
                         authorize,
                         flow,
                         report,
-                        68 if traditional else 64 if prior_english else 60,
+                        70
+                        if simplified
+                        else 68
+                        if traditional
+                        else 64
+                        if prior_english
+                        else 60,
                     )
                 return flow
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
@@ -519,14 +546,14 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if ordinal in (63, 67, 69):
-            plan = hollow_final_manifest if ordinal == 63 else hollow_repair_manifest
-            first_node = (
-                hollow_traditional_manifest.NODE if ordinal == 69 else plan.NODES[0]
-            )
-            parent = (
-                hollow_traditional_manifest.PARENT if ordinal == 69 else plan.PARENT
-            )
+        previews = {
+            63: (hollow_final_manifest.NODES[0], hollow_final_manifest.PARENT),
+            67: (hollow_repair_manifest.NODES[0], hollow_repair_manifest.PARENT),
+            69: (hollow_traditional_manifest.NODE, hollow_traditional_manifest.PARENT),
+            71: (hollow_simplified_manifest.NODE, hollow_simplified_manifest.PARENT),
+        }
+        if ordinal in previews:
+            first_node, parent = previews[ordinal]
             if ticket is not None:
                 raise ValueError("A fee preview cannot dispatch.")
             authorize()

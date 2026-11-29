@@ -6294,11 +6294,24 @@ recommendation rate. Its charge was USD 0.006863925 over 81.958699 seconds.
 The closed ledger showed zero outstanding risk and no reservation, dispatch or
 charge for Traditional Chinese (66).
 
-The authorized separate Traditional Chinese first final uses the original
-input, closed English and Simplified Chinese receipts and unused operation 66.
-Its sole payable operation (68) has a USD 0.242788 ceiling. Free preparation
-(69) can produce only an input fingerprint. The whole sample remains limited
-to eleven calls with gross reservations up to USD 2.689100.
+The independent Traditional Chinese first final (68) used the same input.
+The provider completed all 38 decisions. Of these, 35 validated. A player
+pain point and the two OpenCritic summary measures proposed duplicates
+without a retained equivalent. This edition could not be published. The
+operation settled once for USD 0.006619675 in 95.079304 seconds. All eleven
+calls across both arms cost USD 0.045518550, with no outstanding reservation.
+The startup fix in `c2ce3e36` passed CI1076 and C's hosted free preparation.
+The earlier failed preparation and all first-pass receipts remain recorded.
+
+The separately authorized Simplified Chinese follow-up is one call, at most
+USD 0.242788 over three hours. Four disputed decisions are bound to the
+closed response from case 65. The remaining 34 decisions must match in full.
+The two release-date passages draw from the same IGDB first-release record.
+The OpenCritic mean and recommendation rate each retain their own field,
+unit, mixed-platform scope and unknown denominator. A proposed duplicate
+needs a retained, equivalent passage with the same evidence. Gross
+reservations over twelve calls are capped at USD 2.931888. Production uses
+the five-stage Python worker during this quality comparison.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

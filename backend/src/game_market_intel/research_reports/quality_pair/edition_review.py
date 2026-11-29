@@ -182,6 +182,19 @@ def repair_english(
     return checked
 
 
+def duplicate_options(query: Row, canonical: Row) -> dict[str, list[str]]:
+    return {
+        u["unit_id"]: [
+            v["unit_id"]
+            for v in query["units"]
+            if v["unit_id"] != u["unit_id"]
+            and _same_source(u, v)
+            and _same_source(canonical[u["unit_id"]], canonical[v["unit_id"]])
+        ]
+        for u in query["units"]
+    }
+
+
 def review(
     ordinal: int,
     query: Row,
@@ -192,16 +205,7 @@ def review(
     predecessor_hash: str | None = None,
     prior_english: Answer | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, dict[str, str]]]:
-    options = {
-        u["unit_id"]: [
-            v["unit_id"]
-            for v in query["units"]
-            if v["unit_id"] != u["unit_id"]
-            and _same_source(u, v)
-            and _same_source(canonical[u["unit_id"]], canonical[v["unit_id"]])
-        ]
-        for u in query["units"]
-    }
+    options = duplicate_options(query, canonical)
     packet, material = review_packet(query, options, instruction)
     if predecessor_hash is not None and packet.fingerprint != predecessor_hash:
         raise ValueError("The frozen final-review request differs.")

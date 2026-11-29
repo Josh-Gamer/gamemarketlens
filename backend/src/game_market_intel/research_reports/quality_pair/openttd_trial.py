@@ -28,12 +28,14 @@ from game_market_intel.research_reports.strategy_semantic_units import (
     prepare_synthesis,
 )
 
+from ..strategy_numeric_sources import build_numeric_catalog
 from . import (
     factorio_manifest,
     hollow_final_manifest,
     hollow_knight_manifest,
     hollow_traditional_manifest,
     saved_game_credit,
+    simplified_reader_repair,
 )
 from . import openttd_manifest as manifest
 from .content import Row, edition, input_packet, subset_evidence, word_fields
@@ -68,11 +70,16 @@ def run(
     resumed_language_finals: bool = False,
     prior_english: Answer | None = None,
     traditional_only: bool = False,
+    prior_simplified: Answer | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     if (hollow_knight and factorio) or (resumed_language_finals and not hollow_knight):
         raise ValueError("Expected one saved-game study.")
     if traditional_only and (not resumed_language_finals or prior_english is not None):
         raise ValueError("Expected the independent Traditional Chinese final.")
+    if prior_simplified is not None and (
+        not resumed_language_finals or traditional_only or prior_english is not None
+    ):
+        raise ValueError("Expected only the Simplified Chinese repair.")
     translated = hollow_knight or factorio
     plan = (
         hollow_knight_manifest
@@ -306,7 +313,9 @@ def run(
             else:
                 excluded[k] = vote["explanation"]
     for ordinal, lang in enumerate(LOCALE, first_review + 3):
-        if traditional_only and lang != "zh-TW":
+        if (traditional_only and lang != "zh-TW") or (
+            prior_simplified is not None and lang != "zh-CN"
+        ):
             continue
         localized = {k: {**u, "draft": readings[k][lang]} for k, u in units.items()}
         for key, label in credits[lang].items():
@@ -341,10 +350,7 @@ def run(
                 possible,
                 full["evidence"],
             )
-            votes, invalid = yield from review(
-                final_ordinal,
-                query,
-                units,
+            instruction = (
                 f"Review the {lang} edition independently, including attribution, "
                 "scope, language, and retained alternatives."
                 + (
@@ -356,15 +362,31 @@ def run(
                     if translated
                     else ""
                 )
-                + reading_checks,
-                language_final_review=resumed_language_finals,
-                prior_english=prior_english if lang == "en" else None,
-                predecessor_hash=(
-                    hollow_final_manifest.ORIGINAL_ENGLISH_REQUEST
-                    if resumed_language_finals and lang == "en"
-                    else None
-                ),
+                + reading_checks
             )
+            if prior_simplified is not None:
+                votes, changed = yield from simplified_reader_repair.run(
+                    prior_simplified,
+                    query,
+                    units,
+                    instruction,
+                    build_numeric_catalog(bundle, now=now),
+                )
+                localized.update(changed)
+            else:
+                votes, invalid = yield from review(
+                    final_ordinal,
+                    query,
+                    units,
+                    instruction,
+                    language_final_review=resumed_language_finals,
+                    prior_english=prior_english if lang == "en" else None,
+                    predecessor_hash=(
+                        hollow_final_manifest.ORIGINAL_ENGLISH_REQUEST
+                        if resumed_language_finals and lang == "en"
+                        else None
+                    ),
+                )
         result = final_locations(
             units, localized, votes, {**excluded, **unavailable, **invalid}
         )

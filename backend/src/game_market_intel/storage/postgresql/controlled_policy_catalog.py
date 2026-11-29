@@ -75,7 +75,13 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v93-traditional-final":
+    if profile == "gml-security-v94-simplified-repair":
+        from game_market_intel.storage.postgresql import (
+            hollow_simplified_study_catalog,
+        )
+
+        hollow_simplified_study_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v93-traditional-final":
         from game_market_intel.storage.postgresql import (
             hollow_traditional_study_catalog,
         )

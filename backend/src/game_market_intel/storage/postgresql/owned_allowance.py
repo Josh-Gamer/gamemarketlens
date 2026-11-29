@@ -88,6 +88,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v91-final-repair",
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
+        "gml-security-v94-simplified-repair",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

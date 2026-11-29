@@ -275,4 +275,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v91-final-repair",
         "gml-security-v92-receipt-binding",
         "gml-security-v93-traditional-final",
+        "gml-security-v94-simplified-repair",
     }

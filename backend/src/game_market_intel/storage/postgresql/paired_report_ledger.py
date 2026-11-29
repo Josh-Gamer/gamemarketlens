@@ -121,7 +121,7 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 class FollowupLedger(PairedReportLedger):
     def policy_for_node(self, node: Node) -> ResearchCostPolicy:
-        if 9 <= node.ordinal <= 66 or node.ordinal == 68:
+        if 9 <= node.ordinal <= 66 or node.ordinal in (68, 70):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
 
