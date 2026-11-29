@@ -32,6 +32,9 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair.core import MODEL, Answer
 from game_market_intel.research_reports.quality_pair.graph import NODES, Node
+from game_market_intel.research_reports.quality_pair.language_final import (
+    UnusableLanguageFinal,
+)
 from game_market_intel.research_reports.quality_pair.material import material
 from game_market_intel.research_reports.quality_pair.workflow import Awaiting, process
 from game_market_intel.services.quality_study import _submit
@@ -254,8 +257,13 @@ class PairedReportStudy:
                 ProviderExecutionError,
                 ResponseLookupInvalid,
                 JointResultInvalid,
-            ):
+            ) as error:
                 checked = None
+                if isinstance(error, UnusableLanguageFinal):
+                    editions["review_progress"]["final"][node.language] = {
+                        "decisions": error.checked,
+                        "invalid": error.errors,
+                    }
                 result = {"partial_editions": editions}
                 verdict, nxt = "invalid", None
                 parsed = canonical_sha256([obs.status, obs.response_sha256, "unusable"])

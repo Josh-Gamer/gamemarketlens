@@ -17,6 +17,9 @@ from game_market_intel.research_reports.quality_pair.content import Row, edition
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.edition_review import review
 from game_market_intel.research_reports.quality_pair.graph import Node
+from game_market_intel.research_reports.quality_pair.language_final import (
+    UnusableLanguageFinal,
+)
 from game_market_intel.services.paired_report_study import answer_text
 
 
@@ -97,8 +100,10 @@ def test_all_decisions_and_each_evidence_binding(defect: str) -> None:
         packet.fingerprint, "resp_offline", dict(edition_sha256=digest, decisions=votes)
     )
     if defect:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError) as failure:
             flow.send(answer)
+        if defect == "wrong_source":
+            assert not isinstance(failure.value, UnusableLanguageFinal)
     else:
         with pytest.raises(StopIteration) as done:
             flow.send(answer)
@@ -109,6 +114,51 @@ def test_all_decisions_and_each_evidence_binding(defect: str) -> None:
             and checked[k]["duplicate_of"] is None
             for k, r in canonical.items()
         )
+
+
+def test_duplicate_destinations_must_survive_before_the_language_can_finish() -> None:
+    rows: list[Row] = [
+        dict(
+            unit_id=key,
+            classification="observation",
+            section=section,
+            draft=group,
+            support=[group],
+            contrary=[],
+        )
+        for key, section, group in [
+            ("a", "strengths", "player"),
+            ("b", "player_feedback_themes", "player"),
+            ("c", "executive_summary", "media"),
+            ("d", "professional_critics", "media"),
+            ("e", "executive_summary", "platforms"),
+            ("f", "game_profile", "platforms"),
+        ]
+    ]
+    canonical = {row["unit_id"]: row for row in rows}
+    query = edition(
+        subject="fixture", units=rows, evidence={r["support"][0]: {} for r in rows}
+    )
+    flow = review(60, query, canonical, "English", language_final_review=True)
+    packet = next(flow).packet
+    votes: Row = {
+        key: dict(a="accept", r="supported", x="Evidence checked.", e=row["support"])
+        for key, row in canonical.items()
+    }
+    for key, destination in [("a", "b"), ("b", "a"), ("c", "d"), ("e", "f")]:
+        votes[key].update(a="omit", r="duplicate", d=destination)
+    votes["d"].update(a="revise", r="missing_qualification")
+    value = dict(
+        edition_sha256=json.loads(packet.wire["input"])["edition_sha256"],
+        decisions=votes,
+    )
+    with pytest.raises(UnusableLanguageFinal) as error:
+        flow.send(Answer(packet.fingerprint, "resp_offline", value))
+    assert error.value.errors == dict.fromkeys("abc", "No retained matching duplicate.")
+    assert set(error.value.checked) == {"d", "e", "f"}
+    assert error.value.checked["d"]["action"] == "revise"
+    assert error.value.checked["e"]["duplicate_of"] == "f"
+    assert error.value.checked["f"]["evidence_ids"] == ["platforms"]
 
 
 def test_duplicate_json_keys_rejected_before_final_validation() -> None:

@@ -12,6 +12,17 @@ from .reader_row_review import _NON_DUPLICATE
 OUTPUT_TOKENS = LANGUAGE_FINAL_OUTPUT_TOKENS
 
 
+class UnusableLanguageFinal(ValueError):
+    """Keep individually verified decisions available for a targeted follow-up."""
+
+    def __init__(self, checked: Row, errors: dict[str, str]) -> None:
+        super().__init__(
+            "Final decisions conflict with their bound evidence or destination."
+        )
+        self.checked = checked
+        self.errors = errors
+
+
 class FinalVote(_Closed):
     action: Literal["accept", "omit", "revise"] = Field(alias="a")
     reason: _NON_DUPLICATE = Field(alias="r")

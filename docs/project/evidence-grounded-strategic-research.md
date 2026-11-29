@@ -6253,6 +6253,24 @@ proceed in order after a usable English receipt. A reader's language, the
 operation identity, the original receipt and each newly settled charge
 remain distinguishable. The supplemental window reserves at most USD 0.728364.
 
+The English retry (operation 60) completed with 6,610 output tokens, including
+3,558 reasoning tokens, leaving 9,774 unused. Its own receipt settled for
+USD 0.006524175 in 77.086529 seconds. The supplier returned exactly one decision
+for each of 38 candidates. All 38 cited their original evidence. Replaying the
+compact and expanded representations yielded identical actions, reasons, evidence
+and destinations. Substituting another candidate's evidence failed validation.
+
+Of 34 individually valid decisions, 21 accepted a reading, nine requested
+revision and four omitted a duplicate with an accepted destination. Four other
+omissions failed. The first concerned a comment whose strengths and player
+feedback entries pointed to each other. Two executive-summary claims pointed
+to media paragraphs under revision, one for the mean score and one for the
+recommendation rate. No English
+edition passed. Both Chinese finals had zero dispatches and charges. The closed
+batch held zero after settlement. The language-final failure path now exposes
+the verified decisions and the individual errors together to the study owner.
+A targeted follow-up must validate the whole edition before continuing.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

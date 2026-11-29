@@ -108,6 +108,18 @@ def review_packet(
     return wire(prompt, encoded(material), schema, cap), material
 
 
+def checked_language_final(
+    answer: Row, compact: Packet, original: Packet, material: Row
+) -> Row:
+    value = compact.validate(answer).model_dump(mode="json", by_alias=True)
+    votes, errors = partition_checked_votes(
+        original.validate(language_final.expand(value)), material
+    )
+    if errors:
+        raise language_final.UnusableLanguageFinal(votes, errors)
+    return votes
+
+
 def review(
     ordinal: int,
     query: Row,
@@ -133,17 +145,8 @@ def review(
     if language_final_review:
         compact_packet, _ = review_packet(query, options, instruction, compact=True)
         answer = yield from _ask(ordinal, compact_packet)
-        value = compact_packet.validate(answer.value).model_dump(
-            mode="json", by_alias=True
-        )
-        votes, errors = partition_checked_votes(
-            packet.validate(language_final.expand(value)), material
-        )
-        if errors:
-            raise ValueError(
-                "Final decisions conflict with their bound evidence or destination."
-            )
-        return votes, errors
+        votes = checked_language_final(answer.value, compact_packet, packet, material)
+        return votes, {}
     answer = yield from _ask(ordinal, packet)
     return partition_checked_votes(packet.validate(answer.value), material)
 

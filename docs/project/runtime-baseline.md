@@ -4,6 +4,12 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**November 29, 05:34 UTC.** The original service resumed on `604aff31` as
+`dep-dc5rhat6e07s73brrskg` after [CI1070](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46227102430).
+SC90 (`r6lf0121`) passed independent catalog and conservation checks covering
+127 tables. Readiness returned HTTP 204. Queue revision 148 restored acceptance
+and claiming under policy 39. Ordinary reports continue to use five stages.
+
 **November 28, 20:14 UTC.** The original service resumed on `cae55fe4` as
 `dep-dc5iun56e07s73auuma0` after [CI1065](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46180432650).
 SC88 (`r6fg0119`) passed independent catalog verification and comparison of
