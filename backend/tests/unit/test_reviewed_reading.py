@@ -1,11 +1,15 @@
 """The saved reader and PDF share exact wording and original evidence roles."""
 
 from hashlib import sha256
+from io import BytesIO
 
 import pytest
 from pydantic import ValidationError
+from pypdf import PdfReader
 
+from game_market_intel.publication.assets import AssetBundle
 from game_market_intel.publication.model import from_joint
+from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.reviewed_reading import (
@@ -57,6 +61,11 @@ def test_pdf_uses_the_saved_wording_and_links_to_original_facts(
     reading.check_original(raw, language, now=NOW)
     pdf = from_joint(raw, exported_at=NOW, reviewed=reading)
     assert pdf.report_language == language
+    rendered = PdfReader(BytesIO(render_pdf(pdf, AssetBundle())))
+    visible = "".join("".join(page.extract_text().split()) for page in rendered.pages)
+    label = {"en": "Reviewededition", "zh-CN": "审查阅读版", "zh-TW": "審查閱讀版"}
+    assert label[language] in visible
+    assert "Verifiedreading" in visible
     blocks = pdf.sections[1].blocks
     assert (blocks[0].text, blocks[0].label, blocks[0].references) == (
         row.text,

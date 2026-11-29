@@ -6413,6 +6413,15 @@ checks the selected edition digest. Hosted acceptance still requires all
 three saved bodies and the eight citations in both the website and downloaded
 files. This work adds no paid stage to the original study.
 
+All twelve settled receipts reproduced the three pinned edition digests when
+replayed under the rules deployed for case 72. The newer attribution check
+changed the historical disposition of `claim-b2c55e1b3fbe` from duplicate to
+excluded. The 38 votes, 21 published Traditional Chinese paragraphs and their
+order were identical. The archive retains the original disposition. An actual
+render of the same saved material exposed a Chinese metadata-label lookup
+failure. The PDF now translates the edition label once at rendering time.
+All three languages have a regression check that reads text from a rendered PDF.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

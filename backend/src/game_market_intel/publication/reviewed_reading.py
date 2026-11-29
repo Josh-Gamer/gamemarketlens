@@ -14,23 +14,20 @@ def reviewed_publication(
         raise ValueError("PDF reading and original differ.")
     retained = {p.unit_id: p for p in reading.paragraphs}
     language = reading.language
-    labels = {
+    rationale, limits, counterevidence, empty_section = {
         "en": (
-            "Reviewed edition",
             "Rationale",
             "Limitations",
             "Counterevidence",
             "This edition has no reviewed paragraph in this section.",
         ),
         "zh-CN": (
-            "审查阅读版",
             "依据",
             "局限",
             "相反证据",
             "此阅读版未收录本节的段落。",
         ),
         "zh-TW": (
-            "審查閱讀版",
             "依據",
             "限制",
             "相反證據",
@@ -46,13 +43,15 @@ def reviewed_publication(
             TextBlock(text=paragraph.text, label=paragraph.credit, references=refs)
         )
         for label, content in (
-            (labels[1], paragraph.rationale),
-            (labels[2], paragraph.limitations),
+            (rationale, paragraph.rationale),
+            (limits, paragraph.limitations),
         ):
             if content:
                 section.append(TextBlock(text=content, label=label))
         if paragraph.opposing:
-            section.append(TextBlock(text=labels[3], references=paragraph.opposing))
+            section.append(
+                TextBlock(text=counterevidence, references=paragraph.opposing)
+            )
         referenced.update(refs + paragraph.opposing)
     claims = tuple(
         claim.model_copy(
@@ -82,7 +81,7 @@ def reviewed_publication(
                 else "insufficient_evidence",
                 "reader_notes": (),
                 "cited_base_gap": False,
-                "limitation": None if section.key in blocks else labels[4],
+                "limitation": None if section.key in blocks else empty_section,
             }
         )
         for section in original.sections
@@ -95,7 +94,7 @@ def reviewed_publication(
             "sources": tuple(
                 source for source in original.sources if source.key in source_ids
             ),
-            "metadata": (*original.metadata, (labels[0], original.title)),
+            "metadata": (*original.metadata, ("Reviewed edition", original.title)),
             "highlights": (),
             "metrics": (),
             "critic_numbers": (),

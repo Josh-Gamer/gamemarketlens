@@ -231,6 +231,7 @@ COPY: dict[str, tuple[str, str]] = {
         "來源所列平台（發行狀態未經獨立核驗）",
     ),
     "Unknown field": ("未知字段", "未知欄位"),
+    "Reviewed edition": ("审查阅读版", "審查閱讀版"),
     "Unknown": ("未知", "未知"),
     "Developer": ("开发者", "開發者"),
     "Publisher": ("发行商", "發行商"),
