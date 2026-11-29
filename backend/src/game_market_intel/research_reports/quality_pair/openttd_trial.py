@@ -365,14 +365,14 @@ def run(
                 + reading_checks
             )
             if prior_simplified is not None:
-                votes, changed = yield from simplified_reader_repair.run(
+                votes, qualified_rows = yield from simplified_reader_repair.run(
                     prior_simplified,
                     query,
                     units,
                     instruction,
                     build_numeric_catalog(bundle, now=now),
                 )
-                localized.update(changed)
+                localized.update(qualified_rows)
             else:
                 votes, invalid = yield from review(
                     final_ordinal,
