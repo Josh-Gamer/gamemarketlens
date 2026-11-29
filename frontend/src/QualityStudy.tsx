@@ -6,7 +6,7 @@ import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 
 const copy = {
   en: {
-    followupTitle: "Report review follow-up", followupOrdinal: "Review stage", repairPreview: "Verify four English decisions", preview: "Check original receipts", finalsPreview: "Verify Hollow Knight final review input", prepared: "Original receipts verified.",
+    followupTitle: "Report review follow-up", followupOrdinal: "Review stage", traditionalPreview: "Verify Traditional Chinese review input", repairPreview: "Verify four English decisions", preview: "Check original receipts", finalsPreview: "Verify Hollow Knight final review input", prepared: "Original receipts verified.",
     title: "Blinded review", pairedTitle: "Paired report trial", pairedOrdinal: "Stage (1–22)",
     ordinal: "Case (1–17)", proof: "Reservation confirmation",
     reserve: "Reserve or retrieve this case", send: "Submit confirmed case", busy: "Checking…",
@@ -19,7 +19,7 @@ const copy = {
     unresolved: "Dispatch, receipt or usage is unresolved. Check the ledger before continuing.",
   },
   "zh-CN": {
-    followupTitle: "报告内容补审", followupOrdinal: "补审阶段", repairPreview: "核对四条英文决定", preview: "核对原批次回执", finalsPreview: "核对《空洞骑士》终审输入", prepared: "已核对原批次回执。",
+    followupTitle: "报告内容补审", followupOrdinal: "补审阶段", traditionalPreview: "核对繁体终审输入", repairPreview: "核对四条英文决定", preview: "核对原批次回执", finalsPreview: "核对《空洞骑士》终审输入", prepared: "已核对原批次回执。",
     title: "质量盲审", pairedTitle: "报告配对试验", pairedOrdinal: "阶段编号（1–22）",
     ordinal: "样本编号（1–17）", proof: "预留确认码",
     reserve: "预留或查询本样本", send: "提交已确认的样本", busy: "正在核对…",
@@ -30,7 +30,7 @@ const copy = {
     closed: "试验窗口已关闭。", unresolved: "派发、回执或用量尚待核实。请先核对账本。",
   },
   "zh-TW": {
-    followupTitle: "報告內容補審", followupOrdinal: "補審階段", repairPreview: "核對四條英文決定", preview: "核對原批次回執", finalsPreview: "核對《空洞騎士》終審輸入", prepared: "已核對原批次回執。",
+    followupTitle: "報告內容補審", followupOrdinal: "補審階段", traditionalPreview: "核對繁體終審輸入", repairPreview: "核對四條英文決定", preview: "核對原批次回執", finalsPreview: "核對《空洞騎士》終審輸入", prepared: "已核對原批次回執。",
     title: "品質盲審", pairedTitle: "報告配對試驗", pairedOrdinal: "階段編號（1–22）",
     ordinal: "樣本編號（1–17）", proof: "預留確認碼",
     reserve: "預留或查詢本樣本", send: "提交已確認的樣本", busy: "正在核對…",
@@ -117,8 +117,8 @@ export default function QualityStudy({ account, paired = false, followup = false
     <form onSubmit={e => void run(e, false)}>
       <label>{followup ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
         setOrdinal(e.target.value); setState(null); setResult(""); setConfirmation("");
-      }}>{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66].map(i => <option key={i} value={i}>{i}</option>)}</select></label>
-      <button type="submit" disabled={busy}>{ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      }}>{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68].map(i => <option key={i} value={i}>{i}</option>)}</select></label>
+      <button type="submit" disabled={busy}>{ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

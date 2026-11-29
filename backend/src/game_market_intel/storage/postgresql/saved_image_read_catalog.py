@@ -166,6 +166,7 @@ def install(connection: Connection) -> None:
         "gml-security-v90-language-finals",
         "gml-security-v91-final-repair",
         "gml-security-v92-receipt-binding",
+        "gml-security-v93-traditional-final",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

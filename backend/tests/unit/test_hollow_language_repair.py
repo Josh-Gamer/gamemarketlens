@@ -1,6 +1,8 @@
 """Check the four-item repair against a full language verdict without paid calls."""
 
 import json
+from datetime import UTC, datetime
+from uuid import UUID
 
 import pytest
 
@@ -11,6 +13,62 @@ from game_market_intel.research_reports.quality_pair import (
 from game_market_intel.research_reports.quality_pair.content import Row, edition
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.edition_review import review
+
+
+def test_traditional_final_requires_two_settled_decisions_and_an_uncalled_stage() -> (
+    None
+):
+    from game_market_intel.research_reports.quality_pair import (
+        hollow_traditional_manifest as tw,
+    )
+    from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+    from game_market_intel.storage.postgresql.paired_report_ledger import (
+        History,
+        Parent,
+    )
+
+    owner = UUID(int=9)
+    report = "report-3288a4cebab2"
+    parents = tuple(
+        Parent(
+            ordinal=o,
+            operation=plan.NODES[i].operation,
+            request="a" * 64,
+            response=f"resp_{o}",
+            observation="b" * 64,
+            parsed=digest,
+            verdict="usable" if i == 0 else "invalid",
+            next_ordinal=next_step,
+        )
+        for i, (o, digest, next_step) in enumerate(
+            (
+                (64, tw.ENGLISH_PARSED, 65),
+                (65, tw.SIMPLIFIED_PARSED, None),
+            )
+        )
+    )
+    history = History(
+        owner=owner,
+        deadline=datetime.now(UTC),
+        stopped=True,
+        response_bound=False,
+        report_id=report,
+        lineage=tw.PARENT,
+        parents=parents,
+    )
+    require = PairedFollowupStudy._require_traditional_parent
+    require(history, owner, report)
+    for changes in (
+        {"owner": UUID(int=10)},
+        {"report_id": None},
+        {"stopped": False},
+        {"lineage": "f" * 64},
+        {"response_bound": True},
+        {"parents": parents[:1]},
+        {"parents": (parents[0], parents[1].model_copy(update={"parsed": "a" * 64}))},
+    ):
+        with pytest.raises(ValueError):
+            require(history.model_copy(update=changes), owner, report)
 
 
 def test_receipt_binding_reproduces_the_separately_settled_unusable_digest() -> None:

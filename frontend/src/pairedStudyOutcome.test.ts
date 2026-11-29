@@ -81,6 +81,26 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...preview, operation: repair.operation, ordinal: 67,
       parent_sha256: "9bebed7de42ea1f536b79b3401776477423aa46a6bcd9af8646556aa76b55add" })).toBe(true);
   });
+  it("binds the separate Traditional Chinese final and only publishes its own edition", () => {
+    const operation = "9c46a0a3-f7ab-5c4f-8cab-16d68494b9f1";
+    const preview = { ordinal: 69, operation, state: "prepared", request_sha256: h,
+      parent_sha256: "32ac8611b3711fdd95ef7ec7522298ef12f705401bf7b7a6153b37d8ac35427d" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, parent_sha256: h })).toBe(false);
+    const locations = Object.fromEntries(Array.from({ length: 40 }, (_, i) =>
+      [String(i), { action: "exclude", reason: "Insufficient evidence" }]));
+    const decisions = Object.fromEntries(Object.keys(locations).slice(0, 38).map(k => [k, { action: "omit" }]));
+    const value = { ...settled, operation, ordinal: 68, verdict: "usable",
+      editions: { baseline: arm, candidate: { "zh-TW": {} } },
+      review: { first_review: { decisions: locations, errors: {} },
+        final: { "zh-TW": { decisions, locations, invalid: {} } } } };
+    expect(followupOutcome(value)).toBe(true);
+    expect(followupOutcome({ ...value, next_ordinal: 69 })).toBe(false);
+    expect(followupOutcome({ ...value, actual_nano_usd: 242_788_001 })).toBe(false);
+    expect(followupOutcome({ ...value, editions: { ...value.editions, candidate: { "zh-CN": {}, "zh-TW": {} } } })).toBe(false);
+    expect(followupOutcome({ ...value, review: { ...value.review, final: {
+      "zh-TW": { decisions: {}, locations, invalid: {} } } } })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);

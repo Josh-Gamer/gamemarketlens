@@ -6285,9 +6285,20 @@ ledger's unusable-output digest. The SC92 correction pins that response field
 in both the application and the operator function. All 34 preserved decisions
 and the original 38-candidate validation remain required.
 
-A usable English verdict unlocks the Simplified Chinese first final. Its usable
-verdict unlocks the Traditional Chinese first final. Across all three manifests
-the sample can use eleven calls with gross reservations up to USD 2.689100.
+The SC92 English repair (64) validated all 38 decisions, including the 34
+unchanged decisions. Its separate charge was USD 0.000804925 over 34.486616
+seconds from dispatch to settlement. The Simplified Chinese first final (65)
+returned all 38 decisions. Four omissions lacked an accepted destination, two
+for the IGDB first release date and one each for the OpenCritic mean and
+recommendation rate. Its charge was USD 0.006863925 over 81.958699 seconds.
+The closed ledger showed zero outstanding risk and no reservation, dispatch or
+charge for Traditional Chinese (66).
+
+The authorized separate Traditional Chinese first final uses the original
+input, closed English and Simplified Chinese receipts and unused operation 66.
+Its sole payable operation (68) has a USD 0.242788 ceiling. Free preparation
+(69) can produce only an input fingerprint. The whole sample remains limited
+to eleven calls with gross reservations up to USD 2.689100.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

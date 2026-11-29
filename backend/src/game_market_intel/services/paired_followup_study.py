@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair import (
     hollow_final_manifest,
     hollow_knight_manifest,
     hollow_repair_manifest,
+    hollow_traditional_manifest,
     openttd_manifest,
     openttd_trial,
     postreview,
@@ -79,6 +80,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *hollow_knight_manifest.NODES,
         *hollow_final_manifest.NODES,
         *hollow_repair_manifest.NODES,
+        hollow_traditional_manifest.NODE,
     )
     followup = True
 
@@ -117,8 +119,8 @@ class PairedFollowupStudy(PairedReportStudy):
             now = datetime.now(UTC)
             with self.factory(owner) as tx:
                 ledger = tx.paired_followup
-                preview = ordinal in (63, 67)
-                auth_ordinal = {63: 59, 67: 62}.get(ordinal, ordinal)
+                preview = ordinal in (63, 67, 69)
+                auth_ordinal = {63: 59, 67: 62, 69: 66}.get(ordinal, ordinal)
                 authorization = ledger.history(self.node_for(auth_ordinal))
                 report = authorization.report_id
                 if (
@@ -193,7 +195,14 @@ class PairedFollowupStudy(PairedReportStudy):
             authorize()
             if translated:
                 prior_english = None
-                if ordinal >= 64:
+                traditional = ordinal in (68, 69)
+                if traditional:
+                    with self.factory(owner) as tx:
+                        closed_reviews = tx.paired_followup.history(
+                            hollow_repair_manifest.NODES[-1]
+                        )
+                    self._require_traditional_parent(closed_reviews, owner, report)
+                elif ordinal >= 64:
                     with self.factory(owner) as tx:
                         closed = tx.paired_followup.history(
                             hollow_final_manifest.NODES[-1]
@@ -228,6 +237,7 @@ class PairedFollowupStudy(PairedReportStudy):
                     hollow_knight=ordinal >= 49,
                     resumed_language_finals=ordinal >= 60,
                     prior_english=prior_english,
+                    traditional_only=traditional,
                 )
                 if ordinal >= 60:
                     return self._resume_hollow_finals(
@@ -237,7 +247,7 @@ class PairedFollowupStudy(PairedReportStudy):
                         authorize,
                         flow,
                         report,
-                        64 if prior_english else 60,
+                        68 if traditional else 64 if prior_english else 60,
                     )
                 return flow
             old_flow = openttd_trial.run(original, bundle, presentation, now, editions)
@@ -377,6 +387,39 @@ class PairedFollowupStudy(PairedReportStudy):
         ]
         return continuation(history, editions=editions)
 
+    @staticmethod
+    def _require_traditional_parent(history: History, owner: UUID, report: str) -> None:
+        if (
+            history.owner != owner
+            or history.report_id != report
+            or not history.stopped
+            or history.response_bound
+            or history.lineage != hollow_traditional_manifest.PARENT
+            or tuple(
+                (r.ordinal, r.operation, r.verdict, r.parsed, r.next_ordinal)
+                for r in history.parents
+            )
+            != (
+                (
+                    64,
+                    hollow_repair_manifest.NODES[0].operation,
+                    "usable",
+                    hollow_traditional_manifest.ENGLISH_PARSED,
+                    65,
+                ),
+                (
+                    65,
+                    hollow_repair_manifest.NODES[1].operation,
+                    "invalid",
+                    hollow_traditional_manifest.SIMPLIFIED_PARSED,
+                    None,
+                ),
+            )
+        ):
+            raise ValueError(
+                "The closed reviews or unused Traditional Chinese stage differ."
+            )
+
     def _resume_hollow_finals(
         self,
         owner: UUID,
@@ -419,7 +462,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 ):
                     raise ValueError("The saved upstream transition differs.")
             if step.ordinal != first_final:
-                raise ValueError("English final must be reviewed first.")
+                raise ValueError("Wrong saved language final for this operation.")
             while True:
                 answer = yield step
                 try:
@@ -476,8 +519,14 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if ordinal in (63, 67):
+        if ordinal in (63, 67, 69):
             plan = hollow_final_manifest if ordinal == 63 else hollow_repair_manifest
+            first_node = (
+                hollow_traditional_manifest.NODE if ordinal == 69 else plan.NODES[0]
+            )
+            parent = (
+                hollow_traditional_manifest.PARENT if ordinal == 69 else plan.PARENT
+            )
             if ticket is not None:
                 raise ValueError("A fee preview cannot dispatch.")
             authorize()
@@ -492,15 +541,15 @@ class PairedFollowupStudy(PairedReportStudy):
                 )
                 try:
                     step = next(flow)
-                    if step.ordinal != plan.NODES[0].ordinal:
+                    if step.ordinal != first_node.ordinal:
                         raise ValueError("Unexpected first final.")
                     authorize()
                     return {
                         "state": "prepared",
                         "ordinal": ordinal,
-                        "operation": str(plan.NODES[0].operation),
+                        "operation": str(first_node.operation),
                         "request_sha256": step.packet.fingerprint,
-                        "parent_sha256": plan.PARENT,
+                        "parent_sha256": parent,
                     }
                 finally:
                     flow.close()

@@ -187,6 +187,7 @@ def password_catalog_snapshot(
         "gml-security-v90-language-finals",
         "gml-security-v91-final-repair",
         "gml-security-v92-receipt-binding",
+        "gml-security-v93-traditional-final",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -541,7 +542,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v92-receipt-binding":
+    if revision == "gml-security-v93-traditional-final":
+        from game_market_intel.storage.postgresql import (
+            hollow_traditional_study_catalog,
+        )
+
+        hollow_traditional_study_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v92-receipt-binding":
         from game_market_intel.storage.postgresql import hollow_receipt_study_catalog
 
         hollow_receipt_study_catalog.admit_catalog(connection)

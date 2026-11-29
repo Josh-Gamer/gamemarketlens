@@ -188,6 +188,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v90-language-finals",
             "gml-security-v91-final-repair",
             "gml-security-v92-receipt-binding",
+            "gml-security-v93-traditional-final",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

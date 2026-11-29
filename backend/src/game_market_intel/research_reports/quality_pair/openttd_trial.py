@@ -32,6 +32,7 @@ from . import (
     factorio_manifest,
     hollow_final_manifest,
     hollow_knight_manifest,
+    hollow_traditional_manifest,
     saved_game_credit,
 )
 from . import openttd_manifest as manifest
@@ -66,9 +67,12 @@ def run(
     hollow_knight: bool = False,
     resumed_language_finals: bool = False,
     prior_english: Answer | None = None,
+    traditional_only: bool = False,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     if (hollow_knight and factorio) or (resumed_language_finals and not hollow_knight):
         raise ValueError("Expected one saved-game study.")
+    if traditional_only and (not resumed_language_finals or prior_english is not None):
+        raise ValueError("Expected the independent Traditional Chinese final.")
     translated = hollow_knight or factorio
     plan = (
         hollow_knight_manifest
@@ -302,6 +306,8 @@ def run(
             else:
                 excluded[k] = vote["explanation"]
     for ordinal, lang in enumerate(LOCALE, first_review + 3):
+        if traditional_only and lang != "zh-TW":
+            continue
         localized = {k: {**u, "draft": readings[k][lang]} for k, u in units.items()}
         for key, label in credits[lang].items():
             localized[key]["reader_visible_source_credit"] = label
@@ -319,6 +325,15 @@ def run(
         invalid = {}
         if resumed_language_finals and lang == "en" and len(possible) != 38:
             raise ValueError("English final requires the original 38 candidates.")
+        final_ordinal = ordinal
+        if traditional_only:
+            if len(possible) != 38:
+                raise ValueError(
+                    "Traditional Chinese requires its original 38 candidates."
+                )
+            final_ordinal = hollow_traditional_manifest.NODE.ordinal
+        elif resumed_language_finals:
+            final_ordinal += 7 if prior_english is not None else 3
         if possible:
             query = decision_input(
                 full["subject"],
@@ -327,9 +342,7 @@ def run(
                 full["evidence"],
             )
             votes, invalid = yield from review(
-                ordinal + (7 if prior_english is not None else 3)
-                if resumed_language_finals
-                else ordinal,
+                final_ordinal,
                 query,
                 units,
                 f"Review the {lang} edition independently, including attribution, "
