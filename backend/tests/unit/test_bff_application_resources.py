@@ -185,6 +185,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v94-simplified-repair", True),
         ("gml-security-v95-traditional-repair", True),
         ("gml-security-v96-reviewed-reading", True),
+        ("gml-security-v97-cohort-study", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -201,6 +202,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "simplified_repair",
         "traditional_repair",
         "reviewed_reading",
+        "cohort_study",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -219,6 +221,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v94-simplified-repair",
                     "gml-security-v95-traditional-repair",
                     "gml-security-v96-reviewed-reading",
+                    "gml-security-v97-cohort-study",
                 )
             )
             assert runtime.strategy.traditional_repair is (
@@ -226,10 +229,18 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                 in (
                     "gml-security-v95-traditional-repair",
                     "gml-security-v96-reviewed-reading",
+                    "gml-security-v97-cohort-study",
                 )
             )
             assert runtime.strategy.reviewed_reading is (
-                profile == "gml-security-v96-reviewed-reading"
+                profile
+                in (
+                    "gml-security-v96-reviewed-reading",
+                    "gml-security-v97-cohort-study",
+                )
+            )
+            assert runtime.strategy.cohort_study is (
+                profile == "gml-security-v97-cohort-study"
             )
 
     asyncio.run(check())

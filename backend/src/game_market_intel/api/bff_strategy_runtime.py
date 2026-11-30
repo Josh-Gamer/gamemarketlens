@@ -44,6 +44,7 @@ class BffStrategyRuntime:
     simplified_repair: bool = False
     traditional_repair: bool = False
     reviewed_reading: bool = False
+    cohort_study: bool = False
 
     def execute(
         self,

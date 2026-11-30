@@ -38,8 +38,34 @@ export function pairedOutcome(input: unknown): input is PairedStatus {
   return checkPaired(input, false);
 }
 
+const cohortOperations = [
+  "add48c3b-f0c5-5c07-843c-02381e4d6f0e",
+  "e7cc060c-9c40-5ad7-b458-0398f55d8fc0",
+  "49ca6dbf-dc40-5b47-bc37-4281925d9c29",
+  "549d489f-9f9b-5e71-9ff6-79656cfc498a",
+  "bb3f2159-e2ea-527f-8d6c-c2382af566b6",
+  "70dac889-5af5-5eb0-ab3e-217f2ad8695f",
+  "bd9b4cac-3399-55f6-8dd4-5037c2b9b490",
+  "d8448658-3c08-5f40-b660-fdd0e3b64f3d",
+  "5d184d7a-07c8-5522-bd23-12080cfecc7f",
+  "78cd7f7b-6cbf-5031-9ad6-ebd005385cef",
+  "eff5b708-4f31-5ef2-a872-df1530c07b42",
+  "32d616a4-2315-5e66-be0d-7e86c97b5c69",
+  "5450fdae-31b5-5792-bd71-926b4b46346e",
+  "bf298b2d-7f9b-58ac-a7c9-c142dff5b674",
+  "424e44fd-ee60-59fe-835a-244bb15d53e7",
+  "3ab14bdf-dc2d-5424-a2d5-33339d467883",
+  "89802ddf-cae1-53c0-b28d-644b1e47349e",
+  "0d1deb69-f670-5f10-a702-36775766cc58",
+] as const;
+const cohortManifest = "4de97beffb1cb5be56af8e03aef38179000c8eafa1ceb8b7a56bba84294c1e58";
+
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!record(value) || !uuid(value.operation)) return false;
+  if (typeof value.ordinal === "number" && value.ordinal >= 91 && value.ordinal <= 93) {
+    return value.state === "prepared" && value.operation === cohortOperations[(value.ordinal - 91) * 6] &&
+      hash(value.request_sha256) && value.parent_sha256 === cohortManifest;
+  }
   if (value.ordinal === 71) return value.state === "prepared" && value.operation === simplifiedNode.operation &&
     hash(value.request_sha256) && value.parent_sha256 === "c29ebf1b48fb9499273a625982780c4bff17d744a33f174b815f313b3fcd594c";
   if (value.ordinal === 69) return value.state === "prepared" && value.operation === traditionalNode.operation &&
@@ -153,11 +179,20 @@ const simplifiedNode: typeof savedNodes[number] = {
 };
 
 function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
-  const limit = followup ? 72 : 22;
+  const limit = followup ? 90 : 22;
   if (!record(value) || !uuid(value.operation) || typeof value.ordinal !== "number" ||
       !Number.isInteger(value.ordinal) || value.ordinal < 1 || value.ordinal > limit) return false;
   if (followup && (value.ordinal === 63 || value.ordinal === 67 || value.ordinal === 69 || value.ordinal === 71)) return false;
-  const saved = followup && value.ordinal === 72 ? traditionalRepairNode : followup && value.ordinal === 70 ? simplifiedNode : followup && value.ordinal === 68 ? traditionalNode : followup && value.ordinal >= 64 ? repairNodes[value.ordinal - 64]
+  const isCohort = followup && value.ordinal >= 73;
+  const step = (value.ordinal - 73) % 6;
+  const sample = Math.floor((value.ordinal - 73) / 6);
+  const count = [28, 40, 29][sample];
+  const saved = isCohort ? {
+    operation: cohortOperations[value.ordinal - 73],
+    maximum: [236_644_000, 247_396_000, 236_644_000, 242_788_000, 242_788_000, 242_788_000][step],
+    next: (step === 0 ? [1, 3] : step < 5 ? [step + 1] : []).map(i => 73 + sample * 6 + i),
+    request: undefined,
+  } : followup && value.ordinal === 72 ? traditionalRepairNode : followup && value.ordinal === 70 ? simplifiedNode : followup && value.ordinal === 68 ? traditionalNode : followup && value.ordinal >= 64 ? repairNodes[value.ordinal - 64]
     : followup && value.ordinal >= 11 ? savedNodes[value.ordinal - 11] : undefined;
   if (saved && value.operation !== saved.operation) return false;
   const postReview = followup && value.ordinal >= 9 && value.ordinal <= 10;
@@ -174,7 +209,12 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
       value.actual_nano_usd < 0 || value.actual_nano_usd > maximum) return false;
   if (value.next_ordinal !== null) {
     if (saved === traditionalNode || saved === simplifiedNode || saved === traditionalRepairNode) return false;
-    if (saved && value.ordinal >= 60) {
+    if (isCohort && step >= 3) {
+      const lang = locales[step - 3], final = value.language_final;
+      if (!record(final) || !record(final.decisions) || !record(final.invalid) ||
+          !readerEdition({ [lang]: value.published }, { [lang]: final.locations }, lang, count)) return false;
+    }
+    if (!isCohort && saved && value.ordinal >= 60) {
       const lang = locales[value.ordinal - (value.ordinal >= 64 ? 64 : 60)], final = value.language_final;
       if (!record(final) || !record(final.decisions) || !record(final.locations) || !record(final.invalid) ||
           Object.keys(final.invalid).length || (lang === "en" && Object.keys(final.decisions).length !== 38) ||
@@ -195,13 +235,15 @@ function checkPaired(value: unknown, followup: boolean): value is PairedStatus {
   if (saved && value.ordinal >= 24) {
     if (partial) return !("baseline" in arms) || (record(arms.baseline) &&
       Object.entries(arms.baseline).every(([lang, reading]) => locales.some(l => l === lang) && edition(reading, lang)));
-    if (![28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62, 66, 68, 70, 72].includes(value.ordinal) || value.verdict !== "usable" || !record(value.review) ||
+    if (!(isCohort ? [0, 2, 5].includes(step) : [28, 30, 31, 32, 33, 34, 37, 43, 45, 46, 47, 48, 54, 56, 57, 58, 59, 62, 66, 68, 70, 72].includes(value.ordinal)) || value.verdict !== "usable" || !record(value.review) ||
         !record(value.review.first_review) || !record(value.review.first_review.decisions) ||
         !record(value.review.first_review.errors) || !record(value.review.final) ||
         !record(arms.baseline) || !record(arms.candidate)) return false;
     const { baseline, candidate } = arms, finals = value.review.final;
     const keys = [...Object.keys(value.review.first_review.decisions), ...Object.keys(value.review.first_review.errors)];
-    const claimCount = value.ordinal >= 49 ? 37 : value.ordinal >= 38 ? 35 : 23;
+    if (isCohort && (keys.length !== count || Object.keys(baseline).length !== 3 ||
+        Object.keys(candidate).length !== 3 || Object.keys(finals).length !== 3)) return false;
+    const claimCount = isCohort ? [23, 35, 23][sample] : value.ordinal >= 49 ? 37 : value.ordinal >= 38 ? 35 : 23;
     if (keys.length < claimCount || keys.length > claimCount + 16 || new Set(keys).size !== keys.length) return false;
     if (value.ordinal === 68 || value.ordinal === 70 || value.ordinal === 72) {
       const language = value.ordinal === 70 ? "zh-CN" : "zh-TW";

@@ -398,6 +398,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v94-simplified-repair",
                     "gml-security-v95-traditional-repair",
                     "gml-security-v96-reviewed-reading",
+                    "gml-security-v97-cohort-study",
                 }
             ):
                 raise PersistenceValidationError()
@@ -564,6 +565,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v94-simplified-repair",
             "gml-security-v95-traditional-repair",
             "gml-security-v96-reviewed-reading",
+            "gml-security-v97-cohort-study",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -776,6 +778,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v94-simplified-repair",
                         "gml-security-v95-traditional-repair",
                         "gml-security-v96-reviewed-reading",
+                        "gml-security-v97-cohort-study",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1082,6 +1085,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v94-simplified-repair",
                     "gml-security-v95-traditional-repair",
                     "gml-security-v96-reviewed-reading",
+                    "gml-security-v97-cohort-study",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1259,6 +1263,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v94-simplified-repair",
             "gml-security-v95-traditional-repair",
             "gml-security-v96-reviewed-reading",
+            "gml-security-v97-cohort-study",
         }:
             return None
         return self._product_change(

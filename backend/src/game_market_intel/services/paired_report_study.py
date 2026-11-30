@@ -246,7 +246,12 @@ class PairedReportStudy:
                 verdict, nxt, result = advance(
                     flow, req, checked, followup=self.followup
                 )
-                if self.followup and ordinal >= 60 and nxt is not None:
+                if (
+                    self.followup
+                    and ordinal >= 60
+                    and node.role == "final_review"
+                    and nxt is not None
+                ):
                     result = {
                         "language_final": editions["review_progress"]["final"][
                             node.language

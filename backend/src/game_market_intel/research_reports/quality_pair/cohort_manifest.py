@@ -1,0 +1,79 @@
+"""Fixed costs, source identities and paid predecessors for the three-game trial."""
+
+from dataclasses import dataclass
+
+from ..model_recovery import canonical_sha256
+from . import factorio_manifest, openttd_manifest, saved_manifest
+from .graph import LANGUAGES, Node
+
+
+@dataclass(frozen=True)
+class Sample:
+    title: str
+    report_hash: str
+    original: str
+    start: int
+    previous_review: int
+    shared: tuple[Node, ...]
+    receipts_sha256: str
+    unit_count: int
+
+    @property
+    def nodes(self) -> tuple[Node, ...]:
+        n = self.start
+        return (
+            Node(n, "candidate", "content_review", None, None, None),
+            Node(n + 1, "candidate", "content_revision", None, n, "revise"),
+            Node(n + 2, "candidate", "content_review", None, n + 1, "patched"),
+            *(
+                Node(n + i, "candidate", "final_review", lang, None, None)
+                for i, lang in enumerate(LANGUAGES, 3)
+            ),
+        )
+
+
+OPENTTD = Sample(
+    "OpenTTD",
+    openttd_manifest.REPORT_HASH,
+    openttd_manifest.ORIGINAL,
+    73,
+    28,
+    openttd_manifest.NODES[:4],
+    "9c0a40d238bee4ea3745b6d1c25c7825f5710f9ff64426aaca833789d3e3ef89",
+    28,
+)
+FACTORIO = Sample(
+    "Factorio",
+    factorio_manifest.REPORT_HASH,
+    factorio_manifest.ORIGINAL,
+    79,
+    43,
+    factorio_manifest.NODES[:5],
+    "073c26e0ce164e0005cef7f7774ef156f7c61c28d3c72d31ddfade6819a87c3a",
+    40,
+)
+VALLEY = Sample(
+    "Stardew Valley",
+    saved_manifest.REPORT_HASH,
+    saved_manifest.ORIGINAL,
+    85,
+    13,
+    saved_manifest.NODES[:2],
+    "877996208c825059e81ab8f1d79bf3d19fcd47cf7c2050ccda126bcaee33b4bb",
+    29,
+)
+SAMPLES = (OPENTTD, FACTORIO, VALLEY)
+NODES = tuple(node for sample in SAMPLES for node in sample.nodes)
+BY_ORDINAL = {node.ordinal: sample for sample in SAMPLES for node in sample.nodes}
+MAXIMUM_NANO_USD = 4_347_144_000
+ROOT = canonical_sha256(
+    [
+        [
+            s.original,
+            s.report_hash,
+            s.receipts_sha256,
+            [[str(n.operation), n.output_cap, n.reserve] for n in s.nodes],
+        ]
+        for s in SAMPLES
+    ]
+)

@@ -4,6 +4,12 @@ import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 
+const cohortStage = {
+  en: ["Content review", "Targeted revision", "Independent re-review", "English final", "Simplified Chinese final", "Traditional Chinese final"],
+  "zh-CN": ["内容首审", "定向改写", "独立复审", "英文终审", "简体终审", "繁体终审"],
+  "zh-TW": ["內容首審", "定向改寫", "獨立複審", "英文終審", "簡體終審", "繁體終審"],
+} as const;
+
 const copy = {
   en: {
     followupTitle: "Report review follow-up", followupOrdinal: "Review stage", simplifiedPreview: "Verify four Simplified Chinese decisions", traditionalPreview: "Verify Traditional Chinese review input", repairPreview: "Verify four English decisions", preview: "Check original receipts", finalsPreview: "Verify Hollow Knight final review input", prepared: "Original receipts verified.",
@@ -71,7 +77,8 @@ function outcome(value: unknown): value is Outcome {
 }
 
 export default function QualityStudy({ account, paired = false, followup = false }: { account: AccountSession; paired?: boolean; followup?: boolean }) {
-  const t = copy[useWebsiteLanguage()];
+  const language = useWebsiteLanguage();
+  const t = copy[language];
   const [ordinal, setOrdinal] = useState(followup ? "0" : "1");
   const [confirmation, setConfirmation] = useState("");
   const [state, setState] = useState<StudyStatus | "unavailable" | null>(null);
@@ -117,8 +124,14 @@ export default function QualityStudy({ account, paired = false, followup = false
     <form onSubmit={e => void run(e, false)}>
       <label>{followup ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
         setOrdinal(e.target.value); setState(null); setResult(""); setConfirmation("");
-      }}>{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}</select></label>
-      <button type="submit" disabled={busy}>{ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      }}>{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
+        <option value={91 + i}>{t.preview}</option>
+        {Array.from({ length: 6 }, (_, step) => {
+          const stage = 73 + i * 6 + step;
+          return <option key={stage} value={stage}>{stage} · {cohortStage[language][step]}</option>;
+        })}
+      </optgroup>)}</select></label>
+      <button type="submit" disabled={busy}>{Number(ordinal) >= 91 ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

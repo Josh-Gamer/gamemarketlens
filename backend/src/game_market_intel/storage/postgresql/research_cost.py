@@ -134,6 +134,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v94-simplified-repair",
             "gml-security-v95-traditional-repair",
             "gml-security-v96-reviewed-reading",
+            "gml-security-v97-cohort-study",
         )
 
     def retain_root_input(

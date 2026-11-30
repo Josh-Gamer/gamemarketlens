@@ -13,6 +13,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
+    cohort_manifest,
     corrected_game_manifest,
     corrected_game_trial,
     factorio_manifest,
@@ -50,6 +51,7 @@ from game_market_intel.research_reports.strategy_inputs import (
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
+from game_market_intel.services import cohort_study
 from game_market_intel.services.owned_report_translation import TranslationUnitOfWork
 from game_market_intel.services.owned_strategy import (
     OwnedStrategyService,
@@ -85,6 +87,7 @@ class PairedFollowupStudy(PairedReportStudy):
         hollow_traditional_manifest.NODE,
         hollow_simplified_manifest.NODE,
         traditional_repair_manifest.NODE,
+        *cohort_manifest.NODES,
     )
     followup = True
 
@@ -103,6 +106,21 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        sample = cohort_manifest.BY_ORDINAL.get(ordinal)
+        if sample is None and 91 <= ordinal <= 93:
+            sample = cohort_manifest.SAMPLES[ordinal - 91]
+        if sample is not None:
+            return cohort_study.resume(
+                self,
+                sample,
+                owner,
+                deadline,
+                lookup,
+                authorize,
+                editions,
+                ordinal,
+                preview=ordinal >= 91,
+            )
         if ordinal >= 24:
             if ordinal >= 49:
                 original_hash, expected_report = (
@@ -578,6 +596,10 @@ class PairedFollowupStudy(PairedReportStudy):
         authorize: Callable[[], None],
     ) -> ReportData:
         previews = {
+            **{
+                i: (s.nodes[0], cohort_manifest.ROOT)
+                for i, s in enumerate(cohort_manifest.SAMPLES, 91)
+            },
             63: (hollow_final_manifest.NODES[0], hollow_final_manifest.PARENT),
             67: (hollow_repair_manifest.NODES[0], hollow_repair_manifest.PARENT),
             69: (hollow_traditional_manifest.NODE, hollow_traditional_manifest.PARENT),

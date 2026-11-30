@@ -6409,9 +6409,8 @@ and committed catalog through another connection. The synthetic Chrome reader
 opened all three languages, kept the report heading focused, and returned
 focus to the citation after closing its evidence. At 320, 390 and 640 CSS
 pixels, each language fit inside the reading area. The protected download
-checks the selected edition digest. Hosted acceptance still requires all
-three saved bodies and the eight citations in both the website and downloaded
-files. This work adds no paid stage to the original study.
+checks the selected edition digest. At that point the hosted edition and
+citation checks were pending. This work adds no paid stage to the original study.
 
 All twelve settled receipts reproduced the three pinned edition digests when
 replayed under the rules deployed for case 72. The newer attribution check
@@ -6423,8 +6422,35 @@ failure. The PDF now translates the edition label once at rendering time.
 All three languages have a regression check that reads text from a rendered PDF.
 The reviewed PDF uses its cited paragraphs for profile facts. Printing the
 original profile metadata again had repeated the first-release date in Simplified
-Chinese. Each of the eight body links resolved to the corresponding appendix
-entry and saved source excerpt in the offline PDF comparison.
+Chinese. All eight body links resolved to the corresponding appendix entry and saved
+source excerpt in the offline PDF comparison.
+
+On November 30, C reopened the three stored editions of report-3288a4cebab2
+from the Edge library and downloaded each language's PDF. Across the website
+and files, all 26 English, 20 Simplified and 21 Traditional paragraphs matched
+their stored reading. The eight targeted body citations reached the corresponding
+source in both formats. Historical first-pass failures remain part of the trial.
+
+### Three-game first-pass comparison
+
+The next C study fixes OpenTTD, Factorio and Stardew Valley before dispatch.
+Their shared stages use 11 settled receipts. The account's report digests and
+receipt lineage were checked against production. Permission for this comparison
+includes both saved Gamalytic references on the Stardew Valley estimate.
+Both arms receive the same evidence and localized field projections. The
+original five-stage readings retain their own digests. The comparison records
+source-credit or display corrections shared by both arms separately from changes
+made by six-stage review.
+
+The approved three-hour batch permits one content review, one conditional
+targeted trilingual revision and independent review, and one final per language
+for each game. Its 12 ordinary operations reserve at most USD 2.895024. All 18
+reserve at most USD 4.347144. The isolated accounting fixture settled 16 modeled
+operations, skipped two, and reconciled the account, shared and daily books.
+Duplicate confirmations and settlements and claims from another owner were
+checked. An unresolved reservation blocked the next game's claim. The stored
+first-pass locations are matched to the final body before counting a merge.
+These checks precede the real comparison.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
