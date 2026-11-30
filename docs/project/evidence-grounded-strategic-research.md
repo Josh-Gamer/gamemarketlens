@@ -6433,7 +6433,15 @@ source in both formats. Historical first-pass failures remain part of the trial.
 
 ### Three-game first-pass comparison
 
-The next C study fixes OpenTTD, Factorio and Stardew Valley before dispatch.
+The C study selects OpenTTD, Factorio and Stardew Valley before dispatch.
+The November 30 free previews passed for Stardew Valley and stopped for
+OpenTTD and Factorio. Replaying both originals in memory reproduced the
+language validation error for all three locales. Their shared draft and
+translation request hashes still matched the settled operations. The field
+projection had requested a complete publication without its saved translation.
+Projecting the platform and critic fields directly from their cited records
+leaves the translated paragraphs and their provenance intact. The independent
+01:55 UTC read found no cohort rows, reservations or settlements.
 Their shared stages use 11 settled receipts. The account's report digests and
 receipt lineage were checked against production. Permission for this comparison
 includes both saved Gamalytic references on the Stardew Valley estimate.

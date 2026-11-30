@@ -13,12 +13,83 @@ from game_market_intel.research_reports.quality_pair import cohort_trial
 from game_market_intel.research_reports.quality_pair.content import Row, edition
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.edition_review import review_packet
+from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_pair.graph import LANGUAGES
 from game_market_intel.research_reports.quality_pair.workflow import Awaiting
 from tools.verification.publication_fixtures import canonical
 
 
+def test_mixed_language_original_localizes_only_cited_fields_in_reused_editions() -> (
+    None
+):
+    from pathlib import Path
+
+    from game_market_intel.publication.evidence_copy import evidence_text
+    from game_market_intel.research_reports.original_report_language import (
+        original_has_language,
+    )
+
+    original = JointReportExport.model_validate_json(
+        (Path(__file__).parents[3] / "frontend/src/test/joint-root.json").read_bytes()
+    )
+    facts = {f.fact_id: f for f in original.report.structured_facts}
+    expected = {
+        "/top_critic_average": "84.25 / 100",
+        "/critics_recommend_percent": "77.75%",
+    }
+    claims = [
+        c
+        for c in original.report.report_claims
+        if c.classification == "observation"
+        and len(c.fact_ids) == 1
+        and facts[c.fact_ids[0]].locator in expected
+    ]
+    assert {facts[c.fact_ids[0]].locator for c in claims} == expected.keys()
+    items = [
+        dict(
+            unit_id=c.claim_id,
+            draft=c.statement,
+            classification=c.classification,
+            section=c.section_id,
+            support=list(c.fact_ids),
+            contrary=[],
+            evidence={c.fact_ids[0]: {"stream": "opencritic"}},
+        )
+        for c in claims
+    ]
+    sample = replace(
+        manifest.FACTORIO, title="Mixed-language fixture", unit_count=len(items)
+    )
+    base = {
+        lang: edition(
+            language=lang,
+            units=[
+                dict(
+                    unit_id=r["unit_id"],
+                    reading="Combined historical scores.",
+                    original=r["draft"],
+                    fact_ids=r["support"],
+                )
+                for r in items
+            ],
+        )
+        for lang in LANGUAGES
+    }
+    _, readings, _, _ = cohort_trial.common_material(
+        sample, original, {"subject": sample.title, "units": items}, base
+    )
+    for lang in LOCALE:
+        assert not original_has_language(original, lang)
+        for row in base[lang]["units"]:
+            locator = facts[row["fact_ids"][0]].locator
+            wording = readings[row["unit_id"]][lang]
+            assert row["reading"] == wording
+            assert evidence_text(lang, locator[1:]) in wording
+            assert {n for n in expected.values() if n in wording} == {expected[locator]}
+
+
 def test_cohort_costs_bind_three_originals_and_no_shared_operations() -> None:
+    """The accounting envelope excludes all reused steps."""
     rows = manifest.NODES
     assert len({n.operation for n in rows}) == 18
     assert sum(n.reserve for n in rows) == manifest.MAXIMUM_NANO_USD == 4347144000

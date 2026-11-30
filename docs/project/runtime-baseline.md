@@ -4,7 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 29, 16:15 UTC.** SC96 (`r6re0127`) is the adopted schema.
+**November 30, 01:48 UTC.** SC97 (`r6cg0128`) passed independent database
+verification, including the three existing Hollow Knight editions. The service
+resumed on `c060b683` after [CI1084](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46334280517).
+Readiness returned HTTP 204. Queue revision 162 restored admission and claiming
+with six executing tasks, three model permits, policy 39 and automatic fee
+reconciliation. Ordinary reports use the five-stage Python worker.
+
+**November 29, 16:15 UTC.** SC96 (`r6re0127`) was adopted.
 The original service resumed on `b38efece` after
 [CI1082](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46280031514).
 The independent database read and service restoration confirmed queue

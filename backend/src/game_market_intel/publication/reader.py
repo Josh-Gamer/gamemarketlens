@@ -199,6 +199,27 @@ def offer_exact(offer: ItadOffer) -> str:
     )
 
 
+def critic_metric_detail(
+    value: JointReportExport, fact: JointFact, language: ReportLanguage | None
+) -> str | None:
+    metric = METRICS.get(fact.locator)
+    if (
+        fact.kind != "critic_metric"
+        or fact.stream != "opencritic"
+        or value.critic_evidence is None
+        or metric is None
+    ):
+        return None
+    name, _, unit = metric
+    number: Decimal | None = getattr(value.critic_evidence.projection, name)
+    display = rounded(number, 2, language=language) + (
+        unit if number is not None else ""
+    )
+    return evidence_text(
+        language, "metric_detail", label=evidence_text(language, name), display=display
+    )
+
+
 def reader_text(
     value: JointReportExport,
     fact: JointFact,
@@ -257,28 +278,8 @@ def reader_text(
                 else ""
             )
         )
-    if (
-        fact.kind == "critic_metric"
-        and fact.stream == "opencritic"
-        and value.critic_evidence
-    ):
-        metric = METRICS.get(fact.locator)
-        if metric:
-            name, _, unit = metric
-            number: Decimal | None = getattr(value.critic_evidence.projection, name)
-            display = rounded(number, 2, language=language) + (
-                unit if number is not None else ""
-            )
-            return (
-                fact.statement
-                if exact
-                else evidence_text(
-                    language,
-                    "metric_detail",
-                    label=evidence_text(language, name),
-                    display=display,
-                )
-            )
+    if metric := critic_metric_detail(value, fact, language):
+        return fact.statement if exact else metric
     if fact.kind in STRUCTURED_KINDS:
         return evidence_text(
             language, "structured_limit", fact=fact.fact_id, locator=fact.locator

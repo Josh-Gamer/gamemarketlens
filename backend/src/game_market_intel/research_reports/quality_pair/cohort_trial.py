@@ -3,8 +3,6 @@
 import json
 from collections.abc import Generator
 
-from game_market_intel.publication.reader import METRICS
-
 from ..joint_report import JointReportExport
 from . import language_final, saved_game_credit
 from .cohort_manifest import OPENTTD, Sample
@@ -12,7 +10,7 @@ from .content import Row, edition, subset_evidence
 from .core import Answer, encoded, wire
 from .corrected_game_trial import LOW_SPEC
 from .edition_review import decision_input, final_locations, review_packet
-from .editions import LOCALE, base_readings
+from .editions import LOCALE, localized_fact_fields
 from .followup_review import partition_checked_votes
 from .openttd_trial import FactorioRevisions
 from .saved_trial import _ask, _edited_readings
@@ -79,29 +77,8 @@ def common_material(
             raise ValueError("OpenTTD source placement differs.")
         row["section"] = "player_feedback_themes"
 
-    # These two display fields have deterministic, localized projections from
-    # the retained record. Both arms get the same field-specific wording.
-    facts = {f.fact_id: f for f in original.report.structured_facts}
-    fields = set()
-    for claim in original.report.report_claims:
-        if claim.claim_id not in units or len(claim.fact_ids) != 1:
-            continue
-        fact = facts[claim.fact_ids[0]]
-        if claim.classification != "observation":
-            continue
-        if (
-            fact.stream == "opencritic"
-            and fact.kind == "critic_metric"
-            and fact.locator in METRICS
-        ):
-            fields.add(claim.claim_id)
-        if (
-            claim.statement == fact.statement
-            and fact.stream == "igdb"
-            and fact.locator.removeprefix("/edition_base/")
-            == "json:igdb_game_profile_source_v1#/platforms"
-        ):
-            fields.add(claim.claim_id)
+    # The localized prose already comes from the verified language receipts.
+    # Only numeric fields and platform labels need deterministic projection.
 
     readings: Row = {k: {} for k in units}
     credits: Row = {lang: {} for lang in LOCALE}
@@ -110,15 +87,15 @@ def common_material(
         rows = {r["unit_id"]: r for r in base["units"]}
         if rows.keys() != units.keys() or len(rows) != len(base["units"]):
             raise ValueError("Different five-stage reading coverage.")
-        typed = base_readings(original, None, lang) if fields else {}
+        typed = localized_fact_fields(original, lang)
         visible = []
         for key, unit in units.items():
             row = rows[key]
             if row["fact_ids"] != unit["support"] + unit["contrary"]:
                 raise ValueError("Saved baseline references differ.")
-            reading = typed[key] if key in fields else row["reading"]
+            reading = typed.get(key, row["reading"])
             readings[key][lang] = reading
-            if key in fields and lang == "en":
+            if key in typed and lang == "en":
                 unit["draft"] = reading
             shown = {**row, "reading": reading}
             label = saved_game_credit.credit(unit, evidence, lang, shown)

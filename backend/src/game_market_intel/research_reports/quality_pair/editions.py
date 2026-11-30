@@ -10,10 +10,9 @@ from pydantic import Field
 from game_market_intel.publication.igdb_metadata import metadata_items
 from game_market_intel.publication.model import from_joint
 from game_market_intel.publication.reader import (
-    METRICS,
+    critic_metric_detail,
     offer_owner,
     offer_text,
-    reader_text,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import (
@@ -84,6 +83,32 @@ def format_wordings(fields: Row, lang: ReportLanguage) -> Row:
     }
 
 
+def localized_fact_fields(
+    original: JointReportExport, language: ReportLanguage | None
+) -> dict[str, str]:
+    """Localize deterministic fields from the cited record without rendering prose."""
+    facts = {f.fact_id: f for f in original.report.structured_facts}
+    rendered = {}
+    for claim in original.report.report_claims:
+        if claim.classification != "observation" or len(claim.fact_ids) != 1:
+            continue
+        fact = facts[claim.fact_ids[0]]
+        text = critic_metric_detail(original, fact, language)
+        if (
+            text is None
+            and fact.stream == "igdb"
+            and claim.statement == fact.statement
+            and fact.locator.removeprefix("/edition_base/")
+            == "json:igdb_game_profile_source_v1#/platforms"
+        ):
+            text = metadata_items(
+                original, fact, language=language, describe_platform_selection=True
+            )
+        if text is not None:
+            rendered[claim.claim_id] = text
+    return rendered
+
+
 def base_readings(
     original: JointReportExport,
     presentation: JointReportPresentation | None,
@@ -108,36 +133,10 @@ def base_readings(
     }
     facts = {f.fact_id: f for f in original.report.structured_facts}
     read = original.model_copy(update={"reader_language": publication.report_language})
+    if not legacy_metric_blocks:
+        visible.update(localized_fact_fields(original, publication.report_language))
     for claim in original.report.report_claims:
         fact = facts[claim.fact_ids[0]]
-        # Old receipt-bound trials read the whole critic summary through every
-        # reference on it. A new reading must match the observation's own field.
-        if (
-            not legacy_metric_blocks
-            and claim.classification == "observation"
-            and len(claim.fact_ids) == 1
-            and fact.stream == "opencritic"
-            and fact.kind == "critic_metric"
-            and fact.locator in METRICS
-        ):
-            visible[claim.claim_id] = reader_text(read, fact)
-        if (
-            not legacy_metric_blocks
-            and claim.classification == "observation"
-            and claim.fact_ids == (fact.fact_id,)
-            and claim.statement == fact.statement
-            and fact.stream == "igdb"
-            and fact.locator.removeprefix("/edition_base/")
-            == "json:igdb_game_profile_source_v1#/platforms"
-        ):
-            selection = metadata_items(
-                read,
-                fact,
-                language=publication.report_language,
-                describe_platform_selection=True,
-            )
-            if selection is not None:
-                visible[claim.claim_id] = selection
         if claim.claim_id in visible:
             continue
         # Some prices are consolidated into a typed offer without a claim block.
