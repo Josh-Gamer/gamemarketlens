@@ -9,7 +9,7 @@ from typing import Any, Literal
 from pydantic import Field, create_model
 
 from ..model_recovery import canonical_sha256
-from . import hollow_repair_manifest, language_final
+from . import hollow_repair_manifest, language_final, passage_vote
 from .content import Row, edition, subset_evidence
 from .core import Answer, Packet, encoded, wire
 from .followup_review import _Closed, _Vote, partition_checked_votes
@@ -25,6 +25,7 @@ def review_packet(
     instruction: str,
     *,
     compact: bool = False,
+    independent_passages: bool = False,
 ) -> tuple[Packet, Row]:
     """Constrain both evidence and duplicate destinations independently for
     each item.
@@ -42,12 +43,20 @@ def review_packet(
         evidence_enum = Enum(  # type: ignore[misc]  # Per-item source IDs.
             f"Refs{index}", {f"r{j}": v for j, v in enumerate(refs)}, type=str
         )
+        choices = options[key]
+        if independent_passages and choices:
+            raise ValueError("Unreviewed passages have no final duplicate locations.")
+        vote_type: type[_Closed] = (
+            language_final.FinalVote if compact else IndividualVote
+        )
+        if independent_passages:
+            vote_type = passage_vote.PassageVote
+        evidence_field = Field(alias="e") if compact or independent_passages else ...
         single: Any = create_model(
             f"Single{index}",
-            __base__=language_final.FinalVote if compact else IndividualVote,
-            evidence_ids=(list[evidence_enum], Field(alias="e") if compact else ...),
+            __base__=vote_type,
+            evidence_ids=(list[evidence_enum], evidence_field),
         )
-        choices = options[key]
         if choices:
             targets = Enum(  # type: ignore[misc]  # Verified duplicate locations.
                 f"Targets{index}", {f"t{j}": v for j, v in enumerate(choices)}, type=str
@@ -100,7 +109,9 @@ def review_packet(
         "testimony as such. "
         "Copy the supplied edition digest. " + instruction
     )
-    if compact:
+    if independent_passages:
+        prompt = passage_vote.INSTRUCTIONS + " " + instruction
+    elif compact:
         prompt += (
             " Use a for action, r for reason, x for a brief explanation, e for "
             "the exact evidence IDs and d only for an offered duplicate target."

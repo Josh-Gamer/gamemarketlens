@@ -100,9 +100,11 @@ def test_cohort_costs_bind_three_originals_and_no_shared_operations() -> None:
         assert tuple(n.language for n in s.nodes[3:]) == LANGUAGES
 
 
+@pytest.mark.parametrize("replay_sc97", [True, False])
 @pytest.mark.parametrize("needs_revision", [True, False])
 def test_three_language_first_pass_only_merges_verified_passages(
     needs_revision: bool,
+    replay_sc97: bool,
 ) -> None:
     original = JointReportExport.model_validate_json(canonical("reader-boundaries"))
     source = {
@@ -154,7 +156,9 @@ def test_three_language_first_pass_only_merges_verified_passages(
         yield Awaiting(sample.previous_review, previous)
         raise AssertionError("A paid predecessor would have been invoked again.")
 
-    flow = cohort_trial.run(sample, shared(), [], original, {"baseline": baseline})
+    flow = cohort_trial.run(
+        sample, shared(), [], original, {"baseline": baseline}, replay_sc97=replay_sc97
+    )
     step = next(flow)
     seen = []
     while True:
@@ -188,7 +192,13 @@ def test_three_language_first_pass_only_merges_verified_passages(
                     action, reason = "revise", "missing_qualification"
                 if index == 4 and key == "profile":
                     action, reason = "omit", "outside_section"
-                if index < 3:
+                if not replay_sc97:
+                    votes[key] = dict(
+                        verdict=f"{action}_{reason}",
+                        x="Checked on its own cited evidence.",
+                        e=u["support"],
+                    )
+                elif index < 3:
                     votes[key] = dict(
                         action=action,
                         reason=reason,

@@ -1,5 +1,7 @@
-"""Source credits shown to both arms of the saved Factorio comparison."""
+"""Source credits for saved passages and their reviewed language editions."""
 
+from game_market_intel.publication.reader import critic_owner
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 
 from .content import Row
@@ -18,6 +20,71 @@ _NAMES = {
         "IsThereAnyDeal 記錄的歷史報價",
     ),
 }
+
+
+def review_credits(
+    original: JointReportExport, units: Row, evidence: Row
+) -> dict[str, tuple[str, str, str]]:
+    """Attribute reviewed passages only through the sources bound to this report."""
+    credits = {}
+    facts = {f.fact_id: f for f in original.report.structured_facts}
+    claims = {c.claim_id: c for c in original.report.report_claims}
+    for key, unit in units.items():
+        refs = unit["support"] + unit["contrary"]
+        if key in claims and len(refs) == 1:
+            ref = refs[0]
+            fact = facts.get(ref)
+            claim = claims[key]
+            if (
+                fact is None
+                or not fact.model_eligible
+                or claim.fact_ids != (ref,)
+                or claim.classification != unit["classification"]
+                or unit["contrary"]
+                or not all(
+                    evidence[ref].get(field) == getattr(fact, field)
+                    for field in ("source_id", "stream", "kind", "locator")
+                )
+            ):
+                continue
+            outlet = critic_owner(original, fact)
+            if outlet and claim.classification != "analysis_inference":
+                name = outlet.outlet_name
+                credits[key] = (
+                    f"{name} review, recorded by OpenCritic",
+                    f"{name} 媒体评价，OpenCritic 收录",
+                    f"{name} 媒體評價，OpenCritic 收錄",
+                )
+        elif key.startswith("f-") and refs:
+            streams = set()
+            for ref in refs:
+                record = evidence[ref]
+                fact = facts.get(record.get("original_fact_id"))
+                if (
+                    fact is None
+                    or not fact.model_eligible
+                    or record.get("subject_id") != "subject-0"
+                    or ref != f"e-0-{fact.fact_id}"
+                    or record.get("source_id") != f"s-0-{fact.source_id}"
+                    or record.get("locator") != fact.locator
+                    or record.get("model_allowed") is not True
+                ):
+                    break
+                streams.add(fact.stream)
+            else:
+                if streams == {"steam_reviews"}:
+                    credits[key] = (
+                        "Analysis based on Steam player feedback",
+                        "依据 Steam 玩家评论的分析",
+                        "依據 Steam 玩家評論的分析",
+                    )
+                elif streams == {"steam_store"}:
+                    credits[key] = (
+                        "Analysis based on the Steam store description",
+                        "依据 Steam 商店介绍的分析",
+                        "依據 Steam 商店介紹的分析",
+                    )
+    return credits
 
 
 def credit(unit: Row, evidence: Row, lang: ReportLanguage, reading: Row) -> str | None:

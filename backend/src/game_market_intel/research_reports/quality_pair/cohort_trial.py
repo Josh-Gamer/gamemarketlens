@@ -4,7 +4,7 @@ import json
 from collections.abc import Generator
 
 from ..joint_report import JointReportExport
-from . import language_final, saved_game_credit
+from . import language_final, passage_vote, saved_game_credit
 from .cohort_manifest import OPENTTD, Sample
 from .content import Row, edition, subset_evidence
 from .core import Answer, encoded, wire
@@ -29,21 +29,32 @@ REVIEW = (
 
 
 def independent(
-    ordinal: int, query: Row, instruction: str, *, compact: bool = False
+    ordinal: int,
+    query: Row,
+    instruction: str,
+    *,
+    compact: bool = False,
+    replay_sc97: bool = False,
 ) -> Flow:
     # No passage has been accepted in this pass yet. Only final_locations can
     # merge it into an equivalent, independently accepted, cited passage.
     options: dict[str, list[str]] = {u["unit_id"]: [] for u in query["units"]}
     packet, material = review_packet(query, options, REVIEW + " " + instruction)
-    if compact:
-        compact_packet, _ = review_packet(
-            query, options, REVIEW + " " + instruction, compact=True
+    if compact or not replay_sc97:
+        ballot, _ = review_packet(
+            query,
+            options,
+            REVIEW + " " + instruction,
+            compact=compact,
+            independent_passages=not replay_sc97,
         )
-        reply = yield from _ask(ordinal, compact_packet)
-        checked = compact_packet.validate(reply.value).model_dump(
-            mode="json", by_alias=True
+        reply = yield from _ask(ordinal, ballot)
+        checked = ballot.validate(reply.value).model_dump(mode="json", by_alias=True)
+        answer = (
+            language_final.expand(checked)
+            if replay_sc97
+            else passage_vote.expand(checked)
         )
-        answer = language_final.expand(checked)
     else:
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
@@ -51,7 +62,12 @@ def independent(
 
 
 def common_material(
-    sample: Sample, original: JointReportExport, old: Row, baselines: Row
+    sample: Sample,
+    original: JointReportExport,
+    old: Row,
+    baselines: Row,
+    *,
+    replay_sc97: bool = False,
 ) -> tuple[Row, Row, Row, Row]:
     """Lift only the shared, receipt-backed passages out of the predecessor packet."""
     units: Row = {}
@@ -82,7 +98,12 @@ def common_material(
 
     readings: Row = {k: {} for k in units}
     credits: Row = {lang: {} for lang in LOCALE}
-    for lang in LOCALE:
+    bound_credits = (
+        {}
+        if replay_sc97
+        else saved_game_credit.review_credits(original, units, evidence)
+    )
+    for index, lang in enumerate(LOCALE):
         base = baselines[lang]
         rows = {r["unit_id"]: r for r in base["units"]}
         if rows.keys() != units.keys() or len(rows) != len(base["units"]):
@@ -98,7 +119,11 @@ def common_material(
             if key in typed and lang == "en":
                 unit["draft"] = reading
             shown = {**row, "reading": reading}
-            label = saved_game_credit.credit(unit, evidence, lang, shown)
+            label = (
+                bound_credits[key][index]
+                if key in bound_credits
+                else saved_game_credit.credit(unit, evidence, lang, shown)
+            )
             if label:
                 credits[lang][key] = label
                 shown["reader_visible_source_credit"] = label
@@ -119,6 +144,8 @@ def run(
     answers: list[Answer],
     original: JointReportExport,
     editions: Row,
+    *,
+    replay_sc97: bool = False,
 ) -> Flow:
     try:
         step = next(previous)
@@ -134,13 +161,13 @@ def run(
         old = json.loads(step.packet.wire["input"])
         parent = step.packet.fingerprint
         units, readings, credits, evidence = common_material(
-            sample, original, old, editions["baseline"]
+            sample, original, old, editions["baseline"], replay_sc97=replay_sc97
         )
     finally:
         previous.close()
     first = decision_input(sample.title, parent, list(units.values()), evidence)
     votes, invalid = yield from independent(
-        sample.start, first, "Review the original content."
+        sample.start, first, "Review the original content.", replay_sc97=replay_sc97
     )
     proof: Row = {
         "first_review": {"decisions": votes, "errors": invalid},
@@ -211,7 +238,10 @@ def run(
             sample.title, repair["edition_sha256"], changed, evidence
         )
         reviewed, errors = yield from independent(
-            sample.start + 2, check, "Independently check all three revised readings."
+            sample.start + 2,
+            check,
+            "Independently check all three revised readings.",
+            replay_sc97=replay_sc97,
         )
         proof["independent_review"] = {"decisions": reviewed, "errors": errors}
         excluded.update(errors)
@@ -249,7 +279,11 @@ def run(
                 sample.title, first["edition_sha256"], possible, evidence
             )
             decisions, final_errors = yield from independent(
-                idx, query, f"Review the actual {lang} wording.", compact=True
+                idx,
+                query,
+                f"Review the actual {lang} wording.",
+                compact=True,
+                replay_sc97=replay_sc97,
             )
         result = final_locations(
             units, localized, decisions, {**omissions, **final_errors}

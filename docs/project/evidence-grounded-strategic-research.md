@@ -6458,7 +6458,35 @@ operations, skipped two, and reconciled the account, shared and daily books.
 Duplicate confirmations and settlements and claims from another owner were
 checked. An unresolved reservation blocked the next game's claim. The stored
 first-pass locations are matched to the final body before counting a merge.
-These checks precede the real comparison.
+On November 30 all three games used the conditional revision and review. The
+18 distinct responses settled once for USD 0.056606625. A separate read after
+the first closure read timed out verified all cases closed and zero active
+study risk. Dispatch-to-settlement durations below sum the six new operations
+per game, including polling. The 11 shared receipts are counted once.
+
+| Game | First readable items (en / zh-CN / zh-TW) | Safe duplicate groups | Target player comments retained | New cost USD | Seconds |
+| --- | --- | --- | --- | ---: | ---: |
+| OpenTTD | 21 / 18 / 18 of 28 | 7 / 7 / 6 of 7 | 3 / 3 / 3 of 3 | 0.016287800 | 236.60 |
+| Factorio | 24 / 25 / 25 of 40 | 6 / 6 / 6 of 7 | 6 / 6 / 6 of 6 | 0.021946925 | 331.81 |
+| Stardew Valley | 13 / 14 / 15 of 29 | 7 / 6 / 7 of 8 | 3 / 5 / 5 of 6 | 0.018371900 | 353.75 |
+
+OpenTTD's Traditional Chinese edition lost the airport comment in both
+locations. Factorio's three editions omitted sourced critic passages after
+receiving generic OpenCritic credits. Stardew Valley's language finals
+returned the commercial finding because copies sold and average playtime
+needed distinct attribution and units. An English translation also assigned a
+gender absent from a player's original wording. These first-pass omissions
+remain in the study record. Production continues to use five stages.
+
+The successor comparison builds critic credits from the outlet on each
+original cited review. It labels a strategic finding based on Steam feedback
+or a store description only when all cited roles bind to that source family.
+Each passage receives one combined disposition and reason. Evidence IDs remain
+constrained to that passage, acceptance requires checking all citations, and
+merging requires an independently accepted equivalent in the final language.
+Closed SC97 requests use their original schema and credits for receipt replay.
+The successor has offline regression coverage. Its effect on model decisions
+and the final three-language readings still needs verification.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

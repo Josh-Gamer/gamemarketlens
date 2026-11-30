@@ -170,4 +170,7 @@ def resume(
         for node, row in zip(sample.shared, prior.parents, strict=True)
     ]
     authorize()
-    return cohort_trial.run(sample, previous, answers, original, editions)
+    # The closed SC97 manifest binds its original request hashes and reader credits.
+    return cohort_trial.run(
+        sample, previous, answers, original, editions, replay_sc97=True
+    )
