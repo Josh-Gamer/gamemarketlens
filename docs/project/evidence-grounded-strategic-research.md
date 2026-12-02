@@ -6474,9 +6474,17 @@ OpenTTD's Traditional Chinese edition lost the airport comment in both
 locations. Factorio's three editions omitted sourced critic passages after
 receiving generic OpenCritic credits. Stardew Valley's language finals
 returned the commercial finding because copies sold and average playtime
-needed distinct attribution and units. An English translation also assigned a
-gender absent from a player's original wording. These first-pass omissions
-remain in the study record. Production continues to use five stages.
+needed distinct attribution and units. English final 88 returned a player's account
+on the grounds that the source did not specify the friend's gender. Reopening the
+saved Steam evidence showed the Chinese pronoun for “she” and the same pronoun in
+the English translation. The review was mistaken. Another English return concerned
+an ambiguous insult in a complaint about crashes and multiplayer lag. The player's
+own experience is supported without translating the insult. A third reviewer's
+claim about mod usage can be presented as that person's impression. The archived
+reader locations record its exclusion in all three languages but omit the stage
+that first returned it. These five reader omissions have a separate editorial
+replay. The original model decisions and first-pass counts are preserved.
+Production continues to use five stages.
 
 The successor comparison builds critic credits from the outlet on each
 original cited review. It labels a strategic finding based on Steam feedback

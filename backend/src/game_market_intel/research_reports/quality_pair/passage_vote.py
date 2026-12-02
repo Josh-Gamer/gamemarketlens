@@ -38,7 +38,14 @@ INSTRUCTIONS = (
     "equivalent passages after the language review. Give one verdict, a short "
     "specific explanation (x), and the evidence IDs checked (e). An acceptance "
     "requires checking all support and counterevidence. Distinguish a fixable issue "
-    "from a reason the evidence cannot support the passage. Copy the edition digest."
+    "from a reason the evidence cannot support the passage. For a Steam translation, "
+    "check the disputed words against the cited review's statement. In particular, "
+    "verify the referent of a pronoun or insult there and identify the relevant "
+    "wording before requesting a change. An attributed opinion can be supported "
+    "even when the player's claim about other players is unverified. If the passage "
+    "presents that claim as a population statistic, request an attributed paraphrase "
+    "that preserves the complaint without treating the estimate as measured. "
+    "Copy the edition digest."
 )
 
 

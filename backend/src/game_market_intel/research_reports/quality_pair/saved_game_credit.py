@@ -6,6 +6,12 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 
 from .content import Row
 
+PARAPHRASE_CREDIT: dict[ReportLanguage, str] = {
+    "en": "Paraphrase of one Steam player's comment",
+    "zh-CN": "转述一位 Steam 玩家的评论",
+    "zh-TW": "轉述一位 Steam 玩家的評論",
+}
+
 _NAMES = {
     "igdb": ("IGDB catalogue", "IGDB 档案", "IGDB 資料"),
     "opencritic": (
@@ -87,7 +93,15 @@ def review_credits(
     return credits
 
 
-def credit(unit: Row, evidence: Row, lang: ReportLanguage, reading: Row) -> str | None:
+def credit(
+    unit: Row,
+    evidence: Row,
+    lang: ReportLanguage,
+    reading: Row,
+    *,
+    use_source_statement: bool = False,
+    paraphrased: bool = False,
+) -> str | None:
     if (
         not unit["unit_id"].startswith("claim-")
         or len(unit["support"]) != 1
@@ -107,15 +121,22 @@ def credit(unit: Row, evidence: Row, lang: ReportLanguage, reading: Row) -> str 
         "一位 Steam 玩家的評論",
     )[index]
     display = reading["reading"]
-    if not isinstance(display, str) or not isinstance(reading["original"], str):
+    original = record.get("statement") if use_source_statement else reading["original"]
+    if paraphrased and display != original:
+        speaker = PARAPHRASE_CREDIT[lang]
+    if not isinstance(display, str) or not isinstance(original, str):
         return speaker
     source = {"english": "en", "schinese": "zh-CN"}.get(record.get("language"))
-    original_has_han = any("\u3400" <= char <= "\u9fff" for char in reading["original"])
+    original_has_han = any("\u3400" <= char <= "\u9fff" for char in original)
     if source and original_has_han != (source == "zh-CN"):
         return speaker
-    if source == lang and display == reading["original"]:
+    if source == lang and display == original:
         return speaker + (" · original wording", " · 原文", " · 原文")[index]
-    if source and source != lang and display != reading["original"]:
+    if use_source_statement:
+        display_has_han = any("\u3400" <= char <= "\u9fff" for char in display)
+        if display_has_han != (lang != "en"):
+            return speaker
+    if source and source != lang and display != original:
         labels = (
             ("translated from English", "译自英文", "譯自英文")
             if source == "en"

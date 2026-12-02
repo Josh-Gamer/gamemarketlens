@@ -122,7 +122,9 @@ def common_material(
             label = (
                 bound_credits[key][index]
                 if key in bound_credits
-                else saved_game_credit.credit(unit, evidence, lang, shown)
+                else saved_game_credit.credit(
+                    unit, evidence, lang, shown, use_source_statement=not replay_sc97
+                )
             )
             if label:
                 credits[lang][key] = label
@@ -219,20 +221,26 @@ def run(
             labels = dict(unit["source_credits"])
             if unit["classification"] == "quotation" and len(unit["support"]) == 1:
                 fact = evidence[unit["support"][0]]
-                for lang, label in zip(
-                    LOCALE,
-                    (
-                        "Paraphrase of one Steam player's comment",
-                        "转述一位 Steam 玩家的评论",
-                        "轉述一位 Steam 玩家的評論",
-                    ),
-                    strict=True,
-                ):
+                for lang in LOCALE:
+                    wording = revised[key][lang]
                     if (
-                        fact["stream"] == "steam_reviews"
-                        and revised[key][lang] != readings[key][lang]
+                        fact["stream"] != "steam_reviews"
+                        or wording == readings[key][lang]
                     ):
-                        labels[lang] = label
+                        continue
+                    if replay_sc97:
+                        labels[lang] = saved_game_credit.PARAPHRASE_CREDIT[lang]
+                    else:
+                        label = saved_game_credit.credit(
+                            unit,
+                            evidence,
+                            lang,
+                            {"reading": wording},
+                            use_source_statement=True,
+                            paraphrased=True,
+                        )
+                        if label:
+                            labels[lang] = label
             changed.append({**unit, "draft": revised[key], "source_credits": labels})
         check = decision_input(
             sample.title, repair["edition_sha256"], changed, evidence

@@ -13,8 +13,38 @@ from game_market_intel.research_reports.quality_pair.followup_review import (
     partition_checked_votes,
 )
 from game_market_intel.research_reports.quality_pair.saved_game_credit import (
+    credit,
     review_credits,
 )
+
+
+@pytest.mark.parametrize(
+    ("source_wording", "language", "display"),
+    [
+        ("My friend got disconnected.", "schinese", "One player reports a disconnect."),
+        ("朋友掉线了。", "schinese", "朋友掉線了。"),
+        ("朋友掉线了。", None, "One player reports a disconnect."),
+    ],
+)
+def test_uncertain_original_or_reader_language_preserves_individual_attribution(
+    source_wording: str, language: str | None, display: str
+) -> None:
+    unit = dict(
+        unit_id="claim-feedback",
+        classification="quotation",
+        support=["fact-a"],
+        contrary=[],
+    )
+    evidence = {
+        "fact-a": dict(
+            stream="steam_reviews", statement=source_wording, language=language
+        )
+    }
+    reading = dict(original="朋友掉线了。", reading=display)
+    label = credit(
+        unit, evidence, "en", reading, use_source_statement=True, paraphrased=True
+    )
+    assert label == "Paraphrase of one Steam player's comment"
 
 
 @pytest.mark.parametrize("compact", [False, True])

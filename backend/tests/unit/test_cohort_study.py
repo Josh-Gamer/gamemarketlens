@@ -107,9 +107,24 @@ def test_three_language_first_pass_only_merges_verified_passages(
     replay_sc97: bool,
 ) -> None:
     original = JointReportExport.model_validate_json(canonical("reader-boundaries"))
+    steam_wording = "我和朋友联机时会卡顿。她也遇到过。"
+    baseline_wording = {
+        "en": "Playing online with my friend, I get lag. She does too.",
+        "zh-CN": steam_wording,
+        "zh-TW": "我和朋友連線時會卡頓。她也遇到過。",
+    }
+    revised_wording = {
+        "en": "One player says they and their friend experienced lag together online.",
+        "zh-CN": "一位玩家表示，自己与朋友联机时都遇到了卡顿。",
+        "zh-TW": "一位玩家表示，自己與朋友連線時都遇到了卡頓。",
+    }
     source = {
         "fact-a": {"stream": "igdb"},
-        "fact-b": {"stream": "steam_reviews", "language": "english"},
+        "fact-b": {
+            "stream": "steam_reviews",
+            "language": "schinese",
+            "statement": steam_wording,
+        },
     }
     common = dict(
         classification="observation",
@@ -127,7 +142,7 @@ def test_three_language_first_pass_only_merges_verified_passages(
             unit_id="claim-unique",
             classification="quotation",
             section="player_feedback_themes",
-            draft="One player's reading.",
+            draft=steam_wording,
             support=["fact-b"],
         ),
     ]
@@ -139,9 +154,13 @@ def test_three_language_first_pass_only_merges_verified_passages(
             units=[
                 dict(
                     unit_id=u["unit_id"],
-                    original=u["draft"],
+                    original=baseline_wording["en"]
+                    if u["unit_id"] == "claim-unique"
+                    else u["draft"],
                     fact_ids=u["support"],
-                    reading=u["draft"],
+                    reading=baseline_wording[lang]
+                    if u["unit_id"] == "claim-unique"
+                    else u["draft"],
                 )
                 for u in units
             ],
@@ -174,10 +193,7 @@ def test_three_language_first_pass_only_merges_verified_passages(
                     edits=[
                         dict(
                             field="text",
-                            readings={
-                                lang: "One player describes this experience."
-                                for lang in LANGUAGES
-                            },
+                            readings=revised_wording,
                         )
                     ],
                 )
@@ -185,8 +201,14 @@ def test_three_language_first_pass_only_merges_verified_passages(
         else:
             votes = {}
             for u in material["units"]:
-                assert u["eligible_duplicate_locations"] == []
                 key = u["unit_id"]
+                expected_ref = "fact-b" if key == "claim-unique" else "fact-a"
+                assert u["evidence"] == {expected_ref: source[expected_ref]}
+                assert u["eligible_duplicate_locations"] == []
+                if key == "claim-unique" and index >= 3:
+                    lang = LANGUAGES[index - 3]
+                    wordings = revised_wording if needs_revision else baseline_wording
+                    assert u["draft"] == wordings[lang]
                 action, reason = "accept", "supported"
                 if needs_revision and index == 0 and key == "claim-unique":
                     action, reason = "revise", "missing_qualification"
@@ -235,18 +257,25 @@ def test_three_language_first_pass_only_merges_verified_passages(
             "reader_visible_source_credit"
         ]
         if needs_revision:
-            assert (
-                credit
-                == {
-                    "en": "Paraphrase of one Steam player's comment",
-                    "zh-CN": "转述一位 Steam 玩家的评论",
-                    "zh-TW": "轉述一位 Steam 玩家的評論",
-                }[lang]
-            )
-        elif lang == "en":
-            assert credit.endswith("original wording")
+            expected_credit = {
+                "en": "Paraphrase of one Steam player's comment",
+                "zh-CN": "转述一位 Steam 玩家的评论",
+                "zh-TW": "轉述一位 Steam 玩家的評論",
+            }[lang]
+        else:
+            expected_credit = {
+                "en": "One Steam player's comment",
+                "zh-CN": "一位 Steam 玩家的评论",
+                "zh-TW": "一位 Steam 玩家的評論",
+            }[lang]
+        if not replay_sc97:
+            if lang == "en":
+                expected_credit += " · translated from Simplified Chinese"
+            elif lang == "zh-TW":
+                expected_credit += " · 譯自簡體中文"
+            elif not needs_revision:
+                expected_credit += " · 原文"
+        assert credit == expected_credit
         assert editions["candidate"][lang]["claim-unique"]["draft"] == (
-            "One player describes this experience."
-            if needs_revision
-            else "One player's reading."
+            revised_wording[lang] if needs_revision else baseline_wording[lang]
         )
