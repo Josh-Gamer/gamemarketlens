@@ -6479,11 +6479,20 @@ on the grounds that the source did not specify the friend's gender. Reopening th
 saved Steam evidence showed the Chinese pronoun for “she” and the same pronoun in
 the English translation. The review was mistaken. Another English return concerned
 an ambiguous insult in a complaint about crashes and multiplayer lag. The player's
-own experience is supported without translating the insult. A third reviewer's
-claim about mod usage can be presented as that person's impression. The archived
-reader locations record its exclusion in all three languages but omit the stage
-that first returned it. These five reader omissions have a separate editorial
-replay. The original model decisions and first-pass counts are preserved.
+own experience is supported without translating the insult. In response 85 the
+content reviewer requested a revision of the mod-use passage. The cited Steam
+comment supported one player's impression, while the reported percentage had
+no independent support. The reviewer chose `revise` and `unsupported`. The
+revision step selected only three other reasons, so the passage never reached
+independent review 87 or any language final. Both archived responses were
+matched to their original operations. The five language-specific omissions
+have a separate editorial replay with their original citations.
+
+In the successor comparison this combination can enter the existing revision
+step once when it binds to one model-eligible Steam quotation from the saved
+report. Independent review must accept the revised wording before each
+language final can consider it. The original decisions, fees and first-pass
+counts are preserved.
 Production continues to use five stages.
 
 The successor comparison builds critic credits from the outlet on each
