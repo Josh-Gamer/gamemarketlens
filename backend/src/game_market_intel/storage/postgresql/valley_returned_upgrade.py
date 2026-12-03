@@ -12,17 +12,27 @@ from game_market_intel.research_reports.quality_pair import (
 from game_market_intel.research_reports.quality_pair import (
     valley_review_manifest as saved,
 )
-
-from . import valley_quote_review_catalog as prior
-from .administration_upgrade import PASSWORD_HELPERS, QUIESCENT
-from .cohort_study_upgrade import original
-from .model_capacity_upgrade import QUEUE_QUIESCENT
-from .postreview_upgrade import CLAIM, CONTROL, RECEIPT
-from .private_research_upgrade import replace_once
-from .product_queue_upgrade import PRODUCTS_QUIESCENT
-from .source_schedule_upgrade import body
-from .strategy_timing_upgrade import BOUND_WORK
-from .valley_quote_review_upgrade import _replace_count
+from game_market_intel.storage.postgresql import valley_quote_review_catalog as prior
+from game_market_intel.storage.postgresql.administration_upgrade import (
+    PASSWORD_HELPERS,
+    QUIESCENT,
+)
+from game_market_intel.storage.postgresql.cohort_study_upgrade import original
+from game_market_intel.storage.postgresql.model_capacity_upgrade import QUEUE_QUIESCENT
+from game_market_intel.storage.postgresql.postreview_upgrade import (
+    CLAIM,
+    CONTROL,
+    RECEIPT,
+)
+from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.product_queue_upgrade import (
+    PRODUCTS_QUIESCENT,
+)
+from game_market_intel.storage.postgresql.source_schedule_upgrade import body
+from game_market_intel.storage.postgresql.strategy_timing_upgrade import BOUND_WORK
+from game_market_intel.storage.postgresql.valley_quote_review_upgrade import (
+    _replace_count,
+)
 
 CONTRACT = "gml-security-v102-returned-steam-readings"
 EDGES = {106: (107,), 107: (108, 110), 108: (110,)}
