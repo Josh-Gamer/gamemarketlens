@@ -27,7 +27,10 @@ from game_market_intel.publication.engine import PdfEngine
 from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.publication.study_reading import as_publication, project_reading
 from game_market_intel.research_reports.joint_report import JointReportExport
-from game_market_intel.research_reports.quality_pair import saved_manifest
+from game_market_intel.research_reports.quality_pair import (
+    saved_manifest,
+    valley_review_manifest,
+)
 from game_market_intel.research_reports.quality_pair.content import (
     Row,
 )
@@ -302,9 +305,123 @@ def test_closed_read_request(extra: Row) -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("arm", "language", "digest"),
+    [
+        ("candidate", "zh-CN", None),
+        ("baseline", "en", None),
+        ("baseline", "zh-TW", None),
+        ("baseline", "zh-CN", "0" * 64),
+    ],
+)
+def test_redelivery_rejects_other_editions(
+    arm: str, language: str, digest: str | None
+) -> None:
+    data = {
+        "view": "pdf" if digest else "reading",
+        "redelivery": True,
+        "language": language,
+        "arm": arm,
+    }
+    if digest:
+        data["edition_sha256"] = digest
+    with pytest.raises(ValidationError):
+        delivery.ReadingCommand.model_validate(data)
+
+
+def test_redelivery_serves_the_digest_of_the_interrupted_download(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from unittest.mock import Mock
+
+    original, materialized = material()
+    owner = UUID(int=1)
+    digest = hashlib.sha256(materialized.canonical).hexdigest()
+    expected = project_reading(
+        original,
+        digest,
+        "baseline",
+        "zh-CN",
+        materialized.editions,
+        materialized.proof,
+        materialized.units,
+        materialized.evidence,
+    )
+    monkeypatch.setattr(delivery, "REPORT_ID", original.report.report_id)
+    monkeypatch.setattr(saved_manifest, "ORIGINAL", digest)
+    monkeypatch.setattr(
+        valley_review_manifest, "REDELIVERY_EDITION", expected.edition_sha256
+    )
+    service = Mock()
+    service.valley_reader.redeliver.return_value = materialized
+    service.valley_reader.redelivery_deadline.return_value = datetime.now(
+        UTC
+    ) + timedelta(minutes=30)
+    runtime = SimpleNamespace(pdf=PdfEngine(), pdf_clock=lambda: NOW)
+    monkeypatch.setattr(
+        runtime.pdf, "render", lambda pub, *a, **kw: render_pdf(pub, AssetBundle())
+    )
+
+    def send(view: str) -> Any:
+        command = delivery.ReadingCommand.model_validate(
+            {
+                "view": view,
+                "redelivery": True,
+                "arm": "baseline",
+                "language": "zh-CN",
+                **(
+                    {"edition_sha256": expected.edition_sha256} if view == "pdf" else {}
+                ),
+            }
+        )
+        return delivery.study_reading(
+            cast(Any, runtime),
+            service,
+            owner,
+            command,
+            lambda: None,
+            Event(),
+            session_deadline=datetime.now(UTC) + timedelta(hours=1),
+        )
+
+    web = send("reading")
+    assert json.loads(web.body)["data"] == expected.model_dump(mode="json")
+    with runtime.pdf.lease(Event()):
+        assert send("pdf").status_code == 409
+    assert service.valley_reader.redeliver.call_count == 1
+    pdf = send("pdf")
+    assert (
+        pdf.headers["X-GML-Reviewed-Edition"]
+        == web.headers["X-GML-Reviewed-Edition"]
+        == expected.edition_sha256
+    )
+    path = tmp_path / "redelivered.pdf"
+    path.write_bytes(pdf.body)
+    assert path.stat().st_size == int(pdf.headers["Content-Length"])
+    doc = PdfReader(path, strict=True)
+    assert "关于节奏的评论。" in "".join(
+        "".join(page.extract_text().split()) for page in doc.pages
+    )
+    assert [
+        c.kwargs["pdf"] for c in service.valley_reader.redeliver.call_args_list
+    ] == [False, True]
+    service.read_valley_editions.assert_not_called()
+    service.claim_valley_pdf.assert_not_called()
+    service.valley_reader.redelivery_deadline.side_effect = (
+        SessionAuthorizationRequired()
+    )
+    with pytest.raises(SessionAuthorizationRequired):
+        send("pdf")
+    service.valley_reader.redelivery_deadline.side_effect = None
+    monkeypatch.setattr(valley_review_manifest, "REDELIVERY_EDITION", "a" * 64)
+    with pytest.raises(ValueError, match="differs from the original"):
+        send("reading")
+
+
 def test_wrong_account_cannot_enter_reader_or_execution(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # An unrelated user cannot enter either reading path.
     actor = SimpleNamespace(user_id=UUID(int=4))
     monkeypatch.setattr(route, "authorize_strategy", lambda *a, **k: actor)
 

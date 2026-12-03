@@ -46,6 +46,7 @@ class BffStrategyRuntime:
     reviewed_reading: bool = False
     cohort_study: bool = False
     valley_review: bool = False
+    valley_redelivery: bool = False
 
     def execute(
         self,

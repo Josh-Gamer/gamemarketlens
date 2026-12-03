@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v98-valley-review":
+    if profile == "gml-security-v99-valley-redelivery":
+        from game_market_intel.storage.postgresql import valley_redelivery_catalog
+
+        valley_redelivery_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v98-valley-review":
         from game_market_intel.storage.postgresql import (
             valley_review_catalog,
         )

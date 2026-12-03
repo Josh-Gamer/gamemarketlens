@@ -4,6 +4,7 @@ import json
 from collections.abc import Generator
 
 from ..joint_report import JointReportExport
+from ..report_language import ReportLanguage
 from . import cohort_estimates, language_final, passage_vote, saved_game_credit
 from .cohort_manifest import OPENTTD, VALLEY, Sample
 from .content import Row, edition, subset_evidence
@@ -69,8 +70,9 @@ def common_material(
     baselines: Row,
     *,
     replay_sc97: bool = False,
+    languages: tuple[ReportLanguage, ...] = tuple(LOCALE),
 ) -> tuple[Row, Row, Row, Row]:
-    """Lift only the shared, receipt-backed passages out of the predecessor packet."""
+    """Project the selected baseline languages from their checked receipt material."""
     units: Row = {}
     evidence: Row = {}
     for row in old["units"]:
@@ -104,7 +106,8 @@ def common_material(
         if replay_sc97
         else saved_game_credit.review_credits(original, units, evidence)
     )
-    for index, lang in enumerate(LOCALE):
+    for lang in languages:
+        index = tuple(LOCALE).index(lang)
         base = baselines[lang]
         rows = {r["unit_id"]: r for r in base["units"]}
         if rows.keys() != units.keys() or len(rows) != len(base["units"]):

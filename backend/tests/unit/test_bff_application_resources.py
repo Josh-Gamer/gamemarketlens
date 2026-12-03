@@ -187,6 +187,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v96-reviewed-reading", True),
         ("gml-security-v97-cohort-study", True),
         ("gml-security-v98-valley-review", True),
+        ("gml-security-v99-valley-redelivery", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -205,6 +206,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "reviewed_reading",
         "cohort_study",
         "valley_review",
+        "valley_redelivery",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -225,6 +227,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v96-reviewed-reading",
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
+                    "gml-security-v99-valley-redelivery",
                 )
             )
             assert runtime.strategy.traditional_repair is (
@@ -234,6 +237,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v96-reviewed-reading",
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
+                    "gml-security-v99-valley-redelivery",
                 )
             )
             assert runtime.strategy.reviewed_reading is (
@@ -242,14 +246,26 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v96-reviewed-reading",
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
+                    "gml-security-v99-valley-redelivery",
                 )
             )
             assert runtime.strategy.cohort_study is (
                 profile
-                in {"gml-security-v97-cohort-study", "gml-security-v98-valley-review"}
+                in {
+                    "gml-security-v97-cohort-study",
+                    "gml-security-v98-valley-review",
+                    "gml-security-v99-valley-redelivery",
+                }
             )
             assert runtime.strategy.valley_review is (
-                profile == "gml-security-v98-valley-review"
+                profile
+                in {
+                    "gml-security-v98-valley-review",
+                    "gml-security-v99-valley-redelivery",
+                }
+            )
+            assert runtime.strategy.valley_redelivery is (
+                profile == "gml-security-v99-valley-redelivery"
             )
 
     asyncio.run(check())

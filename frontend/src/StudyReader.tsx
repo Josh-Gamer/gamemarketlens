@@ -7,7 +7,7 @@ import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { UiLanguageScope, UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
-import { isReportLanguage, type StudyArm } from "./reportLanguageSelection";
+import { isReportLanguage, STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
 import { ReportTime } from "./presentation/ReportTime";
 import { useReportDownload } from "./reportWorkflow";
 import { type StudyReading, studyReadingGuard } from "./studyReading";
@@ -48,7 +48,30 @@ export default function StudyReader({ account }: { account: AccountSession }) {
   </section>;
 }
 
-function ReadEdition({ account, language, arm }: { account: AccountSession; language: ReportLanguage; arm: StudyArm }) {
+const redeliveryCopy = {
+  en: { title: "Simplified Chinese five-stage PDF", open: "Open for download", preparing: "Downloading the PDF. Keep this page open.",
+    failed: "The file could not be delivered.", requested: "Download requested. Check your browser’s downloads to confirm it was saved." },
+  "zh-CN": { title: "简体中文五阶段 PDF", open: "打开并准备下载", preparing: "正在下载 PDF，请保持本页打开。",
+    failed: "本次未能交付文件。", requested: "已请求下载，请在浏览器下载列表中确认文件已保存。" },
+  "zh-TW": { title: "簡體中文五階段 PDF", open: "開啟並準備下載", preparing: "正在下載 PDF，請保持本頁開啟。",
+    failed: "這次未能交付檔案。", requested: "已請求下載，請在瀏覽器下載清單中確認檔案已儲存。" },
+} as const;
+
+export function StudyRedelivery({ account }: { account: AccountSession }) {
+  const language = useWebsiteLanguage(), t = redeliveryCopy[language];
+  const [opened, setOpened] = useState(false);
+  return <section aria-label={t.title}>
+    <h3>{t.title}</h3>
+    {!opened && <Button onClick={() => setOpened(true)}>{t.open}</Button>}
+    <UiLanguageScope language="zh-CN">
+      <ReadEdition account={account} language="zh-CN" arm="baseline" redelivery active={opened} />
+    </UiLanguageScope>
+  </section>;
+}
+
+function ReadEdition({ account, language, arm, redelivery = false, active = true }: {
+  account: AccountSession; language: ReportLanguage; arm: StudyArm; redelivery?: boolean; active?: boolean;
+}) {
   const t = copy[language];
   const [reading, setReading] = useState<{ body: StudyReading; expiry: StudyReadingExpiry } | "expired" | null>();
   const expiredNotice = useRef<HTMLParagraphElement>(null);
@@ -75,6 +98,7 @@ function ReadEdition({ account, language, arm }: { account: AccountSession; lang
   }, [reading]);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (!active) return;
     const controller = new AbortController();
     const unregister = account.cleanupOnInvalidation(() => { controller.abort(); setReading(undefined); });
     async function load() {
@@ -83,33 +107,38 @@ function ReadEdition({ account, language, arm }: { account: AccountSession; lang
         const permit = account.lease();
         const reply = await account.transport.request("studyReading",
           envelopeGuard(studyReadingGuard(arm, language), HISTORY_ERRORS), permit,
-          { body: { view: "reading", arm, language }, signal: controller.signal });
+          { body: { view: "reading", arm, language, ...(redelivery ? { redelivery: true } : {}) }, signal: controller.signal });
         if (controller.signal.aborted || !permit.current()) return;
         account.observeFailure(reply, permit);
-        if (permit.current()) setReading(reply.ok && reply.readingExpiry
-          ? remaining(reply.readingExpiry) > 0 ? { body: reply.data, expiry: reply.readingExpiry } : "expired"
-          : null);
+        if (permit.current()) {
+          if (!reply.ok || !reply.readingExpiry || (redelivery && reply.data.edition_sha256 !== STUDY_REDELIVERY_DIGEST)) setReading(null);
+          else setReading(remaining(reply.readingExpiry) > 0 ? { body: reply.data, expiry: reply.readingExpiry } : "expired");
+        }
       } catch { if (!controller.signal.aborted) setReading(null); }
     }
     void load();
     return () => { controller.abort(); unregister(); };
-  }, [account, language, arm, attempt]);
+  }, [account, language, arm, attempt, active, redelivery]);
+  if (!active) return null;
   if (reading === "expired" || (reading && remaining(reading.expiry) <= 0)) {
     const text = { en: "The reading window has ended.", "zh-CN": "本次阅读时间已结束。", "zh-TW": "本次閱讀時間已結束。" };
     return <p lang={language} role="status" ref={expiredNotice} tabIndex={-1}>{text[language]}</p>;
   }
   if (!reading) return <div lang={language}>
     <p role="status">{reading === null ? t.unavailable : t.loading}</p>
-    {reading === null && <Button onClick={() => setAttempt(i => i + 1)}>{t.retry}</Button>}</div>;
-  return <Passages reading={reading.body} expiry={reading.expiry} />;
+    {reading === null && !redelivery && <Button onClick={() => setAttempt(i => i + 1)}>{t.retry}</Button>}</div>;
+  return <Passages reading={reading.body} expiry={reading.expiry} redelivery={redelivery} />;
 }
 
 function remaining(expiry: StudyReadingExpiry) {
   return Math.min(expiry.utcMs - Date.now(), expiry.monotonicMs - performance.now());
 }
 
-function Passages({ reading, expiry }: { reading: StudyReading; expiry: StudyReadingExpiry }) {
+function Passages({ reading, expiry, redelivery }: { reading: StudyReading; expiry: StudyReadingExpiry; redelivery: boolean }) {
   const { language, arm } = reading, t = copy[language];
+  const siteLanguage = useWebsiteLanguage(), deliveryCopy = redeliveryCopy[siteLanguage];
+  const [delivery, setDelivery] = useState<"ready" | "preparing" | "requested" | "failed">("ready");
+  const sent = useRef(false);
   const title = useRef<HTMLHeadingElement>(null), evidenceTitle = useRef<HTMLHeadingElement>(null);
   const [selection, setSelection] = useState<{ key: string; origin: HTMLButtonElement }>();
   const evidence = reading.evidence.find(s => s.key === selection?.key);
@@ -125,11 +154,18 @@ function Passages({ reading, expiry }: { reading: StudyReading; expiry: StudyRea
   }
   return <Card component="article" className={styles.result} lang={language} aria-labelledby="study-reading-title">
     <h2 ref={title} tabIndex={-1} id="study-reading-title">{reading.game_title} · {t[arm]}</h2>
-    <Button disabled={download.busy} onClick={() => {
-      void download.start("pdf", "GameMarketLens-" + reading.report_id + ".pdf", "", undefined,
-        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256 });
+    <Button disabled={download.busy || (redelivery && delivery !== "ready")} onClick={async () => {
+      if (redelivery) {
+        if (sent.current) return;
+        sent.current = true;
+        setDelivery("preparing");
+      }
+      const requested = await download.start("pdf", "GameMarketLens-" + reading.report_id + ".pdf", "", undefined,
+        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256, ...(redelivery ? { redelivery: true } : {}) });
+      if (redelivery) setDelivery(requested ? "requested" : "failed");
     }}>{t.pdf}</Button>
-    {download.note && <p role="status"><UiText text={download.note} /></p>}
+    {redelivery && delivery !== "ready" && <p role="status" lang={siteLanguage}>{deliveryCopy[delivery]}</p>}
+    {!redelivery && download.note && <p role="status"><UiText text={download.note} /></p>}
     {reading.sections.filter(s => s.paragraphs.length).map(section =>
       <section key={section.key} className={styles.section} data-study-section={section.key}>
         <h3>{section.title}</h3>{section.paragraphs.map(p => <article key={p.unit_id} data-study-paragraph={p.unit_id}>

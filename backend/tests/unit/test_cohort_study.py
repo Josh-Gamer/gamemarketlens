@@ -75,9 +75,13 @@ def test_mixed_language_original_localizes_only_cited_fields_in_reused_editions(
         )
         for lang in LANGUAGES
     }
-    _, readings, _, _ = cohort_trial.common_material(
-        sample, original, {"subject": sample.title, "units": items}, base
+    simplified = {"zh-CN": base["zh-CN"]}
+    material = {"subject": sample.title, "units": items}
+    _, readings, _, _ = cohort_trial.common_material(sample, original, material, base)
+    cohort_trial.common_material(
+        sample, original, material, simplified, languages=("zh-CN",)
     )
+    assert simplified == {"zh-CN": base["zh-CN"]}
     for lang in LOCALE:
         assert not original_has_language(original, lang)
         for row in base[lang]["units"]:

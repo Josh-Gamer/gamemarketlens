@@ -10,6 +10,9 @@ from .saved_estimate import REFERENCES
 SAMPLE = replace(VALLEY, start=94)
 NODES = SAMPLE.nodes
 MAXIMUM_NANO_USD = 1_449_048_000
+# Digest recorded by the completed baseline zh-CN PDF claim.
+REDELIVERY_EDITION = "73854ae952ddaaad1f8732da6926996f86bdf5b533fedea27bd0cab2a3732ac0"
+
 ROOT = canonical_sha256(
     {
         "rules": "valley_independent_passages_and_scoped_estimates_v1",

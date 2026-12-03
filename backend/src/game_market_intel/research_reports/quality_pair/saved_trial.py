@@ -174,6 +174,28 @@ def scoped_input(
     ), words
 
 
+def baseline_reading(
+    original: JointReportExport,
+    version: JointReportPresentation,
+    lang: ReportLanguage,
+    units: Row,
+    words: Row,
+    packet: Packet | None,
+) -> Row:
+    projected = base_readings(original, version, lang, legacy_metric_blocks=True)
+    return make_reading(
+        original,
+        units,
+        words,
+        lang,
+        projected,
+        {},
+        packet,
+        version.untranslated_unit_ids,
+        legacy_metric_blocks=True,
+    )
+
+
 def _ask(ordinal: int, packet: Packet) -> Generator[Awaiting, Answer, Answer]:
     answer = yield Awaiting(ordinal, packet)
     if not answer.response_id or answer.request_hash != packet.fingerprint:
@@ -260,17 +282,8 @@ def run(
     readings: Row = {k: {} for k in units}
     for lang in LOCALE:
         version = versions[lang]
-        projected = base_readings(original, version, lang, legacy_metric_blocks=True)
-        baseline = make_reading(
-            original,
-            units,
-            words,
-            lang,
-            projected,
-            {},
-            requests.get(lang),
-            version.untranslated_unit_ids,
-            legacy_metric_blocks=True,
+        baseline = baseline_reading(
+            original, version, lang, units, words, requests.get(lang)
         )
         editions["baseline"][lang] = baseline
         for row in baseline["units"]:

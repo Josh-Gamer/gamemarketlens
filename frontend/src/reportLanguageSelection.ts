@@ -4,7 +4,9 @@ import type { ReportLanguage } from "./reportLanguage";
 
 /** PDF may explicitly retain mixed-language originals without selecting a translation. */
 export type StudyArm = "baseline" | "candidate";
-export interface StudyPdfSelection { study: StudyArm; language: ReportLanguage; reportId: string; digest: string }
+/** Immutable digest of the single previously claimed study PDF eligible for redelivery. */
+export const STUDY_REDELIVERY_DIGEST = "73854ae952ddaaad1f8732da6926996f86bdf5b533fedea27bd0cab2a3732ac0";
+export interface StudyPdfSelection { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true }
 export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string } | StudyPdfSelection;
 
 export interface ReportLanguageSelection {

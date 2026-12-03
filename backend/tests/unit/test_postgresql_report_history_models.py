@@ -282,10 +282,11 @@ def test_all_eleven_predecessors_and_linear_child_are_independently_fixed() -> N
     assert actual == PREDECESSOR_HASHES == _migration_literals()["_PREDECESSOR_HASHES"]
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r6sv0129"]
+    assert script.get_heads() == ["r6rd0130"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 128
+    assert len(revisions) == 129
     for head, parent in (
+        ("r6rd0130", "r6sv0129"),
         ("r6sv0129", "r6cg0128"),
         ("r6cg0128", "r6re0127"),
         ("r6re0127", "r6tr0126"),

@@ -56,6 +56,7 @@ async def quality_study_request(
                 "arm",
                 "language",
                 "edition_sha256",
+                "redelivery",
             }
         ),
     )
@@ -107,8 +108,10 @@ async def quality_study_request(
                     raise SessionAuthorizationRequired()
 
             if isinstance(command, ReadingCommand):
-                if not strategy.valley_review or not isinstance(
-                    strategy.paired_followup, PairedFollowupStudy
+                if (
+                    not strategy.valley_review
+                    or (command.redelivery and not strategy.valley_redelivery)
+                    or not isinstance(strategy.paired_followup, PairedFollowupStudy)
                 ):
                     return safe_report_error(403, "forbidden")
                 return study_reading(

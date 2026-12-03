@@ -7,7 +7,7 @@ import { privateImageExpiry } from "./privateImageExpiry";
 import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
-import { isReportLanguage, languageQuery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
+import { isReportLanguage, languageQuery, STUDY_REDELIVERY_DIGEST, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, keys, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -358,6 +358,10 @@ export class BffTransport {
                 !utc(value.expires_at)) throw new Error("Invalid private reading response.");
             const envelope = { data: value.data, errors: value.errors, warnings: value.warnings };
             if (!guard(envelope) || !envelope.data) throw new Error("Invalid reading projection.");
+            const redelivery = typeof options.body === "object" && options.body !== null &&
+              "redelivery" in options.body && options.body.redelivery === true;
+            if (redelivery && response.headers.get("X-GML-Reviewed-Edition") !== STUDY_REDELIVERY_DIGEST)
+              throw new Error("Unexpected redelivery edition.");
             const utcMs = Date.parse(value.expires_at), now = Date.now(), monotonic = performance.now();
             const dateHeader = response.headers.get("Date");
             const monotonicMs = dateHeader === null ? monotonic + (utcMs - now) :
@@ -484,15 +488,19 @@ export class BffTransport {
     const study = typeof selection === "object" && "study" in selection ? selection : null;
     if (study && (study.reportId !== id || !["baseline", "candidate"].includes(study.study) ||
         !isReportLanguage(study.language) || !/^[a-f0-9]{64}$/.test(study.digest) ||
-        strategyHash !== undefined || newsHash !== undefined || commercialRevision !== undefined))
+        (study.redelivery !== undefined && (study.redelivery !== true || study.study !== "baseline" ||
+          study.language !== "zh-CN" || study.digest !== STUDY_REDELIVERY_DIGEST)) ||
+        strategyHash !== undefined || newsHash !== undefined || commercialRevision !== undefined)) {
       throw new Error("Invalid study PDF selection.");
+    }
     const query = selection === "original" ? "?view=original"
       : selection && "reviewed" in selection ? "?reviewed=" + selection.reviewed
       : selection && "study" in selection ? "" : languageQuery(selection);
     if (commercialRevision !== undefined && !validCommercialSelection(commercialRevision)) throw new Error("Invalid saved commercial selection.");
     try {
       const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
-      const body = study ? JSON.stringify({ view: "pdf", arm: study.study, language: study.language, edition_sha256: study.digest }) : "{}";
+      const body = study ? JSON.stringify({ view: "pdf", arm: study.study, language: study.language,
+        edition_sha256: study.digest, ...(study.redelivery ? { redelivery: true } : {}) }) : "{}";
       return await exchange("pdf", path, {
         method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,

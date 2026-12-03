@@ -4,8 +4,16 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**November 30, 01:48 UTC.** SC97 (`r6cg0128`) passed independent database
-verification, including the three existing Hollow Knight editions. The service
+**December 3, 01:38 UTC.** SC98 (`r6sv0129`) passed independent database
+verification. Queue revision 164 restored admission and claiming, with six
+concurrent product tasks, three model permits, policy 39 and automatic
+terminal fee reconciliation. Readiness returned 204 after a same-commit
+deployment of `6ad068a0`. The earlier 502 after resume and restart remains
+unexplained. Ordinary reports use the five-stage Python worker.
+[CI1090](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47003760940)
+
+**November 30, 01:48 UTC.** Independent database verification of SC97
+(`r6cg0128`) included the three existing Hollow Knight editions. The service
 resumed on `c060b683` after [CI1084](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/46334280517).
 Readiness returned HTTP 204. Queue revision 162 restored admission and claiming
 with six executing tasks, three model permits, policy 39 and automatic fee

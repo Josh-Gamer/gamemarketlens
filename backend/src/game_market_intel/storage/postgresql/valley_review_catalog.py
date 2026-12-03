@@ -34,15 +34,24 @@ def _inventory(sql: str) -> str:
     )
 
 
+COMPACT_SQL = _inventory(previous.COMPACT_SQL)
+CATALOG_SQL = _inventory(previous.CATALOG_SQL)
+FUNCTION_NAMES_SQL = previous.FUNCTION_NAMES_SQL
+RELATIONS_SQL = previous.RELATIONS_SQL
+TRIGGERS_SQL = previous.TRIGGERS_SQL
+SCHEMA_SQL = previous.SCHEMA_SQL
+EXTRA_TYPES_SQL = previous.EXTRA_TYPES_SQL
+
+
 def snapshot(connection: Connection, *, compact: bool = False) -> dict[str, Any]:
     return bounded_snapshot(
         connection,
         compact=compact,
-        compact_sql=_inventory(previous.COMPACT_SQL),
-        function_names_sql=previous.FUNCTION_NAMES_SQL,
-        relations_sql=previous.RELATIONS_SQL,
-        triggers_sql=previous.TRIGGERS_SQL,
-        catalog_sql=_inventory(previous.CATALOG_SQL),
+        compact_sql=COMPACT_SQL,
+        function_names_sql=FUNCTION_NAMES_SQL,
+        relations_sql=RELATIONS_SQL,
+        triggers_sql=TRIGGERS_SQL,
+        catalog_sql=CATALOG_SQL,
         function_limit=previous.FUNCTION_LIMIT,
         relation_limit=previous.RELATION_LIMIT,
         trigger_limit=previous.TRIGGER_LIMIT,

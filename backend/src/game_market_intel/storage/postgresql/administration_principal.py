@@ -149,6 +149,7 @@ def admit_administration_principal(
         "gml-security-v96-reviewed-reading",
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
+        "gml-security-v99-valley-redelivery",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -222,6 +223,7 @@ def admit_administration_principal(
         "gml-security-v96-reviewed-reading",
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
+        "gml-security-v99-valley-redelivery",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -265,6 +267,7 @@ def admit_administration_principal(
         "gml-security-v96-reviewed-reading",
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
+        "gml-security-v99-valley-redelivery",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

@@ -1050,6 +1050,7 @@ class BffApplicationResources:
                     reviewed_reading="reviewed_reading" in capabilities,
                     cohort_study="cohort_study" in capabilities,
                     valley_review="valley_review" in capabilities,
+                    valley_redelivery="valley_redelivery" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

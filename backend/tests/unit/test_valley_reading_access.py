@@ -283,7 +283,104 @@ def test_supplement_respects_the_current_grant_for_its_source(family: str) -> No
         )
 
 
+@pytest.mark.parametrize("pdf", [False, True])
+def test_redelivery_fetches_only_the_bound_simplified_receipt_after_claim(
+    pdf: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+    from uuid import UUID
+
+    from game_market_intel.research_reports.model_recovery import canonical_sha256
+    from game_market_intel.research_reports.quality_pair import (
+        cohort_trial,
+        saved_manifest,
+        saved_trial,
+    )
+    from tools.verification.publication_fixtures import canonical
+
+    owner = UUID(int=1)
+    deadline = datetime.now(UTC) + timedelta(minutes=15)
+    original = canonical("rich-artwork")
+    node = saved_manifest.NODES[0]
+    rows = [
+        SimpleNamespace(
+            ordinal=n.ordinal,
+            request=str(n.ordinal),
+            observation="receipt",
+            parsed="verified",
+            verdict="usable",
+        )
+        for n in saved_manifest.NODES[:2]
+    ]
+    lineage = canonical_sha256(
+        [[p.ordinal, p.request, p.observation, p.parsed] for p in rows]
+    )
+    monkeypatch.setattr(
+        valley_review_manifest,
+        "SAMPLE",
+        replace(valley_review_manifest.SAMPLE, receipts_sha256=lineage),
+    )
+    monkeypatch.setattr(saved_manifest, "FIRST", rows[0].request)
+    ledger = Mock()
+    history = SimpleNamespace(owner=owner, report_id=REPORT, stopped=True, parents=rows)
+    ledger.history.return_value = history
+    study = PairedFollowupStudy(
+        Mock(return_value=nullcontext(SimpleNamespace(paired_followup=ledger))),
+        Mock(
+            return_value=nullcontext(
+                Mock(base_url="https://api.openai.com/v1/", max_retries=0)
+            )
+        ),
+    )
+    reader = study.valley_reader
+    monkeypatch.setattr(
+        reader, "_sources", Mock(return_value=(deadline, original, {"units": []}, {}))
+    )
+    lookup = Mock()
+    monkeypatch.setattr(study, "receipt_answer", lookup)
+    packet = Mock(fingerprint=rows[0].request)
+    monkeypatch.setattr(valley_reading, "required", Mock(return_value=packet))
+    permit = Mock(return_value=deadline)
+    monkeypatch.setattr(reader, "_permit", permit)
+    monkeypatch.setattr(valley_reading, "translation", Mock())
+    monkeypatch.setattr(
+        saved_trial, "baseline_reading", Mock(return_value={"units": []})
+    )
+    monkeypatch.setattr(
+        valley_reading, "scoped_content_review", Mock(return_value=(None, {}))
+    )
+    project = Mock(return_value=({}, {}, {}, {}))
+    monkeypatch.setattr(cohort_trial, "common_material", project)
+
+    check = Mock()
+    result = reader.redeliver(owner, REPORT, check, pdf=pdf)
+    action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
+    permit.assert_called_once_with(
+        owner, action, check, valley_review_manifest.REDELIVERY_EDITION
+    )
+    assert lookup.call_count == 1 and lookup.call_args.args[:3] == (
+        node,
+        rows[0],
+        deadline,
+    )
+    assert project.call_args.kwargs == {"languages": ("zh-CN",)}
+    assert (
+        result.editions == {"baseline": {"zh-CN": {"units": []}}}
+        and result.retain_until == deadline
+    )
+    ledger.reserve.assert_not_called()
+    ledger.finish.assert_not_called()
+    permit.side_effect = ValueError("Previously claimed")
+    with pytest.raises(ValueError, match="Previously claimed"):
+        reader.redeliver(owner, REPORT, check, pdf=pdf)
+    rows[0].parsed = "different"
+    with pytest.raises(ValueError, match="Different settled baseline receipts"):
+        reader.redeliver(owner, REPORT, check, pdf=pdf)
+    assert permit.call_count == 2 and lookup.call_count == 1
+
+
 def test_live_purpose_requires_separate_model_web_pdf_and_retention() -> None:
+    """A live commercial permission must cover each use of the two estimates."""
     from typing import cast
 
     from game_market_intel.research_reports.uniform_research_policy import (

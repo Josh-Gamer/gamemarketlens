@@ -655,6 +655,7 @@ export function useReportDownload(identity: object, enabled = true, withinWindow
       link.click(); link.remove(); link = null;
       setNote(kind === "pdf" ? "PDF download requested; check your browser's download list to confirm it was saved." : saved ? "Original verified. Download requested; check your browser's download list to confirm it was saved." : "Download requested; check your browser's download list to confirm it was saved.");
       timer = setTimeout(cleanup, 1000);
+      return true;
     } catch {
       if (permit.current()) setNote("The download could not be completed. You can explicitly try again.");
     } finally {

@@ -6516,8 +6516,36 @@ The six temporary reading views use the same edition digest for Web and PDF.
 Each arm and language permits one download while the window and source rights
 are valid. In isolated browser tests all six views reached the cited evidence
 and restored keyboard focus. Six locally rendered PDFs linked the passages to
-their evidence. The live comparison still requires C's actual model decisions,
-separate fee and timing readbacks, and the six matching downloads.
+their evidence.
+
+On December 3, the four hosted calls settled once each for USD 0.020641450.
+Content review proceeded directly to the language finals. Dispatch to settlement
+totalled 1,035.03 seconds across the four calls. The first dispatch to last
+settlement took 1,461.25 seconds including the gaps between stages. The two
+conditional calls had no reservations. The five-stage editions incurred zero
+new charges. The earlier strategic review ledger records USD 0.003895300 and
+lacks the timing needed for a like-for-like comparison.
+
+C opened all six editions. Five actual PDFs matched 115 visible paragraphs and
+171 citation destinations. The English baseline PDF's response header was
+unavailable after the observer reset. Its downloaded text and links matched
+the Web edition. The Simplified Chinese baseline returned HTTP 200 with the
+original version digest, but switching editions cancelled the body transfer
+before Edge saved it. All six original PDF claims remain in the closed ledger.
+The approved replacement covers one opening of that same Simplified Chinese
+edition and one PDF within 30 minutes. Isolated PostgreSQL tests verified
+that two concurrent requests consumed each entitlement once, and that expiry,
+revoked authority and a different owner or digest prevented delivery. Migration
+rollback and commit preserved all six original claims and four settlements.
+
+The first six-stage editions safely merged eight of eight checked repeats in
+English, six in Simplified Chinese and seven in Traditional Chinese. The
+English edition retained three of six supported player observations. Each
+Chinese edition retained five. All three omitted the player's mod observation.
+Each correctly cited both separately labelled commercial estimates and
+repeated both values in the earlier combined paragraph. These losses remain
+open for targeted repair. The five-stage Simplified Chinese Web evidence covers
+29 paragraphs, 45 citation occurrences and 33 source cards.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

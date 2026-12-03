@@ -60,8 +60,44 @@ def require_metric_use(policy: UniformResearchPolicy, now: datetime) -> datetime
     )
 
 
+def reading_retention(
+    original: JointReportExport,
+    saved: SavedSemanticResearch,
+    policy: UniformResearchPolicy,
+) -> datetime | None:
+    bundle_source = saved.artifact.bundle
+    if (
+        not isinstance(bundle_source, NewsStrategyBundle)
+        or not isinstance(bundle_source.base, CompetitionBundle)
+        or bundle_source.commercial is None
+        or policy.gamalytic is None
+    ):
+        raise ValueError("Different study reading custody.")
+    # Only original, competition and the two commercial fields enter this
+    # edition. A shorter retention grant also bounds the in-memory copy.
+    limits = [
+        *(u.retention_until for u in original.descriptor.scope.use_versions),
+        *(r.use.retention_until for r in bundle_source.base.all_profiles),
+        *(h.snapshot.use.retention_until for h in bundle_source.base.histories),
+        *(
+            r.use.profile_use.retention_until
+            for r in bundle_source.base.language_profiles or ()
+        ),
+        *(
+            r.binding.permission.retention_until
+            for phase in bundle_source.commercial.phases
+            for r in phase.records
+            if r.snapshot is not None
+        ),
+        policy.gamalytic.permission.retention_until,
+    ]
+    return min((t for t in limits if t), default=None)
+
+
 @dataclass(frozen=True, repr=False)
 class ValleyReadings:
+    """Original and reviewed material used for licensed rendering."""
+
     canonical: bytes
     editions: ReportData
     proof: ReportData
@@ -167,33 +203,7 @@ def resume(
         ):
             raise ValueError("Saved strategy or commercial source binding differs.")
         if isinstance(editions, ValleyWork):
-            bundle_source = view.saved.artifact.bundle
-            if (
-                not isinstance(bundle_source, NewsStrategyBundle)
-                or not isinstance(bundle_source.base, CompetitionBundle)
-                or bundle_source.commercial is None
-                or policy.gamalytic is None
-            ):
-                raise ValueError("Different study reading custody.")
-            # Only original, competition and the two commercial fields enter this
-            # edition. A shorter retention grant also bounds the in-memory copy.
-            limits = [
-                *(u.retention_until for u in original.descriptor.scope.use_versions),
-                *(r.use.retention_until for r in bundle_source.base.all_profiles),
-                *(h.snapshot.use.retention_until for h in bundle_source.base.histories),
-                *(
-                    r.use.profile_use.retention_until
-                    for r in bundle_source.base.language_profiles or ()
-                ),
-                *(
-                    r.binding.permission.retention_until
-                    for phase in bundle_source.commercial.phases
-                    for r in phase.records
-                    if r.snapshot is not None
-                ),
-                policy.gamalytic.permission.retention_until,
-            ]
-            editions.retain_until = min((t for t in limits if t), default=None)
+            editions.retain_until = reading_retention(original, view.saved, policy)
         previous = saved_trial.run(
             original,
             view.saved.artifact,

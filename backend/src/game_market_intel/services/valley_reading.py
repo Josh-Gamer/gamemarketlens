@@ -14,14 +14,24 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
-from game_market_intel.research_reports.quality_pair import saved_manifest, saved_trial
+from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair import (
+    cohort_trial,
+    saved_manifest,
+    saved_trial,
+)
 from game_market_intel.research_reports.quality_pair import (
     valley_review_manifest as manifest,
+)
+from game_market_intel.research_reports.quality_pair.core import translation
+from game_market_intel.research_reports.quality_pair.followup_review import (
+    scoped_content_review,
 )
 from game_market_intel.research_reports.quality_pair.saved_estimate import (
     REFERENCES,
     EstimateReviewGrant,
 )
+from game_market_intel.research_reports.quality_pair.workflow import required
 from game_market_intel.research_reports.quality_review_manifest import (
     OWNER_SHA256,
     POSTREVIEW_POLICY,
@@ -39,7 +49,12 @@ from game_market_intel.research_reports.uniform_research_policy import (
 )
 from game_market_intel.storage.postgresql.paired_report_ledger import FollowupLedger
 
-from .cohort_study import ValleyReadings, ValleyWork, require_metric_use
+from .cohort_study import (
+    ValleyReadings,
+    ValleyWork,
+    reading_retention,
+    require_metric_use,
+)
 from .owned_strategy import OwnedStrategyService, StrategyUnitOfWork
 from .paired_report_study import PairedReportStudy, ReportData, advance
 
@@ -93,14 +108,22 @@ class ValleyReader:
                 raise
             if not permit.allowed or datetime.now(UTC) >= permit.deadline:
                 raise ValueError("Study reading unavailable or already claimed.")
-            if action != "valley_read":
+            if action not in ("valley_read", "valley_redelivery_check"):
                 tx.commit()
         return permit.deadline
 
     def authorize_read(self, owner: UUID, report: str, authorize: Check) -> datetime:
+        deadline, *_ = self._sources(owner, report, authorize, redelivery=False)
+        return deadline
+
+    def _sources(
+        self, owner: UUID, report: str, authorize: Check, *, redelivery: bool
+    ) -> tuple[datetime, bytes, ReportData, ReportData]:
         if sha256(report.encode()).hexdigest() != manifest.SAMPLE.report_hash:
             raise ValueError("Different study original.")
-        deadline = self._permit(owner, "valley_read", authorize)
+        action = "valley_redelivery_check" if redelivery else "valley_read"
+        digest = manifest.REDELIVERY_EDITION if redelivery else None
+        deadline = self._permit(owner, action, authorize, digest)
         now = datetime.now(UTC)
         with self.study.factory(owner) as tx:
             policy = tx.paired_followup.fixed_research_policy(39, POSTREVIEW_POLICY)
@@ -121,7 +144,7 @@ class ValleyReader:
         ):
             raise ValueError("The live report or saved study analysis differs.")
         original = JointReportExport.model_validate_json(view.original)
-        full, _ = saved_trial.scoped_input(
+        full, wording = saved_trial.scoped_input(
             original,
             view.saved.artifact,
             now,
@@ -175,7 +198,13 @@ class ValleyReader:
                 item.model_allowed and item.web_allowed and item.pdf_allowed
             ):
                 raise ValueError("Original source use is unavailable.")
-        return min(*deadlines, self._permit(owner, "valley_read", authorize))
+        retain_until = reading_retention(original, view.saved, policy)
+        if retain_until is not None:
+            deadlines.append(retain_until)
+        expires = min(*deadlines, self._permit(owner, action, authorize, digest))
+        if expires <= datetime.now(UTC):
+            raise ValueError("Original source use has expired.")
+        return expires, view.original, full, wording
 
     @staticmethod
     def _supplement_use(
@@ -218,9 +247,79 @@ class ValleyReader:
         self.authorize_read(owner, report, authorize)
         return reading
 
+    def redelivery_deadline(
+        self, owner: UUID, report: str, authorize: Check
+    ) -> datetime:
+        deadline, *_ = self._sources(owner, report, authorize, redelivery=True)
+        return deadline
+
+    def redeliver(
+        self, owner: UUID, report: str, authorize: Check, *, pdf: bool
+    ) -> ValleyReadings:
+        deadline, canonical, full, words = self._sources(
+            owner, report, authorize, redelivery=True
+        )
+        original = JointReportExport.model_validate_json(canonical)
+        with self.study.factory(owner) as tx:
+            ledger = cast(FollowupLedger, tx.paired_followup)
+            history = ledger.history(
+                self.study.node_for(manifest.SAMPLE.previous_review)
+            )
+        if (
+            history.owner != owner
+            or history.report_id != report
+            or not history.stopped
+            or [p.ordinal for p in history.parents] != [11, 12]
+            or any(p.verdict != "usable" for p in history.parents)
+            or canonical_sha256(
+                [
+                    [p.ordinal, p.request, p.observation, p.parsed]
+                    for p in history.parents
+                ]
+            )
+            != manifest.SAMPLE.receipts_sha256
+        ):
+            raise ValueError("Different settled baseline receipts.")
+        row = history.parents[0]
+        packet = required(lambda: translation(original, "zh-CN", []))
+        if (
+            row.request != packet.fingerprint
+            or packet.fingerprint != saved_manifest.FIRST
+        ):
+            raise ValueError("Different original Simplified Chinese translation.")
+        action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
+        self._permit(owner, action, authorize, manifest.REDELIVERY_EDITION)
+        # This lookup reads the original settled translation by response ID.
+        with cast(OpenAI, self.study.client_factory()) as client:
+            answer = self.study.receipt_answer(
+                self.study.node_for(11),
+                row,
+                deadline,
+                OpenAIResponseLookup(client),
+                authorize,
+            )
+        presentation = translation(original, "zh-CN", [answer])
+        baseline = saved_trial.baseline_reading(
+            original,
+            presentation,
+            "zh-CN",
+            {u["unit_id"]: u for u in full["units"]},
+            words,
+            packet,
+        )
+        _, material = scoped_content_review(full)
+        editions = {"zh-CN": baseline}
+        units, _, _, evidence = cohort_trial.common_material(
+            manifest.SAMPLE, original, material, editions, languages=("zh-CN",)
+        )
+        return ValleyReadings(
+            canonical, {"baseline": editions}, {}, units, evidence, deadline
+        )
+
     def _rebuild(
         self, owner: UUID, report: str, deadline: datetime, authorize: Check
     ) -> ValleyReadings:
+        # The ordinary window still requires its own terminal review.
         last = manifest.NODES[-1]
         with self.study.factory(owner) as tx:
             history = tx.paired_followup.history(last)

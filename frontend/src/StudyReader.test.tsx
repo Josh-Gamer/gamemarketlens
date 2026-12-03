@@ -1,15 +1,18 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router";
+import App from "./App";
+import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import { JOINT_SECTIONS } from "./jointReport";
 import { envelopeGuard, HISTORY_ERRORS } from "./bffWire";
 import QualityStudy from "./QualityStudy";
-import StudyReader from "./StudyReader";
+import StudyReader, { StudyRedelivery } from "./StudyReader";
 import type { ReportLanguage } from "./reportLanguage";
-import type { StudyArm } from "./reportLanguageSelection";
+import { STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
 import { studyReadingGuard, type StudyReading } from "./studyReading";
 import { followupOutcome } from "./pairedStudyOutcome";
 
@@ -198,7 +201,90 @@ it.each(["timer", "visibilitychange", "pageshow"])("clears an expired passage, c
   expect(click).not.toHaveBeenCalled();
 });
 
-it("discards PDF bytes when their edition differs", async () => {
+it.each(languages)("shows the fixed redelivery entry in %s without opening or dispatching", async language => {
+  let studyCount = 0;
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url === "/api/v1/session") return sessionReply();
+    if (url === "/api/v1/quality-study") studyCount++;
+    return new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "unavailable", message: "Unavailable." }] }),
+      { status: 503, headers: { "Content-Type": "application/json" } });
+  });
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+  accounts.push(account);
+  render(<MemoryRouter initialEntries={["/account?quality-study=redelivery"]}><InterfaceLanguageProvider initialLanguage={language}>
+    <AccountSessionProvider account={account}><App /></AccountSessionProvider>
+  </InterfaceLanguageProvider></MemoryRouter>);
+  const label = { en: "Open for download", "zh-CN": "打开并准备下载", "zh-TW": "開啟並準備下載" };
+  expect(await screen.findByRole("button", { name: label[language] })).toBeEnabled();
+  expect(studyCount).toBe(0);
+});
+
+it.each(["complete", "pdf-mismatch", "body-mismatch", "header-missing", "expired"] as const)(
+  "pins the redelivery edition and handles %s", async scenario => {
+    const calls: unknown[] = [];
+    const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:single-pdf"; static revokeObjectURL = vi.fn(); });
+    let releasePdf: (() => void) | undefined;
+    const pending = new Promise<void>(resolve => { releasePdf = resolve; });
+    const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+    accounts.push(account);
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url === "/api/v1/session") return sessionReply();
+      expect(url).toBe("/api/v1/quality-study");
+      const body = JSON.parse(String(init.body));
+      calls.push(body);
+      const selectors = { arm: "baseline", language: "zh-CN", redelivery: true };
+      if (body.view === "reading") {
+        expect(body).toEqual({ view: "reading", ...selectors });
+        const data = reading("baseline", "zh-CN");
+        data.edition_sha256 = scenario === "body-mismatch" ? "f".repeat(64) : STUDY_REDELIVERY_DIGEST;
+        const response = jsonReply(data, new Date(Date.now() + 300_000).toISOString());
+        if (scenario !== "header-missing") response.headers.set("X-GML-Reviewed-Edition", STUDY_REDELIVERY_DIGEST);
+        return response;
+      }
+      expect(body).toEqual({ view: "pdf", ...selectors, edition_sha256: STUDY_REDELIVERY_DIGEST });
+      await pending;
+      const bytes = new TextEncoder().encode("%PDF-1.7 verified");
+      return new Response(bytes, { headers: { ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+        "Content-Disposition": `attachment; filename="GameMarketLens-${report}.pdf"`,
+        "X-GML-Reviewed-Edition": scenario === "pdf-mismatch" ? "f".repeat(64) : STUDY_REDELIVERY_DIGEST } });
+    });
+    render(<AccountSessionProvider account={account}><StudyRedelivery account={account} /></AccountSessionProvider>);
+    await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+    expect(calls).toEqual([]);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open for download" }));
+    if (scenario === "body-mismatch" || scenario === "header-missing") {
+      expect(await screen.findByText("暂时无法打开此版本。")).toBeInTheDocument();
+      expect(screen.queryByText(sampleText["zh-CN"])).not.toBeInTheDocument();
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      expect(calls).toHaveLength(1);
+      return;
+    }
+    const button = await screen.findByRole("button", { name: downloadName["zh-CN"] });
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    expect(screen.getByText("Downloading the PDF. Keep this page open.")).toBeInTheDocument();
+    fireEvent.click(button);
+    if (scenario === "expired") {
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 600_000);
+      fireEvent(window, new Event("pageshow"));
+      expect(screen.getByText("本次阅读时间已结束。")).toHaveFocus();
+    }
+    await act(async () => { releasePdf!(); });
+    expect(calls).toHaveLength(2);
+    if (scenario === "expired") {
+      expect(screen.queryByText(sampleText["zh-CN"])).not.toBeInTheDocument();
+      expect(download).not.toHaveBeenCalled();
+      return;
+    }
+    expect(await screen.findByText(scenario === "complete" ? /Download requested/ : "The file could not be delivered.")).toBeInTheDocument();
+    expect(download).toHaveBeenCalledTimes(scenario === "complete" ? 1 : 0);
+    expect(button).toBeDisabled();
+  },
+);
+
+it("discards mismatching edition bytes on the normal PDF route", async () => {
   const data = reading("candidate", "en"), bytes = new TextEncoder().encode("%PDF-1.7");
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: {
     ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
