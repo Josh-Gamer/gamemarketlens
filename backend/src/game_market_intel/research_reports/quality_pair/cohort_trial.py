@@ -158,10 +158,13 @@ def common_material(
 
     readings: Row = {k: {} for k in units}
     credits: Row = {lang: {} for lang in LOCALE}
+    attribute_analysis = sample.attribute_critic_analysis and not replay_sc97
     bound_credits = (
         {}
         if replay_sc97
-        else saved_game_credit.review_credits(original, units, evidence)
+        else saved_game_credit.review_credits(
+            original, units, evidence, attribute_critic_analysis=attribute_analysis
+        )
     )
     for lang in languages:
         index = tuple(LOCALE).index(lang)
@@ -184,7 +187,12 @@ def common_material(
                 bound_credits[key][index]
                 if key in bound_credits
                 else saved_game_credit.credit(
-                    unit, evidence, lang, shown, use_source_statement=not replay_sc97
+                    unit,
+                    evidence,
+                    lang,
+                    shown,
+                    use_source_statement=not replay_sc97,
+                    attribute_critic_analysis=attribute_analysis,
                 )
             )
             if label:

@@ -539,6 +539,7 @@ def test_language_final_can_accept_an_attributed_quote_in_another_chapter(
     [
         replace(valley_review_manifest.SAMPLE, review_localized_quotes=True),
         replace(valley_review_manifest.SAMPLE, review_feedback_placement=True),
+        replace(valley_review_manifest.SAMPLE, attribute_critic_analysis=True),
     ],
 )
 def test_new_protocol_cannot_claim_an_existing_hosted_manifest(
@@ -819,3 +820,93 @@ def test_source_names_follow_the_cited_review_and_all_finding_refs() -> None:
     labels = review_credits(original, units, evidence)
     assert media[0].claim_id not in labels
     assert "f-feedback" not in labels
+
+
+def test_critic_analysis_credit_preserves_the_report_author_and_single_source(
+    steam_quote: tuple[JointReportExport, Row, Row],
+) -> None:
+    from game_market_intel.research_reports.quality_pair.content import (
+        claim_unit,
+        source_record,
+    )
+
+    original = steam_quote[0]
+    assert original.critic_evidence
+    fact = next(
+        f
+        for f in original.report.structured_facts
+        if f.kind == "critic_entry" and f.model_eligible
+    )
+    index = int(fact.locator.removeprefix("/reviews/"))
+    review = original.critic_evidence.projection.reviews[index]
+    source = next(
+        s for s in original.report.source_records if s.source_id == fact.source_id
+    )
+    claims = original.report.report_claims
+    observed = next(c for c in claims if c.fact_ids == (fact.fact_id,))
+    analysis = observed.model_copy(
+        update={
+            "classification": "analysis_inference",
+            "statement": "A bounded interpretation.",
+        }
+    )
+    substituted = tuple(analysis if c == observed else c for c in claims)
+    report = original.report.model_copy(update={"report_claims": substituted})
+    original = original.model_copy(update={"report": report})
+    key, ref = analysis.claim_id, fact.fact_id
+    unit = claim_unit(analysis)
+    record = source_record(fact, source)
+    name = review.outlet_name
+    expected = {
+        "en": f"Report analysis of a review by {name} via OpenCritic",
+        "zh-CN": f"报告分析，依据 OpenCritic 收录的 {name} 评价",
+        "zh-TW": f"報告分析，依據 OpenCritic 收錄的 {name} 評價",
+    }
+    wording = {"en": analysis.statement, "zh-CN": "一项解读。", "zh-TW": "一項解讀。"}
+    for current in (False, True):
+        sample = replace(
+            cohort_manifest.FACTORIO, unit_count=1, attribute_critic_analysis=current
+        )
+        baselines = {
+            lang: edition(
+                language=lang, units=[dict(unit_id=key, fact_ids=[ref], reading=text)]
+            )
+            for lang, text in wording.items()
+        }
+        old = {"subject": sample.title, "units": [{**unit, "evidence": {ref: record}}]}
+        units, readings, credits, evidence = cohort_trial.common_material(
+            sample, original, old, baselines
+        )
+        assert evidence == {ref: record}
+        for lang, label in expected.items():
+            (printed,) = baselines[lang]["units"]
+            assert printed["reading"] == readings[key][lang]
+            assert printed["fact_ids"] == [ref]
+            assert printed["reader_visible_source_credit"] == credits[lang][key]
+            assert units[key]["source_credits"][lang] == credits[lang][key]
+            if current:
+                assert credits[lang][key] == label
+            else:
+                assert name not in credits[lang][key]
+    for change in ({"locator": "/reviews/unrelated"}, {"statement": "Another review."}):
+        assert key not in review_credits(
+            original,
+            {key: unit},
+            {ref: record | change},
+            attribute_critic_analysis=True,
+        )
+    for altered_unit in (
+        unit | {"draft": "Unverified reading."},
+        unit | {"support": [ref, "other"]},
+        unit | {"contrary": ["other"]},
+    ):
+        assert key not in review_credits(
+            original,
+            {key: altered_unit},
+            {ref: record},
+            attribute_critic_analysis=True,
+        )
+    assert (
+        credit(unit, {ref: record}, "en", {}, attribute_critic_analysis=True)
+        == "Report analysis"
+    )

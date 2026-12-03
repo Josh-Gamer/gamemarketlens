@@ -29,7 +29,11 @@ _NAMES = {
 
 
 def review_credits(
-    original: JointReportExport, units: Row, evidence: Row
+    original: JointReportExport,
+    units: Row,
+    evidence: Row,
+    *,
+    attribute_critic_analysis: bool = False,
 ) -> dict[str, tuple[str, str, str]]:
     """Attribute reviewed passages only through the sources bound to this report."""
     credits = {}
@@ -54,8 +58,21 @@ def review_credits(
             ):
                 continue
             outlet = critic_owner(original, fact)
-            if outlet and claim.classification != "analysis_inference":
-                name = outlet.outlet_name
+            if outlet is None:
+                continue
+            name = outlet.outlet_name
+            if claim.classification == "analysis_inference":
+                if (
+                    attribute_critic_analysis
+                    and unit["draft"] == claim.statement
+                    and evidence[ref].get("statement") == fact.statement
+                ):
+                    credits[key] = (
+                        f"Report analysis of a review by {name} via OpenCritic",
+                        f"报告分析，依据 OpenCritic 收录的 {name} 评价",
+                        f"報告分析，依據 OpenCritic 收錄的 {name} 評價",
+                    )
+            else:
                 credits[key] = (
                     f"{name} review, recorded by OpenCritic",
                     f"{name} 媒体评价，OpenCritic 收录",
@@ -169,6 +186,7 @@ def credit(
     *,
     use_source_statement: bool = False,
     paraphrased: bool = False,
+    attribute_critic_analysis: bool = False,
 ) -> str | None:
     if (
         not unit["unit_id"].startswith("claim-")
@@ -180,6 +198,12 @@ def credit(
     family = record["stream"]
     index = ("en", "zh-CN", "zh-TW").index(lang)
     if family in _NAMES:
+        if (
+            attribute_critic_analysis
+            and family == "opencritic"
+            and unit["classification"] == "analysis_inference"
+        ):
+            return ("Report analysis", "报告分析", "報告分析")[index]
         return _NAMES[family][index]
     if family != "steam_reviews" or unit["classification"] != "quotation":
         return None

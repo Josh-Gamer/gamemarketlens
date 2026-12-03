@@ -6794,6 +6794,20 @@ The offline workflow checked each language with that choice and kept the other
 two editions' original chapters. A suggestion in a rejected vote leaves the
 passage excluded. Closed ballots retain their original schema and outcomes.
 
+In Factorio's first trial across the three games, the English final returned
+one report interpretation based on Paste Magazine solely for its credit.
+Both Chinese editions kept the interpretation in Professional critic
+evaluation with the same reference. The saved claim identifies the report
+as the author of the interpretation. In new comparisons, both arms label it
+as report analysis and name the outlet and OpenCritic when the claim and
+source passage match their saved records. In an offline run all six PDFs
+retained the attribution and linked the paragraph to its original evidence
+and back. When the simulated English final rejected the wording, only the two
+Chinese editions kept the candidate paragraph. The English Paste Magazine
+interpretation has had no new model review. The English KonsoliFIN passage
+also drew a substantive objection to added claims, which requires a separate
+judgment against that excerpt.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.
