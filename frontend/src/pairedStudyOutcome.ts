@@ -1,4 +1,5 @@
 import { keys, record, uuid } from "./bffWire";
+import { scopedFinalOutcome } from "./scopedFinalOutcome";
 
 export interface PairedStatus { state: string; ordinal: number; operation: string }
 const hash = (v: unknown) => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
@@ -91,8 +92,10 @@ function valleyOutcome(value: Record<string, unknown>, ordinal: number) {
 
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
-  if (typeof value.ordinal === "number" && Number.isInteger(value.ordinal) && value.ordinal >= 94 && value.ordinal <= 99) {
-    return valleyOutcome(value, value.ordinal);
+  const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && ordinal >= 111 && ordinal <= 118) return scopedFinalOutcome(value, ordinal);
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
+    return valleyOutcome(value, ordinal);
   }
   if (value.ordinal === 100) return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
     value.state === "prepared" && value.operation === valleyTrial.operations[0] && hash(value.request_sha256) &&

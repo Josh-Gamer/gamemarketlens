@@ -646,6 +646,18 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
+        if 111 <= ordinal <= 118:
+            from .scoped_final_study import run_scoped
+
+            preview = ordinal >= 115
+            return run_scoped(
+                self,
+                owner,
+                ordinal - 4 if preview else ordinal,
+                ticket,
+                authorize,
+                preview=preview,
+            )
         previews = {
             **{
                 i: (s.nodes[0], cohort_manifest.ROOT)

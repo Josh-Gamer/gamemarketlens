@@ -50,6 +50,7 @@ class BffStrategyRuntime:
     valley_pdf_delivery: bool = False
     valley_quotes: bool = False
     returned_quotes: bool = False
+    scoped_finals: bool = False
 
     def execute(
         self,

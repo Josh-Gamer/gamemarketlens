@@ -33,7 +33,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[0-9]|[1-9][0-9]|100)$")
+    ordinal: str = Field(pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-8])$")
     experiment: Literal["paired", "followup"] | None = None
     confirmation: str | None = Field(
         default=None,
@@ -93,11 +93,12 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 100)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 118)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
-                command.ordinal in {"0", "100"} and command.confirmation
+                command.ordinal in {"0", "100", "115", "116", "117", "118"}
+                and command.confirmation
             ):
                 raise common.RejectedRequest()
     except ValidationError:
@@ -261,6 +262,7 @@ async def quality_study_request(
                 or (int(command.ordinal) >= 72 and not strategy.traditional_repair)
                 or (int(command.ordinal) >= 73 and not strategy.cohort_study)
                 or (int(command.ordinal) >= 94 and not strategy.valley_review)
+                or (int(command.ordinal) >= 111 and not strategy.scoped_finals)
             ):
                 return safe_report_error(403, "forbidden")
             service = (

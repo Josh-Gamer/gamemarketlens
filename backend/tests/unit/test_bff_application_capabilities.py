@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 116
+    assert len(profiles) == 117
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -56,6 +56,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     pdf_delivery = "gml-security-v100-valley-pdf-delivery"
     quotes = "gml-security-v101-valley-quote-review"
     returned = "gml-security-v102-returned-steam-readings"
+    scoped = "gml-security-v103-scoped-language-finals"
+    assert application_capabilities(scoped) == application_capabilities(returned) | {
+        "scoped_finals"
+    }
     assert application_capabilities(returned) == application_capabilities(quotes) | {
         "returned_quotes"
     }
@@ -219,6 +223,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         pdf_delivery,
         quotes,
         returned,
+        scoped,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -261,10 +266,12 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 pdf_delivery,
                 quotes,
                 returned,
+                scoped,
             }
         )
-        assert ("valley_quotes" in selected) == (profile in {quotes, returned})
-        assert ("returned_quotes" in selected) == (profile == returned)
+        assert ("valley_quotes" in selected) == (profile in {quotes, returned, scoped})
+        assert ("returned_quotes" in selected) == (profile in {returned, scoped})
+        assert ("scoped_finals" in selected) == (profile == scoped)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

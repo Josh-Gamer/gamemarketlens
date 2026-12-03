@@ -6702,6 +6702,26 @@ indexed claim. Template v44 records the first printed passage that cites such a
 fact and links its appendix entry back to that passage. English and both Chinese
 editions share this rule in the five-stage and six-stage PDFs.
 
+### Targeted checks of media attribution and the airport anecdote
+
+The December 3 preflight matched C's two originals and the request, response and
+parsed-output hashes for the Factorio finals 82–84 and OpenTTD final 78. Three
+OpenCritic records and one Steam comment had applicable model and display rights.
+Each new final rechecks those rights and its original before using the saved text.
+Cases 111–113 review the three outlet passages and the PC Gamer summary in
+English, Simplified Chinese and Traditional Chinese. Case 114 reviews the two
+Traditional Chinese placements of the airport anecdote. Each uses one original
+language ballot and preserves the hash and count of its other decisions.
+
+The four approvals cover up to USD 0.242788 each within one three-hour window.
+Only an accepted, cited passage can serve as the destination of a duplicate.
+In an isolated PostgreSQL 18 database all four cases settled once, including a
+synthetic invalid result. Independent account, shared and daily reads agreed.
+The first run found a missing schema admission in the product worker. The
+corrected run exercised the worker, password catalog and operator profile.
+The isolated charges were synthetic. Live language decisions and actual costs
+require their own receipts.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

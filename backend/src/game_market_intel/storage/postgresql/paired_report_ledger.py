@@ -21,7 +21,7 @@ from game_market_intel.storage.postgresql.quality_study import (
 
 class Parent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    ordinal: int = Field(ge=1, le=110)
+    ordinal: int = Field(ge=1, le=114)
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
     response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
@@ -187,7 +187,7 @@ class FollowupLedger(PairedReportLedger):
             or node.ordinal in (68, 70, 72)
             or 73 <= node.ordinal <= 90
             or 94 <= node.ordinal <= 108
-            or node.ordinal == 110
+            or 110 <= node.ordinal <= 114
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

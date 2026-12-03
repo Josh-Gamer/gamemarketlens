@@ -131,7 +131,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       if (s === "settled" || s === "prepared") {
         const data = reply.data;
         // Keep study text in the session-bound reader.
-        const summary = followup && Number(ordinal) >= 94 && "actual_nano_usd" in data
+        const summary = followup && Number(ordinal) >= 94 && Number(ordinal) <= 99 && "actual_nano_usd" in data
           ? { ordinal: data.ordinal, operation: data.operation, actual_nano_usd: data.actual_nano_usd,
             next_ordinal: "next_ordinal" in data ? data.next_ordinal : null } : data;
         setResult(JSON.stringify(summary, null, 2));
@@ -166,8 +166,14 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>)}{followup && <optgroup label={"Stardew Valley · " + t.pairedTitle}>
         <option value="100">{t.preview}</option>
         {cohortStage[language].map((name, i) => <option key={name} value={94 + i}>{94 + i} · {name}</option>)}
-      </optgroup>}</select></label>
-      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      </optgroup>}{followup && ["Factorio", "Factorio", "Factorio", "OpenTTD"].map((game, i) => {
+        const stage = cohortStage[language][3 + Math.min(i, 2)];
+        return <optgroup key={111 + i} label={game + " · " + stage}>
+          <option value={115 + i}>{115 + i} · {t.preview}</option>
+          <option value={111 + i}>{111 + i} · {stage}</option>
+        </optgroup>;
+      })}</select></label>
+      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
@@ -177,6 +183,6 @@ export default function QualityStudy({ account, paired = false, followup = false
     <p role="status">{busy ? t.busy : transferPassages && state === "prepared" ? t.quotesPrepared : state ? t[state] : ""}</p>
     {result && (valleyQuotes ? <QuoteStudyResult result={result} /> :
       <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{result}</pre>)}
-    {followup && Number(ordinal) >= 94 && <StudyReader account={account} />}
+    {followup && Number(ordinal) >= 94 && Number(ordinal) <= 100 && <StudyReader account={account} />}
   </section>;
 }

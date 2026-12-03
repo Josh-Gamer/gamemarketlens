@@ -1056,6 +1056,7 @@ class BffApplicationResources:
                     valley_pdf_delivery="valley_pdf_delivery" in capabilities,
                     valley_quotes="valley_quotes" in capabilities,
                     returned_quotes="returned_quotes" in capabilities,
+                    scoped_finals="scoped_finals" in capabilities,
                 )
             products = None
             if self._daily_product_schema:
