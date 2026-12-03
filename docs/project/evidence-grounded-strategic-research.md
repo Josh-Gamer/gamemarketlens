@@ -6738,8 +6738,35 @@ same placement's saved language reading when it can verify the citation and
 credit and the passage was never rewritten. It submits both placements for
 independent judgment and retains the count and hash of the actual untouched
 final decisions (29 per Factorio language and 21 in OpenTTD). Missing evidence
-or a changed reading prevents reconstruction. The skipped cases provide no
-new language verdicts.
+or a changed reading prevents reconstruction. The initial four skipped
+previews remain recorded above.
+
+All four corrected previews passed on `ce885084` after [CI1107](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47151127932).
+The subsequent four model calls used the same originals. The table gives the
+time from recorded dispatch to settlement and the observed incremental cost.
+
+| Report and language | Prior decisions reused | Retained passages / reviewed placements | Seconds | Actual USD |
+| --- | ---: | ---: | ---: | ---: |
+| Factorio, English | 29 | 3 / 4 | 20.22 | 0.000668050 |
+| Factorio, Simplified Chinese | 29 | 3 / 4 | 12.47 | 0.000972800 |
+| Factorio, Traditional Chinese | 29 | 3 / 4 | 12.55 | 0.000823425 |
+| OpenTTD, Traditional Chinese | 21 | 1 / 2 | 13.92 | 0.000516675 |
+
+In all three Factorio editions, Professional critic evaluation retained
+NintendoWorldReport’s 7/10, SECTOR.sk’s 8/10 and PC Gamer’s 91/100. Each
+passage showed its own outlet and cited that outlet’s original review. The
+finals returned the executive-summary copy for section fit. The reported
+destination for its score was the accepted PC Gamer paragraph with the same
+citation. The OpenTTD final accepted one Steam player’s account of the local
+authority and airport in Player feedback themes. It returned the Strengths
+copy for section fit. Both locations resolved to the same original comment.
+
+The ten retained passages matched their previous language-input wording
+hashes. Independent reads matched all four site receipts and the account,
+shared and daily ledgers. The batch closed with four distinct responses,
+USD 0.002980950 settled and zero outstanding reservations. These observations
+cover the scoped review output in C’s session. Reopened library editions and
+downloaded PDFs containing these repairs remain to be verified.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

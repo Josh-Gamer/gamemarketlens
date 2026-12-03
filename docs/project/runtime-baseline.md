@@ -8,7 +8,7 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 An independent connection matched all 128 retained table counts and digests.
 Queue revision 178 restored admission, claiming and six concurrent product tasks.
 The active fee limit was three and the original service returned 204 on
-`0e428667`. All four previews stopped before reservation or dispatch.
+`0e428667`. The first four previews on that revision stopped before reservation or dispatch.
 [CI1106](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47135089880)
 and the [quality record](evidence-grounded-strategic-research.md#targeted-checks-of-media-attribution-and-the-airport-anecdote)
 document delivery and the separate review outcome.
