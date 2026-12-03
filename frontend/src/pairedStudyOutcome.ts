@@ -93,7 +93,7 @@ function valleyOutcome(value: Record<string, unknown>, ordinal: number) {
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
-  if (typeof ordinal === "number" && ordinal >= 111 && ordinal <= 118) return scopedFinalOutcome(value, ordinal);
+  if (typeof ordinal === "number" && ordinal >= 111 && ordinal <= 126) return scopedFinalOutcome(value, ordinal);
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
     return valleyOutcome(value, ordinal);
   }

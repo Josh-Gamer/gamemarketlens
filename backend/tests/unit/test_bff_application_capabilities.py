@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 118
+    assert len(profiles) == 119
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -58,6 +58,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     returned = "gml-security-v102-returned-steam-readings"
     scoped = "gml-security-v103-scoped-language-finals"
     reading = "gml-security-v104-scoped-reading"
+    finals_profile = "gml-security-v105-remaining-language-finals"
+    assert application_capabilities(finals_profile) == application_capabilities(
+        reading
+    ) | {"remaining_finals"}
     assert application_capabilities(reading) == application_capabilities(scoped) | {
         "scoped_reading"
     }
@@ -229,6 +233,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         returned,
         scoped,
         reading,
+        finals_profile,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -273,16 +278,20 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 returned,
                 scoped,
                 reading,
+                finals_profile,
             }
         )
         assert ("valley_quotes" in selected) == (
-            profile in {quotes, returned, scoped, reading}
+            profile in {quotes, returned, scoped, reading, finals_profile}
         )
         assert ("returned_quotes" in selected) == (
-            profile in {returned, scoped, reading}
+            profile in {returned, scoped, reading, finals_profile}
         )
-        assert ("scoped_finals" in selected) == (profile in {scoped, reading})
-        assert ("scoped_reading" in selected) == (profile == reading)
+        assert ("scoped_finals" in selected) == (
+            profile in {scoped, reading, finals_profile}
+        )
+        assert ("scoped_reading" in selected) == (profile in {reading, finals_profile})
+        assert ("remaining_finals" in selected) == (profile == finals_profile)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

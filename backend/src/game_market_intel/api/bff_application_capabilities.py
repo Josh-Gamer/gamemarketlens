@@ -67,6 +67,7 @@ ApplicationCapability = Literal[
     "returned_quotes",
     "scoped_finals",
     "scoped_reading",
+    "remaining_finals",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -190,6 +191,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v102-returned-steam-readings", ("returned_quotes",)),
     ("gml-security-v103-scoped-language-finals", ("scoped_finals",)),
     ("gml-security-v104-scoped-reading", ("scoped_reading",)),
+    ("gml-security-v105-remaining-language-finals", ("remaining_finals",)),
 )
 
 

@@ -12,8 +12,16 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair import (
+    remaining_passages,
+    saved_game_credit,
+)
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
+)
+from game_market_intel.research_reports.quality_pair.scoped_reading_manifest import (
+    SETTLED,
 )
 from game_market_intel.research_reports.quality_review_manifest import (
     OWNER_SHA256,
@@ -30,10 +38,11 @@ from . import cohort_study
 from .owned_report_translation import TranslationUnitOfWork
 from .paired_followup_study import PairedFollowupStudy
 from .paired_report_study import Flow, PairedReportStudy, ReportData, advance
+from .scoped_edition import corrected_edition
 
 
 class ScopedFinalStudy(PairedReportStudy):
-    nodes = tuple(f.node for f in scope.FINALS)
+    nodes = tuple(f.node for f in (*scope.FINALS, *remaining_passages.FINALS.values()))
     followup = True
     ledger = staticmethod(PairedFollowupStudy.ledger)
 
@@ -54,7 +63,19 @@ class ScopedFinalStudy(PairedReportStudy):
         *,
         ordinal: int = 111,
         reading_material: ReportData | None = None,
+        successor: scope.Final | None = None,
+        preview_remaining: bool = False,
     ) -> Flow:
+        if ordinal in remaining_passages.FINALS:
+            return self.remaining_flow(
+                owner,
+                ordinal,
+                deadline,
+                lookup,
+                authorize,
+                reading_material,
+                preview_remaining,
+            )
         final = scope.BY_ORDINAL[ordinal]
         old_node = self.previous.node_for(final.previous)
         authorize()
@@ -128,8 +149,23 @@ class ScopedFinalStudy(PairedReportStudy):
             units, evidence, lineage = scope.prepare(
                 final, self.original, pending.packet, old_answer, earlier
             )
+            if successor is not None and reading_material is not None:
+                selected, records, _ = scope.prepare(
+                    final,
+                    self.original,
+                    pending.packet,
+                    old_answer,
+                    earlier,
+                    remaining_targets=remaining_passages.TARGETS[
+                        successor.node.ordinal
+                    ],
+                )
+                reading_material["remaining_selected"] = selected
+                reading_material["remaining_evidence"] = (
+                    saved_game_credit.critic_review_evidence(self.original, records)
+                )
             if reading_material is not None:
-                # A closed intermediate language ballot yields the next language;
+                # A settled intermediate language ballot yields the next language;
                 # the last language returns the completed proof instead.
                 proof = replayed["review_progress"]
                 verdict, following, _ = advance(
@@ -152,6 +188,108 @@ class ScopedFinalStudy(PairedReportStudy):
             replay.close()
         return scope.review(final, units, evidence, lineage)
 
+    def remaining_flow(
+        self,
+        owner: UUID,
+        ordinal: int,
+        deadline: datetime,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+        reading_material: ReportData | None,
+        preview: bool,
+    ) -> Flow:
+        final = remaining_passages.FINALS[ordinal]
+        prior = scope.BY_ORDINAL[remaining_passages.PRECEDING[ordinal]]
+        material: ReportData = {}
+        flow = self.initial_flow(
+            owner,
+            deadline,
+            lookup,
+            authorize,
+            {},
+            ordinal=prior.node.ordinal,
+            reading_material=material,
+            successor=final,
+        )
+        lineage: ReportData = {}
+        lang = final.node.language
+        try:
+            pending = next(flow)
+            if (
+                pending.ordinal != prior.node.ordinal
+                or pending.packet.fingerprint != SETTLED[prior.node.ordinal][0]
+            ):
+                raise ValueError("Cannot reproduce the previous scoped correction.")
+            selected = material.pop("remaining_selected")
+            evidence = material.pop("remaining_evidence")
+            if not preview:
+                authorize()
+                with self.factory(owner) as tx:
+                    history = tx.paired_followup.history(prior.node)
+                row = history.settled_self
+                if (
+                    history.owner != owner
+                    or not history.stopped
+                    or not history.response_bound
+                    or not history.report_id
+                    or sha256(history.report_id.encode()).hexdigest()
+                    != final.sample.report_hash
+                    or row is None
+                    or row.ordinal != prior.node.ordinal
+                    or row.verdict != "usable"
+                    or (row.request, row.observation, row.parsed)
+                    != SETTLED[prior.node.ordinal]
+                ):
+                    raise ValueError("The previous scoped correction is unavailable.")
+                answer = self.previous.receipt_answer(
+                    prior.node, row, deadline, lookup, authorize
+                )
+                verdict, following, result = advance(
+                    flow, pending, answer, followup=True
+                )
+                if following is not None or verdict != row.verdict:
+                    raise ValueError("The settled correction has a different result.")
+                editions, proof = corrected_edition(prior, material, result["review"])
+                combined = proof["final"][lang]
+                if any(
+                    combined["locations"][key]["action"] != "exclude"
+                    for key in selected
+                ):
+                    raise ValueError("A target already has a published placement.")
+                others = {
+                    k: v for k, v in combined["decisions"].items() if k not in selected
+                }
+                lineage = {
+                    "old_final": prior.node.ordinal,
+                    "old_response_sha256": row.observation,
+                    "untouched_count": len(others),
+                    "untouched_sha256": canonical_sha256(others),
+                }
+                if reading_material is not None:
+                    reading_material.update(
+                        material,
+                        published=editions["candidate"][lang],
+                        first_final=combined,
+                        selected=selected,
+                    )
+        finally:
+            flow.close()
+        return scope.review(
+            final,
+            selected,
+            evidence,
+            lineage,
+            assessment=(
+                f"Review the {lang} wording against the supplied review excerpt. "
+                "Its language can differ from the recorded locale. Distinguish "
+                "the report's interpretation from the outlet's own words."
+                if ordinal != 122
+                else "Check each attributed Traditional Chinese account independently. "
+                "Check its support in its current chapter or in Player feedback themes."
+            ),
+            feedback_placements=set(selected) if ordinal == 122 else None,
+        )
+
 
 @validated_originals()
 def run_scoped(
@@ -163,7 +301,7 @@ def run_scoped(
     *,
     preview: bool,
 ) -> ReportData:
-    final = scope.BY_ORDINAL.get(ordinal)
+    final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL.get(ordinal)
     if (
         final is None
         or sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
@@ -171,12 +309,10 @@ def run_scoped(
     ):
         raise ValueError("Unknown scoped review operation.")
     sample = final.sample
-    refs = {
-        v[0]
-        for v in (
-            scope.CRITICS if sample.title == "Factorio" else scope.AIRPORT
-        ).values()
-    }
+    targets = remaining_passages.TARGETS.get(
+        ordinal, scope.CRITICS if sample.title == "Factorio" else scope.AIRPORT
+    )
+    refs = {ref for ref, _ in targets.values()}
     original: JointReportExport | None = None
 
     def guard() -> None:
@@ -241,6 +377,7 @@ def run_scoped(
                 guard,
                 {},
                 ordinal=ordinal,
+                preview_remaining=ordinal in remaining_passages.FINALS,
             )
             try:
                 step = next(flow)
@@ -251,7 +388,9 @@ def run_scoped(
                     "ordinal": ordinal + 4,
                     "operation": str(final.node.operation),
                     "request_sha256": step.packet.fingerprint,
-                    "parent_sha256": scope.ROOT,
+                    "parent_sha256": remaining_passages.ROOT
+                    if ordinal in remaining_passages.FINALS
+                    else scope.ROOT,
                 }
             finally:
                 flow.close()

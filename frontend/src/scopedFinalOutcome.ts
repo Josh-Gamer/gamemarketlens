@@ -7,7 +7,24 @@ const cases = [
   ["7e7ae390-6aed-5a77-b2eb-4a769627b998", 84, "8a4b248145ccb5b334fc3c3b1d1503a28ae71f6a6fe69a6661b284771fe79702"],
   ["ea144922-aefe-560a-8937-985dc031b195", 78, "c700950028112106296bf57ed607f30b406e19fa420138e0cdf422010487a9d9"],
 ] as const;
-const critics: Record<string, readonly string[]> = {
+const remaining = [
+  ["8309490c-e578-5727-a694-fef82495a65d", 111, "47f506108e121c29e54ce4bb4c27c2404f1d8cdbe8166f79c8e76af1006fe257"],
+  ["8fc75376-1b9e-59f8-b817-39c570af14db", 112, "b0d249d9867e5d4f22945b60948e9bcbcd9c096425e7f2ec445858eb555a7443"],
+  ["d059315c-1a8a-5401-85dd-1167056070f6", 113, "64a7266f56c05b66e3f1eab90e65daa628ee35786b054e8557f81e16acac1590"],
+  ["47cfe86f-8771-5bde-88e4-6963afacd5dc", 114, "2342c90ac7fa41e7f65c0828cfe069248ce87ff3798a0391a1e0dd2346a5cf40"],
+] as const;
+type Targets = Record<string, readonly string[]>;
+const konsoli: Targets = {
+  "claim-4e860e1e999e": ["fact-3dff322977a7", "professional_critic_evaluation", "KonsoliFIN"],
+};
+const newTargets: Targets[] = [
+  { ...konsoli, "claim-5ac1eae32d0e": ["fact-c6aabe76dabe", "professional_critic_evaluation", "Paste Magazine"] },
+  konsoli, konsoli, {
+    "claim-1c4c93048526": ["fact-9c9d72108906", "strengths", "Steam"],
+    "claim-a58ea7eef45c": ["fact-1cfecd8a8a98", "strengths", "Steam"],
+  },
+];
+const critics: Targets = {
   "claim-7d67e9f98480": ["fact-c52e38cab2a3", "professional_critic_evaluation", "NintendoWorldReport"],
   "claim-34268a11c5aa": ["fact-e4135e58882f", "professional_critic_evaluation", "SECTOR.sk"],
   "claim-141fd70ed6a3": ["fact-96c7834df73c", "professional_critic_evaluation", "PC Gamer"],
@@ -21,12 +38,13 @@ const digest = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v)
 const wording = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 16_384;
 const matchesRef = (v: unknown, ref: string) => Array.isArray(v) && v.length === 1 && v[0] === ref;
 
-function checkedReview(value: unknown, index: number) {
+function checkedReview(value: unknown, index: number, successor: boolean) {
   if (!keys(value, ["old_final", "old_response_sha256", "untouched_count", "untouched_sha256",
     "decisions", "errors", "locations", "retained"])) return false;
   const { decisions, errors, locations, retained } = value;
-  const targets = index === 3 ? airport : critics;
-  if (value.old_final !== cases[index][1] || value.old_response_sha256 !== cases[index][2] ||
+  const targets = successor ? newTargets[index] : index === 3 ? airport : critics;
+  const parent = (successor ? remaining : cases)[index];
+  if (value.old_final !== parent[1] || value.old_response_sha256 !== parent[2] ||
     !digest(value.untouched_sha256) || typeof value.untouched_count !== "number" ||
     !Number.isSafeInteger(value.untouched_count) || value.untouched_count < 0 || value.untouched_count > 144 ||
     !record(decisions) || !record(errors) || !keys(locations, Object.keys(targets)) || !record(retained)) return false;
@@ -36,9 +54,12 @@ function checkedReview(value: unknown, index: number) {
     if (!record(place) || Object.hasOwn(decisions, id) === Object.hasOwn(errors, id)) return false;
     if (Object.hasOwn(errors, id)) {
       if (!wording(issue)) return false;
-    } else if (!keys(vote, ["action", "reason", "explanation", "evidence_ids", "duplicate_of"]) ||
+    }
+    const moved = successor && index === 3 && record(vote) && digest(vote.feedback_placement_sha256);
+    if (!Object.hasOwn(errors, id) && (!keys(vote, ["action", "reason", "explanation", "evidence_ids", "duplicate_of",
+      ...(moved ? ["feedback_placement_sha256"] : [])]) ||
       !["accept", "omit", "revise"].includes(String(vote.action)) || !wording(vote.explanation) ||
-      !wording(vote.reason) || vote.duplicate_of !== null || !matchesRef(vote.evidence_ids, ref)) return false;
+      !wording(vote.reason) || vote.duplicate_of !== null || !matchesRef(vote.evidence_ids, ref))) return false;
     if (place.action === "exclude") return keys(place, ["action", "reason"]) && wording(place.reason) && !(id in retained);
     if (place.action === "duplicate") {
       const other = place.retained;
@@ -47,21 +68,23 @@ function checkedReview(value: unknown, index: number) {
       const destination = locations[other];
       return record(destination) && destination.action === "retain" && other in retained;
     }
-    const row = retained[id];
-    return keys(place, ["action", "section"]) && place.action === "retain" && place.section === section &&
+    const row = retained[id], destination = moved ? "player_feedback_themes" : section;
+    return keys(place, ["action", "section"]) && place.action === "retain" && place.section === destination &&
       record(vote) && vote.action === "accept" && keys(row, ["section", "text", "sha256", "evidence", "credit"]) &&
-      row.section === section && wording(row.text) && digest(row.sha256) && matchesRef(row.evidence, ref) &&
+      row.section === destination && wording(row.text) && digest(row.sha256) && matchesRef(row.evidence, ref) &&
       typeof row.credit === "string" && row.credit.includes(source);
   });
 }
 
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
-  const preview = ordinal >= 115;
-  const index = ordinal - (preview ? 115 : 111);
-  if (!Number.isInteger(index) || index < 0 || index >= cases.length || value.operation !== cases[index][0]) return false;
+  const successor = ordinal >= 119;
+  const first = successor ? 119 : 111, preview = ordinal >= first + 4;
+  const index = ordinal - first - (preview ? 4 : 0);
+  const records = successor ? remaining : cases;
+  if (!Number.isInteger(index) || index < 0 || index >= records.length || value.operation !== records[index][0]) return false;
   const core = ["state", "ordinal", "operation"];
   if (preview) return keys(value, [...core, "request_sha256", "parent_sha256"]) && value.state === "prepared" &&
-    digest(value.request_sha256) && value.parent_sha256 === manifest;
+    digest(value.request_sha256) && value.parent_sha256 === (successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
   if (value.state === "closed") return keys(value, core);
   const request = [...core, "request_sha256"];
   if (!digest(value.request_sha256)) return false;
@@ -74,5 +97,5 @@ export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: numb
     digest(value.parsed_sha256) && typeof value.actual_nano_usd === "number" && Number.isSafeInteger(value.actual_nano_usd) &&
     value.actual_nano_usd >= 0 && value.actual_nano_usd <= 242_788_000 &&
     (value.verdict === "invalid" ? keys(value, settled) :
-      value.verdict === "usable" && keys(value, [...settled, "review"]) && checkedReview(value.review, index));
+      value.verdict === "usable" && keys(value, [...settled, "review"]) && checkedReview(value.review, index, successor));
 }

@@ -53,8 +53,14 @@ def deliver(
     authorize: Callable[[], None],
     session_deadline: datetime,
 ) -> Response:
-    final = scope.BY_ORDINAL[ordinal]
-    if final.node.language != language:
+    from game_market_intel.research_reports.quality_pair import remaining_passages
+
+    final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL[ordinal]
+    if (
+        final.node.language != language
+        or ordinal in remaining_passages.FINALS
+        and arm != "candidate"
+    ):
         raise ValueError("Different registered language.")
 
     def permit(

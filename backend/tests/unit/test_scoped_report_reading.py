@@ -4,18 +4,26 @@ from copy import deepcopy
 
 import pytest
 
+from game_market_intel.api.bff_study_reading import ReadingCommand
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair import remaining_passages
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
 )
 from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.research_reports.quality_pair.scoped_reading_manifest import (
+    SETTLED,
+)
 from game_market_intel.services.scoped_report_reading import (
     corrected_edition,
 )
 
 
 def sample(final: scope.Final) -> tuple[Row, Row]:
-    targets = scope.AIRPORT if final.node.ordinal == 114 else scope.CRITICS
+    targets = remaining_passages.TARGETS.get(
+        final.node.ordinal,
+        scope.AIRPORT if final.node.ordinal == 114 else scope.CRITICS,
+    )
     rows = {
         k: dict(
             unit_id=k,
@@ -77,13 +85,19 @@ def sample(final: scope.Final) -> tuple[Row, Row]:
             locations=locations,
             retained=retained,
             errors={},
-            old_final=final.previous,
-            old_response_sha256=final.observation,
+            old_final=remaining_passages.PRECEDING.get(
+                final.node.ordinal, final.previous
+            ),
+            old_response_sha256=(
+                SETTLED[remaining_passages.PRECEDING[final.node.ordinal]][1]
+                if final.node.ordinal in remaining_passages.FINALS
+                else final.observation
+            ),
         ),
     )
 
 
-@pytest.mark.parametrize("final", scope.FINALS)
+@pytest.mark.parametrize("final", (*scope.FINALS, *remaining_passages.FINALS.values()))
 def test_original_reading_and_other_decisions_survive(final: scope.Final) -> None:
     material, ballot = sample(final)
     before = deepcopy(material)
@@ -102,6 +116,20 @@ def test_original_reading_and_other_decisions_survive(final: scope.Final) -> Non
         assert target[key]["support"] == item["evidence"]
         assert target[key]["draft"] == item["text"]
         assert target[key]["reader_visible_source_credit"] == item["credit"]
+
+
+@pytest.mark.parametrize("ordinal", [119, 120, 121, 122])
+def test_successor_exports_are_bound_to_the_revised_version(ordinal: int) -> None:
+    command = {
+        "view": "reading",
+        "language": remaining_passages.FINALS[ordinal].node.language,
+        "arm": "candidate",
+        "ordinal": str(ordinal),
+        "confirmation": "aa11bb22-1234-4fff-8eee-123456789abc",
+    }
+    assert ReadingCommand.model_validate(command).arm == "candidate"
+    with pytest.raises(ValueError, match="own bound delivery"):
+        ReadingCommand.model_validate({**command, "arm": "baseline"})
 
 
 @pytest.mark.parametrize(

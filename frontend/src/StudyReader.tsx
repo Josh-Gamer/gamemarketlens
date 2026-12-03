@@ -88,33 +88,34 @@ export function StudyRedelivery({ account }: { account: AccountSession }) {
 }
 
 const pairs = [
-  { ordinal: "111", title: "Factorio", language: "en", report: "report-463fab0a2339" },
-  { ordinal: "112", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
-  { ordinal: "113", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
-  { ordinal: "114", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
+  { ordinal: "111", revised: "119", title: "Factorio", language: "en", report: "report-463fab0a2339" },
+  { ordinal: "112", revised: "120", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
+  { ordinal: "113", revised: "121", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
+  { ordinal: "114", revised: "122", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
 ] as const;
 type Selected = PairDelivery & { report: string };
 
-export function ScopedStudyReader({ account }: { account: AccountSession }) {
+export function ScopedStudyReader({ account, candidateOnly = false }: { account: AccountSession; candidateOnly?: boolean }) {
   const t = copy[useWebsiteLanguage()];
   const [index, setIndex] = useState(0);
-  const [arm, setArm] = useState<StudyArm>("baseline");
+  const [arm, setArm] = useState<StudyArm>(candidateOnly ? "candidate" : "baseline");
   const [selected, setSelected] = useState<Selected>();
   const tickets = useRef(new Map<string, string>());
   const pair = pairs[index];
+  const ordinal = candidateOnly ? pair.revised : pair.ordinal;
   function open() {
-    const key = pair.ordinal + arm;
+    const key = ordinal + arm;
     const confirmation = tickets.current.get(key) ?? crypto.randomUUID();
     tickets.current.set(key, confirmation);
-    setSelected({ ordinal: pair.ordinal, confirmation, report: pair.report });
+    setSelected({ ordinal, confirmation, report: pair.report });
   }
   return <section aria-label={t.title}><h3>{t.title}</h3>
     <label>{t.language} <select value={index} onChange={e => {
       setSelected(undefined); setIndex(Number(e.target.value));
     }}>{pairs.map((p, i) => <option key={p.ordinal} value={i}>{p.title} · {REPORT_LANGUAGE_NAMES[p.language]}</option>)}</select></label>
-    <label>{t.version} <select value={arm} onChange={e => {
+    <label>{t.version} <select value={arm} disabled={candidateOnly} onChange={e => {
       setSelected(undefined); setArm(e.target.value === "candidate" ? "candidate" : "baseline");
-    }}><option value="baseline">{t.baseline}</option><option value="candidate">{t.candidate}</option></select></label>
+    }}>{!candidateOnly && <option value="baseline">{t.baseline}</option>}<option value="candidate">{t.candidate}</option></select></label>
     {!selected && <Button onClick={open}>{t.open}</Button>}
     {selected && <UiLanguageScope language={pair.language}><ReadEdition key={pair.ordinal + arm}
       account={account} language={pair.language} arm={arm} pair={selected} /></UiLanguageScope>}

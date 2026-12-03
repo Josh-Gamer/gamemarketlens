@@ -199,6 +199,7 @@ def password_catalog_snapshot(
         "gml-security-v102-returned-steam-readings",
         "gml-security-v103-scoped-language-finals",
         "gml-security-v104-scoped-reading",
+        "gml-security-v105-remaining-language-finals",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -553,7 +554,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v104-scoped-reading":
+    if revision == "gml-security-v105-remaining-language-finals":
+        from game_market_intel.storage.postgresql import remaining_finals_catalog
+
+        remaining_finals_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v104-scoped-reading":
         from game_market_intel.storage.postgresql import scoped_reading_catalog
 
         scoped_reading_catalog.admit_catalog(connection)

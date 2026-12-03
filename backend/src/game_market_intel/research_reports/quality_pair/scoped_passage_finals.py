@@ -3,6 +3,7 @@
 import json
 from collections.abc import Generator
 from dataclasses import dataclass
+from typing import cast
 
 from ..joint_report import JointReportExport
 from ..model_recovery import canonical_sha256
@@ -171,6 +172,8 @@ def prepare(
     previous: Packet,
     receipt: Answer,
     earlier: EarlierReview | None = None,
+    *,
+    remaining_targets: dict[str, tuple[str, str]] | None = None,
 ) -> tuple[Row, Row, Row]:
     if (
         previous.fingerprint != final.request
@@ -190,7 +193,11 @@ def prepare(
     ):
         raise ValueError("Different original ballot coverage.")
     media = final.sample == cohort_manifest.FACTORIO
-    targets = CRITICS if media else AIRPORT
+    targets = (
+        remaining_targets
+        if remaining_targets is not None
+        else (CRITICS if media else AIRPORT)
+    )
     facts = {f.fact_id: f for f in original.report.structured_facts}
     claims = {c.claim_id: c for c in original.report.report_claims}
     evidence: Row = {}
@@ -250,7 +257,12 @@ def prepare(
         }
         selected[key]["original_wording_sha256"] = canonical_sha256(claim.statement)
     if media:
-        credits = saved_game_credit.review_credits(original, selected, evidence)
+        credits = saved_game_credit.review_credits(
+            original,
+            selected,
+            evidence,
+            attribute_critic_analysis=remaining_targets is not None,
+        )
         if final.node.language is None:
             raise ValueError("Language final has no language.")
         index = LANGUAGES.index(final.node.language)
@@ -260,7 +272,24 @@ def prepare(
                 raise ValueError("No verified outlet credit.")
             selected[key]["reader_visible_source_credit"] = label
             selected[key]["source_credits"] = {final.node.language: label}
-    prior_others = {k: v for k, v in prior["decisions"].items() if k not in targets}
+    if remaining_targets is not None and not media:
+        lang = final.node.language
+        if lang not in ("en", "zh-CN", "zh-TW"):
+            raise ValueError("Language final has no supported language.")
+        if not all(
+            saved_game_credit.can_review_feedback_placement(
+                original,
+                {**row, "draft": claims[key].statement},
+                evidence,
+                cast(ReportLanguage, lang),
+                row["reader_visible_source_credit"],
+            )
+            for key, row in selected.items()
+        ):
+            raise ValueError(
+                "The original comment or alternative chapter is unavailable."
+            )
+    prior_others = {k: v for k, v in prior["decisions"].items() if k not in selected}
     return (
         selected,
         evidence,
@@ -278,6 +307,9 @@ def review(
     units: Row,
     evidence: Row,
     lineage: Row,
+    *,
+    assessment: str | None = None,
+    feedback_placements: set[str] | None = None,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     query = decision_input(
         final.sample.title, final.request, list(units.values()), evidence
@@ -293,8 +325,9 @@ def review(
     votes, errors = yield from cohort_trial.independent(
         final.node.ordinal,
         query,
-        instruction,
+        assessment or instruction,
         compact=True,
+        feedback_placements=feedback_placements,
     )
     canonical = {
         k: {**u, "draft": u["original_wording_sha256"]} for k, u in units.items()

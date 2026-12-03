@@ -1058,6 +1058,7 @@ class BffApplicationResources:
                     returned_quotes="returned_quotes" in capabilities,
                     scoped_finals="scoped_finals" in capabilities,
                     scoped_reading="scoped_reading" in capabilities,
+                    remaining_finals="remaining_finals" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

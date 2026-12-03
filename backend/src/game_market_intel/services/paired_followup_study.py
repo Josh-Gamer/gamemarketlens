@@ -649,10 +649,10 @@ class PairedFollowupStudy(PairedReportStudy):
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
-        if 111 <= ordinal <= 118:
+        if 111 <= ordinal <= 126:
             from .scoped_final_study import run_scoped
 
-            preview = ordinal >= 115
+            preview = 115 <= ordinal <= 118 or ordinal >= 123
             return run_scoped(
                 self,
                 owner,

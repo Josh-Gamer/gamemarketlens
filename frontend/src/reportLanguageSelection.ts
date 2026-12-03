@@ -11,7 +11,7 @@ export const STUDY_PDF_ONLY = {
   reportSha256: "79778ed12d7c3e8aad0c6284c03f175585e7a178726b67e9164e2a1d7f9fc12f",
 } as const;
 export interface PairDelivery {
-  ordinal: "111" | "112" | "113" | "114";
+  ordinal: "111" | "112" | "113" | "114" | "119" | "120" | "121" | "122";
   confirmation: string;
 }
 export type StudyPdfSelection = typeof STUDY_PDF_ONLY |

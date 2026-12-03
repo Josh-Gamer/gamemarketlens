@@ -171,9 +171,11 @@ export default function QualityStudy({ account, paired = false, followup = false
         return <optgroup key={111 + i} label={game + " · " + stage}>
           <option value={115 + i}>{115 + i} · {t.preview}</option>
           <option value={111 + i}>{111 + i} · {stage}</option>
+          <option value={123 + i}>{123 + i} · {t.preview}</option>
+          <option value={119 + i}>{119 + i} · {stage}</option>
         </optgroup>;
       })}</select></label>
-      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

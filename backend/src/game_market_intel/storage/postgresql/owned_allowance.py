@@ -99,6 +99,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v102-returned-steam-readings",
         "gml-security-v103-scoped-language-finals",
         "gml-security-v104-scoped-reading",
+        "gml-security-v105-remaining-language-finals",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }
