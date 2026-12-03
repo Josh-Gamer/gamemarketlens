@@ -36,9 +36,82 @@ else:
     from tests.integration.test_bff_report_history_api import key as key
 
 
+def test_three_comment_submission_requires_its_own_route_owner_hash_and_csrf(
+    key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from game_market_intel.research_reports.model_recovery import canonical_sha256
+    from game_market_intel.research_reports.quality_pair import (
+        valley_quote_readings,
+        valley_quote_review_manifest,
+    )
+    from game_market_intel.services import valley_quote_study
+    from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+
+    original_endpoint = "/api/v1/quality-study"
+    endpoint = original_endpoint + "/valley-quotes"
+    paired = Mock(spec=PairedFollowupStudy)
+    preview = Mock(return_value={"ordinal": 0, "state": "preview"})
+    monkeypatch.setattr(valley_quote_study, "run_quotes", preview)
+    passages = {
+        key: {lang: "one saved wording " * 12 for lang in ("en", "zh-CN", "zh-TW")}
+        for key, _ in valley_quote_review_manifest.CLAIMS
+    }
+    monkeypatch.setattr(
+        valley_quote_readings, "READER_MATERIAL_SHA256", canonical_sha256(passages)
+    )
+
+    class Memory(ReportMemory):
+        async def build(
+            self, transport: ProtocolTransport, **changes: Any
+        ) -> BffReportHistoryRuntime:
+            return await super().build(
+                transport,
+                strategy=BffStrategyRuntime(
+                    Mock(), Mock(), paired_followup=paired, valley_quotes=True
+                ),
+                **changes,
+            )
+
+    async def run() -> None:
+        memory = Memory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            body = {"ordinal": "0", "experiment": "valley_quotes", "passages": passages}
+            assert (
+                await client.post(endpoint, json=body, headers=headers)
+            ).status_code == 403
+            monkeypatch.setattr(
+                bff_quality_study,
+                "OWNER_SHA256",
+                hashlib.sha256(str(owner).encode()).hexdigest(),
+            )
+            assert (
+                await client.post(endpoint, json=body, headers=SAME_ORIGIN)
+            ).status_code == 403
+            assert (
+                await client.post(original_endpoint, json=body, headers=headers)
+            ).status_code == 413
+            wrong = {**body, "ordinal": "100", "experiment": "followup"}
+            assert (
+                await client.post(endpoint, json=wrong, headers=headers)
+            ).status_code == 400
+            preview.assert_not_called()
+            response = await client.post(endpoint, json=body, headers=headers)
+            assert response.status_code == 200
+            secure(response)
+            assert response.json()["data"] == preview.return_value
+            assert preview.call_args.args[:5] == (paired, owner, 0, None, passages)
+            paired.run.assert_not_called()
+
+    asyncio.run(run())
+
+
 def test_reader_accepts_only_the_opted_in_redelivery_flag(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Single-file redelivery preserves the original protected session path."""
     from starlette.responses import Response
 
     from game_market_intel.research_reports.quality_pair.valley_review_manifest import (

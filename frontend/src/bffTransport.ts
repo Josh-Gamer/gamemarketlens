@@ -105,6 +105,7 @@ const specs = {
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   qualityStudy: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
   pairedStudy: ["POST", "/api/v1/quality-study", REPORT, 1024, false],
+  valleyQuoteStudy: ["POST", "/api/v1/quality-study/valley-quotes", CONTROL, 32_768, false],
   studyReading: ["POST", "/api/v1/quality-study", ARTIFACT, 1024, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   productStatus: ["GET", "/api/v1/research-products/", SMALL, 0, false],
@@ -351,7 +352,7 @@ export class BffTransport {
       // Ordinary reads retain their existing independent response limits.
       const deadline = productId !== undefined ? 1_830_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
-        operation === "continueEventReview" ? 600_000 :
+        operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       const requestStarted = performance.now();
       return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {

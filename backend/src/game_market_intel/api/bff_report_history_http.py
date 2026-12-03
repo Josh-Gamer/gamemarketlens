@@ -83,6 +83,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("POST", "/api/v1/reports/{report_id}/news/review"),
     ("POST", "/api/v1/reports/{report_id}/market-comparison"),
     ("POST", "/api/v1/quality-study"),
+    ("POST", "/api/v1/quality-study/valley-quotes"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -110,6 +111,7 @@ type Operation = Literal[
     "saved_event_review",
     "market_comparison",
     "quality_study",
+    "valley_quotes",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -219,8 +221,12 @@ def _metadata(
     report_id = None
     kind: Literal["markdown", "json"] | None = None
     expected_path = "/api/v1/reports"
-    if operation == "quality_study":
-        expected_path = "/api/v1/quality-study"
+    if operation in ("quality_study", "valley_quotes"):
+        expected_path = (
+            "/api/v1/quality-study/valley-quotes"
+            if operation == "valley_quotes"
+            else "/api/v1/quality-study"
+        )
     elif operation != "list":
         report_id = request.path_params.get("report_id")
         try:
@@ -258,7 +264,9 @@ def _metadata(
         raise common.RejectedRequest()
     length = common.content_length(
         headers,
-        maximum=16_384 if operation == "strategy_execute" else common.MAX_BODY_BYTES,
+        maximum={"strategy_execute": 16_384, "valley_quotes": 32_768}.get(
+            operation, common.MAX_BODY_BYTES
+        ),
     )
     cookies = common.cookie_values(
         fields,
@@ -284,6 +292,7 @@ def _metadata(
         "saved_event_review",
         "market_comparison",
         "quality_study",
+        "valley_quotes",
     )
     if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
@@ -543,13 +552,17 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
-                    if operation == "quality_study":
+                    if operation in ("quality_study", "valley_quotes"):
                         from game_market_intel.api.bff_quality_study import (
                             quality_study_request,
                         )
 
                         return await quality_study_request(
-                            request, runtime, value.metadata, value.content_length
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.content_length,
+                            valley_quotes=operation == "valley_quotes",
                         )
                     if operation == "commercial_read":
                         from game_market_intel.api.bff_commercial import (
@@ -720,6 +733,7 @@ def build_report_history_router(
         "saved_event_review",
         "market_comparison",
         "quality_study",
+        "valley_quotes",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

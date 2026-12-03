@@ -218,7 +218,7 @@ def validate_json_object(
 async def read_body(
     request: Request, length: int | None, limit: int = MAX_RESEARCH_BODY_BYTES
 ) -> bytes:
-    if limit not in (65_536, 262_144):
+    if limit not in (32_768, 65_536, 262_144):
         raise ValueError("Invalid research body limit.")
     body = bytearray()
     try:

@@ -10,6 +10,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from game_market_intel.research_reports.competition_bundle import CompetitionBundle
+from game_market_intel.research_reports.joint_contract import (
+    JointClaim,
+    JointFact,
+    JointSourceRecord,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_study_packets import (
     ContentReview,
@@ -87,9 +92,41 @@ def word_fields(proposal: Row) -> Row:
     }
 
 
+def source_record(fact: JointFact, source: JointSourceRecord) -> Row:
+    return {
+        **fact.model_dump(
+            mode="json",
+            include={
+                "stream",
+                "kind",
+                "statement",
+                "source_id",
+                "locator",
+                "section_id",
+                "language",
+                "polarity",
+            },
+        ),
+        "url": source.canonical_url,
+        "attribution": source.attribution,
+        "retrieved_at": source.model_dump(mode="json")["retrieved_at"],
+    }
+
+
+def claim_unit(claim: JointClaim) -> Row:
+    return {
+        "unit_id": claim.claim_id,
+        "draft": claim.statement,
+        "classification": claim.classification,
+        "section": claim.section_id,
+        "support": list(claim.fact_ids),
+        "contrary": [],
+    }
+
+
 def input_packet(
     original: JointReportExport,
-    bundle: StrategyBundle | CompetitionBundle,
+    bundle: CompetitionBundle | StrategyBundle,
     synthesis: PreparedSynthesis,
     now: datetime,
     lineage: list[list[Any]],
@@ -108,34 +145,8 @@ def input_packet(
         for i in c.fact_ids:
             fact = facts[i]
             source = sources[fact.source_id]
-            evidence[i] = {
-                **fact.model_dump(
-                    mode="json",
-                    include={
-                        "stream",
-                        "kind",
-                        "statement",
-                        "source_id",
-                        "locator",
-                        "section_id",
-                        "language",
-                        "polarity",
-                    },
-                ),
-                "url": source.canonical_url,
-                "attribution": source.attribution,
-                "retrieved_at": source.model_dump(mode="json")["retrieved_at"],
-            }
-        units.append(
-            dict(
-                unit_id=c.claim_id,
-                draft=c.statement,
-                classification=c.classification,
-                section=c.section_id,
-                support=list(c.fact_ids),
-                contrary=[],
-            )
-        )
+            evidence[i] = source_record(fact, source)
+        units.append(claim_unit(c))
     visible: Row = semantic_input(bundle, now=now)
     refs = {e["evidence_id"]: e for e in visible["evidence"]}
     draft: Row = review_draft(synthesis)

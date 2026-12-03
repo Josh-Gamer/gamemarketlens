@@ -6601,7 +6601,21 @@ out of the final. Its result digest matched the uninterrupted run. The three
 saved reader passages also fitted a 17,249-byte offline ballot with their nine
 visible wordings. Each attempt to cite a neighboring Steam review was rejected.
 These checks exercised the comparison code with simulated decisions. The SC97
-and SC98 accounting manifests remain closed.
+and SC98 accounting manifests are closed.
+
+C authorized a separate three-hour trial for these three Steam comments. The
+first review compares all nine saved wordings and credits to the three source
+cards. A returned clause can receive one targeted revision. An independent
+review checks the revision against its source. Only languages with accepted
+changes proceed to a new final. The maximum reservation is USD 0.236644 for
+first review alone and USD 1.449048 for all six operations. The temporary
+result identifies each language, section and source. Original wording accepted
+at first review and wording accepted after revision are counted separately.
+The earlier hosted results and the five offline edits are recorded separately.
+In isolation, a first review with no requested changes settled one simulated
+operation. A run with revisions in all three languages settled six. Independent
+reads reconciled both runs to the account, shared and daily ledgers. All 12
+request hashes from the two closed protocols matched their original values.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

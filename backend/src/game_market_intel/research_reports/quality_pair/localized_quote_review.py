@@ -12,20 +12,29 @@ from .followup_review import _Closed
 from .saved_game_credit import bound_steam_quote
 from .saved_trial import ItemEdit, Revisions, _edited_readings
 
-CONTENT_INSTRUCTION = (
-    "For a passage with reader_wordings, compare each available wording and its "
+CLAUSE_INSTRUCTION = (
+    "Judge individual claims in the named language against the cited original. "
+    "If one clause invents an event or turns an experience into an insult, "
+    "return the specific clause and preserve independently supported, unique "
+    "testimony in that comment. Check the original pronouns before assigning a "
+    "gender. Do not clear a known mistranslation by adding a source label."
+)
+
+CONTENT_INSTRUCTION = CLAUSE_INSTRUCTION + (
+    " For a passage with reader_wordings, compare each available wording and its "
     "source credit against the cited Steam statement. Check whether a translation "
     "changes who did what, why, how often, or substitutes an insult for the "
     "reported experience. Distinguish an individual impression from a measured "
-    "statistic. Use source_supported_revise_readings only when the original "
-    "passage is supported and the fault is confined to the named language(s). "
+    "statistic. Use source_supported_revise_readings when the source supports "
+    "a narrower personal account or an accurate translation, and explicitly name "
+    "every reading whose claim or translation needs that correction. "
     "Identify each such language and the specific clause to fix. Other available "
     "wordings must faithfully represent the original. A missing reading conveys "
     "no testimony in that language."
 )
 
-REWRITE_INSTRUCTION = (
-    "For an item with returned_languages, return corrected text only for those "
+REWRITE_INSTRUCTION = CLAUSE_INSTRUCTION + (
+    " For an item with returned_languages, return corrected text only for those "
     "languages, using null for each other language in corrected. Preserve the "
     "player's perspective and the meaning of the cited statement. A paraphrase "
     "can report the experience without repeating invective. Do not edit any "
@@ -166,7 +175,11 @@ def edited_readings(
         }
         for lang in returned[key]:
             wording = proposed.get(lang)
-            if not wording or not wording.strip() or wording == previous[key][lang]:
+            if (
+                not wording
+                or not wording.strip()
+                or " ".join(wording.split()) == " ".join(previous[key][lang].split())
+            ):
                 issues[lang] = "No corrected wording for this returned language."
             else:
                 revised[key][lang] = wording

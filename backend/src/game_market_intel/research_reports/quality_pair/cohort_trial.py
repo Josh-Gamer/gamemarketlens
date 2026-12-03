@@ -203,7 +203,38 @@ def run(
         source_material.update(
             units={k: dict(u) for k, u in units.items()}, evidence=evidence
         )
-    passages = list(units.values())
+    return (
+        yield from review_passages(
+            sample,
+            original,
+            parent,
+            units,
+            readings,
+            credits,
+            evidence,
+            editions,
+            field_passages=field_passages,
+            replay_sc97=replay_sc97,
+        )
+    )
+
+
+def review_passages(
+    sample: Sample,
+    original: JointReportExport,
+    parent: str,
+    units: Row,
+    readings: Row,
+    credits: Row,
+    evidence: Row,
+    editions: Row,
+    *,
+    field_passages: tuple[str, ...] = (),
+    replay_sc97: bool = False,
+    corrected_only: bool = False,
+) -> Flow:
+    """Independently review the supplied, source-bound comparison material."""
+    passages: list[Row] = list(units.values())
     instruction = "Review the original content."
     if sample.review_localized_quotes and not replay_sc97:
         passages = localized_quote_review.first_passages(
@@ -255,7 +286,8 @@ def run(
         units[k]
         for k, v in votes.items()
         if k in returned_languages
-        or v["action"] == "revise"
+        or not corrected_only
+        and v["action"] == "revise"
         and k not in field_passages
         and (
             v["reason"]
@@ -269,14 +301,23 @@ def run(
         )
         and all(value is not None for value in readings[k].values())
     ]
+    rechecked: set[tuple[str, str]] = set()
     if returned:
+        repair_units = []
+        for unit in returned:
+            key = unit["unit_id"]
+            row = {**unit, "prior": readings[key], "decision": votes[key]}
+            if key in returned_languages:
+                affected = returned_languages[key]
+                row["prior"] = {lang: readings[key][lang] for lang in affected}
+                row["source_credits"] = {
+                    lang: unit["source_credits"][lang] for lang in affected
+                }
+            repair_units.append(row)
         repair = edition(
             subject=sample.title,
             parent=first["edition_sha256"],
-            units=[
-                {**u, "prior": readings[u["unit_id"]], "decision": votes[u["unit_id"]]}
-                for u in returned
-            ],
+            units=repair_units,
             evidence=subset_evidence(first, returned),
         )
         instruction = (
@@ -361,6 +402,14 @@ def run(
                         **unit,
                         "unit_id": check_id,
                         "original_unit_id": key,
+                        **(
+                            {
+                                "previous_reading": readings[key][lang],
+                                "requested_correction": votes[key]["explanation"],
+                            }
+                            if sample.review_localized_quotes
+                            else {}
+                        ),
                         "language": lang,
                         "draft": revised[key][lang],
                         "source_credits": {lang: labels[lang]},
@@ -373,7 +422,12 @@ def run(
             reviewed, errors = yield from independent(
                 sample.start + 2,
                 check,
-                "Independently check each submitted wording against its own source."
+                localized_quote_review.CLAUSE_INSTRUCTION
+                + " Check the correction against the source, previous reading and "
+                "stated defect. Accept only if the correction actually resolves it."
+                if sample.review_localized_quotes and returned_languages
+                else "Independently check each submitted wording against its "
+                "own source."
                 if returned_languages
                 else "Independently check all three revised readings.",
                 replay_sc97=replay_sc97,
@@ -389,7 +443,8 @@ def run(
                     label = updated["source_credits"][lang]
                     units[key]["source_credits"][lang] = label
                     credits[lang][key] = label
-                    del language_exclusions[lang][key]
+                    language_exclusions[lang].pop(key)
+                    rechecked.add((key, lang))
                 else:
                     language_exclusions[lang][key] = (
                         vote["explanation"] if vote else errors[check_id]
@@ -422,24 +477,39 @@ def run(
                 if k not in excluded and localized[k]["draft"] is None
             },
         }
-        possible = [r for k, r in localized.items() if k not in omissions]
+        possible = [
+            row
+            for key, row in localized.items()
+            if key not in omissions and (not corrected_only or (key, lang) in rechecked)
+        ]
+        # In the three-comment study the first review checks each existing reading.
+        # Send only an independently accepted correction for a paid language final.
+        carried = {
+            key: votes[key]
+            for key in units
+            if corrected_only and key not in omissions and (key, lang) not in rechecked
+        }
         decisions: Row = {}
         final_errors: dict[str, str] = {}
         if possible:
             query = decision_input(
                 sample.title, first["edition_sha256"], possible, evidence
             )
+            final_instruction = f"Review the actual {lang} wording."
+            if sample.review_localized_quotes and not replay_sc97:
+                final_instruction += " " + localized_quote_review.CLAUSE_INSTRUCTION
             decisions, final_errors = yield from independent(
                 idx,
                 query,
-                f"Review the actual {lang} wording.",
+                final_instruction,
                 compact=True,
                 replay_sc97=replay_sc97,
             )
         result = final_locations(
-            units, localized, decisions, {**omissions, **final_errors}
+            units, localized, {**carried, **decisions}, {**omissions, **final_errors}
         )
         proof["final"][lang] = {
+            **({"first_review_retained": list(carried)} if corrected_only else {}),
             "decisions": decisions,
             "invalid": final_errors,
             "locations": result["locations"],

@@ -53,7 +53,8 @@ def test_public_shell_resources_and_exact_bff_operations(
     assert app.openapi()["paths"] == api.openapi()["paths"]
     paths = app.openapi()["paths"]
     assert set(paths["/api/v1/quality-study"]) == {"post"}
-    assert sum(len(methods) for methods in paths.values()) == 48
+    assert set(paths["/api/v1/quality-study/valley-quotes"]) == {"post"}
+    assert sum(len(methods) for methods in paths.values()) == 49
     assert set(paths["/api/v1/reports/{report_id}/market-comparison"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/news/review"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/commercial"]) == {"get"}

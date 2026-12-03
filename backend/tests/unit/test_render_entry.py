@@ -178,7 +178,8 @@ def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
         app = prepare_render_app(values, factories=probe.factories())
         paths = app.openapi()["paths"]
         assert set(paths["/api/v1/quality-study"]) == {"post"}
-        assert sum(len(methods) for methods in paths.values()) == 28
+        assert set(paths["/api/v1/quality-study/valley-quotes"]) == {"post"}
+        assert sum(len(methods) for methods in paths.values()) == 29
         assert set(
             app.openapi()["paths"]["/api/v1/reports/{report_id}/news/review"]
         ) == {"post"}

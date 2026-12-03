@@ -281,8 +281,9 @@ def test_candidate_adds_receiver_and_owner_notices_and_disabled_has_none() -> No
         }
 
     assert ("POST", "/api/v1/quality-study") in inventory(baseline)
-    assert len(inventory(enabled)) == 51
-    assert len(inventory(baseline)) == 48
+    assert ("POST", "/api/v1/quality-study/valley-quotes") in inventory(baseline)
+    assert len(inventory(enabled)) == 52
+    assert len(inventory(baseline)) == 49
     assert ("POST", "/api/v1/reports/{report_id}/market-comparison") in inventory(
         baseline
     )

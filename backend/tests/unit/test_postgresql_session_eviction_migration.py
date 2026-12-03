@@ -58,9 +58,9 @@ def test_revision_is_exact_linear_g16p_head() -> None:
         "depends_on": None,
     }
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
-    assert tuple(script.get_heads()) == ("r6pf0131",)
+    assert tuple(script.get_heads()) == ("r6vq0132",)
     assert tuple(script.get_bases()) == ("g16b0001",)
-    assert len(tuple(script.walk_revisions())) == 130
+    assert len(tuple(script.walk_revisions())) == 131
 
 
 def test_historical_migration_hashes_are_immutable() -> None:

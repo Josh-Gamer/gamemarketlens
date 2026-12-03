@@ -2,7 +2,7 @@
 
 import hashlib
 from threading import Event
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Request
@@ -41,12 +41,26 @@ class StudyCommand(BaseModel):
     )
 
 
-async def quality_study_request(
-    request: Request,
-    runtime: BffReportHistoryRuntime,
-    metadata: SessionMutationRequestMetadata,
-    length: int | None,
-) -> Response:
+class QuoteCommand(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    experiment: Literal["valley_quotes"]
+    ordinal: Literal["0", "100", "101", "102", "103", "104", "105"]
+    confirmation: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    )
+    passages: dict[
+        str,
+        dict[
+            Literal["en", "zh-CN", "zh-TW"],
+            Annotated[str, Field(min_length=1, max_length=4000)],
+        ],
+    ] = Field(min_length=3, max_length=3)
+
+
+async def _study_command(
+    request: Request, length: int | None
+) -> ReadingCommand | StudyCommand:
     body = await common.bounded_body(
         request,
         length,
@@ -81,7 +95,41 @@ async def quality_study_request(
     except ValidationError:
         raise common.RejectedRequest() from None
 
-    delivery_id = None
+    return command
+
+
+async def quality_study_request(
+    request: Request,
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    length: int | None,
+    *,
+    valley_quotes: bool = False,
+) -> Response:
+    command: ReadingCommand | StudyCommand | QuoteCommand
+    if valley_quotes:
+        from game_market_intel.api.bff_research_http_common import (
+            read_body,
+            validate_json_object,
+        )
+        from game_market_intel.research_reports.model_recovery import canonical_sha256
+        from game_market_intel.research_reports.quality_pair import (
+            valley_quote_readings,
+        )
+
+        raw = await read_body(request, length, limit=32_768)
+        try:
+            command = QuoteCommand.model_validate(validate_json_object(raw))
+            fixed = valley_quote_readings.READER_MATERIAL_SHA256
+            if (command.ordinal == "0" and command.confirmation is not None) or (
+                canonical_sha256(command.passages) != fixed
+            ):
+                raise common.RejectedRequest()
+        except ValidationError:
+            raise common.RejectedRequest() from None
+    else:
+        command = await _study_command(request, length)
+    delivery_id: str | None = None
     if isinstance(command, ReadingCommand) and command.view == "redelivery_pdf_only":
         headers, _ = common.raw_headers(request)
         label = headers.get(b"x-gml-request-id", "")
@@ -151,6 +199,25 @@ async def quality_study_request(
                     authorize,
                     cancelled,
                     session_deadline=deadline,
+                )
+            if isinstance(command, QuoteCommand):
+                from game_market_intel.services.valley_quote_study import run_quotes
+
+                if not strategy.valley_quotes or not isinstance(
+                    strategy.paired_followup, PairedFollowupStudy
+                ):
+                    return safe_report_error(403, "forbidden")
+                data = run_quotes(
+                    strategy.paired_followup,
+                    context.user_id,
+                    int(command.ordinal),
+                    UUID(command.confirmation) if command.confirmation else None,
+                    command.passages,
+                    authorize,
+                )
+                return JSONResponse(
+                    {"data": data, "errors": [], "warnings": []},
+                    headers=dict(common.SECURITY_HEADERS),
                 )
             if command.experiment == "followup" and (
                 (int(command.ordinal) >= 11 and not strategy.saved_quality_study)

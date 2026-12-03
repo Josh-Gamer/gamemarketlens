@@ -865,7 +865,8 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
         for method in methods
     }
     assert ("POST", "/api/v1/quality-study") in original_paths
-    assert len(original_paths) == 28 and len(extended_paths) == 42
+    assert ("POST", "/api/v1/quality-study/valley-quotes") in original_paths
+    assert len(original_paths) == 29 and len(extended_paths) == 43
     assert ("POST", "/api/v1/reports/{report_id}/news/review") in original_paths
     assert ("GET", "/api/v1/reports/{report_id}/commercial") in original_paths
     assert ("GET", "/api/v1/reports/{report_id}/news") in original_paths

@@ -161,7 +161,8 @@ def test_only_render_entry_selects_controlled_navigation(
     assert not probe.events
     paths = app.openapi()["paths"]
     assert set(paths["/api/v1/quality-study"]) == {"post"}
-    assert sum(len(methods) for methods in paths.values()) == (28 if render else 48)
+    assert set(paths["/api/v1/quality-study/valley-quotes"]) == {"post"}
+    assert sum(len(methods) for methods in paths.values()) == (29 if render else 49)
     assert set(paths["/api/v1/reports/{report_id}/market-comparison"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/news/review"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/commercial"]) == {"get"}
