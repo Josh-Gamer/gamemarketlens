@@ -32,13 +32,17 @@ def review_packet(
     compact: bool = False,
     independent_passages: bool = False,
     allow_reading_returns: bool = False,
+    standalone: dict[str, str] | None = None,
 ) -> tuple[Packet, Row]:
     """Constrain both evidence and duplicate destinations independently for
     each item.
     """
     items = query["units"]
-    if not items or len(items) != len({u["unit_id"] for u in items}):
+    keys = {u["unit_id"] for u in items}
+    if not items or len(items) != len(keys):
         raise ValueError("The study needs a distinct decision for each item.")
+    if standalone and not standalone.keys() <= keys:
+        raise ValueError("Shorter wording refers to an absent review item.")
     fields: dict[str, Any] = {}
     bound = []
     for index, unit in enumerate(items):
@@ -71,6 +75,19 @@ def review_packet(
             single = single | localized_quote_review.reading_return_schema(
                 unit, index, evidence_enum
             )
+        if standalone and key in standalone:
+            shorter = standalone[key]
+            if not shorter or shorter != localized_quote_review.standalone_reading(
+                unit["draft"]
+            ):
+                raise ValueError("Shorter wording differs from the reviewed paragraph.")
+            unit = {**unit, "standalone_reading": shorter}
+            if independent_passages:
+                single = single | create_model(
+                    f"Standalone{index}",
+                    __base__=localized_quote_review.StandaloneAcceptance,
+                    evidence_ids=(list[evidence_enum], Field(alias="e")),
+                )
         if choices:
             targets = Enum(  # type: ignore[misc]  # Verified duplicate locations.
                 f"Targets{index}", {f"t{j}": v for j, v in enumerate(choices)}, type=str

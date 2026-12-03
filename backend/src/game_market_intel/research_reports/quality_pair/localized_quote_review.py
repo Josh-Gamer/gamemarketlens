@@ -1,5 +1,6 @@
-"""Review the saved reader wording of source-bound Steam comments before revision."""
+"""Review translated passages against the cited Steam comment."""
 
+import re
 from enum import Enum
 from typing import Annotated, Literal
 
@@ -40,6 +41,40 @@ REWRITE_INSTRUCTION = CLAUSE_INSTRUCTION + (
     "can report the experience without repeating invective. Do not edit any "
     "other language or create a reading that was missing."
 )
+
+STANDALONE_REWRITE = (
+    " Write the unique experience as a complete first paragraph that stands on "
+    "its own with the visible credit. Preserve its speaker, conditions, mixed "
+    "sentiment and uncertainty. Omit unsupported details. If a separate, "
+    "source-supported detail adds value, put it in a second paragraph separated "
+    "by one blank line. Keep any qualification essential to the first paragraph "
+    "inside that paragraph. One paragraph is enough for a single observation."
+)
+
+STANDALONE_REVIEW = (
+    " For each offered standalone_reading, assess the full draft and that exact "
+    "shorter wording independently against the original and the visible credit. "
+    "Check whether the shorter wording on its own preserves the player's claim, "
+    "scope, conditions and meaning. Use accept_supported if only the full draft "
+    "passes, accept_standalone if only the shorter wording passes, or accept_both "
+    "if each passes. Explain any rejected wording precisely. If both fail, return "
+    "the specific reason. Never supply a new translation in a verdict."
+)
+
+
+def standalone_reading(revision: str, *, previous: str | None = None) -> str | None:
+    """Offer a verbatim first paragraph that differs from the returned reading."""
+    parts = re.split(r"\r?\n\r?\n", revision, maxsplit=2)
+    if len(parts) != 2 or not all(part.strip() for part in parts):
+        return None
+    if previous is not None and parts[0].split() == previous.split():
+        return None
+    return parts[0]
+
+
+class StandaloneAcceptance(_Closed):
+    verdict: Literal["accept_standalone", "accept_both"]
+    explanation: str = Field(alias="x", min_length=1, max_length=400)
 
 
 def first_passages(

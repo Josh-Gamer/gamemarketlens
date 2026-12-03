@@ -6647,7 +6647,26 @@ of USD 0.005138050. Dispatch-to-settlement times, including result polling, were
 50.9, 37.2, 130.9, 36.7, 35.7 and 34.2 seconds in stage order. The experiment
 left the original report and its PDFs intact. It shows where wording was
 recovered and where rejecting a whole translated passage still loses supported
-feedback. The hosted five-stage default remains appropriate during repair.
+feedback. Production still uses five stages.
+
+For subsequent six-stage comparisons, a returned Steam translation can place
+one independently readable account in its first paragraph and an optional
+detail in a second. The independent review can approve either the full wording,
+the exact first paragraph, or both. The language final only receives options
+that the independent review accepted with the same source credit. The report
+keeps one approved wording in the original section with its original reference.
+A blank or absent alternative, a different citation, or rejection of both
+wordings cannot publish the shorter text. The stages and output limits are
+unchanged. Closed manifests replay their original ballots.
+
+An offline check recovered the nine baseline wordings from the previously
+verified Web and PDF evidence. Three editorial examples retained the English
+crash and co-op lag experience and the English and Traditional Chinese mod
+comments. Both mod examples attributed the estimate to the player and kept
+the need for guides to continue playing. These examples exercised the ballot
+with simulated decisions. The prior six hosted readings and three exclusions
+remain the reader-quality result from the paid trial. Real selection of a
+shorter passage and a new six-stage Web/PDF edition still await verification.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

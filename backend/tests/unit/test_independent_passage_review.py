@@ -14,6 +14,7 @@ from game_market_intel.research_reports.quality_pair import (
     cohort_trial,
     localized_quote_review,
     passage_vote,
+    valley_quote_trial,
     valley_review_manifest,
 )
 from game_market_intel.research_reports.quality_pair.content import Row, edition
@@ -262,6 +263,110 @@ def test_locale_only_rewrite_preserves_other_readers(
             assert body[key]["support"] == [ref]
 
 
+@pytest.mark.parametrize(
+    ("independent", "final", "expected"),
+    [
+        ("accept_both", "accept_standalone", "short"),
+        ("accept_both", "accept_both", "full"),
+        ("accept_both", "omit_unsupported", None),
+        ("accept_standalone", "accept_supported", "short"),
+        ("accept_supported", "accept_supported", "full"),
+        ("omit_unsupported", None, None),
+    ],
+)
+@pytest.mark.parametrize("lang", ["en", "zh-CN", "zh-TW"])
+def test_standalone_wording_must_pass_both_reviews(
+    steam_quote: tuple[JointReportExport, Row, Row],
+    independent: str,
+    final: str | None,
+    expected: str | None,
+    lang: str,
+) -> None:
+    original, unit, evidence = steam_quote
+    key = unit["unit_id"]
+    refs = unit["support"]
+    sample = replace(cohort_manifest.VALLEY, review_localized_quotes=True)
+    short = {
+        "en": "One player found the tactical choices clear.",
+        "zh-CN": "一位玩家觉得战术选择很清晰。",
+        "zh-TW": "一位玩家覺得戰術選擇很清晰。",
+    }
+    detail = {
+        "en": "Every player shares that impression.",
+        "zh-CN": "所有玩家都有这种感受。",
+        "zh-TW": "所有玩家都有這種感受。",
+    }
+    full = f"{short[lang]}\n\n{detail[lang]}"
+    original_readings = dict(short)
+    original_readings[lang] = "Overbroad original wording."
+    unit = {**unit, "source_credits": dict.fromkeys(short, "Steam")}
+    flow = cohort_trial.review_passages(
+        sample,
+        original,
+        "a" * 64,
+        {key: unit},
+        {key: dict(original_readings)},
+        {language: {key: "Steam"} for language in short},
+        evidence,
+        {},
+        corrected_only=True,
+    )
+    step = next(flow)
+    offsets = []
+    while True:
+        offset = step.ordinal - sample.start
+        offsets.append(offset)
+        material = json.loads(step.packet.wire["input"])
+        (row,) = material["units"]
+        reply: Row = {"edition_sha256": material["edition_sha256"]}
+        vote: Row = {"e": refs, "x": "Simulated independent decision."}
+        if offset == 1:
+            correction = dict.fromkeys(short, None) | {lang: full}
+            reply["items"] = [{"unit_id": key, "corrected": correction}]
+        else:
+            assert row["evidence"] == evidence
+            if offset == 0:
+                vote.update(
+                    verdict="source_supported_revise_readings",
+                    returned_languages=[lang],
+                )
+            else:
+                offered = offset == 2 or independent == "accept_both"
+                assert ("standalone_reading" in row) == offered
+                if offered:
+                    assert row["standalone_reading"] == short[lang]
+                else:
+                    unoffered = vote | {"verdict": "accept_standalone"}
+                    with pytest.raises(ValidationError):
+                        step.packet.validate(reply | {"decisions": {key: unoffered}})
+                already_short = offset != 2 and independent == "accept_standalone"
+                assert row["draft"] == (short[lang] if already_short else full)
+                vote["verdict"] = independent if offset == 2 else final
+                wrong_source = {row["unit_id"]: vote | {"e": ["wrong-review"]}}
+                with pytest.raises(ValidationError):
+                    step.packet.validate(reply | {"decisions": wrong_source})
+            reply["decisions"] = {row["unit_id"]: vote}
+        try:
+            step = flow.send(Answer(step.packet.fingerprint, f"resp_{offset}", reply))
+        except StopIteration as done:
+            editions, proof = done.value
+            break
+    expected_finals = [] if final is None else [3 + list(short).index(lang)]
+    assert offsets == [0, 1, 2] + expected_finals
+    final_vote = proof["final"][lang]["decisions"].get(key, {})
+    if final == "accept_standalone":
+        assert final_vote["wording_verdict"] == final
+    for language, body in editions["candidate"].items():
+        if language == lang and expected is None:
+            assert key not in body
+            continue
+        wanted = full if language == lang and expected == "full" else short[language]
+        assert list(body) == [key] and body[key]["draft"] == wanted
+        assert body[key]["support"] == refs and body[key]["section"] == unit["section"]
+        assert "Steam" in body[key]["reader_visible_source_credit"]
+        assert "standalone_reading" not in body[key]
+
+
 def test_localized_ballot_binds_present_readings_to_original_evidence(
     steam_quote: tuple[JointReportExport, Row, Row],
 ) -> None:
@@ -283,7 +388,23 @@ def test_localized_ballot_binds_present_readings_to_original_evidence(
     )
     assert "reader_wordings" not in row
     frozen = (*cohort_manifest.SAMPLES, valley_review_manifest.SAMPLE)
-    assert all(not sample.review_localized_quotes for sample in frozen)
+    assert all(not s.review_localized_quotes for s in frozen)
+    assert not valley_quote_trial.SAMPLE.review_standalone_feedback
+
+
+def test_standalone_choice_is_bound_to_the_submitted_paragraph_and_item() -> None:
+    draft = " A player\r\nreported lag.\r\n\r\nOptional detail."
+    shorter = " A player\r\nreported lag."
+    extract = localized_quote_review.standalone_reading
+    assert extract(draft) == shorter
+    assert extract(draft, previous="A player reported lag.") is None
+    for text in ["", "one sentence", "incomplete\n\n", "a\n\nb\n\nc"]:
+        assert extract(text) is None
+    row = dict(unit_id="review", draft=draft, support=["source"], contrary=[])
+    query = edition(subject="Game", units=[row], evidence={"source": {}})
+    for invalid in [{"neighbor": shorter}, {"review": "reported lag."}]:
+        with pytest.raises(ValueError, match="Shorter wording"):
+            review_packet(query, {"review": []}, "Review.", standalone=invalid)
 
 
 def test_new_protocol_cannot_claim_an_existing_hosted_manifest() -> None:

@@ -17,8 +17,9 @@ class Sample:
     shared: tuple[Node, ...]
     receipts_sha256: str
     unit_count: int
-    # Closed trials replay their original content ballots.
+    # Keep the ballots of closed trials reproducible when the protocol changes.
     review_localized_quotes: bool = True
+    review_standalone_feedback: bool = True
 
     @property
     def nodes(self) -> tuple[Node, ...]:

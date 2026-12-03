@@ -14,7 +14,13 @@ from .content import Row, claim_unit, source_record
 from .editions import LOCALE
 from .valley_quote_readings import READER_CREDITS_SHA256, READER_MATERIAL_SHA256
 
-SAMPLE = replace(VALLEY, start=100, unit_count=3, review_localized_quotes=True)
+SAMPLE = replace(
+    VALLEY,
+    start=100,
+    unit_count=3,
+    review_localized_quotes=True,
+    review_standalone_feedback=False,
+)
 
 
 @dataclass

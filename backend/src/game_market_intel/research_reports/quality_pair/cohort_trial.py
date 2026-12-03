@@ -44,11 +44,18 @@ def independent(
     compact: bool = False,
     replay_sc97: bool = False,
     allow_reading_returns: bool = False,
+    standalone: dict[str, str] | None = None,
 ) -> Flow:
+    if standalone:
+        if replay_sc97:
+            raise ValueError("Closed review protocol cannot select a shorter reading.")
+        instruction += localized_quote_review.STANDALONE_REVIEW
     # No passage has been accepted in this pass yet. Only final_locations can
     # merge it into an equivalent, independently accepted, cited passage.
     options: dict[str, list[str]] = {u["unit_id"]: [] for u in query["units"]}
-    packet, material = review_packet(query, options, REVIEW + " " + instruction)
+    packet, material = review_packet(
+        query, options, REVIEW + " " + instruction, standalone=standalone
+    )
     if compact or not replay_sc97:
         ballot, _ = review_packet(
             query,
@@ -57,6 +64,7 @@ def independent(
             compact=compact,
             independent_passages=not replay_sc97,
             allow_reading_returns=allow_reading_returns,
+            standalone=standalone,
         )
         reply = yield from _ask(ordinal, ballot)
         checked = ballot.validate(reply.value).model_dump(mode="json", by_alias=True)
@@ -69,6 +77,9 @@ def independent(
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
     votes, errors = partition_checked_votes(packet.validate(answer), material)
+    if standalone:
+        for key in standalone.keys() & votes.keys():
+            votes[key]["wording_verdict"] = checked["decisions"][key]["verdict"]
     if allow_reading_returns:
         for key, vote in checked["decisions"].items():
             if (
@@ -302,6 +313,9 @@ def review_passages(
         and all(value is not None for value in readings[k].values())
     ]
     rechecked: set[tuple[str, str]] = set()
+    approved_alternatives: dict[ReportLanguage, dict[str, str]] = {
+        lang: {} for lang in LOCALE
+    }
     if returned:
         repair_units = []
         for unit in returned:
@@ -333,6 +347,8 @@ def review_passages(
             )
         if returned_languages:
             instruction += " " + localized_quote_review.REWRITE_INSTRUCTION
+            if sample.review_standalone_feedback:
+                instruction += localized_quote_review.STANDALONE_REWRITE
         packet = wire(
             instruction,
             encoded(repair),
@@ -357,6 +373,7 @@ def review_passages(
         proof["rewrites"] = revised
         changed = []
         quote_locations: dict[str, tuple[str, ReportLanguage]] = {}
+        offered: dict[str, str] = {}
         for unit in returned:
             key = unit["unit_id"]
             labels = dict(unit["source_credits"])
@@ -397,6 +414,24 @@ def review_passages(
                         "Localized revision collides with another passage."
                     )
                 quote_locations[check_id] = (key, lang)
+                wording = revised[key][lang]
+                if sample.review_standalone_feedback:
+                    shorter = localized_quote_review.standalone_reading(
+                        wording, previous=readings[key][lang]
+                    )
+                    if (
+                        shorter
+                        and saved_game_credit.credit(
+                            unit,
+                            evidence,
+                            lang,
+                            {"reading": shorter},
+                            use_source_statement=True,
+                            paraphrased=True,
+                        )
+                        == labels[lang]
+                    ):
+                        offered[check_id] = shorter
                 changed.append(
                     {
                         **unit,
@@ -411,7 +446,7 @@ def review_passages(
                             else {}
                         ),
                         "language": lang,
-                        "draft": revised[key][lang],
+                        "draft": wording,
                         "source_credits": {lang: labels[lang]},
                     }
                 )
@@ -431,6 +466,7 @@ def review_passages(
                 if returned_languages
                 else "Independently check all three revised readings.",
                 replay_sc97=replay_sc97,
+                standalone=offered,
             )
             proof["independent_review"] = {"decisions": reviewed, "errors": errors}
         for updated in changed:
@@ -439,7 +475,12 @@ def review_passages(
                 key, lang = quote_locations[check_id]
                 vote = reviewed.get(check_id)
                 if vote and vote["action"] == "accept":
-                    readings[key][lang] = updated["draft"]
+                    wording = updated["draft"]
+                    if vote.get("wording_verdict") == "accept_standalone":
+                        wording = offered[check_id]
+                    elif vote.get("wording_verdict") == "accept_both":
+                        approved_alternatives[lang][key] = offered[check_id]
+                    readings[key][lang] = wording
                     label = updated["source_credits"][lang]
                     units[key]["source_credits"][lang] = label
                     credits[lang][key] = label
@@ -504,7 +545,11 @@ def review_passages(
                 final_instruction,
                 compact=True,
                 replay_sc97=replay_sc97,
+                standalone=approved_alternatives[lang],
             )
+            for key, alternative in approved_alternatives[lang].items():
+                if decisions.get(key, {}).get("wording_verdict") == "accept_standalone":
+                    localized[key]["draft"] = alternative
         result = final_locations(
             units, localized, {**carried, **decisions}, {**omissions, **final_errors}
         )
