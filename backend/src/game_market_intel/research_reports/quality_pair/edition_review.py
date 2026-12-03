@@ -33,6 +33,7 @@ def review_packet(
     independent_passages: bool = False,
     allow_reading_returns: bool = False,
     standalone: dict[str, str] | None = None,
+    feedback_placements: set[str] | None = None,
 ) -> tuple[Packet, Row]:
     """Constrain both evidence and duplicate destinations independently for
     each item.
@@ -41,6 +42,8 @@ def review_packet(
     keys = {u["unit_id"] for u in items}
     if not items or len(items) != len(keys):
         raise ValueError("The study needs a distinct decision for each item.")
+    if feedback_placements and not feedback_placements <= keys:
+        raise ValueError("Feedback placement refers to an absent review item.")
     if standalone and not standalone.keys() <= keys:
         raise ValueError("Shorter wording refers to an absent review item.")
     fields: dict[str, Any] = {}
@@ -67,6 +70,14 @@ def review_packet(
             __base__=vote_type,
             evidence_ids=(list[evidence_enum], evidence_field),
         )
+        if feedback_placements and key in feedback_placements:
+            unit = {**unit, "alternative_section": "player_feedback_themes"}
+            if compact and independent_passages:
+                single = single | create_model(
+                    f"FeedbackPlacement{index}",
+                    __base__=passage_vote.FeedbackPlacement,
+                    evidence_ids=(list[evidence_enum], Field(alias="e")),
+                )
         if (
             independent_passages
             and allow_reading_returns
@@ -326,18 +337,23 @@ def final_locations(
                 reading["support"] + reading["contrary"]
             ):
                 raise ValueError("The retained reading lacks its checked evidence.")
+            section = passage_vote.accepted_section(
+                units[winner], reading, votes[winner]
+            )
+            if section != units[winner]["section"]:
+                reading = {**reading, "section": section}
             published[winner] = reading
         for key in group:
             if winner is None:
                 reason = exclusions.get(key) or votes[key]["explanation"]
                 locations[key] = {"action": "exclude", "reason": reason}
             elif key == winner:
-                locations[key] = {"action": "retain", "section": units[key]["section"]}
+                locations[key] = {"action": "retain", "section": section}
             else:
                 locations[key] = {
                     "action": "duplicate",
                     "retained": winner,
-                    "section": units[winner]["section"],
+                    "section": section,
                 }
     return {"locations": locations, "published": published}
 

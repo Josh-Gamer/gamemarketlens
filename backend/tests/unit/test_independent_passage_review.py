@@ -24,6 +24,7 @@ from game_market_intel.research_reports.quality_pair.followup_review import (
     partition_checked_votes,
 )
 from game_market_intel.research_reports.quality_pair.saved_game_credit import (
+    can_review_feedback_placement,
     credit,
     review_credits,
     revisable_steam_quote,
@@ -407,7 +408,142 @@ def test_standalone_choice_is_bound_to_the_submitted_paragraph_and_item() -> Non
             review_packet(query, {"review": []}, "Review.", standalone=invalid)
 
 
-def test_new_protocol_cannot_claim_an_existing_hosted_manifest() -> None:
+@pytest.mark.parametrize(
+    ("offer_placement", "language"),
+    [(False, "zh-TW"), (True, "en"), (True, "zh-CN"), (True, "zh-TW")],
+)
+def test_language_final_can_accept_an_attributed_quote_in_another_chapter(
+    steam_quote: tuple[JointReportExport, Row, Row],
+    offer_placement: bool,
+    language: Literal["en", "zh-CN", "zh-TW"],
+) -> None:
+    from game_market_intel.publication.study_reading import (
+        StudyReading,
+        project_reading,
+    )
+
+    original, unit, evidence = steam_quote
+    key, refs = unit["unit_id"], unit["support"]
+    assert unit["section"] == "strengths"
+    sample = replace(cohort_manifest.OPENTTD, review_feedback_placement=offer_placement)
+    readings = {
+        "en": unit["draft"],
+        "zh-CN": "一位玩家的观点。",
+        "zh-TW": "一位玩家的觀點。",
+    }
+    labels = {
+        "en": "One Steam player",
+        "zh-CN": "一位 Steam 玩家",
+        "zh-TW": "一位 Steam 玩家",
+    }
+    unit = {**unit, "source_credits": labels}
+    units = {key: unit}
+    remaining = tuple(
+        s for s in original.report.sections if s.section_id != "player_feedback_themes"
+    )
+    no_target = original.model_copy(
+        update={"report": original.report.model_copy(update={"sections": remaining})}
+    )
+    assert not can_review_feedback_placement(
+        no_target, unit, evidence, language, labels[language]
+    )
+    assert not can_review_feedback_placement(
+        original, unit, evidence, language, "Other speaker"
+    )
+    baseline = {
+        lang: edition(
+            language=lang,
+            units=[dict(unit_id=key, reading=text, fact_ids=refs)],
+        )
+        for lang, text in readings.items()
+    }
+    flow = cohort_trial.review_passages(
+        sample,
+        original,
+        "test-parent",
+        units,
+        {key: readings},
+        {lang: {key: label} for lang, label in labels.items()},
+        evidence,
+        {"baseline": baseline},
+    )
+    step = next(flow)
+    selected = {"en": 76, "zh-CN": 77, "zh-TW": 78}[language]
+    for ordinal in (73, 76, 77, 78):
+        assert step.ordinal == ordinal
+        packet = json.loads(step.packet.wire["input"])
+        (row,) = packet["units"]
+        offered = offer_placement and ordinal != 73
+        assert ("alternative_section" in row) == offered
+        move = dict(
+            verdict="accept_in_player_feedback",
+            e=refs,
+            x="Suitable as individual feedback.",
+        )
+        reply = {"edition_sha256": packet["edition_sha256"], "decisions": {key: move}}
+        if not offered:
+            with pytest.raises(ValidationError):
+                step.packet.validate(reply)
+        else:
+            assert row["alternative_section"] == "player_feedback_themes"
+            with pytest.raises(ValidationError):
+                step.packet.validate(
+                    {**reply, "decisions": {key: {**move, "e": ["other"]}}}
+                )
+        if ordinal != selected or not offered:
+            # The free explanation alone cannot move this passage.
+            action = (
+                "revise_outside_section" if ordinal == selected else "accept_supported"
+            )
+            reply["decisions"] = {key: {**move, "verdict": action}}
+        answer = Answer(step.packet.fingerprint, f"resp_fixture_{ordinal}", reply)
+        if ordinal == 78:
+            with pytest.raises(StopIteration) as finished:
+                flow.send(answer)
+        else:
+            step = flow.send(answer)
+    editions, proof = finished.value.value
+    for lang in readings.keys() - {language}:
+        assert proof["final"][lang]["locations"][key] == {
+            "action": "retain",
+            "section": "strengths",
+        }
+        assert editions["candidate"][lang][key]["draft"] == readings[lang]
+    location = proof["final"][language]["locations"][key]
+    if not offer_placement:
+        assert location["action"] == "exclude"
+        assert key not in editions["candidate"][language]
+        return
+    assert location == {"action": "retain", "section": "player_feedback_themes"}
+
+    def read() -> StudyReading:
+        return project_reading(
+            original, "a" * 64, "candidate", language, editions, proof, units, evidence
+        )
+
+    view = read()
+    assert [
+        (s.key, p.text, p.supporting, p.credit)
+        for s in view.sections
+        for p in s.paragraphs
+    ] == [("player_feedback_themes", readings[language], tuple(refs), labels[language])]
+    assert view.evidence[0].locator == evidence[refs[0]]["locator"]
+    assert baseline[language]["units"][0]["reading"] == readings[language]
+    editions["candidate"][language][key]["draft"] += " Unreviewed."
+    with pytest.raises(ValueError, match="reviewed reading"):
+        read()
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        replace(valley_review_manifest.SAMPLE, review_localized_quotes=True),
+        replace(valley_review_manifest.SAMPLE, review_feedback_placement=True),
+    ],
+)
+def test_new_protocol_cannot_claim_an_existing_hosted_manifest(
+    sample: cohort_manifest.Sample,
+) -> None:
     from datetime import UTC, datetime
     from unittest.mock import Mock
     from uuid import UUID
@@ -415,7 +551,6 @@ def test_new_protocol_cannot_claim_an_existing_hosted_manifest() -> None:
     from game_market_intel.services.cohort_study import resume
 
     study, authorize, lookup = Mock(), Mock(), Mock()
-    sample = replace(valley_review_manifest.SAMPLE, review_localized_quotes=True)
     with pytest.raises(ValueError, match="no registered accounting manifest"):
         resume(
             study,

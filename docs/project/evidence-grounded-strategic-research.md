@@ -6777,6 +6777,23 @@ the original claim ID and checks its evidence IDs. In the offline regression,
 all three languages showed the player feedback in the expected chapter for
 each arm. Each PDF linked back from the original evidence to that passage.
 
+Two further OpenTTD quotations had no Traditional Chinese body location in the
+SC97 final. For both, the reviewer said the translation conveyed the player's
+meaning and recommended Player feedback themes. The English and Simplified
+Chinese finals kept both in Strengths. An existing English PDF independently
+matched the saved wording hashes for the transport enthusiast's observation
+and the player's business ambition. Their separate links from page 17 led to
+the corresponding Steam text on page 33. The airport story has a different
+citation. The earlier seven-group duplicate count did not measure these two
+single quotations.
+
+The new six-stage language ballot can explicitly accept the same attributed
+Steam passage in Player feedback themes when that chapter exists. The choice
+binds its wording, source credit, original chapter and references to the vote.
+The offline workflow checked each language with that choice and kept the other
+two editions' original chapters. A suggestion in a rejected vote leaves the
+passage excluded. Closed ballots retain their original schema and outcomes.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

@@ -131,6 +131,24 @@ def bound_steam_quote(original: JointReportExport, unit: Row, evidence: Row) -> 
     )
 
 
+def can_review_feedback_placement(
+    original: JointReportExport,
+    unit: Row,
+    evidence: Row,
+    language: ReportLanguage,
+    visible_credit: str | None,
+) -> bool:
+    return (
+        unit["section"] in {"strengths", "weaknesses_and_player_pain_points"}
+        and bool(visible_credit)
+        and visible_credit == unit.get("source_credits", {}).get(language)
+        and any(
+            s.section_id == "player_feedback_themes" for s in original.report.sections
+        )
+        and bound_steam_quote(original, unit, evidence)
+    )
+
+
 def revisable_steam_quote(
     original: JointReportExport, unit: Row, vote: Row, evidence: Row
 ) -> bool:

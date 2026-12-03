@@ -23,6 +23,10 @@ from game_market_intel.publication.model import (
 from game_market_intel.publication.reader import reader_text
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair import (
+    passage_vote,
+    saved_game_credit,
+)
 from game_market_intel.research_reports.quality_pair.cohort_estimates import (
     exact_estimate_text,
 )
@@ -124,6 +128,7 @@ def _paragraphs(
     editions: Row,
     proof: Row,
     units: Row,
+    evidence: Row,
 ) -> Iterable[tuple[str, Paragraph]]:
     if arm == "baseline":
         claims = {claim.claim_id: claim for claim in original.report.report_claims}
@@ -160,15 +165,24 @@ def _paragraphs(
         raise ValueError("Final reading and accepted sections differ.")
     for key, unit in published.items():
         vote = final["decisions"][key]
+        source = units[key]
+        if "feedback_placement_sha256" in vote and not (
+            saved_game_credit.can_review_feedback_placement(
+                original,
+                source,
+                evidence,
+                language,
+                unit.get("reader_visible_source_credit"),
+            )
+        ):
+            raise ValueError("Feedback placement lacks its original source or credit.")
         if (
             key != unit["unit_id"]
             or locations[key]["section"] != unit["section"]
             or vote["action"] != "accept"
             or set(vote["evidence_ids"]) != set(unit["support"] + unit["contrary"])
-            or any(
-                units[key][field] != unit[field]
-                for field in ("section", "support", "contrary")
-            )
+            or passage_vote.accepted_section(source, unit, vote) != unit["section"]
+            or any(source[field] != unit[field] for field in ("support", "contrary"))
         ):
             raise ValueError("Final decision and printed paragraph differ.")
         yield (
@@ -269,7 +283,9 @@ def project_reading(
     }
     seen: set[str] = set()
     refs: list[str] = []
-    for section, row in _paragraphs(original, arm, language, editions, proof, units):
+    for section, row in _paragraphs(
+        original, arm, language, editions, proof, units, evidence
+    ):
         if row.unit_id in seen or len(seen) >= 64:
             raise ValueError("Repeated or excessive paragraph count.")
         seen.add(row.unit_id)

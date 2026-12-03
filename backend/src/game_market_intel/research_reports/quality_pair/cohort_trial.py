@@ -45,7 +45,17 @@ def independent(
     replay_sc97: bool = False,
     allow_reading_returns: bool = False,
     standalone: dict[str, str] | None = None,
+    feedback_placements: set[str] | None = None,
 ) -> Flow:
+    if feedback_placements:
+        if replay_sc97 or not compact:
+            raise ValueError("Feedback placement requires a new language final.")
+        instruction += (
+            " For a passage offering an alternative section, use "
+            "accept_in_player_feedback only if its exact wording, source credit "
+            "and evidence are suitable there. Return a wording or evidence problem "
+            "even if the other chapter would fit."
+        )
     if standalone:
         if replay_sc97:
             raise ValueError("Closed review protocol cannot select a shorter reading.")
@@ -54,7 +64,11 @@ def independent(
     # merge it into an equivalent, independently accepted, cited passage.
     options: dict[str, list[str]] = {u["unit_id"]: [] for u in query["units"]}
     packet, material = review_packet(
-        query, options, REVIEW + " " + instruction, standalone=standalone
+        query,
+        options,
+        REVIEW + " " + instruction,
+        standalone=standalone,
+        feedback_placements=feedback_placements,
     )
     if compact or not replay_sc97:
         ballot, _ = review_packet(
@@ -65,6 +79,7 @@ def independent(
             independent_passages=not replay_sc97,
             allow_reading_returns=allow_reading_returns,
             standalone=standalone,
+            feedback_placements=feedback_placements,
         )
         reply = yield from _ask(ordinal, ballot)
         checked = ballot.validate(reply.value).model_dump(mode="json", by_alias=True)
@@ -77,6 +92,15 @@ def independent(
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
     votes, errors = partition_checked_votes(packet.validate(answer), material)
+    if feedback_placements:
+        for row in material["units"]:
+            key = row["unit_id"]
+            if key in votes and checked["decisions"][key]["verdict"] == (
+                "accept_in_player_feedback"
+            ):
+                votes[key]["feedback_placement_sha256"] = passage_vote.placement_digest(
+                    row, row["section"]
+                )
     if standalone:
         for key in standalone.keys() & votes.keys():
             votes[key]["wording_verdict"] = checked["decisions"][key]["verdict"]
@@ -570,10 +594,23 @@ def review_after_content(
         decisions: Row = {}
         final_errors: dict[str, str] = {}
         if possible:
+            final_instruction = f"Review the actual {lang} wording."
+            placements = {
+                row["unit_id"]
+                for row in possible
+                if sample.review_feedback_placement
+                and not replay_sc97
+                and saved_game_credit.can_review_feedback_placement(
+                    original,
+                    units[row["unit_id"]],
+                    evidence,
+                    lang,
+                    row.get("reader_visible_source_credit"),
+                )
+            }
             query = decision_input(
                 sample.title, first["edition_sha256"], possible, evidence
             )
-            final_instruction = f"Review the actual {lang} wording."
             if sample.review_localized_quotes and not replay_sc97:
                 final_instruction += " " + localized_quote_review.CLAUSE_INSTRUCTION
             decisions, final_errors = yield from independent(
@@ -583,6 +620,7 @@ def review_after_content(
                 compact=True,
                 replay_sc97=replay_sc97,
                 standalone=approved_alternatives[lang],
+                feedback_placements=placements,
             )
             for key, alternative in approved_alternatives[lang].items():
                 if decisions.get(key, {}).get("wording_verdict") == "accept_standalone":
