@@ -283,9 +283,11 @@ def test_supplement_respects_the_current_grant_for_its_source(family: str) -> No
         )
 
 
-@pytest.mark.parametrize("pdf", [False, True])
+@pytest.mark.parametrize(
+    "pdf,pdf_request", [(False, None), (True, None), (True, "bound")]
+)
 def test_redelivery_fetches_only_the_bound_simplified_receipt_after_claim(
-    pdf: bool, monkeypatch: pytest.MonkeyPatch
+    pdf: bool, pdf_request: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from dataclasses import replace
     from uuid import UUID
@@ -353,11 +355,18 @@ def test_redelivery_fetches_only_the_bound_simplified_receipt_after_claim(
     monkeypatch.setattr(cohort_trial, "common_material", project)
 
     check = Mock()
-    result = reader.redeliver(owner, REPORT, check, pdf=pdf)
-    action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
-    permit.assert_called_once_with(
-        owner, action, check, valley_review_manifest.REDELIVERY_EDITION
-    )
+    single = Mock(return_value=deadline)
+    monkeypatch.setattr(reader, "pdf_permit", single)
+    result = reader.redeliver(owner, REPORT, check, pdf=pdf, pdf_request=pdf_request)
+    if pdf_request is None:
+        action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
+        permit.assert_called_once_with(
+            owner, action, check, valley_review_manifest.REDELIVERY_EDITION
+        )
+        single.assert_not_called()
+    else:
+        single.assert_called_once_with(owner, "claim", pdf_request, check)
+        permit.assert_not_called()
     assert lookup.call_count == 1 and lookup.call_args.args[:3] == (
         node,
         rows[0],
@@ -370,13 +379,14 @@ def test_redelivery_fetches_only_the_bound_simplified_receipt_after_claim(
     )
     ledger.reserve.assert_not_called()
     ledger.finish.assert_not_called()
-    permit.side_effect = ValueError("Previously claimed")
+    chosen = permit if pdf_request is None else single
+    chosen.side_effect = ValueError("Previously claimed")
     with pytest.raises(ValueError, match="Previously claimed"):
-        reader.redeliver(owner, REPORT, check, pdf=pdf)
+        reader.redeliver(owner, REPORT, check, pdf=pdf, pdf_request=pdf_request)
     rows[0].parsed = "different"
     with pytest.raises(ValueError, match="Different settled baseline receipts"):
-        reader.redeliver(owner, REPORT, check, pdf=pdf)
-    assert permit.call_count == 2 and lookup.call_count == 1
+        reader.redeliver(owner, REPORT, check, pdf=pdf, pdf_request=pdf_request)
+    assert chosen.call_count == 2 and lookup.call_count == 1
 
 
 def test_live_purpose_requires_separate_model_web_pdf_and_retention() -> None:

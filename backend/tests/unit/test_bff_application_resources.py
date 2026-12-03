@@ -188,6 +188,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v97-cohort-study", True),
         ("gml-security-v98-valley-review", True),
         ("gml-security-v99-valley-redelivery", True),
+        ("gml-security-v100-valley-pdf-delivery", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -207,6 +208,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "cohort_study",
         "valley_review",
         "valley_redelivery",
+        "valley_pdf_delivery",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -228,6 +230,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
                     "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
                 )
             )
             assert runtime.strategy.traditional_repair is (
@@ -238,6 +241,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
                     "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
                 )
             )
             assert runtime.strategy.reviewed_reading is (
@@ -247,6 +251,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
                     "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
                 )
             )
             assert runtime.strategy.cohort_study is (
@@ -255,6 +260,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v97-cohort-study",
                     "gml-security-v98-valley-review",
                     "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
                 }
             )
             assert runtime.strategy.valley_review is (
@@ -262,10 +268,18 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                 in {
                     "gml-security-v98-valley-review",
                     "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
                 }
             )
             assert runtime.strategy.valley_redelivery is (
-                profile == "gml-security-v99-valley-redelivery"
+                profile
+                in {
+                    "gml-security-v99-valley-redelivery",
+                    "gml-security-v100-valley-pdf-delivery",
+                }
+            )
+            assert runtime.strategy.valley_pdf_delivery is (
+                profile == "gml-security-v100-valley-pdf-delivery"
             )
 
     asyncio.run(check())

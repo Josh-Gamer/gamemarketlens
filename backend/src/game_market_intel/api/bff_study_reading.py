@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from contextlib import nullcontext
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from threading import Event
 from typing import Literal
@@ -20,6 +20,7 @@ from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit
 from game_market_intel.publication.study_reading import (
     StudyArm,
+    StudyReading,
     as_publication,
     project_reading,
 )
@@ -29,14 +30,20 @@ from game_market_intel.research_reports.quality_pair import (
     valley_review_manifest,
 )
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.services.cohort_study import ValleyReadings
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+from game_market_intel.services.single_pdf_delivery import (
+    REPLAY_SECONDS,
+    DeliveryFile,
+    PdfDeliveryUnavailable,
+)
 
 REPORT_ID = "report-1416c415a7e5"
 
 
 class ReadingCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    view: Literal["reading", "pdf"]
+    view: Literal["reading", "pdf", "redelivery_pdf_only"]
     arm: StudyArm
     language: ReportLanguage
     redelivery: bool = False
@@ -51,16 +58,123 @@ class ReadingCommand(BaseModel):
             and "edition_sha256" in self.model_fields_set
         ):
             raise ValueError("Unexpected or absent edition binding.")
-        if self.redelivery and (
+        if self.view == "redelivery_pdf_only" and "redelivery" in self.model_fields_set:
+            raise ValueError("Conflicting delivery operations.")
+        if (self.redelivery or self.view == "redelivery_pdf_only") and (
             self.arm != "baseline"
             or self.language != "zh-CN"
-            or self.view == "pdf"
+            or self.view != "reading"
             and self.edition_sha256 != valley_review_manifest.REDELIVERY_EDITION
         ):
             raise ValueError(
                 "This delivery is limited to the approved baseline edition."
             )
         return self
+
+
+def _project(
+    material: ValleyReadings, command: ReadingCommand
+) -> tuple[JointReportExport, StudyReading]:
+    digest = sha256(material.canonical).hexdigest()
+    original = JointReportExport.model_validate_json(material.canonical)
+    if digest != saved_manifest.ORIGINAL or original.report.report_id != REPORT_ID:
+        raise ValueError("Trial original differs from the approved report.")
+    reading = project_reading(
+        original,
+        digest,
+        command.arm,
+        command.language,
+        material.editions,
+        material.proof,
+        material.units,
+        material.evidence,
+    )
+    if (command.redelivery or command.view == "redelivery_pdf_only") and (
+        reading.edition_sha256 != valley_review_manifest.REDELIVERY_EDITION
+    ):
+        raise ValueError("Reconstructed reading differs from the original PDF claim.")
+    return original, reading
+
+
+def deliver_single_pdf(
+    runtime: BffReportHistoryRuntime,
+    service: PairedFollowupStudy,
+    owner: UUID,
+    session: UUID,
+    request_id: str,
+    command: ReadingCommand,
+    authorize: Callable[[], None],
+    session_deadline: datetime,
+) -> Response:
+    reader = service.valley_reader
+
+    def current_deadline() -> datetime:
+        return min(
+            reader.pdf_release_deadline(owner, REPORT_ID, request_id, authorize),
+            session_deadline,
+        )
+
+    def prepare() -> DeliveryFile:
+        # A disconnected first transport does not cancel a committed delivery.
+        # Shutdown, session/source expiry and operator stop still prevent release.
+        cancelled = Event()
+        with runtime.pdf.lease(cancelled):
+            result = reader.redeliver(
+                owner,
+                REPORT_ID,
+                authorize,
+                pdf=True,
+                pdf_request=request_id,
+                session_deadline=session_deadline,
+            )
+            original, reading = _project(result, command)
+            publication = as_publication(
+                result.canonical, original, reading, runtime.pdf_clock()
+            )
+            data = runtime.pdf.render(
+                publication, cancelled, owner_user_id=owner, prepare_assets=AssetBundle
+            )
+        expires = current_deadline()
+        if expires <= datetime.now(UTC):
+            raise PdfDeliveryUnavailable()
+        digest = sha256(data).hexdigest()
+        replay_until = datetime.now(UTC) + timedelta(seconds=REPLAY_SECONDS)
+        grant_until = reader.pdf_permit(
+            owner, "finalize", request_id, authorize, file_sha256=digest, size=len(data)
+        )
+        return DeliveryFile(
+            data,
+            digest,
+            pdf_disposition(
+                publication.title + " - " + publication.scope,
+                REPORT_ID,
+                publication.generated_at,
+                command.language,
+            ),
+            min(replay_until, expires, grant_until, result.retain_until or expires),
+        )
+
+    try:
+        artifact = reader.pdf_delivery.obtain(
+            (owner, session, request_id), prepare, current_deadline
+        )
+    except PdfBusy:
+        return safe_report_error(409, "pdf_busy")
+    except PdfDeliveryUnavailable:
+        return safe_report_error(409, "pdf_unavailable")
+    except PublicationLimit:
+        return safe_report_error(422, "pdf_limit")
+    return Response(
+        artifact.body,
+        media_type="application/pdf",
+        headers={
+            **common.SECURITY_HEADERS,
+            "X-GML-Reviewed-Edition": valley_review_manifest.REDELIVERY_EDITION,
+            "X-GML-PDF-SHA256": artifact.sha256,
+            "Content-Length": str(len(artifact.body)),
+            "Content-Disposition": artifact.disposition,
+        },
+    )
 
 
 def study_reading(
@@ -105,25 +219,7 @@ def _deliver(
         if command.redelivery
         else service.read_valley_editions(owner, REPORT_ID, check)
     )
-    digest = sha256(result.canonical).hexdigest()
-    original = JointReportExport.model_validate_json(result.canonical)
-    if digest != saved_manifest.ORIGINAL or original.report.report_id != REPORT_ID:
-        raise ValueError("Trial original differs from the approved report.")
-    reading = project_reading(
-        original,
-        digest,
-        command.arm,
-        command.language,
-        result.editions,
-        result.proof,
-        result.units,
-        result.evidence,
-    )
-    if (
-        command.redelivery
-        and reading.edition_sha256 != valley_review_manifest.REDELIVERY_EDITION
-    ):
-        raise ValueError("Reconstructed reading differs from the original PDF claim.")
+    original, reading = _project(result, command)
     headers = {
         **common.SECURITY_HEADERS,
         "X-GML-Reviewed-Edition": reading.edition_sha256,

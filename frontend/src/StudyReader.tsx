@@ -7,7 +7,7 @@ import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { UiLanguageScope, UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
-import { isReportLanguage, STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
+import { isReportLanguage, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
 import { ReportTime } from "./presentation/ReportTime";
 import { useReportDownload } from "./reportWorkflow";
 import { type StudyReading, studyReadingGuard } from "./studyReading";
@@ -57,8 +57,26 @@ const redeliveryCopy = {
     failed: "這次未能交付檔案。", requested: "已請求下載，請在瀏覽器下載清單中確認檔案已儲存。" },
 } as const;
 
-export function StudyRedelivery({ account }: { account: AccountSession }) {
+export function StudyPdfOnly() {
   const language = useWebsiteLanguage(), t = redeliveryCopy[language];
+  const download = useReportDownload(STUDY_PDF_ONLY);
+  const [status, setStatus] = useState<"ready" | "preparing" | "requested" | "failed">("ready");
+  const sent = useRef(false);
+  return <section aria-labelledby="study-pdf-only-title">
+    <h3 id="study-pdf-only-title">{t.title}</h3>
+    <Button disabled={status !== "ready"} onClick={async () => {
+      if (sent.current) return;
+      sent.current = true;
+      setStatus("preparing");
+      const requested = await download.start("pdf", "GameMarketLens-zh-CN.pdf", "", undefined, STUDY_PDF_ONLY);
+      setStatus(requested ? "requested" : "failed");
+    }}>{copy[language].pdf}</Button>
+    {status !== "ready" && <p role="status">{t[status]}</p>}
+  </section>;
+}
+
+export function StudyRedelivery({ account }: { account: AccountSession }) {
+  const t = redeliveryCopy[useWebsiteLanguage()];
   const [opened, setOpened] = useState(false);
   return <section aria-label={t.title}>
     <h3>{t.title}</h3>

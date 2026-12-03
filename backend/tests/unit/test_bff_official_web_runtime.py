@@ -281,4 +281,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
         "gml-security-v99-valley-redelivery",
+        "gml-security-v100-valley-pdf-delivery",
     }

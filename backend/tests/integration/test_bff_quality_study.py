@@ -49,7 +49,12 @@ def test_reader_accepts_only_the_opted_in_redelivery_flag(
     endpoint = "/api/v1/quality-study"
     service = Mock(spec=PairedFollowupStudy)
     deliver = Mock(return_value=Response(status_code=200))
+    direct = Mock(
+        return_value=Response(b"%PDF-synthetic", media_type="application/pdf")
+    )
+    monkeypatch.setattr(bff_quality_study, "deliver_single_pdf", direct)
     monkeypatch.setattr(bff_quality_study, "study_reading", deliver)
+    request_id = "925b2470-efb2-4314-bddd-94485bc3e920"
 
     class Memory(ReportMemory):
         async def build(
@@ -63,6 +68,7 @@ def test_reader_accepts_only_the_opted_in_redelivery_flag(
                     paired_followup=service,
                     valley_review=True,
                     valley_redelivery=True,
+                    valley_pdf_delivery=True,
                 ),
                 **changes,
             )
@@ -102,7 +108,48 @@ def test_reader_accepts_only_the_opted_in_redelivery_flag(
                 await client.post(endpoint, json=body, headers=headers)
                 for body in invalid_bodies
             ]
-            raw_headers = {**headers, "Content-Type": "application/json"}
+            single = {
+                "view": "redelivery_pdf_only",
+                "arm": "baseline",
+                "language": "zh-CN",
+                "edition_sha256": REDELIVERY_EDITION,
+            }
+            bound = {**headers, "X-GML-Request-ID": request_id}
+            for bad_id in ("", request_id.upper(), "bad", "0" * 32):
+                bad = await client.post(
+                    endpoint,
+                    json=single,
+                    headers={**headers, "X-GML-Request-ID": bad_id},
+                )
+                assert bad.status_code == 400
+            for extra in (
+                {"redelivery": True},
+                {"arm": "candidate"},
+                {"language": "en"},
+                {"edition_sha256": "0" * 64},
+                {"edition_sha256": None},
+            ):
+                assert (
+                    await client.post(endpoint, json=single | extra, headers=bound)
+                ).status_code == 400
+            assert (
+                await client.post(endpoint, json=single, headers=headers)
+            ).status_code == 400
+            assert (
+                await client.post(
+                    endpoint,
+                    json=single,
+                    headers=SAME_ORIGIN | {"X-GML-Request-ID": request_id},
+                )
+            ).status_code == 403
+            direct.assert_not_called()
+            assert (
+                await client.post(endpoint, json=single, headers=bound)
+            ).content == b"%PDF-synthetic"
+            assert direct.call_args.args[2] == owner
+            assert direct.call_args.args[4] == request_id
+            assert direct.call_args.args[5].model_dump(exclude_unset=True) == single
+            raw_headers = {"Content-Type": "application/json", **headers}
             duplicate = (
                 '{"view":"reading","arm":"baseline","language":"zh-CN",'
                 '"redelivery":true,"redelivery":true}'

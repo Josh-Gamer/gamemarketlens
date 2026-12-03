@@ -7,7 +7,7 @@ import { privateImageExpiry } from "./privateImageExpiry";
 import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
-import { isReportLanguage, languageQuery, STUDY_REDELIVERY_DIGEST, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
+import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, keys, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -196,6 +196,11 @@ function transportFailure(error: unknown, fallback: string, outcomeUncertain: bo
     : error.diagnostic.reason === "network" ? "network_unavailable" : "invalid_response";
   return { code, status: error.status, outcomeUncertain, diagnostic: error.diagnostic };
 }
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function decodeProjection(bytes: Uint8Array): unknown {
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   let depth = 0, nodes = 0, quoted = false, escaped = false;
@@ -474,21 +479,24 @@ export class BffTransport {
   }
 
   async pdf(
-    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportPdfSelection,
+    id: string | undefined, permit: RequestPermit, signal?: AbortSignal, selection?: ReportPdfSelection,
     strategyHash?: string | null, newsHash?: string | null, commercialRevision?: string
   ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
-    if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
+    const study = typeof selection === "object" && "study" in selection ? selection : null;
+    const pdfOnly = study?.redelivery === "pdf-only";
+    if ((pdfOnly ? id !== undefined : !reportId(id)) || !csrfToken(permit.csrf)) {
+      throw new Error("A valid PDF selection and current session are required.");
+    }
     if (strategyHash !== undefined && strategyHash !== null && !/^[0-9a-f]{64}$/.test(strategyHash)) throw new Error("Invalid strategic revision.");
     if (newsHash !== undefined && newsHash !== null && !/^[0-9a-f]{64}$/.test(newsHash)) throw new Error("Invalid saved news revision.");
     const reviewed = typeof selection === "object" && "reviewed" in selection ? selection : null;
     if (reviewed && (!isReportLanguage(reviewed.reviewed) || !/^[a-f0-9]{64}$/.test(reviewed.digest)))
       throw new Error("Invalid reviewed PDF selection.");
-    const study = typeof selection === "object" && "study" in selection ? selection : null;
-    if (study && (study.reportId !== id || !["baseline", "candidate"].includes(study.study) ||
+    if (study && ((!pdfOnly && study.reportId !== id) || !["baseline", "candidate"].includes(study.study) ||
         !isReportLanguage(study.language) || !/^[a-f0-9]{64}$/.test(study.digest) ||
-        (study.redelivery !== undefined && (study.redelivery !== true || study.study !== "baseline" ||
+        (study.redelivery !== undefined && ((!pdfOnly && study.redelivery !== true) || study.study !== "baseline" ||
           study.language !== "zh-CN" || study.digest !== STUDY_REDELIVERY_DIGEST)) ||
         strategyHash !== undefined || newsHash !== undefined || commercialRevision !== undefined)) {
       throw new Error("Invalid study PDF selection.");
@@ -499,15 +507,15 @@ export class BffTransport {
     if (commercialRevision !== undefined && !validCommercialSelection(commercialRevision)) throw new Error("Invalid saved commercial selection.");
     try {
       const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
-      const body = study ? JSON.stringify({ view: "pdf", arm: study.study, language: study.language,
-        edition_sha256: study.digest, ...(study.redelivery ? { redelivery: true } : {}) }) : "{}";
+      const body = study ? JSON.stringify({ view: pdfOnly ? "redelivery_pdf_only" : "pdf", arm: study.study, language: study.language,
+        edition_sha256: study.digest, ...(study.redelivery === true ? { redelivery: true } : {}) }) : "{}";
       return await exchange("pdf", path, {
         method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,
           ...(strategyHash !== undefined ? { "X-GML-Strategy-SHA256": strategyHash ?? "none" } : {}),
           ...(newsHash !== undefined ? { "X-GML-News-SHA256": newsHash ?? "none" } : {}),
           ...(commercialRevision !== undefined ? { "X-GML-Commercial-Selection": commercialRevision } : {}) }
-      }, permit, REPORT, 60_000, (response, bytes): BffReply<{ bytes: Uint8Array; filename: string | null }> => {
+      }, permit, REPORT, 60_000, async (response, bytes): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> => {
         if (response.status >= 400) {
           if (bytes.byteLength > SMALL || !/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid PDF error.");
           const value = decodeProjection(bytes);
@@ -516,17 +524,30 @@ export class BffTransport {
           return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
         }
         const disposition = response.headers.get("Content-Disposition");
+        const sourceId = pdfOnly
+          ? /^attachment; filename="GameMarketLens-(report-[0-9a-f]{12})\.pdf"/.exec(disposition ?? "")?.[1]
+          : id;
+        // Fetch exposes decoded bytes. Content-Length on a coded response describes the transfer.
+        const encoding = response.headers.get("Content-Encoding");
+        const declaredBytes = response.headers.get("Content-Length");
+        const compareLength = !pdfOnly || (declaredBytes !== null && (!encoding || encoding.toLowerCase() === "identity"));
         const expectedEdition = reviewed?.digest ?? study?.digest;
         if (expectedEdition !== undefined && response.headers.get("X-GML-Reviewed-Edition") !== expectedEdition ||
             strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
             newsHash !== undefined && response.headers.get("X-GML-News-SHA256") !== (newsHash ?? "none") ||
             commercialRevision !== undefined && response.headers.get("X-GML-Commercial-Selection") !== commercialRevision ||
             response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
-            response.headers.get("Content-Length") !== String(bytes.byteLength) ||
-            !validPdfDisposition(disposition, id) ||
+            (compareLength && declaredBytes !== String(bytes.byteLength)) ||
+            !sourceId || !validPdfDisposition(disposition, sourceId) ||
             new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||
             !privateResponseCache(response.headers)) {
           throw new Error("Invalid private PDF response.");
+        }
+        if (pdfOnly) {
+          if (await sha256Hex(new TextEncoder().encode(sourceId)) !== STUDY_PDF_ONLY.reportSha256 ||
+              await sha256Hex(bytes) !== response.headers.get("X-GML-PDF-SHA256")) {
+            throw new Error("The delivered PDF does not match the fixed report and bytes.");
+          }
         }
         const extended = disposition!.split("; filename*=UTF-8''")[1];
         const filename = extended === undefined ? null : decodeURIComponent(extended);
@@ -561,9 +582,7 @@ export class BffTransport {
         }
         const expected = binding.kind === "json" ? /^application\/json(?:;\s*charset=utf-8)?$/i : /^text\/markdown(?:;\s*charset=utf-8)?$/i;
         if (response.status !== 200 || !expected.test(media) || bytes.byteLength !== binding.byteCount) throw new Error("Invalid saved artifact.");
-        const digest = await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer);
-        const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-        if (hash !== binding.sha256) throw new Error("Saved artifact integrity check failed.");
+        if (await sha256Hex(bytes) !== binding.sha256) throw new Error("Saved artifact integrity check failed.");
         return { ok: true, data: bytes, warnings: [] };
       });
     } catch (error) {

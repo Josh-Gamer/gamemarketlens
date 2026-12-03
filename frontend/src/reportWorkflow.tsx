@@ -584,9 +584,10 @@ export function useReportDownload(identity: object, enabled = true, withinWindow
         (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
     const pdfReportId = saved?.summary.report_id ?? (
-      typeof selection === "object" && "study" in selection ? selection.reportId : undefined
+      typeof selection === "object" && "reportId" in selection ? selection.reportId : undefined
     );
-    if (kind === "pdf" && (!account || !pdfReportId)) {
+    const fixedDelivery = typeof selection === "object" && "redelivery" in selection && selection.redelivery === "pdf-only";
+    if (kind === "pdf" && (!account || (!pdfReportId && !fixedDelivery))) {
       setNote("Open a confirmed saved joint report to download its PDF."); return;
     }
     if (!account) { downloadText(filename, contents, mime); return; }
@@ -616,7 +617,6 @@ export function useReportDownload(identity: object, enabled = true, withinWindow
       let blob: Blob;
       let downloadFilename = filename;
       if (kind === "pdf") {
-        if (!pdfReportId) return;
         const reply = await account.transport.pdf(pdfReportId, permit, controller.signal, selection, strategyHash, newsHash, commercialRevision);
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);

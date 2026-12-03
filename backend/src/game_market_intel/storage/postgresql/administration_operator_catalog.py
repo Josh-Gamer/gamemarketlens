@@ -137,6 +137,7 @@ def admit_operator_administration_catalog(
     cohort_study: bool = False,
     valley_review: bool = False,
     valley_redelivery: bool = False,
+    valley_pdf_delivery: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -214,12 +215,18 @@ def admit_operator_administration_catalog(
                 cohort_study,
                 valley_review,
                 valley_redelivery,
+                valley_pdf_delivery,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if valley_redelivery:
+    if valley_pdf_delivery:
+        from game_market_intel.storage.postgresql import valley_pdf_delivery_catalog
+
+        catalog = valley_pdf_delivery_catalog
+        expected = valley_pdf_delivery_catalog.FULL_SHA256
+    elif valley_redelivery:
         from game_market_intel.storage.postgresql import valley_redelivery_catalog
 
         catalog = valley_redelivery_catalog

@@ -194,6 +194,7 @@ def password_catalog_snapshot(
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
         "gml-security-v99-valley-redelivery",
+        "gml-security-v100-valley-pdf-delivery",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -548,7 +549,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v99-valley-redelivery":
+    if revision == "gml-security-v100-valley-pdf-delivery":
+        from game_market_intel.storage.postgresql import valley_pdf_delivery_catalog
+
+        valley_pdf_delivery_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v99-valley-redelivery":
         from game_market_intel.storage.postgresql import valley_redelivery_catalog
 
         valley_redelivery_catalog.admit_catalog(connection)

@@ -1,5 +1,6 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { webcrypto } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import App from "./App";
@@ -284,7 +285,64 @@ it.each(["complete", "pdf-mismatch", "body-mismatch", "header-missing", "expired
   },
 );
 
-it("discards mismatching edition bytes on the normal PDF route", async () => {
+it.each([
+  ["complete", "en"], ["compressed", "zh-CN"], ["wrong-bytes", "zh-TW"],
+  ["streamed", "zh-TW"], ["missing-digest", "en"], ["wrong-edition", "zh-CN"], ["wrong-report", "zh-TW"],
+] as const)("delivers the fixed PDF directly from the account page (%s, %s)", async (scenario, language) => {
+    vi.stubGlobal("crypto", webcrypto);
+    const bytes = new TextEncoder().encode("%PDF-1.7 fixture");
+    const checksum = Array.from(new Uint8Array(await webcrypto.subtle.digest("SHA-256", bytes)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    const onDownload = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:verified-pdf"; static revokeObjectURL = vi.fn(); });
+    let finishResponse!: () => void;
+    const pending = new Promise<void>(resolve => { finishResponse = resolve; });
+    const posted: RequestInit[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url === "/api/v1/session") return sessionReply();
+      expect(url).toBe("/api/v1/quality-study");
+      posted.push(init);
+      await pending;
+      const headers = new Headers({ ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+        "Content-Disposition": `attachment; filename="GameMarketLens-${scenario === "wrong-report" ? report : "report-1416c415a7e5"}.pdf"`,
+        "X-GML-Reviewed-Edition": scenario === "wrong-edition" ? "f".repeat(64) : STUDY_REDELIVERY_DIGEST });
+      if (scenario !== "missing-digest") headers.set("X-GML-PDF-SHA256", scenario === "wrong-bytes" ? "f".repeat(64) : checksum);
+      if (scenario === "compressed") { headers.set("Content-Encoding", "gzip"); headers.set("Content-Length", "11"); }
+      if (scenario === "streamed") headers.delete("Content-Length");
+      return new Response(bytes, { status: 200, headers });
+    });
+    const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+    accounts.push(account);
+    render(<MemoryRouter initialEntries={["/account?quality-study=pdf-only"]}><InterfaceLanguageProvider initialLanguage={language}>
+      <AccountSessionProvider account={account}><App /></AccountSessionProvider>
+    </InterfaceLanguageProvider></MemoryRouter>);
+    const button = await screen.findByRole("button", { name: downloadName[language] });
+    const heading = { en: "Simplified Chinese five-stage PDF", "zh-CN": "简体中文五阶段 PDF", "zh-TW": "簡體中文五階段 PDF" };
+    expect(screen.getByRole("heading", { name: heading[language] })).toBeVisible();
+    expect(posted).toEqual([]);
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    expect(onDownload).not.toHaveBeenCalled();
+    expect(posted).toHaveLength(1);
+    expect(JSON.parse(String(posted[0].body))).toEqual({ view: "redelivery_pdf_only", arm: "baseline",
+      language: "zh-CN", edition_sha256: STUDY_REDELIVERY_DIGEST });
+    const headers = new Headers(posted[0].headers);
+    expect(headers.get("X-GML-Request-ID")).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(headers.get("X-GMI-CSRF")).toBe(csrf);
+    await act(async () => { finishResponse(); });
+    const accepted = scenario === "complete" || scenario === "compressed" || scenario === "streamed";
+    const result = accepted
+      ? { en: /Check your browser’s downloads/, "zh-CN": /请在浏览器下载列表中确认/, "zh-TW": /請在瀏覽器下載清單中確認/ }
+      : { en: /The file could not be delivered/, "zh-CN": /本次未能交付文件/, "zh-TW": /這次未能交付檔案/ };
+    expect(await screen.findByText(result[language])).toBeVisible();
+    expect(onDownload).toHaveBeenCalledTimes(accepted ? 1 : 0);
+    expect(posted).toHaveLength(1);
+    expect(button).toBeDisabled();
+  },
+);
+
+it("rejects a mismatched edition on the normal PDF route", async () => {
   const data = reading("candidate", "en"), bytes = new TextEncoder().encode("%PDF-1.7");
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: {
     ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),

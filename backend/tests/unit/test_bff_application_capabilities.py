@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 113
+    assert len(profiles) == 114
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -53,6 +53,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     cohort_study = "gml-security-v97-cohort-study"
     valley = "gml-security-v98-valley-review"
     redelivery = "gml-security-v99-valley-redelivery"
+    pdf_delivery = "gml-security-v100-valley-pdf-delivery"
+    assert application_capabilities(pdf_delivery) == application_capabilities(
+        redelivery
+    ) | {"valley_pdf_delivery"}
     assert application_capabilities(redelivery) == application_capabilities(valley) | {
         "valley_redelivery"
     }
@@ -204,6 +208,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         cohort_study,
         valley,
         redelivery,
+        pdf_delivery,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -243,6 +248,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 cohort_study,
                 valley,
                 redelivery,
+                pdf_delivery,
             }
         )
         assert ("model_followup" in selected) == (profile in followup_profiles)

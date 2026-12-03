@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
 from threading import RLock, Timer
-from typing import cast
+from typing import Literal, cast
 from uuid import UUID
 
 from openai import OpenAI
@@ -57,6 +57,7 @@ from .cohort_study import (
 )
 from .owned_strategy import OwnedStrategyService, StrategyUnitOfWork
 from .paired_report_study import PairedReportStudy, ReportData, advance
+from .single_pdf_delivery import PdfDeliveryUnavailable, SinglePdfDelivery
 
 Check = Callable[[], None]
 
@@ -66,6 +67,7 @@ class ValleyReader:
         self.study = study
         self.lock = RLock()
         self.cached: ValleyReadings | None = None
+        self.pdf_delivery = SinglePdfDelivery()
 
     def _forget(self) -> None:
         with self.lock:
@@ -116,14 +118,55 @@ class ValleyReader:
         deadline, *_ = self._sources(owner, report, authorize, redelivery=False)
         return deadline
 
+    def pdf_permit(
+        self,
+        owner: UUID,
+        action: Literal["check", "claim", "finalize"],
+        request_id: str,
+        authorize: Check,
+        *,
+        file_sha256: str | None = None,
+        size: int | None = None,
+    ) -> datetime:
+        authorize()
+        if sha256(str(owner).encode()).hexdigest() != OWNER_SHA256:
+            raise ValueError("Different study owner.")
+        with self.study.factory(owner) as tx:
+            ledger = cast(FollowupLedger, tx.paired_followup)
+            try:
+                permit = ledger.valley_pdf_delivery(
+                    action, request_id, file_sha256=file_sha256, size=size
+                )
+            except DBAPIError as exc:
+                if getattr(exc.orig, "sqlstate", None) == "GMV01":
+                    raise PdfDeliveryUnavailable() from exc
+                raise
+            if not permit.allowed or permit.deadline <= datetime.now(UTC):
+                raise PdfDeliveryUnavailable()
+            if action != "check":
+                tx.commit()
+        return permit.deadline
+
     def _sources(
-        self, owner: UUID, report: str, authorize: Check, *, redelivery: bool
+        self,
+        owner: UUID,
+        report: str,
+        authorize: Check,
+        *,
+        redelivery: bool,
+        pdf_request: str | None = None,
     ) -> tuple[datetime, bytes, ReportData, ReportData]:
         if sha256(report.encode()).hexdigest() != manifest.SAMPLE.report_hash:
             raise ValueError("Different study original.")
         action = "valley_redelivery_check" if redelivery else "valley_read"
         digest = manifest.REDELIVERY_EDITION if redelivery else None
-        deadline = self._permit(owner, action, authorize, digest)
+
+        def window() -> datetime:
+            if pdf_request is not None:
+                return self.pdf_permit(owner, "check", pdf_request, authorize)
+            return self._permit(owner, action, authorize, digest)
+
+        deadline = window()
         now = datetime.now(UTC)
         with self.study.factory(owner) as tx:
             policy = tx.paired_followup.fixed_research_policy(39, POSTREVIEW_POLICY)
@@ -201,7 +244,7 @@ class ValleyReader:
         retain_until = reading_retention(original, view.saved, policy)
         if retain_until is not None:
             deadlines.append(retain_until)
-        expires = min(*deadlines, self._permit(owner, action, authorize, digest))
+        expires = min(*deadlines, window())
         if expires <= datetime.now(UTC):
             raise ValueError("Original source use has expired.")
         return expires, view.original, full, wording
@@ -253,12 +296,29 @@ class ValleyReader:
         deadline, *_ = self._sources(owner, report, authorize, redelivery=True)
         return deadline
 
+    def pdf_release_deadline(
+        self, owner: UUID, report: str, request_id: str, authorize: Check
+    ) -> datetime:
+        deadline, *_ = self._sources(
+            owner, report, authorize, redelivery=True, pdf_request=request_id
+        )
+        return deadline
+
     def redeliver(
-        self, owner: UUID, report: str, authorize: Check, *, pdf: bool
+        self,
+        owner: UUID,
+        report: str,
+        authorize: Check,
+        *,
+        pdf: bool,
+        pdf_request: str | None = None,
+        session_deadline: datetime | None = None,
     ) -> ValleyReadings:
         deadline, canonical, full, words = self._sources(
-            owner, report, authorize, redelivery=True
+            owner, report, authorize, redelivery=True, pdf_request=pdf_request
         )
+        if session_deadline is not None:
+            deadline = min(deadline, session_deadline)
         original = JointReportExport.model_validate_json(canonical)
         with self.study.factory(owner) as tx:
             ledger = cast(FollowupLedger, tx.paired_followup)
@@ -287,8 +347,11 @@ class ValleyReader:
             or packet.fingerprint != saved_manifest.FIRST
         ):
             raise ValueError("Different original Simplified Chinese translation.")
-        action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
-        self._permit(owner, action, authorize, manifest.REDELIVERY_EDITION)
+        if pdf_request is None:
+            action = "valley_redelivery_pdf" if pdf else "valley_redelivery_web"
+            self._permit(owner, action, authorize, manifest.REDELIVERY_EDITION)
+        else:
+            self.pdf_permit(owner, "claim", pdf_request, authorize)
         # This lookup reads the original settled translation by response ID.
         with cast(OpenAI, self.study.client_factory()) as client:
             answer = self.study.receipt_answer(

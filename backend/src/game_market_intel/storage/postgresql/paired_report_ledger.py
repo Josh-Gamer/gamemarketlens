@@ -1,6 +1,7 @@
 """Authenticated, fixed-graph financial transactions for C's paired experiment."""
 
 import json
+import re
 from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
@@ -132,6 +133,43 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 
 class FollowupLedger(PairedReportLedger):
+    def valley_pdf_delivery(
+        self,
+        action: Literal["check", "claim", "finalize"],
+        binding: str,
+        *,
+        file_sha256: str | None = None,
+        size: int | None = None,
+    ) -> ValleyPermit:
+        from game_market_intel.publication.model import MAX_PDF_BYTES
+        from game_market_intel.research_reports.quality_pair import (
+            valley_review_manifest,
+        )
+
+        ticket = UUID(binding)
+        if str(ticket) != binding or action not in ("check", "claim", "finalize"):
+            raise ValueError("Invalid PDF delivery operation.")
+        lineage = f"valley_pdf_delivery_{action}"
+        if action == "finalize":
+            if (
+                file_sha256 is None
+                or not re.fullmatch(r"[0-9a-f]{64}", file_sha256)
+                or type(size) is not int
+                or not 1 <= size <= MAX_PDF_BYTES
+            ):
+                raise ValueError("Invalid PDF delivery receipt.")
+            lineage += f"/{file_sha256}/{size}"
+        elif file_sha256 is not None or size is not None:
+            raise ValueError("Unexpected PDF delivery receipt.")
+        return ValleyPermit.model_validate_json(
+            self._invoke(
+                valley_review_manifest.NODES[-1],
+                valley_review_manifest.REDELIVERY_EDITION,
+                lineage,
+                ticket,
+            )
+        )
+
     def valley_read_access(
         self, action: str, edition_sha256: str | None = None
     ) -> ValleyPermit:

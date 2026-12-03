@@ -6540,7 +6540,32 @@ rollback and commit preserved all six original claims and four settlements.
 C's first hosted replacement opening returned HTTP 400. The route's shared
 body parser rejected the browser's JSON boolean before it could claim the
 reading. An independent operator read found both replacement claim times
-empty and the six original claims and four settlements intact.
+empty. CI1092 and the automatic deployment of `623b4333` passed after the
+route was corrected. On the next opening Edge recorded one POST. The server
+received two overlapping POSTs with the same client request ID, 4.055 seconds
+apart. The first claimed the Web edition and returned 200. The second found
+the claim used and returned the 503 that Edge received. The forwarding
+component responsible is unknown. An independent read after closure found
+one Web claim and zero PDF claims for this window. The six earlier PDF claims
+and all four settlements still matched the original ledger.
+
+C approved one direct delivery of the same five-stage Simplified Chinese PDF
+in a separate 30-minute window. It reuses the recorded Web claim. Transport
+replays of the same authenticated request must share one claim, one render and
+the same file. Offline HTTP tests read the same PDF bytes from both responses
+and from a surviving connection after the first disconnected. The original
+translation receipt was read once and the PDF rendered once. Hosted acceptance
+requires matching the completed Edge download to the server's file length and
+SHA-256, then tracing the original wording and links.
+
+The hosted content-review receipt for case 94 accepted the attributed Steam
+comment about mods and guides. Cases 95 and 96 had no reservation. The English
+final in case 97 returned the passage because the wording changed needing
+guides to keep playing into needing them to progress. It also returned two
+separate co-op comments over the translation of insults. Both co-op experiences
+were present in the two Chinese editions. The decisions from 94 and 97 matched
+their own settled parsed-output hashes. Earlier cases 85 and 87 had different
+decisions about the mod passage.
 
 The first six-stage editions safely merged eight of eight checked repeats in
 English, six in Simplified Chinese and seven in Traditional Chinese. The

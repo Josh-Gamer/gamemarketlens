@@ -16,7 +16,11 @@ from game_market_intel.api.bff_strategy import (
     authorize_strategy,
     strategy_failure,
 )
-from game_market_intel.api.bff_study_reading import ReadingCommand, study_reading
+from game_market_intel.api.bff_study_reading import (
+    ReadingCommand,
+    deliver_single_pdf,
+    study_reading,
+)
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -77,6 +81,17 @@ async def quality_study_request(
     except ValidationError:
         raise common.RejectedRequest() from None
 
+    delivery_id = None
+    if isinstance(command, ReadingCommand) and command.view == "redelivery_pdf_only":
+        headers, _ = common.raw_headers(request)
+        label = headers.get(b"x-gml-request-id", "")
+        try:
+            parsed_id = UUID(label)
+            if parsed_id.version != 4 or str(parsed_id) != label:
+                raise ValueError
+        except ValueError:
+            raise common.RejectedRequest() from None
+        delivery_id = label
     cancelled = Event()
 
     def execute() -> Response:
@@ -112,9 +127,22 @@ async def quality_study_request(
                 if (
                     not strategy.valley_review
                     or (command.redelivery and not strategy.valley_redelivery)
+                    or (delivery_id is not None and not strategy.valley_pdf_delivery)
                     or not isinstance(strategy.paired_followup, PairedFollowupStudy)
                 ):
                     return safe_report_error(403, "forbidden")
+                deadline = min(context.idle_expires_at, context.absolute_expires_at)
+                if delivery_id is not None:
+                    return deliver_single_pdf(
+                        runtime,
+                        strategy.paired_followup,
+                        context.user_id,
+                        context.session_id,
+                        delivery_id,
+                        command,
+                        authorize,
+                        deadline,
+                    )
                 return study_reading(
                     runtime,
                     strategy.paired_followup,
@@ -122,9 +150,7 @@ async def quality_study_request(
                     command,
                     authorize,
                     cancelled,
-                    session_deadline=min(
-                        context.idle_expires_at, context.absolute_expires_at
-                    ),
+                    session_deadline=deadline,
                 )
             if command.experiment == "followup" and (
                 (int(command.ordinal) >= 11 and not strategy.saved_quality_study)
@@ -166,6 +192,6 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
-    if isinstance(command, ReadingCommand):
+    if isinstance(command, ReadingCommand) and delivery_id is None:
         return await common.await_connected_worker(request, cancelled, execute)
     return await common.await_worker(execute)

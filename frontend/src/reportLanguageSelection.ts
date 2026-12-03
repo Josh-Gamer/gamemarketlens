@@ -6,7 +6,12 @@ import type { ReportLanguage } from "./reportLanguage";
 export type StudyArm = "baseline" | "candidate";
 /** Immutable digest of the single previously claimed study PDF eligible for redelivery. */
 export const STUDY_REDELIVERY_DIGEST = "73854ae952ddaaad1f8732da6926996f86bdf5b533fedea27bd0cab2a3732ac0";
-export interface StudyPdfSelection { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true }
+export const STUDY_PDF_ONLY = {
+  study: "baseline", language: "zh-CN", digest: STUDY_REDELIVERY_DIGEST, redelivery: "pdf-only",
+  reportSha256: "79778ed12d7c3e8aad0c6284c03f175585e7a178726b67e9164e2a1d7f9fc12f",
+} as const;
+export type StudyPdfSelection = typeof STUDY_PDF_ONLY |
+  { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true };
 export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string } | StudyPdfSelection;
 
 export interface ReportLanguageSelection {

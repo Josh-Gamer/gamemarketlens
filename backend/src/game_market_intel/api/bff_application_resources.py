@@ -1001,6 +1001,8 @@ class BffApplicationResources:
                     )
 
                     paired_followup = PairedFollowupStudy(strategy_uow, strategy_client)
+                    if "valley_pdf_delivery" in capabilities:
+                        owned.own_client(paired_followup.valley_reader.pdf_delivery)
                 strategy_service = OwnedStrategyService(
                     strategy_uow,
                     clock=self._factories.utc_clock,
@@ -1051,6 +1053,7 @@ class BffApplicationResources:
                     cohort_study="cohort_study" in capabilities,
                     valley_review="valley_review" in capabilities,
                     valley_redelivery="valley_redelivery" in capabilities,
+                    valley_pdf_delivery="valley_pdf_delivery" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

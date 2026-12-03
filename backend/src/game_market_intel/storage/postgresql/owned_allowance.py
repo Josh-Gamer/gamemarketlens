@@ -94,6 +94,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v97-cohort-study",
         "gml-security-v98-valley-review",
         "gml-security-v99-valley-redelivery",
+        "gml-security-v100-valley-pdf-delivery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

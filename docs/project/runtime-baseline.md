@@ -5,9 +5,9 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 ## Code, deployment and observation are separate
 
 **December 3, 03:42 UTC.** SC99 (`r6rd0130`) passed independent catalog and
-ledger checks. Queue revision 166 restored admission and claiming, with six
-executing tasks, three model permits and fee policy 39. The original service
-resumed on `18aa60b0` and returned HTTP 204. Its initial 502 during startup
+ledger checks. Queue revision 166 restored admission and claiming. It allows
+six concurrent product tasks and three model permits under fee policy 39. The
+original service resumed on `18aa60b0` and returned HTTP 204. Its initial 502 during startup
 cleared. Ordinary reports use the five-stage Python worker.
 [CI1091](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47023873171)
 

@@ -1,5 +1,6 @@
 """Web and operator readers must select the fingerprint for the actual catalog."""
 
+from types import ModuleType
 from unittest.mock import Mock, call
 
 import pytest
@@ -13,21 +14,24 @@ from game_market_intel.storage.postgresql import (
     model_capacity_catalog,
     password_recovery_catalog,
     security_contract,
+    valley_pdf_delivery_catalog,
     valley_redelivery_catalog,
     valley_review_catalog,
     wait_verification_catalog,
 )
 
 
-@pytest.mark.parametrize("redelivery", [False, True])
+@pytest.mark.parametrize(
+    ("chosen", "other"),
+    [
+        (valley_review_catalog, valley_redelivery_catalog),
+        (valley_redelivery_catalog, valley_pdf_delivery_catalog),
+        (valley_pdf_delivery_catalog, valley_redelivery_catalog),
+    ],
+)
 def test_web_readers_use_one_exact_catalog(
-    monkeypatch: pytest.MonkeyPatch, redelivery: bool
+    monkeypatch: pytest.MonkeyPatch, chosen: ModuleType, other: ModuleType
 ) -> None:
-    chosen, other = (
-        (valley_redelivery_catalog, valley_review_catalog)
-        if redelivery
-        else (valley_review_catalog, valley_redelivery_catalog)
-    )
     connection = Mock(spec=Connection)
     gate, other_gate = Mock(), Mock()
     marker = f"SELECT '{chosen.CONTRACT}'::text"
@@ -56,11 +60,13 @@ def test_web_readers_use_one_exact_catalog(
         other_gate.assert_not_called()
 
 
-@pytest.mark.parametrize("redelivery", [False, True])
+@pytest.mark.parametrize(
+    "chosen",
+    [valley_review_catalog, valley_redelivery_catalog, valley_pdf_delivery_catalog],
+)
 def test_operator_uses_full_query_inventory_and_rejects_a_changed_catalog(
-    redelivery: bool,
+    chosen: ModuleType,
 ) -> None:
-    chosen = valley_redelivery_catalog if redelivery else valley_review_catalog
     connection = Mock()
     connection.execute.return_value.fetchall.return_value = []
     connection.execute.return_value.fetchone.return_value = {"empty": None}
@@ -79,10 +85,11 @@ def test_operator_uses_full_query_inventory_and_rejects_a_changed_catalog(
     ]
 
 
-def test_operator_rejects_ambiguous_catalog_before_reading() -> None:
+@pytest.mark.parametrize("older", ["valley_review", "valley_pdf_delivery"])
+def test_operator_rejects_ambiguous_catalog_before_reading(older: str) -> None:
     connection = Mock()
     with pytest.raises(ValueError, match="ambiguous"):
         administration_operator_catalog.admit_operator_administration_catalog(
-            connection, valley_review=True, valley_redelivery=True
+            connection, valley_redelivery=True, **{older: True}
         )
     connection.execute.assert_not_called()
