@@ -73,6 +73,8 @@ class ScopedFinalStudy(PairedReportStudy):
             != (final.request, final.observation, final.parsed)
         ):
             raise ValueError("Different closed language final.")
+        replayed: ReportData = {}
+        earlier: scope.EarlierReview | None = None
         replay = cohort_study.resume(
             self.previous,
             final.sample,
@@ -80,7 +82,7 @@ class ScopedFinalStudy(PairedReportStudy):
             deadline,
             lookup,
             authorize,
-            {},
+            replayed,
             final.previous,
             preview=True,
         )
@@ -109,7 +111,10 @@ class ScopedFinalStudy(PairedReportStudy):
                     or following.ordinal != parent.next_ordinal
                 ):
                     raise ValueError("Original review transition differs.")
+                if parent.ordinal == final.sample.start:
+                    earlier = scope.EarlierReview(pending.packet, answer, replayed)
                 pending = following
+
             if (
                 pending.ordinal != final.previous
                 or pending.packet.fingerprint != receipt.request
@@ -119,7 +124,7 @@ class ScopedFinalStudy(PairedReportStudy):
                 old_node, receipt, deadline, lookup, authorize
             )
             units, evidence, lineage = scope.prepare(
-                final, self.original, pending.packet, old_answer
+                final, self.original, pending.packet, old_answer, earlier
             )
         finally:
             replay.close()

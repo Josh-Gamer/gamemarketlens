@@ -6719,8 +6719,27 @@ In an isolated PostgreSQL 18 database all four cases settled once, including a
 synthetic invalid result. Independent account, shared and daily reads agreed.
 The first run found a missing schema admission in the product worker. The
 corrected run exercised the worker, password catalog and operator profile.
-The isolated charges were synthetic. Live language decisions and actual costs
-require their own receipts.
+The isolated charges were synthetic. After SC103 adoption, four previews
+returned HTTP 503. An independent ledger read found zero reservations,
+dispatches and charges for this batch. The four earlier settlements matched.
+
+The authenticated original language ballots contained 32 candidates per
+Factorio language and 22 in OpenTTD Traditional Chinese. The preview assumed
+that both placements of each repeated passage had reached language review.
+The PC Gamer summary was absent from all three finals. Content review 79 had
+returned `omit/supported` on that copy, an inconsistent decision. The three
+body reviews were present. In OpenTTD, content review 73 omitted the strengths
+copy for section fit and referred to the player-feedback placement. Only the
+latter reached final 78. Both source bindings could be traced in the earlier
+requests. These are historical decisions, not new findings about the text.
+
+The corrected preview uses the earlier authenticated content decision and the
+same placement's saved language reading when it can verify the citation and
+credit and the passage was never rewritten. It submits both placements for
+independent judgment and retains the count and hash of the actual untouched
+final decisions (29 per Factorio language and 21 in OpenTTD). Missing evidence
+or a changed reading prevents reconstruction. The skipped cases provide no
+new language verdicts.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

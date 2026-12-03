@@ -116,11 +116,61 @@ ROOT = canonical_sha256(
 )
 
 
+@dataclass(frozen=True, repr=False)
+class EarlierReview:
+    """Material from the same authenticated replay, before the language ballot."""
+
+    packet: Packet
+    answer: Answer
+    editions: Row
+
+    def omitted_reading(self, final: Final, key: str, ref: str) -> Row:
+        language = final.node.language
+        source = json.loads(self.packet.wire["input"])
+        baseline = self.editions["baseline"][language]
+        candidates = [u for u in source["units"] if u["unit_id"] == key]
+        readings = [u for u in baseline["units"] if u["unit_id"] == key]
+        vote = self.answer.value["decisions"].get(key, {})
+        if (
+            self.answer.request_hash != self.packet.fingerprint
+            or source["subject"] != final.sample.title
+            or baseline["language"] != language
+            or len(candidates) != 1
+            or len(readings) != 1
+            or key in self.editions["review_progress"]["rewrites"]
+            or vote.get("action") != "omit"
+            or vote.get("reason") not in {"outside_section", "supported"}
+            or vote.get("evidence_ids") != [ref]
+        ):
+            raise ValueError("Cannot bind the omitted passage to its content review.")
+        candidate, reading = candidates[0], readings[0]
+        credit = reading.get("reader_visible_source_credit")
+        if (
+            reading["fact_ids"] != [ref]
+            or not isinstance(credit, str)
+            or not credit.strip()
+            or candidate["source_credits"].get(language) != credit
+        ):
+            raise ValueError("Earlier language reading has different source evidence.")
+        return {
+            **candidate,
+            "draft": reading["reading"],
+            "reader_visible_source_credit": credit,
+            "previous_content_decision": {
+                "action": vote["action"],
+                "reason": vote["reason"],
+                "content_request_sha256": self.answer.request_hash,
+                "language_edition_sha256": baseline["edition_sha256"],
+            },
+        }
+
+
 def prepare(
     final: Final,
     original: JointReportExport,
     previous: Packet,
     receipt: Answer,
+    earlier: EarlierReview | None = None,
 ) -> tuple[Row, Row, Row]:
     if (
         previous.fingerprint != final.request
@@ -146,7 +196,14 @@ def prepare(
     evidence: Row = {}
     selected: Row = {}
     for key, (ref, _) in targets.items():
-        u = items[key]
+        u = items.get(key)
+        if u is None:
+            if earlier is None or not any(
+                other in items and other_ref == ref
+                for other, (other_ref, _) in targets.items()
+            ):
+                raise ValueError("Missing the earlier review of a scoped alternate.")
+            u = earlier.omitted_reading(final, key, ref)
         claim, fact = claims[key], facts[ref]
         record = u["evidence"].get(ref)
         if (
@@ -185,7 +242,7 @@ def prepare(
                 "reader_visible_source_credit",
             )
         }
-        for optional in ("subject_ids", "confidence"):
+        for optional in ("subject_ids", "confidence", "previous_content_decision"):
             if optional in u:
                 selected[key][optional] = u[optional]
         selected[key]["source_credits"] = {

@@ -4,8 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**December 3.** SC102 (`r6vr0133`) enabled the bounded follow-up on three
-previously excluded translations. The independent database check matched all
+**December 3 UTC.** SC103 (`r6sf0134`) admitted four scoped language reviews.
+An independent connection matched all 128 retained table counts and digests.
+Queue revision 178 restored admission, claiming and six concurrent product tasks.
+The active fee limit was three and the original service returned 204 on
+`0e428667`. All four previews stopped before reservation or dispatch.
+[CI1106](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47135089880)
+and the [quality record](evidence-grounded-strategic-research.md#targeted-checks-of-media-attribution-and-the-airport-anecdote)
+document delivery and the separate review outcome.
+
+**December 3.** SC102 (`r6vr0133`) enabled the bounded follow-up on
+three previously excluded translations. The independent database check matched all
 128 retained tables. Queue revision 176 restored admission, claiming and six
 concurrent product tasks. The original service returned 204 on `4204bf87`.
 The earlier pre-commit retention check stopped the first attempt. The

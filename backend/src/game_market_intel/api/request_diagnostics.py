@@ -205,6 +205,9 @@ def diagnostic_stage(phase: str) -> None:
 
 
 _RESULT_REASONS = {
+    "Missing the earlier review of a scoped alternate.": "earlier_review_missing",
+    "Cannot bind the omitted passage to its content review.": "earlier_review_mismatch",
+    "Earlier language reading has different source evidence.": "prior_source_mismatch",
     "Joint selection contains duplicate fact identifiers.": "fact_selection_duplicate",
     "Joint selection contains unknown fact identifiers.": "fact_selection_unknown",
     "Duplicate joint critic selection.": "critic_duplicate",
