@@ -6622,16 +6622,27 @@ three-comment comparison. The first review requested changes to the mod comment
 in all three languages and the crash/lag comment in English. All four
 revisions passed the independent review. The language finals retained only the
 Simplified Chinese mod revision. The English crash revision introduced another
-unsupported rendering of a rhetorical question. The English mod revision still
-needed clearer attribution for the percentage, and the Traditional Chinese mod
-revision narrowed “used” to “installed”. These three translations stayed out.
+unsupported rendering of a rhetorical question. It correctly removed the
+added insult and preserved both technical symptoms. The English mod revision
+explicitly attributed the 80% estimate to the player and accurately said the
+guides helped them keep playing. Its opening still generalized about how few
+people play the unmodified game. The final reviewer’s objection to the percentage
+alone does not account for this exclusion. The Traditional Chinese mod revision
+narrowed “used” to “installed”. All three translations stayed out as whole
+passages despite having independently supported clauses.
 All nine positions preserve their respective Steam originals and review locators.
 
 In *Weaknesses and player pain points*, all three languages retained the Spacewar
 account, both Chinese editions retained crash/lag, and Simplified Chinese also
 included the revised mod experience. The response returned HTTP
 200. The original frontend rejected the saved Steam API URL for this game's
-reviews, hiding all nine positions. Six distinct calls settled once for a total
+reviews, hiding all nine positions. After the frontend fix the same account
+read the settled result in Edge and expanded the saved original in each of the
+nine positions. The texts and review locators matched the original evidence
+hashes, including the three positions with an excluded translation. The six
+displayed readings matched their reviewed wording and source credits. This
+recovered two of the five previously missing readings and preserved all four
+previously retained Chinese co-op readings. Six distinct calls settled once for a total
 of USD 0.005138050. Dispatch-to-settlement times, including result polling, were
 50.9, 37.2, 130.9, 36.7, 35.7 and 34.2 seconds in stage order. The experiment
 left the original report and its PDFs intact. It shows where wording was
