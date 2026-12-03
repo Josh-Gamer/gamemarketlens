@@ -34,8 +34,10 @@ function checkedFallback(value: unknown) {
       typeof value.source_url !== "string") return false;
   try {
     const url = new URL(value.source_url);
+    // The saved API link identifies the game's reviews. The locator identifies the individual review.
+    const savedReviewFeed = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=413150";
     return url.protocol === "https:" && !url.username && !url.password && !url.port &&
-      ["steamcommunity.com", "store.steampowered.com"].includes(url.hostname);
+      (value.source_url === savedReviewFeed || ["steamcommunity.com", "store.steampowered.com"].includes(url.hostname));
   } catch { return false; }
 }
 

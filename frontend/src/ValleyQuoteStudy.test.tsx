@@ -86,7 +86,16 @@ it("distinguishes original wording, verified revisions and an excluded translati
     provider_status: "completed", verdict: "usable", actual_nano_usd: 350000, request_sha256: sha,
     parsed_sha256: sha, response_sha256: sha, next_ordinal: null, decisions: [], passages: rows };
   expect(valleyQuoteOutcome(completed)).toBe(true);
-  render(<QuoteStudyResult result={JSON.stringify(completed)} />);
+  const feed = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=413150";
+  const withFeed = (source_url: string) => ({ ...completed, passages: rows.map(row => ({
+    ...row, source_fallback: { ...row.source_fallback, source_url },
+  })) });
+  for (const other of [feed.replace("413150", "427520"), feed + "&language=en", feed.replace("GetAppReviews", "GetNewsForApp")]) {
+    expect(valleyQuoteOutcome(withFeed(other))).toBe(false);
+  }
+  const saved = withFeed(feed);
+  expect(valleyQuoteOutcome(saved)).toBe(true);
+  render(<QuoteStudyResult result={JSON.stringify(saved)} />);
   expect(screen.getAllByText("Original wording accepted at first review")).toHaveLength(3);
   expect(screen.getAllByText("Revised and independently checked")).toHaveLength(3);
   expect(screen.getAllByText("Translation excluded")).toHaveLength(3);
@@ -95,8 +104,8 @@ it("distinguishes original wording, verified revisions and an excluded translati
   for (const entry of originals.slice(0, 3)) {
     fireEvent.click(entry);
     const article = entry.closest("article");
-    const source = rows.find(row => row.fact_id === article?.dataset.fact);
     expect(entry.closest("details")).toHaveAttribute("open");
-    expect(article?.querySelector("a")).toHaveAttribute("href", source?.source_fallback.source_url);
+    expect(article?.querySelector("blockquote")).toHaveTextContent("First-hand account");
+    expect(article?.querySelector("a")).toHaveAttribute("href", feed);
   }
 });

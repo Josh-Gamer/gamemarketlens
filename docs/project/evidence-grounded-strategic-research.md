@@ -6615,7 +6615,28 @@ The earlier hosted results and the five offline edits are recorded separately.
 In isolation, a first review with no requested changes settled one simulated
 operation. A run with revisions in all three languages settled six. Independent
 reads reconciled both runs to the account, shared and daily ledgers. All 12
-request hashes from the two closed protocols matched their original values.
+request hashes matched the values from the two closed protocols.
+
+On December 3 the signed-in owner submitted the same nine readings for a hosted
+three-comment comparison. The first review requested changes to the mod comment
+in all three languages and the crash/lag comment in English. All four
+revisions passed the independent review. The language finals retained only the
+Simplified Chinese mod revision. The English crash revision introduced another
+unsupported rendering of a rhetorical question. The English mod revision still
+needed clearer attribution for the percentage, and the Traditional Chinese mod
+revision narrowed “used” to “installed”. These three translations stayed out.
+All nine positions preserve their respective Steam originals and review locators.
+
+In *Weaknesses and player pain points*, all three languages retained the Spacewar
+account, both Chinese editions retained crash/lag, and Simplified Chinese also
+included the revised mod experience. The response returned HTTP
+200. The original frontend rejected the saved Steam API URL for this game's
+reviews, hiding all nine positions. Six distinct calls settled once for a total
+of USD 0.005138050. Dispatch-to-settlement times, including result polling, were
+50.9, 37.2, 130.9, 36.7, 35.7 and 34.2 seconds in stage order. The experiment
+left the original report and its PDFs intact. It shows where wording was
+recovered and where rejecting a whole translated passage still loses supported
+feedback. The hosted five-stage default remains appropriate during repair.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

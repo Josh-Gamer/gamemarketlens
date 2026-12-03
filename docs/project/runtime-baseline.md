@@ -4,7 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**December 3, 05:10 UTC.** SC100 (`r6pf0131`) added an audit receipt for one
+**December 3.** SC101 (`r6vq0132`) enabled a bounded review of three saved Steam
+comments for one owner. The migration and its independent readback matched all
+128 retained table counts and digests. Queue revision 172 restored admission,
+claiming and six concurrent tasks. The original service resumed on `4b2e39ef`
+and returned 204. The earlier attempt stopped before commit at its retention
+check. The specific discrepancy in that attempt remains unknown. [CI1097](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47050395324)
+
+**December 3, 05:10 UTC.** SC100 (`r6pf0131`) recorded an audit receipt for one
 fixed PDF delivery. Independent checks matched the completed download to the
 finalized receipt. Queue revision 168 restored admission and claiming with six
 concurrent product tasks, three model permits and fee policy 39. The service
