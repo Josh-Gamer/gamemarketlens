@@ -137,8 +137,13 @@ def resume(
     ordinal: int,
     *,
     preview: bool,
+    scoped_material: ReportData | None = None,
 ) -> Flow:
     authorize()
+    if scoped_material is not None and (
+        not preview or sample not in (cohort_manifest.FACTORIO, cohort_manifest.OPENTTD)
+    ):
+        raise ValueError("Different closed comparison original.")
     if sample not in (*cohort_manifest.SAMPLES, valley_review_manifest.SAMPLE):
         raise ValueError("This cohort has no registered accounting manifest.")
     now = datetime.now(UTC)
@@ -259,7 +264,19 @@ def resume(
         for node, row in zip(sample.shared, prior.parents, strict=True)
     ]
     authorize()
-    material = None
+    material = scoped_material
+    if scoped_material is not None:
+        uses = original.descriptor.scope.use_versions
+        keys = {(u.stream, u.version) for u in uses}
+        scoped_material["retain_until"] = min(
+            [deadline]
+            + [
+                g.expires_at
+                for g in grants
+                if (g.stream, g.original_use_version) in keys
+            ]
+            + [u.retention_until for u in uses if u.retention_until is not None]
+        )
     if isinstance(editions, ValleyWork):
         if sample != valley_review_manifest.SAMPLE:
             raise ValueError("Different edition replay.")

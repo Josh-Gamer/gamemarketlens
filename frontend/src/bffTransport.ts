@@ -350,7 +350,9 @@ export class BffTransport {
       // Search/prepare receive the bounded 120/300-second source result plus
       // 15 seconds for delivery. This does not renew source or session deadlines.
       // Ordinary reads retain their existing independent response limits.
-      const deadline = productId !== undefined ? 1_830_000 :
+      const pairedReading = operation === "studyReading" && typeof options.body === "object" &&
+        options.body !== null && "ordinal" in options.body;
+      const deadline = productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
@@ -363,7 +365,11 @@ export class BffTransport {
             if (!privateResponseCache(response.headers) || !keys(value, ["data", "errors", "warnings", "expires_at"]) ||
                 !utc(value.expires_at)) throw new Error("Invalid private reading response.");
             const envelope = { data: value.data, errors: value.errors, warnings: value.warnings };
-            if (!guard(envelope) || !envelope.data) throw new Error("Invalid reading projection.");
+            if (!guard(envelope) || !envelope.data || (pairedReading && (
+              typeof envelope.data !== "object" || !("edition_sha256" in envelope.data) ||
+              envelope.data.edition_sha256 !== response.headers.get("X-GML-Reviewed-Edition")))) {
+              throw new Error("Invalid reading projection.");
+            }
             const redelivery = typeof options.body === "object" && options.body !== null &&
               "redelivery" in options.body && options.body.redelivery === true;
             if (redelivery && response.headers.get("X-GML-Reviewed-Edition") !== STUDY_REDELIVERY_DIGEST)
@@ -509,7 +515,8 @@ export class BffTransport {
     try {
       const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
       const body = study ? JSON.stringify({ view: pdfOnly ? "redelivery_pdf_only" : "pdf", arm: study.study, language: study.language,
-        edition_sha256: study.digest, ...(study.redelivery === true ? { redelivery: true } : {}) }) : "{}";
+        edition_sha256: study.digest, ...(study.redelivery === true ? { redelivery: true } : {}),
+        ...("pair" in study && study.pair && { ordinal: study.pair.ordinal, confirmation: study.pair.confirmation }) }) : "{}";
       return await exchange("pdf", path, {
         method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,
@@ -531,7 +538,9 @@ export class BffTransport {
         // Fetch exposes decoded bytes. Content-Length on a coded response describes the transfer.
         const encoding = response.headers.get("Content-Encoding");
         const declaredBytes = response.headers.get("Content-Length");
-        const compareLength = !pdfOnly || (declaredBytes !== null && (!encoding || encoding.toLowerCase() === "identity"));
+        const pairedPdf = !!(study && "pair" in study && study.pair);
+        const compareLength = !(pdfOnly || pairedPdf) ||
+          (declaredBytes !== null && (!encoding || encoding.toLowerCase() === "identity"));
         const expectedEdition = reviewed?.digest ?? study?.digest;
         if (expectedEdition !== undefined && response.headers.get("X-GML-Reviewed-Edition") !== expectedEdition ||
             strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
@@ -544,8 +553,11 @@ export class BffTransport {
             !privateResponseCache(response.headers)) {
           throw new Error("Invalid private PDF response.");
         }
+        if (pairedPdf && await sha256Hex(bytes) !== response.headers.get("X-GML-PDF-SHA256")) {
+          throw new Error("The PDF file differs from the comparison delivery.");
+        }
         if (pdfOnly) {
-          if (await sha256Hex(new TextEncoder().encode(sourceId)) !== STUDY_PDF_ONLY.reportSha256 ||
+          if (await sha256Hex(new TextEncoder().encode(sourceId!)) !== STUDY_PDF_ONLY.reportSha256 ||
               await sha256Hex(bytes) !== response.headers.get("X-GML-PDF-SHA256")) {
             throw new Error("The delivered PDF does not match the fixed report and bytes.");
           }

@@ -1,0 +1,164 @@
+"""Deliver only the two checked editions of a closed, owner-bound ballot."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from threading import Event
+from typing import TYPE_CHECKING, cast
+from uuid import UUID
+
+from openai import OpenAI
+from starlette.responses import JSONResponse, Response
+
+from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.download_name import pdf_disposition
+from game_market_intel.publication.engine import PdfBusy
+from game_market_intel.publication.model import PublicationLimit
+from game_market_intel.publication.study_reading import StudyArm, as_publication
+from game_market_intel.research_reports.automatic_model_lookup import (
+    OpenAIResponseLookup,
+)
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.quality_pair import (
+    scoped_passage_finals as scope,
+)
+from game_market_intel.services.scoped_reading_cache import Pair
+from game_market_intel.services.scoped_report_reading import rebuild_pair
+from game_market_intel.services.single_pdf_delivery import (
+    DeliveryFile,
+    PdfDeliveryUnavailable,
+)
+from game_market_intel.storage.postgresql.paired_report_ledger import FollowupLedger
+
+from . import bff_http_common as common
+from .bff_report_history_http import safe_report_error
+
+if TYPE_CHECKING:
+    from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+
+    from .bff_report_history_runtime import BffReportHistoryRuntime
+
+
+def deliver(
+    runtime: "BffReportHistoryRuntime",
+    study: "PairedFollowupStudy",
+    owner: UUID,
+    session: UUID,
+    delivery: UUID,
+    ordinal: int,
+    arm: StudyArm,
+    language: str,
+    is_pdf: bool,
+    digest: str | None,
+    authorize: Callable[[], None],
+    session_deadline: datetime,
+) -> Response:
+    final = scope.BY_ORDINAL[ordinal]
+    if final.node.language != language:
+        raise ValueError("Different registered language.")
+
+    def permit(
+        action: str = "check",
+        edition: str | None = None,
+        receipt: tuple[str, int] | None = None,
+    ) -> datetime:
+        authorize()
+        with study.factory(owner) as tx:
+            ledger = cast(FollowupLedger, tx.paired_followup)
+            permission = ledger.scoped_reading_permit(
+                final.node,
+                arm,
+                action,
+                edition,
+                None if action == "check" else delivery,
+                receipt,
+            )
+            end = min(permission.deadline, session_deadline)
+            if not permission.allowed or datetime.now(UTC) >= end:
+                raise ValueError("Reading window is closed.")
+            if action != "check":
+                tx.commit()
+        return end
+
+    deadline = permit()
+
+    def load() -> Pair:
+        with cast(OpenAI, study.client_factory()) as client:
+            return rebuild_pair(
+                study, owner, ordinal, deadline, OpenAIResponseLookup(client), authorize
+            )
+
+    raw, baseline, candidate, keep_until = study.comparison_cache.pair(ordinal, load)
+    reading = baseline if arm == "baseline" else candidate
+
+    def release() -> datetime:
+        end = min(permit(), keep_until)
+        if datetime.now(UTC) >= end:
+            raise ValueError("Source permission expired.")
+        return end
+
+    headers = {
+        **common.SECURITY_HEADERS,
+        "X-GML-Reviewed-Edition": reading.edition_sha256,
+    }
+    if not is_pdf:
+        release()
+        permit("web", reading.edition_sha256)
+        return JSONResponse(
+            {
+                "data": reading.model_dump(mode="json"),
+                "expires_at": release().isoformat(),
+                "errors": [],
+                "warnings": [],
+            },
+            headers=headers,
+        )
+    if digest != reading.edition_sha256:
+        return safe_report_error(409, "pdf_unavailable")
+
+    def render() -> DeliveryFile:
+        cancelled = Event()
+        with runtime.pdf.lease(cancelled):
+            release()
+            permit("pdf", reading.edition_sha256)
+            original = JointReportExport.model_validate_json(raw)
+            pub = as_publication(raw, original, reading, original.report.generated_at)
+            data = runtime.pdf.render(
+                pub, cancelled, owner_user_id=owner, prepare_assets=AssetBundle
+            )
+        file_hash = sha256(data).hexdigest()
+        end = release()
+        permit("finish", reading.edition_sha256, (file_hash, len(data)))
+        filename = pdf_disposition(
+            pub.title + " - " + pub.scope,
+            reading.report_id,
+            pub.generated_at,
+            reading.language,
+        )
+        return DeliveryFile(
+            data,
+            file_hash,
+            filename,
+            min(end, datetime.now(UTC) + timedelta(seconds=30)),
+        )
+
+    try:
+        artifact = study.comparison_cache.pdfs[ordinal, arm].obtain(
+            (owner, session, str(delivery)), render, release
+        )
+    except PdfBusy:
+        return safe_report_error(409, "pdf_busy")
+    except PdfDeliveryUnavailable:
+        return safe_report_error(409, "pdf_unavailable")
+    except PublicationLimit:
+        return safe_report_error(422, "pdf_limit")
+    return Response(
+        artifact.body,
+        media_type="application/pdf",
+        headers={
+            **headers,
+            "Content-Length": str(len(artifact.body)),
+            "Content-Disposition": artifact.disposition,
+            "X-GML-PDF-SHA256": artifact.sha256,
+        },
+    )

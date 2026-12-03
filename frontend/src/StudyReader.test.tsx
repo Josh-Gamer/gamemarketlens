@@ -11,7 +11,7 @@ import { BffTransport } from "./bffTransport";
 import { JOINT_SECTIONS } from "./jointReport";
 import { envelopeGuard, HISTORY_ERRORS } from "./bffWire";
 import QualityStudy from "./QualityStudy";
-import StudyReader, { StudyRedelivery } from "./StudyReader";
+import StudyReader, { ScopedStudyReader, StudyRedelivery } from "./StudyReader";
 import type { ReportLanguage } from "./reportLanguage";
 import { STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
 import { studyReadingGuard, type StudyReading } from "./studyReading";
@@ -164,7 +164,61 @@ it.each([undefined, "not a date", "2026-02-30T00:00:00Z", "2020-01-01T00:00:00Z"
   },
 );
 
-it.each(["timer", "visibilitychange", "pageshow"])("clears an expired passage, citation and pending download on %s", async trigger => {
+it.each(["matching", "different-report", "different-web-edition", "different-file"] as const)(
+  "binds a limited paired reading and its actual PDF bytes (%s)", async scenario => {
+    const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+    accounts.push(account);
+    vi.stubGlobal("crypto", webcrypto);
+    vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:scoped-edition"; static revokeObjectURL = vi.fn(); });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const calls: { view: string; ordinal: string; confirmation: string }[] = [];
+    const pairedId = "report-cb609f31f15f";
+    const edition = { ...reading("candidate", "zh-TW"), report_id: pairedId };
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url === "/api/v1/session") return sessionReply();
+      expect(url).toBe("/api/v1/quality-study");
+      const body = JSON.parse(String(init.body));
+      calls.push(body);
+      expect(body).toMatchObject({ ordinal: "114", language: "zh-TW", arm: "candidate" });
+      expect(body.confirmation).toMatch(/^[0-9a-f-]{36}$/);
+      if (body.view === "reading") {
+        const reply = jsonReply({ ...edition, report_id: scenario === "different-report" ? report : pairedId },
+          new Date(Date.now() + 90000).toISOString());
+        reply.headers.set("X-GML-Reviewed-Edition", scenario === "different-web-edition" ? "a".repeat(64) : edition.edition_sha256);
+        return reply;
+      }
+      expect(body).toMatchObject({ view: "pdf", confirmation: calls[0].confirmation, edition_sha256: edition.edition_sha256 });
+      const bytes = new TextEncoder().encode("%PDF-1.7 scoped");
+      const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
+      return new Response(bytes, { headers: { ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length + 4),
+        "Content-Disposition": 'attachment; filename="GameMarketLens-' + pairedId + '.pdf"',
+        "Content-Encoding": "gzip", "X-GML-Reviewed-Edition": edition.edition_sha256,
+        "X-GML-PDF-SHA256": scenario === "different-file" ? "a".repeat(64) : digest } });
+    });
+    await act(async () => {
+      render(<AccountSessionProvider account={account}><ScopedStudyReader account={account} /></AccountSessionProvider>);
+    });
+    fireEvent.change(screen.getByLabelText("Report language"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "candidate" } });
+    expect(calls).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Open edition" }));
+    if (scenario === "different-report" || scenario === "different-web-edition") {
+      expect(await screen.findByRole("button", { name: "重試" })).toBeEnabled();
+      expect(screen.queryByText(sampleText["zh-TW"])).toBeNull();
+      expect(calls).toHaveLength(1);
+      return;
+    }
+    fireEvent.click(await screen.findByRole("button", { name: /來源 1/ }));
+    expect(screen.getByText("My game lagged.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: downloadName["zh-TW"] }));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("button", { name: downloadName["zh-TW"] })).toBeEnabled());
+    expect(click).toHaveBeenCalledTimes(scenario === "matching" ? 1 : 0);
+  },
+);
+
+it.each(["timer", "visibilitychange", "pageshow"])(
+  "clears an expired passage, citation and pending download on %s", async trigger => {
   vi.useFakeTimers();
   const start = Date.now(), expires = start + 10_000;
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));

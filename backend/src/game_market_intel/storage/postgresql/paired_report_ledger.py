@@ -133,6 +133,29 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 
 class FollowupLedger(PairedReportLedger):
+    def scoped_reading_permit(
+        self,
+        node: Node,
+        arm: str,
+        action: str,
+        edition: str | None,
+        delivery: UUID | None,
+        file_receipt: tuple[str, int] | None = None,
+    ) -> ValleyPermit:
+        if arm not in ("baseline", "candidate") or action not in (
+            "check",
+            "web",
+            "pdf",
+            "finish",
+        ):
+            raise ValueError("Invalid reading claim.")
+        lineage = f"pair_read/{action}/{arm}"
+        if file_receipt is not None:
+            lineage += f"/{file_receipt[0]}/{file_receipt[1]}"
+        return ValleyPermit.model_validate_json(
+            self._invoke(node, edition, lineage, delivery)
+        )
+
     def valley_pdf_delivery(
         self,
         action: Literal["check", "claim", "finalize"],

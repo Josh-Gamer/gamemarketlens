@@ -10,8 +10,12 @@ export const STUDY_PDF_ONLY = {
   study: "baseline", language: "zh-CN", digest: STUDY_REDELIVERY_DIGEST, redelivery: "pdf-only",
   reportSha256: "79778ed12d7c3e8aad0c6284c03f175585e7a178726b67e9164e2a1d7f9fc12f",
 } as const;
+export interface PairDelivery {
+  ordinal: "111" | "112" | "113" | "114";
+  confirmation: string;
+}
 export type StudyPdfSelection = typeof STUDY_PDF_ONLY |
-  { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true };
+  { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true; pair?: PairDelivery };
 export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string } | StudyPdfSelection;
 
 export interface ReportLanguageSelection {

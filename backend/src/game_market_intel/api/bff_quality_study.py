@@ -186,6 +186,29 @@ async def quality_study_request(
                 ):
                     raise SessionAuthorizationRequired()
 
+            if isinstance(command, ReadingCommand) and command.ordinal is not None:
+                from game_market_intel.api import bff_scoped_reading
+
+                if not strategy.scoped_reading or not isinstance(
+                    strategy.paired_followup, PairedFollowupStudy
+                ):
+                    return safe_report_error(403, "forbidden")
+                if command.confirmation is None:
+                    raise common.RejectedRequest()
+                return bff_scoped_reading.deliver(
+                    runtime,
+                    strategy.paired_followup,
+                    context.user_id,
+                    context.session_id,
+                    UUID(command.confirmation),
+                    int(command.ordinal),
+                    command.arm,
+                    command.language,
+                    command.view == "pdf",
+                    command.edition_sha256,
+                    authorize,
+                    min(context.idle_expires_at, context.absolute_expires_at),
+                )
             if isinstance(command, ReadingCommand):
                 if (
                     not strategy.valley_review
@@ -288,6 +311,10 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
-    if isinstance(command, ReadingCommand) and delivery_id is None:
+    if (
+        isinstance(command, ReadingCommand)
+        and delivery_id is None
+        and not (command.ordinal is not None and command.view == "pdf")
+    ):
         return await common.await_connected_worker(request, cancelled, execute)
     return await common.await_worker(execute)

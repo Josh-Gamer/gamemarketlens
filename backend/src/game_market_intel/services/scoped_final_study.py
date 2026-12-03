@@ -53,6 +53,7 @@ class ScopedFinalStudy(PairedReportStudy):
         editions: ReportData,
         *,
         ordinal: int = 111,
+        reading_material: ReportData | None = None,
     ) -> Flow:
         final = scope.BY_ORDINAL[ordinal]
         old_node = self.previous.node_for(final.previous)
@@ -85,6 +86,7 @@ class ScopedFinalStudy(PairedReportStudy):
             replayed,
             final.previous,
             preview=True,
+            scoped_material=reading_material,
         )
         try:
             pending = next(replay)
@@ -126,6 +128,26 @@ class ScopedFinalStudy(PairedReportStudy):
             units, evidence, lineage = scope.prepare(
                 final, self.original, pending.packet, old_answer, earlier
             )
+            if reading_material is not None:
+                # A closed intermediate language ballot yields the next language;
+                # the last language returns the completed proof instead.
+                proof = replayed["review_progress"]
+                verdict, following, _ = advance(
+                    replay, pending, old_answer, followup=True
+                )
+                if (
+                    verdict != receipt.verdict
+                    or (following.ordinal if following is not None else None)
+                    != receipt.next_ordinal
+                ):
+                    raise ValueError("Different settled language transition.")
+                lang = final.node.language
+                reading_material.update(
+                    baseline=replayed["baseline"][lang],
+                    published=replayed["candidate"][lang],
+                    first_final=proof["final"][lang],
+                    selected=units,
+                )
         finally:
             replay.close()
         return scope.review(final, units, evidence, lineage)

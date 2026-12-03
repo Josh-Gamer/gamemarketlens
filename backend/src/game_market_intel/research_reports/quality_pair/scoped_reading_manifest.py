@@ -1,0 +1,24 @@
+"""Immutable receipt bindings for the four closed language reviews."""
+
+SETTLED = {
+    111: (
+        "14269eb760c8d5af29b2b60ebf183e2638d99b5846d4361ce36bf293634d7235",
+        "47f506108e121c29e54ce4bb4c27c2404f1d8cdbe8166f79c8e76af1006fe257",
+        "1f2c9c4f4cbe9e3912a1ce333f4e60582eebebad7e5ffbe5930e6d3a39d1c492",
+    ),
+    112: (
+        "38ebdc2e0a9f2209063851e04498667155418642ae97ff2e6c9f0ca9de4d475a",
+        "b0d249d9867e5d4f22945b60948e9bcbcd9c096425e7f2ec445858eb555a7443",
+        "60dfba7c4ba297664c12f2729ca07eb1f3e87e239a821162565c77f3e7acd2bf",
+    ),
+    113: (
+        "a3ab1b1d2d9a989eced467f36ea052311fbc351c3254feab9cdb2acbbfa72af0",
+        "64a7266f56c05b66e3f1eab90e65daa628ee35786b054e8557f81e16acac1590",
+        "92e59472908435a7f0bfc04209d45aa6b87613e8ab36433bcc6e4d7d84d91a93",
+    ),
+    114: (
+        "cab22701aa9a6a1cffb99b6cf94e4ca008053de620b882fa2bfcdb596dd5f73e",
+        "2342c90ac7fa41e7f65c0828cfe069248ce87ff3798a0391a1e0dd2346a5cf40",
+        "682b63b6c6556892ff0ec1227551863c62c61a08a4481af6bf34a857ffb7df48",
+    ),
+}

@@ -6767,8 +6767,12 @@ shared and daily ledgers. The batch closed with four distinct responses,
 USD 0.002980950 settled and zero outstanding reservations. These observations
 cover the scoped review output in C’s session. Comparing the four finals to
 the saved first-pass paragraph indexes accounted for all seven duplicate groups
-in each edition. Reopened library editions and downloaded PDFs containing
-these repairs remain to be verified.
+in each edition. The bounded reader reconstructs both arms from C's saved
+originals and their settled decisions. It checks the report, language, edition
+and file digest before release. An isolated PostgreSQL run exercised all eight
+Web and eight PDF claims, refused another account and a changed digest, and
+closed with eight distinct file receipts and unchanged fee ledgers. Actual
+hosted Web and downloaded PDF comparisons remain pending.
 
 OpenTTD’s saved low-spec Steam observation belongs to Strengths in the
 five-stage report. The six-stage edition moved it to Player feedback themes.

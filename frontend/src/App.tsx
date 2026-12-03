@@ -19,7 +19,7 @@ import {
 } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
 import QualityStudy from "./QualityStudy";
-import { StudyPdfOnly, StudyRedelivery } from "./StudyReader";
+import { ScopedStudyReader, StudyPdfOnly, StudyRedelivery } from "./StudyReader";
 import { AdministrationProvider } from "./AdministrationContext";
 import shellStyles from "./styles/app-shell.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
@@ -188,8 +188,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {destination === "overview" && <OverviewPage />}
     {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired", "?quality-study=followup"].includes(location.search) &&
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}
+    {destination === "account" && ready && account && location.search === "?quality-study=paired-reading" &&
+      <ScopedStudyReader key={epoch} account={account} />}
     {destination === "account" && ready && account && location.search === "?quality-study=redelivery" &&
-      <StudyRedelivery key={epoch} account={account} />}
+      <StudyRedelivery account={account} key={epoch} />}
     {destination === "account" && ready && account && ["?quality-study=valley-quotes", "?quality-study=returned-quotes"].includes(location.search) &&
       <QualityStudy key={epoch + location.search} account={account} valleyQuotes returnedQuotes={location.search === "?quality-study=returned-quotes"} />}
     {destination === "account" && ready && account && location.search === "?quality-study=pdf-only" &&

@@ -47,7 +47,12 @@ class ReadingCommand(BaseModel):
     arm: StudyArm
     language: ReportLanguage
     redelivery: bool = False
+    ordinal: Literal["111", "112", "113", "114"] | None = None
     edition_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    confirmation: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    )
 
     @model_validator(mode="after")
     def bound_publication(self) -> "ReadingCommand":
@@ -58,7 +63,16 @@ class ReadingCommand(BaseModel):
             and "edition_sha256" in self.model_fields_set
         ):
             raise ValueError("Unexpected or absent edition binding.")
-        if self.view == "redelivery_pdf_only" and "redelivery" in self.model_fields_set:
+        if self.ordinal is not None:
+            if (
+                self.view not in ("reading", "pdf")
+                or self.confirmation is None
+                or "redelivery" in self.model_fields_set
+            ):
+                raise ValueError("A comparison requires its own bound delivery.")
+        elif {"ordinal", "confirmation"} & self.model_fields_set:
+            raise ValueError("Unexpected comparison binding.")
+        if "redelivery" in self.model_fields_set and self.view == "redelivery_pdf_only":
             raise ValueError("Conflicting delivery operations.")
         if (self.redelivery or self.view == "redelivery_pdf_only") and (
             self.arm != "baseline"

@@ -277,6 +277,8 @@ def project_reading(
     proof: Row,
     units: Row,
     evidence: Row,
+    *,
+    study_root: str = ROOT,
 ) -> StudyReading:
     sections: dict[str, list[Paragraph]] = {
         s.section_id: [] for s in original.report.sections
@@ -302,7 +304,7 @@ def project_reading(
     sources = _evidence(original, refs, evidence, language)
     digest = canonical_sha256(
         [
-            ROOT,
+            study_root,
             original_sha256,
             arm,
             language,

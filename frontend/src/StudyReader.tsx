@@ -7,7 +7,7 @@ import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { UiLanguageScope, UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
-import { isReportLanguage, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
+import { isReportLanguage, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type PairDelivery, type StudyArm } from "./reportLanguageSelection";
 import { ReportTime } from "./presentation/ReportTime";
 import { useReportDownload } from "./reportWorkflow";
 import { type StudyReading, studyReadingGuard } from "./studyReading";
@@ -87,8 +87,42 @@ export function StudyRedelivery({ account }: { account: AccountSession }) {
   </section>;
 }
 
-function ReadEdition({ account, language, arm, redelivery = false, active = true }: {
-  account: AccountSession; language: ReportLanguage; arm: StudyArm; redelivery?: boolean; active?: boolean;
+const pairs = [
+  { ordinal: "111", title: "Factorio", language: "en", report: "report-463fab0a2339" },
+  { ordinal: "112", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
+  { ordinal: "113", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
+  { ordinal: "114", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
+] as const;
+type Selected = PairDelivery & { report: string };
+
+export function ScopedStudyReader({ account }: { account: AccountSession }) {
+  const t = copy[useWebsiteLanguage()];
+  const [index, setIndex] = useState(0);
+  const [arm, setArm] = useState<StudyArm>("baseline");
+  const [selected, setSelected] = useState<Selected>();
+  const tickets = useRef(new Map<string, string>());
+  const pair = pairs[index];
+  function open() {
+    const key = pair.ordinal + arm;
+    const confirmation = tickets.current.get(key) ?? crypto.randomUUID();
+    tickets.current.set(key, confirmation);
+    setSelected({ ordinal: pair.ordinal, confirmation, report: pair.report });
+  }
+  return <section aria-label={t.title}><h3>{t.title}</h3>
+    <label>{t.language} <select value={index} onChange={e => {
+      setSelected(undefined); setIndex(Number(e.target.value));
+    }}>{pairs.map((p, i) => <option key={p.ordinal} value={i}>{p.title} · {REPORT_LANGUAGE_NAMES[p.language]}</option>)}</select></label>
+    <label>{t.version} <select value={arm} onChange={e => {
+      setSelected(undefined); setArm(e.target.value === "candidate" ? "candidate" : "baseline");
+    }}><option value="baseline">{t.baseline}</option><option value="candidate">{t.candidate}</option></select></label>
+    {!selected && <Button onClick={open}>{t.open}</Button>}
+    {selected && <UiLanguageScope language={pair.language}><ReadEdition key={pair.ordinal + arm}
+      account={account} language={pair.language} arm={arm} pair={selected} /></UiLanguageScope>}
+  </section>;
+}
+
+function ReadEdition({ account, language, arm, pair, redelivery = false, active = true }: {
+  account: AccountSession; language: ReportLanguage; arm: StudyArm; pair?: Selected; redelivery?: boolean; active?: boolean;
 }) {
   const t = copy[language];
   const [reading, setReading] = useState<{ body: StudyReading; expiry: StudyReadingExpiry } | "expired" | null>();
@@ -125,18 +159,20 @@ function ReadEdition({ account, language, arm, redelivery = false, active = true
         const permit = account.lease();
         const reply = await account.transport.request("studyReading",
           envelopeGuard(studyReadingGuard(arm, language), HISTORY_ERRORS), permit,
-          { body: { view: "reading", arm, language, ...(redelivery ? { redelivery: true } : {}) }, signal: controller.signal });
+          { body: { view: "reading", arm, language, ...(redelivery ? { redelivery: true } : {}),
+            ...(pair && { ordinal: pair.ordinal, confirmation: pair.confirmation }) }, signal: controller.signal });
         if (controller.signal.aborted || !permit.current()) return;
         account.observeFailure(reply, permit);
         if (permit.current()) {
-          if (!reply.ok || !reply.readingExpiry || (redelivery && reply.data.edition_sha256 !== STUDY_REDELIVERY_DIGEST)) setReading(null);
+          if (!reply.ok || !reply.readingExpiry || (pair && reply.data.report_id !== pair.report) ||
+            (redelivery && reply.data.edition_sha256 !== STUDY_REDELIVERY_DIGEST)) setReading(null);
           else setReading(remaining(reply.readingExpiry) > 0 ? { body: reply.data, expiry: reply.readingExpiry } : "expired");
         }
       } catch { if (!controller.signal.aborted) setReading(null); }
     }
     void load();
     return () => { controller.abort(); unregister(); };
-  }, [account, language, arm, attempt, active, redelivery]);
+  }, [account, language, arm, pair, attempt, active, redelivery]);
   if (!active) return null;
   if (reading === "expired" || (reading && remaining(reading.expiry) <= 0)) {
     const text = { en: "The reading window has ended.", "zh-CN": "本次阅读时间已结束。", "zh-TW": "本次閱讀時間已結束。" };
@@ -145,14 +181,14 @@ function ReadEdition({ account, language, arm, redelivery = false, active = true
   if (!reading) return <div lang={language}>
     <p role="status">{reading === null ? t.unavailable : t.loading}</p>
     {reading === null && !redelivery && <Button onClick={() => setAttempt(i => i + 1)}>{t.retry}</Button>}</div>;
-  return <Passages reading={reading.body} expiry={reading.expiry} redelivery={redelivery} />;
+  return <Passages reading={reading.body} expiry={reading.expiry} redelivery={redelivery} pair={pair} />;
 }
 
 function remaining(expiry: StudyReadingExpiry) {
   return Math.min(expiry.utcMs - Date.now(), expiry.monotonicMs - performance.now());
 }
 
-function Passages({ reading, expiry, redelivery }: { reading: StudyReading; expiry: StudyReadingExpiry; redelivery: boolean }) {
+function Passages({ reading, expiry, redelivery, pair }: { reading: StudyReading; expiry: StudyReadingExpiry; redelivery: boolean; pair?: PairDelivery }) {
   const { language, arm } = reading, t = copy[language];
   const siteLanguage = useWebsiteLanguage(), deliveryCopy = redeliveryCopy[siteLanguage];
   const [delivery, setDelivery] = useState<"ready" | "preparing" | "requested" | "failed">("ready");
@@ -179,7 +215,7 @@ function Passages({ reading, expiry, redelivery }: { reading: StudyReading; expi
         setDelivery("preparing");
       }
       const requested = await download.start("pdf", "GameMarketLens-" + reading.report_id + ".pdf", "", undefined,
-        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256, ...(redelivery ? { redelivery: true } : {}) });
+        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256, ...(redelivery ? { redelivery: true } : {}), ...(pair && { pair }) });
       if (redelivery) setDelivery(requested ? "requested" : "failed");
     }}>{t.pdf}</Button>
     {redelivery && delivery !== "ready" && <p role="status" lang={siteLanguage}>{deliveryCopy[delivery]}</p>}

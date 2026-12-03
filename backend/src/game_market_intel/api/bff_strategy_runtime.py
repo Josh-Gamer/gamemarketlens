@@ -51,6 +51,7 @@ class BffStrategyRuntime:
     valley_quotes: bool = False
     returned_quotes: bool = False
     scoped_finals: bool = False
+    scoped_reading: bool = False
 
     def execute(
         self,

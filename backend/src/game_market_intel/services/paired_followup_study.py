@@ -101,7 +101,10 @@ class PairedFollowupStudy(PairedReportStudy):
         client_factory: Callable[[], OpenAIClient],
     ) -> None:
         super().__init__(factory, client_factory)
+        from .scoped_reading_cache import ComparisonCache
+
         self.valley_reader = valley_reading.ValleyReader(self)
+        self.comparison_cache = ComparisonCache()
 
     def read_valley_editions(
         self, owner: UUID, report_id: str, authorize: Callable[[], None]
