@@ -139,6 +139,8 @@ def resume(
     preview: bool,
 ) -> Flow:
     authorize()
+    if sample not in (*cohort_manifest.SAMPLES, valley_review_manifest.SAMPLE):
+        raise ValueError("This cohort has no registered accounting manifest.")
     now = datetime.now(UTC)
     with study.factory(owner) as tx:
         ledger = tx.paired_followup
@@ -270,6 +272,6 @@ def resume(
         answers,
         original,
         editions,
-        replay_sc97=sample != valley_review_manifest.SAMPLE,
+        replay_sc97=sample in cohort_manifest.SAMPLES,
         source_material=material,
     )

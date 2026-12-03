@@ -9,7 +9,12 @@ from typing import Any, Literal
 from pydantic import Field, create_model
 
 from ..model_recovery import canonical_sha256
-from . import hollow_repair_manifest, language_final, passage_vote
+from . import (
+    hollow_repair_manifest,
+    language_final,
+    localized_quote_review,
+    passage_vote,
+)
 from .content import Row, edition, subset_evidence
 from .core import Answer, Packet, encoded, wire
 from .followup_review import _Closed, _Vote, partition_checked_votes
@@ -26,6 +31,7 @@ def review_packet(
     *,
     compact: bool = False,
     independent_passages: bool = False,
+    allow_reading_returns: bool = False,
 ) -> tuple[Packet, Row]:
     """Constrain both evidence and duplicate destinations independently for
     each item.
@@ -57,6 +63,14 @@ def review_packet(
             __base__=vote_type,
             evidence_ids=(list[evidence_enum], evidence_field),
         )
+        if (
+            independent_passages
+            and allow_reading_returns
+            and unit.get("reader_wordings")
+        ):
+            single = single | localized_quote_review.reading_return_schema(
+                unit, index, evidence_enum
+            )
         if choices:
             targets = Enum(  # type: ignore[misc]  # Verified duplicate locations.
                 f"Targets{index}", {f"t{j}": v for j, v in enumerate(choices)}, type=str

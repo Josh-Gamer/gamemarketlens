@@ -5,7 +5,13 @@ from collections.abc import Generator
 
 from ..joint_report import JointReportExport
 from ..report_language import ReportLanguage
-from . import cohort_estimates, language_final, passage_vote, saved_game_credit
+from . import (
+    cohort_estimates,
+    language_final,
+    localized_quote_review,
+    passage_vote,
+    saved_game_credit,
+)
 from .cohort_manifest import OPENTTD, VALLEY, Sample
 from .content import Row, edition, subset_evidence
 from .core import Answer, encoded, wire
@@ -37,6 +43,7 @@ def independent(
     *,
     compact: bool = False,
     replay_sc97: bool = False,
+    allow_reading_returns: bool = False,
 ) -> Flow:
     # No passage has been accepted in this pass yet. Only final_locations can
     # merge it into an equivalent, independently accepted, cited passage.
@@ -49,6 +56,7 @@ def independent(
             REVIEW + " " + instruction,
             compact=compact,
             independent_passages=not replay_sc97,
+            allow_reading_returns=allow_reading_returns,
         )
         reply = yield from _ask(ordinal, ballot)
         checked = ballot.validate(reply.value).model_dump(mode="json", by_alias=True)
@@ -60,7 +68,21 @@ def independent(
     else:
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
-    return partition_checked_votes(packet.validate(answer), material)
+    votes, errors = partition_checked_votes(packet.validate(answer), material)
+    if allow_reading_returns:
+        for key, vote in checked["decisions"].items():
+            if (
+                key not in votes
+                or vote["verdict"] != "source_supported_revise_readings"
+            ):
+                continue
+            languages = vote["returned_languages"]
+            if len(languages) != len(set(languages)):
+                errors[key] = "Repeated language in a translation return."
+                del votes[key]
+            else:
+                votes[key]["returned_languages"] = languages
+    return votes, errors
 
 
 def common_material(
@@ -181,8 +203,15 @@ def run(
         source_material.update(
             units={k: dict(u) for k, u in units.items()}, evidence=evidence
         )
-    first = decision_input(sample.title, parent, list(units.values()), evidence)
+    passages = list(units.values())
     instruction = "Review the original content."
+    if sample.review_localized_quotes and not replay_sc97:
+        passages = localized_quote_review.first_passages(
+            original, units, readings, evidence
+        )
+        if any("reader_wordings" in row for row in passages):
+            instruction += " " + localized_quote_review.CONTENT_INSTRUCTION
+    first = decision_input(sample.title, parent, passages, evidence)
     if field_passages:
         instruction += (
             " Assess the parent finding's interpretation and limitations independently "
@@ -190,7 +219,11 @@ def run(
             "A proposed related passage is not a final retained passage."
         )
     votes, invalid = yield from independent(
-        sample.start, first, instruction, replay_sc97=replay_sc97
+        sample.start,
+        first,
+        instruction,
+        replay_sc97=replay_sc97,
+        allow_reading_returns=sample.review_localized_quotes and not replay_sc97,
     )
     proof: Row = {
         "first_review": {"decisions": votes, "errors": invalid},
@@ -205,10 +238,24 @@ def run(
         **invalid,
         **{k: v["explanation"] for k, v in votes.items() if v["action"] != "accept"},
     }
+    returned_languages = {
+        k: v["returned_languages"]
+        for k, v in votes.items()
+        if "returned_languages" in v
+    }
+    language_exclusions: dict[ReportLanguage, dict[str, str]] = {
+        lang: {
+            key: votes[key]["explanation"]
+            for key, languages in returned_languages.items()
+            if lang in languages
+        }
+        for lang in LOCALE
+    }
     returned = [
         units[k]
         for k, v in votes.items()
-        if v["action"] == "revise"
+        if k in returned_languages
+        or v["action"] == "revise"
         and k not in field_passages
         and (
             v["reason"]
@@ -243,20 +290,32 @@ def run(
                 "individual player's reported experience or impression. Do not present "
                 "an unverified estimate as a measured fact."
             )
+        if returned_languages:
+            instruction += " " + localized_quote_review.REWRITE_INSTRUCTION
         packet = wire(
             instruction,
             encoded(repair),
-            FactorioRevisions,
+            localized_quote_review.ScopedRevisions
+            if returned_languages
+            else FactorioRevisions,
             22528,
         )
         answer = yield from _ask(sample.start + 1, packet)
-        revised = _edited_readings(
-            FactorioRevisions.model_validate_json(encoded(answer.value)),
-            repair,
-            readings,
-        )
+        revision_errors: dict[str, dict[str, str]] = {}
+        if returned_languages:
+            revised, revision_errors = localized_quote_review.edited_readings(
+                answer.value, repair, readings, returned_languages
+            )
+            proof["revision_errors"] = revision_errors
+        else:
+            revised = _edited_readings(
+                FactorioRevisions.model_validate_json(encoded(answer.value)),
+                repair,
+                readings,
+            )
         proof["rewrites"] = revised
         changed = []
+        quote_locations: dict[str, tuple[str, ReportLanguage]] = {}
         for unit in returned:
             key = unit["unit_id"]
             labels = dict(unit["source_credits"])
@@ -282,21 +341,63 @@ def run(
                         )
                         if label:
                             labels[lang] = label
-            changed.append({**unit, "draft": revised[key], "source_credits": labels})
-        check = decision_input(
-            sample.title, repair["edition_sha256"], changed, evidence
-        )
-        reviewed, errors = yield from independent(
-            sample.start + 2,
-            check,
-            "Independently check all three revised readings.",
-            replay_sc97=replay_sc97,
-        )
-        proof["independent_review"] = {"decisions": reviewed, "errors": errors}
-        excluded.update(errors)
+            if key not in returned_languages:
+                changed.append(
+                    {**unit, "draft": revised[key], "source_credits": labels}
+                )
+                continue
+            for lang in returned_languages[key]:
+                if issue := revision_errors.get(key, {}).get(lang):
+                    language_exclusions[lang][key] = issue
+                    continue
+                check_id = f"{key}/{lang}"
+                if check_id in units or check_id in quote_locations:
+                    raise ValueError(
+                        "Localized revision collides with another passage."
+                    )
+                quote_locations[check_id] = (key, lang)
+                changed.append(
+                    {
+                        **unit,
+                        "unit_id": check_id,
+                        "original_unit_id": key,
+                        "language": lang,
+                        "draft": revised[key][lang],
+                        "source_credits": {lang: labels[lang]},
+                    }
+                )
+        if changed:
+            check = decision_input(
+                sample.title, repair["edition_sha256"], changed, evidence
+            )
+            reviewed, errors = yield from independent(
+                sample.start + 2,
+                check,
+                "Independently check each submitted wording against its own source."
+                if returned_languages
+                else "Independently check all three revised readings.",
+                replay_sc97=replay_sc97,
+            )
+            proof["independent_review"] = {"decisions": reviewed, "errors": errors}
         for updated in changed:
-            key = updated["unit_id"]
+            check_id = updated["unit_id"]
+            if check_id in quote_locations:
+                key, lang = quote_locations[check_id]
+                vote = reviewed.get(check_id)
+                if vote and vote["action"] == "accept":
+                    readings[key][lang] = updated["draft"]
+                    label = updated["source_credits"][lang]
+                    units[key]["source_credits"][lang] = label
+                    credits[lang][key] = label
+                    del language_exclusions[lang][key]
+                else:
+                    language_exclusions[lang][key] = (
+                        vote["explanation"] if vote else errors[check_id]
+                    )
+                continue
+            key = check_id
             if key not in reviewed:
+                excluded[key] = errors[key]
                 continue
             vote = reviewed[key]
             if vote["action"] == "accept":
@@ -314,6 +415,7 @@ def run(
             localized[key]["reader_visible_source_credit"] = label
         omissions = {
             **excluded,
+            **language_exclusions[lang],
             **{
                 k: "No verified shared reading in this language."
                 for k in units

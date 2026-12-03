@@ -6554,9 +6554,12 @@ in a separate 30-minute window. It reuses the recorded Web claim. Transport
 replays of the same authenticated request must share one claim, one render and
 the same file. Offline HTTP tests read the same PDF bytes from both responses
 and from a surviving connection after the first disconnected. The original
-translation receipt was read once and the PDF rendered once. Hosted acceptance
-requires matching the completed Edge download to the server's file length and
-SHA-256, then tracing the original wording and links.
+translation receipt was read once and the PDF rendered once. On December 3
+Edge saved the 19-page Simplified Chinese PDF. Its 329,813 bytes matched the
+finalized delivery receipt (SHA-256 `35c6f495ce077ba1e3c48a57e563108da28b9ce1a40cba5f89338f0c7842f133`).
+All 29 paragraphs, 45 citation links and 33 source cards matched the Web edition.
+The closed window recorded one PDF delivery and no additional Web opening.
+The four original settlements kept their recorded amounts.
 
 The hosted content-review receipt for case 94 accepted the attributed Steam
 comment about mods and guides. Cases 95 and 96 had no reservation. The English
@@ -6572,9 +6575,33 @@ English, six in Simplified Chinese and seven in Traditional Chinese. The
 English edition retained three of six supported player observations. Each
 Chinese edition retained five. All three omitted the player's mod observation.
 Each correctly cited both separately labelled commercial estimates and
-repeated both values in the earlier combined paragraph. These losses remain
-open for targeted repair. The five-stage Simplified Chinese Web evidence covers
-29 paragraphs, 45 citation occurrences and 33 source cards.
+repeated both values in the earlier combined paragraph.
+
+All three five-stage editions place the two co-op accounts and the mod comment
+in paragraphs 4–6 of *Weaknesses and player pain points*. The six-stage Simplified
+Chinese edition keeps the co-op accounts in paragraphs 3–4 and Traditional Chinese
+in paragraphs 4–5. The English edition keeps neither. The original source cards
+and the absence of alternative body citations were checked in all six Web editions
+and downloaded PDFs. Five offline edits preserve the three original Steam references.
+Those edits await independent review. The four settled calls covered earlier wording.
+The individual Chinese final-review reasons have not been established.
+
+For new comparisons, the content reviewer receives the available reader wordings
+and their source credits alongside each verified Steam quotation. It can accept
+the underlying observation and identify which translations need revision. Each
+revised language receives its own decision inside the existing independent review
+call. An unsuccessful correction remains excluded in that language. Unchanged
+readings still undergo their language finals. An attempted edit to another
+language is discarded.
+
+In an offline replay, a fresh process reused the three bound replies through
+independent review. It resumed at the English final, retained the unchanged
+Simplified Chinese wording and kept the rejected Traditional Chinese correction
+out of the final. Its result digest matched the uninterrupted run. The three
+saved reader passages also fitted a 17,249-byte offline ballot with their nine
+visible wordings. Each attempt to cite a neighboring Steam review was rejected.
+These checks exercised the comparison code with simulated decisions. The SC97
+and SC98 accounting manifests remain closed.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

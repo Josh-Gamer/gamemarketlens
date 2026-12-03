@@ -17,6 +17,8 @@ class Sample:
     shared: tuple[Node, ...]
     receipts_sha256: str
     unit_count: int
+    # Closed trials replay their original content ballots.
+    review_localized_quotes: bool = True
 
     @property
     def nodes(self) -> tuple[Node, ...]:
@@ -41,6 +43,7 @@ OPENTTD = Sample(
     openttd_manifest.NODES[:4],
     "9c0a40d238bee4ea3745b6d1c25c7825f5710f9ff64426aaca833789d3e3ef89",
     28,
+    review_localized_quotes=False,
 )
 FACTORIO = Sample(
     "Factorio",
@@ -51,6 +54,7 @@ FACTORIO = Sample(
     factorio_manifest.NODES[:5],
     "073c26e0ce164e0005cef7f7774ef156f7c61c28d3c72d31ddfade6819a87c3a",
     40,
+    review_localized_quotes=False,
 )
 VALLEY = Sample(
     "Stardew Valley",
@@ -61,6 +65,7 @@ VALLEY = Sample(
     saved_manifest.NODES[:2],
     "877996208c825059e81ab8f1d79bf3d19fcd47cf7c2050ccda126bcaee33b4bb",
     29,
+    review_localized_quotes=False,
 )
 SAMPLES = (OPENTTD, FACTORIO, VALLEY)
 NODES = tuple(node for sample in SAMPLES for node in sample.nodes)

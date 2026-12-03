@@ -93,19 +93,10 @@ def review_credits(
     return credits
 
 
-def revisable_steam_quote(
-    original: JointReportExport, unit: Row, vote: Row, evidence: Row
-) -> bool:
-    """An unsupported generalization may still have a directly witnessed reading."""
+def bound_steam_quote(original: JointReportExport, unit: Row, evidence: Row) -> bool:
+    """Match this quotation with the eligible Steam fact in the saved report."""
     refs = unit["support"]
-    if (
-        vote["action"] != "revise"
-        or vote["reason"] != "unsupported"
-        or unit["classification"] != "quotation"
-        or len(refs) != 1
-        or unit["contrary"]
-        or vote["evidence_ids"] != refs
-    ):
+    if unit["classification"] != "quotation" or len(refs) != 1 or unit["contrary"]:
         return False
     ref = refs[0]
     fact = next((f for f in original.report.structured_facts if f.fact_id == ref), None)
@@ -135,7 +126,20 @@ def revisable_steam_quote(
         claim.claim_id == unit["unit_id"]
         and claim.classification == "quotation"
         and claim.fact_ids == (ref,)
+        and claim.statement == unit["draft"]
         for claim in original.report.report_claims
+    )
+
+
+def revisable_steam_quote(
+    original: JointReportExport, unit: Row, vote: Row, evidence: Row
+) -> bool:
+    """An unsupported generalization may still have a directly witnessed reading."""
+    return (
+        vote["action"] == "revise"
+        and vote["reason"] == "unsupported"
+        and vote["evidence_ids"] == unit["support"]
+        and bound_steam_quote(original, unit, evidence)
     )
 
 

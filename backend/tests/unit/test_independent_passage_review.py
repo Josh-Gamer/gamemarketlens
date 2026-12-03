@@ -12,7 +12,9 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     cohort_trial,
+    localized_quote_review,
     passage_vote,
+    valley_review_manifest,
 )
 from game_market_intel.research_reports.quality_pair.content import Row, edition
 from game_market_intel.research_reports.quality_pair.core import Answer
@@ -97,6 +99,250 @@ def test_unsupported_rewrite_requires_the_original_quote_and_exact_vote(
     restricted = original.report.model_copy(update={"structured_facts": facts})
     ineligible = original.model_copy(update={"report": restricted})
     assert not revisable_steam_quote(ineligible, unit, vote, evidence)
+
+
+@pytest.mark.parametrize(
+    ("rereview", "traditional", "english_final"),
+    [
+        ("accept_supported", True, True),
+        ("omit_unsupported", True, False),
+        ("accept_supported", False, False),
+        ("revise_missing_qualification", False, False),
+        ("mixed_language_decisions", True, True),
+        ("missing_tw", True, True),
+        ("missing_correction", True, False),
+    ],
+)
+def test_locale_only_rewrite_preserves_other_readers(
+    steam_quote: tuple[JointReportExport, Row, Row],
+    rereview: str,
+    traditional: bool,
+    english_final: bool,
+) -> None:
+    original, unit, evidence = steam_quote
+    key = unit["unit_id"]
+    (ref,) = unit["support"]
+    sample = replace(
+        cohort_manifest.VALLEY,
+        shared=(),
+        title="Steam fixture",
+        unit_count=1,
+        review_localized_quotes=True,
+    )
+    seed = edition(subject=sample.title, units=[unit], evidence=evidence)
+    packet, _ = review_packet(seed, {key: []}, "Shared input")
+    readings = {
+        "en": "Every player's tactical choices are clear.",
+        "zh-CN": "一位玩家觉得战术选择和成长过程很清晰。",
+        "zh-TW": "一位玩家覺得戰術選擇和成長過程很清晰。" if traditional else None,
+    }
+    repair = "One player described clear tactical choices and progression."
+    mixed = rereview in ("mixed_language_decisions", "missing_tw")
+    if mixed:
+        readings["zh-TW"] = "所有玩家皆認為戰術選擇十分清晰。"
+    affected = ["en", "zh-TW"] if mixed else ["en"]
+    extra_edit = rereview == "accept_supported" and traditional
+    correction = {
+        "en": None if rereview == "missing_correction" else repair,
+        "zh-CN": "An unauthorized change to the Chinese edition."
+        if extra_edit
+        else None,
+        "zh-TW": "一位玩家認為戰術選擇格外簡單。"
+        if rereview == "mixed_language_decisions"
+        else None,
+    }
+    submitted = [lang for lang in affected if correction[lang] is not None]
+    editions: Row = {
+        "baseline": {
+            lang: edition(
+                language=lang,
+                units=[
+                    dict(
+                        unit_id=key,
+                        original=unit["draft"],
+                        reading=text,
+                        fact_ids=[ref],
+                    )
+                ],
+            )
+            for lang, text in readings.items()
+        }
+    }
+
+    def shared() -> cohort_trial.Flow:
+        yield Awaiting(sample.previous_review, packet)
+        raise AssertionError("The shared provider call must never run again.")
+
+    flow = cohort_trial.run(sample, shared(), [], original, editions)
+    step = next(flow)
+    final_languages = []
+    ordinals = []
+    while True:
+        offset = step.ordinal - sample.start
+        ordinals.append(offset)
+        material = json.loads(step.packet.wire["input"])
+        row = material["units"][0]
+        reply: Row = dict(edition_sha256=material["edition_sha256"])
+        vote: Row = {"e": [ref], "x": "Checked this player's statement."}
+        if offset == 0:
+            assert row["reader_wordings"] == {
+                lang: text for lang, text in readings.items() if text is not None
+            }
+            assert row["source_credits"] == {
+                lang: editions["baseline"][lang]["units"][0][
+                    "reader_visible_source_credit"
+                ]
+                for lang in readings
+            }
+            assert row["evidence"] == evidence
+            assert row["draft"] == unit["draft"] == evidence[ref]["statement"]
+            vote.update(
+                verdict="source_supported_revise_readings", returned_languages=affected
+            )
+            if not traditional:
+                bad = {**vote, "returned_languages": ["zh-TW"]}
+                with pytest.raises(ValidationError):
+                    step.packet.validate({**reply, "decisions": {key: bad}})
+        elif offset == 1:
+            assert row["decision"]["returned_languages"] == affected
+            assert material["evidence"] == evidence
+            reply["items"] = [dict(unit_id=key, corrected=correction)]
+        elif offset == 2:
+            votes = {}
+            for revised in material["units"]:
+                lang = revised["language"]
+                assert revised["original_unit_id"] == key
+                assert revised["draft"] == correction[lang]
+                assert revised["evidence"] == evidence
+                verdict = (
+                    {"en": "accept_supported", "zh-TW": "revise_overstatement"}[lang]
+                    if mixed
+                    else rereview
+                )
+                votes[revised["unit_id"]] = {**vote, "verdict": verdict}
+            assert set(votes) == {f"{key}/{lang}" for lang in submitted}
+            reply["decisions"] = votes
+        else:
+            language = tuple(readings)[offset - 3]
+            final_languages.append(language)
+            assert row["draft"] == (repair if language == "en" else readings[language])
+            assert row["evidence"] == evidence
+            vote["verdict"] = (
+                "revise_overstatement"
+                if language == "en" and not english_final
+                else "accept_supported"
+            )
+        if offset not in (1, 2):
+            reply["decisions"] = {key: vote}
+        try:
+            step = flow.send(
+                Answer(step.packet.fingerprint, f"resp_test_{offset}", reply)
+            )
+        except StopIteration as finished:
+            _, proof = finished.value
+            break
+    assert ordinals[:2] == [0, 1] and len(ordinals) == len(set(ordinals))
+    assert (2 in ordinals) == bool(submitted)
+    if extra_edit:
+        assert "outside" in proof["revision_errors"][key]["zh-CN"]
+    for lang in set(affected) - set(submitted):
+        assert "No corrected wording" in proof["revision_errors"][key][lang]
+    assert ("en" in final_languages) == (rereview == "accept_supported" or mixed)
+    assert "zh-CN" in final_languages
+    assert ("zh-TW" in final_languages) == (traditional and not mixed)
+    assert proof["first_review"]["decisions"][key]["returned_languages"] == affected
+    for lang in readings:
+        body = editions["candidate"][lang]
+        kept = {"en": english_final, "zh-CN": True, "zh-TW": traditional and not mixed}[
+            lang
+        ]
+        assert (key in body) == kept
+        if kept:
+            assert body[key]["draft"] == (repair if lang == "en" else readings[lang])
+            assert body[key]["support"] == [ref]
+
+
+def test_localized_ballot_binds_present_readings_to_original_evidence(
+    steam_quote: tuple[JointReportExport, Row, Row],
+) -> None:
+    original, unit, evidence = steam_quote
+    key = unit["unit_id"]
+    ref = unit["support"][0]
+    words = {key: {"en": "A reader wording", "zh-CN": None}}
+    for wrong in (
+        {ref: {**evidence[ref], "source_id": "other-source"}},
+        {ref: {**evidence[ref], "statement": "Another review."}},
+        {ref: {**evidence[ref], "stream": "opencritic"}},
+        {ref: {**evidence[ref], "url": "https://invalid.example/other-review"}},
+    ):
+        with pytest.raises(ValueError, match="Steam"):
+            localized_quote_review.first_passages(original, {key: unit}, words, wrong)
+    missing = {key: {"en": None, "zh-CN": None, "zh-TW": None}}
+    (row,) = localized_quote_review.first_passages(
+        original, {key: unit}, missing, evidence
+    )
+    assert "reader_wordings" not in row
+    frozen = (*cohort_manifest.SAMPLES, valley_review_manifest.SAMPLE)
+    assert all(not sample.review_localized_quotes for sample in frozen)
+
+
+def test_new_protocol_cannot_claim_an_existing_hosted_manifest() -> None:
+    from datetime import UTC, datetime
+    from unittest.mock import Mock
+    from uuid import UUID
+
+    from game_market_intel.services.cohort_study import resume
+
+    study, authorize, lookup = Mock(), Mock(), Mock()
+    sample = replace(valley_review_manifest.SAMPLE, review_localized_quotes=True)
+    with pytest.raises(ValueError, match="no registered accounting manifest"):
+        resume(
+            study,
+            sample,
+            UUID(int=1),
+            datetime.now(UTC),
+            lookup,
+            authorize,
+            {},
+            sample.start,
+            preview=False,
+        )
+    authorize.assert_called_once_with()
+    study.factory.assert_not_called()
+    lookup.assert_not_called()
+
+
+def test_mixed_revision_keeps_whole_and_locale_edit_scopes_separate() -> None:
+    request = edition(units=[{"unit_id": "quote"}, {"unit_id": "finding"}])
+    initial = {"en": "EN old", "zh-CN": "简原文", "zh-TW": "繁原文"}
+    previous = {"quote": initial.copy(), "finding": initial.copy()}
+    triple = {"en": "EN revised", "zh-CN": "简修订", "zh-TW": "繁修訂"}
+    quote = dict(
+        unit_id="quote", corrected={"en": "EN new", "zh-CN": None, "zh-TW": None}
+    )
+    finding = dict(unit_id="finding", edits=[dict(field="text", readings=triple)])
+    response = dict(edition_sha256=request["edition_sha256"], items=[quote, finding])
+    scope = {"quote": ["en"]}
+
+    revised, errors = localized_quote_review.edited_readings(
+        response, request, previous, scope
+    )
+    assert revised == {"quote": {**initial, "en": "EN new"}, "finding": triple}
+    assert not errors and previous["quote"] == previous["finding"] == initial
+
+    wrong_kind = {**finding, "unit_id": "quote"}
+    revised, errors = localized_quote_review.edited_readings(
+        {**response, "items": [wrong_kind, finding]}, request, previous, scope
+    )
+    assert revised == {"quote": initial, "finding": triple}
+    assert set(errors["quote"]) == {"en"}
+    for invalid in (
+        {**response, "edition_sha256": "f" * 64},
+        {**response, "items": [finding, finding]},
+        {**response, "items": [{**quote, "unit_id": "foreign"}, finding]},
+    ):
+        with pytest.raises(ValueError, match="changed its scope"):
+            localized_quote_review.edited_readings(invalid, request, previous, scope)
 
 
 @pytest.mark.parametrize(

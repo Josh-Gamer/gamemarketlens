@@ -52,7 +52,10 @@ INSTRUCTIONS = (
 def expand(validated: Row) -> Row:
     decisions = {}
     for key, vote in validated["decisions"].items():
-        action, reason = vote["verdict"].split("_", 1)
+        if vote["verdict"] == "source_supported_revise_readings":
+            action, reason = "accept", "supported"
+        else:
+            action, reason = vote["verdict"].split("_", 1)
         decisions[key] = {
             "action": action,
             "reason": reason,
