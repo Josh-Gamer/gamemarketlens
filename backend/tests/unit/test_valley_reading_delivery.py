@@ -39,14 +39,22 @@ from game_market_intel.services.cohort_study import ValleyReadings
 from tools.verification.publication_fixtures import NOW, canonical
 
 
-def material() -> tuple[JointReportExport, ValleyReadings]:
+def material(*, moved_claim: bool = False) -> tuple[JointReportExport, ValleyReadings]:
     raw = canonical("rich-artwork")
     original = JointReportExport.model_validate_json(raw)
     fact = next(f for f in original.report.structured_facts if f.kind == "player_text")
     src = next(
         s for s in original.report.source_records if s.source_id == fact.source_id
     )
-    key = "f-player"
+    key = (
+        next(
+            claim.claim_id
+            for claim in original.report.report_claims
+            if claim.section_id == "strengths" and claim.fact_ids == (fact.fact_id,)
+        )
+        if moved_claim
+        else "f-player"
+    )
     unit = {
         "unit_id": key,
         "section": "player_feedback_themes",
@@ -124,7 +132,7 @@ def material() -> tuple[JointReportExport, ValleyReadings]:
 def test_web_paragraph_credit_details_and_original_resolve_in_download(
     arm: Any, lang: ReportLanguage, linked_appendix: bool, tmp_path: Path
 ) -> None:
-    original, result = material()
+    original, result = material(moved_claim=True)
     reading = project_reading(
         original,
         hashlib.sha256(result.canonical).hexdigest(),
@@ -135,7 +143,9 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
         result.units,
         result.evidence,
     )
-    chapter = next(s for s in reading.sections if s.key == "player_feedback_themes")
+    (chapter,) = (s for s in reading.sections if s.paragraphs)
+    expected_section = "strengths" if arm == "baseline" else "player_feedback_themes"
+    assert chapter.key == expected_section
     (row,) = chapter.paragraphs
     (fact,) = reading.evidence
     assert row.supporting == (fact.key,)
@@ -199,6 +209,29 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
         for a in p.get("/Annots", [])
     ]
     assert fact.source_url in links
+
+
+def test_baseline_claim_rejects_evidence_rebound_in_both_study_inputs() -> None:
+    original, result = material(moved_claim=True)
+    (key,) = result.units
+    other = next(
+        f.fact_id
+        for f in original.report.structured_facts
+        if f.fact_id not in result.evidence
+    )
+    result.units[key]["support"] = [other]
+    result.editions["baseline"]["en"]["units"][0]["fact_ids"] = [other]
+    with pytest.raises(ValueError, match="Baseline evidence binding"):
+        project_reading(
+            original,
+            hashlib.sha256(result.canonical).hexdigest(),
+            "baseline",
+            "en",
+            result.editions,
+            result.proof,
+            result.units,
+            result.evidence,
+        )
 
 
 @pytest.mark.parametrize("field", ["vote", "section", "fact", "url", "reading"])

@@ -118,20 +118,30 @@ def _paragraph(
 
 
 def _paragraphs(
-    arm: StudyArm, language: ReportLanguage, editions: Row, proof: Row, units: Row
+    original: JointReportExport,
+    arm: StudyArm,
+    language: ReportLanguage,
+    editions: Row,
+    proof: Row,
+    units: Row,
 ) -> Iterable[tuple[str, Paragraph]]:
     if arm == "baseline":
+        claims = {claim.claim_id: claim for claim in original.report.report_claims}
         base = editions[arm][language]
         if base["language"] != language:
             raise ValueError("Wrong baseline language.")
         for reading in base["units"]:
             key = reading["unit_id"]
             unit = units[key]
-            if reading["fact_ids"] != unit["support"] + unit["contrary"]:
+            refs = reading["fact_ids"]
+            claim = claims.get(key)
+            if refs != unit["support"] + unit["contrary"] or (
+                claim is not None and tuple(refs) != claim.fact_ids
+            ):
                 raise ValueError("Baseline evidence binding differs.")
             if reading["reading"] is not None:
                 yield (
-                    unit["section"],
+                    claim.section_id if claim is not None else unit["section"],
                     _paragraph(
                         key,
                         unit,
@@ -259,7 +269,7 @@ def project_reading(
     }
     seen: set[str] = set()
     refs: list[str] = []
-    for section, row in _paragraphs(arm, language, editions, proof, units):
+    for section, row in _paragraphs(original, arm, language, editions, proof, units):
         if row.unit_id in seen or len(seen) >= 64:
             raise ValueError("Repeated or excessive paragraph count.")
         seen.add(row.unit_id)

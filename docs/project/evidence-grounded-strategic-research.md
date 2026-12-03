@@ -6765,8 +6765,17 @@ The ten retained passages matched their previous language-input wording
 hashes. Independent reads matched all four site receipts and the account,
 shared and daily ledgers. The batch closed with four distinct responses,
 USD 0.002980950 settled and zero outstanding reservations. These observations
-cover the scoped review output in C’s session. Reopened library editions and
-downloaded PDFs containing these repairs remain to be verified.
+cover the scoped review output in C’s session. Comparing the four finals to
+the saved first-pass paragraph indexes accounted for all seven duplicate groups
+in each edition. Reopened library editions and downloaded PDFs containing
+these repairs remain to be verified.
+
+OpenTTD’s saved low-spec Steam observation belongs to Strengths in the
+five-stage report. The six-stage edition moved it to Player feedback themes.
+The shared study reader now takes the baseline chapter for a saved claim from
+the original claim ID and checks its evidence IDs. In the offline regression,
+all three languages showed the player feedback in the expected chapter for
+each arm. Each PDF linked back from the original evidence to that passage.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
