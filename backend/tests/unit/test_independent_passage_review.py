@@ -26,6 +26,7 @@ from game_market_intel.research_reports.quality_pair.followup_review import (
 from game_market_intel.research_reports.quality_pair.saved_game_credit import (
     can_review_feedback_placement,
     credit,
+    critic_review_evidence,
     review_credits,
     revisable_steam_quote,
 )
@@ -888,7 +889,60 @@ def test_critic_analysis_credit_preserves_the_report_author_and_single_source(
                 assert credits[lang][key] == label
             else:
                 assert name not in credits[lang][key]
+
+        flow = cohort_trial.review_passages(
+            sample,
+            original,
+            "parent",
+            units,
+            readings,
+            credits,
+            evidence,
+            {"baseline": baselines},
+        )
+        step = next(flow)
+        for ordinal in (79, 82, 83, 84):
+            assert step.ordinal == ordinal
+            material = json.loads(step.packet.wire["input"])
+            (submitted,) = material["units"]
+            (bound_ref,) = submitted["evidence"]
+            assert bound_ref == ref
+            supplied = submitted["evidence"][ref]
+            if current:
+                assert supplied["critic_review"] == json.loads(fact.statement)
+                assert supplied["critic_review"]["snippet"] == review.snippet
+                assert "statement" not in supplied
+                assert "critic_review.snippet" in step.packet.wire["instructions"]
+            else:
+                assert supplied == record
+                assert "critic_review.snippet" not in step.packet.wire["instructions"]
+            vote = dict(
+                verdict="omit_unsupported" if ordinal == 83 else "accept_supported",
+                e=[ref],
+                x="Independent assessment of this wording.",
+            )
+            reply = {
+                "edition_sha256": material["edition_sha256"],
+                "decisions": {key: vote},
+            }
+            with pytest.raises(ValidationError):
+                step.packet.validate(
+                    {**reply, "decisions": {key: {**vote, "e": ["different"]}}}
+                )
+            answer = Answer(step.packet.fingerprint, "resp_fixture", reply)
+            if ordinal == 84:
+                with pytest.raises(StopIteration) as done:
+                    flow.send(answer)
+            else:
+                step = flow.send(answer)
+        candidates = done.value.value[0]["candidate"]
+        assert candidates["en"][key]["draft"] == wording["en"]
+        assert candidates["zh-TW"][key]["draft"] == wording["zh-TW"]
+        assert key not in candidates["zh-CN"]
+        assert evidence == {ref: record}
     for change in ({"locator": "/reviews/unrelated"}, {"statement": "Another review."}):
+        with pytest.raises(ValueError, match="permitted saved entry"):
+            critic_review_evidence(original, {ref: record | change})
         assert key not in review_credits(
             original,
             {key: unit},

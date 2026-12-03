@@ -47,6 +47,15 @@ def independent(
     standalone: dict[str, str] | None = None,
     feedback_placements: set[str] | None = None,
 ) -> Flow:
+    if any("critic_review" in record for record in query["evidence"].values()):
+        instruction += (
+            " Compare each media passage with its cited critic_review.snippet and "
+            "outlet_name. Distinguish the outlet's attributed judgment from a "
+            "verified game fact and from the report's interpretation. Compare "
+            "translations by meaning. Check the score, scale and platform against "
+            "their own fields. If unsupported wording remains, identify the "
+            "specific addition. Report a missing credit separately."
+        )
     if feedback_placements:
         if replay_sc97 or not compact:
             raise ValueError("Feedback placement requires a new language final.")
@@ -277,6 +286,8 @@ def review_passages(
     corrected_only: bool = False,
 ) -> Flow:
     """Independently review the supplied, source-bound comparison material."""
+    if sample.attribute_critic_analysis and not replay_sc97:
+        evidence = saved_game_credit.critic_review_evidence(original, evidence)
     passages: list[Row] = list(units.values())
     instruction = "Review the original content."
     if sample.review_localized_quotes and not replay_sc97:

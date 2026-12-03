@@ -6771,8 +6771,16 @@ in each edition. The bounded reader reconstructs both arms from C's saved
 originals and their settled decisions. It checks the report, language, edition
 and file digest before release. An isolated PostgreSQL run exercised all eight
 Web and eight PDF claims, refused another account and a changed digest, and
-closed with eight distinct file receipts and unchanged fee ledgers. Actual
-hosted Web and downloaded PDF comparisons remain pending.
+closed with eight distinct file receipts and unchanged fee ledgers.
+
+C then opened all eight hosted editions and downloaded each matching PDF.
+The edition digests and file checksums agreed with the independent ledger.
+Following the 24 body citations in both media reached the same saved excerpts.
+In the three Factorio editions the media chapter preserved the outlet, platform
+and original scale for each of the three reviews. The OpenTTD Traditional PDF
+linked the airport story on page 5 to the Steam excerpt on page 12. External
+links led to OpenCritic or Steam. The editions offered no direct public link
+to the individual review. The reading window closed with no new provider cost.
 
 OpenTTD’s saved low-spec Steam observation belongs to Strengths in the
 five-stage report. The six-stage edition moved it to Player feedback themes.
@@ -6808,9 +6816,27 @@ source passage match their saved records. In an offline run all six PDFs
 retained the attribution and linked the paragraph to its original evidence
 and back. When the simulated English final rejected the wording, only the two
 Chinese editions kept the candidate paragraph. The English Paste Magazine
-interpretation has had no new model review. The English KonsoliFIN passage
-also drew a substantive objection to added claims, which requires a separate
-judgment against that excerpt.
+interpretation has had no new model review. In the eight delivered PDFs, the
+two Chinese candidate editions kept it on page 7. The English candidate
+omitted it. The five-stage Traditional OpenTTD PDF placed both individual
+Steam comments on page 6 with separate links to pages 13 and 14. The candidate
+edition omitted both.
+
+The English final also rejected three statements in the KonsoliFIN passage
+about the development period, logistics simulation and the outlet's assessment
+of the genre. The full excerpt on page 9 of the English five-stage PDF matched
+the cited saved excerpt on page 18 after PDF whitespace normalization. All three
+statements occurred in it. That supports attributing those views to the outlet.
+The excerpt does not independently establish its opinions as game facts.
+The two Chinese finals accepted the meaning and scores but requested the
+missing outlet credit. All three candidate editions omitted the passage.
+
+For new comparisons the reviewer receives the individual media entry's snippet,
+outlet and score fields as structured evidence. Each cited record is checked
+against its permitted saved fact before projection. The historical ballot sent
+that row as a serialized JSON string. The evidence establishes what the reader
+saw and what the first final reported. The model's internal cause is unknown.
+The independent verdict still determines whether each language is published.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

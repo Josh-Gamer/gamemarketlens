@@ -1,10 +1,12 @@
-"""Source credits for saved passages and their reviewed language editions."""
+"""Bind reviewer evidence and visible source credits to the saved report."""
+
+import json
 
 from game_market_intel.publication.reader import critic_owner
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 
-from .content import Row
+from .content import Row, source_record
 
 PARAPHRASE_CREDIT: dict[ReportLanguage, str] = {
     "en": "Paraphrase of one Steam player's comment",
@@ -26,6 +28,28 @@ _NAMES = {
         "IsThereAnyDeal 記錄的歷史報價",
     ),
 }
+
+
+def critic_review_evidence(original: JointReportExport, evidence: Row) -> Row:
+    """Expose the cited review's own snippet and score fields in the model packet."""
+    projected = evidence.copy()
+    sources = {source.source_id: source for source in original.report.source_records}
+    for fact in original.report.structured_facts:
+        if fact.kind != "critic_entry" or fact.fact_id not in evidence:
+            continue
+        record = evidence[fact.fact_id]
+        if not fact.model_eligible or record != source_record(
+            fact, sources[fact.source_id]
+        ):
+            raise ValueError(
+                "The critic evidence differs from the permitted saved entry."
+            )
+        # The report validator binds this JSON to the original review at its locator.
+        # Decode the exact saved fields once, without duplicating the excerpt.
+        bound = record.copy()
+        bound["critic_review"] = json.loads(bound.pop("statement"))
+        projected[fact.fact_id] = bound
+    return projected
 
 
 def review_credits(

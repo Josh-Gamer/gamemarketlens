@@ -4,6 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 3, 21:18 UTC.** The original service returned HTTP 204 on
+`8bb5f2c8` after SC104 (`r6rd0135`). Independent readback at queue revision
+180 confirmed admission and claiming enabled, at most 20 unfinished tasks, six
+executing tasks, a 30-minute wait and three model permits. The precommit check
+matched all 128 retained tables. The independent read matched 127 digests.
+Only the next scan time in the enabled fee scanner changed. The original
+difference remains recorded. The [quality record](evidence-grounded-strategic-research.md#targeted-checks-of-media-attribution-and-the-airport-anecdote)
+covers the eight time-limited reading and PDF deliveries.
+
 **December 3 UTC.** SC103 (`r6sf0134`) admitted four scoped language reviews.
 An independent connection matched all 128 retained table counts and digests.
 Queue revision 178 restored admission, claiming and six concurrent product tasks.
