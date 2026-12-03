@@ -10,6 +10,7 @@ import threading
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from email.utils import format_datetime
+from typing import overload
 
 from fastapi import Request
 from starlette.concurrency import run_in_threadpool
@@ -120,13 +121,35 @@ def content_length(
     return length
 
 
+@overload
 async def bounded_body(
     request: Request,
     length: int | None,
     *,
     mutation: bool,
     fields: frozenset[str] | None = None,
-) -> dict[str, str | None]:
+) -> dict[str, str | None]: ...
+
+
+@overload
+async def bounded_body(
+    request: Request,
+    length: int | None,
+    *,
+    mutation: bool,
+    fields: frozenset[str],
+    true_field: str,
+) -> dict[str, str | bool | None]: ...
+
+
+async def bounded_body(
+    request: Request,
+    length: int | None,
+    *,
+    mutation: bool,
+    fields: frozenset[str] | None = None,
+    true_field: str | None = None,
+) -> dict[str, str | None] | dict[str, str | bool | None]:
     collected = bytearray()
     try:
         async with asyncio.timeout(BODY_DEADLINE_SECONDS):
@@ -155,19 +178,19 @@ async def bounded_body(
         return {}
     if fields is not None:
 
-        def pairs(values: list[tuple[str, object]]) -> dict[str, str | None]:
-            result: dict[str, str | None] = {}
+        def pairs(values: list[tuple[str, object]]) -> dict[str, str | bool | None]:
+            result: dict[str, str | bool | None] = {}
             for key, value in values:
-                if (
-                    key not in fields
-                    or key in result
-                    or (
-                        value is not None
-                        and (type(value) is not str or len(value) > 128)
-                    )
-                ):
+                if key not in fields or key in result:
                     raise ValueError
-                result[key] = value
+                if key == true_field:
+                    if value is not True:
+                        raise ValueError
+                    result[key] = True
+                elif value is None or (type(value) is str and len(value) <= 128):
+                    result[key] = value
+                else:
+                    raise ValueError
             return result
 
         try:

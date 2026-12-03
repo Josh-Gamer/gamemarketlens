@@ -6537,6 +6537,10 @@ edition and one PDF within 30 minutes. Isolated PostgreSQL tests verified
 that two concurrent requests consumed each entitlement once, and that expiry,
 revoked authority and a different owner or digest prevented delivery. Migration
 rollback and commit preserved all six original claims and four settlements.
+C's first hosted replacement opening returned HTTP 400. The route's shared
+body parser rejected the browser's JSON boolean before it could claim the
+reading. An independent operator read found both replacement claim times
+empty and the six original claims and four settlements intact.
 
 The first six-stage editions safely merged eight of eight checked repeats in
 English, six in Simplified Chinese and seven in Traditional Chinese. The

@@ -36,6 +36,95 @@ else:
     from tests.integration.test_bff_report_history_api import key as key
 
 
+def test_reader_accepts_only_the_opted_in_redelivery_flag(
+    key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from starlette.responses import Response
+
+    from game_market_intel.research_reports.quality_pair.valley_review_manifest import (
+        REDELIVERY_EDITION,
+    )
+    from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+
+    endpoint = "/api/v1/quality-study"
+    service = Mock(spec=PairedFollowupStudy)
+    deliver = Mock(return_value=Response(status_code=200))
+    monkeypatch.setattr(bff_quality_study, "study_reading", deliver)
+
+    class Memory(ReportMemory):
+        async def build(
+            self, transport: ProtocolTransport, **changes: Any
+        ) -> BffReportHistoryRuntime:
+            return await super().build(
+                transport,
+                strategy=BffStrategyRuntime(
+                    Mock(),
+                    Mock(),
+                    paired_followup=service,
+                    valley_review=True,
+                    valley_redelivery=True,
+                ),
+                **changes,
+            )
+
+    async def run() -> None:
+        memory = Memory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            monkeypatch.setattr(
+                bff_quality_study,
+                "OWNER_SHA256",
+                hashlib.sha256(str(owner).encode()).hexdigest(),
+            )
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            web = {
+                "arm": "baseline",
+                "language": "zh-CN",
+                "view": "reading",
+                "redelivery": True,
+            }
+            pdf = {**web, "view": "pdf", "edition_sha256": REDELIVERY_EDITION}
+            valid = [
+                await client.post(endpoint, json=body, headers=headers)
+                for body in (web, pdf)
+            ]
+            invalid_bodies = (
+                *({**web, "redelivery": value} for value in (False, None, 1, "true")),
+                {**web, "language": True},
+                {**web, "language": "x" * 129},
+                {**web, "unknown": True},
+                {**web, "arm": "candidate"},
+                {**pdf, "edition_sha256": "0" * 64},
+                {"ordinal": "1", "redelivery": True},
+            )
+            invalid = [
+                await client.post(endpoint, json=body, headers=headers)
+                for body in invalid_bodies
+            ]
+            raw_headers = {**headers, "Content-Type": "application/json"}
+            duplicate = (
+                '{"view":"reading","arm":"baseline","language":"zh-CN",'
+                '"redelivery":true,"redelivery":true}'
+            )
+            invalid.append(
+                await client.post(endpoint, content=duplicate, headers=raw_headers)
+            )
+            oversized = await client.post(
+                endpoint, content=duplicate + " " * 1024, headers=raw_headers
+            )
+        assert [result.status_code for result in valid] == [200, 200]
+        assert all(result.status_code == 400 for result in invalid)
+        assert oversized.status_code == 413
+        assert deliver.call_count == 2
+        for call, body in zip(deliver.call_args_list, (web, pdf), strict=True):
+            assert call.args[1:3] == (service, owner)
+            assert call.args[3].model_dump(exclude_unset=True) == body
+        service.run.assert_not_called()
+
+    asyncio.run(run())
+
+
 def test_study_requires_account_csrf_and_fixed_command(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:

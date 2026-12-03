@@ -59,6 +59,7 @@ async def quality_study_request(
                 "redelivery",
             }
         ),
+        true_field="redelivery",
     )
     try:
         command: ReadingCommand | StudyCommand
