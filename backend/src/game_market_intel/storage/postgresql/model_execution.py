@@ -94,6 +94,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v99-valley-redelivery",
                 "gml-security-v100-valley-pdf-delivery",
                 "gml-security-v101-valley-quote-review",
+                "gml-security-v102-returned-steam-readings",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

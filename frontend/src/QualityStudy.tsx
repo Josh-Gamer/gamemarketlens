@@ -15,7 +15,7 @@ const cohortStage = {
 
 const copy = {
   en: {
-    quotesTitle: "Stardew Valley player review check", passagesLabel: "Three saved reviews in English, Simplified Chinese and Traditional Chinese (JSON)", quotesPrepared: "Saved report, reviews and wording in all three languages verified.",
+    returnedTitle: "Stardew Valley translation follow-up", quotesTitle: "Stardew Valley player review check", passagesLabel: "Three saved reviews in English, Simplified Chinese and Traditional Chinese (JSON)", quotesPrepared: "Saved report, reviews and wording in all three languages verified.",
     quotesPreview: "Check the three reviews", followupTitle: "Report review follow-up", followupOrdinal: "Review stage", simplifiedPreview: "Verify four Simplified Chinese decisions", traditionalPreview: "Verify Traditional Chinese review input", repairPreview: "Verify four English decisions", preview: "Check original receipts", finalsPreview: "Verify Hollow Knight final review input", prepared: "Original receipts verified.",
     title: "Blinded review", pairedTitle: "Paired report trial", pairedOrdinal: "Stage (1–22)",
     ordinal: "Case (1–17)", proof: "Reservation confirmation",
@@ -29,7 +29,7 @@ const copy = {
     unresolved: "Dispatch, receipt or usage is unresolved. Check the ledger before continuing.",
   },
   "zh-CN": {
-    quotesTitle: "《星露谷物语》玩家评论复验", passagesLabel: "三条已存评论的英、简、繁表述（JSON）", quotesPrepared: "已核对原报告、三条评论及其三语表述。",
+    returnedTitle: "《星露谷物语》评论译文补审", quotesTitle: "《星露谷物语》玩家评论复验", passagesLabel: "三条已存评论的英、简、繁表述（JSON）", quotesPrepared: "已核对原报告、三条评论及其三语表述。",
     quotesPreview: "核对三条评论", followupTitle: "报告内容补审", followupOrdinal: "补审阶段", simplifiedPreview: "核对简体四条补审输入", traditionalPreview: "核对繁体终审输入", repairPreview: "核对四条英文决定", preview: "核对原批次回执", finalsPreview: "核对《空洞骑士》终审输入", prepared: "已核对原批次回执。",
     title: "质量盲审", pairedTitle: "报告配对试验", pairedOrdinal: "阶段编号（1–22）",
     ordinal: "样本编号（1–17）", proof: "预留确认码",
@@ -41,7 +41,7 @@ const copy = {
     closed: "试验窗口已关闭。", unresolved: "派发、回执或用量尚待核实。请先核对账本。",
   },
   "zh-TW": {
-    quotesTitle: "《星露谷物語》玩家評論複驗", passagesLabel: "三條已存評論的英、簡、繁表述（JSON）", quotesPrepared: "已核對原報告、三條評論及其三語表述。",
+    returnedTitle: "《星露谷物語》評論譯文補審", quotesTitle: "《星露谷物語》玩家評論複驗", passagesLabel: "三條已存評論的英、簡、繁表述（JSON）", quotesPrepared: "已核對原報告、三條評論及其三語表述。",
     quotesPreview: "核對三條評論", followupTitle: "報告內容補審", followupOrdinal: "補審階段", simplifiedPreview: "核對簡體四條補審輸入", traditionalPreview: "核對繁體終審輸入", repairPreview: "核對四條英文決定", preview: "核對原批次回執", finalsPreview: "核對《空洞騎士》終審輸入", prepared: "已核對原批次回執。",
     title: "品質盲審", pairedTitle: "報告配對試驗", pairedOrdinal: "階段編號（1–22）",
     ordinal: "樣本編號（1–17）", proof: "預留確認碼",
@@ -82,15 +82,16 @@ function outcome(value: unknown): value is Outcome {
     "unattributed_response", "usage_unknown"].includes(String(value.state));
 }
 
-export default function QualityStudy({ account, paired = false, followup = false, valleyQuotes = false }: {
-  account: AccountSession; paired?: boolean; followup?: boolean; valleyQuotes?: boolean;
+export default function QualityStudy({ account, paired = false, followup = false, valleyQuotes = false, returnedQuotes = false }: {
+  account: AccountSession; paired?: boolean; followup?: boolean; valleyQuotes?: boolean; returnedQuotes?: boolean;
 }) {
   const language = useWebsiteLanguage();
   const t = copy[language];
   const [ordinal, setOrdinal] = useState(followup || valleyQuotes ? "0" : "1");
   const [passageText, setPassageText] = useState("");
   const [verifiedPassages, setVerifiedPassages] = useState(false);
-  const passages = valleyQuotes ? readQuotePassages(passageText) : null;
+  const transferPassages = valleyQuotes && !returnedQuotes;
+  const passages = transferPassages ? readQuotePassages(passageText) : null;
   const [confirmation, setConfirmation] = useState("");
   const [state, setState] = useState<StudyStatus | "unavailable" | null>(null);
   const [result, setResult] = useState("");
@@ -98,7 +99,7 @@ export default function QualityStudy({ account, paired = false, followup = false
   const locked = useRef(false);
   async function run(event: FormEvent, dispatch: boolean) {
     event.preventDefault();
-    if (locked.current || (valleyQuotes && (!passages || (ordinal !== "0" && !verifiedPassages))) ||
+    if (locked.current || (transferPassages && !passages) || (valleyQuotes && ordinal !== "0" && !verifiedPassages) ||
         (dispatch && (!uuid(confirmation) || state !== "reserved"))) return;
     locked.current = true;
     setBusy(true);
@@ -106,7 +107,7 @@ export default function QualityStudy({ account, paired = false, followup = false
     setResult("");
     try {
       const permit = account.lease();
-      const experiment = valleyQuotes ? "valley_quotes" : followup ? "followup" : paired ? "paired" : null;
+      const experiment = returnedQuotes ? "returned_quotes" : valleyQuotes ? "valley_quotes" : followup ? "followup" : paired ? "paired" : null;
       const body = { ordinal, ...(experiment ? { experiment } : {}), ...(passages ? { passages } : {}),
         ...(dispatch ? { confirmation } : {}) };
       setConfirmation("");
@@ -115,7 +116,9 @@ export default function QualityStudy({ account, paired = false, followup = false
       const reply = await account.transport.request(endpoint, envelopeGuard(guard, HISTORY_ERRORS),
         permit, { body });
       if (!permit.current()) return;
-      if (!reply.ok || reply.data.ordinal !== Number(ordinal)) {
+      if (!reply.ok || reply.data.ordinal !== Number(ordinal) ||
+          (valleyQuotes && reply.data.state === "preview" && (!("next_ordinal" in reply.data) ||
+            reply.data.next_ordinal !== (returnedQuotes ? 106 : 100)))) {
         account.observeFailure(reply, permit);
         setState("unavailable");
         return;
@@ -140,19 +143,21 @@ export default function QualityStudy({ account, paired = false, followup = false
       setBusy(false);
     }
   }
-  const title = valleyQuotes ? t.quotesTitle : followup ? t.followupTitle : paired ? t.pairedTitle : t.title;
+  const previewLabel = returnedQuotes ? t.preview : t.quotesPreview;
+  const stageIds = returnedQuotes ? [106, 107, 108, 110] : [100, 101, 102, 103, 104, 105];
+  const title = returnedQuotes ? t.returnedTitle : valleyQuotes ? t.quotesTitle : followup ? t.followupTitle : paired ? t.pairedTitle : t.title;
   return <section aria-label={title}>
     <h2>{title}</h2>
     <form onSubmit={e => void run(e, false)}>
-      {valleyQuotes && <label>{t.passagesLabel} <textarea value={passageText} maxLength={32_768} autoComplete="off"
+      {transferPassages && <label>{t.passagesLabel} <textarea value={passageText} maxLength={32_768} autoComplete="off"
         spellCheck={false} disabled={busy} onChange={e => {
           setPassageText(e.target.value); setVerifiedPassages(false); setOrdinal("0");
           setState(null); setResult(""); setConfirmation("");
         }} /></label>}
       <label>{followup || valleyQuotes ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
         setOrdinal(e.target.value); setState(null); setResult(""); setConfirmation("");
-      }}>{valleyQuotes && <option value="0">{t.quotesPreview}</option>}{valleyQuotes && cohortStage[language].map((name, i) =>
-        <option key={name} value={100 + i} disabled={!verifiedPassages}>{100 + i} · {name}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
+      }}>{valleyQuotes && <option value="0">{previewLabel}</option>}{valleyQuotes && stageIds.map(id =>
+        <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
         <option value={91 + i}>{t.preview}</option>
         {Array.from({ length: 6 }, (_, step) => {
           const stage = 73 + i * 6 + step;
@@ -162,14 +167,14 @@ export default function QualityStudy({ account, paired = false, followup = false
         <option value="100">{t.preview}</option>
         {cohortStage[language].map((name, i) => <option key={name} value={94 + i}>{94 + i} · {name}</option>)}
       </optgroup>}</select></label>
-      <button type="submit" disabled={busy || (valleyQuotes && !passages)}>{valleyQuotes ? (ordinal === "0" ? t.quotesPreview : t.reserve) : [91, 92, 93, 100].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
         <button type="button" disabled={busy || !uuid(confirmation)} onClick={e => void run(e, true)}>{t.send}</button>
       </>}
     </form>
-    <p role="status">{busy ? t.busy : valleyQuotes && state === "prepared" ? t.quotesPrepared : state ? t[state] : ""}</p>
+    <p role="status">{busy ? t.busy : transferPassages && state === "prepared" ? t.quotesPrepared : state ? t[state] : ""}</p>
     {result && (valleyQuotes ? <QuoteStudyResult result={result} /> :
       <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{result}</pre>)}
     {followup && Number(ordinal) >= 94 && <StudyReader account={account} />}

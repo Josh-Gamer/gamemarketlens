@@ -32,7 +32,7 @@ export default function QuoteStudyResult({ result }: { result: string }) {
     </article>;
   }
   return <>
-    {passages?.length ? (["en", "zh-CN", "zh-TW"] as const).map(language => <section key={language}>
+    {passages?.length ? (["en", "zh-CN", "zh-TW"] as const).filter(language => passages.some(row => row.language === language)).map(language => <section key={language}>
       <h3>{t.language[language]} · {t.section}</h3>
       {passages.filter(row => row.language === language).map(show)}
     </section>) : null}

@@ -17,7 +17,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("checks the three comments without a reservation and reserves only the chosen study stage", async () => {
+it.each([false, true])("checks the scoped input before reserving a stage (returned=%s)", async returned => {
+  const first = returned ? 106 : 100;
   const requests: Record<string, unknown>[] = [];
   function reply(data: unknown) {
     return new Response(JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } });
@@ -33,28 +34,38 @@ it("checks the three comments without a reservation and reserves only the chosen
     expect(url).toBe("/api/v1/quality-study/valley-quotes");
     const request = JSON.parse(String(init.body));
     requests.push(request);
-    if (request.ordinal === "0") return reply({ state: "preview", ordinal: 0, next_ordinal: 100,
-      request_sha256: sha, material_sha256: "807052ce4fa44e875954b171c66e9d7613ba11c13eb576d32e25d80c42f37b6e" });
-    return reply({ state: "reserved", ordinal: 100, operation, request_sha256: sha });
+    if (request.ordinal === "0") return reply({ state: "preview", ordinal: 0, next_ordinal: first,
+      request_sha256: sha, material_sha256: returned ? "5e871d9b95aacf17135ced256bc1c886f53676c7ef8dfc699b2001984ff7871b" :
+        "807052ce4fa44e875954b171c66e9d7613ba11c13eb576d32e25d80c42f37b6e" });
+    return reply({ state: "reserved", ordinal: first,
+      operation: returned ? "1c3b772c-807c-5c66-8b45-60aeec475164" : operation, request_sha256: sha });
   });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
   accounts.push(account);
   await account.check();
-  render(<QualityStudy account={account} valleyQuotes />);
-  const edit = screen.getByLabelText(/Three saved reviews/);
-  const preview = screen.getByRole("button", { name: "Check the three reviews" });
-  expect(preview).toBeDisabled();
-  expect(screen.getByRole("option", { name: /100 · Content review/ })).toBeDisabled();
-  fireEvent.change(edit, { target: { value: JSON.stringify(passages) } });
+  render(<QualityStudy account={account} valleyQuotes returnedQuotes={returned} />);
+  const edit = screen.queryByLabelText(/Three saved reviews/);
+  const preview = screen.getByRole("button", { name: returned ? "Check original receipts" : "Check the three reviews" });
+  expect(screen.getByRole("option", { name: returned ? /106 · Targeted revision/ : /100 · Content review/ })).toBeDisabled();
+  if (returned) {
+    expect(edit).toBeNull();
+    expect(screen.queryByRole("option", { name: /Simplified Chinese final/ })).toBeNull();
+  } else {
+    expect(preview).toBeDisabled();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: JSON.stringify(passages) } });
+  }
   fireEvent.click(preview);
-  expect(await screen.findByText("Saved report, reviews and wording in all three languages verified.")).toBeInTheDocument();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "100" } });
+  expect(await screen.findByText(returned ? "Original receipts verified." : "Saved report, reviews and wording in all three languages verified.")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: String(first) } });
   fireEvent.click(screen.getByRole("button", { name: "Reserve or retrieve this case" }));
   expect(await screen.findByLabelText("Reservation confirmation")).toBeInTheDocument();
-  fireEvent.change(edit, { target: { value: "{}" } });
-  expect(screen.queryByLabelText("Reservation confirmation")).not.toBeInTheDocument();
-  expect(screen.getByRole("combobox")).toHaveValue("0");
-  expect(requests).toEqual(["0", "100"].map(ordinal => ({ ordinal, experiment: "valley_quotes", passages })));
+  if (edit) {
+    fireEvent.change(edit, { target: { value: "{}" } });
+    expect(screen.queryByLabelText("Reservation confirmation")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveValue("0");
+  }
+  expect(requests).toEqual(["0", String(first)].map(ordinal => returned ?
+    { ordinal, experiment: "returned_quotes" } : { ordinal, experiment: "valley_quotes", passages }));
 });
 
 it("rejects unrelated inputs and an otherwise valid decision pointing to a neighboring comment", () => {
@@ -94,7 +105,13 @@ it("distinguishes original wording, verified revisions and an excluded translati
     expect(valleyQuoteOutcome(withFeed(other))).toBe(false);
   }
   const saved = withFeed(feed);
-  expect(valleyQuoteOutcome(saved)).toBe(true);
+  const returned = { ...completed, ordinal: 110, operation: "1f737df1-6ebe-5faf-9cfa-be118f80346e",
+    passages: [rows[3], rows[6], rows[8]] };
+  expect(valleyQuoteOutcome(returned)).toBe(true);
+  expect(valleyQuoteOutcome({ ...returned, passages: [rows[3], rows[6], rows[7]] })).toBe(false);
+  expect(valleyQuoteOutcome({ ...returned, ordinal: 109 })).toBe(false);
+  expect(valleyQuoteOutcome({ ...returned, actual_nano_usd: 242_788_001 })).toBe(false);
+  expect(valleyQuoteOutcome({ ...saved })).toBe(true);
   render(<QuoteStudyResult result={JSON.stringify(saved)} />);
   expect(screen.getAllByText("Original wording accepted at first review")).toHaveLength(3);
   expect(screen.getAllByText("Revised and independently checked")).toHaveLength(3);

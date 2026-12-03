@@ -6665,8 +6665,22 @@ crash and co-op lag experience and the English and Traditional Chinese mod
 comments. Both mod examples attributed the estimate to the player and kept
 the need for guides to continue playing. These examples exercised the ballot
 with simulated decisions. The prior six hosted readings and three exclusions
-remain the reader-quality result from the paid trial. Real selection of a
-shorter passage and a new six-stage Web/PDF edition still await verification.
+remain the observed result of the six-call trial.
+
+The owner approved one further three-hour review on the same two Steam records.
+It reuses the closed first review and revision, checks their response and input
+bindings, then submits only English crash/lag and English and Traditional
+Chinese mod/guide wordings. One rewrite and one independent review precede at
+most one final per language with a verified correction. The four original
+reservations total at most USD 0.969616. The six retained readings keep their
+existing decisions. This agreement covers the study reader.
+
+Two isolated PostgreSQL runs exercised all four operations and the path that
+skips the English final. Independent account, shared and daily reads agreed
+after every reservation and settlement. Repeated confirmation and settlement
+added no dispatch or charge. Tests also covered no accepted revision, a checked
+first paragraph and a changed predecessor receipt. Hosted follow-up readings,
+costs and elapsed times require a completed provider receipt.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

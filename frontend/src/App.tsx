@@ -190,8 +190,8 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}
     {destination === "account" && ready && account && location.search === "?quality-study=redelivery" &&
       <StudyRedelivery key={epoch} account={account} />}
-    {destination === "account" && ready && account && location.search === "?quality-study=valley-quotes" &&
-      <QualityStudy key={epoch + "-valley-quotes"} account={account} valleyQuotes />}
+    {destination === "account" && ready && account && ["?quality-study=valley-quotes", "?quality-study=returned-quotes"].includes(location.search) &&
+      <QualityStudy key={epoch + location.search} account={account} valleyQuotes returnedQuotes={location.search === "?quality-study=returned-quotes"} />}
     {destination === "account" && ready && account && location.search === "?quality-study=pdf-only" &&
       <StudyPdfOnly key={epoch} />}
     {destination === "methodology" && <MethodologyPage />}

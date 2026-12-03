@@ -238,7 +238,149 @@ def test_independent_language_dispatch_and_final_reader_dispositions(
     assert words == material.readings
 
 
-def test_material_substitution_or_expired_rights_fail_before_dispatch(
+@pytest.mark.parametrize("accepted", [(), ("zh-TW",), ("en", "zh-TW")])
+def test_returned_readings_reuse_receipts_and_only_finalize_accepted_languages(
+    sample: Case, monkeypatch: pytest.MonkeyPatch, accepted: tuple[str, ...]
+) -> None:
+    from game_market_intel.research_reports.quality_pair import (
+        valley_returned_manifest as fixed,
+    )
+    from game_market_intel.research_reports.quality_pair import (
+        valley_returned_trial as follow,
+    )
+
+    original, scope, words = sample
+    _, crash, mods = scope
+    targets = {crash[0]: ("en",), mods[0]: ("en", "zh-TW")}
+    first: Row = {
+        "decisions": {
+            k: {
+                "verdict": "source_supported_revise_readings",
+                "e": [ref],
+                "returned_languages": list(targets[k]),
+            }
+            for k, ref in (crash, mods)
+        }
+    }
+    old: Row = {
+        "edition_sha256": "a" * 64,
+        "items": [{"unit_id": k, "corrected": dict(words[k])} for k in targets],
+    }
+    monkeypatch.setattr(fixed, "CRASH", crash)
+    monkeypatch.setattr(fixed, "MODS", mods)
+    monkeypatch.setattr(fixed, "TARGETS", targets)
+    monkeypatch.setattr(fixed, "FIRST_REVIEW", canonical_sha256(first))
+    monkeypatch.setattr(fixed, "OLD_REVISION", canonical_sha256(old))
+    monkeypatch.setattr(
+        follow, "RETURN_REASONS", dict.fromkeys(targets, "Check the returned clause.")
+    )
+    with pytest.raises(ValueError, match="differs"):
+        follow.returned_material(original, first, {**old, "edition_sha256": "b" * 64})
+    material, votes = follow.returned_material(original, first, old)
+    assert set(material.evidence) == {crash[1], mods[1]}
+    progress: Row = {}
+    flow = follow.review(material, votes, progress)
+    step = next(flow)
+    sequence = []
+    repairs = {
+        "en": "A player reported this experience.\n\nAn additional opinion.",
+        "zh-TW": "一位玩家提到自己的經歷。\n\n另一段意見。",
+    }
+    while True:
+        packet = json.loads(step.packet.wire["input"])
+        sequence.append(step.ordinal)
+        assert all(
+            set(row["support"]) <= {crash[1], mods[1]} for row in packet["units"]
+        )
+        reply: Row = {"edition_sha256": packet["edition_sha256"]}
+        if step.ordinal == 106:
+            assert all(
+                set(row["prior"]) == set(targets[row["unit_id"]])
+                for row in packet["units"]
+            )
+            reply["items"] = [
+                {
+                    "unit_id": k,
+                    "corrected": {
+                        lang: repairs.get(lang) if lang in langs else None
+                        for lang in LOCALE
+                    },
+                }
+                for k, langs in targets.items()
+            ]
+        else:
+            decisions = {}
+            for row in packet["units"]:
+                lang = row.get("language") or {108: "en", 110: "zh-TW"}[step.ordinal]
+                if step.ordinal == 107:
+                    assert row["standalone_reading"] == repairs[lang].split("\n\n")[0]
+                    verdict = (
+                        "accept_standalone" if lang in accepted else "omit_unsupported"
+                    )
+                else:
+                    assert (
+                        lang in accepted
+                        and row["draft"] == repairs[lang].split("\n\n")[0]
+                    )
+                    verdict = "accept_supported"
+                decisions[row["unit_id"]] = {
+                    "verdict": verdict,
+                    "e": row["support"],
+                    "x": "Source checked.",
+                }
+            reply["decisions"] = decisions
+        current = step.ordinal
+        try:
+            step = flow.send(Answer(step.packet.fingerprint, "resp_fixture", reply))
+        except StopIteration as done:
+            editions, proof = done.value
+            result = outcome.public_result(
+                current - 5,
+                material,
+                {
+                    "state": "settled",
+                    "verdict": "usable",
+                    "editions": editions,
+                    "review": proof,
+                },
+                progress,
+            )
+            break
+        if current == 107:
+            seen = outcome.public_result(
+                102, material, {"state": "settled", "verdict": "usable"}, progress
+            )
+            assert all(
+                row["reading"] == repairs[row["language"]].split("\n\n")[0]
+                for row in seen["decisions"]
+                if row["status"] == "accepted"
+            )
+    assert sequence == [
+        106,
+        107,
+        *([108] if "en" in accepted else []),
+        *([110] if "zh-TW" in accepted else []),
+    ]
+    rows = result["passages"]
+    assert {(r["claim_id"], r["language"]) for r in rows} == {
+        (claim, language) for claim, langs in targets.items() for language in langs
+    }
+    for row in rows:
+        assert (
+            row["source_fallback"]["source_locator"]
+            == material.evidence[row["fact_id"]]["locator"]
+        )
+        lang = row["language"]
+        if lang in accepted:
+            assert (
+                row["status"] == "retained_revision"
+                and row["reading"] == repairs[lang].split("\n\n")[0]
+            )
+        else:
+            assert row["status"] == "excluded" and row["reading"] is None
+
+
+def test_substituted_material_or_expired_rights_fail_before_dispatch(
     sample: Case,
 ) -> None:
     original, scope, words = sample
@@ -353,7 +495,10 @@ def test_owned_preview_rebuilds_without_any_provider_or_reservation(
 @pytest.mark.parametrize(
     "body",
     [
-        {"experiment": "valley_quotes", "ordinal": "99", "passages": {}},
+        {"experiment": "valley_quotes", "ordinal": "109", "passages": {}},
+        {"experiment": "returned_quotes", "ordinal": "109"},
+        {"experiment": "returned_quotes", "ordinal": "106", "passages": {}},
+        {"experiment": "returned_quotes", "ordinal": "0", "confirmation": str(uuid4())},
         {"experiment": "followup", "ordinal": "100", "passages": {}},
         {
             "experiment": "valley_quotes",

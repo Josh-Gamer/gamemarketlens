@@ -283,4 +283,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v99-valley-redelivery",
         "gml-security-v100-valley-pdf-delivery",
         "gml-security-v101-valley-quote-review",
+        "gml-security-v102-returned-steam-readings",
     }

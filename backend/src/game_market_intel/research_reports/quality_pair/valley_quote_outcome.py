@@ -2,6 +2,7 @@
 
 from .content import Row
 from .editions import LOCALE
+from .localized_quote_review import standalone_reading
 from .saved_game_credit import credit
 from .valley_quote_review_manifest import CLAIMS
 from .valley_quote_trial import QuoteMaterial
@@ -56,9 +57,13 @@ def public_result(
     first = proof["first_review"]
     recheck = proof["independent_review"]
     for key, ref in CLAIMS:
+        if key not in material.units:
+            continue
         unit = material.units[key]
         vote = first["decisions"].get(key, {})
         for lang in LOCALE:
+            if material.readings[key][lang] is None:
+                continue
             context = dict(
                 claim_id=key,
                 fact_id=ref,
@@ -99,7 +104,18 @@ def public_result(
                 )
             if status:
                 if ordinal != 100 and amended:
-                    reading = changed
+                    checked = recheck.get("decisions", {}).get(f"{key}/{lang}", {})
+                    shorten = ordinal >= 102 and (
+                        checked.get("wording_verdict") == "accept_standalone"
+                        or stage_vote.get("wording_verdict") == "accept_standalone"
+                    )
+                    reading = (
+                        standalone_reading(changed, previous=original)
+                        if shorten
+                        else changed
+                    )
+                    if reading is None:
+                        raise ValueError("Verified standalone wording is missing.")
                     label = credit(
                         unit,
                         material.evidence,

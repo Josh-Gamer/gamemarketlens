@@ -49,6 +49,7 @@ class BffStrategyRuntime:
     valley_redelivery: bool = False
     valley_pdf_delivery: bool = False
     valley_quotes: bool = False
+    returned_quotes: bool = False
 
     def execute(
         self,

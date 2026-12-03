@@ -267,8 +267,45 @@ def review_passages(
         replay_sc97=replay_sc97,
         allow_reading_returns=sample.review_localized_quotes and not replay_sc97,
     )
+    return (
+        yield from review_after_content(
+            sample,
+            original,
+            first,
+            units,
+            readings,
+            credits,
+            evidence,
+            editions,
+            votes,
+            invalid,
+            field_passages=field_passages,
+            replay_sc97=replay_sc97,
+            corrected_only=corrected_only,
+        )
+    )
+
+
+def review_after_content(
+    sample: Sample,
+    original: JointReportExport,
+    first: Row,
+    units: Row,
+    readings: Row,
+    credits: Row,
+    evidence: Row,
+    editions: Row,
+    votes: Row,
+    invalid: Row,
+    *,
+    field_passages: tuple[str, ...] = (),
+    replay_sc97: bool = False,
+    corrected_only: bool = False,
+) -> Flow:
+    """Continue from verified decisions without dispatching another content review."""
+    first_review = {"decisions": votes, "errors": invalid}
     proof: Row = {
-        "first_review": {"decisions": votes, "errors": invalid},
+        "first_review": first_review,
         "rewrites": {},
         "independent_review": {},
         "final": {},

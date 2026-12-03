@@ -190,6 +190,7 @@ def test_pre_adapter_failure_releases_transport(
         ("gml-security-v99-valley-redelivery", True),
         ("gml-security-v100-valley-pdf-delivery", True),
         ("gml-security-v101-valley-quote-review", True),
+        ("gml-security-v102-returned-steam-readings", True),
     ],
 )
 def test_traditional_final_capability_reaches_the_request_runtime(
@@ -211,6 +212,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
         "valley_redelivery",
         "valley_pdf_delivery",
         "valley_quotes",
+        "returned_quotes",
     }
     monkeypatch.setattr(
         resources_module, "application_capabilities", lambda _: capabilities
@@ -234,6 +236,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 )
             )
             assert runtime.strategy.traditional_repair is (
@@ -246,6 +249,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 )
             )
             assert runtime.strategy.reviewed_reading is (
@@ -257,6 +261,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 )
             )
             assert runtime.strategy.cohort_study is (
@@ -267,6 +272,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }
             )
             assert runtime.strategy.valley_review is (
@@ -276,6 +282,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }
             )
             assert runtime.strategy.valley_redelivery is (
@@ -284,6 +291,7 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }
             )
             assert runtime.strategy.valley_pdf_delivery is (
@@ -291,10 +299,18 @@ def test_traditional_final_capability_reaches_the_request_runtime(
                 in {
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }
             )
             assert runtime.strategy.valley_quotes is (
-                profile == "gml-security-v101-valley-quote-review"
+                profile
+                in {
+                    "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
+                }
+            )
+            assert runtime.strategy.returned_quotes is (
+                profile == "gml-security-v102-returned-steam-readings"
             )
 
     asyncio.run(check())

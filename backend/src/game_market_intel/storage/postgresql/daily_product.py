@@ -403,6 +403,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }
             ):
                 raise PersistenceValidationError()
@@ -574,6 +575,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v99-valley-redelivery",
             "gml-security-v100-valley-pdf-delivery",
             "gml-security-v101-valley-quote-review",
+            "gml-security-v102-returned-steam-readings",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -791,6 +793,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v99-valley-redelivery",
                         "gml-security-v100-valley-pdf-delivery",
                         "gml-security-v101-valley-quote-review",
+                        "gml-security-v102-returned-steam-readings",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1102,6 +1105,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v99-valley-redelivery",
                     "gml-security-v100-valley-pdf-delivery",
                     "gml-security-v101-valley-quote-review",
+                    "gml-security-v102-returned-steam-readings",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1284,6 +1288,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v99-valley-redelivery",
             "gml-security-v100-valley-pdf-delivery",
             "gml-security-v101-valley-quote-review",
+            "gml-security-v102-returned-steam-readings",
         }:
             return None
         return self._product_change(

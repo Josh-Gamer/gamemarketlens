@@ -41,14 +41,22 @@ class StudyCommand(BaseModel):
     )
 
 
-class QuoteCommand(BaseModel):
+class QuoteConfirmation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    experiment: Literal["valley_quotes"]
-    ordinal: Literal["0", "100", "101", "102", "103", "104", "105"]
     confirmation: str | None = Field(
         default=None,
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     )
+
+
+class ReturnedQuoteCommand(QuoteConfirmation):
+    experiment: Literal["returned_quotes"]
+    ordinal: Literal["0", "106", "107", "108", "110"]
+
+
+class QuoteCommand(QuoteConfirmation):
+    experiment: Literal["valley_quotes"]
+    ordinal: Literal["0", "100", "101", "102", "103", "104", "105"]
     passages: dict[
         str,
         dict[
@@ -106,7 +114,7 @@ async def quality_study_request(
     *,
     valley_quotes: bool = False,
 ) -> Response:
-    command: ReadingCommand | StudyCommand | QuoteCommand
+    command: ReadingCommand | StudyCommand | QuoteCommand | ReturnedQuoteCommand
     if valley_quotes:
         from game_market_intel.api.bff_research_http_common import (
             read_body,
@@ -119,11 +127,17 @@ async def quality_study_request(
 
         raw = await read_body(request, length, limit=32_768)
         try:
-            command = QuoteCommand.model_validate(validate_json_object(raw))
-            fixed = valley_quote_readings.READER_MATERIAL_SHA256
-            if (command.ordinal == "0" and command.confirmation is not None) or (
-                canonical_sha256(command.passages) != fixed
-            ):
+            body = validate_json_object(raw)
+            if body.get("experiment") == "returned_quotes":
+                command = ReturnedQuoteCommand.model_validate(body)
+            else:
+                command = QuoteCommand.model_validate(body)
+                if (
+                    canonical_sha256(command.passages)
+                    != valley_quote_readings.READER_MATERIAL_SHA256
+                ):
+                    raise common.RejectedRequest()
+            if command.ordinal == "0" and command.confirmation is not None:
                 raise common.RejectedRequest()
         except ValidationError:
             raise common.RejectedRequest() from None
@@ -200,21 +214,34 @@ async def quality_study_request(
                     cancelled,
                     session_deadline=deadline,
                 )
-            if isinstance(command, QuoteCommand):
-                from game_market_intel.services.valley_quote_study import run_quotes
-
-                if not strategy.valley_quotes or not isinstance(
-                    strategy.paired_followup, PairedFollowupStudy
-                ):
+            if isinstance(command, (QuoteCommand, ReturnedQuoteCommand)):
+                study = strategy.paired_followup
+                if not isinstance(study, PairedFollowupStudy):
                     return safe_report_error(403, "forbidden")
-                data = run_quotes(
-                    strategy.paired_followup,
-                    context.user_id,
-                    int(command.ordinal),
-                    UUID(command.confirmation) if command.confirmation else None,
-                    command.passages,
-                    authorize,
-                )
+                ticket = UUID(command.confirmation) if command.confirmation else None
+                if isinstance(command, ReturnedQuoteCommand):
+                    from game_market_intel.services.valley_returned_study import (
+                        run_returned,
+                    )
+
+                    if not strategy.returned_quotes:
+                        return safe_report_error(403, "forbidden")
+                    data = run_returned(
+                        study, context.user_id, int(command.ordinal), ticket, authorize
+                    )
+                else:
+                    from game_market_intel.services.valley_quote_study import run_quotes
+
+                    if not strategy.valley_quotes:
+                        return safe_report_error(403, "forbidden")
+                    data = run_quotes(
+                        study,
+                        context.user_id,
+                        int(command.ordinal),
+                        ticket,
+                        command.passages,
+                        authorize,
+                    )
                 return JSONResponse(
                     {"data": data, "errors": [], "warnings": []},
                     headers=dict(common.SECURITY_HEADERS),

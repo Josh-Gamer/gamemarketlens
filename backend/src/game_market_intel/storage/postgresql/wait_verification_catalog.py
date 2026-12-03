@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v101-valley-quote-review":
+    if profile == "gml-security-v102-returned-steam-readings":
+        from game_market_intel.storage.postgresql import valley_returned_catalog
+
+        valley_returned_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v101-valley-quote-review":
         from game_market_intel.storage.postgresql import valley_quote_review_catalog
 
         valley_quote_review_catalog.admit_catalog(connection)
