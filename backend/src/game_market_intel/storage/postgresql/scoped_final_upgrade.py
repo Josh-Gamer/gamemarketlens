@@ -188,10 +188,11 @@ def install(connection: Connection) -> None:
         ),
     ]
     sql("SET LOCAL ROLE gmi_schema_owner")
-    checks = dict(
-        sql("""SELECT conname,pg_get_expr(conbin,conrelid) FROM pg_constraint
-        WHERE conrelid='gmi.paired_followup_cases'::regclass AND contype='c'""").all()
-    )
+    checks = {
+        name: expression
+        for name, expression in sql("""SELECT conname,pg_get_expr(conbin,conrelid) FROM pg_constraint
+        WHERE conrelid='gmi.paired_followup_cases'::regclass AND contype='c'""")
+    }
     bounds, branch, price = (
         "paired_followup_cases_ordinal_check",
         "paired_followup_cases_check",
