@@ -260,13 +260,25 @@ def additional_records(layout: _Layout, records: list[PublicationFact]) -> None:
     evidence_link(layout)
 
 
+def citation_location(layout: _Layout, fact: PublicationFact) -> tuple[str, str | None]:
+    if fact.claims:
+        claims = ", ".join(f"[{layout.citations[key]}] {key}" for key in fact.claims)
+        return layout.copy("Claims: ") + claims, None
+    chapter = layout.cited_chapters.get(fact.key)
+    if chapter is not None:
+        return layout.copy("Cited in {chapter}", chapter=chapter), "passage-" + fact.key
+    return layout.copy("Retained source record"), None
+
+
 def fact_entry(layout: _Layout, fact: PublicationFact) -> None:
     from game_market_intel.publication.renderer import WIDTH, _lines
 
     source = next(row for row in layout.p.sources if row.key == fact.source)
-    shared_returns = return_links(layout, fact.key)
+    locations: list[tuple[str, str | None]] = list(return_links(layout, fact.key))
+    if not fact.claims:
+        locations.append(citation_location(layout, fact))
     return_height = sum(
-        len(_lines(label, WIDTH, 9)) * 9 * 1.46 + 9 for label, _ in shared_returns
+        len(_lines(label, WIDTH, 9)) * 9 * 1.46 + 9 for label, _ in locations
     )
     counter_ids = {
         evidence_id
@@ -296,10 +308,13 @@ def fact_entry(layout: _Layout, fact: PublicationFact) -> None:
         + return_height,
     )
     references(layout, (fact.source, *fact.claims))
-    for label, destination in shared_returns:
-        layout.paragraph(label, size=9, destination=destination, color=layout.accent)
-    if not fact.claims:
-        layout.paragraph(layout.copy("Evidence only; not selected as a claim"), size=9)
+    for label, destination in locations:
+        layout.paragraph(
+            label,
+            size=9,
+            destination=destination,
+            color=layout.accent if destination else "#536A79",
+        )
     for key in fact.translation_claims:
         layout.translation_return(key)
     if fact.translation_reading:

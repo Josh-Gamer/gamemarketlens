@@ -282,10 +282,8 @@ COPY: dict[str, tuple[str, str]] = {
     "Locator: ": ("原始位置：", "原始位置："),
     "Claims: ": ("引用结论：", "引用結論："),
     "Source: ": ("来源：", "來源："),
-    "Evidence only; not selected as a claim": (
-        "仅保留为证据，未选为结论",
-        "僅保留為證據，未選為結論",
-    ),
+    "Cited in {chapter}": ("正文引用章节：{chapter}", "正文引用章節：{chapter}"),
+    "Retained source record": ("已保存的来源记录", "已儲存的來源紀錄"),
     "Publication & provenance": ("出版信息与溯源", "出版資訊與溯源"),
     "Original research": ("原始研究时间", "原始研究時間"),
     "PDF exported": ("PDF 导出时间", "PDF 匯出時間"),
@@ -302,13 +300,11 @@ COPY: dict[str, tuple[str, str]] = {
         "螢幕擷取畫面 {index} / 僅供展示，不增加市場證據。",
     ),
     (
-        "All retained facts are listed below. Claim IDs identify cited facts; "
-        "evidence-only entries were retained without becoming a selected claim. "
-        "This appendix is a public presentation of evidence, not an internal "
-        "execution trace."
+        "Select a citation in the text to open its evidence. "
+        "A chapter link takes you back to the passage that cites the record."
     ): (
-        "以下列出全部保留事实。结论编号对应其引用的事实；仅作为证据的条目未被选为结论。本附录展示证据，不包含内部执行日志。",
-        "以下列出全部保留事實。結論編號對應其引用的事實；僅作為證據的項目未被選為結論。本附錄展示證據，不包含內部執行記錄。",
+        "点击正文中的引用编号可查看证据。证据条目如附有章节链接，点击可返回引用它的段落。",
+        "點選正文中的引用編號可查看證據。證據條目如附有章節連結，點選可回到引用該條目的段落。",
     ),
     (
         "Each saved claim retains its ID, classification, chapter and exact "

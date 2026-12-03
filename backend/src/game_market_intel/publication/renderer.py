@@ -224,6 +224,10 @@ class _Layout:
             )
         }
         self.anchors: set[str] = set()
+        # Record the first printed body passage for evidence without an owning claim.
+        self.cited_chapters: dict[str, str | None] = {
+            fact.key: None for fact in publication.facts if not fact.claims
+        }
 
     def copy(self, english: str, **values: str) -> str:
         return publication_text(self.p.report_language, english, **values)
@@ -470,6 +474,7 @@ class _Layout:
         block: TextBlock,
         *,
         section: str | None = None,
+        chapter_title: str | None = None,
         equivalents: tuple[TextBlock, ...] = (),
     ) -> None:
         readings = (block, *equivalents)
@@ -509,6 +514,11 @@ class _Layout:
             for fact in self.p.facts
         ):
             destinations += ("reading-" + str(block.original_reference),)
+        if chapter_title is not None:
+            for key in references:
+                if key in self.cited_chapters and self.cited_chapters[key] is None:
+                    self.cited_chapters[key] = chapter_title
+                    destinations += ("passage-" + key,)
         if block.label:
             self.paragraph(
                 block.label,
@@ -1145,7 +1155,12 @@ class _Layout:
                     )
             for group in _reading_groups(self.p, section.blocks):
                 if not group[0].supporting_detail:
-                    self.block(group[0], section=section.key, equivalents=group[1:])
+                    self.block(
+                        group[0],
+                        section=section.key,
+                        chapter_title=section.title,
+                        equivalents=group[1:],
+                    )
             if any(block.supporting_detail for block in section.blocks):
                 self.paragraph(
                     {
@@ -1240,11 +1255,8 @@ class _Layout:
             )
             if self.p.saved_evidence_url
             else self.copy(
-                "All retained facts are listed below. Claim IDs identify cited facts; "
-                "evidence-only entries were retained without becoming "
-                "a selected claim. "
-                "This appendix is a public presentation of evidence, "
-                "not an internal execution trace."
+                "Select a citation in the text to open its evidence. "
+                "A chapter link takes you back to the passage that cites the record."
             ),
             size=10,
         )
@@ -1374,14 +1386,12 @@ class _Layout:
                 else:
                     additional.append(fact)
                 continue
-            claim_mapping = ", ".join(
-                f"[{self.citations[key]}] {key}" for key in fact.claims
-            ) or self.copy("Evidence only; not selected as a claim")
+            location, target = appendix_facts.citation_location(self, fact)
             tail_height = sum(
                 len(_lines(text, WIDTH, 8.5)) * 12.41 + after
                 for text, after in (
                     (self.copy("Locator: ") + fact.locator, 4),
-                    (self.copy("Claims: ") + claim_mapping, 4),
+                    (location, 4),
                     (self.copy("Source: ") + fact.source, 13),
                 )
             )
@@ -1404,9 +1414,10 @@ class _Layout:
                 after=4,
             )
             self.paragraph(
-                self.copy("Claims: ") + claim_mapping,
+                location,
                 size=8.5,
-                color="#536A79",
+                color=self.accent if target else "#536A79",
+                destination=target,
                 after=4,
             )
             self.paragraph(

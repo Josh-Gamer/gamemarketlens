@@ -6679,8 +6679,28 @@ Two isolated PostgreSQL runs exercised all four operations and the path that
 skips the English final. Independent account, shared and daily reads agreed
 after every reservation and settlement. Repeated confirmation and settlement
 added no dispatch or charge. Tests also covered no accepted revision, a checked
-first paragraph and a changed predecessor receipt. Hosted follow-up readings,
-costs and elapsed times require a completed provider receipt.
+first paragraph and a changed predecessor receipt.
+
+The hosted follow-up restored three readings to the study reader. English kept
+one player's crash and co-op lag experience, and English and Traditional Chinese
+kept the player's mod estimate and reliance on guides. The previous six readings
+retained their decisions. The rewrite, independent review and two language finals
+settled once each, in 24.285, 60.316, 41.638 and 32.837 seconds from dispatch.
+The account and shared ledgers both increased by USD 0.003391200. No hold remained.
+Those four calls produced no new library edition or PDF.
+
+C reopened its original Factorio report in Edge. The executive summary cited a
+PC Gamer review scored 91/100 for PC on August 24, 2020. Its evidence card
+preserved the outlet, excerpt and original review URL under the same OpenCritic
+record. The first-pass study had lost this attribution in all three editions.
+The hosted check establishes the available source. A separate offline replay
+used two distinct outlets and scores through the study reader and PDF.
+
+In the six downloaded Stardew Valley study PDFs the original appendix treated
+facts cited directly by paragraphs as unselected when they had no separately
+indexed claim. Template v44 records the first printed passage that cites such a
+fact and links its appendix entry back to that passage. English and both Chinese
+editions share this rule in the five-stage and six-stage PDFs.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

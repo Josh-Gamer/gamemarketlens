@@ -120,8 +120,9 @@ def material() -> tuple[JointReportExport, ValleyReadings]:
 
 @pytest.mark.parametrize("arm", ["baseline", "candidate"])
 @pytest.mark.parametrize("lang", ["en", "zh-CN", "zh-TW"])
+@pytest.mark.parametrize("linked_appendix", [False, True])
 def test_web_paragraph_credit_details_and_original_resolve_in_download(
-    arm: Any, lang: ReportLanguage, tmp_path: Path
+    arm: Any, lang: ReportLanguage, linked_appendix: bool, tmp_path: Path
 ) -> None:
     original, result = material()
     reading = project_reading(
@@ -134,13 +135,21 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
         result.units,
         result.evidence,
     )
-    (row,) = next(
-        s for s in reading.sections if s.key == "player_feedback_themes"
-    ).paragraphs
+    chapter = next(s for s in reading.sections if s.key == "player_feedback_themes")
+    (row,) = chapter.paragraphs
     (fact,) = reading.evidence
     assert row.supporting == (fact.key,)
     assert fact.text == result.evidence[fact.key]["statement"]
     publication = as_publication(result.canonical, original, reading, NOW)
+    if linked_appendix:
+        publication = type(publication).model_validate(
+            publication.model_dump()
+            | {
+                "saved_evidence_url": (
+                    f"https://reports.example.test/reports/{reading.report_id}#evidence"
+                )
+            }
+        )
     artifact = tmp_path / f"{arm}-{lang}.pdf"
     artifact.write_bytes(render_pdf(publication, AssetBundle()))
     doc = PdfReader(artifact)
@@ -152,6 +161,34 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
         i for i, page in enumerate(text) if "".join(fact.text.split()) in page
     )
     assert body != appendix
+    location = {
+        "en": f"Cited in {chapter.title}",
+        "zh-CN": f"正文引用章节：{chapter.title}",
+        "zh-TW": f"正文引用章節：{chapter.title}",
+    }[lang]
+    assert "".join(location.split()) in text[appendix]
+
+    def baseline(page: int, label: str) -> float:
+        lines: dict[float, list[str]] = {}
+
+        def collect(value: str, cm: Any, tm: Any, font: Any, size: float) -> None:
+            if value.strip():
+                lines.setdefault(float(tm[5]), []).append(value)
+
+        doc.pages[page].extract_text(visitor_text=collect)
+        (y,) = [y for y, parts in lines.items() if "".join(parts).strip() == label]
+        return y
+
+    link_y = baseline(appendix, location)
+    credit_y = baseline(body, row.credit)
+    (backlink,) = [
+        a.get_object()["/Dest"]
+        for a in doc.pages[appendix].get("/Annots", [])
+        if a.get_object()["/Rect"][1] <= link_y <= a.get_object()["/Rect"][3]
+        and "/Dest" in a.get_object()
+    ]
+    assert backlink[0] == doc.pages[body].indirect_reference
+    assert 0 < float(backlink[3]) - credit_y < 30
     assert any(
         a.get_object().get("/Dest", [None])[0] == doc.pages[appendix].indirect_reference
         for a in doc.pages[body].get("/Annots", [])

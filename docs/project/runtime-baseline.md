@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 3.** SC102 (`r6vr0133`) enabled the bounded follow-up on three
+previously excluded translations. The independent database check matched all
+128 retained tables. Queue revision 176 restored admission, claiming and six
+concurrent product tasks. The original service returned 204 on `4204bf87`.
+The earlier pre-commit retention check stopped the first attempt. The
+[quality record](evidence-grounded-strategic-research.md#three-game-first-pass-comparison)
+contains the four settled calls and their reading outcomes. [CI1102](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47087016918)
+
 **December 3.** SC101 (`r6vq0132`) enabled a bounded review of three saved Steam
 comments for one owner. The migration and its independent readback matched all
 128 retained table counts and digests. Queue revision 172 restored admission,
