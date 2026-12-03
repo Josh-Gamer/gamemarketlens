@@ -1,6 +1,7 @@
 """Run a fixed blinded case or the next node of the authorized paired study."""
 
 import hashlib
+from threading import Event
 from typing import Literal
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from game_market_intel.api.bff_strategy import (
     authorize_strategy,
     strategy_failure,
 )
+from game_market_intel.api.bff_study_reading import ReadingCommand, study_reading
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -22,11 +24,12 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
+from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[0-9]|[1-8][0-9]|9[0-3])$")
+    ordinal: str = Field(pattern=r"^(?:[0-9]|[1-9][0-9]|100)$")
     experiment: Literal["paired", "followup"] | None = None
     confirmation: str | None = Field(
         default=None,
@@ -44,19 +47,35 @@ async def quality_study_request(
         request,
         length,
         mutation=True,
-        fields=frozenset({"ordinal", "confirmation", "experiment"}),
+        fields=frozenset(
+            {
+                "ordinal",
+                "confirmation",
+                "experiment",
+                "view",
+                "arm",
+                "language",
+                "edition_sha256",
+            }
+        ),
     )
     try:
-        command = StudyCommand.model_validate(body)
-        first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 93)}[
-            command.experiment
-        ]
-        if not first <= int(command.ordinal) <= last or (
-            command.ordinal == "0" and command.confirmation
-        ):
-            raise common.RejectedRequest()
+        command: ReadingCommand | StudyCommand
+        if "view" in body:
+            command = ReadingCommand.model_validate(body)
+        else:
+            command = StudyCommand.model_validate(body)
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 100)}[
+                command.experiment
+            ]
+            if not first <= int(command.ordinal) <= last or (
+                command.ordinal in {"0", "100"} and command.confirmation
+            ):
+                raise common.RejectedRequest()
     except ValidationError:
         raise common.RejectedRequest() from None
+
+    cancelled = Event()
 
     def execute() -> Response:
         from game_market_intel.api.bff_report_history_http import safe_report_error
@@ -66,38 +85,8 @@ async def quality_study_request(
             if isinstance(context, Response):
                 return context
             strategy = runtime.strategy
-            if strategy is None or (
-                command.experiment == "followup"
-                and (
-                    (int(command.ordinal) >= 11 and not strategy.saved_quality_study)
-                    or (
-                        int(command.ordinal) >= 19 and not strategy.reader_quality_study
-                    )
-                    or (int(command.ordinal) >= 22 and not strategy.reader_row_study)
-                    or (int(command.ordinal) >= 24 and not strategy.second_game_study)
-                    or (
-                        int(command.ordinal) >= 34 and not strategy.corrected_game_study
-                    )
-                    or (int(command.ordinal) >= 38 and not strategy.factorio_study)
-                    or (int(command.ordinal) >= 49 and not strategy.hollow_knight_study)
-                    or (int(command.ordinal) >= 60 and not strategy.language_finals)
-                    or (int(command.ordinal) >= 64 and not strategy.final_repair)
-                    or (int(command.ordinal) >= 68 and not strategy.traditional_final)
-                    or (int(command.ordinal) >= 70 and not strategy.simplified_repair)
-                    or (int(command.ordinal) >= 72 and not strategy.traditional_repair)
-                    or (int(command.ordinal) >= 73 and not strategy.cohort_study)
-                )
-            ):
-                return safe_report_error(403, "forbidden")
-            service = (
-                strategy.paired_followup
-                if command.experiment == "followup"
-                else strategy.paired_report
-                if command.experiment == "paired"
-                else strategy.quality_study
-            )
             if (
-                service is None
+                strategy is None
                 or hashlib.sha256(str(context.user_id).encode()).hexdigest()
                 != OWNER_SHA256
             ):
@@ -117,6 +106,49 @@ async def quality_study_request(
                 ):
                     raise SessionAuthorizationRequired()
 
+            if isinstance(command, ReadingCommand):
+                if not strategy.valley_review or not isinstance(
+                    strategy.paired_followup, PairedFollowupStudy
+                ):
+                    return safe_report_error(403, "forbidden")
+                return study_reading(
+                    runtime,
+                    strategy.paired_followup,
+                    context.user_id,
+                    command,
+                    authorize,
+                    cancelled,
+                    session_deadline=min(
+                        context.idle_expires_at, context.absolute_expires_at
+                    ),
+                )
+            if command.experiment == "followup" and (
+                (int(command.ordinal) >= 11 and not strategy.saved_quality_study)
+                or (int(command.ordinal) >= 19 and not strategy.reader_quality_study)
+                or (int(command.ordinal) >= 22 and not strategy.reader_row_study)
+                or (int(command.ordinal) >= 24 and not strategy.second_game_study)
+                or (int(command.ordinal) >= 34 and not strategy.corrected_game_study)
+                or (int(command.ordinal) >= 38 and not strategy.factorio_study)
+                or (int(command.ordinal) >= 49 and not strategy.hollow_knight_study)
+                or (int(command.ordinal) >= 60 and not strategy.language_finals)
+                or (int(command.ordinal) >= 64 and not strategy.final_repair)
+                or (int(command.ordinal) >= 68 and not strategy.traditional_final)
+                or (int(command.ordinal) >= 70 and not strategy.simplified_repair)
+                or (int(command.ordinal) >= 72 and not strategy.traditional_repair)
+                or (int(command.ordinal) >= 73 and not strategy.cohort_study)
+                or (int(command.ordinal) >= 94 and not strategy.valley_review)
+            ):
+                return safe_report_error(403, "forbidden")
+            service = (
+                strategy.paired_followup
+                if command.experiment == "followup"
+                else strategy.paired_report
+                if command.experiment == "paired"
+                else strategy.quality_study
+            )
+            if service is None:
+                return safe_report_error(403, "forbidden")
+
             result = service.run(
                 context.user_id,
                 int(command.ordinal),
@@ -130,4 +162,6 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
+    if isinstance(command, ReadingCommand):
+        return await common.await_connected_worker(request, cancelled, execute)
     return await common.await_worker(execute)

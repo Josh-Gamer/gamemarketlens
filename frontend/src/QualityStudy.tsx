@@ -3,6 +3,7 @@ import type { AccountSession } from "./accountSession";
 import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
+import StudyReader from "./StudyReader";
 
 const cohortStage = {
   en: ["Content review", "Targeted revision", "Independent re-review", "English final", "Simplified Chinese final", "Traditional Chinese final"],
@@ -110,7 +111,14 @@ export default function QualityStudy({ account, paired = false, followup = false
       const invalid = experiment && s === "settled" && "verdict" in reply.data && reply.data.verdict === "invalid";
       const status = s === "prepared" || s === "reserved" || s === "bound" || s === "closed" || s === "settled" ? s : "unresolved";
       setState(invalid ? "invalid" : status);
-      if (s === "settled" || s === "prepared") setResult(JSON.stringify(reply.data, null, 2));
+      if (s === "settled" || s === "prepared") {
+        const data = reply.data;
+        // Keep study text in the session-bound reader.
+        const summary = followup && Number(ordinal) >= 94 && "actual_nano_usd" in data
+          ? { ordinal: data.ordinal, operation: data.operation, actual_nano_usd: data.actual_nano_usd,
+            next_ordinal: "next_ordinal" in data ? data.next_ordinal : null } : data;
+        setResult(JSON.stringify(summary, null, 2));
+      }
     } catch {
       setState("unavailable");
     } finally {
@@ -130,8 +138,11 @@ export default function QualityStudy({ account, paired = false, followup = false
           const stage = 73 + i * 6 + step;
           return <option key={stage} value={stage}>{stage} · {cohortStage[language][step]}</option>;
         })}
-      </optgroup>)}</select></label>
-      <button type="submit" disabled={busy}>{Number(ordinal) >= 91 ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      </optgroup>)}{followup && <optgroup label={"Stardew Valley · " + t.pairedTitle}>
+        <option value="100">{t.preview}</option>
+        {cohortStage[language].map((name, i) => <option key={name} value={94 + i}>{94 + i} · {name}</option>)}
+      </optgroup>}</select></label>
+      <button type="submit" disabled={busy}>{[91, 92, 93, 100].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
@@ -140,5 +151,6 @@ export default function QualityStudy({ account, paired = false, followup = false
     </form>
     <p role="status">{busy ? t.busy : state ? t[state] : ""}</p>
     {result && <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{result}</pre>}
+    {followup && Number(ordinal) >= 94 && <StudyReader account={account} />}
   </section>;
 }

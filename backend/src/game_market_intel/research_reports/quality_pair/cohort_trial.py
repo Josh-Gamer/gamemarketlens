@@ -4,8 +4,8 @@ import json
 from collections.abc import Generator
 
 from ..joint_report import JointReportExport
-from . import language_final, passage_vote, saved_game_credit
-from .cohort_manifest import OPENTTD, Sample
+from . import cohort_estimates, language_final, passage_vote, saved_game_credit
+from .cohort_manifest import OPENTTD, VALLEY, Sample
 from .content import Row, edition, subset_evidence
 from .core import Answer, encoded, wire
 from .corrected_game_trial import LOW_SPEC
@@ -13,6 +13,7 @@ from .edition_review import decision_input, final_locations, review_packet
 from .editions import LOCALE, localized_fact_fields
 from .followup_review import partition_checked_votes
 from .openttd_trial import FactorioRevisions
+from .saved_estimate import FINDING
 from .saved_trial import _ask, _edited_readings
 from .workflow import Awaiting
 
@@ -148,6 +149,7 @@ def run(
     editions: Row,
     *,
     replay_sc97: bool = False,
+    source_material: Row | None = None,
 ) -> Flow:
     try:
         step = next(previous)
@@ -167,9 +169,25 @@ def run(
         )
     finally:
         previous.close()
+    field_passages = (
+        cohort_estimates.split_estimates(units, readings, evidence)
+        if not replay_sc97 and sample.original == VALLEY.original
+        else ()
+    )
+    if source_material is not None:
+        source_material.update(
+            units={k: dict(u) for k, u in units.items()}, evidence=evidence
+        )
     first = decision_input(sample.title, parent, list(units.values()), evidence)
+    instruction = "Review the original content."
+    if field_passages:
+        instruction += (
+            " Assess the parent finding's interpretation and limitations independently "
+            "of the two factual estimates. Assess each estimate only on its own field. "
+            "A proposed related passage is not a final retained passage."
+        )
     votes, invalid = yield from independent(
-        sample.start, first, "Review the original content.", replay_sc97=replay_sc97
+        sample.start, first, instruction, replay_sc97=replay_sc97
     )
     proof: Row = {
         "first_review": {"decisions": votes, "errors": invalid},
@@ -177,6 +195,8 @@ def run(
         "independent_review": {},
         "final": {},
     }
+    if field_passages:
+        proof["split_units"] = {FINDING: list(field_passages)}
     editions.update(review_progress=proof, candidate={})
     excluded = {
         **invalid,
@@ -186,6 +206,7 @@ def run(
         units[k]
         for k, v in votes.items()
         if v["action"] == "revise"
+        and k not in field_passages
         and (
             v["reason"]
             in ("overstatement", "missing_qualification", "conflicting_fields")

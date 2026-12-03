@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import threading
 from contextlib import ExitStack
@@ -485,39 +484,20 @@ async def download_pdf(
     ):
         raise common.RejectedRequest()
     cancelled = threading.Event()
-    task = asyncio.create_task(
-        common.await_worker(
-            partial(
-                _pdf,
-                runtime,
-                metadata,
-                report_id,
-                cancelled,
-                selection,
-                hashes[0] if hashes else None,
-                news_hashes[0] if news_hashes else None,
-                commercial_revisions[0] if commercial_revisions else None,
-                original,
-                reviewed_language,
-            ),
-        )
+    return await common.await_connected_worker(
+        request,
+        cancelled,
+        partial(
+            _pdf,
+            runtime,
+            metadata,
+            report_id,
+            cancelled,
+            selection,
+            hashes[0] if hashes else None,
+            news_hashes[0] if news_hashes else None,
+            commercial_revisions[0] if commercial_revisions else None,
+            original,
+            reviewed_language,
+        ),
     )
-
-    async def observe_disconnect() -> None:
-        while not task.done():
-            if await request.is_disconnected():
-                cancelled.set()
-                return
-            await asyncio.sleep(0.05)
-
-    watcher = asyncio.create_task(observe_disconnect())
-    try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        cancelled.set()
-        await common.await_owned(lambda: task, check_cancelled=False)
-        raise
-    finally:
-        cancelled.set()
-        watcher.cancel()
-        await asyncio.gather(watcher, return_exceptions=True)

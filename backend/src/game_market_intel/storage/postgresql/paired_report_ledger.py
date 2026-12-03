@@ -20,14 +20,14 @@ from game_market_intel.storage.postgresql.quality_study import (
 
 class Parent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    ordinal: int = Field(ge=1, le=90)
+    ordinal: int = Field(ge=1, le=99)
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
     response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
-    next_ordinal: int | None = Field(default=None, ge=2, le=90)
+    next_ordinal: int | None = Field(default=None, ge=2, le=99)
 
 
 class ReviewedParent(Parent):
@@ -44,6 +44,13 @@ class History(BaseModel):
     lineage: str = Field(pattern=r"^[a-f0-9]{64}$")
     parents: tuple[Parent, ...] = Field(max_length=21)
     reviewed_parent: ReviewedParent | None = None
+    settled_self: Parent | None = None
+
+
+class ValleyPermit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    allowed: bool
+    deadline: datetime
 
 
 class PairedReportLedger(PostgresqlQualityStudy):
@@ -125,11 +132,23 @@ class PairedReportLedger(PostgresqlQualityStudy):
 
 
 class FollowupLedger(PairedReportLedger):
+    def valley_read_access(
+        self, action: str, edition_sha256: str | None = None
+    ) -> ValleyPermit:
+        from game_market_intel.research_reports.quality_pair import (
+            valley_review_manifest,
+        )
+
+        return ValleyPermit.model_validate_json(
+            self._invoke(valley_review_manifest.NODES[-1], edition_sha256, action, None)
+        )
+
     def policy_for_node(self, node: Node) -> ResearchCostPolicy:
         if (
             9 <= node.ordinal <= 66
             or node.ordinal in (68, 70, 72)
             or 73 <= node.ordinal <= 90
+            or 94 <= node.ordinal <= 99
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

@@ -6502,8 +6502,22 @@ Each passage receives one combined disposition and reason. Evidence IDs remain
 constrained to that passage, acceptance requires checking all citations, and
 merging requires an independently accepted equivalent in the final language.
 Closed SC97 requests use their original schema and credits for receipt replay.
-The successor has offline regression coverage. Its effect on model decisions
-and the final three-language readings still needs verification.
+The bounded Stardew Valley comparison reuses the five-stage English,
+Simplified Chinese and Traditional Chinese editions and the same 29 inputs.
+The two permitted Gamalytic estimates retain their original source records,
+units, dates and qualifications in both arms. Splitting the commercial passage
+for attribution leaves the original input count unchanged. Within three hours,
+C may run content review and three language finals (four calls, USD 0.965008
+maximum reserved). One targeted revision and independent review can bring the
+maximum to six calls and USD 1.449048. Each reservation is read back before
+provider dispatch and each receipt settles its own operation.
+
+The six temporary reading views use the same edition digest for Web and PDF.
+Each arm and language permits one download while the window and source rights
+are valid. In isolated browser tests all six views reached the cited evidence
+and restored keyboard focus. Six locally rendered PDFs linked the passages to
+their evidence. The live comparison still requires C's actual model decisions,
+separate fee and timing readbacks, and the six matching downloads.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

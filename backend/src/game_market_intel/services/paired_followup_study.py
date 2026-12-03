@@ -1,6 +1,7 @@
 """Resume only C's closed Clockwork Orchard trial from its eight bound receipts."""
 
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import cast
@@ -12,6 +13,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     corrected_game_manifest,
@@ -32,6 +34,7 @@ from game_market_intel.research_reports.quality_pair import (
     saved_reader_flow,
     saved_trial,
     traditional_repair_manifest,
+    valley_review_manifest,
 )
 from game_market_intel.research_reports.quality_pair.followup import (
     FOLLOWUP,
@@ -51,7 +54,7 @@ from game_market_intel.research_reports.strategy_inputs import (
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
 )
-from game_market_intel.services import cohort_study
+from game_market_intel.services import cohort_study, valley_reading
 from game_market_intel.services.owned_report_translation import TranslationUnitOfWork
 from game_market_intel.services.owned_strategy import (
     OwnedStrategyService,
@@ -88,8 +91,54 @@ class PairedFollowupStudy(PairedReportStudy):
         hollow_simplified_manifest.NODE,
         traditional_repair_manifest.NODE,
         *cohort_manifest.NODES,
+        *valley_review_manifest.NODES,
     )
     followup = True
+
+    def __init__(
+        self,
+        factory: Callable[[UUID], AbstractContextManager[TrialTransaction]],
+        client_factory: Callable[[], OpenAIClient],
+    ) -> None:
+        super().__init__(factory, client_factory)
+        self.valley_reader = valley_reading.ValleyReader(self)
+
+    def read_valley_editions(
+        self, owner: UUID, report_id: str, authorize: Callable[[], None]
+    ) -> cohort_study.ValleyReadings:
+        return self.valley_reader.read(owner, report_id, authorize)
+
+    def authorize_valley_reading(
+        self, owner: UUID, report_id: str, authorize: Callable[[], None]
+    ) -> datetime:
+        return self.valley_reader.authorize_read(owner, report_id, authorize)
+
+    @staticmethod
+    def _valley_status(result: ReportData) -> ReportData:
+        # Content is available only in the independently authorized reader.
+        fields = (
+            "state",
+            "ordinal",
+            "operation",
+            "request_sha256",
+            "response_sha256",
+            "parsed_sha256",
+            "provider_status",
+            "verdict",
+            "next_ordinal",
+            "actual_nano_usd",
+        )
+        return {key: result[key] for key in fields if key in result}
+
+    def claim_valley_pdf(
+        self,
+        owner: UUID,
+        arm: str,
+        language: str,
+        edition_sha256: str,
+        authorize: Callable[[], None],
+    ) -> None:
+        self.valley_reader.claim_pdf(owner, arm, language, edition_sha256, authorize)
 
     @staticmethod
     def ledger(tx: TrialTransaction) -> PairedReportLedger:
@@ -107,8 +156,10 @@ class PairedFollowupStudy(PairedReportStudy):
     ) -> Flow:
         authorize()
         sample = cohort_manifest.BY_ORDINAL.get(ordinal)
-        if sample is None and 91 <= ordinal <= 93:
+        if 91 <= ordinal <= 93:
             sample = cohort_manifest.SAMPLES[ordinal - 91]
+        elif valley_review_manifest.SAMPLE.start <= ordinal <= 100:
+            sample = valley_review_manifest.SAMPLE
         if sample is not None:
             return cohort_study.resume(
                 self,
@@ -119,7 +170,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 authorize,
                 editions,
                 ordinal,
-                preview=ordinal >= 91,
+                preview=91 <= ordinal <= 93 or ordinal == 100,
             )
         if ordinal >= 24:
             if ordinal >= 49:
@@ -600,6 +651,7 @@ class PairedFollowupStudy(PairedReportStudy):
                 i: (s.nodes[0], cohort_manifest.ROOT)
                 for i, s in enumerate(cohort_manifest.SAMPLES, 91)
             },
+            100: (valley_review_manifest.NODES[0], valley_review_manifest.ROOT),
             63: (hollow_final_manifest.NODES[0], hollow_final_manifest.PARENT),
             67: (hollow_repair_manifest.NODES[0], hollow_repair_manifest.PARENT),
             69: (hollow_traditional_manifest.NODE, hollow_traditional_manifest.PARENT),
@@ -633,6 +685,48 @@ class PairedFollowupStudy(PairedReportStudy):
                     }
                 finally:
                     flow.close()
+        if valley_review_manifest.SAMPLE.start <= ordinal < 99:
+            result = super().run(owner, ordinal, ticket, authorize)
+            return self._valley_status(result)
+        if ordinal == valley_review_manifest.NODES[-1].ordinal:
+            authorize()
+            last = valley_review_manifest.NODES[-1]
+            with self.factory(owner) as tx:
+                history = tx.paired_followup.history(last)
+            if history.owner != owner:
+                raise ValueError("Different study owner.")
+            if history.stopped or history.deadline <= datetime.now(UTC):
+                return {
+                    "state": "closed",
+                    "ordinal": ordinal,
+                    "operation": str(last.operation),
+                }
+            settled = history.settled_self
+            if settled is not None:
+                if (
+                    settled.ordinal != last.ordinal
+                    or settled.operation != last.operation
+                    or settled.next_ordinal is not None
+                ):
+                    raise ValueError("Different settled final.")
+                # Reading the finished report uses its own bounded, read-only path.
+                return {
+                    "state": "settled",
+                    "ordinal": ordinal,
+                    "operation": str(last.operation),
+                    "request_sha256": settled.request,
+                    "verdict": settled.verdict,
+                    "response_sha256": settled.observation,
+                    "parsed_sha256": settled.parsed,
+                    "next_ordinal": None,
+                }
+            work = cohort_study.ValleyWork()
+            result = self._run(owner, ordinal, ticket, authorize, work)
+            if result.get("state") == "settled" and result.get("verdict") == "usable":
+                self.valley_reader.store_completed(
+                    work.readings(result), history.deadline
+                )
+            return self._valley_status(result)
         if ordinal:
             return super().run(owner, ordinal, ticket, authorize)
         if ticket is not None:

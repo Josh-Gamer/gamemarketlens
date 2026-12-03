@@ -1,0 +1,211 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
+import { AccountSession } from "./accountSession";
+import { BffTransport } from "./bffTransport";
+import { JOINT_SECTIONS } from "./jointReport";
+import { envelopeGuard, HISTORY_ERRORS } from "./bffWire";
+import QualityStudy from "./QualityStudy";
+import StudyReader from "./StudyReader";
+import type { ReportLanguage } from "./reportLanguage";
+import type { StudyArm } from "./reportLanguageSelection";
+import { studyReadingGuard, type StudyReading } from "./studyReading";
+import { followupOutcome } from "./pairedStudyOutcome";
+
+const csrf = "c1.test." + "a".repeat(43), report = "report-0123456789ab";
+const caches = { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" };
+const arms = ["baseline", "candidate"] as const, languages = ["en", "zh-CN", "zh-TW"] as const;
+const sampleText = { en: "One player reported lag.", "zh-CN": "一位玩家遇到了卡顿。", "zh-TW": "一位玩家遇到了卡頓。" };
+const downloadName = { en: "Download this edition as PDF", "zh-CN": "下载此版本的 PDF", "zh-TW": "下載此版本的 PDF" };
+function reading(arm: StudyArm, language: ReportLanguage): StudyReading {
+  return {
+    report_id: report, game_title: "Synthetic game", language, arm,
+    edition_sha256: String(1 + arms.indexOf(arm) * 3 + languages.indexOf(language)).repeat(64),
+    sections: JOINT_SECTIONS.map(key => ({ key, title: key, paragraphs: key === "player_feedback_themes" ? [{
+      unit_id: "claim-player", text: sampleText[language], credit: "Steam",
+      details: [{ label: "Scope", text: "One player" }], supporting: ["fact-player"], opposing: [],
+    }] : [] })),
+    evidence: [{ key: "fact-player", source_id: "steam-review", source_name: "Steam", source_url: "https://example.com/review",
+      locator: "/comment", text: "My game lagged.", retrieved_at: "2026-11-30T00:00:00Z", qualifications: ["One Steam account"] }],
+  };
+}
+function jsonReply(data: unknown, expiresAt?: unknown) {
+  return new Response(JSON.stringify({ data, errors: [], warnings: [], expires_at: expiresAt }),
+    { headers: { ...caches, "Content-Type": "application/json" } });
+}
+function sessionReply() {
+  const date = (offset: number) => new Date(Date.now() + offset).toISOString();
+  return jsonReply({ authenticated: true, csrf_token: csrf, session: {
+    session_id: "00000000-0000-0000-0000-000000000001", created_at: date(-1000),
+    last_seen_at: date(0), idle_expires_at: date(1800000), absolute_expires_at: date(14400000),
+  } });
+}
+const accounts: AccountSession[] = [];
+afterEach(() => {
+  act(() => accounts.splice(0).forEach(a => a.dispose())); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+});
+
+it("keeps the preflight separate from the six bounded stages", () => {
+  const operation = "2f12984b-c5de-5d89-88e1-27577e1eddac", request = "7".repeat(64);
+  const preview = { state: "prepared", ordinal: 100, operation, request_sha256: request,
+    parent_sha256: "95343ca2dddc2d6dd8bc7c2fae3b62712ae9d548d5ac19ec4099bb3d9102c1a7" };
+  expect(followupOutcome(preview)).toBe(true);
+  expect(followupOutcome({ ...preview, parent_sha256: request })).toBe(false);
+  const first = { ordinal: 94, operation, request_sha256: request, state: "settled", verdict: "usable",
+    parsed_sha256: request, response_sha256: request, next_ordinal: 95, actual_nano_usd: 236_644_000 };
+  expect(followupOutcome(first)).toBe(true);
+  expect(followupOutcome({ ...first, actual_nano_usd: 236_644_001 })).toBe(false);
+  expect(followupOutcome({ ...first, next_ordinal: 98 })).toBe(false);
+  expect(followupOutcome({ ...first, ordinal: 95 })).toBe(false);
+  const open = { ordinal: 94, operation, request_sha256: request };
+  for (const state of ["reserved", "bound", "already_invoked", "unknown_dispatch", "usage_unknown", "unattributed_response"]) {
+    expect(followupOutcome({ ...open, state })).toBe(true);
+    expect(followupOutcome({ ...open, state, editions: {} })).toBe(false);
+  }
+  const closed = { state: "closed", ordinal: 94, operation };
+  expect(followupOutcome(closed)).toBe(true);
+  expect(followupOutcome({ ...closed, provider_payload: {} })).toBe(false);
+  expect(followupOutcome({ ...preview, editions: {} })).toBe(false);
+});
+
+it("accepts the bounded final-stage status without exposing study material", () => {
+  const hash = "7".repeat(64);
+  const operations = ["a6979695-6900-5f55-92d9-12e689809ace", "d478688e-4a26-55c6-b558-d7aba87aa4d1",
+    "efcc6da0-2af7-598c-a3e3-62c29f749352"];
+  for (const [i, operation] of operations.entries()) {
+    const ordinal = 97 + i;
+    const saved = { ordinal, operation, state: "settled", verdict: "usable", response_sha256: hash, parsed_sha256: hash,
+      next_ordinal: ordinal === 99 ? null : ordinal + 1 };
+    const receipt = { ...saved, request_sha256: hash, actual_nano_usd: 100, provider_status: "completed" };
+    expect(followupOutcome(receipt)).toBe(true);
+    expect(followupOutcome({ ...receipt, language_final: {} })).toBe(false);
+    expect(followupOutcome({ ...receipt, editions: {}, review: {} })).toBe(false);
+    expect(followupOutcome({ ...receipt, verdict: "invalid", next_ordinal: null })).toBe(true);
+    expect(followupOutcome({ ...receipt, verdict: "invalid", next_ordinal: null, partial_editions: {} })).toBe(false);
+    expect(followupOutcome({ ...receipt, next_ordinal: 100 })).toBe(false);
+    expect(followupOutcome(saved)).toBe(ordinal === 99);
+    expect(followupOutcome({ ...saved, parsed_sha256: null })).toBe(false);
+  }
+});
+
+it("does not accept the wrong arm, language, duplicate citations, or a changed source target", () => {
+  const verified = studyReadingGuard("candidate", "en");
+  const value = reading("candidate", "en");
+  expect(verified(value)).toBe(true);
+  expect(verified({ ...value, language: "zh-TW" })).toBe(false);
+  expect(verified({ ...value, arm: "baseline" })).toBe(false);
+  const source = value.evidence[0];
+  expect(verified({ ...value, evidence: [{ ...source, source_url: "javascript:alert(1)" }] })).toBe(false);
+  expect(verified({ ...value, evidence: [{ ...source, key: "fact-other" }] })).toBe(false);
+  expect(verified({ ...value, evidence: [source, source] })).toBe(false);
+  expect(verified({ ...value, evidence: [{ ...source, source_url: "", locator: "" }] })).toBe(true);
+});
+
+it.each(languages)("opens both %s editions, follows the citation and downloads their matching PDFs", async language => {
+  const payloads: unknown[] = [], clicks: string[] = [];
+  const download = vi.fn(() => "blob:verified-study-pdf");
+  vi.stubGlobal("URL", class extends URL { static createObjectURL = download; static revokeObjectURL = vi.fn(); });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function(this: HTMLAnchorElement) { clicks.push(this.download); });
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+  accounts.push(account);
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url === "/api/v1/session") return sessionReply();
+    expect(url).toBe("/api/v1/quality-study");
+    expect(init).toMatchObject({ method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store" });
+    expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
+    const body = JSON.parse(String(init.body));
+    payloads.push(body);
+    const value = reading(body.arm, body.language);
+    if (body.view === "reading") return jsonReply(value, new Date(Date.now() + 60_000).toISOString());
+    expect(body).toEqual({ view: "pdf", arm: value.arm, language: value.language, edition_sha256: value.edition_sha256 });
+    const bytes = new TextEncoder().encode("%PDF-1.7 example");
+    return new Response(bytes, { headers: { ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+      "Content-Disposition": `attachment; filename="GameMarketLens-${report}.pdf"`, "X-GML-Reviewed-Edition": value.edition_sha256 } });
+  });
+  render(<AccountSessionProvider account={account}><QualityStudy account={account} followup /></AccountSessionProvider>);
+  await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+  fireEvent.change(screen.getByLabelText("Review stage"), { target: { value: "94" } });
+  expect(screen.getByRole("button", { name: "Reserve or retrieve this case" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: downloadName.en })).not.toBeInTheDocument();
+  expect(payloads).toEqual([]);
+  fireEvent.change(screen.getByLabelText("Report language"), { target: { value: language } });
+  fireEvent.click(screen.getByRole("button", { name: "Open edition" }));
+  const sequence = ["candidate", "baseline"] as const;
+  for (const [index, arm] of sequence.entries()) {
+    if (index) fireEvent.change(screen.getByLabelText("Edition"), { target: { value: arm } });
+    expect(await screen.findByText(sampleText[language])).toBeInTheDocument();
+    const citation = screen.getByRole("button", { name: /1 · Steam/ });
+    fireEvent.click(citation);
+    expect(screen.getByRole("heading", { name: "Steam" })).toHaveFocus();
+    expect(screen.getByText("My game lagged.")).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "https://example.com/review");
+    fireEvent.click(screen.getByRole("button", { name: /Return to passage|返回正文/ }));
+    expect(citation).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: downloadName[language] }));
+    await waitFor(() => expect(clicks).toHaveLength(index + 1));
+    expect(payloads.at(-2)).toEqual({ view: "reading", arm, language });
+  }
+  expect(payloads).toHaveLength(4);
+  expect(download).toHaveBeenCalledTimes(2);
+});
+
+it.each([undefined, "not a date", "2026-02-30T00:00:00Z", "2020-01-01T00:00:00Z"])(
+  "refuses a reading without a valid future expiry (%s)", async expiresAt => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonReply(reading("candidate", "en"), expiresAt)));
+    const transport = new BffTransport({ kind: "protected", origin: location.origin });
+    const result = await transport.request("studyReading", envelopeGuard(studyReadingGuard("candidate", "en"), HISTORY_ERRORS),
+      { current: () => true, csrf }, { body: { view: "reading", arm: "candidate", language: "en" } });
+    expect(result.ok).toBe(false);
+  },
+);
+
+it.each(["timer", "visibilitychange", "pageshow"])("clears an expired passage, citation and pending download on %s", async trigger => {
+  vi.useFakeTimers();
+  const start = Date.now(), expires = start + 10_000;
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+  accounts.push(account);
+  const calls: string[] = [];
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  let pdfSignal: AbortSignal | null | undefined;
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url === "/api/v1/session") return sessionReply();
+    const { view } = JSON.parse(String(init.body));
+    calls.push(view);
+    if (view === "reading") return jsonReply(reading("candidate", "en"), new Date(expires).toISOString());
+    pdfSignal = init.signal;
+    return new Promise<Response>((_, reject) => init.signal?.addEventListener("abort", () => reject(new Error("Test download cancelled"))));
+  });
+  await act(async () => { render(<AccountSessionProvider account={account}><StudyReader account={account} /></AccountSessionProvider>); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Open edition" })); });
+  fireEvent.click(screen.getByRole("button", { name: /Source 1/ }));
+  fireEvent.click(screen.getByRole("button", { name: downloadName.en }));
+  expect(screen.getByRole("heading", { name: "Steam" })).toBeInTheDocument();
+  if (trigger === "timer") {
+    act(() => vi.advanceTimersByTime(9_999));
+    expect(screen.getByText(sampleText.en)).toBeInTheDocument();
+    await act(async () => { vi.advanceTimersByTime(1); });
+  } else {
+    vi.setSystemTime(expires);
+    await act(async () => { (trigger === "pageshow" ? window : document).dispatchEvent(new Event(trigger)); });
+  }
+  expect(screen.getByText("The reading window has ended.")).toHaveFocus();
+  expect(screen.queryByText(sampleText.en)).not.toBeInTheDocument();
+  expect(screen.queryByText("My game lagged.")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: downloadName.en })).not.toBeInTheDocument();
+  expect(pdfSignal?.aborted).toBe(true);
+  expect(calls).toEqual(["reading", "pdf"]);
+  expect(click).not.toHaveBeenCalled();
+});
+
+it("discards PDF bytes when their edition differs", async () => {
+  const data = reading("candidate", "en"), bytes = new TextEncoder().encode("%PDF-1.7");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: {
+    ...caches, "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+    "Content-Disposition": `attachment; filename="GameMarketLens-${report}.pdf"`, "X-GML-Reviewed-Edition": "f".repeat(64),
+  } })));
+  const transport = new BffTransport({ kind: "protected", origin: location.origin });
+  const result = await transport.pdf(report, { current: () => true, csrf }, undefined,
+    { study: data.arm, language: data.language, reportId: report, digest: data.edition_sha256 });
+  expect(result.ok).toBe(false);
+});

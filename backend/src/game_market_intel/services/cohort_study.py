@@ -1,6 +1,7 @@
 """Reopen this cohort's immutable inputs through normal owner-scoped services."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import cast
@@ -9,6 +10,7 @@ from uuid import UUID
 from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
+from game_market_intel.research_reports.competition_bundle import CompetitionBundle
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
@@ -18,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
     openttd_trial,
     saved_manifest,
     saved_trial,
+    valley_review_manifest,
 )
 from game_market_intel.research_reports.quality_pair.saved_estimate import (
     EstimateReviewGrant,
@@ -28,13 +31,63 @@ from game_market_intel.research_reports.strategy_inputs import (
     StrategySelection,
     build_bundle,
 )
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     SavedSemanticResearch,
+)
+from game_market_intel.research_reports.uniform_research_policy import (
+    UniformResearchPolicy,
 )
 
 from .owned_report_translation import TranslationUnitOfWork
 from .owned_strategy import OwnedStrategyService, StrategyUnitOfWork
 from .paired_report_study import Flow, PairedReportStudy, ReportData
+
+
+def require_metric_use(policy: UniformResearchPolicy, now: datetime) -> datetime | None:
+    commercial = policy.gamalytic
+    if commercial is None:
+        raise ValueError("Commercial estimates are no longer admitted.")
+    grant = commercial.permission
+    if (
+        not (grant.storage and grant.model_metrics and grant.display and grant.export)
+        or (grant.expires_at is not None and now >= grant.expires_at)
+        or (grant.retention_until is not None and now >= grant.retention_until)
+    ):
+        raise ValueError("Current commercial reading or review permission expired.")
+    return min(
+        (t for t in (grant.expires_at, grant.retention_until) if t), default=None
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class ValleyReadings:
+    canonical: bytes
+    editions: ReportData
+    proof: ReportData
+    units: ReportData
+    evidence: ReportData
+    retain_until: datetime | None = None
+
+
+class ValleyWork(dict[str, object]):
+    """Per-execution material that is never part of the HTTP status payload."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.material: ReportData = {}
+        self.canonical = b""
+        self.retain_until: datetime | None = None
+
+    def readings(self, result: ReportData) -> ValleyReadings:
+        return ValleyReadings(
+            self.canonical,
+            result["editions"],
+            result["review"],
+            self.material["units"],
+            self.material["evidence"],
+            self.retain_until,
+        )
 
 
 def resume(
@@ -84,27 +137,23 @@ def resume(
                 report, language="en", shared_read=True
             )
         )
-        grants = (
-            ledger.fixed_research_policy(39, POSTREVIEW_POLICY)
-            .model_plan(owner, now)
-            .source_grants
-        )
+        policy = ledger.fixed_research_policy(39, POSTREVIEW_POLICY)
+        grants = policy.model_plan(owner, now).source_grants
+        if sample == valley_review_manifest.SAMPLE:
+            require_metric_use(policy, now)
     raw = snapshot.validate().report_json_bytes
     if sha256(raw).hexdigest() != sample.original:
         raise ValueError("Saved comparison input differs.")
     original = JointReportExport.model_validate_json(raw)
+    valley = sample.original == cohort_manifest.VALLEY.original
     presentation = None
     if sample != cohort_manifest.FACTORIO:
-        expected = (
-            saved_manifest.ENGLISH
-            if sample == cohort_manifest.VALLEY
-            else openttd_manifest.ENGLISH
-        )
+        expected = saved_manifest.ENGLISH if valley else openttd_manifest.ENGLISH
         if english is None or sha256(english.payload).hexdigest() != expected:
             raise ValueError("Saved English edition differs.")
         presentation = english.validate(raw).presentation
 
-    if sample == cohort_manifest.VALLEY:
+    if valley:
         service = OwnedStrategyService(
             cast(Callable[[UUID], StrategyUnitOfWork], study.factory)
         )
@@ -117,6 +166,34 @@ def resume(
             or presentation is None
         ):
             raise ValueError("Saved strategy or commercial source binding differs.")
+        if isinstance(editions, ValleyWork):
+            bundle_source = view.saved.artifact.bundle
+            if (
+                not isinstance(bundle_source, NewsStrategyBundle)
+                or not isinstance(bundle_source.base, CompetitionBundle)
+                or bundle_source.commercial is None
+                or policy.gamalytic is None
+            ):
+                raise ValueError("Different study reading custody.")
+            # Only original, competition and the two commercial fields enter this
+            # edition. A shorter retention grant also bounds the in-memory copy.
+            limits = [
+                *(u.retention_until for u in original.descriptor.scope.use_versions),
+                *(r.use.retention_until for r in bundle_source.base.all_profiles),
+                *(h.snapshot.use.retention_until for h in bundle_source.base.histories),
+                *(
+                    r.use.profile_use.retention_until
+                    for r in bundle_source.base.language_profiles or ()
+                ),
+                *(
+                    r.binding.permission.retention_until
+                    for phase in bundle_source.commercial.phases
+                    for r in phase.records
+                    if r.snapshot is not None
+                ),
+                policy.gamalytic.permission.retention_until,
+            ]
+            editions.retain_until = min((t for t in limits if t), default=None)
         previous = saved_trial.run(
             original,
             view.saved.artifact,
@@ -170,7 +247,19 @@ def resume(
         for node, row in zip(sample.shared, prior.parents, strict=True)
     ]
     authorize()
-    # The closed SC97 manifest binds its original request hashes and reader credits.
+    material = None
+    if isinstance(editions, ValleyWork):
+        if sample != valley_review_manifest.SAMPLE:
+            raise ValueError("Different edition replay.")
+        editions.canonical = raw
+        material = editions.material
+    # SC97 keeps its original request hashes and reader credits.
     return cohort_trial.run(
-        sample, previous, answers, original, editions, replay_sc97=True
+        sample,
+        previous,
+        answers,
+        original,
+        editions,
+        replay_sc97=sample != valley_review_manifest.SAMPLE,
+        source_material=material,
     )

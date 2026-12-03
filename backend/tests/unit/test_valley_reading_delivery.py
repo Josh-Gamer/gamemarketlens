@@ -1,0 +1,349 @@
+"""Verify that a bounded browser view and its actual PDF share one cited edition."""
+
+import asyncio
+import hashlib
+import json
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID
+
+import pytest
+from pydantic import ValidationError
+from pypdf import PdfReader
+from starlette.requests import Request
+
+from game_market_intel.api import bff_http_common as common
+from game_market_intel.api import bff_quality_study as route
+from game_market_intel.api import bff_study_reading as delivery
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
+from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.engine import PdfEngine
+from game_market_intel.publication.renderer import render_pdf
+from game_market_intel.publication.study_reading import as_publication, project_reading
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.quality_pair import saved_manifest
+from game_market_intel.research_reports.quality_pair.content import (
+    Row,
+)
+from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.services.cohort_study import ValleyReadings
+from tools.verification.publication_fixtures import NOW, canonical
+
+
+def material() -> tuple[JointReportExport, ValleyReadings]:
+    raw = canonical("rich-artwork")
+    original = JointReportExport.model_validate_json(raw)
+    fact = next(f for f in original.report.structured_facts if f.kind == "player_text")
+    src = next(
+        s for s in original.report.source_records if s.source_id == fact.source_id
+    )
+    key = "f-player"
+    unit = {
+        "unit_id": key,
+        "section": "player_feedback_themes",
+        "support": [fact.fact_id],
+        "contrary": [],
+    }
+    row = fact.model_dump(
+        mode="json",
+        include={
+            "stream",
+            "kind",
+            "statement",
+            "source_id",
+            "locator",
+            "section_id",
+            "language",
+            "polarity",
+        },
+    ) | {
+        "url": src.canonical_url,
+        "attribution": src.attribution,
+        "retrieved_at": src.model_dump(mode="json")["retrieved_at"],
+    }
+    baseline: Row = {}
+    candidate: Row = {}
+    final: Row = {}
+    for lang, text, credit, limit in (
+        (
+            "en",
+            "One player describes the pace.",
+            "One Steam reviewer",
+            "One review only.",
+        ),
+        ("zh-CN", "一位玩家描述了游戏节奏。", "一位 Steam 玩家", "仅代表这条评论。"),
+        ("zh-TW", "一位玩家描述了遊戲節奏。", "一位 Steam 玩家", "僅代表這則評論。"),
+    ):
+        base_words = {"text": text, "limitations": limit}
+        baseline[lang] = {
+            "language": lang,
+            "units": [
+                {
+                    "unit_id": key,
+                    "fact_ids": [fact.fact_id],
+                    "reading": {
+                        "text": {
+                            "en": "Comments on pace.",
+                            "zh-CN": "关于节奏的评论。",
+                            "zh-TW": "關於節奏的評論。",
+                        }[lang],
+                        "limitations": limit,
+                    },
+                    "reader_visible_source_credit": credit,
+                }
+            ],
+        }
+        candidate[lang] = {
+            key: {**unit, "draft": base_words, "reader_visible_source_credit": credit}
+        }
+        final[lang] = {
+            "locations": {key: {"action": "retain", "section": unit["section"]}},
+            "decisions": {key: {"action": "accept", "evidence_ids": [fact.fact_id]}},
+        }
+    return original, ValleyReadings(
+        raw,
+        {"baseline": baseline, "candidate": candidate},
+        {"final": final},
+        {key: unit},
+        {fact.fact_id: row},
+    )
+
+
+@pytest.mark.parametrize("arm", ["baseline", "candidate"])
+@pytest.mark.parametrize("lang", ["en", "zh-CN", "zh-TW"])
+def test_web_paragraph_credit_details_and_original_resolve_in_download(
+    arm: Any, lang: ReportLanguage, tmp_path: Path
+) -> None:
+    original, result = material()
+    reading = project_reading(
+        original,
+        hashlib.sha256(result.canonical).hexdigest(),
+        arm,
+        lang,
+        result.editions,
+        result.proof,
+        result.units,
+        result.evidence,
+    )
+    (row,) = next(
+        s for s in reading.sections if s.key == "player_feedback_themes"
+    ).paragraphs
+    (fact,) = reading.evidence
+    assert row.supporting == (fact.key,)
+    assert fact.text == result.evidence[fact.key]["statement"]
+    publication = as_publication(result.canonical, original, reading, NOW)
+    artifact = tmp_path / f"{arm}-{lang}.pdf"
+    artifact.write_bytes(render_pdf(publication, AssetBundle()))
+    doc = PdfReader(artifact)
+    text = ["".join(p.extract_text().split()) for p in doc.pages]
+    body = next(i for i, page in enumerate(text) if "".join(row.text.split()) in page)
+    assert "".join(row.credit.split()) in text[body]
+    assert "".join(row.details[0].text.split()) in text[body]
+    appendix = next(
+        i for i, page in enumerate(text) if "".join(fact.text.split()) in page
+    )
+    assert body != appendix
+    assert any(
+        a.get_object().get("/Dest", [None])[0] == doc.pages[appendix].indirect_reference
+        for a in doc.pages[body].get("/Annots", [])
+    )
+    links = [
+        a.get_object().get("/A", {}).get("/URI")
+        for p in doc.pages
+        for a in p.get("/Annots", [])
+    ]
+    assert fact.source_url in links
+
+
+@pytest.mark.parametrize("field", ["vote", "section", "fact", "url", "reading"])
+def test_changed_review_decision_or_source_is_rejected(field: str) -> None:
+    original, result = material()
+    unit = result.editions["candidate"]["en"]["f-player"]
+    source = next(iter(result.evidence.values()))
+    if field == "vote":
+        result.proof["final"]["en"]["decisions"]["f-player"]["action"] = "revise"
+    elif field == "section":
+        unit["section"] = "executive_summary"
+    elif field == "fact":
+        unit["support"] = ["fact-wrong-source"]
+    elif field == "url":
+        source["url"] = "https://example.org/different"
+    else:
+        unit["draft"]["private_field"] = "Unexpected hidden wording."
+    with pytest.raises(ValueError):
+        project_reading(
+            original,
+            hashlib.sha256(result.canonical).hexdigest(),
+            "candidate",
+            "en",
+            result.editions,
+            result.proof,
+            result.units,
+            result.evidence,
+        )
+
+
+class FakeStudy:
+    def __init__(self, material: ValleyReadings) -> None:
+        self.material = material
+        self.claims: list[tuple[str, str, str]] = []
+        self.deny_release = False
+        self.deadline = datetime.now(UTC) + timedelta(hours=3)
+
+    def read_valley_editions(
+        self, owner: UUID, report: str, authorize: Any
+    ) -> ValleyReadings:
+        authorize()
+        return self.material
+
+    def claim_valley_pdf(
+        self, owner: UUID, arm: str, lang: str, sha: str, authorize: Any
+    ) -> None:
+        authorize()
+        if (arm, lang, sha) in self.claims:
+            raise ValueError("Already claimed.")
+        self.claims.append((arm, lang, sha))
+
+    def authorize_valley_reading(
+        self, owner: UUID, report: str, authorize: Any
+    ) -> datetime:
+        authorize()
+        if self.deny_release:
+            raise SessionAuthorizationRequired()
+        return self.deadline
+
+
+def test_protected_download_binds_displayed_version_and_rechecks_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original, result = material()
+    monkeypatch.setattr(delivery, "REPORT_ID", original.report.report_id)
+    monkeypatch.setattr(
+        saved_manifest,
+        "ORIGINAL",
+        hashlib.sha256(result.canonical).hexdigest(),
+    )
+    service = FakeStudy(result)
+    renders = []
+
+    def render(pub: Any, cancel: Any, **kw: Any) -> bytes:
+        assert kw["prepare_assets"] == AssetBundle
+        renders.append(pub)
+        return b"%PDF-fixture"
+
+    engine = PdfEngine()
+    monkeypatch.setattr(engine, "render", render)
+    runtime = cast(Any, SimpleNamespace(pdf=engine, pdf_clock=lambda: NOW))
+
+    session_deadline = service.deadline - timedelta(minutes=30)
+
+    def run(view: str, **kw: str) -> Any:
+        # This request belongs to a session that expires before the study window.
+        command = delivery.ReadingCommand.model_validate(
+            {"view": view, "arm": "baseline", "language": "en", **kw}
+        )
+        return delivery.study_reading(
+            runtime,
+            cast(Any, service),
+            UUID(int=1),
+            command,
+            lambda: None,
+            Event(),
+            session_deadline=session_deadline,
+        )
+
+    web = run("reading")
+    sha = web.headers["X-GML-Reviewed-Edition"]
+    assert json.loads(web.body)["expires_at"] == session_deadline.isoformat()
+    retained = session_deadline - timedelta(minutes=10)
+    service.material = replace(result, retain_until=retained)
+    bounded = run("reading")
+    assert json.loads(bounded.body)["expires_at"] == retained.isoformat()
+    assert bounded.headers["X-GML-Reviewed-Edition"] == sha
+    service.material = replace(
+        result, retain_until=datetime.now(UTC) - timedelta(seconds=1)
+    )
+    with pytest.raises(ValueError, match="expired"):
+        run("reading")
+    service.material = result
+    assert web.status_code == 200 and "no-store" in web.headers["Cache-Control"]
+    assert run("pdf", edition_sha256="0" * 64).status_code == 409
+    with engine.lease(Event()):
+        assert run("pdf", edition_sha256=sha).status_code == 409
+    assert not service.claims and not renders
+    service.deny_release = True
+    with pytest.raises(SessionAuthorizationRequired):
+        run("pdf", edition_sha256=sha)
+    assert service.claims == [("baseline", "en", sha)] and len(renders) == 1
+    with pytest.raises(ValueError, match="Already claimed"):
+        run("pdf", edition_sha256=sha)
+    assert len(renders) == 1
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"view": "pdf"},
+        {"view": "reading", "edition_sha256": None},
+        {"view": "reading", "ordinal": "94"},
+        {"view": "reading", "report_id": "report-other"},
+    ],
+)
+def test_closed_read_request(extra: Row) -> None:
+    with pytest.raises(ValidationError):
+        delivery.ReadingCommand.model_validate(
+            {"arm": "candidate", "language": "en", **extra}
+        )
+
+
+def test_wrong_account_cannot_enter_reader_or_execution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actor = SimpleNamespace(user_id=UUID(int=4))
+    monkeypatch.setattr(route, "authorize_strategy", lambda *a, **k: actor)
+
+    async def send(body: bytes) -> int:
+        first = True
+
+        async def receive() -> Row:
+            nonlocal first
+            if first:
+                first = False
+                return {"type": "http.request", "body": body}
+            await asyncio.sleep(5)
+            return {"type": "http.disconnect"}
+
+        request = Request(
+            {
+                "type": "http",
+                "method": "POST",
+                "path": "/api/v1/quality-study",
+                "headers": [],
+            },
+            receive,
+        )
+        runtime = cast(
+            Any, SimpleNamespace(strategy=SimpleNamespace(valley_review=True))
+        )
+        response = await route.quality_study_request(
+            request, runtime, cast(Any, None), len(body)
+        )
+        return response.status_code
+
+    assert (
+        asyncio.run(send(b'{"view":"reading","arm":"candidate","language":"en"}'))
+        == 403
+    )
+    assert asyncio.run(send(b'{"ordinal":"94","experiment":"followup"}')) == 403
+    with pytest.raises(common.RejectedRequest):
+        asyncio.run(
+            send(
+                b'{"ordinal":"100","experiment":"followup","confirmation":"00000000-0000-0000-0000-000000000000"}'
+            )
+        )

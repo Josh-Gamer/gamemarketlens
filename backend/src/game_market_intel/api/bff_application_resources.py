@@ -1049,6 +1049,7 @@ class BffApplicationResources:
                     traditional_repair="traditional_repair" in capabilities,
                     reviewed_reading="reviewed_reading" in capabilities,
                     cohort_study="cohort_study" in capabilities,
+                    valley_review="valley_review" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

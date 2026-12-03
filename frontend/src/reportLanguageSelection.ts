@@ -3,7 +3,9 @@ import { uuid } from "./bffWire";
 import type { ReportLanguage } from "./reportLanguage";
 
 /** PDF may explicitly retain mixed-language originals without selecting a translation. */
-export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string };
+export type StudyArm = "baseline" | "candidate";
+export interface StudyPdfSelection { study: StudyArm; language: ReportLanguage; reportId: string; digest: string }
+export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string } | StudyPdfSelection;
 
 export interface ReportLanguageSelection {
   /** Saved EN/CN/TW version, independently of the initial request. */

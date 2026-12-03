@@ -9,7 +9,7 @@ import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal }
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
 import { isReportLanguage, languageQuery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
-import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
+import { csrfToken, reportId, isReportCursor, keys, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
 export interface RequestPermit {
@@ -36,7 +36,8 @@ export interface BffFailure {
   recoveryRequestId?: string;
   admission?: ProductAdmissionRefusal;
 }
-export type BffReply<T> = { ok: true; data: T; warnings: BffWarning[];
+export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
+export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   productState?: { requestId: string; state: ProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
 export const staleRequest = () => new DOMException("Request is no longer current.", "AbortError");
@@ -104,6 +105,7 @@ const specs = {
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   qualityStudy: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
   pairedStudy: ["POST", "/api/v1/quality-study", REPORT, 1024, false],
+  studyReading: ["POST", "/api/v1/quality-study", ARTIFACT, 1024, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   productStatus: ["GET", "/api/v1/research-products/", SMALL, 0, false],
   productJobs: ["GET", "/api/v1/research-products", CONTROL, 0, false],
@@ -346,11 +348,24 @@ export class BffTransport {
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
-      return await exchange(operation, path, init, permit, maxResponse, deadline,
-        (response, bytes): BffReply<T> => {
+      const requestStarted = performance.now();
+      return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
           const value = decodeProjection(bytes);
+          if (operation === "studyReading" && response.status === 200) {
+            if (!privateResponseCache(response.headers) || !keys(value, ["data", "errors", "warnings", "expires_at"]) ||
+                !utc(value.expires_at)) throw new Error("Invalid private reading response.");
+            const envelope = { data: value.data, errors: value.errors, warnings: value.warnings };
+            if (!guard(envelope) || !envelope.data) throw new Error("Invalid reading projection.");
+            const utcMs = Date.parse(value.expires_at), now = Date.now(), monotonic = performance.now();
+            const dateHeader = response.headers.get("Date");
+            const monotonicMs = dateHeader === null ? monotonic + (utcMs - now) :
+              requestStarted + (utcMs - Date.parse(dateHeader)) - 1000;
+            if (utcMs <= now || !Number.isFinite(monotonicMs) || monotonicMs <= monotonic)
+              throw new Error("Expired private reading.");
+            return { ok: true, data: envelope.data, warnings: envelope.warnings, readingExpiry: { utcMs, monotonicMs } };
+          }
           if (productId !== undefined && submissionBusy(value, response.status)) return { ok: false, failure: {
             code: "research_submission_busy", status: response.status, outcomeUncertain: false, submissionBusy: true } };
           const refused = productId === undefined ? null : jobRefusal(value, response.status);
@@ -466,12 +481,20 @@ export class BffTransport {
     const reviewed = typeof selection === "object" && "reviewed" in selection ? selection : null;
     if (reviewed && (!isReportLanguage(reviewed.reviewed) || !/^[a-f0-9]{64}$/.test(reviewed.digest)))
       throw new Error("Invalid reviewed PDF selection.");
+    const study = typeof selection === "object" && "study" in selection ? selection : null;
+    if (study && (study.reportId !== id || !["baseline", "candidate"].includes(study.study) ||
+        !isReportLanguage(study.language) || !/^[a-f0-9]{64}$/.test(study.digest) ||
+        strategyHash !== undefined || newsHash !== undefined || commercialRevision !== undefined))
+      throw new Error("Invalid study PDF selection.");
     const query = selection === "original" ? "?view=original"
-      : selection && "reviewed" in selection ? "?reviewed=" + selection.reviewed : languageQuery(selection);
+      : selection && "reviewed" in selection ? "?reviewed=" + selection.reviewed
+      : selection && "study" in selection ? "" : languageQuery(selection);
     if (commercialRevision !== undefined && !validCommercialSelection(commercialRevision)) throw new Error("Invalid saved commercial selection.");
     try {
-      return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {
-        method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
+      const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
+      const body = study ? JSON.stringify({ view: "pdf", arm: study.study, language: study.language, edition_sha256: study.digest }) : "{}";
+      return await exchange("pdf", path, {
+        method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,
           ...(strategyHash !== undefined ? { "X-GML-Strategy-SHA256": strategyHash ?? "none" } : {}),
           ...(newsHash !== undefined ? { "X-GML-News-SHA256": newsHash ?? "none" } : {}),
@@ -485,7 +508,8 @@ export class BffTransport {
           return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
         }
         const disposition = response.headers.get("Content-Disposition");
-        if (reviewed && response.headers.get("X-GML-Reviewed-Edition") !== reviewed.digest ||
+        const expectedEdition = reviewed?.digest ?? study?.digest;
+        if (expectedEdition !== undefined && response.headers.get("X-GML-Reviewed-Edition") !== expectedEdition ||
             strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
             newsHash !== undefined && response.headers.get("X-GML-News-SHA256") !== (newsHash ?? "none") ||
             commercialRevision !== undefined && response.headers.get("X-GML-Commercial-Selection") !== commercialRevision ||

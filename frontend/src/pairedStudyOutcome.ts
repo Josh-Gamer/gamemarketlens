@@ -1,4 +1,4 @@
-import { record, uuid } from "./bffWire";
+import { keys, record, uuid } from "./bffWire";
 
 export interface PairedStatus { state: string; ordinal: number; operation: string }
 const hash = (v: unknown) => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
@@ -59,10 +59,45 @@ const cohortOperations = [
   "0d1deb69-f670-5f10-a702-36775766cc58",
 ] as const;
 const cohortManifest = "4de97beffb1cb5be56af8e03aef38179000c8eafa1ceb8b7a56bba84294c1e58";
+const valleyTrial = {
+  manifest: "95343ca2dddc2d6dd8bc7c2fae3b62712ae9d548d5ac19ec4099bb3d9102c1a7",
+  operations: ["2f12984b-c5de-5d89-88e1-27577e1eddac", "c560f3d1-66ef-5045-bded-82b1f792f8f9",
+    "ed6aed8f-593d-5b77-baeb-23611c030d15", "a6979695-6900-5f55-92d9-12e689809ace",
+    "d478688e-4a26-55c6-b558-d7aba87aa4d1", "efcc6da0-2af7-598c-a3e3-62c29f749352"],
+} as const;
+
+function valleyOutcome(value: Record<string, unknown>, ordinal: number) {
+  const step = ordinal - 94;
+  if (value.operation !== valleyTrial.operations[step] || !Object.keys(value).every(key =>
+    ["state", "ordinal", "operation", "request_sha256", "response_sha256", "parsed_sha256",
+      "provider_status", "verdict", "next_ordinal", "actual_nano_usd"].includes(key))) return false;
+  if (value.state === "closed") return true;
+  if (value.state !== "settled") return hash(value.request_sha256) && ["reserved", "bound", "already_invoked",
+    "unknown_dispatch", "usage_unknown", "unattributed_response"].includes(String(value.state));
+  if (!hash(value.response_sha256) || !hash(value.parsed_sha256) || !["usable", "invalid"].includes(String(value.verdict))) return false;
+  // The last node can return its ledger binding without repeating the supplier read.
+  if (!("request_sha256" in value) && !("actual_nano_usd" in value)) {
+    return ordinal === 99 && value.next_ordinal === null && !("provider_status" in value);
+  }
+  const cap = [236_644_000, 247_396_000, 236_644_000, 242_788_000, 242_788_000, 242_788_000][step];
+  const actual = value.actual_nano_usd;
+  if (!hash(value.request_sha256) || typeof actual !== "number" || !Number.isSafeInteger(actual) ||
+      actual < 0 || actual > cap) return false;
+  if (value.verdict === "invalid") return value.next_ordinal === null;
+  if (value.next_ordinal === null) return [94, 96, 99].includes(ordinal);
+  return ordinal === 94 ? value.next_ordinal === 95 || value.next_ordinal === 97 :
+    ordinal < 99 && value.next_ordinal === ordinal + 1;
+}
 
 export function followupOutcome(value: unknown): value is PairedStatus {
-  if (!record(value) || !uuid(value.operation)) return false;
-  if (typeof value.ordinal === "number" && value.ordinal >= 91 && value.ordinal <= 93) {
+  if (!(record(value) && uuid(value.operation))) return false;
+  if (typeof value.ordinal === "number" && Number.isInteger(value.ordinal) && value.ordinal >= 94 && value.ordinal <= 99) {
+    return valleyOutcome(value, value.ordinal);
+  }
+  if (value.ordinal === 100) return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+    value.state === "prepared" && value.operation === valleyTrial.operations[0] && hash(value.request_sha256) &&
+    value.parent_sha256 === valleyTrial.manifest;
+  if (typeof value.ordinal === "number" && [91, 92, 93].includes(value.ordinal)) {
     return value.state === "prepared" && value.operation === cohortOperations[(value.ordinal - 91) * 6] &&
       hash(value.request_sha256) && value.parent_sha256 === cohortManifest;
   }

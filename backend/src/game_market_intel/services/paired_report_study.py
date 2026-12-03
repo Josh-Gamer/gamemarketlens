@@ -149,6 +149,16 @@ class PairedReportStudy:
         ticket: UUID | None,
         authorize: Callable[[], None],
     ) -> ReportData:
+        return self._run(owner, ordinal, ticket, authorize, {})
+
+    def _run(
+        self,
+        owner: UUID,
+        ordinal: int,
+        ticket: UUID | None,
+        authorize: Callable[[], None],
+        editions: ReportData,
+    ) -> ReportData:
         node = self.node_for(ordinal)
         authorize()
         with self.factory(owner) as tx:
@@ -170,7 +180,6 @@ class PairedReportStudy:
         client = cast(OpenAI, self.client_factory())
         try:
             lookup = OpenAIResponseLookup(client)
-            editions: ReportData = {}
             flow, req = self._restore(node, history, lookup, authorize, editions)
             if req.ordinal != ordinal:
                 raise ValueError("Wrong graph transition.")

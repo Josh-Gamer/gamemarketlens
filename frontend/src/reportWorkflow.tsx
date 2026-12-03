@@ -557,7 +557,7 @@ export function useReportWorkflow() {
 }
 
 /** Own every pending artifact read, temporary link and object URL for this visible report. */
-export function useReportDownload(identity: object, enabled = true) {
+export function useReportDownload(identity: object, enabled = true, withinWindow?: () => boolean) {
   const account = useAccountSession();
   const currentIdentity = useRef(identity);
   const active = useRef(enabled);
@@ -580,16 +580,20 @@ export function useReportDownload(identity: object, enabled = true) {
   async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string,
     saved?: BffReportDetail, selection?: ReportPdfSelection, strategyHash?: string | null, newsHash?: string | null,
     commercialRevision?: string) {
-    if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
+    if (!enabled || !mounted.current || pending.current || withinWindow?.() === false ||
+        (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
-    if (kind === "pdf" && (!account || !saved)) {
+    const pdfReportId = saved?.summary.report_id ?? (
+      typeof selection === "object" && "study" in selection ? selection.reportId : undefined
+    );
+    if (kind === "pdf" && (!account || !pdfReportId)) {
       setNote("Open a confirmed saved joint report to download its PDF."); return;
     }
     if (!account) { downloadText(filename, contents, mime); return; }
     const lease = account.lease();
     const controller = new AbortController();
     const sequence = ++revision.current;
-    const sameScope = () => mounted.current && active.current &&
+    const sameScope = () => mounted.current && active.current && withinWindow?.() !== false &&
       identity === currentIdentity.current && sequence === revision.current;
     const permit = { ...lease, current: () => lease.current() && sameScope(),
       inFlight: () => (lease.inFlight?.() ?? lease.current()) && sameScope() };
@@ -612,8 +616,8 @@ export function useReportDownload(identity: object, enabled = true) {
       let blob: Blob;
       let downloadFilename = filename;
       if (kind === "pdf") {
-        if (!saved) return;
-        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection, strategyHash, newsHash, commercialRevision);
+        if (!pdfReportId) return;
+        const reply = await account.transport.pdf(pdfReportId, permit, controller.signal, selection, strategyHash, newsHash, commercialRevision);
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);
         requireCurrent(permit, controller.signal);

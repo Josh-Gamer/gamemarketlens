@@ -6,6 +6,7 @@ import asyncio
 import json
 import math
 import re
+import threading
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from email.utils import format_datetime
@@ -243,6 +244,32 @@ async def await_worker[T](
 ) -> T:
     # Signal cooperative cancellation, then keep owning the worker until it closes.
     return await await_owned(lambda: run_in_threadpool(operation), on_cancel=on_cancel)
+
+
+async def await_connected_worker[T](
+    request: Request, cancelled: threading.Event, operation: Callable[[], T]
+) -> T:
+    """Cancel private output when disconnected, and own the worker until it stops."""
+    task = asyncio.create_task(await_worker(operation))
+
+    async def observe_disconnect() -> None:
+        while not task.done():
+            if await request.is_disconnected():
+                cancelled.set()
+                return
+            await asyncio.sleep(0.05)
+
+    watcher = asyncio.create_task(observe_disconnect())
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        cancelled.set()
+        await await_owned(lambda: task, check_cancelled=False)
+        raise
+    finally:
+        cancelled.set()
+        watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)
 
 
 class BffWorkerExecutor:
