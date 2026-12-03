@@ -111,6 +111,13 @@ def test_study_requires_account_csrf_and_fixed_command(
                 "91",
                 "92",
                 "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98",
+                "99",
+                "100",
             ):
                 assert (
                     await client.post(
@@ -120,7 +127,12 @@ def test_study_requires_account_csrf_and_fixed_command(
                     )
                 ).status_code == 403
             for invalid in (
-                {"ordinal": "94", "experiment": "followup"},
+                {"ordinal": "101", "experiment": "followup"},
+                {
+                    "ordinal": "100",
+                    "experiment": "followup",
+                    "confirmation": "00000000-0000-0000-0000-000000000000",
+                },
                 {"ordinal": "18"},
                 {"ordinal": "23", "experiment": "paired"},
                 {**paired_body, "model": "arbitrary"},
