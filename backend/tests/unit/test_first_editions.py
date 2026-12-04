@@ -1,13 +1,28 @@
 """Fixed inputs, review settings and customer-visible reading allowances."""
 
+from unittest.mock import Mock, patch
+from uuid import UUID
+
 import pytest
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 from game_market_intel.api.bff_study_reading import ReadingCommand
 from game_market_intel.research_reports.quality_pair import cohort_manifest
 from game_market_intel.research_reports.quality_pair import (
     first_edition_manifest as trial,
 )
+from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
+from game_market_intel.storage.postgresql.paired_report_ledger import FollowupLedger
+
+
+def test_every_paid_first_edition_uses_the_pinned_postreview_policy() -> None:
+    ledger = FollowupLedger(Mock(spec=Session), UUID(int=1), lambda: None)
+    with patch.object(ledger, "_fixed_policy") as fixed:
+        for node in trial.NODES:
+            assert ledger.policy_for_node(node) is fixed.return_value
+            fixed.assert_called_once_with(39, POSTREVIEW_POLICY)
+            fixed.reset_mock()
 
 
 def test_first_reviews_use_the_same_inputs_and_fresh_accounting_operations() -> None:

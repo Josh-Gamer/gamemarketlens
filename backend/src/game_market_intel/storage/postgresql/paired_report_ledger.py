@@ -11,6 +11,7 @@ from sqlalchemy import text
 
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
+from game_market_intel.research_reports.quality_pair import first_edition_manifest
 from game_market_intel.research_reports.quality_pair.graph import Node
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
 from game_market_intel.storage.postgresql.quality_study import (
@@ -153,10 +154,6 @@ class FollowupLedger(PairedReportLedger):
             "finish",
         ):
             raise ValueError("Invalid reading claim.")
-        from game_market_intel.research_reports.quality_pair import (
-            first_edition_manifest,
-        )
-
         if node.ordinal in first_edition_manifest.FINALS:
             mode = "first_edition_read"
         elif 119 <= node.ordinal <= 122:
@@ -226,6 +223,7 @@ class FollowupLedger(PairedReportLedger):
             or 94 <= node.ordinal <= 108
             or 110 <= node.ordinal <= 114
             or 119 <= node.ordinal <= 122
+            or node in first_edition_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
