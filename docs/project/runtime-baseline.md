@@ -4,7 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**December 3, 21:18 UTC.** The original service returned HTTP 204 on
+**December 3, 23:35 UTC.** The original Render service returned HTTP 204 on
+`7090b0d8` after SC105 (`r6rf0136`). Independent readback at revision 184
+confirmed the original queue admission and claiming settings and three model
+permits. All 128 retained table digests matched before commit. A scan schedule
+advance had stopped the first attempt before commit. On the committed attempt
+the first independent read timed out with SQLSTATE 25P03. A separate connection
+verified the catalog, counts and 127 identical digests. On the remaining table
+only the enabled fee scanner's next scan time had changed. The
+[quality record](evidence-grounded-strategic-research.md#targeted-checks-of-media-attribution-and-the-airport-anecdote)
+covers the four subsequent settlements and deliveries. New reports use five stages.
+
+**December 3, 21:18 UTC.** The original service previously returned HTTP 204 on
 `8bb5f2c8` after SC104 (`r6rd0135`). Independent readback at queue revision
 180 confirmed admission and claiming enabled, at most 20 unfinished tasks, six
 executing tasks, a 30-minute wait and three model permits. The precommit check

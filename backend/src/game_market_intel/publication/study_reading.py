@@ -159,7 +159,8 @@ def _paragraphs(
     published = editions[arm][language]
     final = proof["final"][language]
     locations = final["locations"]
-    if published.keys() != {
+    passage_vote.check_duplicate_destinations(units, published, locations)
+    if units.keys() != locations.keys() or published.keys() != {
         k for k, row in locations.items() if row["action"] == "retain"
     }:
         raise ValueError("Final reading and accepted sections differ.")

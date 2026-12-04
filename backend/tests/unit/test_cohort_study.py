@@ -172,7 +172,11 @@ def test_three_language_first_pass_only_merges_verified_passages(
         for lang in LANGUAGES
     }
     sample = replace(
-        manifest.FACTORIO, title="Three-way fixture", unit_count=3, shared=()
+        manifest.FACTORIO,
+        title="Three-way fixture",
+        unit_count=3,
+        shared=(),
+        bind_duplicate_readings=True,
     )
 
     def shared() -> Generator[Awaiting, Answer, tuple[Row, Row]]:
@@ -254,7 +258,9 @@ def test_three_language_first_pass_only_merges_verified_passages(
         winner = "summary" if lang == "zh-CN" else "profile"
         copy = "profile" if winner == "summary" else "summary"
         assert set(editions["candidate"][lang]) == {winner, "claim-unique"}
-        assert proof["final"][lang]["locations"][copy]["retained"] == winner
+        location = proof["final"][lang]["locations"][copy]
+        assert location["retained"] == winner
+        assert ("reading_sha256" in location) == (not replay_sc97)
         assert editions["candidate"][lang][winner]["support"] == ["fact-a"]
         assert editions["candidate"][lang]["claim-unique"]["support"] == ["fact-b"]
         credit = editions["candidate"][lang]["claim-unique"][

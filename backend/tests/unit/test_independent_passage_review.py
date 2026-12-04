@@ -474,7 +474,11 @@ def test_language_final_can_accept_an_attributed_quote_in_another_chapter(
         assert step.ordinal == ordinal
         packet = json.loads(step.packet.wire["input"])
         (row,) = packet["units"]
-        offered = offer_placement and ordinal != 73
+        if ordinal == 73:
+            assert row.get("eligible_sections") == (
+                ["strengths", "player_feedback_themes"] if offer_placement else None
+            )
+        offered = ordinal != 73 and offer_placement
         assert ("alternative_section" in row) == offered
         move = dict(
             verdict="accept_in_player_feedback",

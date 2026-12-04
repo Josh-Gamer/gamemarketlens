@@ -1,7 +1,10 @@
 """Apply a scoped verdict while retaining all other checked reading positions."""
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256
-from game_market_intel.research_reports.quality_pair import remaining_passages
+from game_market_intel.research_reports.quality_pair import (
+    passage_vote,
+    remaining_passages,
+)
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
 )
@@ -58,18 +61,7 @@ def corrected_edition(
         k for k, loc in locations.items() if loc["action"] == "retain"
     } != published.keys():
         raise ValueError("The final text and disposition disagree.")
-    # A target removed by the correction must not orphan another paragraph's
-    # earlier duplicate decision. An unfounded merge prevents release.
-    for key, place in locations.items():
-        if place["action"] == "duplicate":
-            destination = published.get(place["retained"])
-            source = material["units"][key]
-            if destination is None or (
-                destination["section"] != place["section"]
-                or destination["support"] != source["support"]
-                or destination["contrary"] != source["contrary"]
-            ):
-                raise ValueError("Duplicate has no matching retained citation.")
+    passage_vote.check_duplicate_destinations(material["units"], published, locations)
     # Preserve the order of the original content inside each publication chapter.
     ordered = {k: published[k] for k in material["units"] if k in published}
     return (

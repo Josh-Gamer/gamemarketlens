@@ -296,7 +296,32 @@ def review_passages(
         )
         if any("reader_wordings" in row for row in passages):
             instruction += " " + localized_quote_review.CONTENT_INSTRUCTION
+    if sample.review_feedback_placement and not replay_sc97 and not corrected_only:
+        # Content review can keep a supported account for a language-specific
+        # placement decision even when it does not establish a general strength.
+        for index, row in enumerate(passages):
+            key = row["unit_id"]
+            if any(
+                readings[key].get(lang)
+                and saved_game_credit.can_review_feedback_placement(
+                    original, units[key], evidence, lang, credits[lang].get(key)
+                )
+                for lang in LOCALE
+            ):
+                passages[index] = {
+                    **row,
+                    "eligible_sections": [row["section"], "player_feedback_themes"],
+                }
+        if any("eligible_sections" in row for row in passages):
+            instruction += (
+                " For a passage with eligible_sections, assess whether its original "
+                "wording and evidence support it in either chapter. Keep a supported "
+                "personal account for language review when only its placement needs "
+                "to change. Each final must independently approve its actual wording, "
+                "source credit and chapter. Return substantive errors as usual."
+            )
     first = decision_input(sample.title, parent, passages, evidence)
+
     if field_passages:
         instruction += (
             " Assess the parent finding's interpretation and limitations independently "
@@ -647,11 +672,19 @@ def review_after_content(
         result = final_locations(
             units, localized, {**carried, **decisions}, {**omissions, **final_errors}
         )
+        locations = result["locations"]
+        if sample.bind_duplicate_readings and not replay_sc97:
+            for key, place in locations.items():
+                if place["action"] == "duplicate":
+                    place["reading_sha256"] = passage_vote.duplicate_reading_digest(
+                        localized[key]
+                    )
+        passage_vote.check_duplicate_destinations(units, result["published"], locations)
         proof["final"][lang] = {
             **({"first_review_retained": list(carried)} if corrected_only else {}),
             "decisions": decisions,
             "invalid": final_errors,
-            "locations": result["locations"],
+            "locations": locations,
         }
         editions["candidate"][lang] = result["published"]
     del editions["review_progress"]

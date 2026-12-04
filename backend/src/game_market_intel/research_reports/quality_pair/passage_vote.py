@@ -57,7 +57,43 @@ INSTRUCTIONS = (
 )
 
 
+def duplicate_reading_digest(reading: Row) -> str:
+    """Bind the text, limitations, speaker and evidence of the removed copy."""
+    return canonical_sha256(
+        [
+            reading["draft"],
+            reading.get("classification"),
+            reading.get("subject_ids"),
+            reading.get("confidence"),
+            reading.get("reader_visible_source_credit"),
+            reading["support"],
+            reading["contrary"],
+        ]
+    )
+
+
+def check_duplicate_destinations(units: Row, published: Row, locations: Row) -> None:
+    for key, place in locations.items():
+        if place["action"] != "duplicate":
+            continue
+        target = published.get(place["retained"])
+        source = units[key]
+        if (
+            target is None
+            or key in published
+            or target["section"] != place["section"]
+            or target["support"] != source["support"]
+            or target["contrary"] != source["contrary"]
+        ):
+            raise ValueError("Duplicate has no matching retained citation.")
+        if "reading_sha256" in place and (
+            duplicate_reading_digest(target) != place["reading_sha256"]
+        ):
+            raise ValueError("Final paragraph differs from the merged reading.")
+
+
 def placement_digest(reading: Row, original_section: str) -> str:
+    # Placement includes the original section as well as the accepted destination.
     return canonical_sha256(
         [
             reading["unit_id"],

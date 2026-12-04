@@ -28,6 +28,7 @@ from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.publication.study_reading import as_publication, project_reading
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
+    passage_vote,
     saved_manifest,
     valley_review_manifest,
 )
@@ -209,6 +210,58 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
         for a in p.get("/Annots", [])
     ]
     assert fact.source_url in links
+
+
+@pytest.mark.parametrize(
+    "change", ["none", "wording", "limit", "speaker", "target", "section"]
+)
+def test_reader_checks_the_final_destination_of_a_removed_copy(change: str) -> None:
+    original, result = material()
+    lang: ReportLanguage = "en"
+    published = result.editions["candidate"][lang]
+    key, row = next(iter(published.items()))
+    copy = "f-summary"
+    result.units[copy] = {
+        **result.units[key],
+        "unit_id": copy,
+        "section": "executive_summary",
+    }
+    locations = result.proof["final"][lang]["locations"]
+    locations[copy] = dict(
+        action="duplicate",
+        retained=key,
+        section=row["section"],
+        reading_sha256=passage_vote.duplicate_reading_digest(row),
+    )
+    if change == "wording":
+        row["draft"]["text"] = "A different claim with the same reference."
+    elif change == "limit":
+        row["draft"].pop("limitations")
+    elif change == "speaker":
+        row["reader_visible_source_credit"] = "All players"
+    elif change == "target":
+        locations[copy]["retained"] = copy
+    elif change == "section":
+        locations[copy]["section"] = "executive_summary"
+
+    def read() -> list[str]:
+        reading = project_reading(
+            original,
+            hashlib.sha256(result.canonical).hexdigest(),
+            "candidate",
+            lang,
+            result.editions,
+            result.proof,
+            result.units,
+            result.evidence,
+        )
+        return [p.unit_id for section in reading.sections for p in section.paragraphs]
+
+    if change == "none":
+        assert read() == [key]
+    else:
+        with pytest.raises(ValueError, match="retained citation|merged reading"):
+            read()
 
 
 def test_baseline_claim_rejects_evidence_rebound_in_both_study_inputs() -> None:

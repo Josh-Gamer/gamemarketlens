@@ -6836,7 +6836,38 @@ outlet and score fields as structured evidence. Each cited record is checked
 against its permitted saved fact before projection. The historical ballot sent
 that row as a serialized JSON string. The evidence establishes what the reader
 saw and what the first final reported. The model's internal cause is unknown.
-The independent verdict still determines whether each language is published.
+
+On December 3 UTC, four subsequent language reviews of the same two originals
+settled once each. All four returned usable decisions. The before/after reads
+agreed on the four charges and zero new outstanding risk. The durations below
+run from dispatch to settlement.
+
+| Fixed edition | Body location and citation | Prior decisions reused | Actual USD | Seconds |
+| --- | --- | ---: | ---: | ---: |
+| Factorio, English | Professional critic evaluation, KonsoliFIN [22] and report analysis of Paste Magazine [25] | 31 | 0.000466675 | 24.764 |
+| Factorio, Simplified Chinese | Professional critic evaluation, KonsoliFIN [22] | 32 | 0.000310425 | 14.626 |
+| Factorio, Traditional Chinese | Professional critic evaluation, KonsoliFIN [22] | 32 | 0.000321300 | 13.595 |
+| OpenTTD, Traditional Chinese | Player feedback themes, the transport enthusiast [11] and the business aspiration [12] | 21 | 0.000431675 | 12.084 |
+
+The closed delivery recorded four Web views and four completed downloads in C's
+Edge. Each PDF's file digest and byte count matched the ledger, and its edition
+matched the Web view. All six body links landed on their own source excerpt on
+both surfaces. English separately attributed the Paste interpretation to the
+report. Each OpenTTD comment identified an individual Steam player and its
+translation from English. The four original five-stage editions were reused.
+These targeted corrections preserve the nine original first-edition results in the
+[three-game comparison](#three-game-first-pass-comparison).
+
+For new six-stage comparisons, content review can assess an attributed player
+account for either its original chapter or Player feedback themes when the
+original evidence and available reading permit that placement. Each language
+final judges the actual text and credit in its proposed chapter. The merge
+records a digest of the removed reading, including its qualifications, speaker,
+subject and evidence roles. The Web and PDF projection checks the surviving
+paragraph against it. Historical comparisons retain their original evidence
+format. The original first editions across the three games still contain
+documented omissions. The effect of these rules on fresh language verdicts
+remains to be measured.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
