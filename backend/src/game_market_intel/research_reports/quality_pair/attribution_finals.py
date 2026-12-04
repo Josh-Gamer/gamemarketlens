@@ -91,7 +91,7 @@ def approved_wording(ordinal: int, text: str) -> dict[str, str]:
 
 
 def targets(ordinal: int) -> dict[str, tuple[str, ...]]:
-    result = {FINDING: FINDING_REFS}
+    result: dict[str, tuple[str, ...]] = {FINDING: FINDING_REFS}
     if FINALS[ordinal].node.language == "zh-TW":
         result.update(dict.fromkeys(SAVES, (SAVE_REF,)))
     return result
@@ -186,15 +186,15 @@ def prepare(
             if not isinstance(row["draft"], dict) or not row["draft"].get("rationale"):
                 raise ValueError("Missing original rationale.")
             item["draft"] = {**row["draft"], "rationale": wording["rationale"]}
-            original_wording = row["draft"]
+            original_wording_digest = canonical_sha256(row["draft"])
         else:
             if not isinstance(row["draft"], str) or not row.get(
                 "reader_visible_source_credit"
             ):
                 raise ValueError("The saved quotation lacks wording or attribution.")
             item["draft"] = wording["save"]
-            original_wording = claims[key].statement
-        item["original_wording_sha256"] = canonical_sha256(original_wording)
+            original_wording_digest = canonical_sha256(claims[key].statement)
+        item["original_wording_sha256"] = original_wording_digest
         selected[key] = item
     others = {k: v for k, v in prior["decisions"].items() if k not in selected}
     return (
