@@ -3,7 +3,7 @@
 import json
 import re
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,14 +21,18 @@ from game_market_intel.storage.postgresql.quality_study import (
 
 class Parent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    ordinal: int = Field(ge=1, le=122)
+    ordinal: Annotated[int, Field(ge=1, le=122)] | Annotated[int, Field(ge=127, le=144)]
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
     response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
     observation: str = Field(pattern=r"^[a-f0-9]{64}$")
     parsed: str = Field(pattern=r"^[a-f0-9]{64}$")
     verdict: Literal["invalid", "usable", "revise", "patched"]
-    next_ordinal: int | None = Field(default=None, ge=2, le=110)
+    next_ordinal: (
+        Annotated[int, Field(ge=2, le=110)]
+        | Annotated[int, Field(ge=128, le=144)]
+        | None
+    ) = None
 
 
 class ReviewedParent(Parent):
@@ -149,7 +153,16 @@ class FollowupLedger(PairedReportLedger):
             "finish",
         ):
             raise ValueError("Invalid reading claim.")
-        mode = "remaining_read" if 119 <= node.ordinal <= 122 else "pair_read"
+        from game_market_intel.research_reports.quality_pair import (
+            first_edition_manifest,
+        )
+
+        if node.ordinal in first_edition_manifest.FINALS:
+            mode = "first_edition_read"
+        elif 119 <= node.ordinal <= 122:
+            mode = "remaining_read"
+        else:
+            mode = "pair_read"
         lineage = f"{mode}/{action}/{arm}"
         if file_receipt is not None:
             lineage += f"/{file_receipt[0]}/{file_receipt[1]}"

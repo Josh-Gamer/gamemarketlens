@@ -33,7 +33,9 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    ordinal: str = Field(pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-6])$")
+    ordinal: str = Field(
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-7])$"
+    )
     experiment: Literal["paired", "followup"] | None = None
     confirmation: str | None = Field(
         default=None,
@@ -93,12 +95,26 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 126)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 147)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
                 command.ordinal
-                in {"0", "100", "115", "116", "117", "118", "123", "124", "125", "126"}
+                in {
+                    "0",
+                    "100",
+                    "115",
+                    "116",
+                    "117",
+                    "118",
+                    "123",
+                    "124",
+                    "125",
+                    "126",
+                    "145",
+                    "146",
+                    "147",
+                }
                 and command.confirmation
             ):
                 raise common.RejectedRequest()
@@ -194,8 +210,10 @@ async def quality_study_request(
                     strategy.paired_followup, PairedFollowupStudy
                 ):
                     return safe_report_error(403, "forbidden")
-                if command.confirmation is None or (
-                    int(command.ordinal) >= 119 and not strategy.remaining_finals
+                if (
+                    command.confirmation is None
+                    or (int(command.ordinal) >= 119 and not strategy.remaining_finals)
+                    or (int(command.ordinal) >= 127 and not strategy.first_editions)
                 ):
                     raise common.RejectedRequest()
                 return bff_scoped_reading.deliver(
@@ -290,6 +308,7 @@ async def quality_study_request(
                 or (int(command.ordinal) >= 94 and not strategy.valley_review)
                 or (int(command.ordinal) >= 111 and not strategy.scoped_finals)
                 or (int(command.ordinal) >= 119 and not strategy.remaining_finals)
+                or (int(command.ordinal) >= 127 and not strategy.first_editions)
             ):
                 return safe_report_error(403, "forbidden")
             service = (

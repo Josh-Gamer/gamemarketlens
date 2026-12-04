@@ -335,6 +335,10 @@ def test_study_requires_account_csrf_and_fixed_command(
                 "122",
                 "123",
                 "126",
+                "127",
+                "144",
+                "145",
+                "147",
             ):
                 assert (
                     await client.post(
@@ -346,7 +350,12 @@ def test_study_requires_account_csrf_and_fixed_command(
             for invalid in (
                 {"ordinal": "101", "experiment": "followup"},
                 {"ordinal": "110", "experiment": "followup"},
-                {"ordinal": "127", "experiment": "followup"},
+                {"ordinal": "148", "experiment": "followup"},
+                {
+                    "ordinal": "145",
+                    "experiment": "followup",
+                    "confirmation": "172ba3be-cce5-427f-bd53-2375fbb20a0d",
+                },
                 {
                     "ordinal": "123",
                     "experiment": "followup",

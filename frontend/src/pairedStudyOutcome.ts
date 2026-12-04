@@ -67,9 +67,31 @@ const valleyTrial = {
     "d478688e-4a26-55c6-b558-d7aba87aa4d1", "efcc6da0-2af7-598c-a3e3-62c29f749352"],
 } as const;
 
-function valleyOutcome(value: Record<string, unknown>, ordinal: number) {
-  const step = ordinal - 94;
-  if (value.operation !== valleyTrial.operations[step] || !Object.keys(value).every(key =>
+const firstEditionManifest = "d3824959a55f1749ef4a53d8991d8c10061f9094ece938020c8a38ba8315db29";
+const firstEditionOperations = [
+  "64fe9a44-7a59-559b-b5ab-63f26290c24e",
+  "12cfda2c-5ebd-5d46-957b-b9cf965f656b",
+  "8c2f971c-d126-522d-a858-99c9b60bd611",
+  "4ad89112-6f11-550b-bfe5-9ea0fcc207bb",
+  "beb388f1-aaa9-5392-8bbc-d7af6f862fcb",
+  "c2a9ebb6-0a14-5d04-ab3d-1665cd0b44cb",
+  "b495a311-4829-5c85-8c43-c4d95e92087a",
+  "dbe7f4ff-a0d8-5778-bbdc-d0782216485c",
+  "93541457-fefa-511c-8cc3-e6ecf374283b",
+  "11b922e4-5692-5647-ae5d-3c2011ced6cc",
+  "fa86dc19-8767-55dd-971f-106e5f082478",
+  "2952df4a-ee83-561e-a4c5-19c0740d48c1",
+  "1b5b9e7f-c1b4-5089-8ba2-5f53ad9d56ca",
+  "2c53f901-98a3-589e-aa56-39e3a2683e84",
+  "fa18b669-3539-5809-a897-ce1bb3b491bc",
+  "de624c50-271e-50f6-83f6-8bd74af47c3a",
+  "1403a22d-ac61-5b5b-9ebe-ae1abc7c81b7",
+  "91a8160b-e795-540b-9c17-2f6793c370df",
+] as const;
+
+function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: number, operations: readonly string[]) {
+  const step = ordinal - start;
+  if (value.operation !== operations[step] || !Object.keys(value).every(key =>
     ["state", "ordinal", "operation", "request_sha256", "response_sha256", "parsed_sha256",
       "provider_status", "verdict", "next_ordinal", "actual_nano_usd"].includes(key))) return false;
   if (value.state === "closed") return true;
@@ -78,16 +100,16 @@ function valleyOutcome(value: Record<string, unknown>, ordinal: number) {
   if (!hash(value.response_sha256) || !hash(value.parsed_sha256) || !["usable", "invalid"].includes(String(value.verdict))) return false;
   // The last node can return its ledger binding without repeating the supplier read.
   if (!("request_sha256" in value) && !("actual_nano_usd" in value)) {
-    return ordinal === 99 && value.next_ordinal === null && !("provider_status" in value);
+    return step === 5 && value.next_ordinal === null && !("provider_status" in value);
   }
   const cap = [236_644_000, 247_396_000, 236_644_000, 242_788_000, 242_788_000, 242_788_000][step];
   const actual = value.actual_nano_usd;
   if (!hash(value.request_sha256) || typeof actual !== "number" || !Number.isSafeInteger(actual) ||
       actual < 0 || actual > cap) return false;
   if (value.verdict === "invalid") return value.next_ordinal === null;
-  if (value.next_ordinal === null) return [94, 96, 99].includes(ordinal);
-  return ordinal === 94 ? value.next_ordinal === 95 || value.next_ordinal === 97 :
-    ordinal < 99 && value.next_ordinal === ordinal + 1;
+  if (value.next_ordinal === null) return [0, 2, 5].includes(step);
+  return step === 0 ? value.next_ordinal === start + 1 || value.next_ordinal === start + 3 :
+    step < 5 && value.next_ordinal === ordinal + 1;
 }
 
 export function followupOutcome(value: unknown): value is PairedStatus {
@@ -95,7 +117,16 @@ export function followupOutcome(value: unknown): value is PairedStatus {
   const ordinal = value.ordinal;
   if (typeof ordinal === "number" && ordinal >= 111 && ordinal <= 126) return scopedFinalOutcome(value, ordinal);
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
-    return valleyOutcome(value, ordinal);
+    return cohortOutcome(value, ordinal, 94, valleyTrial.operations);
+  }
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 127 && ordinal <= 144) {
+    const offset = Math.floor((ordinal - 127) / 6) * 6;
+    return cohortOutcome(value, ordinal, 127 + offset, firstEditionOperations.slice(offset, offset + 6));
+  }
+  if (typeof ordinal === "number" && [145, 146, 147].includes(ordinal)) {
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === firstEditionOperations[(ordinal - 145) * 6] &&
+      hash(value.request_sha256) && value.parent_sha256 === firstEditionManifest;
   }
   if (value.ordinal === 100) return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
     value.state === "prepared" && value.operation === valleyTrial.operations[0] && hash(value.request_sha256) &&

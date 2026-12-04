@@ -1,0 +1,111 @@
+"""Project both arms from the same original and the first settled language reviews."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+from hashlib import sha256
+from typing import cast
+from uuid import UUID
+
+from game_market_intel.publication.study_reading import (
+    StudyArm,
+    StudyReading,
+    project_reading,
+)
+from game_market_intel.research_reports.automatic_model_lookup import (
+    OpenAIResponseLookup,
+)
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair import (
+    first_edition_manifest as manifest,
+)
+from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
+from game_market_intel.research_reports.report_language import ReportLanguage
+
+from .cohort_study import ValleyWork
+from .paired_followup_study import PairedFollowupStudy
+from .paired_report_study import advance
+from .scoped_reading_cache import Pair
+
+
+def rebuild_pair(
+    study: PairedFollowupStudy,
+    owner: UUID,
+    ordinal: int,
+    deadline: datetime,
+    lookup: OpenAIResponseLookup,
+    authorize: Callable[[], None],
+) -> Pair:
+    authorize()
+    sample = manifest.FINALS[ordinal]
+    language = study.node_for(ordinal).language
+    if (
+        language not in ("en", "zh-CN", "zh-TW")
+        or sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
+    ):
+        raise ValueError("Different registered reading.")
+    last = sample.nodes[-1]
+    with study.factory(owner) as tx:
+        history = tx.paired_followup.history(last)
+    row = history.settled_self
+    expires = min(deadline, history.deadline)
+    if (
+        history.owner != owner
+        or history.stopped
+        or not history.response_bound
+        or not history.report_id
+        or sha256(history.report_id.encode()).hexdigest() != sample.report_hash
+        or datetime.now(UTC) >= expires
+        or row is None
+        or row.ordinal != last.ordinal
+        or row.operation != last.operation
+        or row.next_ordinal is not None
+        or row.verdict != "usable"
+    ):
+        raise ValueError("First edition has no available terminal receipt.")
+
+    def guard() -> None:
+        authorize()
+        if datetime.now(UTC) >= expires:
+            raise ValueError("First edition expired during replay.")
+
+    work = ValleyWork()
+    flow, pending = study._restore(last, history, lookup, guard, work)
+    try:
+        if pending.ordinal != last.ordinal or pending.packet.fingerprint != row.request:
+            raise ValueError("Different terminal ballot.")
+        answer = study.receipt_answer(last, row, expires, lookup, guard)
+        verdict, following, result = advance(flow, pending, answer, followup=True)
+        if verdict != row.verdict or following is not None:
+            raise ValueError("Different first edition result.")
+        material = work.readings(result)
+    finally:
+        flow.close()
+    original = JointReportExport.model_validate_json(material.canonical)
+    root = canonical_sha256(
+        [
+            manifest.ROOT,
+            sample.original,
+            [[p.request, p.observation, p.parsed] for p in (*history.parents, row)],
+        ]
+    )
+
+    def project(arm: StudyArm) -> StudyReading:
+        return project_reading(
+            original,
+            sample.original,
+            arm,
+            cast(ReportLanguage, language),
+            material.editions,
+            material.proof,
+            material.units,
+            material.evidence,
+            study_root=root,
+        )
+
+    keep_until = min(expires, material.retain_until or expires)
+    baseline, candidate = project("baseline"), project("candidate")
+    guard()
+    if datetime.now(UTC) >= keep_until:
+        raise ValueError("Reading source permission expired.")
+    return material.canonical, baseline, candidate, keep_until

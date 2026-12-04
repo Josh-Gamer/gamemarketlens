@@ -163,7 +163,12 @@ export default function QualityStudy({ account, paired = false, followup = false
           const stage = 73 + i * 6 + step;
           return <option key={stage} value={stage}>{stage} · {cohortStage[language][step]}</option>;
         })}
-      </optgroup>)}{followup && <optgroup label={"Stardew Valley · " + t.pairedTitle}>
+        <option value={145 + i}>{145 + i} · {t.preview}</option>
+        {cohortStage[language].map((label, step) => {
+          const id = 127 + i * 6 + step;
+          return <option value={id} key={id}>{id} · {label}</option>;
+        })}
+      </optgroup>)}{followup && <optgroup label={`Stardew Valley · ${t.pairedTitle}`}>
         <option value="100">{t.preview}</option>
         {cohortStage[language].map((name, i) => <option key={name} value={94 + i}>{94 + i} · {name}</option>)}
       </optgroup>}{followup && ["Factorio", "Factorio", "Factorio", "OpenTTD"].map((game, i) => {
@@ -175,7 +180,7 @@ export default function QualityStudy({ account, paired = false, followup = false
           <option value={119 + i}>{119 + i} · {stage}</option>
         </optgroup>;
       })}</select></label>
-      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

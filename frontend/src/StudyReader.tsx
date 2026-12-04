@@ -87,22 +87,37 @@ export function StudyRedelivery({ account }: { account: AccountSession }) {
   </section>;
 }
 
-const pairs = [
+const previousPairs = [
   { ordinal: "111", revised: "119", title: "Factorio", language: "en", report: "report-463fab0a2339" },
   { ordinal: "112", revised: "120", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
   { ordinal: "113", revised: "121", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
   { ordinal: "114", revised: "122", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
 ] as const;
+const firstEditionPairs = [
+  { ordinal: "130", title: "OpenTTD", language: "en", report: "report-cb609f31f15f" },
+  { ordinal: "131", title: "OpenTTD", language: "zh-CN", report: "report-cb609f31f15f" },
+  { ordinal: "132", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
+  { ordinal: "136", title: "Factorio", language: "en", report: "report-463fab0a2339" },
+  { ordinal: "137", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
+  { ordinal: "138", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
+  { ordinal: "142", title: "Stardew Valley", language: "en", report: "report-1416c415a7e5" },
+  { ordinal: "143", title: "Stardew Valley", language: "zh-CN", report: "report-1416c415a7e5" },
+  { ordinal: "144", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
+] as const;
+
 type Selected = PairDelivery & { report: string };
 
-export function ScopedStudyReader({ account, candidateOnly = false }: { account: AccountSession; candidateOnly?: boolean }) {
+export function ScopedStudyReader({ account, candidateOnly = false, firstEditions = false }: {
+  account: AccountSession; candidateOnly?: boolean; firstEditions?: boolean;
+}) {
+  const pairs = firstEditions ? firstEditionPairs : previousPairs;
   const t = copy[useWebsiteLanguage()];
   const [index, setIndex] = useState(0);
   const [arm, setArm] = useState<StudyArm>(candidateOnly ? "candidate" : "baseline");
   const [selected, setSelected] = useState<Selected>();
   const tickets = useRef(new Map<string, string>());
   const pair = pairs[index];
-  const ordinal = candidateOnly ? pair.revised : pair.ordinal;
+  const ordinal = candidateOnly && "revised" in pair ? pair.revised : pair.ordinal;
   function open() {
     const key = ordinal + arm;
     const confirmation = tickets.current.get(key) ?? crypto.randomUUID();

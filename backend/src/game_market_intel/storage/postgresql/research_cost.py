@@ -143,6 +143,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v103-scoped-language-finals",
             "gml-security-v104-scoped-reading",
             "gml-security-v105-remaining-language-finals",
+            "gml-security-v106-first-editions",
         )
 
     def retain_root_input(

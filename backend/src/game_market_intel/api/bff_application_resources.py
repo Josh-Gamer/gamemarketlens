@@ -1059,6 +1059,7 @@ class BffApplicationResources:
                     scoped_finals="scoped_finals" in capabilities,
                     scoped_reading="scoped_reading" in capabilities,
                     remaining_finals="remaining_finals" in capabilities,
+                    first_editions="first_editions" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

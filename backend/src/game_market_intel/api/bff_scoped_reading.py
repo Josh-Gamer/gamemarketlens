@@ -53,11 +53,20 @@ def deliver(
     authorize: Callable[[], None],
     session_deadline: datetime,
 ) -> Response:
-    from game_market_intel.research_reports.quality_pair import remaining_passages
+    from game_market_intel.research_reports.quality_pair import (
+        first_edition_manifest,
+        remaining_passages,
+    )
+    from game_market_intel.services import first_edition_reading
 
-    final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL[ordinal]
+    fresh = ordinal in first_edition_manifest.FINALS
+    if fresh:
+        node = study.node_for(ordinal)
+    else:
+        final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL[ordinal]
+        node = final.node
     if (
-        final.node.language != language
+        node.language != language
         or ordinal in remaining_passages.FINALS
         and arm != "candidate"
     ):
@@ -72,7 +81,7 @@ def deliver(
         with study.factory(owner) as tx:
             ledger = cast(FollowupLedger, tx.paired_followup)
             permission = ledger.scoped_reading_permit(
-                final.node,
+                node,
                 arm,
                 action,
                 edition,
@@ -90,7 +99,8 @@ def deliver(
 
     def load() -> Pair:
         with cast(OpenAI, study.client_factory()) as client:
-            return rebuild_pair(
+            rebuild = first_edition_reading.rebuild_pair if fresh else rebuild_pair
+            return rebuild(
                 study, owner, ordinal, deadline, OpenAIResponseLookup(client), authorize
             )
 

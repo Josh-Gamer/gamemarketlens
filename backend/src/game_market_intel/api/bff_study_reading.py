@@ -47,9 +47,28 @@ class ReadingCommand(BaseModel):
     arm: StudyArm
     language: ReportLanguage
     redelivery: bool = False
-    ordinal: Literal["111", "112", "113", "114", "119", "120", "121", "122"] | None = (
-        None
-    )
+    ordinal: (
+        Literal[
+            "111",
+            "112",
+            "113",
+            "114",
+            "119",
+            "120",
+            "121",
+            "122",
+            "130",
+            "131",
+            "132",
+            "136",
+            "137",
+            "138",
+            "142",
+            "143",
+            "144",
+        ]
+        | None
+    ) = None
     edition_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     confirmation: str | None = Field(
         default=None,
@@ -68,7 +87,7 @@ class ReadingCommand(BaseModel):
         if self.ordinal is not None:
             if (
                 self.view not in ("reading", "pdf")
-                or (int(self.ordinal) >= 119 and self.arm != "candidate")
+                or (119 <= int(self.ordinal) <= 122 and self.arm != "candidate")
                 or self.confirmation is None
                 or "redelivery" in self.model_fields_set
             ):

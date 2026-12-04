@@ -6866,8 +6866,25 @@ records a digest of the removed reading, including its qualifications, speaker,
 subject and evidence roles. The Web and PDF projection checks the surviving
 paragraph against it. Historical comparisons retain their original evidence
 format. The original first editions across the three games still contain
-documented omissions. The effect of these rules on fresh language verdicts
-remains to be measured.
+documented omissions.
+
+### Fresh trilingual editions from three saved reports
+
+The SC106 comparison uses C's saved OpenTTD, Factorio and Stardew Valley inputs
+and their five-stage baselines. The renewed permission covers both Stardew
+Valley estimates for this comparison. The three-hour batch allows up to 18
+calls with cumulative reservations of USD 4.347144. In each game, compare the
+three fresh final editions against their baselines on the Web and in the
+downloaded PDFs before moving to the next game. Record the surviving paragraph
+and its original evidence for each deletion, any missing unique information,
+changes in meaning and each arm's actual cost and elapsed time.
+
+In isolated PostgreSQL, 16 simulated calls exercised the optional revision
+and direct-to-final paths across the three games. Each settlement posted once,
+all holds cleared, and the ledger recorded a Web claim and PDF receipt for
+both arms in each language. Rollback and committed readback covered 128 tables
+and preserved the seeded historical charges and download receipts. Hosted
+first-edition quality under the revised rule awaits this comparison.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

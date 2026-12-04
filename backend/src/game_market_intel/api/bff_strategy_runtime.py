@@ -53,6 +53,7 @@ class BffStrategyRuntime:
     scoped_finals: bool = False
     scoped_reading: bool = False
     remaining_finals: bool = False
+    first_editions: bool = False
 
     def execute(
         self,

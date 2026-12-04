@@ -164,7 +164,7 @@ it.each([undefined, "not a date", "2026-02-30T00:00:00Z", "2020-01-01T00:00:00Z"
   },
 );
 
-it.each(["matching", "candidate-only", "different-report", "different-web-edition", "different-file"] as const)(
+it.each(["matching", "first-edition", "candidate-only", "different-report", "different-web-edition", "different-file"] as const)(
   "binds a limited paired reading and its actual PDF bytes (%s)", async scenario => {
     const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
     accounts.push(account);
@@ -179,7 +179,7 @@ it.each(["matching", "candidate-only", "different-report", "different-web-editio
       expect(url).toBe("/api/v1/quality-study");
       const body = JSON.parse(String(init.body));
       calls.push(body);
-      expect(body).toMatchObject({ ordinal: scenario === "candidate-only" ? "122" : "114", language: "zh-TW", arm: "candidate" });
+      expect(body).toMatchObject({ ordinal: scenario === "first-edition" ? "132" : scenario === "candidate-only" ? "122" : "114", language: "zh-TW", arm: "candidate" });
       expect(body.confirmation).toMatch(/^[0-9a-f-]{36}$/);
       if (body.view === "reading") {
         const reply = jsonReply({ ...edition, report_id: scenario === "different-report" ? report : pairedId },
@@ -196,9 +196,9 @@ it.each(["matching", "candidate-only", "different-report", "different-web-editio
         "X-GML-PDF-SHA256": scenario === "different-file" ? "a".repeat(64) : digest } });
     });
     await act(async () => {
-      render(<AccountSessionProvider account={account}><ScopedStudyReader account={account} candidateOnly={scenario === "candidate-only"} /></AccountSessionProvider>);
+      render(<AccountSessionProvider account={account}><ScopedStudyReader account={account} candidateOnly={scenario === "candidate-only"} firstEditions={scenario === "first-edition"} /></AccountSessionProvider>);
     });
-    fireEvent.change(screen.getByLabelText("Report language"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Report language"), { target: { value: scenario === "first-edition" ? "2" : "3" } });
     if (scenario === "candidate-only") {
       expect(screen.getByLabelText("Edition")).toBeDisabled();
       expect(screen.getByLabelText("Edition").querySelector('option[value="baseline"]')).toBeNull();
@@ -216,7 +216,7 @@ it.each(["matching", "candidate-only", "different-report", "different-web-editio
     fireEvent.click(screen.getByRole("button", { name: downloadName["zh-TW"] }));
     await waitFor(() => expect(calls).toHaveLength(2));
     await waitFor(() => expect(screen.getByRole("button", { name: downloadName["zh-TW"] })).toBeEnabled());
-    expect(click).toHaveBeenCalledTimes(scenario === "matching" || scenario === "candidate-only" ? 1 : 0);
+    expect(click).toHaveBeenCalledTimes(["matching", "first-edition", "candidate-only"].includes(scenario) ? 1 : 0);
   },
 );
 

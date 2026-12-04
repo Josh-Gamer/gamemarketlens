@@ -166,9 +166,21 @@ class ValleyReader:
                 return self.pdf_permit(owner, "check", pdf_request, authorize)
             return self._permit(owner, action, authorize, digest)
 
+        return self.licensed_sources(self.study, owner, report, window)
+
+    @staticmethod
+    def licensed_sources(
+        study: PairedReportStudy,
+        owner: UUID,
+        report: str,
+        window: Callable[[], datetime],
+    ) -> tuple[datetime, bytes, ReportData, ReportData]:
+        """Check current use of the two estimates and the original evidence."""
+        if sha256(report.encode()).hexdigest() != manifest.SAMPLE.report_hash:
+            raise ValueError("Different licensed original.")
         deadline = window()
         now = datetime.now(UTC)
-        with self.study.factory(owner) as tx:
+        with study.factory(owner) as tx:
             policy = tx.paired_followup.fixed_research_policy(39, POSTREVIEW_POLICY)
         grants = policy.model_plan(owner, now).source_grants
         deadlines = [deadline]
@@ -176,7 +188,7 @@ class ValleyReader:
         if commercial_until is not None:
             deadlines.append(commercial_until)
         strategy = OwnedStrategyService(
-            cast(Callable[[UUID], StrategyUnitOfWork], self.study.factory)
+            cast(Callable[[UUID], StrategyUnitOfWork], study.factory)
         )
         view = strategy.read(owner, report)
         if (
@@ -231,7 +243,7 @@ class ValleyReader:
                     # The current grant and both immutable commercial records passed.
                     continue
                 if evidence["original_sha256"] != manifest.SAMPLE.original:
-                    until = self._supplement_use(policy, evidence, now)
+                    until = ValleyReader._supplement_use(policy, evidence, now)
                     if until is not None:
                         deadlines.append(until)
                     continue

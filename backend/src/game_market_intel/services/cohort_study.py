@@ -16,6 +16,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     cohort_trial,
+    first_edition_manifest,
     openttd_manifest,
     openttd_trial,
     saved_manifest,
@@ -144,9 +145,15 @@ def resume(
         not preview or sample not in (cohort_manifest.FACTORIO, cohort_manifest.OPENTTD)
     ):
         raise ValueError("Different closed comparison original.")
-    if sample not in (*cohort_manifest.SAMPLES, valley_review_manifest.SAMPLE):
+    first_editions = sample in first_edition_manifest.SAMPLES
+    if not first_editions and sample not in (
+        *cohort_manifest.SAMPLES,
+        valley_review_manifest.SAMPLE,
+    ):
         raise ValueError("This cohort has no registered accounting manifest.")
-    now = datetime.now(UTC)
+    factorio = sample.original == cohort_manifest.FACTORIO.original
+    valley = sample.original == cohort_manifest.VALLEY.original
+    now = datetime.now(tz=UTC)
     with study.factory(owner) as tx:
         ledger = tx.paired_followup
         prior = ledger.history(study.node_for(sample.previous_review))
@@ -175,28 +182,42 @@ def resume(
         snapshot = data.automatic_reports.read_active_snapshot(report, shared_read=True)
         english = (
             None
-            if sample == cohort_manifest.FACTORIO
+            if factorio
             else data.report_translation.read_snapshot(
                 report, language="en", shared_read=True
             )
         )
         policy = ledger.fixed_research_policy(39, POSTREVIEW_POLICY)
         grants = policy.model_plan(owner, now).source_grants
-        if sample == valley_review_manifest.SAMPLE:
+        if sample == valley_review_manifest.SAMPLE or (first_editions and valley):
             require_metric_use(policy, now)
     raw = snapshot.validate().report_json_bytes
     if sha256(raw).hexdigest() != sample.original:
         raise ValueError("Saved comparison input differs.")
     original = JointReportExport.model_validate_json(raw)
-    valley = sample.original == cohort_manifest.VALLEY.original
     presentation = None
-    if sample != cohort_manifest.FACTORIO:
+    if not factorio:
         expected = saved_manifest.ENGLISH if valley else openttd_manifest.ENGLISH
         if english is None or sha256(english.payload).hexdigest() != expected:
             raise ValueError("Saved English edition differs.")
         presentation = english.validate(raw).presentation
 
     if valley:
+        reading_deadline = deadline
+        if first_editions:
+            from .valley_reading import ValleyReader
+
+            def window() -> datetime:
+                authorize()
+                return deadline
+
+            reading_deadline, checked, _, _ = ValleyReader.licensed_sources(
+                study, owner, report, window
+            )
+            if checked != raw or reading_deadline <= now:
+                raise ValueError(
+                    "Saved sources are no longer available in this window."
+                )
         service = OwnedStrategyService(
             cast(Callable[[UUID], StrategyUnitOfWork], study.factory)
         )
@@ -210,7 +231,8 @@ def resume(
         ):
             raise ValueError("Saved strategy or commercial source binding differs.")
         if isinstance(editions, ValleyWork):
-            editions.retain_until = reading_retention(original, view.saved, policy)
+            retention = reading_retention(original, view.saved, policy)
+            editions.retain_until = min(reading_deadline, retention or reading_deadline)
         previous = saved_trial.run(
             original,
             view.saved.artifact,
@@ -245,7 +267,7 @@ def resume(
             for e in bundle.evidence
             if e.model_allowed and e.web_allowed and e.pdf_allowed
         }
-        if len(allowed) != (38 if sample == cohort_manifest.FACTORIO else 26) or any(
+        if len(allowed) != (38 if factorio else 26) or any(
             f"e-0-{f.fact_id}" not in allowed
             for f in original.report.structured_facts
             if f.model_eligible
@@ -257,7 +279,7 @@ def resume(
             presentation,
             now,
             editions,
-            factorio=sample == cohort_manifest.FACTORIO,
+            factorio=factorio,
         )
     answers = [
         study.receipt_answer(node, row, deadline, lookup, authorize)
@@ -265,9 +287,11 @@ def resume(
     ]
     authorize()
     material = scoped_material
+    if first_editions and isinstance(editions, ValleyWork) and not valley:
+        scoped_material = editions.material
     if scoped_material is not None:
-        uses = original.descriptor.scope.use_versions
-        keys = {(u.stream, u.version) for u in uses}
+        original_uses = original.descriptor.scope.use_versions
+        keys = {(u.stream, u.version) for u in original_uses}
         scoped_material["retain_until"] = min(
             [deadline]
             + [
@@ -275,11 +299,17 @@ def resume(
                 for g in grants
                 if (g.stream, g.original_use_version) in keys
             ]
-            + [u.retention_until for u in uses if u.retention_until is not None]
+            + [
+                u.retention_until
+                for u in original_uses
+                if u.retention_until is not None
+            ]
         )
     if isinstance(editions, ValleyWork):
-        if sample != valley_review_manifest.SAMPLE:
+        if not first_editions and sample != valley_review_manifest.SAMPLE:
             raise ValueError("Different edition replay.")
+        if first_editions and not valley:
+            editions.retain_until = editions.material["retain_until"]
         editions.canonical = raw
         material = editions.material
     # SC97 keeps its original request hashes and reader credits.

@@ -18,10 +18,18 @@ class ComparisonCache:
     """At most four pairs and eight short-lived download buffers on this worker."""
 
     def __init__(self) -> None:
-        from game_market_intel.research_reports.quality_pair import remaining_passages
+        from game_market_intel.research_reports.quality_pair import (
+            first_edition_manifest,
+            remaining_passages,
+        )
 
         self.locks = {
-            n: Lock() for n in (*scope.BY_ORDINAL, *remaining_passages.FINALS)
+            n: Lock()
+            for n in (
+                *scope.BY_ORDINAL,
+                *remaining_passages.FINALS,
+                *first_edition_manifest.FINALS,
+            )
         }
         self.pairs: dict[int, Pair] = {}
         self.pdfs = {
