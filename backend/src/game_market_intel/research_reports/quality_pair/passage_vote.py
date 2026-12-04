@@ -126,6 +126,7 @@ def expand(validated: Row) -> Row:
     for key, vote in validated["decisions"].items():
         if vote["verdict"] in (
             "source_supported_revise_readings",
+            "source_supported_revise_fields",
             "accept_standalone",
             "accept_both",
             "accept_in_player_feedback",

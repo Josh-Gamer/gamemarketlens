@@ -6917,9 +6917,16 @@ New comparison protocols can send the available localized finding fields
 to the common reviewer. After a shared finding is returned and revised, one
 independent review checks each language's reading against its previous
 wording, the stated defect and the bound evidence. A failed language retains
-its reason and other accepted readings can continue. Existing registered
-ballots replay their original protocol. This behavior has isolated coverage.
-Hosted first-pass quality with it still needs verification.
+its reason and other accepted readings can continue. The common reviewer can
+also accept the cited finding and return specific fields in named languages.
+The rewrite can replace only those fields. The independent reviewer receives
+the whole corrected reading, its previous wording, the returned fields and
+the original evidence. In an offline case, returning only a Traditional
+Chinese rationale preserved the English and Simplified Chinese findings and
+their citations whether the correction passed or failed. Each retained
+language still went through its own final review. Existing registered
+ballots replay their original protocol. Hosted first-pass quality with
+field-specific returns still needs verification.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

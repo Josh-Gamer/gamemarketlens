@@ -10,6 +10,7 @@ from pydantic import Field, create_model
 
 from ..model_recovery import canonical_sha256
 from . import (
+    finding_revision,
     hollow_repair_manifest,
     language_final,
     localized_quote_review,
@@ -32,6 +33,7 @@ def review_packet(
     compact: bool = False,
     independent_passages: bool = False,
     allow_reading_returns: bool = False,
+    allow_finding_returns: bool = False,
     standalone: dict[str, str] | None = None,
     feedback_placements: set[str] | None = None,
 ) -> tuple[Packet, Row]:
@@ -86,6 +88,16 @@ def review_packet(
             single = single | localized_quote_review.reading_return_schema(
                 unit, index, evidence_enum
             )
+        if (
+            independent_passages
+            and allow_finding_returns
+            and unit.get("finding_readings")
+        ):
+            scope = finding_revision.return_schema(
+                unit["finding_readings"], index, evidence_enum
+            )
+            if scope is not None:
+                single = single | scope
         if standalone and key in standalone:
             shorter = standalone[key]
             if not shorter or shorter != localized_quote_review.standalone_reading(

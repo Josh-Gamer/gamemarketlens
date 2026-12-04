@@ -7,13 +7,14 @@ from ..joint_report import JointReportExport
 from ..report_language import ReportLanguage
 from . import (
     cohort_estimates,
+    finding_revision,
     language_final,
     localized_quote_review,
     passage_vote,
     saved_game_credit,
 )
 from .cohort_manifest import OPENTTD, VALLEY, Sample
-from .content import Row, edition, subset_evidence
+from .content import Closed, Row, edition, subset_evidence
 from .core import Answer, encoded, wire
 from .corrected_game_trial import LOW_SPEC
 from .edition_review import decision_input, final_locations, review_packet
@@ -51,6 +52,7 @@ def independent(
     compact: bool = False,
     replay_sc97: bool = False,
     allow_reading_returns: bool = False,
+    allow_finding_returns: bool = False,
     standalone: dict[str, str] | None = None,
     feedback_placements: set[str] | None = None,
 ) -> Flow:
@@ -94,6 +96,7 @@ def independent(
             compact=compact,
             independent_passages=not replay_sc97,
             allow_reading_returns=allow_reading_returns,
+            allow_finding_returns=allow_finding_returns,
             standalone=standalone,
             feedback_placements=feedback_placements,
         )
@@ -120,19 +123,27 @@ def independent(
     if standalone:
         for key in standalone.keys() & votes.keys():
             votes[key]["wording_verdict"] = checked["decisions"][key]["verdict"]
-    if allow_reading_returns:
+    if allow_reading_returns or allow_finding_returns:
         for key, vote in checked["decisions"].items():
-            if (
-                key not in votes
-                or vote["verdict"] != "source_supported_revise_readings"
-            ):
+            if key not in votes:
                 continue
-            languages = vote["returned_languages"]
-            if len(languages) != len(set(languages)):
-                errors[key] = "Repeated language in a translation return."
-                del votes[key]
-            else:
-                votes[key]["returned_languages"] = languages
+            if vote["verdict"] == finding_revision.VERDICT:
+                places = vote["returned_fields"]
+                if len(places) != len(set(places)):
+                    errors[key] = "Repeated field in a finding return."
+                    del votes[key]
+                    continue
+                votes[key]["returned_fields"] = places
+                votes[key]["returned_languages"] = list(
+                    dict.fromkeys(p.split("/", 1)[0] for p in places)
+                )
+            elif vote["verdict"] == "source_supported_revise_readings":
+                languages = vote["returned_languages"]
+                if len(languages) != len(set(languages)):
+                    errors[key] = "Repeated language in a translation return."
+                    del votes[key]
+                else:
+                    votes[key]["returned_languages"] = languages
     return votes, errors
 
 
@@ -310,8 +321,13 @@ def review_passages(
                     **row,
                     "finding_readings": finding_readings(row, readings[row["unit_id"]]),
                 }
-        instruction += " Check each finding_readings entry in its named language. " + (
-            FIELD_REVIEW
+        instruction += (
+            " Check all finding_readings in their own languages. When the cited "
+            "evidence supports the finding and only specific fields need repair, "
+            "use source_supported_revise_fields and list each affected language/field. "
+            "This explicitly accepts the other available wording against all original "
+            "references. Return the entire finding if that judgment cannot be made. "
+            + FIELD_REVIEW
         )
     if sample.review_feedback_placement and not replay_sc97 and not corrected_only:
         # Content review can keep a supported account for a language-specific
@@ -351,6 +367,7 @@ def review_passages(
         instruction,
         replay_sc97=replay_sc97,
         allow_reading_returns=sample.review_localized_quotes and not replay_sc97,
+        allow_finding_returns=sample.review_localized_findings and not replay_sc97,
     )
     return (
         yield from review_after_content(
@@ -407,6 +424,9 @@ def review_after_content(
         for k, v in votes.items()
         if "returned_languages" in v
     }
+    finding_fields = {
+        key: v["returned_fields"] for key, v in votes.items() if "returned_fields" in v
+    }
     language_exclusions: dict[ReportLanguage, dict[str, str]] = {
         lang: {
             key: votes[key]["explanation"]
@@ -447,7 +467,9 @@ def review_after_content(
                 affected = returned_languages[key]
                 row["prior"] = {lang: readings[key][lang] for lang in affected}
                 row["source_credits"] = {
-                    lang: unit["source_credits"][lang] for lang in affected
+                    lang: unit["source_credits"][lang]
+                    for lang in affected
+                    if key not in finding_fields or lang in unit["source_credits"]
                 }
             repair_units.append(row)
         repair = edition(
@@ -467,23 +489,28 @@ def review_after_content(
                 "individual player's reported experience or impression. Do not present "
                 "an unverified estimate as a measured fact."
             )
-        if returned_languages:
+        if returned_languages.keys() - finding_fields.keys():
             instruction += " " + localized_quote_review.REWRITE_INSTRUCTION
             if sample.review_standalone_feedback:
                 instruction += localized_quote_review.STANDALONE_REWRITE
-        packet = wire(
-            instruction,
-            encoded(repair),
-            localized_quote_review.ScopedRevisions
-            if returned_languages
-            else FactorioRevisions,
-            22528,
-        )
+        if finding_fields:
+            instruction += (
+                " Use the corrected language map only for quotations. For a finding "
+                "whose decision lists returned_fields, supply corrections containing "
+                "one location and replacement wording for each listed field only. "
+                "Preserve the meaning, attribution and scope of the original evidence."
+            )
+            schema: type[Closed] = localized_quote_review.ScopedFindingRevisions
+        elif returned_languages:
+            schema = localized_quote_review.ScopedRevisions
+        else:
+            schema = FactorioRevisions
+        packet = wire(instruction, encoded(repair), schema, 22528)
         answer = yield from _ask(sample.start + 1, packet)
         revision_errors: dict[str, dict[str, str]] = {}
         if returned_languages:
             revised, revision_errors = localized_quote_review.edited_readings(
-                answer.value, repair, readings, returned_languages
+                answer.value, repair, readings, returned_languages, finding_fields
             )
             proof["revision_errors"] = revision_errors
         else:
@@ -526,18 +553,21 @@ def review_after_content(
                 and not replay_sc97
                 and isinstance(unit["draft"], dict)
             )
-            if finding:
+            if finding and key not in finding_fields:
                 # The shared return supplied no per-language acceptance. Each
                 # original stays withheld until that reading passes independently.
                 del excluded[key]
                 for lang in LOCALE:
                     language_exclusions[lang][key] = votes[key]["explanation"]
             elif key not in returned_languages:
+                if key in revision_errors:
+                    excluded[key] = next(iter(revision_errors[key].values()))
+                    continue
                 changed.append(
                     {**unit, "draft": revised[key], "source_credits": labels}
                 )
                 continue
-            affected_languages = LOCALE if finding else returned_languages[key]
+            affected_languages = returned_languages.get(key, LOCALE)
             for lang in affected_languages:
                 if issue := revision_errors.get(key, {}).get(lang):
                     language_exclusions[lang][key] = issue
@@ -566,19 +596,24 @@ def review_after_content(
                         == labels[lang]
                     ):
                         offered[check_id] = shorter
+                review_context: Row = {}
+                if finding or sample.review_localized_quotes:
+                    review_context = {
+                        "previous_reading": readings[key][lang],
+                        "requested_correction": votes[key]["explanation"],
+                    }
+                if key in finding_fields:
+                    review_context["returned_fields"] = [
+                        place
+                        for place in finding_fields[key]
+                        if place.startswith(lang + "/")
+                    ]
                 changed.append(
                     {
                         **unit,
                         "unit_id": check_id,
                         "original_unit_id": key,
-                        **(
-                            {
-                                "previous_reading": readings[key][lang],
-                                "requested_correction": votes[key]["explanation"],
-                            }
-                            if finding or sample.review_localized_quotes
-                            else {}
-                        ),
+                        **review_context,
                         "language": lang,
                         "draft": wording,
                         "source_credits": (
@@ -597,7 +632,10 @@ def review_after_content(
                 recheck = (
                     "Independently check each submitted wording against its own source."
                 )
-                if sample.review_localized_quotes:
+                if (
+                    sample.review_localized_quotes
+                    and returned_languages.keys() - finding_fields.keys()
+                ):
                     recheck = (
                         localized_quote_review.CLAUSE_INSTRUCTION
                         + " Check the correction against the source, previous reading "

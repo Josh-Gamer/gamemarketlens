@@ -5,11 +5,14 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     cohort_trial,
+    finding_revision,
+    localized_quote_review,
 )
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.core import Answer
@@ -153,3 +156,187 @@ def test_one_rereview_checks_each_language_and_keeps_other_valid_decisions() -> 
         else:
             assert body[finding]["draft"] == old[lang] | {"rationale": revised[lang]}
             assert body[finding]["support"] == [ref]
+
+
+@pytest.mark.parametrize("recheck", ["accept_supported", "revise_overstatement"])
+def test_return_one_rationale_preserves_other_languages_and_fields(
+    recheck: str,
+) -> None:
+    original = JointReportExport.model_validate_json(
+        (Path(__file__).parents[3] / "frontend/src/test/joint-root.json").read_bytes()
+    )
+    sample = replace(cohort_manifest.OPENTTD, review_localized_findings=True)
+    key, ref = "f-origin", "source"
+    fields = {
+        "en": {"text": "One player's account.", "rationale": "The authority declined."},
+        "zh-CN": {"text": "一位玩家的经历。", "rationale": "交通机构拒绝了。"},
+        "zh-TW": {"text": "一位玩家的經歷。", "rationale": "村民拒絕了。"},
+    }
+    unit = dict(
+        unit_id=key,
+        section="player_feedback_themes",
+        classification="interpretation",
+        draft=fields["en"],
+        support=[ref],
+        contrary=[],
+        source_credits={},
+    )
+    editions: Row = {}
+    flow = cohort_trial.review_passages(
+        sample,
+        original,
+        "a" * 64,
+        {key: unit},
+        {key: fields.copy()},
+        {lang: {} for lang in LOCALE},
+        {ref: {"statement": "The local authority declined."}},
+        editions,
+    )
+    step = next(flow)
+    accept = {
+        "verdict": "accept_supported",
+        "x": "Checked against the original.",
+        "e": [ref],
+    }
+    returned = accept | {
+        "verdict": finding_revision.VERDICT,
+        "x": "Only the Traditional rationale misidentifies the actor.",
+        "returned_fields": ["zh-TW/rationale"],
+    }
+
+    def answer(value: Row) -> Answer:
+        return Answer(
+            step.packet.fingerprint,
+            "resp_fixture",
+            {
+                "edition_sha256": json.loads(step.packet.wire["input"])[
+                    "edition_sha256"
+                ],
+                **value,
+            },
+        )
+
+    for invalid in ("zh-TW/priority", "zh-TW/private", "unknown/text"):
+        with pytest.raises(ValidationError):
+            step.packet.validate(
+                answer(
+                    {"decisions": {key: returned | {"returned_fields": [invalid]}}}
+                ).value
+            )
+    step = flow.send(answer({"decisions": {key: returned}}))
+    assert step.ordinal == sample.start + 1
+    (row,) = json.loads(step.packet.wire["input"])["units"]
+    assert row["prior"] == {"zh-TW": fields["zh-TW"]}
+    assert row["decision"]["returned_fields"] == ["zh-TW/rationale"]
+    wording = "交通機構拒絕了。"
+    step = flow.send(
+        answer(
+            {
+                "items": [
+                    {
+                        "unit_id": key,
+                        "corrections": [
+                            {"location": "zh-TW/rationale", "wording": wording},
+                            {
+                                "location": "en/text",
+                                "wording": "An unrequested English edit.",
+                            },
+                        ],
+                    }
+                ]
+            }
+        )
+    )
+    assert step.ordinal == sample.start + 2
+    (row,) = json.loads(step.packet.wire["input"])["units"]
+    updated = fields["zh-TW"] | {"rationale": wording}
+    assert row["unit_id"] == f"{key}/zh-TW"
+    assert row["returned_fields"] == ["zh-TW/rationale"]
+    assert row["draft"] == updated and row["previous_reading"] == fields["zh-TW"]
+    assert row["support"] == [ref]
+    step = flow.send(
+        answer({"decisions": {row["unit_id"]: accept | {"verdict": recheck}}})
+    )
+    expected = fields | {"zh-TW": updated}
+    finals = []
+    while True:
+        lang = tuple(LOCALE)[step.ordinal - sample.start - 3]
+        finals.append(lang)
+        (row,) = json.loads(step.packet.wire["input"])["units"]
+        assert row["unit_id"] == key and row["draft"] == expected[lang]
+        try:
+            step = flow.send(answer({"decisions": {key: accept}}))
+        except StopIteration as done:
+            editions, proof = done.value
+            break
+    assert finals == (
+        list(LOCALE) if recheck == "accept_supported" else ["en", "zh-CN"]
+    )
+    assert "en" in proof["revision_errors"][key]
+    for lang in LOCALE:
+        body = editions["candidate"][lang]
+        if lang == "zh-TW" and recheck != "accept_supported":
+            assert key not in body
+        else:
+            assert body[key]["draft"] == expected[lang] and body[key]["support"] == [
+                ref
+            ]
+
+
+@pytest.mark.parametrize("wrong_shape", [False, True])
+def test_quote_and_finding_share_one_revision_without_crossing_scopes(
+    wrong_shape: bool,
+) -> None:
+    finding = {lang: {"rationale": "Original reason."} for lang in LOCALE}
+    quote = {"en": "Original", "zh-CN": "原译", "zh-TW": "原譯"}
+    request = {
+        "units": [{"unit_id": "q"}, {"unit_id": "f"}],
+        "edition_sha256": "a" * 64,
+    }
+    corrections: Row = {
+        "corrections": [{"location": "en/rationale", "wording": "Revised."}]
+    }
+    translations = {"corrected": {"en": None, "zh-CN": None, "zh-TW": "修正譯文"}}
+    revised, errors = localized_quote_review.edited_readings(
+        {
+            "edition_sha256": request["edition_sha256"],
+            "items": [
+                {"unit_id": "q", **translations},
+                {"unit_id": "f", **(translations if wrong_shape else corrections)},
+            ],
+        },
+        request,
+        {"q": quote, "f": finding},
+        {"q": ["zh-TW"], "f": ["en"]},
+        {"f": ["en/rationale"]},
+    )
+    assert revised["q"] == quote | {"zh-TW": "修正譯文"}
+    if wrong_shape:
+        assert revised["f"] == finding and set(errors["f"]) == {"en"}
+    else:
+        assert revised["f"] == finding | {"en": {"rationale": "Revised."}}
+        assert not errors
+
+
+def test_finding_patch_requires_each_returned_wording_once() -> None:
+    old = {
+        "zh-CN": {"text": "旧", "rationale": "旧依据"},
+        "zh-TW": {"rationale": "舊依據"},
+    }
+    places = ["zh-CN/text", "zh-CN/rationale", "zh-TW/rationale"]
+    change = {"location": "zh-CN/text", "wording": "新"}
+    for submitted in ([], [change, change], [change], [change | {"wording": "旧"}]):
+        update = finding_revision.FindingEdit.model_validate(
+            {
+                "unit_id": "f",
+                "corrections": [
+                    *submitted,
+                    {"location": "zh-TW/rationale", "wording": "新依據"},
+                ],
+            }
+        )
+        reviewed, errors = finding_revision.corrected_readings(old, places, update)
+        assert set(errors) == {"zh-CN"}
+        assert reviewed["zh-CN"] == old["zh-CN"] and reviewed["zh-TW"] == {
+            "rationale": "新依據"
+        }

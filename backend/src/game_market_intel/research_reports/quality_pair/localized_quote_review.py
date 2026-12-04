@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, create_model
 
 from ..joint_report import JointReportExport
+from . import finding_revision
 from .content import Closed, Row
 from .core import encoded
 from .followup_review import _Closed
@@ -173,11 +174,23 @@ class ScopedRevisions(Closed):
     items: list[ItemEdit | QuoteEdit] = Field(min_length=1, max_length=51)
 
 
+class ScopedFindingRevisions(Closed):
+    edition_sha256: str
+    items: list[ItemEdit | QuoteEdit | finding_revision.FindingEdit] = Field(
+        min_length=1, max_length=51
+    )
+
+
 def edited_readings(
-    reply: Row, request: Row, previous: Row, returned: Row
+    reply: Row,
+    request: Row,
+    previous: Row,
+    returned: Row,
+    finding_fields: Row | None = None,
 ) -> tuple[Row, dict[str, dict[str, str]]]:
     """Keep each identifiable, in-scope edit and account for rejected wording."""
-    response = ScopedRevisions.model_validate_json(encoded(reply))
+    schema = ScopedFindingRevisions if finding_fields else ScopedRevisions
+    response = schema.model_validate_json(encoded(reply))
     rows = {u["unit_id"]: u for u in request["units"]}
     if (
         response.edition_sha256 != request["edition_sha256"]
@@ -189,9 +202,28 @@ def edited_readings(
     errors: dict[str, dict[str, str]] = {}
     for item in response.items:
         key = item.unit_id
+        if finding_fields and key in finding_fields:
+            if isinstance(item, finding_revision.FindingEdit):
+                revised[key], issues = finding_revision.corrected_readings(
+                    previous[key], finding_fields[key], item
+                )
+                if issues:
+                    errors[key] = issues
+            else:
+                revised[key] = previous[key].copy()
+                errors[key] = dict.fromkeys(
+                    returned[key], "Expected edits to the returned fields."
+                )
+            continue
         if key not in returned:
             if not isinstance(item, ItemEdit):
-                raise ValueError("A whole-source revision needs its field edits.")
+                if not finding_fields:
+                    raise ValueError("A whole-source revision needs its field edits.")
+                revised[key] = previous[key].copy()
+                errors[key] = dict.fromkeys(
+                    previous[key], "Expected the original field edit format."
+                )
+                continue
             single = {**request, "units": [rows[key]]}
             patch = Revisions(edition_sha256=response.edition_sha256, items=[item])
             revised.update(_edited_readings(patch, single, previous))
