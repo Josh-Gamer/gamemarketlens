@@ -6934,7 +6934,40 @@ Traditional Chinese also reviews the Steam save-file wording at its two
 previous positions. The other 76 decisions retain their original receipts.
 The three-hour grant covers three calls at up to USD 0.242788 each and three
 corrected Web and PDF pairs. Admission, fee settlement and receipt-bound
-download have passed isolated PostgreSQL tests. Hosted results are pending.
+download passed isolated PostgreSQL tests. On December 4, C's three finals
+settled once each. The independent account and site ledger reads both showed
+USD 0.002009025 of actual charges and zero remaining study reservations.
+
+| Language | Dispatch to settlement | Actual USD | Cited airport interpretation | Duplicate groups with one cited location | Distinct player comments |
+| --- | ---: | ---: | --- | ---: | ---: |
+| English | 9.938 s | 0.000389175 | Player feedback themes, PDF page 7 | 7/7 | 6/6 |
+| Simplified Chinese | 38.671 s | 0.000518675 | Player feedback themes, PDF page 6 | 7/7 | 6/6 |
+| Traditional Chinese | 20.043 s | 0.001101175 | Player feedback themes, PDF page 6 | 6/7 | 5/6 |
+
+Each Web edition matched the version of its downloaded PDF. The original
+Steam comments behind the interpretation were reachable from all three
+editions and supported the corrected attribution. Across the three languages,
+59 unaffected paragraphs and their 74 citations matched their previous
+wording and destinations. These are targeted follow-up results. The earlier
+first editions remain recorded above.
+
+The Traditional Chinese final returned both placements of the save-file
+comment. In the feedback chapter it judged the proposed opening about
+playing the Steam version more specific than the original. In the pain
+points chapter it also objected to the placement. These reasons matched
+the provider's original decisions after normal decoding. The released
+edition contains neither passage, so this group lost supported information.
+A narrower reading in Player feedback themes preserves three ordered source
+clauses about the missing save, the wiki description and Steam's storage
+location. Offline replay preserved the credit and citation, rejected an
+unrelated reference and withheld the text on a negative decision. This
+narrower reading has no hosted review or published edition.
+
+The [three-game first-pass comparison](#three-game-first-pass-comparison)
+records all nine original language results. The later Factorio media checks
+and Stardew Valley comment checks repaired specific passages. They do not
+supply fresh first editions for the two games that did not run under SC106.
+Five stages remain the production default.
 
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select
