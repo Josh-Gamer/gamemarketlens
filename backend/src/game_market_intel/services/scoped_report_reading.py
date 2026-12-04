@@ -19,6 +19,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     remaining_passages,
+    save_feedback_final,
 )
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
@@ -52,11 +53,16 @@ def rebuild_pair(
     wording: dict[str, str] | None = None,
 ) -> tuple[bytes, StudyReading, StudyReading, datetime]:
     authorize()
+    narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     successor = (
-        ordinal in remaining_passages.FINALS or ordinal in attribution_finals.FINALS
+        narrowed
+        or ordinal in remaining_passages.FINALS
+        or ordinal in attribution_finals.FINALS
     )
     final = (
-        attribution_finals.FINALS.get(ordinal)
+        save_feedback_final.FINAL
+        if narrowed
+        else attribution_finals.FINALS.get(ordinal)
         or remaining_passages.FINALS.get(ordinal)
         or scope.BY_ORDINAL[ordinal]
     )
@@ -117,10 +123,14 @@ def rebuild_pair(
             raise ValueError("Corrected ballot did not finish.")
     finally:
         flow.close()
+    if narrowed and set(result["review"]["retained"]) != {save_feedback_final.KEY}:
+        raise ValueError("The narrowed feedback was not accepted for publication.")
     editions, proof = corrected_edition(final, material, result["review"])
     root = canonical_sha256(
         [
-            attribution_finals.ROOT
+            save_feedback_final.ROOT
+            if narrowed
+            else attribution_finals.ROOT
             if ordinal in attribution_finals.FINALS
             else remaining_passages.ROOT
             if successor

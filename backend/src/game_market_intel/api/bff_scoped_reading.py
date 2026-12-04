@@ -58,15 +58,19 @@ def deliver(
         attribution_finals,
         first_edition_manifest,
         remaining_passages,
+        save_feedback_final,
     )
     from game_market_intel.services import first_edition_reading
 
+    narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     fresh = ordinal in first_edition_manifest.FINALS
     if fresh:
         node = study.node_for(ordinal)
     else:
         final = (
-            attribution_finals.FINALS.get(ordinal)
+            save_feedback_final.FINAL
+            if narrowed
+            else attribution_finals.FINALS.get(ordinal)
             or remaining_passages.FINALS.get(ordinal)
             or scope.BY_ORDINAL[ordinal]
         )
@@ -74,7 +78,9 @@ def deliver(
     if (
         node.language != language
         or (
-            ordinal in remaining_passages.FINALS or ordinal in attribution_finals.FINALS
+            narrowed
+            or ordinal in remaining_passages.FINALS
+            or ordinal in attribution_finals.FINALS
         )
         and arm != "candidate"
     ):
@@ -107,7 +113,7 @@ def deliver(
 
     def load() -> Pair:
         with cast(OpenAI, study.client_factory()) as client:
-            if ordinal in attribution_finals.FINALS:
+            if narrowed or ordinal in attribution_finals.FINALS:
                 return rebuild_pair(
                     study,
                     owner,

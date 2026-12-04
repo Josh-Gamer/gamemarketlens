@@ -18,6 +18,17 @@ const review = {
 const settled = { operation, ordinal: 114, state: "settled", provider_status: "completed",
   actual_nano_usd: 32000, response_sha256: hash, request_sha256: hash, parsed_sha256: hash, verdict: "usable", next_ordinal: null, review };
 
+it("reads one save-feedback decision and requires an explicit retention outcome", () => {
+  const scoped = { ...settled, ordinal: 154, operation: "563e5d55-ecf0-54dd-83dd-690981f574fa",
+    feedback_retained: false, feedback_reason: "missing_qualification", review: { old_final: 150,
+      old_response_sha256: "c18e2ccb38d71d5c5d581550e6c24f669285b6746e562761bd114b4b67001bc5",
+      untouched_count: 26, untouched_sha256: hash, decisions_sha256: hash } };
+  expect(followupOutcome(scoped)).toBe(true);
+  expect(followupOutcome({ ...scoped, feedback_retained: true, feedback_reason: "supported" })).toBe(true);
+  expect(followupOutcome({ ...scoped, feedback_retained: undefined })).toBe(false);
+  expect(followupOutcome({ ...scoped, review: { ...scoped.review, old_final: 132 } })).toBe(false);
+});
+
 describe("the four scoped language finals", () => {
   it("binds the no-charge preview and each paid result to its own operation", () => {
     const preview = { operation, ordinal: 118, state: "prepared", request_sha256: hash,

@@ -5,6 +5,7 @@ from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     passage_vote,
     remaining_passages,
+    save_feedback_final,
 )
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
@@ -25,7 +26,9 @@ def corrected_edition(
     selected = material["selected"]
     number = final.node.ordinal
     targets = (
-        set(attribution_finals.targets(number))
+        {save_feedback_final.KEY}
+        if number == save_feedback_final.FINAL.node.ordinal
+        else set(attribution_finals.targets(number))
         if number in attribution_finals.FINALS
         else set(
             remaining_passages.TARGETS.get(

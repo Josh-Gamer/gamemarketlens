@@ -16,6 +16,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     remaining_passages,
+    save_feedback_final,
     saved_game_credit,
 )
 from game_market_intel.research_reports.quality_pair import (
@@ -49,6 +50,7 @@ class ScopedFinalStudy(PairedReportStudy):
             *scope.FINALS,
             *remaining_passages.FINALS.values(),
             *attribution_finals.FINALS.values(),
+            save_feedback_final.FINAL,
         )
     )
     followup = True
@@ -78,6 +80,12 @@ class ScopedFinalStudy(PairedReportStudy):
         successor: scope.Final | None = None,
         preview_remaining: bool = False,
     ) -> Flow:
+        if ordinal == save_feedback_final.FINAL.node.ordinal:
+            from .save_feedback_study import review_feedback
+
+            return review_feedback(
+                self, owner, deadline, lookup, authorize, reading_material
+            )
         if ordinal in remaining_passages.FINALS:
             return self.remaining_flow(
                 owner,
@@ -339,8 +347,11 @@ def run_scoped(
     preview: bool,
     wording: dict[str, str] | None = None,
 ) -> ReportData:
+    narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     final = (
-        attribution_finals.FINALS.get(ordinal)
+        save_feedback_final.FINAL
+        if narrowed
+        else attribution_finals.FINALS.get(ordinal)
         or remaining_passages.FINALS.get(ordinal)
         or scope.BY_ORDINAL.get(ordinal)
     )
@@ -357,10 +368,12 @@ def run_scoped(
     refs = (
         {
             ref.removeprefix("e-0-")
-            for bound in attribution_finals.targets(ordinal).values()
+            for bound in attribution_finals.targets(
+                150 if narrowed else ordinal
+            ).values()
             for ref in bound
         }
-        if ordinal in attribution_finals.FINALS
+        if ordinal in attribution_finals.FINALS or narrowed
         else {ref for ref, _ in targets.values()}
     )
     original: JointReportExport | None = None
@@ -370,7 +383,12 @@ def run_scoped(
         authorize()
         now = datetime.now(UTC)
         with study.factory(owner) as tx:
-            history = tx.paired_followup.history(study.node_for(final.previous))
+            parent = (
+                save_feedback_final.PARENT.node
+                if narrowed
+                else study.node_for(final.previous)
+            )
+            history = tx.paired_followup.history(parent)
             rid = history.report_id
             if (
                 history.owner != owner
@@ -435,11 +453,14 @@ def run_scoped(
                     raise ValueError("Different preview operation.")
                 return {
                     "state": "prepared",
-                    "ordinal": ordinal
-                    + (3 if ordinal in attribution_finals.FINALS else 4),
+                    "ordinal": save_feedback_final.PREVIEW
+                    if narrowed
+                    else ordinal + (3 if ordinal in attribution_finals.FINALS else 4),
                     "operation": str(final.node.operation),
                     "request_sha256": step.packet.fingerprint,
-                    "parent_sha256": attribution_finals.ROOT
+                    "parent_sha256": save_feedback_final.ROOT
+                    if narrowed
+                    else attribution_finals.ROOT
                     if ordinal in attribution_finals.FINALS
                     else remaining_passages.ROOT
                     if ordinal in remaining_passages.FINALS
@@ -448,8 +469,12 @@ def run_scoped(
             finally:
                 flow.close()
     result = service._run(owner, ordinal, ticket, guard, {})
-    if ordinal in attribution_finals.FINALS and "review" in result:
+    if (ordinal in attribution_finals.FINALS or narrowed) and "review" in result:
         review = result["review"]
+        if narrowed:
+            feedback = save_feedback_final.KEY
+            result["feedback_retained"] = feedback in review["retained"]
+            result["feedback_reason"] = review["decisions"][feedback]["reason"]
         result["review"] = {
             k: review[k]
             for k in (

@@ -307,6 +307,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v105-remaining-language-finals",
                 "gml-security-v106-first-editions",
                 "gml-security-v107-attribution-finals",
+                "gml-security-v108-save-feedback-final",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

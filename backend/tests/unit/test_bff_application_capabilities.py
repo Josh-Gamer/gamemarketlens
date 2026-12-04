@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 121
+    assert len(profiles) == 122
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -61,6 +61,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     finals_profile = "gml-security-v105-remaining-language-finals"
     first_editions = "gml-security-v106-first-editions"
     attribution = "gml-security-v107-attribution-finals"
+    save_feedback = "gml-security-v108-save-feedback-final"
+    assert application_capabilities(save_feedback) == (
+        application_capabilities(attribution) | {"save_feedback"}
+    )
     assert application_capabilities(attribution) == application_capabilities(
         first_editions
     ) | {"attribution_finals"}
@@ -244,6 +248,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         finals_profile,
         first_editions,
         attribution,
+        save_feedback,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -291,6 +296,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 finals_profile,
                 first_editions,
                 attribution,
+                save_feedback,
             }
         )
         assert ("valley_quotes" in selected) == (
@@ -303,25 +309,46 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 finals_profile,
                 first_editions,
                 attribution,
+                save_feedback,
             }
         )
         assert ("returned_quotes" in selected) == (
             profile
-            in {returned, scoped, reading, finals_profile, first_editions, attribution}
+            in {
+                returned,
+                scoped,
+                reading,
+                finals_profile,
+                first_editions,
+                attribution,
+                save_feedback,
+            }
         )
         assert ("scoped_finals" in selected) == (
-            profile in {scoped, reading, finals_profile, first_editions, attribution}
+            profile
+            in {
+                scoped,
+                reading,
+                finals_profile,
+                first_editions,
+                attribution,
+                save_feedback,
+            }
         )
         assert ("scoped_reading" in selected) == (
-            profile in {reading, finals_profile, first_editions, attribution}
+            profile
+            in {reading, finals_profile, first_editions, attribution, save_feedback}
         )
         assert ("remaining_finals" in selected) == (
-            profile in {finals_profile, first_editions, attribution}
+            profile in {finals_profile, first_editions, attribution, save_feedback}
         )
         assert ("first_editions" in selected) == (
-            profile in {first_editions, attribution}
+            profile in {first_editions, attribution, save_feedback}
         )
-        assert ("attribution_finals" in selected) == (profile == attribution)
+        assert ("attribution_finals" in selected) == (
+            profile in {attribution, save_feedback}
+        )
+        assert ("save_feedback" in selected) == (profile == save_feedback)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

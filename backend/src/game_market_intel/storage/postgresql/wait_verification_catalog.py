@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v107-attribution-finals":
+    if profile == "gml-security-v108-save-feedback-final":
+        from game_market_intel.storage.postgresql import save_feedback_catalog
+
+        save_feedback_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v107-attribution-finals":
         from game_market_intel.storage.postgresql import attribution_finals_catalog
 
         attribution_finals_catalog.admit_catalog(connection)

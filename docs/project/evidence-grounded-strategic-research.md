@@ -6902,8 +6902,9 @@ Both five-stage Chinese rationales and their six-stage counterparts attributed
 the request to residents. The English five-stage rationale did so too. English
 final review returned the rationale and the whole six-stage interpretation
 was excluded. The Traditional translation of a second comment made the save
-file sound like the item obtained on Steam. The original describes a player
-who cannot find their Steam-version save.
+file sound like the item obtained on Steam. The player mentions obtaining
+something on Steam and being unable to locate the save. The opening leaves
+the object of “obtained” implicit.
 
 The common ballot included localized wording for eight Steam quotation
 passages, including all three readings of the save-file comment. Its five
@@ -6961,7 +6962,13 @@ A narrower reading in Player feedback themes preserves three ordered source
 clauses about the missing save, the wiki description and Steam's storage
 location. Offline replay preserved the credit and citation, rejected an
 unrelated reference and withheld the text on a negative decision. This
-narrower reading has no hosted review or published edition.
+narrower reading awaits one authorized independent Traditional Chinese final.
+The SC108 candidate binds that ballot to the closed case 150, the saved
+original, the three checked clauses and their Steam citation. Its three-hour
+window allows a single reservation of at most USD 0.242788. If the ballot
+accepts the wording, C can check one revised Web edition and one PDF within
+the same deadline. A returned passage closes this comparison with the reason
+recorded. The original first-edition and follow-up receipts remain available.
 
 The [three-game first-pass comparison](#three-game-first-pass-comparison)
 records all nine original language results. The later Factorio media checks

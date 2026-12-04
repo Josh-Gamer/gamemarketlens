@@ -22,11 +22,13 @@ class ComparisonCache:
             attribution_finals,
             first_edition_manifest,
             remaining_passages,
+            save_feedback_final,
         )
 
         self.locks = {
             n: Lock()
             for n in (
+                save_feedback_final.FINAL.node.ordinal,
                 *attribution_finals.FINALS,
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
@@ -39,7 +41,9 @@ class ComparisonCache:
             for n in self.locks
             for arm in (
                 ("candidate",)
-                if n in remaining_passages.FINALS or n in attribution_finals.FINALS
+                if n == save_feedback_final.FINAL.node.ordinal
+                or n in remaining_passages.FINALS
+                or n in attribution_finals.FINALS
                 else ("baseline", "candidate")
             )
         }

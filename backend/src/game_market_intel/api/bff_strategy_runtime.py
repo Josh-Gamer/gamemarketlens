@@ -55,6 +55,7 @@ class BffStrategyRuntime:
     remaining_finals: bool = False
     first_editions: bool = False
     attribution_finals: bool = False
+    save_feedback: bool = False
 
     def execute(
         self,

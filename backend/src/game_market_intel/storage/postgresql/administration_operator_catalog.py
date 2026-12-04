@@ -145,6 +145,7 @@ def admit_operator_administration_catalog(
     remaining_finals: bool = False,
     first_editions: bool = False,
     attribution_finals: bool = False,
+    save_feedback: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -230,12 +231,18 @@ def admit_operator_administration_catalog(
                 remaining_finals,
                 first_editions,
                 attribution_finals,
+                save_feedback,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if attribution_finals:
+    if save_feedback:
+        from game_market_intel.storage.postgresql import save_feedback_catalog
+
+        catalog = save_feedback_catalog
+        expected = save_feedback_catalog.FULL_SHA256
+    elif attribution_finals:
         from game_market_intel.storage.postgresql import attribution_finals_catalog
 
         catalog = attribution_finals_catalog

@@ -26,6 +26,7 @@ class Parent(BaseModel):
         Annotated[int, Field(ge=1, le=122)]
         | Annotated[int, Field(ge=127, le=144)]
         | Annotated[int, Field(ge=148, le=150)]
+        | Literal[154]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -158,10 +159,10 @@ class FollowupLedger(PairedReportLedger):
             "finish",
         ):
             raise ValueError("Invalid reading claim.")
-        if 148 <= node.ordinal <= 150:
+        if 148 <= node.ordinal <= 150 or node.ordinal == 154:
             if arm != "candidate":
                 raise ValueError("Only the corrected reading is available.")
-            mode = "attribution_read"
+            mode = "save_feedback_read" if node.ordinal == 154 else "attribution_read"
         elif node.ordinal in first_edition_manifest.FINALS:
             mode = "first_edition_read"
         elif 119 <= node.ordinal <= 122:
@@ -232,6 +233,7 @@ class FollowupLedger(PairedReportLedger):
             or 110 <= node.ordinal <= 114
             or 119 <= node.ordinal <= 122
             or 148 <= node.ordinal <= 150
+            or node.ordinal == 154
             or node in first_edition_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)

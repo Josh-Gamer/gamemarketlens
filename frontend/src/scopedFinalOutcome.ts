@@ -8,6 +8,8 @@ const cases = [
   ["ea144922-aefe-560a-8937-985dc031b195", 78, "c700950028112106296bf57ed607f30b406e19fa420138e0cdf422010487a9d9"],
 ] as const;
 const attributionManifest = "9bcddbcbc5eb3c32ea21f5ca0424d9f3d46d31d85b9353a9de50623fea589add";
+const saveManifest = "d93318f99718fdaff3d1ee229c0a8d7841bacdc9eebd70f2ab519c571351bd9b";
+const saveFinal = [["563e5d55-ecf0-54dd-83dd-690981f574fa", 150, "c18e2ccb38d71d5c5d581550e6c24f669285b6746e562761bd114b4b67001bc5"]] as const;
 const attributions = [
   ["2d0be5db-c691-5056-880a-e3c5fecba353", 130, "2977ec8f3c771bf6b0a0952f9da70065c82f55533cbd5197652b270a89e83a5d"],
   ["650cc201-9c4e-5a07-a70c-39164f0076d3", 131, "fed2a738590c69eb1be9b950a2305dd1784b7f70cae450b1f9ca9f5c5dda7cf8"],
@@ -40,6 +42,8 @@ const airport: typeof critics = {
   "claim-9a45a6facd06": ["fact-3703283a7ca6", "player_feedback_themes", "Steam"],
   "claim-31891e7c7d91": ["fact-3703283a7ca6", "strengths", "Steam"],
 };
+const feedbackReasons = ["wrong_subject", "outside_section", "unsupported", "overstatement",
+  "conflicting_fields", "missing_qualification", "unavailable_evidence"];
 const digest = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
 const wording = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 16_384;
 const matchesRef = (v: unknown, ref: string) => Array.isArray(v) && v.length === 1 && v[0] === ref;
@@ -83,16 +87,18 @@ function checkedReview(value: unknown, index: number, successor: boolean) {
 }
 
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
+  const save = ordinal === 154 || ordinal === 155;
   const attribution = ordinal >= 148;
   const successor = ordinal >= 119;
-  const first = attribution ? 148 : successor ? 119 : 111, count = attribution ? 3 : 4;
+  const first = save ? 154 : attribution ? 148 : successor ? 119 : 111;
+  const count = save ? 1 : attribution ? 3 : 4;
   const preview = ordinal >= first + count;
   const index = ordinal - first - (preview ? count : 0);
-  const records = attribution ? attributions : successor ? remaining : cases;
+  const records = save ? saveFinal : attribution ? attributions : successor ? remaining : cases;
   if (!Number.isInteger(index) || index < 0 || index >= records.length || value.operation !== records[index][0]) return false;
   const core = ["state", "ordinal", "operation"];
   if (preview) return keys(value, [...core, "request_sha256", "parent_sha256"]) && value.state === "prepared" &&
-    digest(value.request_sha256) && value.parent_sha256 === (attribution ? attributionManifest : successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
+    digest(value.request_sha256) && value.parent_sha256 === (save ? saveManifest : attribution ? attributionManifest : successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
   if (value.state === "closed") return keys(value, core);
   const request = [...core, "request_sha256"];
   if (!digest(value.request_sha256)) return false;
@@ -111,5 +117,7 @@ export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: numb
     digest(value.parsed_sha256) && typeof value.actual_nano_usd === "number" && Number.isSafeInteger(value.actual_nano_usd) &&
     value.actual_nano_usd >= 0 && value.actual_nano_usd <= 242_788_000 &&
     (value.verdict === "invalid" ? keys(value, settled) :
-      value.verdict === "usable" && keys(value, [...settled, "review"]) && matchesReview);
+      value.verdict === "usable" && keys(value, [...settled, "review", ...(save ? ["feedback_retained", "feedback_reason"] : [])]) &&
+      (!save || (value.feedback_retained === true && value.feedback_reason === "supported") ||
+        (value.feedback_retained === false && feedbackReasons.includes(String(value.feedback_reason)))) && matchesReview);
 }

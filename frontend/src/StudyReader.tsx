@@ -109,6 +109,7 @@ const attributionPairs = [
   { ordinal: "148", title: "OpenTTD", language: "en", report: "report-cb609f31f15f" },
   { ordinal: "149", title: "OpenTTD", language: "zh-CN", report: "report-cb609f31f15f" },
   { ordinal: "150", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
+  { ordinal: "154", title: "OpenTTD · 存檔回饋", language: "zh-TW", report: "report-cb609f31f15f" },
 ] as const;
 export const wordingLabel = {
   en: "Approved wording (one correction per line)",

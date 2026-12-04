@@ -1061,6 +1061,7 @@ class BffApplicationResources:
                     remaining_finals="remaining_finals" in capabilities,
                     first_editions="first_editions" in capabilities,
                     attribution_finals="attribution_finals" in capabilities,
+                    save_feedback="save_feedback" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

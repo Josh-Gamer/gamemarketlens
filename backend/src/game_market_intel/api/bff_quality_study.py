@@ -27,7 +27,10 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
-from game_market_intel.research_reports.quality_pair import attribution_finals
+from game_market_intel.research_reports.quality_pair import (
+    attribution_finals,
+    save_feedback_final,
+)
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
@@ -35,7 +38,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
-        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-3])$"
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-5])$"
     )
     wording: str | None = Field(default=None, min_length=1, max_length=512)
     experiment: Literal["paired", "followup"] | None = None
@@ -70,6 +73,12 @@ class QuoteCommand(QuoteConfirmation):
     ] = Field(min_length=3, max_length=3)
 
 
+def _wording(ordinal: int, text: str) -> dict[str, str]:
+    if ordinal in (save_feedback_final.FINAL.node.ordinal, save_feedback_final.PREVIEW):
+        return save_feedback_final.approved_wording(text)
+    return attribution_finals.approved_wording(ordinal, text)
+
+
 async def _study_command(
     request: Request, length: int | None
 ) -> ReadingCommand | StudyCommand:
@@ -99,7 +108,7 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 153)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 155)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
@@ -121,6 +130,7 @@ async def _study_command(
                     "151",
                     "152",
                     "153",
+                    "155",
                 }
                 and command.confirmation
             ):
@@ -130,9 +140,7 @@ async def _study_command(
         ):
             raise common.RejectedRequest()
         if "wording" in command.model_fields_set:
-            attribution_finals.approved_wording(
-                int(command.ordinal or 0), command.wording or ""
-            )
+            _wording(int(command.ordinal or 0), command.wording or "")
     except ValueError:
         raise common.RejectedRequest() from None
 
@@ -230,6 +238,7 @@ async def quality_study_request(
                     or (int(command.ordinal) >= 119 and not strategy.remaining_finals)
                     or (int(command.ordinal) >= 127 and not strategy.first_editions)
                     or (int(command.ordinal) >= 148 and not strategy.attribution_finals)
+                    or (int(command.ordinal) >= 154 and not strategy.save_feedback)
                 ):
                     raise common.RejectedRequest()
                 return bff_scoped_reading.deliver(
@@ -245,9 +254,7 @@ async def quality_study_request(
                     command.edition_sha256,
                     authorize,
                     min(context.idle_expires_at, context.absolute_expires_at),
-                    attribution_finals.approved_wording(
-                        int(command.ordinal), command.wording
-                    )
+                    _wording(int(command.ordinal), command.wording)
                     if command.wording
                     else None,
                 )
@@ -331,6 +338,7 @@ async def quality_study_request(
                 or (int(command.ordinal) >= 119 and not strategy.remaining_finals)
                 or (int(command.ordinal) >= 127 and not strategy.first_editions)
                 or (int(command.ordinal) >= 148 and not strategy.attribution_finals)
+                or (int(command.ordinal) >= 154 and not strategy.save_feedback)
             ):
                 return safe_report_error(403, "forbidden")
             service = (
@@ -353,13 +361,14 @@ async def quality_study_request(
                 result = run_scoped(
                     service,
                     context.user_id,
-                    attribution_finals.PREVIEWS.get(ordinal, ordinal),
+                    save_feedback_final.FINAL.node.ordinal
+                    if ordinal == save_feedback_final.PREVIEW
+                    else attribution_finals.PREVIEWS.get(ordinal, ordinal),
                     ticket,
                     authorize,
-                    preview=ordinal in attribution_finals.PREVIEWS,
-                    wording=attribution_finals.approved_wording(
-                        ordinal, command.wording
-                    ),
+                    preview=ordinal == save_feedback_final.PREVIEW
+                    or ordinal in attribution_finals.PREVIEWS,
+                    wording=_wording(ordinal, command.wording),
                 )
             else:
                 result = service.run(context.user_id, ordinal, ticket, authorize)
