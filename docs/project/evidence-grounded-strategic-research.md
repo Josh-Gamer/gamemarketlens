@@ -6883,8 +6883,43 @@ In isolated PostgreSQL, 16 simulated calls exercised the optional revision
 and direct-to-final paths across the three games. Each settlement posted once,
 all holds cleared, and the ledger recorded a Web claim and PDF receipt for
 both arms in each language. Rollback and committed readback covered 128 tables
-and preserved the seeded historical charges and download receipts. Hosted
-first-edition quality under the revised rule awaits this comparison.
+and preserved the seeded historical charges and download receipts.
+
+The hosted batch closed after OpenTTD. C received six Web editions and six
+matching PDF files. In each six-stage language, all seven groups of repeated
+content had one surviving cited passage. The content review had already
+returned the detailed GOG offer in the executive summary for its placement.
+The dated offer remained in Pricing and promotions with its original citation.
+All six individual player accounts remained readable. Four operations settled
+for USD 0.016166325 with no remaining hold. Relative to the five-stage review,
+the increment was USD 0.013665525 and 238.346152 seconds summed across
+dispatch-to-settlement intervals. End-user waiting time was not measured.
+Factorio and Stardew Valley had no new dispatches in this batch.
+
+OpenTTD's airport story identifies the initial decision maker as the local
+transit authority and leaves the subject of the closing question unstated.
+Both five-stage Chinese rationales and their six-stage counterparts attributed
+the request to residents. The English five-stage rationale did so too. English
+final review returned the rationale and the whole six-stage interpretation
+was excluded. The Traditional translation of a second comment made the save
+file sound like the item obtained on Steam. The original describes a player
+who cannot find their Steam-version save.
+
+The common ballot included localized wording for eight Steam quotation
+passages, including all three readings of the save-file comment. Its five
+structured findings supplied English fields.
+The Chinese source credits did not supply the actual translated rationales.
+The English rationale and the Traditional Steam translation were available
+and accepted in that ballot. The missing Chinese fields explain a coverage
+gap. The provider's reason for overlooking wording it did receive is unknown.
+
+New comparison protocols can send the available localized finding fields
+to the common reviewer. After a shared finding is returned and revised, one
+independent review checks each language's reading against its previous
+wording, the stated defect and the bound evidence. A failed language retains
+its reason and other accepted readings can continue. Existing registered
+ballots replay their original protocol. This behavior has isolated coverage.
+Hosted first-pass quality with it still needs verification.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

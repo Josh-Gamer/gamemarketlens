@@ -48,6 +48,29 @@ ROLE_WORDS = (
 LOCALE: dict[ReportLanguage, str] = {"en": "en", "zh-CN": "zh_cn", "zh-TW": "zh_tw"}
 
 
+def finding_readings(unit: Row, readings: Row) -> Row:
+    """Bind each available reader-facing finding to its original field names."""
+    draft = unit["draft"]
+    if "text" not in draft or draft.keys() - set(ROLE_WORDS):
+        raise ValueError("Unrecognized finding fields.")
+    result: Row = {}
+    for lang in LOCALE:
+        wording = readings[lang]
+        if wording is None:
+            continue
+        if (
+            not isinstance(wording, dict)
+            or wording.keys() != draft.keys()
+            or any(
+                value is not None and not isinstance(value, str)
+                for value in wording.values()
+            )
+        ):
+            raise ValueError("Finding reading differs from its original fields.")
+        result[lang] = wording
+    return result
+
+
 def source(unit: str, original: str, refs: list[str]) -> TranslationSource:
     return TranslationSource(unit, original, tuple(refs), True)
 

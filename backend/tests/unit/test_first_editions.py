@@ -56,6 +56,7 @@ def test_first_reviews_use_the_same_inputs_and_fresh_accounting_operations() -> 
             old.previous_review,
             old.receipts_sha256,
         )
+        assert not old.review_localized_findings and not new.review_localized_findings
         assert new.bind_duplicate_readings and new.review_feedback_placement
         assert (
             new.review_localized_quotes
