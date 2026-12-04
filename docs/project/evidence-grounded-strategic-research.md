@@ -6961,20 +6961,32 @@ edition contains neither passage, so this group lost supported information.
 A narrower reading in Player feedback themes preserves three ordered source
 clauses about the missing save, the wiki description and Steam's storage
 location. Offline replay preserved the credit and citation, rejected an
-unrelated reference and withheld the text on a negative decision. This
-narrower reading awaits one authorized independent Traditional Chinese final.
-The SC108 candidate binds that ballot to the closed case 150, the saved
-original, the three checked clauses and their Steam citation. Its three-hour
-window allows a single reservation of at most USD 0.242788. If the ballot
-accepts the wording, C can check one revised Web edition and one PDF within
-the same deadline. A returned passage closes this comparison with the reason
-recorded. The original first-edition and follow-up receipts remain available.
+unrelated reference and withheld the text on a negative decision.
+
+On December 4, final 154 returned the narrower reading for a missing
+qualification. The original provider decision identified the feedback passage
+and its Steam comment. It accepted the wiki comparison and the uncertainty
+about where Steam stored the save. It judged that dropping the opening Steam
+qualifier made the first clause too broad. The original comment mentions
+obtaining something on Steam but leaves the object implicit. It does not
+establish that the player obtained the save file itself on Steam.
+
+All 26 unaffected decisions from final 150 were reused. The published
+Traditional edition therefore still has 6/7 safe merges and 5/6 distinct
+player comments. The return closed the window with zero revised Web views
+and zero PDF downloads. The first reservation attempt returned HTTP 503
+before any hold or dispatch. Its cause remains unknown. The subsequent
+reservation held USD 0.242788 once. Dispatch to settlement took 18.156143
+seconds. Independent account, account-day and site ledgers confirmed one
+USD 0.000584050 charge, zero remaining hold and no extra report success.
 
 The [three-game first-pass comparison](#three-game-first-pass-comparison)
 records all nine original language results. The later Factorio media checks
 and Stardew Valley comment checks repaired specific passages. They do not
 supply fresh first editions for the two games that did not run under SC106.
-Five stages remain the production default.
+The six downloaded five-stage PDFs for those games still match their recorded
+hashes. All twelve SC106 entries for the two games closed before reservation
+or dispatch. Five stages remain the production default.
 
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select

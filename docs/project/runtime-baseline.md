@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 4, 10:26 UTC.** The original Render service returned HTTP 204 on
+`d9f9b911` after SC108 (`r6sf0139`). Independent readback matched all 128
+retained table digests. Queue revision 190 restored admission and claiming
+with limits of 20 unfinished tasks, six executing tasks and a 30-minute wait.
+The cost policy allowed three active permits. New reports still use the
+five-stage Python worker. The [OpenTTD review](evidence-grounded-strategic-research.md#fresh-trilingual-editions-from-three-saved-reports)
+records the single Traditional Chinese decision and settlement. [CI1126](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47312223803)
+
 **December 3, 23:35 UTC.** The original Render service returned HTTP 204 on
 `7090b0d8` after SC105 (`r6rf0136`). Independent readback at revision 184
 confirmed the original queue admission and claiming settings and three model
