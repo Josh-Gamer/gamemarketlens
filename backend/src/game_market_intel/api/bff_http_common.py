@@ -139,6 +139,7 @@ async def bounded_body(
     mutation: bool,
     fields: frozenset[str],
     true_field: str,
+    longer_field: str | None = None,
 ) -> dict[str, str | bool | None]: ...
 
 
@@ -149,6 +150,7 @@ async def bounded_body(
     mutation: bool,
     fields: frozenset[str] | None = None,
     true_field: str | None = None,
+    longer_field: str | None = None,
 ) -> dict[str, str | None] | dict[str, str | bool | None]:
     collected = bytearray()
     try:
@@ -187,7 +189,10 @@ async def bounded_body(
                     if value is not True:
                         raise ValueError
                     result[key] = True
-                elif value is None or (type(value) is str and len(value) <= 128):
+                elif value is None or (
+                    type(value) is str
+                    and len(value) <= (512 if key == longer_field else 128)
+                ):
                     result[key] = value
                 else:
                     raise ValueError

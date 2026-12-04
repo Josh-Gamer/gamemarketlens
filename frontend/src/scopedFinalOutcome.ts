@@ -7,6 +7,12 @@ const cases = [
   ["7e7ae390-6aed-5a77-b2eb-4a769627b998", 84, "8a4b248145ccb5b334fc3c3b1d1503a28ae71f6a6fe69a6661b284771fe79702"],
   ["ea144922-aefe-560a-8937-985dc031b195", 78, "c700950028112106296bf57ed607f30b406e19fa420138e0cdf422010487a9d9"],
 ] as const;
+const attributionManifest = "9bcddbcbc5eb3c32ea21f5ca0424d9f3d46d31d85b9353a9de50623fea589add";
+const attributions = [
+  ["2d0be5db-c691-5056-880a-e3c5fecba353", 130, "2977ec8f3c771bf6b0a0952f9da70065c82f55533cbd5197652b270a89e83a5d"],
+  ["650cc201-9c4e-5a07-a70c-39164f0076d3", 131, "fed2a738590c69eb1be9b950a2305dd1784b7f70cae450b1f9ca9f5c5dda7cf8"],
+  ["d3bf91d7-78bf-511c-967c-6cbceffdd88d", 132, "4143d8b599d360788f7efad73cab2cad5adb8f10b710b1ea2c2220844650ffd8"],
+] as const;
 const remaining = [
   ["8309490c-e578-5727-a694-fef82495a65d", 111, "47f506108e121c29e54ce4bb4c27c2404f1d8cdbe8166f79c8e76af1006fe257"],
   ["8fc75376-1b9e-59f8-b817-39c570af14db", 112, "b0d249d9867e5d4f22945b60948e9bcbcd9c096425e7f2ec445858eb555a7443"],
@@ -77,14 +83,16 @@ function checkedReview(value: unknown, index: number, successor: boolean) {
 }
 
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
+  const attribution = ordinal >= 148;
   const successor = ordinal >= 119;
-  const first = successor ? 119 : 111, preview = ordinal >= first + 4;
-  const index = ordinal - first - (preview ? 4 : 0);
-  const records = successor ? remaining : cases;
+  const first = attribution ? 148 : successor ? 119 : 111, count = attribution ? 3 : 4;
+  const preview = ordinal >= first + count;
+  const index = ordinal - first - (preview ? count : 0);
+  const records = attribution ? attributions : successor ? remaining : cases;
   if (!Number.isInteger(index) || index < 0 || index >= records.length || value.operation !== records[index][0]) return false;
   const core = ["state", "ordinal", "operation"];
   if (preview) return keys(value, [...core, "request_sha256", "parent_sha256"]) && value.state === "prepared" &&
-    digest(value.request_sha256) && value.parent_sha256 === (successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
+    digest(value.request_sha256) && value.parent_sha256 === (attribution ? attributionManifest : successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
   if (value.state === "closed") return keys(value, core);
   const request = [...core, "request_sha256"];
   if (!digest(value.request_sha256)) return false;
@@ -93,9 +101,15 @@ export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: numb
     keys(value, statusKeys) && ["reserved", "bound", "already_invoked", "unknown_dispatch",
     "usage_unknown", "unattributed_response"].includes(String(value.state));
   const settled = [...request, "next_ordinal", "verdict", "actual_nano_usd", "provider_status", "response_sha256", "parsed_sha256"];
+  const review = value.review;
+  const matchesReview = attribution ?
+    record(review) && keys(review, ["old_final", "old_response_sha256", "untouched_count", "untouched_sha256", "decisions_sha256"]) &&
+    review.old_final === records[index][1] && review.old_response_sha256 === records[index][2] &&
+    review.untouched_count === (index === 2 ? 24 : 26) && digest(review.untouched_sha256) && digest(review.decisions_sha256) :
+    checkedReview(review, index, successor);
   return value.next_ordinal === null && typeof value.provider_status === "string" && digest(value.response_sha256) &&
     digest(value.parsed_sha256) && typeof value.actual_nano_usd === "number" && Number.isSafeInteger(value.actual_nano_usd) &&
     value.actual_nano_usd >= 0 && value.actual_nano_usd <= 242_788_000 &&
     (value.verdict === "invalid" ? keys(value, settled) :
-      value.verdict === "usable" && keys(value, [...settled, "review"]) && checkedReview(value.review, index, successor));
+      value.verdict === "usable" && keys(value, [...settled, "review"]) && matchesReview);
 }

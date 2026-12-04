@@ -14,6 +14,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
+    attribution_finals,
     remaining_passages,
     saved_game_credit,
 )
@@ -42,16 +43,27 @@ from .scoped_edition import corrected_edition
 
 
 class ScopedFinalStudy(PairedReportStudy):
-    nodes = tuple(f.node for f in (*scope.FINALS, *remaining_passages.FINALS.values()))
+    nodes = tuple(
+        f.node
+        for f in (
+            *scope.FINALS,
+            *remaining_passages.FINALS.values(),
+            *attribution_finals.FINALS.values(),
+        )
+    )
     followup = True
     ledger = staticmethod(PairedFollowupStudy.ledger)
 
     def __init__(
-        self, previous: PairedFollowupStudy, original: JointReportExport
+        self,
+        previous: PairedFollowupStudy,
+        original: JointReportExport,
+        wording: dict[str, str] | None = None,
     ) -> None:
         super().__init__(previous.factory, previous.client_factory)
         self.previous = previous
         self.original = original
+        self.wording = wording
 
     def initial_flow(
         self,
@@ -76,7 +88,12 @@ class ScopedFinalStudy(PairedReportStudy):
                 reading_material,
                 preview_remaining,
             )
-        final = scope.BY_ORDINAL[ordinal]
+        attribution = ordinal in attribution_finals.FINALS
+        final = (
+            attribution_finals.FINALS[ordinal]
+            if attribution
+            else scope.BY_ORDINAL[ordinal]
+        )
         old_node = self.previous.node_for(final.previous)
         authorize()
         with self.factory(owner) as tx:
@@ -146,9 +163,14 @@ class ScopedFinalStudy(PairedReportStudy):
             old_answer = self.previous.receipt_answer(
                 old_node, receipt, deadline, lookup, authorize
             )
-            units, evidence, lineage = scope.prepare(
-                final, self.original, pending.packet, old_answer, earlier
-            )
+            if attribution:
+                units, evidence, lineage = attribution_finals.prepare(
+                    final, self.original, pending.packet, old_answer, self.wording or {}
+                )
+            else:
+                units, evidence, lineage = scope.prepare(
+                    final, self.original, pending.packet, old_answer, earlier
+                )
             if successor is not None and reading_material is not None:
                 selected, records, _ = scope.prepare(
                     final,
@@ -186,7 +208,22 @@ class ScopedFinalStudy(PairedReportStudy):
                 )
         finally:
             replay.close()
-        return scope.review(final, units, evidence, lineage)
+        return scope.review(
+            final,
+            units,
+            evidence,
+            lineage,
+            assessment=(
+                f"Check the actual {final.node.language} reading. Determine who spoke "
+                "about the airport and what each player personally describes. Check "
+                "the rationale, headline and limitations against both reviews. For "
+                "a save-file passage, verify what the player could not find and the "
+                "relationship between Steam and the game version."
+                if attribution
+                else None
+            ),
+            require_valid_votes=attribution,
+        )
 
     def remaining_flow(
         self,
@@ -300,8 +337,13 @@ def run_scoped(
     authorize: Callable[[], None],
     *,
     preview: bool,
+    wording: dict[str, str] | None = None,
 ) -> ReportData:
-    final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL.get(ordinal)
+    final = (
+        attribution_finals.FINALS.get(ordinal)
+        or remaining_passages.FINALS.get(ordinal)
+        or scope.BY_ORDINAL.get(ordinal)
+    )
     if (
         final is None
         or sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
@@ -312,7 +354,15 @@ def run_scoped(
     targets = remaining_passages.TARGETS.get(
         ordinal, scope.CRITICS if sample.title == "Factorio" else scope.AIRPORT
     )
-    refs = {ref for ref, _ in targets.values()}
+    refs = (
+        {
+            ref.removeprefix("e-0-")
+            for bound in attribution_finals.targets(ordinal).values()
+            for ref in bound
+        }
+        if ordinal in attribution_finals.FINALS
+        else {ref for ref, _ in targets.values()}
+    )
     original: JointReportExport | None = None
 
     def guard() -> None:
@@ -367,7 +417,7 @@ def run_scoped(
     guard()
     if original is None:
         raise ValueError("Missing source report.")
-    service = ScopedFinalStudy(study, original)
+    service = ScopedFinalStudy(study, original, wording)
     if preview:
         with cast(OpenAI, study.client_factory()) as client:
             flow = service.initial_flow(
@@ -385,16 +435,31 @@ def run_scoped(
                     raise ValueError("Different preview operation.")
                 return {
                     "state": "prepared",
-                    "ordinal": ordinal + 4,
+                    "ordinal": ordinal
+                    + (3 if ordinal in attribution_finals.FINALS else 4),
                     "operation": str(final.node.operation),
                     "request_sha256": step.packet.fingerprint,
-                    "parent_sha256": remaining_passages.ROOT
+                    "parent_sha256": attribution_finals.ROOT
+                    if ordinal in attribution_finals.FINALS
+                    else remaining_passages.ROOT
                     if ordinal in remaining_passages.FINALS
                     else scope.ROOT,
                 }
             finally:
                 flow.close()
     result = service._run(owner, ordinal, ticket, guard, {})
+    if ordinal in attribution_finals.FINALS and "review" in result:
+        review = result["review"]
+        result["review"] = {
+            k: review[k]
+            for k in (
+                "old_final",
+                "old_response_sha256",
+                "untouched_count",
+                "untouched_sha256",
+            )
+        }
+        result["review"]["decisions_sha256"] = canonical_sha256(review["decisions"])
     return {
         k: v for k, v in result.items() if k not in {"partial_editions", "editions"}
     }

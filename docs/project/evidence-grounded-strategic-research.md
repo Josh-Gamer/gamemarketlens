@@ -6928,6 +6928,25 @@ language still went through its own final review. Existing registered
 ballots replay their original protocol. Hosted first-pass quality with
 field-specific returns still needs verification.
 
+The approved OpenTTD follow-up reuses the three closed SC106 ballots.
+Each language has one independent final review of the airport rationale.
+Traditional Chinese also reviews the Steam save-file wording at its two
+previous positions. The other 76 decisions retain their original receipts.
+The three-hour grant covers three calls at up to USD 0.242788 each and three
+corrected Web and PDF pairs. Admission, fee settlement and receipt-bound
+download have passed isolated PostgreSQL tests. Hosted results are pending.
+
+After the three original games have been compared, freeze the rules and
+preselect two or three games that did not inform their development. Select
+contrasting source coverage and reader material before seeing the results.
+For each language, judge the two first editions blind using identical inputs,
+then check the cited wording, attribution, numbers and qualifications on the
+Web and in the downloaded PDF. Record the workflow identities after the blind
+judgment, together with cost, elapsed time and any subsequent repairs. A
+repeated language regression requires a targeted correction and another
+check against the same inputs. The five-stage default continues during
+this work.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

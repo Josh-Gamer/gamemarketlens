@@ -310,6 +310,7 @@ def review(
     *,
     assessment: str | None = None,
     feedback_placements: set[str] | None = None,
+    require_valid_votes: bool = False,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     query = decision_input(
         final.sample.title, final.request, list(units.values()), evidence
@@ -329,6 +330,8 @@ def review(
         compact=True,
         feedback_placements=feedback_placements,
     )
+    if require_valid_votes and (errors or votes.keys() != units.keys()):
+        raise ValueError("The language review did not validate every target decision.")
     canonical = {
         k: {**u, "draft": u["original_wording_sha256"]} for k, u in units.items()
     }

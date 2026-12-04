@@ -52,8 +52,10 @@ def deliver(
     digest: str | None,
     authorize: Callable[[], None],
     session_deadline: datetime,
+    wording: dict[str, str] | None = None,
 ) -> Response:
     from game_market_intel.research_reports.quality_pair import (
+        attribution_finals,
         first_edition_manifest,
         remaining_passages,
     )
@@ -63,11 +65,17 @@ def deliver(
     if fresh:
         node = study.node_for(ordinal)
     else:
-        final = remaining_passages.FINALS.get(ordinal) or scope.BY_ORDINAL[ordinal]
+        final = (
+            attribution_finals.FINALS.get(ordinal)
+            or remaining_passages.FINALS.get(ordinal)
+            or scope.BY_ORDINAL[ordinal]
+        )
         node = final.node
     if (
         node.language != language
-        or ordinal in remaining_passages.FINALS
+        or (
+            ordinal in remaining_passages.FINALS or ordinal in attribution_finals.FINALS
+        )
         and arm != "candidate"
     ):
         raise ValueError("Different registered language.")
@@ -99,6 +107,16 @@ def deliver(
 
     def load() -> Pair:
         with cast(OpenAI, study.client_factory()) as client:
+            if ordinal in attribution_finals.FINALS:
+                return rebuild_pair(
+                    study,
+                    owner,
+                    ordinal,
+                    deadline,
+                    OpenAIResponseLookup(client),
+                    authorize,
+                    wording,
+                )
             rebuild = first_edition_reading.rebuild_pair if fresh else rebuild_pair
             return rebuild(
                 study, owner, ordinal, deadline, OpenAIResponseLookup(client), authorize

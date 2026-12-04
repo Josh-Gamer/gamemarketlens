@@ -115,7 +115,7 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
-  if (typeof ordinal === "number" && ordinal >= 111 && ordinal <= 126) return scopedFinalOutcome(value, ordinal);
+  if (typeof ordinal === "number" && ((ordinal >= 111 && ordinal <= 126) || (ordinal >= 148 && ordinal <= 153))) return scopedFinalOutcome(value, ordinal);
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
     return cohortOutcome(value, ordinal, 94, valleyTrial.operations);
   }

@@ -16,7 +16,10 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
-from game_market_intel.research_reports.quality_pair import remaining_passages
+from game_market_intel.research_reports.quality_pair import (
+    attribution_finals,
+    remaining_passages,
+)
 from game_market_intel.research_reports.quality_pair import (
     scoped_passage_finals as scope,
 )
@@ -46,11 +49,16 @@ def rebuild_pair(
     deadline: datetime,
     lookup: OpenAIResponseLookup,
     authorize: Callable[[], None],
+    wording: dict[str, str] | None = None,
 ) -> tuple[bytes, StudyReading, StudyReading, datetime]:
     authorize()
-    successor = ordinal in remaining_passages.FINALS
+    successor = (
+        ordinal in remaining_passages.FINALS or ordinal in attribution_finals.FINALS
+    )
     final = (
-        remaining_passages.FINALS[ordinal] if successor else scope.BY_ORDINAL[ordinal]
+        attribution_finals.FINALS.get(ordinal)
+        or remaining_passages.FINALS.get(ordinal)
+        or scope.BY_ORDINAL[ordinal]
     )
     lang = final.node.language
     if (
@@ -90,7 +98,7 @@ def rebuild_pair(
         raise ValueError("Original report differs.")
     original = JointReportExport.model_validate_json(raw)
     material: ReportData = {}
-    flow = ScopedFinalStudy(study, original).initial_flow(
+    flow = ScopedFinalStudy(study, original, wording).initial_flow(
         owner,
         deadline,
         lookup,
@@ -112,7 +120,11 @@ def rebuild_pair(
     editions, proof = corrected_edition(final, material, result["review"])
     root = canonical_sha256(
         [
-            remaining_passages.ROOT if successor else scope.ROOT,
+            attribution_finals.ROOT
+            if ordinal in attribution_finals.FINALS
+            else remaining_passages.ROOT
+            if successor
+            else scope.ROOT,
             (row.request, row.observation, row.parsed),
         ]
     )

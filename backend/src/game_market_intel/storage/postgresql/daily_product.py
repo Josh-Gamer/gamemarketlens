@@ -408,6 +408,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v104-scoped-reading",
                     "gml-security-v105-remaining-language-finals",
                     "gml-security-v106-first-editions",
+                    "gml-security-v107-attribution-finals",
                 }
             ):
                 raise PersistenceValidationError()
@@ -584,6 +585,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v104-scoped-reading",
             "gml-security-v105-remaining-language-finals",
             "gml-security-v106-first-editions",
+            "gml-security-v107-attribution-finals",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -806,6 +808,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v104-scoped-reading",
                         "gml-security-v105-remaining-language-finals",
                         "gml-security-v106-first-editions",
+                        "gml-security-v107-attribution-finals",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1122,6 +1125,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v104-scoped-reading",
                     "gml-security-v105-remaining-language-finals",
                     "gml-security-v106-first-editions",
+                    "gml-security-v107-attribution-finals",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1309,6 +1313,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v104-scoped-reading",
             "gml-security-v105-remaining-language-finals",
             "gml-security-v106-first-editions",
+            "gml-security-v107-attribution-finals",
         }:
             return None
         return self._product_change(

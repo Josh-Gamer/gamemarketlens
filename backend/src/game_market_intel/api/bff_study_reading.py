@@ -66,9 +66,13 @@ class ReadingCommand(BaseModel):
             "142",
             "143",
             "144",
+            "148",
+            "149",
+            "150",
         ]
         | None
     ) = None
+    wording: str | None = Field(default=None, min_length=1, max_length=512)
     edition_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     confirmation: str | None = Field(
         default=None,
@@ -87,7 +91,10 @@ class ReadingCommand(BaseModel):
         if self.ordinal is not None:
             if (
                 self.view not in ("reading", "pdf")
-                or (119 <= int(self.ordinal) <= 122 and self.arm != "candidate")
+                or (
+                    (119 <= int(self.ordinal) <= 122 or int(self.ordinal) >= 148)
+                    and self.arm != "candidate"
+                )
                 or self.confirmation is None
                 or "redelivery" in self.model_fields_set
             ):

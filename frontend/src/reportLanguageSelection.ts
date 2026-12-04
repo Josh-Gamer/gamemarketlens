@@ -12,7 +12,8 @@ export const STUDY_PDF_ONLY = {
 } as const;
 export interface PairDelivery {
   ordinal: "111" | "112" | "113" | "114" | "119" | "120" | "121" | "122" |
-    "130" | "131" | "132" | "136" | "137" | "138" | "142" | "143" | "144";
+    "130" | "131" | "132" | "136" | "137" | "138" | "142" | "143" | "144" | "148" | "149" | "150";
+  wording?: string;
   confirmation: string;
 }
 export type StudyPdfSelection = typeof STUDY_PDF_ONLY |

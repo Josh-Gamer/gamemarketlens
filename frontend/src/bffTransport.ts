@@ -516,7 +516,7 @@ export class BffTransport {
       const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
       const body = study ? JSON.stringify({ view: pdfOnly ? "redelivery_pdf_only" : "pdf", arm: study.study, language: study.language,
         edition_sha256: study.digest, ...(study.redelivery === true ? { redelivery: true } : {}),
-        ...("pair" in study && study.pair && { ordinal: study.pair.ordinal, confirmation: study.pair.confirmation }) }) : "{}";
+        ...("pair" in study && study.pair && { ordinal: study.pair.ordinal, confirmation: study.pair.confirmation, ...(study.pair.wording && { wording: study.pair.wording }) }) }) : "{}";
       return await exchange("pdf", path, {
         method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,

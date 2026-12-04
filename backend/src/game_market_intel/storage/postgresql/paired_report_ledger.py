@@ -22,7 +22,11 @@ from game_market_intel.storage.postgresql.quality_study import (
 
 class Parent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    ordinal: Annotated[int, Field(ge=1, le=122)] | Annotated[int, Field(ge=127, le=144)]
+    ordinal: (
+        Annotated[int, Field(ge=1, le=122)]
+        | Annotated[int, Field(ge=127, le=144)]
+        | Annotated[int, Field(ge=148, le=150)]
+    )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
     response: str = Field(pattern=r"^resp_[A-Za-z0-9_-]{1,160}$")
@@ -154,7 +158,11 @@ class FollowupLedger(PairedReportLedger):
             "finish",
         ):
             raise ValueError("Invalid reading claim.")
-        if node.ordinal in first_edition_manifest.FINALS:
+        if 148 <= node.ordinal <= 150:
+            if arm != "candidate":
+                raise ValueError("Only the corrected reading is available.")
+            mode = "attribution_read"
+        elif node.ordinal in first_edition_manifest.FINALS:
             mode = "first_edition_read"
         elif 119 <= node.ordinal <= 122:
             mode = "remaining_read"
@@ -223,6 +231,7 @@ class FollowupLedger(PairedReportLedger):
             or 94 <= node.ordinal <= 108
             or 110 <= node.ordinal <= 114
             or 119 <= node.ordinal <= 122
+            or 148 <= node.ordinal <= 150
             or node in first_edition_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)

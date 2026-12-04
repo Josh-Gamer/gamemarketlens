@@ -188,9 +188,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {destination === "overview" && <OverviewPage />}
     {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired", "?quality-study=followup"].includes(location.search) &&
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}
-    {destination === "account" && ready && account && ["?quality-study=paired-reading", "?quality-study=remaining-reading", "?quality-study=first-editions"].includes(location.search) &&
+    {destination === "account" && ready && account && ["?quality-study=paired-reading", "?quality-study=remaining-reading", "?quality-study=first-editions", "?quality-study=attribution-reading"].includes(location.search) &&
       <ScopedStudyReader key={epoch + location.search} account={account} firstEditions={location.search === "?quality-study=first-editions"}
-        candidateOnly={location.search === "?quality-study=remaining-reading"} />}
+        attribution={location.search === "?quality-study=attribution-reading"}
+        candidateOnly={["?quality-study=remaining-reading", "?quality-study=attribution-reading"].includes(location.search)} />}
     {destination === "account" && ready && account && location.search === "?quality-study=redelivery" &&
       <StudyRedelivery account={account} key={epoch} />}
     {destination === "account" && ready && account && ["?quality-study=valley-quotes", "?quality-study=returned-quotes"].includes(location.search) &&

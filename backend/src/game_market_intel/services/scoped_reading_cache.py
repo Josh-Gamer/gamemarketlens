@@ -19,6 +19,7 @@ class ComparisonCache:
 
     def __init__(self) -> None:
         from game_market_intel.research_reports.quality_pair import (
+            attribution_finals,
             first_edition_manifest,
             remaining_passages,
         )
@@ -26,6 +27,7 @@ class ComparisonCache:
         self.locks = {
             n: Lock()
             for n in (
+                *attribution_finals.FINALS,
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
                 *first_edition_manifest.FINALS,
@@ -37,7 +39,7 @@ class ComparisonCache:
             for n in self.locks
             for arm in (
                 ("candidate",)
-                if n in remaining_passages.FINALS
+                if n in remaining_passages.FINALS or n in attribution_finals.FINALS
                 else ("baseline", "candidate")
             )
         }

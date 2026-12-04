@@ -142,7 +142,13 @@ def resume(
 ) -> Flow:
     authorize()
     if scoped_material is not None and (
-        not preview or sample not in (cohort_manifest.FACTORIO, cohort_manifest.OPENTTD)
+        not preview
+        or sample
+        not in (
+            cohort_manifest.FACTORIO,
+            cohort_manifest.OPENTTD,
+            first_edition_manifest.SAMPLES[0],
+        )
     ):
         raise ValueError("Different closed comparison original.")
     first_editions = sample in first_edition_manifest.SAMPLES

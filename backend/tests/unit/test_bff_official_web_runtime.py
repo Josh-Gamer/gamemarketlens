@@ -288,4 +288,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v104-scoped-reading",
         "gml-security-v105-remaining-language-finals",
         "gml-security-v106-first-editions",
+        "gml-security-v107-attribution-finals",
     }

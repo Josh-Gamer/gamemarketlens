@@ -4,7 +4,7 @@ import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 import { readQuotePassages, valleyQuoteOutcome } from "./valleyQuoteOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
-import StudyReader from "./StudyReader";
+import StudyReader, { wordingLabel } from "./StudyReader";
 import QuoteStudyResult from "./QuoteStudyResult";
 
 const cohortStage = {
@@ -90,6 +90,8 @@ export default function QualityStudy({ account, paired = false, followup = false
   const [ordinal, setOrdinal] = useState(followup || valleyQuotes ? "0" : "1");
   const [passageText, setPassageText] = useState("");
   const [verifiedPassages, setVerifiedPassages] = useState(false);
+  const attribution = followup && Number(ordinal) >= 148;
+  const [wording, setWording] = useState("");
   const transferPassages = valleyQuotes && !returnedQuotes;
   const passages = transferPassages ? readQuotePassages(passageText) : null;
   const [confirmation, setConfirmation] = useState("");
@@ -108,7 +110,7 @@ export default function QualityStudy({ account, paired = false, followup = false
     try {
       const permit = account.lease();
       const experiment = returnedQuotes ? "returned_quotes" : valleyQuotes ? "valley_quotes" : followup ? "followup" : paired ? "paired" : null;
-      const body = { ordinal, ...(experiment ? { experiment } : {}), ...(passages ? { passages } : {}),
+      const body = { ordinal, ...(experiment ? { experiment } : {}), ...(passages ? { passages } : {}), ...(attribution && { wording }),
         ...(dispatch ? { confirmation } : {}) };
       setConfirmation("");
       const guard = valleyQuotes ? valleyQuoteOutcome : followup ? followupOutcome : paired ? pairedOutcome : outcome;
@@ -155,7 +157,7 @@ export default function QualityStudy({ account, paired = false, followup = false
           setState(null); setResult(""); setConfirmation("");
         }} /></label>}
       <label>{followup || valleyQuotes ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
-        setOrdinal(e.target.value); setState(null); setResult(""); setConfirmation("");
+        setOrdinal(e.target.value); setWording(""); setState(null); setResult(""); setConfirmation("");
       }}>{valleyQuotes && <option value="0">{previewLabel}</option>}{valleyQuotes && stageIds.map(id =>
         <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
         <option value={91 + i}>{t.preview}</option>
@@ -179,8 +181,12 @@ export default function QualityStudy({ account, paired = false, followup = false
           <option value={123 + i}>{123 + i} · {t.preview}</option>
           <option value={119 + i}>{119 + i} · {stage}</option>
         </optgroup>;
-      })}</select></label>
-      <button type="submit" disabled={busy || (transferPassages && !passages)}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      })}{followup && ["en", "zh-CN", "zh-TW"].map((lang, i) => <optgroup key={148 + i} label={"OpenTTD · " + lang}>
+        <option value={151 + i}>{151 + i} · {t.preview}</option><option value={148 + i}>{148 + i} · {cohortStage[language][3 + i]}</option>
+      </optgroup>)}</select></label>
+      {attribution && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
+        disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (attribution && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

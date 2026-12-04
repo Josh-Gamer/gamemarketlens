@@ -105,13 +105,25 @@ const firstEditionPairs = [
   { ordinal: "144", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
 ] as const;
 
+const attributionPairs = [
+  { ordinal: "148", title: "OpenTTD", language: "en", report: "report-cb609f31f15f" },
+  { ordinal: "149", title: "OpenTTD", language: "zh-CN", report: "report-cb609f31f15f" },
+  { ordinal: "150", title: "OpenTTD", language: "zh-TW", report: "report-cb609f31f15f" },
+] as const;
+export const wordingLabel = {
+  en: "Approved wording (one correction per line)",
+  "zh-CN": "已批准的修订措辞（每行一处）",
+  "zh-TW": "已核准的修訂措辭（每行一處）",
+};
 type Selected = PairDelivery & { report: string };
 
-export function ScopedStudyReader({ account, candidateOnly = false, firstEditions = false }: {
-  account: AccountSession; candidateOnly?: boolean; firstEditions?: boolean;
+export function ScopedStudyReader({ account, candidateOnly = false, firstEditions = false, attribution = false }: {
+  account: AccountSession; candidateOnly?: boolean; firstEditions?: boolean; attribution?: boolean;
 }) {
-  const pairs = firstEditions ? firstEditionPairs : previousPairs;
-  const t = copy[useWebsiteLanguage()];
+  const pairs = attribution ? attributionPairs : firstEditions ? firstEditionPairs : previousPairs;
+  const language = useWebsiteLanguage();
+  const t = copy[language];
+  const [wording, setWording] = useState("");
   const [index, setIndex] = useState(0);
   const [arm, setArm] = useState<StudyArm>(candidateOnly ? "candidate" : "baseline");
   const [selected, setSelected] = useState<Selected>();
@@ -122,16 +134,17 @@ export function ScopedStudyReader({ account, candidateOnly = false, firstEdition
     const key = ordinal + arm;
     const confirmation = tickets.current.get(key) ?? crypto.randomUUID();
     tickets.current.set(key, confirmation);
-    setSelected({ ordinal, confirmation, report: pair.report });
+    setSelected({ ordinal, confirmation, report: pair.report, ...(attribution && { wording }) });
   }
   return <section aria-label={t.title}><h3>{t.title}</h3>
     <label>{t.language} <select value={index} onChange={e => {
-      setSelected(undefined); setIndex(Number(e.target.value));
+      setSelected(undefined); setWording(""); setIndex(Number(e.target.value));
     }}>{pairs.map((p, i) => <option key={p.ordinal} value={i}>{p.title} · {REPORT_LANGUAGE_NAMES[p.language]}</option>)}</select></label>
     <label>{t.version} <select value={arm} disabled={candidateOnly} onChange={e => {
       setSelected(undefined); setArm(e.target.value === "candidate" ? "candidate" : "baseline");
     }}>{!candidateOnly && <option value="baseline">{t.baseline}</option>}<option value="candidate">{t.candidate}</option></select></label>
-    {!selected && <Button onClick={open}>{t.open}</Button>}
+    {attribution && !selected && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording} onChange={e => setWording(e.target.value)} /></label>}
+    {!selected && <Button disabled={attribution && !wording.trim()} onClick={open}>{t.open}</Button>}
     {selected && <UiLanguageScope language={pair.language}><ReadEdition key={pair.ordinal + arm}
       account={account} language={pair.language} arm={arm} pair={selected} /></UiLanguageScope>}
   </section>;
@@ -176,7 +189,7 @@ function ReadEdition({ account, language, arm, pair, redelivery = false, active 
         const reply = await account.transport.request("studyReading",
           envelopeGuard(studyReadingGuard(arm, language), HISTORY_ERRORS), permit,
           { body: { view: "reading", arm, language, ...(redelivery ? { redelivery: true } : {}),
-            ...(pair && { ordinal: pair.ordinal, confirmation: pair.confirmation }) }, signal: controller.signal });
+            ...(pair && { ordinal: pair.ordinal, confirmation: pair.confirmation, ...(pair.wording && { wording: pair.wording }) }) }, signal: controller.signal });
         if (controller.signal.aborted || !permit.current()) return;
         account.observeFailure(reply, permit);
         if (permit.current()) {
