@@ -7111,9 +7111,25 @@ initially positive experience that later became tedious, without identifying
 a particular stage of the game. The Simplified reviewer returned the player
 comparison for assigning that change to the late game. The Traditional
 reviewer accepted the same narrowing while paraphrasing it as a change over
-time. Source inspection caught it before publication. Both Chinese player
-comparisons await a targeted wording review. These results are subsequent
-repairs to the first editions. The two Chinese Web and PDF checks remain open.
+time. Source inspection caught it before publication.
+
+The original final-review instruction itself called this "late-game
+micromanagement" and referred to two players. Three saved comments were
+cited. Neither the number of distinct authors nor a particular game phase
+follows from that evidence. The receipts establish the decisions, but do
+not establish how much the instruction influenced either verdict.
+
+An offline replay matched the original wording digests for both Chinese
+passages in each language. Only one sentence in the player rationale needed
+to change. It now attributes the progression from a good initial experience
+to tedium and micromanagement to the individual reviewer. The existing
+claim, sample limitation, three citation positions and accepted core passage
+matched their original records in both languages. The replay traced the
+three sources in each language back to the saved five-stage PDF. Fourteen
+negative controls checked changed wording, invalid references, an unavailable
+duplicate target and reuse of a decision for a different edition. The two
+revised rationales still require an independent verdict before publication.
+The Chinese Web and PDF checks remain open.
 
 For the four returned Stardew Valley passages, the first-edition receipts
 identify three distinct editorial failures. English lost the player's crash
