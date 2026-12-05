@@ -7095,9 +7095,13 @@ differentiation, paragraph 5, connects building, rising production demands
 and defense, with an individual player's limit on enjoyment. Player feedback
 themes, paragraph 7, presents the contrasting experiences and limits their
 scope to the selected comments. All five and three citation buttons opened
-the expected original records. The downloaded 21-page PDF reproduced both
-passages, their rationale and limitations on pages 6 and 8. Its eight body
-links led to the corresponding evidence entries and attributed URLs. The
+the expected original records. In the downloaded 21-page PDF the core
+observation starts on page 6, with its rationale and limitations on page 7.
+Its five links (F11, F09, F25, F07 and F15) reach the original evidence
+on pages 16, 17 and 19. The player comparison and its qualifications are on
+page 8. Its links (F12, F18 and F15) reach the three comments on pages 17
+and 18. All eight evidence entries contain the full saved evidence text and
+link to their attributed source on page 14. The
 web evidence card and the PDF appendix both included the full saved Paste
 Magazine excerpt. The edition digest begins `290fdef04210` and the PDF
 file digest begins `3b722b4d8659`.
