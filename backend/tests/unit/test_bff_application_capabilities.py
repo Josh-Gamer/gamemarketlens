@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 122
+    assert len(profiles) == 123
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -64,6 +64,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     save_feedback = "gml-security-v108-save-feedback-final"
     assert application_capabilities(save_feedback) == (
         application_capabilities(attribution) | {"save_feedback"}
+    )
+    remaining_editions = "gml-security-v109-remaining-editions"
+    assert application_capabilities(remaining_editions) == (
+        application_capabilities(save_feedback) | {"remaining_editions"}
     )
     assert application_capabilities(attribution) == application_capabilities(
         first_editions
@@ -249,6 +253,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         first_editions,
         attribution,
         save_feedback,
+        remaining_editions,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -297,6 +302,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 first_editions,
                 attribution,
                 save_feedback,
+                remaining_editions,
             }
         )
         assert ("valley_quotes" in selected) == (
@@ -310,6 +316,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 first_editions,
                 attribution,
                 save_feedback,
+                remaining_editions,
             }
         )
         assert ("returned_quotes" in selected) == (
@@ -322,6 +329,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 first_editions,
                 attribution,
                 save_feedback,
+                remaining_editions,
             }
         )
         assert ("scoped_finals" in selected) == (
@@ -333,22 +341,40 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 first_editions,
                 attribution,
                 save_feedback,
+                remaining_editions,
             }
         )
         assert ("scoped_reading" in selected) == (
             profile
-            in {reading, finals_profile, first_editions, attribution, save_feedback}
+            in {
+                reading,
+                finals_profile,
+                first_editions,
+                attribution,
+                save_feedback,
+                remaining_editions,
+            }
         )
         assert ("remaining_finals" in selected) == (
-            profile in {finals_profile, first_editions, attribution, save_feedback}
+            profile
+            in {
+                finals_profile,
+                first_editions,
+                attribution,
+                save_feedback,
+                remaining_editions,
+            }
         )
         assert ("first_editions" in selected) == (
-            profile in {first_editions, attribution, save_feedback}
+            profile in {first_editions, attribution, save_feedback, remaining_editions}
         )
         assert ("attribution_finals" in selected) == (
-            profile in {attribution, save_feedback}
+            profile in {attribution, save_feedback, remaining_editions}
         )
-        assert ("save_feedback" in selected) == (profile == save_feedback)
+        assert ("save_feedback" in selected) == (
+            profile in {save_feedback, remaining_editions}
+        )
+        assert ("remaining_editions" in selected) == (profile == remaining_editions)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

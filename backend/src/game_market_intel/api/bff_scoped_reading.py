@@ -57,13 +57,15 @@ def deliver(
     from game_market_intel.research_reports.quality_pair import (
         attribution_finals,
         first_edition_manifest,
+        remaining_editions,
         remaining_passages,
         save_feedback_final,
     )
     from game_market_intel.services import first_edition_reading
 
     narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
-    fresh = ordinal in first_edition_manifest.FINALS
+    successor = ordinal in remaining_editions.FINALS
+    fresh = ordinal in first_edition_manifest.FINALS or successor
     if fresh:
         node = study.node_for(ordinal)
     else:
@@ -79,6 +81,7 @@ def deliver(
         node.language != language
         or (
             narrowed
+            or successor
             or ordinal in remaining_passages.FINALS
             or ordinal in attribution_finals.FINALS
         )

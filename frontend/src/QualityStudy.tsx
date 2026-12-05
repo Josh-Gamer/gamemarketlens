@@ -90,7 +90,7 @@ export default function QualityStudy({ account, paired = false, followup = false
   const [ordinal, setOrdinal] = useState(followup || valleyQuotes ? "0" : "1");
   const [passageText, setPassageText] = useState("");
   const [verifiedPassages, setVerifiedPassages] = useState(false);
-  const attribution = followup && Number(ordinal) >= 148;
+  const attribution = followup && Number(ordinal) >= 148 && Number(ordinal) <= 155;
   const [wording, setWording] = useState("");
   const transferPassages = valleyQuotes && !returnedQuotes;
   const passages = transferPassages ? readQuotePassages(passageText) : null;
@@ -170,6 +170,13 @@ export default function QualityStudy({ account, paired = false, followup = false
           const id = 127 + i * 6 + step;
           return <option value={id} key={id}>{id} · {label}</option>;
         })}
+        {i > 0 && <>
+          <option value={168 + i}>{168 + i} · {t.preview}</option>
+          {cohortStage[language].map((label, step) => {
+            const id = 157 + (i - 1) * 6 + step;
+            return <option value={id} key={id}>{id} · {label}</option>;
+          })}
+        </>}
       </optgroup>)}{followup && <optgroup label={`Stardew Valley · ${t.pairedTitle}`}>
         <option value="100">{t.preview}</option>
         {cohortStage[language].map((name, i) => <option key={name} value={94 + i}>{94 + i} · {name}</option>)}
@@ -188,7 +195,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>}</select></label>
       {attribution && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
         disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
-      <button type="submit" disabled={busy || (transferPassages && !passages) || (attribution && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (attribution && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v108-save-feedback-final":
+    if profile == "gml-security-v109-remaining-editions":
+        from game_market_intel.storage.postgresql import remaining_editions_catalog
+
+        remaining_editions_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v108-save-feedback-final":
         from game_market_intel.storage.postgresql import save_feedback_catalog
 
         save_feedback_catalog.admit_catalog(connection)

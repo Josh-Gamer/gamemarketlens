@@ -203,6 +203,7 @@ def password_catalog_snapshot(
         "gml-security-v106-first-editions",
         "gml-security-v107-attribution-finals",
         "gml-security-v108-save-feedback-final",
+        "gml-security-v109-remaining-editions",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -557,7 +558,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v108-save-feedback-final":
+    if revision == "gml-security-v109-remaining-editions":
+        from game_market_intel.storage.postgresql import remaining_editions_catalog
+
+        remaining_editions_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v108-save-feedback-final":
         from game_market_intel.storage.postgresql import save_feedback_catalog
 
         save_feedback_catalog.admit_catalog(connection)

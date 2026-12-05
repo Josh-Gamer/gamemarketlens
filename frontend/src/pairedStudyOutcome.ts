@@ -89,6 +89,16 @@ const firstEditionOperations = [
   "91a8160b-e795-540b-9c17-2f6793c370df",
 ] as const;
 
+const remainingEditionManifest = "86b4c0f956316c6f5f909f7490078b440065540675483df8d8689399e5f05674";
+const remainingOperations = [
+  "cc5cff6b-05ab-5780-9ba1-d92ab2dc4618", "7d587260-cb7a-5103-b2ed-45493914394f",
+  "2ba2772b-2723-59d4-8b5a-269e41572203", "469bb241-9a6a-5b03-a5f0-7324c01c4836",
+  "60a53545-cbfa-51c1-9f3a-6b44895976f1", "ce1ea962-6b3c-5266-8726-c574695420c1",
+  "b30e30a1-2f01-54ab-9253-83e1c9c4ad90", "f8267656-0d8f-529e-8b30-1b6696926bdb",
+  "b3f8274e-27a5-5d4f-82c0-4b3e87638276", "b0a9bad6-05d1-59bd-b808-e59d67dcfb0f",
+  "30fab989-7ed3-5a5a-abf9-bfa8e55a2d71", "78f43663-95ec-5ae5-8307-f73e4e43133c",
+] as const;
+
 function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: number, operations: readonly string[]) {
   const step = ordinal - start;
   if (value.operation !== operations[step] || !Object.keys(value).every(key =>
@@ -118,6 +128,15 @@ export function followupOutcome(value: unknown): value is PairedStatus {
   if (typeof ordinal === "number" && ((ordinal >= 111 && ordinal <= 126) || (ordinal >= 148 && ordinal <= 155))) return scopedFinalOutcome(value, ordinal);
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
     return cohortOutcome(value, ordinal, 94, valleyTrial.operations);
+  }
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 157 && ordinal <= 168) {
+    const offset = ordinal < 163 ? 0 : 6;
+    return cohortOutcome(value, ordinal, 157 + offset, remainingOperations.slice(offset, offset + 6));
+  }
+  if (ordinal === 169 || ordinal === 170) {
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === remainingOperations[(ordinal - 169) * 6] &&
+      hash(value.request_sha256) && value.parent_sha256 === remainingEditionManifest;
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 127 && ordinal <= 144) {
     const offset = Math.floor((ordinal - 127) / 6) * 6;

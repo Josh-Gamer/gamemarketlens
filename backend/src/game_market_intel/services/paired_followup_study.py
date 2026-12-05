@@ -31,6 +31,7 @@ from game_market_intel.research_reports.quality_pair import (
     reader_manifest,
     reader_row_manifest,
     reader_row_review,
+    remaining_editions,
     saved_manifest,
     saved_reader_flow,
     saved_trial,
@@ -94,6 +95,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *cohort_manifest.NODES,
         *valley_review_manifest.NODES,
         *first_edition_manifest.NODES,
+        *remaining_editions.NODES,
     )
     followup = True
 
@@ -160,10 +162,14 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
-        sample = cohort_manifest.BY_ORDINAL.get(
-            ordinal
-        ) or first_edition_manifest.BY_ORDINAL.get(ordinal)
-        if ordinal in first_edition_manifest.PREVIEWS:
+        sample = (
+            cohort_manifest.BY_ORDINAL.get(ordinal)
+            or first_edition_manifest.BY_ORDINAL.get(ordinal)
+            or remaining_editions.BY_ORDINAL.get(ordinal)
+        )
+        if ordinal in remaining_editions.PREVIEWS:
+            sample = remaining_editions.PREVIEWS[ordinal]
+        elif ordinal in first_edition_manifest.PREVIEWS:
             sample = first_edition_manifest.PREVIEWS[ordinal]
         elif 91 <= ordinal <= 93:
             sample = cohort_manifest.SAMPLES[ordinal - 91]
@@ -181,7 +187,8 @@ class PairedFollowupStudy(PairedReportStudy):
                 ordinal,
                 preview=91 <= ordinal <= 93
                 or ordinal == 100
-                or ordinal in first_edition_manifest.PREVIEWS,
+                or ordinal in first_edition_manifest.PREVIEWS
+                or ordinal in remaining_editions.PREVIEWS,
             )
         if ordinal >= 24:
             if ordinal >= 49:
@@ -671,6 +678,10 @@ class PairedFollowupStudy(PairedReportStudy):
             )
         previews = {
             **{
+                i: (s.nodes[0], remaining_editions.ROOT)
+                for i, s in remaining_editions.PREVIEWS.items()
+            },
+            **{
                 i: (s.nodes[0], first_edition_manifest.ROOT)
                 for i, s in first_edition_manifest.PREVIEWS.items()
             },
@@ -714,6 +725,7 @@ class PairedFollowupStudy(PairedReportStudy):
                     flow.close()
         if (
             ordinal in first_edition_manifest.BY_ORDINAL
+            or ordinal in remaining_editions.BY_ORDINAL
             or valley_review_manifest.SAMPLE.start <= ordinal < 99
         ):
             result = super().run(owner, ordinal, ticket, authorize)

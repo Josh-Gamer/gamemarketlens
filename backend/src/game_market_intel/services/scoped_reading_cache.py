@@ -21,6 +21,7 @@ class ComparisonCache:
         from game_market_intel.research_reports.quality_pair import (
             attribution_finals,
             first_edition_manifest,
+            remaining_editions,
             remaining_passages,
             save_feedback_final,
         )
@@ -33,6 +34,7 @@ class ComparisonCache:
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
                 *first_edition_manifest.FINALS,
+                *remaining_editions.FINALS,
             )
         }
         self.pairs: dict[int, Pair] = {}
@@ -42,6 +44,7 @@ class ComparisonCache:
             for arm in (
                 ("candidate",)
                 if n == save_feedback_final.FINAL.node.ordinal
+                or n in remaining_editions.FINALS
                 or n in remaining_passages.FINALS
                 or n in attribution_finals.FINALS
                 else ("baseline", "candidate")

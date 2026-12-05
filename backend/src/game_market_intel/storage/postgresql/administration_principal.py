@@ -159,6 +159,7 @@ def admit_administration_principal(
         "gml-security-v106-first-editions",
         "gml-security-v107-attribution-finals",
         "gml-security-v108-save-feedback-final",
+        "gml-security-v109-remaining-editions",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -242,6 +243,7 @@ def admit_administration_principal(
         "gml-security-v106-first-editions",
         "gml-security-v107-attribution-finals",
         "gml-security-v108-save-feedback-final",
+        "gml-security-v109-remaining-editions",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -295,6 +297,7 @@ def admit_administration_principal(
         "gml-security-v106-first-editions",
         "gml-security-v107-attribution-finals",
         "gml-security-v108-save-feedback-final",
+        "gml-security-v109-remaining-editions",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

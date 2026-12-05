@@ -105,6 +105,15 @@ const firstEditionPairs = [
   { ordinal: "144", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
 ] as const;
 
+const remainingEditions = [
+  { ordinal: "160", title: "Factorio", language: "en", report: "report-463fab0a2339" },
+  { ordinal: "161", title: "Factorio", language: "zh-CN", report: "report-463fab0a2339" },
+  { ordinal: "162", title: "Factorio", language: "zh-TW", report: "report-463fab0a2339" },
+  { ordinal: "166", title: "Stardew Valley", language: "en", report: "report-1416c415a7e5" },
+  { ordinal: "167", title: "Stardew Valley", language: "zh-CN", report: "report-1416c415a7e5" },
+  { ordinal: "168", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
+] as const;
+
 const attributionPairs = [
   { ordinal: "148", title: "OpenTTD", language: "en", report: "report-cb609f31f15f" },
   { ordinal: "149", title: "OpenTTD", language: "zh-CN", report: "report-cb609f31f15f" },
@@ -118,10 +127,10 @@ export const wordingLabel = {
 };
 type Selected = PairDelivery & { report: string };
 
-export function ScopedStudyReader({ account, candidateOnly = false, firstEditions = false, attribution = false }: {
-  account: AccountSession; candidateOnly?: boolean; firstEditions?: boolean; attribution?: boolean;
+export function ScopedStudyReader({ account, candidateOnly = false, firstEditions = false, attribution = false, remainingEditionsOnly = false }: {
+  account: AccountSession; candidateOnly?: boolean; firstEditions?: boolean; attribution?: boolean; remainingEditionsOnly?: boolean;
 }) {
-  const pairs = attribution ? attributionPairs : firstEditions ? firstEditionPairs : previousPairs;
+  const pairs = remainingEditionsOnly ? remainingEditions : attribution ? attributionPairs : firstEditions ? firstEditionPairs : previousPairs;
   const language = useWebsiteLanguage();
   const t = copy[language];
   const [wording, setWording] = useState("");

@@ -11,7 +11,10 @@ from sqlalchemy import text
 
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
-from game_market_intel.research_reports.quality_pair import first_edition_manifest
+from game_market_intel.research_reports.quality_pair import (
+    first_edition_manifest,
+    remaining_editions,
+)
 from game_market_intel.research_reports.quality_pair.graph import Node
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
 from game_market_intel.storage.postgresql.quality_study import (
@@ -26,6 +29,7 @@ class Parent(BaseModel):
         Annotated[int, Field(ge=1, le=122)]
         | Annotated[int, Field(ge=127, le=144)]
         | Annotated[int, Field(ge=148, le=150)]
+        | Annotated[int, Field(ge=157, le=168)]
         | Literal[154]
     )
     operation: UUID
@@ -37,6 +41,7 @@ class Parent(BaseModel):
     next_ordinal: (
         Annotated[int, Field(ge=2, le=110)]
         | Annotated[int, Field(ge=128, le=144)]
+        | Annotated[int, Field(ge=158, le=168)]
         | None
     ) = None
 
@@ -163,6 +168,10 @@ class FollowupLedger(PairedReportLedger):
             if arm != "candidate":
                 raise ValueError("Only the corrected reading is available.")
             mode = "save_feedback_read" if node.ordinal == 154 else "attribution_read"
+        elif node.ordinal in remaining_editions.FINALS:
+            if arm != "candidate":
+                raise ValueError("Only the newly reviewed edition is available.")
+            mode = "remaining_edition_read"
         elif node.ordinal in first_edition_manifest.FINALS:
             mode = "first_edition_read"
         elif 119 <= node.ordinal <= 122:
@@ -235,6 +244,7 @@ class FollowupLedger(PairedReportLedger):
             or 148 <= node.ordinal <= 150
             or node.ordinal == 154
             or node in first_edition_manifest.NODES
+            or node in remaining_editions.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

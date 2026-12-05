@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair import (
     first_edition_manifest,
     openttd_manifest,
     openttd_trial,
+    remaining_editions,
     saved_manifest,
     saved_trial,
     valley_review_manifest,
@@ -151,7 +152,10 @@ def resume(
         )
     ):
         raise ValueError("Different closed comparison original.")
-    first_editions = sample in first_edition_manifest.SAMPLES
+    first_editions = sample in (
+        *first_edition_manifest.SAMPLES,
+        *remaining_editions.SAMPLES,
+    )
     if not first_editions and sample not in (
         *cohort_manifest.SAMPLES,
         valley_review_manifest.SAMPLE,

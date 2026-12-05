@@ -6988,6 +6988,22 @@ The six downloaded five-stage PDFs for those games still match their recorded
 hashes. All twelve SC106 entries for the two games closed before reservation
 or dispatch. Five stages remain the production default.
 
+The two-game successor binds C's original Factorio and Stardew Valley inputs to
+twelve new operations. Their five-stage language editions and six downloaded
+PDFs provide the baseline. Both games use the same review rules, including
+the localized findings used by each language final. Eight scheduled reviews
+have a combined reservation ceiling of USD 1.930016. A returned, repairable
+finding can add one revision and one independent review per game, bringing
+the ceiling to twelve calls and USD 2.898096 over three hours. C can open and
+download each of the six new language editions once. The second game requires
+delivery receipts for the first game's three PDFs.
+
+In the isolated ledger the two different review paths settled ten simulated
+operations exactly once. The account, day and site balances reconciled, cross-account
+access was rejected, and expired Web and PDF grants refused the original delivery
+ticket. This rehearsal used no live suppliers. The first-edition quality comparison
+requires separate hosted readings and downloaded files.
+
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select
 contrasting source coverage and reader material before seeing the results.
