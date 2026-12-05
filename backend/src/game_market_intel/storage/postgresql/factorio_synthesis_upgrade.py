@@ -157,7 +157,9 @@ def extend_checks(
     checks = dict(
         sql(
             f"SELECT conname,pg_get_expr(conbin,conrelid) FROM pg_constraint WHERE conrelid='gmi.{table}'::regclass AND contype='c'"
-        ).tuples().all()
+        )
+        .tuples()
+        .all()
     )
     for name, expr in new_checks.items():
         if name == "pinned_edition_digests":
