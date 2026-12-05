@@ -187,6 +187,8 @@ def edited_readings(
     previous: Row,
     returned: Row,
     finding_fields: Row | None = None,
+    *,
+    allow_grouped_finding_edits: bool = False,
 ) -> tuple[Row, dict[str, dict[str, str]]]:
     """Keep each identifiable, in-scope edit and account for rejected wording."""
     schema = ScopedFindingRevisions if finding_fields else ScopedRevisions
@@ -203,9 +205,28 @@ def edited_readings(
     for item in response.items:
         key = item.unit_id
         if finding_fields and key in finding_fields:
-            if isinstance(item, finding_revision.FindingEdit):
+            scoped = item if isinstance(item, finding_revision.FindingEdit) else None
+            if allow_grouped_finding_edits and isinstance(item, ItemEdit):
+                # A grouped field carries all three languages. Accept that encoding
+                # only if it names exactly the requested changes, once each.
+                corrections = [
+                    finding_revision.Correction(
+                        location=f"{language}/{edit.field}", wording=wording
+                    )
+                    for edit in item.edits
+                    for language, wording in edit.readings.model_dump(
+                        by_alias=True
+                    ).items()
+                ]
+                if sorted(c.location for c in corrections) == sorted(
+                    finding_fields[key]
+                ):
+                    scoped = finding_revision.FindingEdit(
+                        unit_id=key, corrections=corrections
+                    )
+            if scoped is not None:
                 revised[key], issues = finding_revision.corrected_readings(
-                    previous[key], finding_fields[key], item
+                    previous[key], finding_fields[key], scoped
                 )
                 if issues:
                     errors[key] = issues

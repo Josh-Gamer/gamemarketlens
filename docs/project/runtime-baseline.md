@@ -4,7 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-**December 4, 10:26 UTC.** The original Render service returned HTTP 204 on
+**December 5, 15:40 UTC.** The original service returned HTTP 204 on
+`b825d2f9` after SC109 (`r6re0140`). Independent readback confirmed queue
+revision 192, admission and claiming enabled, 20 unfinished tasks, six
+executing tasks, a 30-minute queue wait and three model permits. All 128
+retained digests matched before commit. The first postcommit check stopped
+with SQLSTATE 25P03. A separate connection verified the catalog and all 128
+tables after service restoration. Four digests reflected admission, audit,
+cost control and scanner activity, and all four changes reconciled. New
+reports use the five-stage Python worker. [Two-game results](evidence-grounded-strategic-research.md#two-game-successor-first-editions) · [CI1128](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47534330709)
+
+**December 4, 10:26 UTC.** The service returned HTTP 204 on
 `d9f9b911` after SC108 (`r6sf0139`). Independent readback matched all 128
 retained table digests. Queue revision 190 restored admission and claiming
 with limits of 20 unfinished tasks, six executing tasks and a 30-minute wait.

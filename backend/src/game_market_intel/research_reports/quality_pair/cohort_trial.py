@@ -36,6 +36,16 @@ REVIEW = (
     "Evaluate repetition only after the final passages have been selected."
 )
 
+SYNTHESIS_REVIEW = (
+    "For a synthesis, check which source supports each side of the comparison, "
+    "the relationship drawn between them, and its limits. Separate speakers and "
+    "their judgments. When the evidence supports a narrower comparison, request "
+    "a concise, attributed revision of the affected fields. Keep a supported "
+    "comparison even if its component facts also appear elsewhere. A duplicate "
+    "requires a single retained paragraph with the same relationship, qualifications "
+    "and original references in the reader's language."
+)
+
 FIELD_REVIEW = (
     "Check the actors, objects, actions and reasons in each field against the cited "
     "source. Assess the rationale even when the headline and limitations are sound. "
@@ -353,6 +363,8 @@ def review_passages(
                 "to change. Each final must independently approve its actual wording, "
                 "source credit and chapter. Return substantive errors as usual."
             )
+    if sample.preserve_synthesis and not replay_sc97:
+        instruction += " " + SYNTHESIS_REVIEW
     first = decision_input(sample.title, parent, passages, evidence)
 
     if field_passages:
@@ -510,7 +522,13 @@ def review_after_content(
         revision_errors: dict[str, dict[str, str]] = {}
         if returned_languages:
             revised, revision_errors = localized_quote_review.edited_readings(
-                answer.value, repair, readings, returned_languages, finding_fields
+                answer.value,
+                repair,
+                readings,
+                returned_languages,
+                finding_fields,
+                allow_grouped_finding_edits=sample.preserve_synthesis
+                and not replay_sc97,
             )
             proof["revision_errors"] = revision_errors
         else:
@@ -648,6 +666,8 @@ def review_after_content(
                     "the previous one and the specific defect in its first decision. "
                     + FIELD_REVIEW
                 )
+            if sample.preserve_synthesis and not replay_sc97:
+                recheck += " " + SYNTHESIS_REVIEW
             reviewed, errors = yield from independent(
                 sample.start + 2,
                 check,
@@ -742,6 +762,8 @@ def review_after_content(
                 final_instruction += " " + localized_quote_review.CLAUSE_INSTRUCTION
             if sample.review_localized_findings and not replay_sc97:
                 final_instruction += " " + FIELD_REVIEW
+            if sample.preserve_synthesis and not replay_sc97:
+                final_instruction += " " + SYNTHESIS_REVIEW
             decisions, final_errors = yield from independent(
                 idx,
                 query,
@@ -758,7 +780,9 @@ def review_after_content(
             units, localized, {**carried, **decisions}, {**omissions, **final_errors}
         )
         locations = result["locations"]
-        if sample.bind_duplicate_readings and not replay_sc97:
+        if (
+            sample.bind_duplicate_readings or sample.preserve_synthesis
+        ) and not replay_sc97:
             for key, place in locations.items():
                 if place["action"] == "duplicate":
                     place["reading_sha256"] = passage_vote.duplicate_reading_digest(

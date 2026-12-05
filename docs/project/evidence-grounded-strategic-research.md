@@ -7001,8 +7001,76 @@ delivery receipts for the first game's three PDFs.
 In the isolated ledger the two different review paths settled ten simulated
 operations exactly once. The account, day and site balances reconciled, cross-account
 access was rejected, and expired Web and PDF grants refused the original delivery
-ticket. This rehearsal used no live suppliers. The first-edition quality comparison
-requires separate hosted readings and downloaded files.
+ticket. This rehearsal used simulated providers.
+
+#### Two-game successor first editions
+
+C opened six first editions and downloaded each matching PDF. The body references
+and their appendix destinations matched in each language. The six original
+five-stage PDFs also matched their saved digests. One early Factorio English
+open returned HTTP 503 before the last language finished. It consumed no
+reading or download allowance. Neither original report was regenerated.
+
+| Game and language | Paragraphs | Body citations | Repeated groups with one retained passage | Tracked player comments directly readable |
+| --- | ---: | ---: | ---: | ---: |
+| Factorio, English | 31 | 38 | 7/7 | 6/6 |
+| Factorio, Simplified Chinese | 31 | 38 | 7/7 | 6/6 |
+| Factorio, Traditional Chinese | 31 | 38 | 7/7 | 6/6 |
+| Stardew Valley, English | 19 | 26 | 8/8 | 5/6 |
+| Stardew Valley, Simplified Chinese | 18 | 29 | 7/8 | 6/6 |
+| Stardew Valley, Traditional Chinese | 17 | 30 | 5/8 | 5/6 |
+
+Two Stardew groups share a retained passage. English lost the player's account
+of crashes while using an accelerator and multiplayer lag. Its mods translation
+weakens the need for guides to keep playing. The English Spacewar translation
+also completes an unfinished source clause, a defect already in the five-stage
+baseline. Simplified Chinese kept the farm premise but lost the inherited tools
+and coins. Traditional Chinese lost the mods and guides comment. Its farming,
+after-work comfort and netcode groups lacked a direct retained passage. Each
+edition kept the separate sources for the two Gamalytic estimates, including
+the Steam and sampling qualifications.
+
+Factorio preserved the five IGDB platforms, seven media attributions and verdicts,
+and separately cited OpenCritic average and recommendation rate in all languages.
+Both the comparison of player experiences and the synthesis of the core gameplay
+disappeared in all three. Scattered source passages did not convey either complete
+finding. These first editions do not meet the criteria for switching the default.
+
+| Six-stage calls | Settled USD | Sum of dispatch-to-settlement seconds | First dispatch to last settlement, seconds |
+| --- | ---: | ---: | ---: |
+| Factorio, 157–162 | 0.023936800 | 2,748.647240 | 3,084.216757 |
+| Stardew Valley, 163–168 | 0.028847675 | 1,791.512153 | 2,077.473383 |
+
+All twelve calls settled once, totaling USD 0.052784475, with zero outstanding
+hold and no additional successful report. Factorio's six-stage work added
+USD 0.020383125 and 2,718.776476 provider seconds over the comparable five-stage
+work, excluding shared steps. The older Stardew baseline lacks a complete
+cost and timing record.
+
+**Targeted Factorio follow-up.** Decision 157 accepted the claims and limitations
+and returned the rationales. One rationale attributed two distinct positive Steam
+comments to one player. The other grouped a Steam player's experience with a
+professional critic's judgment. Revision 158 supplied all six corrected rationales
+as one field with a three-language map per finding. The decoder expected individual
+language/field corrections and dropped both findings before the independent review
+in 159. Those findings never reached the three hosted finals.
+
+For new six-stage comparisons the correction accepts the grouped representation
+when it covers exactly the requested fields and languages. The independent
+review still checks each affected language, its source roles and original
+references. Duplicate removal requires one retained paragraph with the same
+relationship, qualifications and evidence. Frozen trials keep their old decoder.
+
+A separate offline check matched all six corrected passages to the saved claims
+and qualifications and revision 158. In Player feedback themes the positive
+automation and depth comments remain individually attributed alongside the
+negative account of later micromanagement. The scope is limited to the selected
+comments. In Core experience and differentiation, the Steam and IGDB descriptions
+locate building and defense in the same game loop. Paste connects new technology
+to resource needs and factory expansion. The accompanying player account
+preserves the limit on enjoyment. All 24 references across the six passages
+matched evidence in the original language PDFs. These targeted readings have
+no new hosted independent verdict or publication.
 
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select

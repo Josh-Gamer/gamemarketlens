@@ -11,6 +11,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     cohort_trial,
+    edition_review,
     finding_revision,
     localized_quote_review,
 )
@@ -36,13 +37,17 @@ def test_review_only_printed_finding_fields() -> None:
             finding_readings(row, translations | {"en": wrong})
 
 
-def test_one_rereview_checks_each_language_and_keeps_other_valid_decisions() -> None:
+@pytest.mark.parametrize("field_scoped", [False, True])
+def test_one_rereview_checks_each_language_and_keeps_other_valid_decisions(
+    field_scoped: bool,
+) -> None:
     original = JointReportExport.model_validate_json(
         (Path(__file__).parents[3] / "frontend/src/test/joint-root.json").read_bytes()
     )
     sample = replace(
         cohort_manifest.OPENTTD,
         title="Offline transport study",
+        preserve_synthesis=field_scoped,
         review_localized_findings=True,
         review_localized_quotes=True,
     )
@@ -104,10 +109,13 @@ def test_one_rereview_checks_each_language_and_keeps_other_valid_decisions() -> 
         if offset == 0:
             assert rows[finding]["finding_readings"] == old
             assert rows[finding]["evidence"] == evidence
-            reply["decisions"] = {
-                other: accept,
-                finding: accept | {"verdict": "revise_overstatement", "x": reason},
-            }
+            returned = accept | {"verdict": "revise_overstatement", "x": reason}
+            if field_scoped:
+                returned.update(
+                    verdict=finding_revision.VERDICT,
+                    returned_fields=[f"{lang}/rationale" for lang in LOCALE],
+                )
+            reply["decisions"] = {other: accept, finding: returned}
         elif offset == 1:
             assert set(rows) == {finding}
             reply["items"] = [
@@ -316,6 +324,90 @@ def test_quote_and_finding_share_one_revision_without_crossing_scopes(
     else:
         assert revised["f"] == finding | {"en": {"rationale": "Revised."}}
         assert not errors
+
+
+@pytest.mark.parametrize(
+    ("fields", "languages", "current", "valid"),
+    [
+        (["rationale"], tuple(LOCALE), True, True),
+        (["rationale"], ("en",), True, False),
+        (["text"], tuple(LOCALE), True, False),
+        (["rationale", "rationale"], tuple(LOCALE), True, False),
+        (["rationale"], tuple(LOCALE), False, False),
+    ],
+)
+def test_grouped_edits_match_exact_language_field_scope(
+    fields: list[str], languages: tuple[str, ...], current: bool, valid: bool
+) -> None:
+    key = "f-comparison"
+    old = {lang: {"text": "Claim", "rationale": "Old"} for lang in LOCALE}
+    wording = {lang: f"Revised {lang}" for lang in LOCALE}
+    request = {"units": [{"unit_id": key}], "edition_sha256": "a" * 64}
+    revised, errors = localized_quote_review.edited_readings(
+        {
+            "edition_sha256": request["edition_sha256"],
+            "items": [
+                {
+                    "unit_id": key,
+                    "edits": [
+                        {"field": field, "readings": wording} for field in fields
+                    ],
+                }
+            ],
+        },
+        request,
+        {key: old},
+        {key: list(languages)},
+        {key: [f"{lang}/rationale" for lang in languages]},
+        allow_grouped_finding_edits=current,
+    )
+    if valid:
+        assert not errors
+        assert revised[key] == {
+            lang: old[lang] | {"rationale": wording[lang]} for lang in LOCALE
+        }
+    else:
+        assert revised[key] == old and set(errors[key]) == set(languages)
+
+
+def test_only_a_retained_paragraph_can_replace_a_scoped_synthesis() -> None:
+    words = {
+        "text": "Two players describe the same feature differently.",
+        "rationale": "One enjoyed planning. Another found later management tedious.",
+        "limitations": "Only these accounts were compared.",
+    }
+    comparison = dict(
+        section="player_feedback_themes",
+        draft=words,
+        classification="interpretation",
+        support=["positive", "negative"],
+        contrary=[],
+    )
+    units = {
+        "first": {**comparison, "draft": "Planning was fun.", "support": ["positive"]},
+        "second": {**comparison, "draft": "Later tedium.", "support": ["negative"]},
+        "unqualified": {**comparison, "draft": {**words, "limitations": ""}},
+        "different_reason": {**comparison, "draft": {**words, "rationale": "Mixed."}},
+        "summary": {**comparison, "section": "executive_summary"},
+        "comparison": comparison,
+    }
+    votes = {
+        key: {"action": "accept", "reason": "supported", "evidence_ids": row["support"]}
+        for key, row in units.items()
+    }
+    final = edition_review.final_locations(units, units, votes, {})
+    assert set(final["published"]) == set(units) - {"summary"}
+    assert final["locations"]["summary"] == {
+        "action": "duplicate",
+        "retained": "comparison",
+        "section": comparison["section"],
+    }
+    del votes["comparison"]
+    returned = edition_review.final_locations(
+        units, units, votes, {"comparison": "Source attribution needs correction."}
+    )
+    assert returned["published"]["summary"]["draft"] == words
+    assert returned["published"]["summary"]["support"] == ["positive", "negative"]
 
 
 def test_finding_patch_requires_each_returned_wording_once() -> None:
